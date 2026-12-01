@@ -1,0 +1,627 @@
+{
+  "workflow": "companion",
+  "specName": "Convention Cleanup 3 — Dead Code Removal",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T16:57:57.105Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:57:58.266Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.161Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.162Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.572Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.573Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.573Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.574Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.954Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.954Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.955Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:04.955Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.144Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.146Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.146Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.146Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.150Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.151Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.546Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.546Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.975Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.975Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.976Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:11.976Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:58:12.064Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T16:59:52.933Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-01T16:59:53.519Z"
+    }
+  ],
+  "unattended": true,
+  "telemetryInstanceId": "1a05ca38-8a57-40e0-b452-3aa4d1fb9d11",
+  "size": "normal",
+  "currentTask": null,
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Recorded the baseline and confirmed the settings pages were already excluded from compilation in the project file",
+      "files": [
+        "MTM_Receiving_Application.csproj"
+      ]
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Proved each of the 18 rows by source search and confirmed the RemovePartFromShipmentCommandHandler false finding",
+      "files": [
+        "specs/010-convention-dead-code-removal/research.md"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Proved each of the 18 rows by source search and confirmed the RemovePartFromShipmentCommandHandler false finding",
+      "files": [
+        "specs/010-convention-dead-code-removal/research.md"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Deleted two unused converters, three unimplemented Volvo DAO interfaces and the superseded Reporting preview dialog",
+      "files": [
+        "Module_Core/Converters/Converter_EnumToVisibility.cs",
+        "Module_Core/Converters/Converter_LoadNumberToOneBased.cs",
+        "Module_Volvo/Interfaces/Module_Reporting/Views/View_Reporting_PreviewDialog.xaml",
+        "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml.cs"
+      ],
+      "wave": "T003-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Deleted two unused converters, three unimplemented Volvo DAO interfaces and the superseded Reporting preview dialog",
+      "files": [
+        "Module_Core/Converters/Converter_EnumToVisibility.cs",
+        "Module_Core/Converters/Converter_LoadNumberToOneBased.cs",
+        "Module_Volvo/Interfaces/Module_Reporting/Views/View_Reporting_PreviewDialog.xaml",
+        "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml.cs"
+      ],
+      "wave": "T003-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Deleted two unused converters, three unimplemented Volvo DAO interfaces and the superseded Reporting preview dialog",
+      "files": [
+        "Module_Core/Converters/Converter_EnumToVisibility.cs",
+        "Module_Core/Converters/Converter_LoadNumberToOneBased.cs",
+        "Module_Volvo/Interfaces/Module_Reporting/Views/View_Reporting_PreviewDialog.xaml",
+        "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml.cs"
+      ],
+      "wave": "T003-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Deleted two unused converters, three unimplemented Volvo DAO interfaces and the superseded Reporting preview dialog",
+      "files": [
+        "Module_Core/Converters/Converter_EnumToVisibility.cs",
+        "Module_Core/Converters/Converter_LoadNumberToOneBased.cs",
+        "Module_Volvo/Interfaces/Module_Reporting/Views/View_Reporting_PreviewDialog.xaml",
+        "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml.cs"
+      ],
+      "wave": "T003-T006"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Deleted the two orphaned settings page and view model pairs, removed their stale title arms, and removed the four hiding Compile Remove entries",
+      "files": [
+        "Module_Settings.Core/Views/View_Settings_Database.xaml.cs",
+        "Module_Settings.Core/Views/View_Settings_Logging.xaml.cs",
+        "Module_Settings.Core/ViewModels/ViewModel_Settings_Database.cs",
+        "Module_Settings.Core/ViewModels/ViewModel_Settings_Logging.cs",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml.cs",
+        "MTM_Receiving_Application.csproj"
+      ],
+      "wave": "T007-T010"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Deleted the two orphaned settings page and view model pairs, removed their stale title arms, and removed the four hiding Compile Remove entries",
+      "files": [
+        "Module_Settings.Core/Views/View_Settings_Database.xaml.cs",
+        "Module_Settings.Core/Views/View_Settings_Logging.xaml.cs",
+        "Module_Settings.Core/ViewModels/ViewModel_Settings_Database.cs",
+        "Module_Settings.Core/ViewModels/ViewModel_Settings_Logging.cs",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml.cs",
+        "MTM_Receiving_Application.csproj"
+      ],
+      "wave": "T007-T010"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Deleted the two orphaned settings page and view model pairs, removed their stale title arms, and removed the four hiding Compile Remove entries",
+      "files": [
+        "Module_Settings.Core/Views/View_Settings_Database.xaml.cs",
+        "Module_Settings.Core/Views/View_Settings_Logging.xaml.cs",
+        "Module_Settings.Core/ViewModels/ViewModel_Settings_Database.cs",
+        "Module_Settings.Core/ViewModels/ViewModel_Settings_Logging.cs",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml.cs",
+        "MTM_Receiving_Application.csproj"
+      ],
+      "wave": "T007-T010"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Deleted the two orphaned settings page and view model pairs, removed their stale title arms, and removed the four hiding Compile Remove entries",
+      "files": [
+        "Module_Settings.Core/Views/View_Settings_Database.xaml.cs",
+        "Module_Settings.Core/Views/View_Settings_Logging.xaml.cs",
+        "Module_Settings.Core/ViewModels/ViewModel_Settings_Database.cs",
+        "Module_Settings.Core/ViewModels/ViewModel_Settings_Logging.cs",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml.cs",
+        "MTM_Receiving_Application.csproj"
+      ],
+      "wave": "T007-T010"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Removed ten dead members plus three members they orphaned, six orphaned step handlers in the Volvo hub and five more in the Dunnage and Reporting hubs",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_UserPreferences.cs",
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "Module_Volvo/Models/Model_EmailRecipient.cs",
+        "Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs",
+        "Module_Settings.Dunnage/Views/View_Settings_Dunnage_WorkflowHub.xaml.cs",
+        "Module_Settings.Reporting/Views/View_Settings_Reporting_WorkflowHub.xaml.cs"
+      ],
+      "wave": "T011-T016"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Removed ten dead members plus three members they orphaned, six orphaned step handlers in the Volvo hub and five more in the Dunnage and Reporting hubs",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_UserPreferences.cs",
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "Module_Volvo/Models/Model_EmailRecipient.cs",
+        "Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs",
+        "Module_Settings.Dunnage/Views/View_Settings_Dunnage_WorkflowHub.xaml.cs",
+        "Module_Settings.Reporting/Views/View_Settings_Reporting_WorkflowHub.xaml.cs"
+      ],
+      "wave": "T011-T016"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Removed ten dead members plus three members they orphaned, six orphaned step handlers in the Volvo hub and five more in the Dunnage and Reporting hubs",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_UserPreferences.cs",
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "Module_Volvo/Models/Model_EmailRecipient.cs",
+        "Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs",
+        "Module_Settings.Dunnage/Views/View_Settings_Dunnage_WorkflowHub.xaml.cs",
+        "Module_Settings.Reporting/Views/View_Settings_Reporting_WorkflowHub.xaml.cs"
+      ],
+      "wave": "T011-T016"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Removed ten dead members plus three members they orphaned, six orphaned step handlers in the Volvo hub and five more in the Dunnage and Reporting hubs",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_UserPreferences.cs",
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "Module_Volvo/Models/Model_EmailRecipient.cs",
+        "Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs",
+        "Module_Settings.Dunnage/Views/View_Settings_Dunnage_WorkflowHub.xaml.cs",
+        "Module_Settings.Reporting/Views/View_Settings_Reporting_WorkflowHub.xaml.cs"
+      ],
+      "wave": "T011-T016"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Removed ten dead members plus three members they orphaned, six orphaned step handlers in the Volvo hub and five more in the Dunnage and Reporting hubs",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_UserPreferences.cs",
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "Module_Volvo/Models/Model_EmailRecipient.cs",
+        "Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs",
+        "Module_Settings.Dunnage/Views/View_Settings_Dunnage_WorkflowHub.xaml.cs",
+        "Module_Settings.Reporting/Views/View_Settings_Reporting_WorkflowHub.xaml.cs"
+      ],
+      "wave": "T011-T016"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Removed ten dead members plus three members they orphaned, six orphaned step handlers in the Volvo hub and five more in the Dunnage and Reporting hubs",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_UserPreferences.cs",
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "Module_Volvo/Models/Model_EmailRecipient.cs",
+        "Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs",
+        "Module_Settings.Dunnage/Views/View_Settings_Dunnage_WorkflowHub.xaml.cs",
+        "Module_Settings.Reporting/Views/View_Settings_Reporting_WorkflowHub.xaml.cs"
+      ],
+      "wave": "T011-T016"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Triaged the 101-type cycle as a shared-helper tangle with no construction blocked, and recorded the decision in Module_Core Decisions and research.md",
+      "files": [
+        "Module_Core/Documentation/Changes-and-Decisions/Decisions.md",
+        "specs/010-convention-dead-code-removal/research.md"
+      ],
+      "wave": "T017-T018"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Triaged the 101-type cycle as a shared-helper tangle with no construction blocked, and recorded the decision in Module_Core Decisions and research.md",
+      "files": [
+        "Module_Core/Documentation/Changes-and-Decisions/Decisions.md",
+        "specs/010-convention-dead-code-removal/research.md"
+      ],
+      "wave": "T017-T018"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Added the before-you-delete-a-type rule to the architecture instruction file, logged the change in eight module change logs, and left the historical FeatureUpdates records as written",
+      "files": [
+        ".github/instructions/architecture/dotnet-architecture-good-practices.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reporting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Reporting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T019-T022"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Added the before-you-delete-a-type rule to the architecture instruction file, logged the change in eight module change logs, and left the historical FeatureUpdates records as written",
+      "files": [
+        ".github/instructions/architecture/dotnet-architecture-good-practices.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reporting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Reporting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T019-T022"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Added the before-you-delete-a-type rule to the architecture instruction file, logged the change in eight module change logs, and left the historical FeatureUpdates records as written",
+      "files": [
+        ".github/instructions/architecture/dotnet-architecture-good-practices.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reporting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Reporting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T019-T022"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Added the before-you-delete-a-type rule to the architecture instruction file, logged the change in eight module change logs, and left the historical FeatureUpdates records as written",
+      "files": [
+        ".github/instructions/architecture/dotnet-architecture-good-practices.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reporting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Reporting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T019-T022"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Keep RemovePartFromShipmentCommandHandler",
+      "why": "ViewModel_Volvo_ShipmentEntry constructs RemovePartFromShipmentCommand and sends it through IMediator, so the handler is reached by interface resolution",
+      "rejected": "Deleting it because the scan reports it unreferenced",
+      "by": "agent",
+      "at": "2026-12-01T16:58:19.859Z"
+    },
+    {
+      "decision": "Also delete members the reported deletions orphaned",
+      "why": "CreateDefaultVendorVariableMapping and Model_EmailRecipient had no remaining consumer once their only caller went, and _currentLabelDataPath had no remaining reader",
+      "rejected": "Deleting only the reported rows and leaving three new dead members plus a compiler warning",
+      "by": "agent",
+      "at": "2026-12-01T16:58:19.859Z"
+    },
+    {
+      "decision": "Delete the orphaned step handlers in the Dunnage and Reporting workflow hubs too",
+      "why": "Same file family and same defect: the markup wires only the step clicks it draws, so the generic fallback and the unwired numbered handlers were dead",
+      "rejected": "Fixing only the Volvo file the scan reported",
+      "by": "agent",
+      "at": "2026-12-01T16:58:19.859Z"
+    },
+    {
+      "decision": "Leave the docs FeatureUpdates records naming View_Reporting_PreviewDialog unchanged",
+      "why": "They are dated records of what happened at the time, not live documentation",
+      "rejected": "Rewriting historical change records",
+      "by": "agent",
+      "at": "2026-12-01T16:58:19.859Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Every deleted type has zero source references",
+      "result": "0 hits for all eleven deleted or renamed symbols across cs, xaml and csproj"
+    },
+    {
+      "what": "Every deleted member has zero references, including the members the deletions orphaned",
+      "result": "0 hits for the ten reported members, the six Volvo hub handlers, the five sibling hub handlers, CreateDefaultVendorVariableMapping and Model_EmailRecipient"
+    },
+    {
+      "what": "The two settings pages were already excluded from compilation",
+      "result": "MTM_Receiving_Application.csproj carried four Compile Remove entries naming them; both were deleted with the exclusions"
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 38.0,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:37.70",
+      "commit": "5cfefe43",
+      "tree": "ce2b0d0016732c0ab1f5b578b2639eef082f9fe8"
+    },
+    {
+      "what": "test suite",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 48.4,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1612, Skipped:   274, Total:  1886, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "ce2b0d0016732c0ab1f5b578b2639eef082f9fe8"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "The dependency scan under-reported this defect class: it reported one orphaned step handler where the same file family held eleven",
+      "step": "implement"
+    }
+  ],
+  "coverage": {
+    "FR-001": {
+      "assumes": "Verified by source search: eleven symbols deleted, zero references remain, and the build and suite are green"
+    },
+    "FR-002": {
+      "assumes": "The kept handler is reachable only through IMediator; no unit test drives Volvo part removal, so the evidence is the call site at ViewModel_Volvo_ShipmentEntry"
+    },
+    "FR-003": {
+      "assumes": "Verified by source search for each removed member name"
+    },
+    "FR-004": {
+      "tests": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs::Catalog_ShouldOfferNoRetiredPageOrInnerStep_AndEverySettingsDestinationShouldResolve"
+      ]
+    },
+    "FR-005": {
+      "assumes": "Verified by source search: no DI registration names a deleted type"
+    },
+    "FR-006": {
+      "assumes": "Written decision, not code; recorded in Module_Core Decisions and research.md"
+    }
+  },
+  "step_summaries": {
+    "specify": {
+      "summary": "Removed eight dead types, ten reported dead members and eight more they orphaned, and triaged the cycle as a non-defect"
+    }
+  },
+  "last_action": "implement complete: deletions verified at zero references, build 0 errors, suite 1612 passed / 0 failed",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches Module_Core/Data/Authentication/Dao_User.cs, Module_Core/Services/Authentication/Service_AuthCredentialProtection.cs, Module_Core/Services/Authentication/Service_Authentication.cs and 2 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-01T16:59:53.061Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T16:59:53.207Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T16:59:53.792Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -2,26 +2,27 @@
 [DOC-META-START]
 - File Name: copilot-instructions.md
 - Description: Repository-wide source of truth for coding agents: MVVM/DAO/DB rules, workflow, module map, build/test commands.
-- Last Updated: 2026-08-28
+- Last Updated: 2026-12-01
 - Quick TOC:
-  - Line 28-31: # MTM Receiving Application Instructions
-  - Line 32-36: ## Reply Style
-  - Line 37-45: ## Read Order
-  - Line 46-57: ## Non-Negotiables
-  - Line 58-66: ## Major Assumptions
-  - Line 67-74: ## Required Workflow
-  - Line 75-82: ## Ask User Before
-  - Line 83-88: ## Validation
-  - Line 89-94: ## Key Architecture Rules
-  - Line 95-103: ## Database Rules
-  - Line 104-116: ## Testing Rules
-  - Line 117-126: ## Module Map
-  - Line 127-137: ## Quick Debug Checklist
-  - Line 138-141: ## Docs Maintenance
-  - Line 142-146: ## Build/Test Commands
-  - Line 147-151: ## Environment Notes
-  - Line 152-156: ## Azure Notes
-- Critical Notes: Non-negotiable rules apply to all modules; ignore .github/archive/ for active work.
+  - Line 29-32: # MTM Receiving Application Instructions
+  - Line 33-37: ## Reply Style
+  - Line 38-46: ## Read Order
+  - Line 47-58: ## Non-Negotiables
+  - Line 59-82: ## Convention Guardrails
+  - Line 83-91: ## Major Assumptions
+  - Line 92-99: ## Required Workflow
+  - Line 100-107: ## Ask User Before
+  - Line 108-113: ## Validation
+  - Line 114-119: ## Key Architecture Rules
+  - Line 120-128: ## Database Rules
+  - Line 129-141: ## Testing Rules
+  - Line 142-152: ## Module Map
+  - Line 153-163: ## Quick Debug Checklist
+  - Line 164-167: ## Docs Maintenance
+  - Line 168-172: ## Build/Test Commands
+  - Line 173-177: ## Environment Notes
+  - Line 178-181: ## Azure Notes
+- Critical Notes: Non-negotiable rules apply to all modules; nine convention rules are guarded by ConventionGuardTests; ignore .github/archive/ for active work.
 [DOC-META-END]
 -->
 
@@ -54,6 +55,30 @@ Ignore .github/archive/ for active work.
 - Infor Visual SQL Server is read-only. Never INSERT/UPDATE/DELETE there.
 - Async methods end with Async.
 - For full ObservableCollection rebuilds, replace collection instance instead of Clear()+Add loop.
+
+## Convention Guardrails
+
+Nine rules are enforced by `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs`,
+so breaking one fails `dotnet test` with the offending file and line. Before writing markup, C#, or a
+test, follow these:
+
+- **Text size names a ramp rung**, never a number: `FontSize="{StaticResource FontSizeBody}"`. Home:
+  `Module_Core/Themes/TypeRamp.xaml`.
+- **Spacing comes from one ladder**: `0, 4, 8, 12, 16, 24, 32, 40, 48`. 20 and 28 are off-scale. Home:
+  `Module_Core/Themes/Spacing.xaml`.
+- **A colour is a theme resource or a palette rung** — never `#RRGGBB` in a page. Homes:
+  `OverlayScrims.xaml` (ThemeResource), `ChartPalette.xaml` and `LabelArtworkPalette.xaml`
+  (StaticResource).
+- **Namespaces are file-scoped**: `namespace X.Y.Z;`.
+- **Private static fields are `s_camelCase`; private instance fields are `_camelCase`.**
+- **Test names have three underscore parts**: `Method_ShouldResult_WhenCondition`. Never invent a
+  `_When…` condition — read the arrange block, or use a scope form such as `_ForEachExpression`.
+- **Task-returning methods end with `Async`**, except MediatR's `Handle`.
+- **A view model method is never `async void`.**
+
+Do not "fix" a rule listed as a false finding in `csharp-xaml-graph.false-findings.md`, and do not
+remove an accepted deviation recorded in `docs/development/Application-Conventions.md`. Full detail
+per rule: `docs/development/Application-Conventions.md`.
 
 ## Major Assumptions
 

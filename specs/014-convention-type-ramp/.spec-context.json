@@ -1,0 +1,1020 @@
+{
+  "workflow": "speckit",
+  "specName": "Convention Cleanup 7 — A Text Size Ramp",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T18:02:08.543Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.115Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.116Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.116Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.117Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.118Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.119Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.119Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.120Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.120Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.121Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.121Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.121Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.122Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.122Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.122Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.124Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.124Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.124Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.125Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.125Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.126Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.126Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.127Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.127Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.127Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.128Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.130Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.130Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.130Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.131Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.131Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.131Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.132Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.132Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.132Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.133Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.133Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:06:33.223Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T18:08:00.873Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:08:01.570Z"
+    }
+  ],
+  "telemetryInstanceId": "8d7289e2-3f0c-4316-9cae-743398970c44",
+  "currentTask": null,
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Shipped the type ramp: 20 role-named x:Double rungs in Module_Core/Themes/TypeRamp.xaml, merged in App.xaml; converted 320 numeric sizes (313 reported rows plus 7 unreported Style Setter values); 313 of 313 live rows proven value-identical; MTM_Database_Deployment links the same source file instead of copying it.",
+      "files": [
+        "Module_Core/Themes/TypeRamp.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        "MTM_Database_Deployment/MainWindow.xaml",
+        ".github/instructions/architecture/xaml-typography.instructions.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/014-convention-type-ramp/research.md"
+      ],
+      "wave": "T000-T038"
+    }
+  },
+  "verified": [
+    {
+      "what": "solution builds with 0 errors and 0 warnings",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 34.5,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:34.27",
+      "commit": "5cfefe43",
+      "tree": "a6914275fbc7c21a78230f317f241abdedf7ed75"
+    },
+    {
+      "what": "suite unchanged",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 46.8,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1639, Skipped:   274, Total:  1913, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "a6914275fbc7c21a78230f317f241abdedf7ed75"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "SC-005 not run: a pre/post screenshot per module needs the app on a desktop. Safety is argued from SC-004 (313 of 313 sites proven to keep their exact number), not claimed as a visual check."
+    },
+    {
+      "note": "FR-001's 'named Style per rung' clause is not implemented: a Style sets more than FontSize, would displace existing Style assignments, and all 20 would be unused, which the solution treats as a defect."
+    },
+    {
+      "note": "FR-007's per-module Guardrails.md update reached only Module_Reconciliation, the sole module with an AI-Handoff folder. The other 13 need their full 15-file documentation set, which belongs to spec 017."
+    }
+  ],
+  "convergeStartedAt": "2026-12-01T18:08:01.025Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T18:08:01.195Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T18:08:01.848Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -1,0 +1,1204 @@
+{
+  "workflow": "speckit",
+  "specName": "Convention Cleanup 8 — Spacing Is On The Scale",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "currentTask": null,
+  "status": "completed",
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T039": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T040": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T041": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    },
+    "T042": {
+      "status": "DONE",
+      "did": "Normalized 584 off-scale spacing components across 109 XAML files onto the ladder 0,4,8,12,16,24,32,40,48; added Spacing.xaml with 6 doubles and 3 thickness tokens; 448 token references in the 20 densest files; 547 of 572 rows resolved (19 deleted files, 6 geometry left by the owner's decision).",
+      "files": [
+        "Module_Core/Themes/Spacing.xaml",
+        "App.xaml",
+        "MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "MTM_Database_Deployment/App.xaml",
+        ".github/instructions/architecture/xaml-spacing.instructions.md",
+        "Module_Core/Documentation/How-To-Guides/Daily-Tasks.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reconciliation/Documentation/AI-Handoff/Guardrails.md",
+        "docs/development/Change-Log.md",
+        "specs/015-convention-spacing-scale/research.md",
+        "MTM_Receiving_Application.Tests/Unit/Module_Dunnage/ViewModels/ViewModel_Dunnage_ShellActionTests.cs"
+      ],
+      "wave": "T000-T042"
+    }
+  },
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.615Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.615Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.616Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.616Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.616Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.617Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.617Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.617Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.618Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.618Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.618Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.619Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.619Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.619Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.620Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.620Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.620Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.621Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.621Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.621Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.622Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.622Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.623Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.623Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.623Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.623Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.624Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.624Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.624Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.624Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.626Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.626Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.626Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.626Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.627Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T040",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.627Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T041",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.627Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.627Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:21:52.714Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T18:23:30.213Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:23:30.772Z"
+    }
+  ],
+  "telemetryInstanceId": "8f8067ae-7189-41b5-abc7-c6f000efa5d8",
+  "verified": [
+    {
+      "what": "solution builds with 0 errors and 0 warnings",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 35.1,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:34.81",
+      "commit": "5cfefe43",
+      "tree": "64fddbf16ba5e5346d61bffc64b3cbf7d553962c"
+    },
+    {
+      "what": "suite passes",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 52.4,
+      "result": "[xUnit.net 00:00:01.29]     MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels.ViewModel_Tool_ReceivingAnalyticsAppTests.SupplierMeasure__ShouldReRank_WithoutQueryingAgain [FAIL] · [xUnit.net 00:00:01.29]     MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels.ViewModel_Tool_ReceivingAnalyticsAppTests.LoadAsync_ShouldLeaveThePercentageAbsent_WhenNoReceiptCarriesADueDate [FAIL] · [xUnit.net 00:00:01.31]     MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels.ViewModel_Tool_ReceivingAnalyticsAppTests.LoadAsync__ShouldAlignBothCoverageLines_OnTheSameDates [FAIL]",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "5cfefe43",
+      "tree": "64fddbf16ba5e5346d61bffc64b3cbf7d553962c"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "SC-005 and FR-006 are not satisfied: no before/after screenshot pair exists for any module because this environment has no desktop. This is the first spec that changes rendering, so the visual pass is genuinely outstanding work, not a formality."
+    },
+    {
+      "note": "SC-001 is not met: 6 of the 572 rows remain. They are pane-gutter geometry (Margin 260 x3, 220 x2, 80 x1) with no on-scale equivalent. The repository owner directed on 2026-12-01 that they be left, which also overrides FR-005's 260->256 because 256 is not on the ladder either."
+    },
+    {
+      "note": "FR-007's per-module Guardrails.md update again reached only Module_Reconciliation. The other touched modules still have no AI-Handoff folder; that belongs to spec 017."
+    },
+    {
+      "note": "The research table this spec was written from contained two false claims (80 allowed; 224/256 on the ladder). Both corrected after the scan evidence contradicted them. The allowed set was then re-derived empirically from values present-but-never-flagged."
+    },
+    {
+      "note": "A tooling defect in my own converter was found mid-flight: the value regex did not allow an inner minus, so 4 negative margins were silently skipped while the same regex reported them compliant. Both the converter and the verifier were fixed; the 4 sites are now converted and the whole-tree check re-run with a correct character class."
+    }
+  ],
+  "convergeStartedAt": "2026-12-01T18:23:30.329Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T18:23:30.461Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T18:23:31.030Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

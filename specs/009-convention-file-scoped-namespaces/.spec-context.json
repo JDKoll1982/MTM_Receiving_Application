@@ -1,0 +1,723 @@
+{
+  "workflow": "companion",
+  "specName": "Convention Cleanup 2 — File-Scoped Namespaces",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T16:48:12.657Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:18.552Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:22.013Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:22.056Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:26.175Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:26.175Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:26.176Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:26.176Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:26.563Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:26.563Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:26.968Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:27.376Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:27.376Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:27.376Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:27.377Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:27.784Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:27.785Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:27.785Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:27.786Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.053Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.054Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.054Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.054Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.055Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.526Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.527Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.527Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.945Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:32.946Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:33.398Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:33.398Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:33.399Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:33.400Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:48:33.491Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T16:50:33.460Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-01T16:50:34.002Z"
+    }
+  ],
+  "telemetryInstanceId": "e82db462-3523-472c-90ac-f4950ecfddad",
+  "unattended": true,
+  "size": "oversized",
+  "currentTask": null,
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Confirmed uniform conversion shape across all 107 files and recorded the pre-change build and test result",
+      "files": [
+        "specs/009-convention-file-scoped-namespaces/research.md"
+      ]
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Converted both MainWindow partials to file-scoped namespaces",
+      "files": [
+        "MainWindow.xaml.cs",
+        "MainWindow.Search.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Converted both MainWindow partials to file-scoped namespaces",
+      "files": [
+        "MainWindow.xaml.cs",
+        "MainWindow.Search.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Converted the 4 Module_Core Behaviors files",
+      "files": [
+        "Module_Core/Behaviors/AuditBehavior.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Behaviors/LoggingBehavior.cs",
+        "Module_Core/Behaviors/ValidationBehavior.cs"
+      ],
+      "wave": "T003-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Converted the 4 Module_Core Behaviors files",
+      "files": [
+        "Module_Core/Behaviors/AuditBehavior.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Behaviors/LoggingBehavior.cs",
+        "Module_Core/Behaviors/ValidationBehavior.cs"
+      ],
+      "wave": "T003-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Converted the 4 Module_Core Behaviors files",
+      "files": [
+        "Module_Core/Behaviors/AuditBehavior.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Behaviors/LoggingBehavior.cs",
+        "Module_Core/Behaviors/ValidationBehavior.cs"
+      ],
+      "wave": "T003-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Converted the 4 Module_Core Behaviors files",
+      "files": [
+        "Module_Core/Behaviors/AuditBehavior.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Behaviors/LoggingBehavior.cs",
+        "Module_Core/Behaviors/ValidationBehavior.cs"
+      ],
+      "wave": "T003-T006"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Converted 12 Module_Core Contracts files",
+      "files": [
+        "Module_Core/Contracts/Services",
+        "Module_Core/Contracts/ViewModels"
+      ],
+      "wave": "T007-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Converted 12 Module_Core Contracts files",
+      "files": [
+        "Module_Core/Contracts/Services",
+        "Module_Core/Contracts/ViewModels"
+      ],
+      "wave": "T007-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Converted 10 Module_Core Converters files",
+      "files": [
+        "Module_Core/Converters"
+      ]
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Converted 12 Module_Core Models files",
+      "files": [
+        "Module_Core/Models"
+      ],
+      "wave": "T010-T013"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Converted 12 Module_Core Models files",
+      "files": [
+        "Module_Core/Models"
+      ],
+      "wave": "T010-T013"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Converted 12 Module_Core Models files",
+      "files": [
+        "Module_Core/Models"
+      ],
+      "wave": "T010-T013"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Converted 12 Module_Core Models files",
+      "files": [
+        "Module_Core/Models"
+      ],
+      "wave": "T010-T013"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Converted 14 Module_Core Services, Data and Helpers files",
+      "files": [
+        "Module_Core/Services",
+        "Module_Core/Data/Authentication/Dao_User.cs",
+        "Module_Core/Helpers"
+      ],
+      "wave": "T014-T017"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Converted 14 Module_Core Services, Data and Helpers files",
+      "files": [
+        "Module_Core/Services",
+        "Module_Core/Data/Authentication/Dao_User.cs",
+        "Module_Core/Helpers"
+      ],
+      "wave": "T014-T017"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Converted 14 Module_Core Services, Data and Helpers files",
+      "files": [
+        "Module_Core/Services",
+        "Module_Core/Data/Authentication/Dao_User.cs",
+        "Module_Core/Helpers"
+      ],
+      "wave": "T014-T017"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Converted 14 Module_Core Services, Data and Helpers files",
+      "files": [
+        "Module_Core/Services",
+        "Module_Core/Data/Authentication/Dao_User.cs",
+        "Module_Core/Helpers"
+      ],
+      "wave": "T014-T017"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Converted the 41 Module_Receiving files across Contracts, Models, Services, ViewModels and Views",
+      "files": [
+        "Module_Receiving/Contracts",
+        "Module_Receiving/Models",
+        "Module_Receiving/Services",
+        "Module_Receiving/ViewModels",
+        "Module_Receiving/Views"
+      ],
+      "wave": "T018-T022"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Converted the 41 Module_Receiving files across Contracts, Models, Services, ViewModels and Views",
+      "files": [
+        "Module_Receiving/Contracts",
+        "Module_Receiving/Models",
+        "Module_Receiving/Services",
+        "Module_Receiving/ViewModels",
+        "Module_Receiving/Views"
+      ],
+      "wave": "T018-T022"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Converted the 41 Module_Receiving files across Contracts, Models, Services, ViewModels and Views",
+      "files": [
+        "Module_Receiving/Contracts",
+        "Module_Receiving/Models",
+        "Module_Receiving/Services",
+        "Module_Receiving/ViewModels",
+        "Module_Receiving/Views"
+      ],
+      "wave": "T018-T022"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Converted the 41 Module_Receiving files across Contracts, Models, Services, ViewModels and Views",
+      "files": [
+        "Module_Receiving/Contracts",
+        "Module_Receiving/Models",
+        "Module_Receiving/Services",
+        "Module_Receiving/ViewModels",
+        "Module_Receiving/Views"
+      ],
+      "wave": "T018-T022"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Converted the 41 Module_Receiving files across Contracts, Models, Services, ViewModels and Views",
+      "files": [
+        "Module_Receiving/Contracts",
+        "Module_Receiving/Models",
+        "Module_Receiving/Services",
+        "Module_Receiving/ViewModels",
+        "Module_Receiving/Views"
+      ],
+      "wave": "T018-T022"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Converted the 7 Module_Dunnage files",
+      "files": [
+        "Module_Dunnage/Contracts",
+        "Module_Dunnage/Enums",
+        "Module_Dunnage/Services",
+        "Module_Dunnage/Views"
+      ],
+      "wave": "T023-T025"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Converted the 7 Module_Dunnage files",
+      "files": [
+        "Module_Dunnage/Contracts",
+        "Module_Dunnage/Enums",
+        "Module_Dunnage/Services",
+        "Module_Dunnage/Views"
+      ],
+      "wave": "T023-T025"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Converted the 7 Module_Dunnage files",
+      "files": [
+        "Module_Dunnage/Contracts",
+        "Module_Dunnage/Enums",
+        "Module_Dunnage/Services",
+        "Module_Dunnage/Views"
+      ],
+      "wave": "T023-T025"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Converted the 5 Module_Shared files",
+      "files": [
+        "Module_Shared/ViewModels",
+        "Module_Shared/Views"
+      ],
+      "wave": "T026-T027"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Converted the 5 Module_Shared files",
+      "files": [
+        "Module_Shared/ViewModels",
+        "Module_Shared/Views"
+      ],
+      "wave": "T026-T027"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Wrote the file-scoped namespace rule into the C# instruction file with a corrected TOC, recorded no accepted deviations, and logged the change in four module change logs plus the shell log",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "specs/009-convention-file-scoped-namespaces/research.md",
+        "docs/development/Change-Log.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T028-T031"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Wrote the file-scoped namespace rule into the C# instruction file with a corrected TOC, recorded no accepted deviations, and logged the change in four module change logs plus the shell log",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "specs/009-convention-file-scoped-namespaces/research.md",
+        "docs/development/Change-Log.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T028-T031"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Wrote the file-scoped namespace rule into the C# instruction file with a corrected TOC, recorded no accepted deviations, and logged the change in four module change logs plus the shell log",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "specs/009-convention-file-scoped-namespaces/research.md",
+        "docs/development/Change-Log.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T028-T031"
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Wrote the file-scoped namespace rule into the C# instruction file with a corrected TOC, recorded no accepted deviations, and logged the change in four module change logs plus the shell log",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "specs/009-convention-file-scoped-namespaces/research.md",
+        "docs/development/Change-Log.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T028-T031"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Convert with a scripted transform that proves itself per file",
+      "why": "107 hand edits cannot be reviewed; a token-stream equality check proves no code changed",
+      "rejected": "dotnet format, which would also reformat unrelated code and destroy the whitespace-only diff",
+      "by": "agent",
+      "at": "2026-12-01T16:48:39.684Z"
+    },
+    {
+      "decision": "Preserve each file trailing-newline state exactly",
+      "why": "One file ended without a newline and the transform left a stray carriage return, which would show as a non-whitespace diff",
+      "rejected": "Normalising every file to a trailing newline",
+      "by": "agent",
+      "at": "2026-12-01T16:48:39.684Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "All 107 files declare a file-scoped namespace and nothing else changed",
+      "result": "91 namespace-only files are byte-identical to the computed transform; the other 16 also carry spec 008 field renames, each proven by its own token-stream check"
+    },
+    {
+      "what": "Each conversion is whitespace and the namespace declaration only",
+      "result": "Per-file whitespace-free token stream compared before and after; the only permitted difference is the namespace brace becoming a semicolon and the closing brace being removed"
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 48.3,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:47.97",
+      "commit": "5cfefe43",
+      "tree": "2eae19f1a9b49fb84fa25a561a615f5ae7eac14a"
+    },
+    {
+      "what": "test suite",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 53.9,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1612, Skipped:   274, Total:  1886, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "2eae19f1a9b49fb84fa25a561a615f5ae7eac14a"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "No accepted deviations were needed; all 107 files had a uniform single-block shape",
+      "step": "implement"
+    }
+  ],
+  "coverage": {
+    "FR-001": {
+      "assumes": "Verified by source scan: every file in the report now matches the file-scoped form, and the build resolves every namespace"
+    },
+    "FR-002": {
+      "assumes": "Verified by the token-stream check, which is sensitive to any indentation change beyond one level"
+    },
+    "FR-003": {
+      "assumes": "The build and the 1612-test suite are the proof that no type, member, using or directive changed"
+    },
+    "FR-004": {
+      "tests": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs::Catalog_ShouldNameEveryRouteInNavRoutes_ExceptTheDisabledModule"
+      ]
+    }
+  },
+  "step_summaries": {
+    "specify": {
+      "summary": "Converted 107 files to file-scoped namespaces with a per-file token-stream proof, build green and 1612 tests passing"
+    }
+  },
+  "last_action": "implement complete: 107 conversions verified, build 0 errors, suite 1612 passed / 0 failed",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches Module_Core/Data/Authentication/Dao_User.cs, Module_Core/Services/Authentication/Service_AuthCredentialProtection.cs, Module_Core/Services/Authentication/Service_Authentication.cs and 2 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-01T16:50:33.577Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T16:50:33.702Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T16:50:34.239Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

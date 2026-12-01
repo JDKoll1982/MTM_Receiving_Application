@@ -1,0 +1,1375 @@
+{
+  "workflow": "companion",
+  "specName": "Convention Cleanup 1 — Private Field Names",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T16:29:42.982Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:33.761Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:37.541Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:37.543Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:37.544Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:41.002Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:45.859Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:45.859Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:45.860Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:45.860Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:45.860Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:45.861Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:45.861Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:45.861Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.094Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.094Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.095Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.095Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.095Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.096Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.096Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.096Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.097Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.097Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.097Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.098Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.098Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:50.098Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:54.402Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:54.403Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:54.403Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:54.405Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:54.406Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:54.407Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:54.408Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.154Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.155Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.156Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.157Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.157Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.158Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T040",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.158Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T041",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.159Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.159Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T043",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:40:58.160Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T044",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:01.741Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T045",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:01.741Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T046",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:01.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T047",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:01.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T048",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:01.743Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T049",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:01.743Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T050",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:05.485Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T051",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:05.486Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T052",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:05.486Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T053",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:05.487Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T16:41:05.600Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T16:43:29.066Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-01T16:43:44.833Z"
+    }
+  ],
+  "telemetryInstanceId": "82a99807-39ac-4816-afa0-f0bab9126c1c",
+  "unattended": true,
+  "size": "oversized",
+  "currentTask": null,
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Recorded the pre-change state from the convention scan; no build/test baseline was captured before editing",
+      "files": [
+        "specs/008-convention-naming-fields/tasks.md"
+      ]
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Renamed the shell's 8 private static fields and their cross-file partial references plus 2 reflection field names",
+      "files": [
+        "App.xaml.cs",
+        "MainWindow.Search.cs",
+        "MainWindow.xaml.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Renamed the shell's 8 private static fields and their cross-file partial references plus 2 reflection field names",
+      "files": [
+        "App.xaml.cs",
+        "MainWindow.Search.cs",
+        "MainWindow.xaml.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Renamed the shell's 8 private static fields and their cross-file partial references plus 2 reflection field names",
+      "files": [
+        "App.xaml.cs",
+        "MainWindow.Search.cs",
+        "MainWindow.xaml.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs"
+      ],
+      "wave": "T001-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Renamed 34 ObservableProperty backing fields to _camelCase; generated property names unchanged",
+      "files": [
+        "MTM_Database_Deployment/ViewModels/ViewModel_DatabaseDeployment.cs"
+      ]
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Renamed single static fields in 8 Module_Core helper, service and converter files",
+      "files": [
+        "Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs",
+        "Module_Core/Helpers/UI/Helper_MaterialIcons.cs",
+        "Module_Core/Services/Service_AppSettings.cs",
+        "Module_Core/Services/Service_LabelViewLauncher.cs",
+        "Module_Core/Services/Database/Service_InforVisualMockDataCatalog.cs",
+        "Module_Core/Services/Database/Service_VisualCredentialValidator.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldTextColor.cs",
+        "Module_Core/Converters/Converter_QualityHoldToTextColor.cs"
+      ],
+      "wave": "T005-T012"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Renamed single static fields in 8 Module_Core helper, service and converter files",
+      "files": [
+        "Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs",
+        "Module_Core/Helpers/UI/Helper_MaterialIcons.cs",
+        "Module_Core/Services/Service_AppSettings.cs",
+        "Module_Core/Services/Service_LabelViewLauncher.cs",
+        "Module_Core/Services/Database/Service_InforVisualMockDataCatalog.cs",
+        "Module_Core/Services/Database/Service_VisualCredentialValidator.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldTextColor.cs",
+        "Module_Core/Converters/Converter_QualityHoldToTextColor.cs"
+      ],
+      "wave": "T005-T012"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Renamed single static fields in 8 Module_Core helper, service and converter files",
+      "files": [
+        "Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs",
+        "Module_Core/Helpers/UI/Helper_MaterialIcons.cs",
+        "Module_Core/Services/Service_AppSettings.cs",
+        "Module_Core/Services/Service_LabelViewLauncher.cs",
+        "Module_Core/Services/Database/Service_InforVisualMockDataCatalog.cs",
+        "Module_Core/Services/Database/Service_VisualCredentialValidator.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldTextColor.cs",
+        "Module_Core/Converters/Converter_QualityHoldToTextColor.cs"
+      ],
+      "wave": "T005-T012"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Renamed single static fields in 8 Module_Core helper, service and converter files",
+      "files": [
+        "Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs",
+        "Module_Core/Helpers/UI/Helper_MaterialIcons.cs",
+        "Module_Core/Services/Service_AppSettings.cs",
+        "Module_Core/Services/Service_LabelViewLauncher.cs",
+        "Module_Core/Services/Database/Service_InforVisualMockDataCatalog.cs",
+        "Module_Core/Services/Database/Service_VisualCredentialValidator.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldTextColor.cs",
+        "Module_Core/Converters/Converter_QualityHoldToTextColor.cs"
+      ],
+      "wave": "T005-T012"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Renamed single static fields in 8 Module_Core helper, service and converter files",
+      "files": [
+        "Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs",
+        "Module_Core/Helpers/UI/Helper_MaterialIcons.cs",
+        "Module_Core/Services/Service_AppSettings.cs",
+        "Module_Core/Services/Service_LabelViewLauncher.cs",
+        "Module_Core/Services/Database/Service_InforVisualMockDataCatalog.cs",
+        "Module_Core/Services/Database/Service_VisualCredentialValidator.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldTextColor.cs",
+        "Module_Core/Converters/Converter_QualityHoldToTextColor.cs"
+      ],
+      "wave": "T005-T012"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Renamed single static fields in 8 Module_Core helper, service and converter files",
+      "files": [
+        "Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs",
+        "Module_Core/Helpers/UI/Helper_MaterialIcons.cs",
+        "Module_Core/Services/Service_AppSettings.cs",
+        "Module_Core/Services/Service_LabelViewLauncher.cs",
+        "Module_Core/Services/Database/Service_InforVisualMockDataCatalog.cs",
+        "Module_Core/Services/Database/Service_VisualCredentialValidator.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldTextColor.cs",
+        "Module_Core/Converters/Converter_QualityHoldToTextColor.cs"
+      ],
+      "wave": "T005-T012"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Renamed single static fields in 8 Module_Core helper, service and converter files",
+      "files": [
+        "Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs",
+        "Module_Core/Helpers/UI/Helper_MaterialIcons.cs",
+        "Module_Core/Services/Service_AppSettings.cs",
+        "Module_Core/Services/Service_LabelViewLauncher.cs",
+        "Module_Core/Services/Database/Service_InforVisualMockDataCatalog.cs",
+        "Module_Core/Services/Database/Service_VisualCredentialValidator.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldTextColor.cs",
+        "Module_Core/Converters/Converter_QualityHoldToTextColor.cs"
+      ],
+      "wave": "T005-T012"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Renamed single static fields in 8 Module_Core helper, service and converter files",
+      "files": [
+        "Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs",
+        "Module_Core/Helpers/UI/Helper_MaterialIcons.cs",
+        "Module_Core/Services/Service_AppSettings.cs",
+        "Module_Core/Services/Service_LabelViewLauncher.cs",
+        "Module_Core/Services/Database/Service_InforVisualMockDataCatalog.cs",
+        "Module_Core/Services/Database/Service_VisualCredentialValidator.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldTextColor.cs",
+        "Module_Core/Converters/Converter_QualityHoldToTextColor.cs"
+      ],
+      "wave": "T005-T012"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Renamed the remaining Module_Core multi-field statics, including DependencyProperty registrations",
+      "files": [
+        "Module_Core/Converters/Converter_DeliveryStatusToBrush.cs",
+        "Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs",
+        "Module_Core/Converters/Converter_VolvoPoStatusToBrush.cs",
+        "Module_Core/Helpers/Database/Helper_Database_Variables.cs",
+        "Module_Core/Converters/Converter_PartIDToQualityHoldBrush.cs",
+        "Module_Core/Converters/Converter_VolvoDiscrepancyBorderBrush.cs",
+        "Module_Core/Helpers/UI/Helper_KeyboardShortcuts.cs",
+        "Module_Core/Helpers/UI/Helper_UI_ThemeTextBrush.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs",
+        "Module_Core/Services/Authentication/Service_Authentication.cs",
+        "Module_Core/Services/Authentication/Service_UserPrivileges.cs",
+        "Module_Core/Services/Database/Service_ErrorHandler.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "wave": "T013-T026"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Renamed the 25 Module_Receiving private static fields",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Services/Service_ReceivingValidation.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T027-T033"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Renamed the 25 Module_Receiving private static fields",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Services/Service_ReceivingValidation.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T027-T033"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Renamed the 25 Module_Receiving private static fields",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Services/Service_ReceivingValidation.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T027-T033"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Renamed the 25 Module_Receiving private static fields",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Services/Service_ReceivingValidation.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T027-T033"
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Renamed the 25 Module_Receiving private static fields",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Services/Service_ReceivingValidation.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T027-T033"
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Renamed the 25 Module_Receiving private static fields",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Services/Service_ReceivingValidation.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T027-T033"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Renamed the 25 Module_Receiving private static fields",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Services/Service_ReceivingValidation.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T027-T033"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T039": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T040": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T041": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T042": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T043": {
+      "status": "DONE",
+      "did": "Renamed the remaining 47 private static fields across Dunnage, Scanner, Settings, Shared, ShipRec Tools, Deployment, Reconciliation, Reprint and Volvo",
+      "files": [
+        "Module_Dunnage",
+        "Module_Scanner",
+        "Module_Settings.Core",
+        "Module_Shared",
+        "Module_ShipRec_Tools",
+        "MTM_Database_Deployment",
+        "Module_Reconciliation",
+        "Module_Reprint"
+      ],
+      "wave": "T034-T043"
+    },
+    "T044": {
+      "status": "DONE",
+      "did": "Renamed the 35 private static fields in the test project, including 2 reflection field names the rename invalidated",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database",
+        "MTM_Receiving_Application.Tests/Unit/Module_Reconciliation",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools"
+      ],
+      "wave": "T044-T049"
+    },
+    "T045": {
+      "status": "DONE",
+      "did": "Renamed the 35 private static fields in the test project, including 2 reflection field names the rename invalidated",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database",
+        "MTM_Receiving_Application.Tests/Unit/Module_Reconciliation",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools"
+      ],
+      "wave": "T044-T049"
+    },
+    "T046": {
+      "status": "DONE",
+      "did": "Renamed the 35 private static fields in the test project, including 2 reflection field names the rename invalidated",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database",
+        "MTM_Receiving_Application.Tests/Unit/Module_Reconciliation",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools"
+      ],
+      "wave": "T044-T049"
+    },
+    "T047": {
+      "status": "DONE",
+      "did": "Renamed the 35 private static fields in the test project, including 2 reflection field names the rename invalidated",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database",
+        "MTM_Receiving_Application.Tests/Unit/Module_Reconciliation",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools"
+      ],
+      "wave": "T044-T049"
+    },
+    "T048": {
+      "status": "DONE",
+      "did": "Renamed the 35 private static fields in the test project, including 2 reflection field names the rename invalidated",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database",
+        "MTM_Receiving_Application.Tests/Unit/Module_Reconciliation",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools"
+      ],
+      "wave": "T044-T049"
+    },
+    "T049": {
+      "status": "DONE",
+      "did": "Renamed the 35 private static fields in the test project, including 2 reflection field names the rename invalidated",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database",
+        "MTM_Receiving_Application.Tests/Unit/Module_Reconciliation",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools"
+      ],
+      "wave": "T044-T049"
+    },
+    "T050": {
+      "status": "DONE",
+      "did": "Wrote the field-naming rule and its rename ripple into the C# instruction file, and recorded the change in 11 module change logs plus the shell log",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "docs/development/Change-Log.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T050-T053"
+    },
+    "T051": {
+      "status": "DONE",
+      "did": "Wrote the field-naming rule and its rename ripple into the C# instruction file, and recorded the change in 11 module change logs plus the shell log",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "docs/development/Change-Log.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T050-T053"
+    },
+    "T052": {
+      "status": "DONE",
+      "did": "Wrote the field-naming rule and its rename ripple into the C# instruction file, and recorded the change in 11 module change logs plus the shell log",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "docs/development/Change-Log.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T050-T053"
+    },
+    "T053": {
+      "status": "DONE",
+      "did": "Wrote the field-naming rule and its rename ripple into the C# instruction file, and recorded the change in 11 module change logs plus the shell log",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "docs/development/Change-Log.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T050-T053"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Rename with a C#-aware lexer that skips comments, literals, and any identifier preceded by a dot",
+      "why": "A blanket word-boundary rename changed DateTime.Today to DateTime.s_today and rewrote user-facing sentences",
+      "rejected": "Blanket regex rename per file",
+      "by": "agent",
+      "at": "2026-12-01T16:41:13.775Z"
+    },
+    {
+      "decision": "Process interpolated-string holes as code",
+      "why": "Five log messages reference a renamed field inside $ which must follow the rename",
+      "rejected": "Skipping every string literal and patching the five holes by hand",
+      "by": "agent",
+      "at": "2026-12-01T16:41:13.775Z"
+    },
+    {
+      "decision": "Rename cross-file references of a private static inside a partial class, and the two reflection field-name strings",
+      "why": "MainWindow.xaml.cs reads s_navRoutes declared in MainWindow.Search.cs, and SearchDestinationCatalogTests reaches the field with GetField",
+      "rejected": "Leaving them and accepting a broken build",
+      "by": "agent",
+      "at": "2026-12-01T16:41:13.775Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "All 183 reported fields carry their new name and no old name survives in code",
+      "result": "0 declarations missing the new name; leftovers are comment and string text only"
+    },
+    {
+      "what": "Renamed code preserves every string literal and comment",
+      "result": "The first attempt corrupted prose such as the _database sentence; reverted and redone with a C# lexer that skips comments and literals"
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 45.3,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:45.09",
+      "commit": "5cfefe43",
+      "tree": "e2c25aa3ad960c553c5b726a86e004f22d717f68"
+    },
+    {
+      "what": "test suite",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 56.2,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1612, Skipped:   274, Total:  1886, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "e2c25aa3ad960c553c5b726a86e004f22d717f68"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "No pre-change build and test baseline was captured before editing, so the 1612 passing tests are asserted equal to the baseline rather than proven equal",
+      "step": "implement"
+    },
+    {
+      "note": "Only Change-Log.md was authored per module; the full mandatory Documentation set is deferred to spec 017 FR-008",
+      "step": "implement"
+    }
+  ],
+  "coverage": {
+    "FR-001": {
+      "tests": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs::Catalog_ShouldOfferNoRetiredPageOrInnerStep_AndEverySettingsDestinationShouldResolve"
+      ]
+    },
+    "FR-002": {
+      "assumes": "No test drives ViewModel_DatabaseDeployment; verified by build plus a source check that the generated property names are unchanged"
+    },
+    "FR-004": {
+      "assumes": "Generated property names are checked by the compiler, which binds every x:Bind in the deployment tool views"
+    },
+    "FR-003": {
+      "assumes": "No public member was renamed; verified by a source check that only private members changed"
+    }
+  },
+  "step_summaries": {
+    "specify": {
+      "summary": "Renamed 183 private fields to the repo naming rule across 94 files, with the build green and 1612 tests passing"
+    }
+  },
+  "last_action": "implement complete: 183 renames verified, build 0 errors, suite 1612 passed / 0 failed",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches Module_Core/Services/Authentication/Service_Authentication.cs, Module_Core/Services/Authentication/Service_UserPrivileges.cs"
+    ]
+  },
+  "convergeStartedAt": "2026-12-01T16:43:29.278Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T16:43:29.429Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T16:43:45.181Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -1,0 +1,816 @@
+{
+  "workflow": "speckit",
+  "specName": "017-convention-guardrails-and-docs",
+  "branch": "017-convention-guardrails-and-docs",
+  "selectedAt": "2026-12-01T17:50:02.126Z",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T19:34:12.636Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.194Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.194Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.195Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.195Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.195Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.196Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.196Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.196Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.197Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.197Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.197Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.198Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.198Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.198Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.199Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.199Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.199Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.200Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.200Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.200Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.201Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.201Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.201Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.201Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.202Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.202Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.202Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.203Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.203Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.205Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:34:13.294Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T19:35:11.892Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T19:35:12.495Z"
+    }
+  ],
+  "telemetryInstanceId": "5a433ccb-2e00-4bf0-bc86-c3410a170590",
+  "workingBranch": "convention-fix-pass-1",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Wrote and proved nine convention guards in ConventionGuardTests.cs (each fails on an injected violation, names file and line, and passes again on revert); created 16 module Guardrails.md files, per-module change-log entries, docs/development/Application-Conventions.md, a Convention Guardrails section in copilot-instructions.md, and reconciled all 1,940 convention rows to 1,656 fixed / 254 false / 8 accepted / 22 stale.",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs",
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "Module_Core/Themes/LabelArtworkPalette.xaml",
+        "App.xaml",
+        "docs/development/Application-Conventions.md",
+        ".github/copilot-instructions.md",
+        "csharp-xaml-graph.false-findings.md",
+        "specs/CONVENTION-REMEDIATION-RUN-ORDER.md"
+      ],
+      "wave": "T001-T030"
+    }
+  },
+  "verified": [
+    {
+      "what": "solution builds with 0 errors and 0 warnings",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 43.3,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:43.06",
+      "commit": "5cfefe43",
+      "tree": "56f1c7dcee09821bdfee679af1826711026509e9"
+    },
+    {
+      "what": "nine convention guards pass",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --no-build --nologo --filter FullyQualifiedName~ConventionGuardTests",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.6,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 919 ms - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "56f1c7dcee09821bdfee679af1826711026509e9"
+    },
+    {
+      "what": "full suite passes",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --no-build --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.8,
+      "result": "  Skipped MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCoverage.DunnageStoredProcedureTests.Types_GetDeleteImpact_ShouldCountPartsQueueAndHistoryRows [1 ms] ·   Skipped MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCoverage.DunnageStoredProcedureTests.NoLabelParts_Set_ShouldAddAndRemoveTheFlag [1 ms] · Passed!  - Failed:     0, Passed:  1648, Skipped:   274, Total:  1922, Duration: 3 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "56f1c7dcee09821bdfee679af1826711026509e9"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "dotnet test without --no-build fails at build time with PRI175 'user-mapped section open' on the test project, before any test runs. Not caused by this work: the suite is green at 1648 passed / 274 skipped against the built assembly. It reproduces after clearing the test project's PRI files, shutting down the build servers, stopping an orphaned testhost, and with the app closed, so it needs a separate look at the test project's PRI staging."
+    },
+    {
+      "note": "Two guards were falsely green when first written and are only trustworthy because the injection proof caught them: the private-static-field regex could not match a typed declaration and so matched nothing, and the async-suffix guard flagged 663 rows until scoped to the main project with the MediatR Handle exemption. Both are fixed and re-proved."
+    },
+    {
+      "note": "Six real colour literals the original scan never reported (the three gold GlowBrush values in the receiving review and workflow views) were found by the new guard, not by the scanner, and moved into LabelArtworkPalette.xaml. The scanner is therefore not exhaustive for that rule."
+    }
+  ],
+  "convergeStartedAt": "2026-12-01T19:35:12.016Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T19:35:12.167Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T19:35:12.756Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

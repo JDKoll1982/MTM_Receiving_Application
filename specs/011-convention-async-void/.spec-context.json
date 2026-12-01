@@ -1,0 +1,386 @@
+{
+  "workflow": "companion",
+  "specName": "Convention Cleanup 4 — `async void` in View Models",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T17:03:55.572Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:03:56.737Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:03:56.738Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:01.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:01.626Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.063Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.064Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.064Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.064Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.478Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.478Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.883Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.883Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.883Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.884Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:04:02.977Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T17:05:57.047Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-01T17:05:57.653Z"
+    }
+  ],
+  "unattended": true,
+  "telemetryInstanceId": "2c558dd6-4faa-4582-8297-2dd812db8dba",
+  "size": "normal",
+  "currentTask": null,
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Confirmed the ten documented event handlers and located every call site of the six true findings",
+      "files": [
+        "specs/011-convention-async-void/research.md"
+      ],
+      "wave": "T000-T001"
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Confirmed the ten documented event handlers and located every call site of the six true findings",
+      "files": [
+        "specs/011-convention-async-void/research.md"
+      ],
+      "wave": "T000-T001"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Converted the receiving PO entry initialisation to async Task and discarded explicitly from its constructor caller",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs"
+      ],
+      "wave": "T002-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Converted the receiving PO entry initialisation to async Task and discarded explicitly from its constructor caller",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs"
+      ],
+      "wave": "T002-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Converted the three Volvo shipment members to Task, keeping the generated AddPartCommand and RemovePartCommand names",
+      "files": [
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs"
+      ],
+      "wave": "T004-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Converted the three Volvo shipment members to Task, keeping the generated AddPartCommand and RemovePartCommand names",
+      "files": [
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs"
+      ],
+      "wave": "T004-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Converted the three Volvo shipment members to Task, keeping the generated AddPartCommand and RemovePartCommand names",
+      "files": [
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs"
+      ],
+      "wave": "T004-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Converted the three Volvo shipment members to Task, keeping the generated AddPartCommand and RemovePartCommand names",
+      "files": [
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs"
+      ],
+      "wave": "T004-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Converted both tool activations to ActivateViewAsync and discarded explicitly in the host",
+      "files": [
+        "Module_ShipRec_Tools/ViewModels/ViewModel_Tool_LotMarking.cs",
+        "Module_ShipRec_Tools/ViewModels/ViewModel_Tool_WeldedCoils.cs",
+        "Module_ShipRec_Tools/Views/View_ShipRecTools_Main.xaml.cs"
+      ],
+      "wave": "T008-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Converted both tool activations to ActivateViewAsync and discarded explicitly in the host",
+      "files": [
+        "Module_ShipRec_Tools/ViewModels/ViewModel_Tool_LotMarking.cs",
+        "Module_ShipRec_Tools/ViewModels/ViewModel_Tool_WeldedCoils.cs",
+        "Module_ShipRec_Tools/Views/View_ShipRecTools_Main.xaml.cs"
+      ],
+      "wave": "T008-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Added the async void rule and its discard idiom to the C# instruction file, logged three module change notes and recorded the Volvo decision",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_ShipRec_Tools/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Decisions.md"
+      ],
+      "wave": "T010-T013"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Added the async void rule and its discard idiom to the C# instruction file, logged three module change notes and recorded the Volvo decision",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_ShipRec_Tools/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Decisions.md"
+      ],
+      "wave": "T010-T013"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Added the async void rule and its discard idiom to the C# instruction file, logged three module change notes and recorded the Volvo decision",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_ShipRec_Tools/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Decisions.md"
+      ],
+      "wave": "T010-T013"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Added the async void rule and its discard idiom to the C# instruction file, logged three module change notes and recorded the Volvo decision",
+      "files": [
+        ".github/instructions/languages/csharp.instructions.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_ShipRec_Tools/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Decisions.md"
+      ],
+      "wave": "T010-T013"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Keep the method names AddPart, RemovePart and UpdatePartSuggestionsAsync rather than force AddPartAsync",
+      "why": "CommunityToolkit strips a trailing Async from a RelayCommand target, so AddPartAsync still generates AddPartCommand and no binding or CanExecute call changes; the observed finding is async void, not a missing suffix",
+      "rejected": "Renaming to AddPartAsyncCommand call sites, which do not exist",
+      "by": "agent",
+      "at": "2026-12-01T17:04:10.340Z"
+    },
+    {
+      "decision": "Discard explicitly with _ = from a constructor and from a generated partial void",
+      "why": "Neither caller can await, and both converted methods already catch their own failures",
+      "rejected": "Making the constructor async or the partial method async, neither of which compiles",
+      "by": "agent",
+      "at": "2026-12-01T17:04:10.340Z"
+    },
+    {
+      "decision": "Keep the host code-behind synchronous and discard the two tool activations",
+      "why": "Making UpdateActiveViewStatus async void would add a new async void to code-behind for no gain, and each activation reports its own failures",
+      "rejected": "async void UpdateActiveViewStatus",
+      "by": "agent",
+      "at": "2026-12-01T17:04:10.340Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "No async void remains in any view model",
+      "result": "0 hits across Module_Receiving, Module_ShipRec_Tools and Module_Volvo view-model folders"
+    },
+    {
+      "what": "The ten documented event handlers still compile as async void",
+      "result": "All ten present and unchanged; they are the shape the rule permits"
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 37.8,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:37.55",
+      "commit": "5cfefe43",
+      "tree": "ed2da131bbb9ecb822e2171434759c5d4b844486"
+    },
+    {
+      "what": "test suite",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 65.1,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1612, Skipped:   274, Total:  1886, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "ed2da131bbb9ecb822e2171434759c5d4b844486"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "The scan reported 16 rows and 10 were event handlers, but the codebase holds more async void event handlers than the scan listed, so the rule is documented rather than enforced by count",
+      "step": "implement"
+    }
+  ],
+  "coverage": {
+    "FR-001": {
+      "assumes": "Verified by source scan: no async void remains in the three view-model folders, and the build binds every call site"
+    },
+    "FR-002": {
+      "assumes": "The ten handlers are documented in research.md with their registration line; no test asserts a handler signature"
+    },
+    "FR-003": {
+      "assumes": "No success-path behaviour changed; each conversion altered the return type and the caller only"
+    },
+    "FR-004": {
+      "assumes": "The generated command names are unchanged because the toolkit strips a trailing Async; verified by the build"
+    },
+    "FR-005": {
+      "assumes": "Each converted method keeps its existing try/finally; only the initialisation gained a catch that already existed"
+    }
+  },
+  "step_summaries": {
+    "specify": {
+      "summary": "Converted six async void view-model methods to Task, keeping ten genuine event handlers as they were"
+    }
+  },
+  "last_action": "implement complete: 6 conversions verified, build 0 errors, suite 1612 passed / 0 failed",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches Module_Core/Data/Authentication/Dao_User.cs, Module_Core/Services/Authentication/Service_AuthCredentialProtection.cs, Module_Core/Services/Authentication/Service_Authentication.cs and 2 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-01T17:05:57.167Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T17:05:57.319Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T17:05:57.960Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

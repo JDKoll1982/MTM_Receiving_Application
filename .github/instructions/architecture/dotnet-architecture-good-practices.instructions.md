@@ -5,17 +5,18 @@ applyTo: "**/*.cs,**/*.csproj,**/Program.cs,**/*.razor"
 <!-- 
 [DOC-META-START]
 - File Name: dotnet-architecture-good-practices.instructions.md
-- Description: DDD, SOLID, and .NET good-practice guidelines for building robust, maintainable systems.
-- Last Updated: 2026-08-28
+- Description: DDD, SOLID, and .NET good-practice guidelines for building robust, maintainable systems, including the before-you-delete-a-type check.
+- Last Updated: 2026-12-01
 - Quick TOC:
-  - Line 5: # DDD Systems & .NET Guidelines
-  - Line 9: ## MANDATORY THINKING PROCESS
-  - Line 33: ## Core Principles
-  - Line 73: ## DDD & .NET Standards
-  - Line 112: ## Implementation Guidelines
-  - Line 163: ## Testing Guidelines
-  - Line 201: ## Quality Checklist
-  - Line 267: ## CRITICAL REMINDERS
+  - Line 24: # DDD Systems & .NET Guidelines
+  - Line 28: ## MANDATORY THINKING PROCESS
+  - Line 52: ## Core Principles
+  - Line 92: ## DDD & .NET Standards
+  - Line 131: ## Implementation Guidelines
+  - Line 182: ## Deleting Code That Looks Unused (MediatR dispatch, test-only use, Compile Remove, string-key pages)
+  - Line 205: ## Testing Guidelines
+  - Line 243: ## Quality Checklist
+  - Line 309: ## CRITICAL REMINDERS
 - Critical Notes: Mandatory thinking process — show analysis, review against guidelines, and validate the plan before coding.
 [DOC-META-END]
 -->
@@ -177,6 +178,29 @@ When implementing solutions, **ALWAYS follow this process**:
 * Domain rules are properly encapsulated.
 * Financial calculations maintain precision.
 * Security and compliance requirements are satisfied.
+
+## Deleting Code That Looks Unused
+
+Before deleting a type or member an analysis tool reports as unreferenced, prove it is unreachable.
+Two patterns make a live type look dead:
+
+- **MediatR dispatch.** A handler is resolved from the container by interface, so its type name never
+  appears at a call site. Search for the **request** type it handles, not the handler type. A
+  handler whose request is constructed anywhere is live.
+- **Test-only use.** An analysis run that excludes test projects reports a type used only by its
+  tests. Search the test project before deleting.
+
+Two more make dead code invisible instead of obvious:
+
+- **A `<Compile Remove>` entry.** A type excluded from compilation in the project file is dead by
+  construction. Delete it and the exclusion line together, rather than leaving a file that looks
+  like code but is never built.
+- **A page reached by a string key.** A navigation or title table that names a view by string does
+  not keep the view alive. Search for the type as an expression, not only as a `new`.
+
+When a deletion orphans a second member, delete that one in the same change. A helper whose only
+caller is the removed method, or a model whose only consumer was the removed helper, is part of the
+same defect.
 
 ## Testing Guidelines
 

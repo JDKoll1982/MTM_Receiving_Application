@@ -1,6 +1,6 @@
 # Guardrails
 
-Last Updated: 2026-11-12
+Last Updated: 2026-12-01
 
 ## Do
 
@@ -10,6 +10,11 @@ Last Updated: 2026-11-12
 - Keep every outcome named, counted, and reachable from the day summary.
 - Keep the module's own data access, procedures and settings keys.
 - Add a test for any behaviour change, and keep the reference case green.
+- Name a type ramp rung for every text or glyph size: `FontSize="{StaticResource FontSizeBody}"`.
+  Never write `FontSize="14"`. See `.github/instructions/architecture/xaml-typography.instructions.md`.
+- Keep every `Spacing`, `RowSpacing`, `ColumnSpacing`, `Margin` and `Padding` component on the
+  scale `0, 4, 8, 12, 16, 24, 32, 40, 48`. 20 and 28 are off-scale. See
+  `.github/instructions/architecture/xaml-spacing.instructions.md`.
 
 ## Do not
 

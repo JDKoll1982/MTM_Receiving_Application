@@ -1,0 +1,954 @@
+{
+  "workflow": "speckit",
+  "specName": "Convention Cleanup 6 — Test Method Names",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T17:54:26.607Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.828Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.828Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.829Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.829Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.829Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.830Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.830Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.831Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.831Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.832Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.832Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.834Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.835Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.835Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.835Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.836Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.836Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.836Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.837Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.837Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.837Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.838Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.838Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.838Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.839Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.839Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.839Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.840Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.840Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.840Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.840Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.841Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.841Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.841Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.842Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.842Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.842Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.842Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.843Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.843Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T040",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.843Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T041",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.844Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.844Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T043",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.844Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:00:35.946Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T18:01:48.537Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:01:49.147Z"
+    }
+  ],
+  "telemetryInstanceId": "8216c626-db35-49f5-95a1-9c89a7d77704",
+  "unattended": true,
+  "currentTask": null,
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T039": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T040": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T041": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T042": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    },
+    "T043": {
+      "status": "DONE",
+      "did": "Renamed all 455 naming.test-method rows to the three-part form (281 mechanical qualifier split, 141 body-read condition, 33 scope/theory form); 0 originals remain and the suite is unchanged at 1639 passed.",
+      "files": [
+        "MTM_Receiving_Application.Tests/**",
+        "MTM_Receiving_Application.Tests/README.md",
+        ".github/instructions/testing/testing-strategy.instructions.md",
+        "docs/development/Change-Log.md",
+        "specs/013-convention-test-method-names/tasks.md"
+      ],
+      "wave": "T000-T043"
+    }
+  },
+  "verified": [
+    {
+      "what": "test project builds with 0 errors",
+      "command": "dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 27.3,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:27.08",
+      "commit": "5cfefe43",
+      "tree": "a9079a0022ea08a21648ec2456f614b3a98d00bd"
+    },
+    {
+      "what": "suite passes with the same count",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 31.9,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1639, Skipped:   274, Total:  1913, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "a9079a0022ea08a21648ec2456f614b3a98d00bd"
+    }
+  ],
+  "convergeStartedAt": "2026-12-01T18:01:48.659Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T18:01:48.802Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T18:01:49.423Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

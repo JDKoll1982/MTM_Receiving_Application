@@ -1,0 +1,735 @@
+{
+  "workflow": "speckit",
+  "specName": "Convention Cleanup 9 — Colours Come From The Theme",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T18:28:38.411Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.923Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.923Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.924Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.925Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.925Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.926Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.926Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.927Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.928Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.929Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.930Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.930Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.930Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.931Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.931Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.932Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.932Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.934Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.934Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.934Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.935Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.935Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.936Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.936Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:38.936Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:28:39.037Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T18:30:09.354Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T18:30:10.037Z"
+    }
+  ],
+  "telemetryInstanceId": "2a5d3c6d-d994-443d-a9d5-004275a47baa",
+  "currentTask": null,
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Moved all 20 live colour literals out of pages onto OverlayScrims.xaml (8 brushes, Light/Dark) and ChartPalette.xaml (10 theme-neutral series brushes), plus SystemFillColorCriticalBrush and TextOnAccentFillColorPrimaryBrush; recorded the two PaneDisplayMode=Left sites as accepted deviations with inline rationale and a Decisions.md entry.",
+      "files": [
+        "Module_Core/Themes/OverlayScrims.xaml",
+        "Module_Core/Themes/ChartPalette.xaml",
+        "App.xaml",
+        "MainWindow.xaml",
+        "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md",
+        ".github/instructions/architecture/xaml-theme-resources.instructions.md",
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/Change-Log.md"
+      ],
+      "wave": "T000-T026"
+    }
+  },
+  "verified": [
+    {
+      "what": "solution builds with 0 errors and 0 warnings",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 35.3,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:35.07",
+      "commit": "5cfefe43",
+      "tree": "d234f1a8bcea0ad8eb2fd12e8976dc700b1bd80e"
+    },
+    {
+      "what": "suite passes",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 47.4,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1639, Skipped:   274, Total:  1913, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "d234f1a8bcea0ad8eb2fd12e8976dc700b1bd80e"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "FR-008 and SC-005 are not satisfied: no light or dark screenshot exists for any converted surface because this environment has no desktop. Two conversions change rendering by design (the white card background is now theme-aware, so it turns dark in the dark theme), so the visual pass is real outstanding work."
+    },
+    {
+      "note": "SC-001 is not met for one row: View_Reporting_PreviewDialog.xaml was deleted by spec 010, so its reported literal no longer exists to convert. The other 20 live sites are clean."
+    },
+    {
+      "note": "SC-002's expectation holds: both PaneDisplayMode=Left sites remain and are recorded as accepted deviations, with the rationale inline and in Module_Settings.Core Decisions.md."
+    },
+    {
+      "note": "Judgement call worth review: the three scrim alphas (#CC/#99/#66) were kept as three distinct family members rather than collapsed to WinUI's single SmokeFillColorDefaultBrush, so each dialog keeps its current dimming depth. FR-001's 'a scrim is one colour' was read as 'one place', not 'one value'."
+    }
+  ],
+  "convergeStartedAt": "2026-12-01T18:30:09.484Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T18:30:09.674Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T18:30:10.492Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

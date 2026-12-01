@@ -9,7 +9,7 @@ namespace MTM_Database_Deployment.Services;
 /// </summary>
 public sealed class Service_DeploymentSettings
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
+    private static readonly JsonSerializerOptions s_serializerOptions = new()
     {
         WriteIndented = true,
         PropertyNameCaseInsensitive = true
@@ -60,7 +60,7 @@ public sealed class Service_DeploymentSettings
         try
         {
             var json = File.ReadAllText(SettingsPath);
-            var settings = JsonSerializer.Deserialize<Model_ConnectionSettings>(json, SerializerOptions);
+            var settings = JsonSerializer.Deserialize<Model_ConnectionSettings>(json, s_serializerOptions);
             return settings ?? new Model_ConnectionSettings();
         }
         catch (Exception)
@@ -73,7 +73,7 @@ public sealed class Service_DeploymentSettings
     {
         try
         {
-            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(settings, SerializerOptions));
+            File.WriteAllText(SettingsPath, JsonSerializer.Serialize(settings, s_serializerOptions));
         }
         catch (Exception)
         {

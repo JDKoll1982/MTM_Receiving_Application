@@ -7,14 +7,14 @@ applyTo: 'MTM_Receiving_Application.Tests/**/*.cs,**/*Tests.cs'
 [DOC-META-START]
 - File Name: testing-strategy.instructions.md
 - Description: Testing strategy for MTM Receiving Application covering unit-vs-integration decisions, naming, fixtures, and validation expectations.
-- Last Updated: 2026-08-28
+- Last Updated: 2026-12-01
 - Quick TOC:
-  - Line 6-9: # MTM Testing Strategy
-  - Line 10-19: ## Core Rules
-  - Line 20-28: ## Decision Guide
-  - Line 29-35: ## Repository Patterns
-  - Line 36-39: ## Validation
-- Critical Notes: Use xUnit with FluentAssertions; integration tests use IAsyncLifetime and prefix disposable data with TEST-.
+  - Line 21: # MTM Testing Strategy
+  - Line 25-41: ## Core Rules
+  - Line 42-50: ## Decision Guide
+  - Line 51-57: ## Repository Patterns
+  - Line 58-61: ## Validation
+- Critical Notes: Use xUnit with FluentAssertions; integration tests use IAsyncLifetime and prefix disposable data with TEST-; test names need three underscore parts.
 [DOC-META-END]
 -->
 
@@ -29,7 +29,14 @@ Use this file for test-writing work in the repository.
 - Use integration tests for DAOs, concrete database interactions, and behavior that depends on real
   infrastructure wiring.
 - Keep tests narrow and behavior-based. Do not write one oversized test per class.
-- Use method names in the form `MethodName_ShouldResult_WhenCondition`.
+- Use method names in the form `MethodName_ShouldResult_WhenCondition`. Three underscore-separated
+  parts are mandatory — the convention scanner reports a two-part name as `naming.test-method`.
+- Two alternative third parts are accepted when a condition is not the honest description:
+  - Scope form: `Sanitize_ShouldNormalizeTwoSegmentLayouts_ForEachTwoSegmentLocation`
+  - Theory form: `TryEvaluate_ShouldApplyStandardPrecedence_ForEachExpression`
+- Read the arrange block before naming a test. Never invent a `_When…` suffix; a guessed condition
+  misdescribes the test, and the scanner cannot tell the difference.
+- Never use the `MethodName_Scenario_ExpectedBehavior` order — the result belongs in the middle.
 - Do not add Arrange/Act/Assert comments unless a test is unusually hard to follow.
 
 ## Decision Guide

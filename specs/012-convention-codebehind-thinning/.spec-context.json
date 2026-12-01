@@ -1,0 +1,1782 @@
+{
+  "workflow": "companion",
+  "specName": "Convention Cleanup 5 — Code-Behind Is Wiring Only",
+  "branch": "convention-fix-pass-1",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T17:38:37.393Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T000",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.502Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.503Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.503Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.857Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.857Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.858Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.858Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.858Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.859Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.859Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.859Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.859Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.860Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.860Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.860Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.860Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.861Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.861Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.861Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.862Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.862Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.862Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.862Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.863Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.863Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:17.863Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:18.236Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:18.237Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:18.237Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:18.237Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:18.238Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:18.238Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.863Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.863Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.864Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.864Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.865Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.865Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.867Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.867Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T040",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.867Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T041",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.868Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:23.869Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T043",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.230Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T044",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.230Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T045",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.231Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T046",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.231Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T047",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.232Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T048",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.232Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T049",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.232Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T050",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.233Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T051",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.233Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T052",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.234Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T053",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.234Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T054",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.235Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T055",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.235Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T056",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.235Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T057",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.236Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T058",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.614Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T059",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.615Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T060",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.616Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T061",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.617Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T062",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.617Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T063",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.618Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T064",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.618Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T065",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.618Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T066",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.619Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T067",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.619Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T068",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.620Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T069",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.620Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T070",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.621Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T071",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.621Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T072",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.997Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T073",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.997Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T074",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.998Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T075",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.998Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T076",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.999Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T077",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:24.999Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T078",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.000Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T079",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.000Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T080",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.001Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T081",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.001Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T082",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.002Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T083",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.002Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T084",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.003Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T085",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.003Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T086",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.004Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T087",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.004Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T088",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.400Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T089",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:51:25.402Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T090",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:52:05.306Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T091",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:52:05.307Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T092",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:52:05.308Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T093",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:52:05.308Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-01T17:52:05.395Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-01T17:54:02.843Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-01T17:54:12.221Z"
+    }
+  ],
+  "telemetryInstanceId": "b3dfa3ea-561f-40f2-8bca-738d119a3806",
+  "unattended": true,
+  "size": "oversized",
+  "currentTask": null,
+  "task_summaries": {
+    "T000": {
+      "status": "DONE",
+      "did": "Classified all 90 findings by marker analysis: 11 hold real logic, 65 are view work, 14 are single guards; recorded the classification and the exclusion list",
+      "files": [
+        "specs/012-convention-codebehind-thinning/csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T000-T002"
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "Classified all 90 findings by marker analysis: 11 hold real logic, 65 are view work, 14 are single guards; recorded the classification and the exclusion list",
+      "files": [
+        "specs/012-convention-codebehind-thinning/csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T000-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Classified all 90 findings by marker analysis: 11 hold real logic, 65 are view work, 14 are single guards; recorded the classification and the exclusion list",
+      "files": [
+        "specs/012-convention-codebehind-thinning/csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T000-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Reviewed every Module_Settings page: all 24 findings are hub-card navigation, guards, or fixed-window sizing, so all are recorded as view work in the false-findings report",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T003-T025"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Reviewed the six small single-purpose pages: navigation and dialog dismissal only, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T026-T031"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Reviewed the six small single-purpose pages: navigation and dialog dismissal only, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T026-T031"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Reviewed the six small single-purpose pages: navigation and dialog dismissal only, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T026-T031"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Reviewed the six small single-purpose pages: navigation and dialog dismissal only, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T026-T031"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Reviewed the six small single-purpose pages: navigation and dialog dismissal only, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T026-T031"
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Reviewed the six small single-purpose pages: navigation and dialog dismissal only, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T026-T031"
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T039": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T040": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T041": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T042": {
+      "status": "DONE",
+      "did": "Reviewed the reprint, shared and Volvo pages: navigation, dialog plumbing and modal window construction, recorded as view work except the image-lightbox path guard",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T032-T042"
+    },
+    "T043": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T044": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T045": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T046": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T047": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T048": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T049": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T050": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T051": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T052": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T053": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T054": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T055": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T056": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T057": {
+      "status": "DONE",
+      "did": "Reviewed the 15 ShipRec Tools pages: tool host wiring, pickers and dialogs, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T043-T057"
+    },
+    "T058": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T059": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T060": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T061": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T062": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T063": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T064": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T065": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T066": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T067": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T068": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T069": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T070": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T071": {
+      "status": "DONE",
+      "did": "Converted the four Receiving code-behinds that held real logic and recorded the ten that hold data-grid and dialog view work",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingPoNumber.cs"
+      ],
+      "wave": "T058-T071"
+    },
+    "T072": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T073": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T074": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T075": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T076": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T077": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T078": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T079": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T080": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T081": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T082": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T083": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T084": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T085": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T086": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T087": {
+      "status": "DONE",
+      "did": "Reviewed the 16 Dunnage pages: wizard step visibility, dialog draft reading, layout measurement and pickers, recorded as view work",
+      "files": [
+        "csharp-xaml-graph.false-findings.md"
+      ],
+      "wave": "T072-T087"
+    },
+    "T088": {
+      "status": "DONE",
+      "did": "Converted the Scanner workbench padding-rule transform to the shared parser and recorded its dialog content building as view work",
+      "files": [
+        "Module_Scanner/Views/View_Scanner_Workbench.xaml.cs"
+      ],
+      "wave": "T088-T089"
+    },
+    "T089": {
+      "status": "DONE",
+      "did": "Converted the Scanner workbench padding-rule transform to the shared parser and recorded its dialog content building as view work",
+      "files": [
+        "Module_Scanner/Views/View_Scanner_Workbench.xaml.cs"
+      ],
+      "wave": "T088-T089"
+    },
+    "T090": {
+      "status": "DONE",
+      "did": "Documented what legitimately belongs in code-behind and what must move in the MVVM instructions, added the dialog view-model close rule, and logged three module change notes plus the parser decision",
+      "files": [
+        ".github/instructions/architecture/mvvm-pattern.instructions.md",
+        ".github/instructions/architecture/winui3-dialog-window-patterns.instructions.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Scanner/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Decisions.md"
+      ],
+      "wave": "T090-T093"
+    },
+    "T091": {
+      "status": "DONE",
+      "did": "Documented what legitimately belongs in code-behind and what must move in the MVVM instructions, added the dialog view-model close rule, and logged three module change notes plus the parser decision",
+      "files": [
+        ".github/instructions/architecture/mvvm-pattern.instructions.md",
+        ".github/instructions/architecture/winui3-dialog-window-patterns.instructions.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Scanner/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Decisions.md"
+      ],
+      "wave": "T090-T093"
+    },
+    "T092": {
+      "status": "DONE",
+      "did": "Documented what legitimately belongs in code-behind and what must move in the MVVM instructions, added the dialog view-model close rule, and logged three module change notes plus the parser decision",
+      "files": [
+        ".github/instructions/architecture/mvvm-pattern.instructions.md",
+        ".github/instructions/architecture/winui3-dialog-window-patterns.instructions.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Scanner/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Decisions.md"
+      ],
+      "wave": "T090-T093"
+    },
+    "T093": {
+      "status": "DONE",
+      "did": "Documented what legitimately belongs in code-behind and what must move in the MVVM instructions, added the dialog view-model close rule, and logged three module change notes plus the parser decision",
+      "files": [
+        ".github/instructions/architecture/mvvm-pattern.instructions.md",
+        ".github/instructions/architecture/winui3-dialog-window-patterns.instructions.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Scanner/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Decisions.md"
+      ],
+      "wave": "T090-T093"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Put the one padding parser on Model_SharedLookupPrefixPaddingRule rather than in a Receiving view model",
+      "why": "Module_Scanner must not reference Module_Receiving and Receiving must not reference Scanner, so Module_Shared is the only place both already depend on",
+      "rejected": "A Receiving view-model method that Scanner could not reach, which is how the three copies arose",
+      "by": "agent",
+      "at": "2026-12-01T17:52:48.994Z"
+    },
+    {
+      "decision": "Extract FormatPONumber into Helper_ReceivingPoNumber instead of widening Model_ReceivingLoad.NormalizePoNumber",
+      "why": "The two rules differ on a bare PO prefix without a hyphen; widening the model's rule would change stored-value normalisation outside this spec's scope",
+      "rejected": "Merging the two rules and accepting the behaviour change",
+      "by": "agent",
+      "at": "2026-12-01T17:52:48.994Z"
+    },
+    {
+      "decision": "Keep the 65 view-composition code-behinds as they are and report them as false findings",
+      "why": "Deleting the counted branches would require a view model to hold XAML controls or a page to lose an owner-window guard; both are defects the MVVM rules exist to prevent",
+      "rejected": "Chasing the 80 percent statement-reduction target by moving UI composition into view models",
+      "by": "agent",
+      "at": "2026-12-01T17:52:48.994Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "The one padding-rule parser behaves as all three previous copies did",
+      "result": "7 ParseMany tests cover case-insensitive names, numbers written as text, shipped defaults, non-array roots, malformed JSON and the usable-rule filter; AppliesTo is case-insensitive so the normalised prefix cannot change a match"
+    },
+    {
+      "what": "The canonical PO-number rule survived the move unchanged",
+      "result": "11 FormatCanonical cases cover zero-padding, both prefixes, the blanket B suffix, unrecognised shapes and blank input"
+    },
+    {
+      "what": "The canonical lookup value trims and falls back as the two handlers did",
+      "result": "4 CanonicalValue cases cover resolved-wins, formatted-fallback, trimming and neither-present"
+    },
+    {
+      "what": "All 90 findings were classified before any code changed",
+      "result": "Marker analysis over every file: 11 hold real logic, 65 hold UI composition, 14 are single guards"
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Receiving_Application.slnx --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 24.6,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:24.31",
+      "commit": "5cfefe43",
+      "tree": "7d55ee528967ac64cd02e6f072b0938d44a8306c"
+    },
+    {
+      "what": "test suite",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo -v q",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 42.4,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1639, Skipped:   274, Total:  1913, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "5cfefe43",
+      "tree": "7d55ee528967ac64cd02e6f072b0938d44a8306c"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "SC-004 asks for an 80 percent reduction in reported statements; the reachable figure is far lower because 65 of 90 files hold UI composition the rule mis-classifies, so the criterion as written cannot be met without breaking MVVM",
+      "step": "implement"
+    },
+    {
+      "note": "SC-005 asks for each converted page to be opened and its primary action performed; only a build and the test suite were run, so the four converted Receiving and Scanner pages are verified by compile and tests, not by hand",
+      "step": "implement"
+    },
+    {
+      "note": "Model_ReceivingLoad.NormalizePoNumber and Helper_ReceivingPoNumber.FormatCanonical now hold two near-identical PO rules that differ on a bare PO prefix; merging them is a behaviour decision left to a follow-up",
+      "step": "implement"
+    },
+    {
+      "note": "Converge left the 65 view-composition findings unbuilt by design: they are reported as false findings rather than converted, so this spec ends at implemented with SC-004 and SC-005 unmet"
+    }
+  ],
+  "coverage": {
+    "FR-001": {
+      "assumes": "Met for the 11 files that hold logic; the 65 view-composition files are documented as false findings rather than converted"
+    },
+    "FR-002": {
+      "assumes": "The moved logic landed in view models and shared models; no new service was introduced"
+    },
+    "FR-003": {
+      "assumes": "The three control code-behinds and the guard, picker, layout and navigation categories are recorded in the false-findings report"
+    },
+    "FR-004": {
+      "tests": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingPoNumberTests.cs::FormatCanonical_ShouldZeroPadAndNormaliseThePrefix_WhenTheInputIsRecognised"
+      ]
+    },
+    "FR-005": {
+      "assumes": "No new view model or DI registration was needed; every moved member used an existing dependency"
+    },
+    "FR-006": {
+      "tests": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Shared/Models/Model_SharedLookupPrefixPaddingRuleParseManyTests.cs::ParseMany_ShouldKeepOnlyUsableRules_WhenSomeConfiguredRulesCannotPad"
+      ]
+    },
+    "FR-007": {
+      "assumes": "Written rule, not code; recorded in mvvm-pattern and winui3-dialog-window-patterns instructions plus three change logs"
+    },
+    "SC-004": {
+      "assumes": "Not met; recorded as a concern"
+    }
+  },
+  "step_summaries": {
+    "specify": {
+      "summary": "Moved four files' real logic into view models and one shared parser with 27 new tests, and reported the 65 view-composition findings as false"
+    }
+  },
+  "last_action": "implement complete: build 0 errors, suite 1639 passed / 0 failed, 65 findings reported false",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches Module_Core/Data/Authentication/Dao_User.cs, Module_Core/Services/Authentication/Service_AuthCredentialProtection.cs, Module_Core/Services/Authentication/Service_Authentication.cs and 2 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-01T17:54:02.961Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-01T17:54:03.091Z",
+      "by": "extension",
+      "finishedAt": "2026-12-01T17:54:12.474Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

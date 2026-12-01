@@ -6,19 +6,23 @@ applyTo: "**/*.cs"
 [DOC-META-START]
 - File Name: csharp.instructions.md
 - Description: C# development instructions covering latest language features, naming, formatting, nullable types, and ASP.NET Core patterns.
-- Last Updated: 2026-08-28
+- Last Updated: 2026-12-01
 - Quick TOC:
-  - Line 5-6: # C# Development
-  - Line 7-10: ## C# Instructions
-  - Line 11-16: ## General Instructions
-  - Line 17-22: ## Naming Conventions
-  - Line 23-32: ## Formatting
-  - Line 33-40: ## Project Setup and Structure
-  - Line 41-46: ## Nullable Reference Types
-  - Line 47-54: ## Data Access Patterns
-  - Line 55-62: ## Authentication and Authorization
-  - Line 63-70: ## Validation and Error Handling
-  - Line 71-78: ## API Versioning and Documentation
+  - Line 30: # C# Development
+  - Line 32: ## C# Instructions
+  - Line 36: ## General Instructions (async void is for event handlers only, discard explicitly)
+  - Line 50: ## Naming Conventions (field prefixes `_`/`s_`/`t_`, `[ObservableProperty]`, rename ripple)
+  - Line 68: ## Formatting (file-scoped namespace rule, `.editorconfig` style)
+  - Line 81: ## Project Setup and Structure
+  - Line 89: ## Nullable Reference Types
+  - Line 95: ## Data Access Patterns
+  - Line 103: ## Authentication and Authorization
+  - Line 111: ## Validation and Error Handling
+  - Line 119: ## API Versioning and Documentation
+  - Line 127: ## Logging and Monitoring
+  - Line 135: ## Testing
+  - Line 146: ## Performance Optimization
+  - Line 154: ## Deployment and DevOps
 - Critical Notes: Always use the latest C# (currently C# 14) and add XML doc comments to all public APIs.
 [DOC-META-END]
 -->
@@ -34,17 +38,40 @@ applyTo: "**/*.cs"
 - Write code with good maintainability practices, including comments on why certain design decisions were made.
 - Handle edge cases and write clear exception handling.
 - For libraries or external dependencies, mention their usage and purpose in comments.
+- `async void` is correct only for an event handler: a method attached with `+=`, named in XAML
+  markup, or overriding a framework event. Every other asynchronous method returns `Task` and ends
+  with `Async`.
+- A caller that cannot await, such as a constructor or a generated `partial void`, discards
+  explicitly: `_ = DoWorkAsync();`. The method keeps its own `try`/`catch` so nothing escapes.
+- A caller that can await does await. Do not discard from an `async Task` event handler.
+- Renaming a `[RelayCommand]` target from `FooAsync` to `Foo` does not change the generated
+  command name: the generator strips a trailing `Async`, so `FooCommand` is stable either way.
 
 ## Naming Conventions
 
 - Follow PascalCase for component names, method names, and public members.
-- Use camelCase for private fields and local variables.
 - Prefix interface names with "I" (e.g., IUserService).
+- A private instance field is `_` followed by camelCase: `_receivingService`, `_isBusy`.
+- A private static field is `s_` followed by camelCase: `s_navRoutes`, `s_defaultBrush`.
+- A thread-static field is `t_` followed by camelCase.
+- A `const` is PascalCase, with no prefix. `const` is not a field, so `s_` does not apply.
+- A local variable and a parameter stay plain camelCase, with no prefix.
+- A public, protected, or internal member keeps PascalCase and takes no prefix.
+- An `[ObservableProperty]` backing field is `_camelCase`. The CommunityToolkit.Mvvm generator
+  strips the leading underscore and capitalises the first letter, so `_preferredServer` generates
+  the public property `PreferredServer`.
+- A private static field referenced from a sibling file of the same partial class is renamed in
+  every file of that class in the same change.
+- A test that reaches a private field by name uses reflection, so a rename updates the string in
+  `GetField("...")` too.
 
 ## Formatting
 
 - Apply code-formatting style defined in `.editorconfig`.
-- Prefer file-scoped namespace declarations and single-line using directives.
+- A file declares its namespace with the file-scoped form, `namespace My.Name.Space;`. Two namespace
+  blocks in one file is the only exception, and it says why in a comment.
+- Prefer single-line using directives, placed above the namespace declaration or directly below it,
+  matching the file's existing order.
 - Insert a newline before the opening curly brace of any code block (e.g., after `if`, `for`, `while`, `foreach`, `using`, `try`, etc.).
 - Ensure that the final return statement of a method is on its own line.
 - Use pattern matching and switch expressions wherever possible.

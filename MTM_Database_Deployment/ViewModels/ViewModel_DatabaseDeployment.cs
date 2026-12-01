@@ -30,109 +30,109 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     private Model_DeploymentPlan? _plan;
 
     [ObservableProperty]
-    private string preferredServer = string.Empty;
+    private string _preferredServer = string.Empty;
 
     [ObservableProperty]
-    private string fallbackServer = string.Empty;
+    private string _fallbackServer = string.Empty;
 
     [ObservableProperty]
-    private double port = 3306;
+    private double _port = 3306;
 
     [ObservableProperty]
-    private string database = string.Empty;
+    private string _database = string.Empty;
 
     [ObservableProperty]
-    private int databaseIndex;
+    private int _databaseIndex;
 
     [ObservableProperty]
-    private string userName = string.Empty;
+    private string _userName = string.Empty;
 
     [ObservableProperty]
-    private string password = string.Empty;
+    private string _password = string.Empty;
 
     [ObservableProperty]
-    private int stepIndex;
+    private int _stepIndex;
 
     [ObservableProperty]
-    private string stepTitle = "Step 1 of 3 - Connect to the database";
+    private string _stepTitle = "Step 1 of 3 - Connect to the database";
 
     [ObservableProperty]
-    private string stepHint =
+    private string _stepHint =
         "This tool brings the MTM database up to date. It only adds what is missing - it never removes "
         + "your records.";
 
     [ObservableProperty]
-    private bool isBusy;
+    private bool _isBusy;
 
     [ObservableProperty]
-    private bool isConnected;
+    private bool _isConnected;
 
     [ObservableProperty]
-    private bool hasChecked;
+    private bool _hasChecked;
 
     [ObservableProperty]
-    private string connectionHeadline = "Not connected yet";
+    private string _connectionHeadline = "Not connected yet";
 
     [ObservableProperty]
-    private string connectionDetail =
+    private string _connectionDetail =
         "Press Connect and we will check the database for you. You do not need to change anything on this page.";
 
     [ObservableProperty]
-    private string changeHeadline = "Nothing checked yet";
+    private string _changeHeadline = "Nothing checked yet";
 
     [ObservableProperty]
-    private string changeDetail = "Connect first, then press Check the database.";
+    private string _changeDetail = "Connect first, then press Check the database.";
 
     [ObservableProperty]
-    private string safetyLine = "Your records are kept. Nothing is deleted.";
+    private string _safetyLine = "Your records are kept. Nothing is deleted.";
 
     [ObservableProperty]
-    private bool removeDatabaseOnlyObjects;
+    private bool _removeDatabaseOnlyObjects;
 
     [ObservableProperty]
-    private bool confirmRebuild;
+    private bool _confirmRebuild;
 
     [ObservableProperty]
-    private int modeIndex;
+    private int _modeIndex;
 
     [ObservableProperty]
-    private string resultHeadline = string.Empty;
+    private string _resultHeadline = string.Empty;
 
     [ObservableProperty]
-    private string resultDetail = string.Empty;
+    private string _resultDetail = string.Empty;
 
     [ObservableProperty]
-    private string resultGlyph = GlyphCheck;
+    private string _resultGlyph = GlyphCheck;
 
     [ObservableProperty]
-    private bool hasResult;
+    private bool _hasResult;
 
     [ObservableProperty]
-    private bool resultIsFailure;
+    private bool _resultIsFailure;
 
     [ObservableProperty]
-    private string progressMessage = string.Empty;
+    private string _progressMessage = string.Empty;
 
     [ObservableProperty]
-    private string technicalDetails = string.Empty;
+    private string _technicalDetails = string.Empty;
 
     [ObservableProperty]
-    private string logText = string.Empty;
+    private string _logText = string.Empty;
 
     [ObservableProperty]
-    private string reportPath = string.Empty;
+    private string _reportPath = string.Empty;
 
     [ObservableProperty]
-    private string serverDetail = string.Empty;
+    private string _serverDetail = string.Empty;
 
     [ObservableProperty]
-    private string signInMessage = "Not checked yet.";
+    private string _signInMessage = "Not checked yet.";
 
     [ObservableProperty]
-    private string signInGlyph = GlyphLock;
+    private string _signInGlyph = GlyphLock;
 
     [ObservableProperty]
-    private string signInSummary = "Sign in";
+    private string _signInSummary = "Sign in";
 
     public ObservableCollection<Model_ChangeGroup> ChangeGroups { get; } = new();
 
