@@ -109,6 +109,11 @@ Rules that are wrong for this codebase. Do not "fix" them. Full justification pe
 | `async.no-async-void` | 10 | Real event handlers in views and the shell |
 | `naming.banned-abbreviation` | 3 | Domain terms (`PO`, `Qty`) that appear in the ERP |
 | `di.centralised-registration` | 1 | A registration that must be module-local |
+| `workflow.fire-and-forget` | 630 | Moq `ReturnsAsync` setups in tests, not unawaited calls |
+| `workflow.catch-all` | 45 | Deliberate non-fatal fallbacks, each carrying a comment stating why |
+| `workflow.uncovered-throw` | 30 | The enclosing `catch (Exception)` covers them; the rest are guards meant to escape |
+| `workflow.placeholder` | 16 | `ConvertBack` → `NotImplementedException` is the one-way converter idiom; the last is a tracking TODO |
+| `workflow.swallowed-catch` | 12 | Narrow typed catches over fallback paths, each with a defined recovery |
 
 ## Running the guards
 

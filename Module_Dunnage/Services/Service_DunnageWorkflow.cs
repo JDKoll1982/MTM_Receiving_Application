@@ -497,7 +497,7 @@ public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
             );
     }
 
-    public void AddCurrentLoadToSession()
+    public async Task AddCurrentLoadToSessionAsync()
     {
         try
         {
@@ -515,7 +515,7 @@ public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
         }
         catch (Exception ex)
         {
-            _errorHandler.HandleErrorAsync(
+            await _errorHandler.HandleErrorAsync(
                 "Error adding load to session",
                 Enum_ErrorSeverity.Medium,
                 ex,

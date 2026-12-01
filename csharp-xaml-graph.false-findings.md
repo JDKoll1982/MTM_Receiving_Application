@@ -1,7 +1,7 @@
 ﻿# C#/XAML Dependency Graph — False Findings Report
 
 **Date**: 2026-12-01
-**Inputs**: `convention-violations.json` (1,940 convention rows, 15 rules), `cleanup-findings.json` (16 dependency rows)
+**Inputs**: `convention-violations.json` (1,940 convention rows, 15 rules), `cleanup-findings.json` (16 dependency rows), `repo-risks.csv` (782 workflow-logic rows, 7 rules)
 **Method**: for every finding the codebase contradicts, the declaring file and its would-be consumers
 were read and searched. Per the validate skill, the reason the extension produced a row is **not**
 investigated — only where it is wrong and what the code actually says.
@@ -14,7 +14,7 @@ Final state, measured on 2026-12-01 after specs 008–016 ran.
 | --- | --- | --- | --- | --- | --- |
 | Dependency | 16 | 14 | 1 | 1 triaged (cycle) | 0 |
 | Conventions | 1,940 | 1,656 | 254 | 8 | 22 |
-| Workflow Logic | 0 | 0 | 0 | 0 | 0 |
+| Workflow Logic | 782 | 1 | 733 | 48 | 0 |
 
 **Conventions reconciliation**: 1,656 fixed + 254 false + 8 accepted + 22 stale = 1,940. Every rule
 balances; the per-rule table is under [Totals](#totals).
@@ -35,6 +35,9 @@ false count while listing them as false below. Both are corrected above.
 
 **Dependency reconciliation**: 14 fixed by `specs/010-convention-dead-code-removal` + 1 false
 (`RemovePartFromShipmentCommandHandler`) + 1 triaged (`cycle`) = 16.
+
+**Workflow Logic reconciliation**: 1 fixed (`AddCurrentLoadToSessionAsync`) + 733 false + 48 accepted
+deviations = 782.
 
 ---
 
@@ -286,8 +289,142 @@ protect against a missing owner window. Neither is a defect to fix, and the rule
 exempts "the application and the shell window" precisely because view work is legitimate.
 ## Workflow Logic
 
-No workflow sequences were exported in either input file, so there are no rows to check. If a future
-export includes them, add a `## Workflow Logic` section here with the same table shape.
+Input: `repo-risks.csv`, 782 rows over 7 rules. Reconciliation: 1 fixed + 733 false + 48 accepted =
+782.
+
+| Rule | Rows | Verdict | Where the claim does not match the code |
+| --- | --- | --- | --- |
+| `workflow.fire-and-forget` | 631 | 630 false, 1 fixed | 630 are Moq `ReturnsAsync` setups, not unawaited calls |
+| `workflow.catch-all` | 45 | 45 false | Deliberate non-fatal fallbacks, each carrying a comment stating why |
+| `workflow.uncovered-throw` | 30 | 30 false | Enclosed by `catch (Exception)`, or a guard whose escape is the point |
+| `workflow.placeholder` | 16 | 16 false | `ConvertBack` → `NotImplementedException` is the one-way converter idiom |
+| `workflow.swallowed-catch` | 12 | 12 false | Narrow typed catches over fallback paths, each with a defined recovery |
+| `workflow.unenforced-convention` | 45 | 45 accepted | `mvvm.thin-codebehind`, already recorded as wrong for this codebase |
+| `workflow.async-void` | 3 | 3 accepted | Real event handlers and a framework override |
+
+### `workflow.fire-and-forget` — 630 false, 1 fixed
+
+Detail text for 630 of the 631 rows:
+
+```text
+ReturnsAsync runs unawaited, so its failure has nowhere to go.
+```
+
+`ReturnsAsync` is a **Moq setup call**, not an invocation returning a `Task`. The rule appears to
+treat any identifier ending in `Async` as an unawaited task. Example,
+`MTM_Receiving_Application.Tests/Unit/Module_Dunnage/Services/Service_DunnageSettingsTests.cs:17`:
+
+```csharp
+settingsCore
+    .Setup(service =>
+        service.GetSettingAsync("Dunnage", It.IsAny<string>(), It.IsAny<int?>())
+    )
+    .ReturnsAsync(new Model_Dao_Result<Model_SettingsValue> { Success = false });
+```
+
+All 630 are under `MTM_Receiving_Application.Tests/**`.
+
+The one true positive was `Module_Dunnage/Services/Service_DunnageWorkflow.cs:518`: a `void` method
+called `_errorHandler.HandleErrorAsync(...)` without awaiting, so a failure in the handler had
+nowhere to go. Fixed by making the method `AddCurrentLoadToSessionAsync()` — declared `Task` on
+`IService_DunnageWorkflow` — and awaiting the handler. The method had no callers, so no call site
+changed.
+
+### `workflow.catch-all` — 45 false
+
+Every row is a `catch` with no exception type in a path that is deliberately non-fatal, and each is
+adjacent to a comment stating the intent. `App.xaml.cs:149`:
+
+```csharp
+catch
+{
+    // Logging must never mask or replace the original failure.
+}
+```
+
+`App.xaml.cs:235` (`// Window is already closed or closing.`),
+`Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs:654`
+(`// Never fail a data call because debug diagnostics failed.`), and
+`Module_Receiving/Services/Service_ReceivingValidation.cs:57,69` (return a documented setting
+fallback) are the same shape. A `catch (Exception)` that routes to an error handler is the
+repository's documented pattern, not a defect.
+
+### `workflow.uncovered-throw` — 30 false
+
+The rule reports `InvalidOperationException` as "not named by the enclosing catch" even when the
+enclosing handler is `catch (Exception)`, which covers it.
+`Module_Receiving/Data/Dao_ReceivingLoad.cs:167` throws inside a `try` whose handler at line 174 is:
+
+```csharp
+catch (Exception ex)
+{
+    await transaction.RollbackAsync();
+    return Model_Dao_Result_Factory.Failure<int>($"Failed to save loads: {ex.Message}", ex);
+}
+```
+
+The same shape covers `Dao_ReceivingLabelData.cs:196,353,410,421,462,485,512`,
+`Dao_ReconciliationInforVisual.cs:315,323`, `MTM_Database_Deployment/Services/Service_SchemaComparer.cs:64`
+and `Helper_SqlQueryLoader.cs:70`.
+
+The remainder must propagate and already sit inside a `catch (Exception)` or a guard that fails
+loudly: `Dao_InforVisualPart.cs:40,50` and the PO/Receiver/Connection twins are the constitutional
+`ApplicationIntent=ReadOnly` guard; `Service_SessionManager.cs:58,95` and
+`Helper_SqlQueryLoader.cs:80` are re-throws from inside a `catch` block;
+`Helper_PrinterDevMode.cs:94` raises `Win32Exception` when the driver reports no settings size.
+
+### `workflow.placeholder` — 16 false
+
+Fifteen rows are converters whose `ConvertBack` is unimplemented, for example
+`Module_Core/Converters/Converter_BooleanToVisibility.cs:18`:
+
+```csharp
+public object ConvertBack(
+    object? value,
+    Type targetType,
+    object? parameter,
+    string language
+)
+{
+    throw new NotImplementedException();
+}
+```
+
+`ConvertBack` is never called for a one-way binding, and throwing from it is the standard
+`IValueConverter` idiom. The sixteenth row, `Module_Core/Behaviors/AuditBehavior.cs:25`, is a
+working method carrying a tracking comment (`// TODO: Replace with authenticated user from
+IService_Authentication`); it does not throw and is not a placeholder step.
+
+### `workflow.swallowed-catch` — 12 false
+
+Each is a narrow, type-named catch over a list of candidate paths or a cancellation path.
+`Module_Core/Services/Authentication/Service_AuthCredentialProtection.cs:159,160` sits inside a
+`foreach` over fallback secret locations, where a read failure moves to the next candidate:
+
+```csharp
+catch (IOException) { }
+catch (UnauthorizedAccessException) { }
+```
+
+Lines 212, 213, 225, 226, 240 and 241 fall back from the machine scope to the user scope and to a
+best-effort file write. `Service_SoftwareVersionMonitor.cs:296` catches `OperationCanceledException`
+on the cancelled timeout task. `Model_ReceivingLoad.cs:419` catches `JsonException` on malformed
+preset JSON and falls through to an empty default set. The two test rows at
+`Service_AuthCredentialProtectionTests.cs:96,97` mirror the production fallback.
+
+### `workflow.unenforced-convention` — 45 accepted
+
+All 45 report `mvvm.thin-codebehind`, already listed above as wrong for this codebase. Sampling
+confirms the code is control-tree work: `Module_Dunnage/Views/View_Dunnage_ReviewView.xaml.cs`
+holds `DataGrid` sorting and column-direction bookkeeping.
+
+### `workflow.async-void` — 3 accepted
+
+All three are event handlers or framework overrides, which cannot return `Task`:
+`App.xaml.cs:160` overrides `OnLaunched`; `Service_SoftwareVersionMonitor.cs:92` is subscribed to
+`_monitoringTimer.Tick`; `View_Reprint_ModulePage.xaml.cs:53` is subscribed to
+`ViewModel.ReprintCompleted`. `async.no-async-void` is already recorded as a false rule above.
+
 
 ---
 
@@ -343,3 +480,16 @@ rows listed above:
 | `xaml.pane-display-auto` | 2 | 0 | 0 | 2 | 0 | spec 016 — accepted deviation |
 | `di.centralised-registration` | 1 | 0 | 1 | 0 | 0 | reported here |
 | **Total** | **1,940** | **1,656** | **254** | **8** | **22** | |
+
+Workflow Logic rows, from `repo-risks.csv`:
+
+| Rule | Rows | Fixed | False | Accepted | Stale | Handled by |
+| --- | --- | --- | --- | --- | --- | --- |
+| `workflow.fire-and-forget` | 631 | 1 | 630 | 0 | 0 | reported here |
+| `workflow.catch-all` | 45 | 0 | 45 | 0 | 0 | reported here |
+| `workflow.unenforced-convention` | 45 | 0 | 0 | 45 | 0 | accepted deviation |
+| `workflow.uncovered-throw` | 30 | 0 | 30 | 0 | 0 | reported here |
+| `workflow.placeholder` | 16 | 0 | 16 | 0 | 0 | reported here |
+| `workflow.swallowed-catch` | 12 | 0 | 12 | 0 | 0 | reported here |
+| `workflow.async-void` | 3 | 0 | 0 | 3 | 0 | accepted deviation |
+| **Total** | **782** | **1** | **733** | **48** | **0** | |

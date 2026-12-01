@@ -29,5 +29,5 @@ public interface IService_DunnageWorkflow
 
     public Task<Model_Dao_Result<int>> ClearLabelDataAsync(bool clearAllRows = false);
     public Task<bool> HasActiveLabelDataAsync();
-    public void AddCurrentLoadToSession();
+    public Task AddCurrentLoadToSessionAsync();
 }
