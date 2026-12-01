@@ -23,20 +23,20 @@
         MinWidth="860"
         MaxWidth="940">
         <ScrollViewer MaxHeight="720" Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-            <StackPanel Spacing="16">
+            <StackPanel Spacing="{StaticResource SpacingRoomy}">
                 
                 <Border
-                    Padding="18"
+                    Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="10">
-                    <Grid ColumnSpacing="16">
+                    <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Spacing="6">
+                        <StackPanel Spacing="{StaticResource SpacingSnug}">
                             <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="{x:Bind ViewModel.Heading}" />
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.Subheading}" />
                             <TextBlock
@@ -62,17 +62,17 @@
 
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Lines}">
                     <ItemsRepeater.Layout>
-                        <StackLayout Spacing="12" />
+                        <StackLayout Spacing="{StaticResource SpacingDefault}" />
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="models:Model_Tool_MaterialAvailabilityIncomingLine">
                             <Border
-                                Padding="16"
+                                Padding="{StaticResource PaddingSection}"
                                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="10">
-                                <Grid ColumnSpacing="16" RowSpacing="10">
+                                <Grid ColumnSpacing="{StaticResource SpacingRoomy}" RowSpacing="{StaticResource SpacingDefault}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
@@ -85,7 +85,7 @@
                                     <StackPanel
                                         Grid.Row="0"
                                         Grid.Column="0"
-                                        Spacing="4">
+                                        Spacing="{StaticResource SpacingHairline}">
                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind PurchaseOrderLineDisplay}" />
                                         <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind VendorName}" />
                                     </StackPanel>
@@ -94,7 +94,7 @@
                                         Grid.Row="0"
                                         Grid.Column="1"
                                         HorizontalAlignment="Right"
-                                        Spacing="2">
+                                        Spacing="{StaticResource SpacingHairline}">
                                         <TextBlock
                                             HorizontalAlignment="Right"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -111,29 +111,29 @@
                                     <Grid
                                         Grid.Row="1"
                                         Grid.ColumnSpan="2"
-                                        ColumnSpacing="18">
+                                        ColumnSpacing="{StaticResource SpacingRoomy}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" Spacing="2">
+                                        <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
                                             <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Date" />
                                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind DateDisplay}" />
                                         </StackPanel>
-                                        <StackPanel Grid.Column="1" Spacing="2">
+                                        <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingHairline}">
                                             <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Received" />
                                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ReceivedQtyDisplay}" />
                                         </StackPanel>
-                                        <StackPanel Grid.Column="2" Spacing="2">
+                                        <StackPanel Grid.Column="2" Spacing="{StaticResource SpacingHairline}">
                                             <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Ordered" />
                                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind OrderedQtyDisplay}" />
                                         </StackPanel>
                                         <StackPanel
                                             Grid.Column="3"
                                             HorizontalAlignment="Right"
-                                            Spacing="2">
+                                            Spacing="{StaticResource SpacingHairline}">
                                             <TextBlock
                                                 HorizontalAlignment="Right"
                                                 Style="{StaticResource CaptionTextBlockStyle}"

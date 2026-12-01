@@ -33,7 +33,7 @@ public partial class App : Application
     /// clearing does not finish in this window, the app fails fast to Exit() so the
     /// process can never linger after the last window closes.
     /// </summary>
-    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan s_shutdownTimeout = TimeSpan.FromSeconds(8);
 
     /// <summary>
     /// Gets the main window for the application.
@@ -240,11 +240,11 @@ public partial class App : Application
         // Bound the graceful cleanup: a slow or hung step must never keep the process
         // alive after the last window closes, so fail-fast to Exit() below.
         var cleanup = RunShutdownCleanupAsync(reason);
-        var completed = await Task.WhenAny(cleanup, Task.Delay(ShutdownTimeout));
+        var completed = await Task.WhenAny(cleanup, Task.Delay(s_shutdownTimeout));
         if (completed != cleanup)
         {
             Log.Warning(
-                $"App shutdown cleanup did not finish within {ShutdownTimeout.TotalSeconds:0} seconds; forcing exit."
+                $"App shutdown cleanup did not finish within {s_shutdownTimeout.TotalSeconds:0} seconds; forcing exit."
             );
         }
 

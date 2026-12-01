@@ -5,12 +5,12 @@ namespace MTM_Receiving_Application.Module_Dunnage.Helpers;
 
 public static class Helper_DunnagePoNumber
 {
-    private static readonly Regex ValidPoRegex = new(
+    private static readonly Regex s_validPoRegex = new(
         @"^(PO-)?\d{1,6}[Bb]?$",
         RegexOptions.IgnoreCase
     );
 
-    private static readonly Regex PoNumberPartRegex = new(
+    private static readonly Regex s_poNumberPartRegex = new(
         @"^(\d{1,6})([Bb]?)$",
         RegexOptions.None
     );
@@ -38,7 +38,7 @@ public static class Helper_DunnagePoNumber
             numberPart = trimmed;
         }
 
-        var match = PoNumberPartRegex.Match(numberPart);
+        var match = s_poNumberPartRegex.Match(numberPart);
         if (!match.Success)
         {
             return trimmed;
@@ -51,6 +51,6 @@ public static class Helper_DunnagePoNumber
 
     public static bool IsValidLookupInput(string? input)
     {
-        return string.IsNullOrWhiteSpace(input) is false && ValidPoRegex.IsMatch(input.Trim());
+        return string.IsNullOrWhiteSpace(input) is false && s_validPoRegex.IsMatch(input.Trim());
     }
 }

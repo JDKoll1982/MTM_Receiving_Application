@@ -8,7 +8,7 @@
     UseSystemFocusVisuals="False">
     <Grid
         x:Name="ScrimGrid"
-        Background="#CC000000"
+        Background="{ThemeResource OverlayScrimStrongBrush}"
         Tapped="OnScrimTapped">
         <Grid x:Name="ImageContainer" Margin="48">
             <Image

@@ -35,7 +35,7 @@
                         Padding="12"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                         CornerRadius="6">
-                        <StackPanel Spacing="6">
+                        <StackPanel Spacing="8">
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />

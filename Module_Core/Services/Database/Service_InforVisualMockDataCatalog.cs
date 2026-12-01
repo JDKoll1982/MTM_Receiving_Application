@@ -18,7 +18,7 @@ public class Service_InforVisualMockDataCatalog : IService_InforVisualMockDataCa
     private const string CatalogPath = "Module_Settings.Core/Defaults/inforvisual-mock-data.json";
     private const string RuntimeCatalogPath =
         "Module_Settings.Core/Defaults/inforvisual.mock-runtime.json";
-    private static readonly JsonSerializerOptions SerializerOptions = new()
+    private static readonly JsonSerializerOptions s_serializerOptions = new()
     {
         PropertyNameCaseInsensitive = true,
         WriteIndented = true,
@@ -165,7 +165,7 @@ public class Service_InforVisualMockDataCatalog : IService_InforVisualMockDataCa
 
             NormalizeCatalog(runtimeCatalog);
 
-            var serializedCatalog = JsonSerializer.Serialize(runtimeCatalog, SerializerOptions);
+            var serializedCatalog = JsonSerializer.Serialize(runtimeCatalog, s_serializerOptions);
             foreach (var path in ResolveWritableCatalogPaths(RuntimeCatalogPath))
             {
                 var directory = Path.GetDirectoryName(path);
@@ -223,7 +223,7 @@ public class Service_InforVisualMockDataCatalog : IService_InforVisualMockDataCa
             var json = File.ReadAllText(absolutePath);
             var catalog = JsonSerializer.Deserialize<Model_InforVisualMockDataCatalog>(
                 json,
-                SerializerOptions
+                s_serializerOptions
             );
 
             if (catalog is null)

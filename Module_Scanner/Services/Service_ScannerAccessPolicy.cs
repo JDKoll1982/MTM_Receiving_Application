@@ -18,7 +18,7 @@ namespace MTM_Receiving_Application.Module_Scanner.Services;
 /// </summary>
 public class Service_ScannerAccessPolicy : IService_ScannerAccessPolicy
 {
-    private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan s_cacheLifetime = TimeSpan.FromSeconds(30);
 
     private readonly IService_SettingsCoreFacade _settingsCore;
     private readonly IService_LoggingUtility _logger;
@@ -131,7 +131,7 @@ public class Service_ScannerAccessPolicy : IService_ScannerAccessPolicy
     {
         employeeNumbers = _cachedEmployeeNumbers ?? Array.Empty<int>();
         return _cachedEmployeeNumbers is not null
-            && DateTime.UtcNow - _cachedAtUtc < CacheLifetime;
+            && DateTime.UtcNow - _cachedAtUtc < s_cacheLifetime;
     }
 
     private void Cache(IReadOnlyList<int> employeeNumbers)

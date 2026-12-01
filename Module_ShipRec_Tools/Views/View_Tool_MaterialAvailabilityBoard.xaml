@@ -16,7 +16,7 @@
         <!--  Shared part card: used by the flat list and by each location group  -->
         <DataTemplate x:Key="MaterialAvailabilityCardTemplate" x:DataType="models:Model_Tool_MaterialAvailabilityCard">
                             <Border
-                                Padding="10"
+                                Padding="12"
                                 HorizontalAlignment="Stretch"
                                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -27,7 +27,7 @@
                                 HorizontalContentAlignment="Stretch"
                                 IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}">
                                 <Expander.Header>
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="auto" />
                                             <RowDefinition Height="auto" />
@@ -40,13 +40,13 @@
                                         <Border
                                             Grid.Row="0"
                                             Grid.Column="0"
-                                            Margin="0,6,0,6"
-                                            Padding="6"
+                                            Margin="0,8,0,8"
+                                            Padding="8"
                                             Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
                                             CornerRadius="8">
-                                            <StackPanel Spacing="4">
+                                            <StackPanel Spacing="{StaticResource SpacingHairline}">
                                                 <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind PartId}" />
                                                 <TextBlock
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -63,8 +63,8 @@
                                             Grid.Row="0"
                                             Grid.RowSpan="2"
                                             Grid.Column="1"
-                                            Margin="0,6,0,6"
-                                            Padding="6"
+                                            Margin="0,8,0,8"
+                                            Padding="8"
                                             Background="{ThemeResource LayerFillColorDefaultBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
@@ -72,8 +72,8 @@
 
                                             <Grid
                                                 VerticalAlignment="Stretch"
-                                                ColumnSpacing="6"
-                                                RowSpacing="6">
+                                                ColumnSpacing="{StaticResource SpacingSnug}"
+                                                RowSpacing="{StaticResource SpacingSnug}">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="*" />
                                                     <RowDefinition Height="Auto" />
@@ -85,7 +85,7 @@
                                                 <Border
                                                     Grid.Row="0"
                                                     Grid.Column="0"
-                                                    Padding="6"
+                                                    Padding="8"
                                                     VerticalAlignment="Stretch"
                                                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -117,7 +117,7 @@
                                                 <Border
                                                     Grid.Row="0"
                                                     Grid.Column="1"
-                                                    Padding="6"
+                                                    Padding="8"
                                                     VerticalAlignment="Stretch"
                                                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -165,19 +165,19 @@
 
                                         <Border
                                             Grid.Row="1"
-                                            Margin="0,0,0,6"
-                                            Padding="6"
+                                            Margin="0,0,0,8"
+                                            Padding="8"
                                             Background="{ThemeResource ControlFillColorDefaultBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
                                             CornerRadius="8">
-                                            <StackPanel Spacing="8">
-                                                <Grid ColumnSpacing="6">
+                                            <StackPanel Spacing="{StaticResource SpacingSnug}">
+                                                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
-                                                    <StackPanel Grid.Column="0" Spacing="4">
+                                                    <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
                                                         <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Next Run Summary" />
                                                         <TextBlock
                                                             Style="{StaticResource BodyTextBlockStyle}"
@@ -187,7 +187,7 @@
 
                                                 </Grid>
                                                 <Border
-                                                    Padding="8,6"
+                                                    Padding="8,8"
                                                     Background="{ThemeResource SystemFillColorAttentionBackgroundBrush}"
                                                     BorderBrush="{ThemeResource SystemFillColorCautionBrush}"
                                                     BorderThickness="1"
@@ -204,8 +204,8 @@
                                     </Grid>
                                 </Expander.Header>
 
-                                <StackPanel Margin="0,6,0,0" Spacing="6">
-                                    <StackPanel Spacing="8">
+                                <StackPanel Margin="0,8,0,0" Spacing="{StaticResource SpacingSnug}">
+                                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Current Locations" />
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -214,12 +214,12 @@
                                             Visibility="{x:Bind HasCurrentLocations, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
                                         <ItemsRepeater ItemsSource="{x:Bind CurrentLocations, Mode=OneTime}" Visibility="{x:Bind HasCurrentLocations, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}}">
                                             <ItemsRepeater.Layout>
-                                                <StackLayout Spacing="8" />
+                                                <StackLayout Spacing="{StaticResource SpacingSnug}" />
                                             </ItemsRepeater.Layout>
                                             <ItemsRepeater.ItemTemplate>
                                                 <DataTemplate x:DataType="models:Model_Tool_MaterialAvailabilityLocation">
                                                     <Border
-                                                        Padding="10,8"
+                                                        Padding="12,8"
                                                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                         BorderThickness="1"
@@ -245,7 +245,7 @@
                                         </ItemsRepeater>
                                     </StackPanel>
 
-                                    <StackPanel Spacing="8">
+                                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -265,36 +265,36 @@
                                             Text="No inbound material found for this part."
                                             Visibility="{x:Bind HasIncomingSupply, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
                                         <Border
-                                            Padding="6"
+                                            Padding="8"
                                             Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                             BorderThickness="1"
                                             CornerRadius="8"
                                             Visibility="{x:Bind HasIncomingSupply, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <StackPanel Spacing="8">
-                                                <Grid ColumnSpacing="16">
+                                            <StackPanel Spacing="{StaticResource SpacingSnug}">
+                                                <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="Auto" />
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
-                                                    <StackPanel Grid.Column="0" Spacing="2">
+                                                    <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
                                                         <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Received" />
                                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind IncomingRollup.ReceivedQtyDisplay}" />
                                                     </StackPanel>
-                                                    <StackPanel Grid.Column="1" Spacing="2">
+                                                    <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingHairline}">
                                                         <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Ordered" />
                                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind IncomingRollup.OrderedQtyDisplay}" />
                                                     </StackPanel>
-                                                    <StackPanel Grid.Column="2" Spacing="2">
+                                                    <StackPanel Grid.Column="2" Spacing="{StaticResource SpacingHairline}">
                                                         <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Remaining" />
                                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind IncomingRollup.RemainingQtyDisplay}" />
                                                     </StackPanel>
                                                     <StackPanel
                                                         Grid.Column="3"
                                                         HorizontalAlignment="Right"
-                                                        Spacing="2">
+                                                        Spacing="{StaticResource SpacingHairline}">
                                                         <TextBlock
                                                             HorizontalAlignment="Right"
                                                             Style="{StaticResource CaptionTextBlockStyle}"
@@ -314,7 +314,7 @@
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                     Style="{StaticResource CaptionTextBlockStyle}"
                                                     Text="{x:Bind IncomingRollup.PercentCompleteSummary}" />
-                                                <StackPanel Spacing="2">
+                                                <StackPanel Spacing="{StaticResource SpacingHairline}">
                                                     <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Expected delivery" />
                                                     <TextBlock
                                                         Style="{StaticResource BodyTextBlockStyle}"
@@ -334,7 +334,7 @@
                                         </Border>
                                     </StackPanel>
 
-                                    <StackPanel Spacing="8">
+                                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Associated Parts" />
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -343,27 +343,27 @@
                                             Visibility="{x:Bind HasAssociatedPartRuns, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
                                         <ItemsRepeater ItemsSource="{x:Bind AssociatedPartRuns, Mode=OneTime}" Visibility="{x:Bind HasAssociatedPartRuns, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}}">
                                             <ItemsRepeater.Layout>
-                                                <StackLayout Spacing="8" />
+                                                <StackLayout Spacing="{StaticResource SpacingSnug}" />
                                             </ItemsRepeater.Layout>
                                             <ItemsRepeater.ItemTemplate>
                                                 <DataTemplate x:DataType="models:Model_Tool_MaterialAvailabilityAssociatedPartRun">
                                                     <Border
-                                                        Padding="10,8"
+                                                        Padding="12,8"
                                                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                                         BorderThickness="1"
                                                         CornerRadius="6">
-                                                        <Grid RowSpacing="6">
+                                                        <Grid RowSpacing="{StaticResource SpacingSnug}">
                                                             <Grid.RowDefinitions>
                                                                 <RowDefinition Height="Auto" />
                                                                 <RowDefinition Height="Auto" />
                                                             </Grid.RowDefinitions>
-                                                            <Grid Grid.Row="0" ColumnSpacing="6">
+                                                            <Grid Grid.Row="0" ColumnSpacing="{StaticResource SpacingSnug}">
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="*" />
                                                                     <ColumnDefinition Width="Auto" />
                                                                 </Grid.ColumnDefinitions>
-                                                                <StackPanel Grid.Column="0" Spacing="2">
+                                                                <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
                                                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind AssociatedPartNumber}" />
                                                                     <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="{x:Bind AssociatedPartDescription}" />
                                                                     <TextBlock
@@ -374,7 +374,7 @@
                                                                 <StackPanel
                                                                     Grid.Column="1"
                                                                     HorizontalAlignment="Right"
-                                                                    Spacing="2">
+                                                                    Spacing="{StaticResource SpacingHairline}">
                                                                     <TextBlock
                                                                         HorizontalAlignment="Right"
                                                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -397,15 +397,15 @@
                                                         <StackPanel
                                                             Grid.Row="1"
                                                             Orientation="Horizontal"
-                                                            Spacing="24">
+                                                            Spacing="{StaticResource SpacingSection}">
                                                             <StackPanel
-                                                                Spacing="2"
+                                                                Spacing="{StaticResource SpacingHairline}"
                                                                 Visibility="{x:Bind HasJobMaterialRequirement, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                                 <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Material required" />
                                                                 <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind JobMaterialRequirementDisplay}" />
                                                             </StackPanel>
                                                             <StackPanel
-                                                                Spacing="2"
+                                                                Spacing="{StaticResource SpacingHairline}"
                                                                 Visibility="{x:Bind HasJobMaterialRequirement, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                                 <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="Remaining after run" />
                                                                 <TextBlock
@@ -441,17 +441,17 @@
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="8">
-            <Grid ColumnSpacing="16">
+            <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Spacing="8">
+                <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingSnug}">
                     <StackPanel
                         HorizontalAlignment="Right"
                         Orientation="Horizontal"
-                        Spacing="16">
+                        Spacing="{StaticResource SpacingRoomy}">
                         <!--  Range toggle: warehouse-location mode only  -->
                         <ToggleSwitch
                             x:Name="LocationRangeToggle"
@@ -477,7 +477,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <Grid HorizontalAlignment="Stretch" ColumnSpacing="6">
+                    <Grid HorizontalAlignment="Stretch" ColumnSpacing="{StaticResource SpacingSnug}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -494,7 +494,7 @@
                             VerticalAlignment="Center"
                             Style="{StaticResource BodyStrongTextBlockStyle}"
                             Text="{x:Bind ViewModel.SearchLabel, Mode=OneWay}" />
-                        <Grid Grid.Column="1" ColumnSpacing="6">
+                        <Grid Grid.Column="1" ColumnSpacing="{StaticResource SpacingSnug}">
                             <TextBox
                                 x:Name="SearchBox"
                                 MinWidth="180"
@@ -506,7 +506,7 @@
                                 Visibility="{x:Bind ViewModel.IsSingleLocationSearchVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
                             <!--  Start/Stop range replaces the single box while the range toggle is on  -->
                             <Grid
-                                ColumnSpacing="6"
+                                ColumnSpacing="{StaticResource SpacingSnug}"
                                 Visibility="{x:Bind ViewModel.IsLocationRangeInputVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -553,8 +553,8 @@
                         <Button
                             Grid.Column="4"
                             ToolTipService.ToolTip="Receipt window for the skids / packages count printed on the transaction sheet">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon FontSize="14" Glyph="&#xE787;" />
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                 <TextBlock Text="{x:Bind ViewModel.ReceiptDateRangeButtonLabel, Mode=OneWay}" />
                             </StackPanel>
                             <Button.Flyout>
@@ -562,12 +562,12 @@
                                     <StackPanel
                                         MinWidth="320"
                                         Padding="8"
-                                        Spacing="12">
+                                        Spacing="{StaticResource SpacingDefault}">
                                         <TextBlock
                                             Style="{StaticResource BodyStrongTextBlockStyle}"
                                             Text="Skids / packages received"
                                             TextWrapping="Wrap" />
-                                        <Grid ColumnSpacing="6">
+                                        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
@@ -593,7 +593,7 @@
                                             Style="{StaticResource CaptionTextBlockStyle}"
                                             Text="Leave both dates empty to count today's receipts."
                                             TextWrapping="Wrap" />
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                             <Button
                                                 Click="ApplyReceiptDateRangeButton_Click"
                                                 Content="Apply"
@@ -643,7 +643,7 @@
                     Grid.Column="1"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="8">
+                    Spacing="{StaticResource SpacingSnug}">
                     <Rectangle
                         Width="1"
                         Height="24"
@@ -659,7 +659,7 @@
                         Click="OnHelpClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                     </Button>
                 </StackPanel>
             </Grid>
@@ -668,13 +668,13 @@
 
         <Grid Grid.Row="1">
             <Border
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
                 Visibility="{x:Bind ViewModel.HasCards, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}">
-                <StackPanel Spacing="6">
+                <StackPanel Spacing="{StaticResource SpacingSnug}">
                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="No material cards loaded yet." />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -708,7 +708,7 @@
                 Visibility="{x:Bind ViewModel.ShowGroupedCards, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.CardGroups, Mode=OneWay}">
                     <ItemsRepeater.Layout>
-                        <StackLayout Spacing="4" />
+                        <StackLayout Spacing="{StaticResource SpacingHairline}" />
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="models:Model_Tool_MaterialAvailabilityLocationGroup">
@@ -722,7 +722,7 @@
                                 </Expander.Header>
                                 <ItemsRepeater ItemTemplate="{StaticResource MaterialAvailabilityCardTemplate}" ItemsSource="{x:Bind Cards, Mode=OneTime}">
                                     <ItemsRepeater.Layout>
-                                        <StackLayout Spacing="4" />
+                                        <StackLayout Spacing="{StaticResource SpacingHairline}" />
                                     </ItemsRepeater.Layout>
                                 </ItemsRepeater>
                             </Expander>

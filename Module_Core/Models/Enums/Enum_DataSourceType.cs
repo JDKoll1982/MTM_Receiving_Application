@@ -1,9 +1,7 @@
-﻿namespace MTM_Receiving_Application.Module_Core.Models.Enums
+﻿namespace MTM_Receiving_Application.Module_Core.Models.Enums;
+public enum Enum_DataSourceType
 {
-    public enum Enum_DataSourceType
-    {
-        Memory,
-        CurrentLabels,
-        History,
-    }
+    Memory,
+    CurrentLabels,
+    History,
 }

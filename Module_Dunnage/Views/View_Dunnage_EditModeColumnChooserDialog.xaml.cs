@@ -14,7 +14,7 @@ namespace MTM_Receiving_Application.Module_Dunnage.Views;
 
 public sealed partial class View_Dunnage_EditModeColumnChooserDialog : ContentDialog
 {
-    private static readonly (string Title, string[] Headers)[] GroupDefinitions =
+    private static readonly (string Title, string[] Headers)[] s_groupDefinitions =
     [
         (
             "Editable load fields",
@@ -134,7 +134,7 @@ public sealed partial class View_Dunnage_EditModeColumnChooserDialog : ContentDi
         );
         var groupedHeaders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var (title, headers) in GroupDefinitions)
+        foreach (var (title, headers) in s_groupDefinitions)
         {
             var groupColumns = headers
                 .Where(columnsByHeader.ContainsKey)

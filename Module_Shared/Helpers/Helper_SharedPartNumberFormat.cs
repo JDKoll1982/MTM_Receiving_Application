@@ -20,7 +20,7 @@ namespace MTM_Receiving_Application.Module_Shared.Helpers;
 /// </remarks>
 public static class Helper_SharedPartNumberFormat
 {
-    private static readonly JsonSerializerOptions RulesJsonOptions = new()
+    private static readonly JsonSerializerOptions s_rulesJsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
     };
@@ -128,7 +128,7 @@ public static class Helper_SharedPartNumberFormat
         PaddingRuleJson[]? configured;
         try
         {
-            configured = JsonSerializer.Deserialize<PaddingRuleJson[]>(rulesJson, RulesJsonOptions);
+            configured = JsonSerializer.Deserialize<PaddingRuleJson[]>(rulesJson, s_rulesJsonOptions);
         }
         catch (JsonException)
         {

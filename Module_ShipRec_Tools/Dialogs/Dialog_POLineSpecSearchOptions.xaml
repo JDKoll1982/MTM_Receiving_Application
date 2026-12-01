@@ -11,13 +11,13 @@
     <ScrollViewer
         MaxHeight="640"
         Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-        <StackPanel Spacing="14">
+        <StackPanel Spacing="16">
             
             <TextBlock
                 Style="{StaticResource BodyStrongTextBlockStyle}"
                 Text="Search options" />
 
-            <Grid ColumnSpacing="16" RowSpacing="10">
+            <Grid ColumnSpacing="16" RowSpacing="12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -44,11 +44,11 @@
                     Grid.Row="1"
                     Grid.Column="0"
                     VerticalAlignment="Top"
-                    Margin="0,6,0,0"
+                    Margin="0,8,0,0"
                     Style="{StaticResource BodyStrongTextBlockStyle}"
                     Text="PO Status Filter:" />
                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
-                    <Grid ColumnSpacing="14" RowSpacing="4">
+                    <Grid ColumnSpacing="16" RowSpacing="4">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
@@ -103,7 +103,7 @@
                 Style="{StaticResource BodyStrongTextBlockStyle}"
                 Text="Visible columns" />
 
-            <Grid ColumnSpacing="14" RowSpacing="10">
+            <Grid ColumnSpacing="16" RowSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />

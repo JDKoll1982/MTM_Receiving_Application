@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -357,7 +357,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     /// Uses SearchVolvoPartsQuery for autocomplete functionality
     /// </summary>
     /// <param name="queryText">Search text from AutoSuggestBox</param>
-    public async void UpdatePartSuggestions(string queryText)
+    public async Task UpdatePartSuggestionsAsync(string queryText)
     {
         if (string.IsNullOrWhiteSpace(queryText))
         {
@@ -399,7 +399,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
 
     partial void OnPartSearchTextChanged(string value)
     {
-        UpdatePartSuggestions(value);
+        _ = UpdatePartSuggestionsAsync(value);
     }
 
     #endregion
@@ -531,7 +531,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     /// Adds part to shipment using AddPartToShipmentCommand (CQRS)
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanAddPart))]
-    private async void AddPart()
+    private async Task AddPartAsync()
     {
         if (SelectedPartToAdd == null || string.IsNullOrWhiteSpace(ReceivedSkidsToAdd))
         {
@@ -651,7 +651,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     /// Removes part from shipment using RemovePartFromShipmentCommand (CQRS)
     /// </summary>
     [RelayCommand]
-    private async void RemovePart()
+    private async Task RemovePartAsync()
     {
         if (SelectedPart == null)
         {
@@ -1982,39 +1982,6 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         }
 
         return true;
-    }
-
-    /// <summary>
-    /// Formats JSON array of recipients into Outlook format
-    /// </summary>
-    /// <param name="jsonValue"></param>
-    /// <param name="fallbackValue"></param>
-    private string FormatRecipientsFromJson(string? jsonValue, string fallbackValue)
-    {
-        if (string.IsNullOrWhiteSpace(jsonValue))
-        {
-            return fallbackValue;
-        }
-
-        try
-        {
-            var recipients = System.Text.Json.JsonSerializer.Deserialize<
-                List<Models.Model_EmailRecipient>
-            >(jsonValue);
-            if (recipients == null || recipients.Count == 0)
-            {
-                return fallbackValue;
-            }
-
-            return string.Join("; ", recipients.Select(r => r.ToOutlookFormat()));
-        }
-        catch (Exception ex)
-        {
-            _logger
-                .LogErrorAsync($"Error parsing email recipients JSON: {ex.Message}", ex)
-                .ConfigureAwait(false);
-            return fallbackValue;
-        }
     }
 
     private void ValidateSaveEligibility()

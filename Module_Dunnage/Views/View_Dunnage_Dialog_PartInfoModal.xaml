@@ -22,7 +22,7 @@
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="10">
-                    <StackPanel Spacing="6">
+                    <StackPanel Spacing="8">
                         <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="{x:Bind ViewModel.Heading}" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -68,7 +68,7 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="10">
-                            <Grid ColumnSpacing="16" RowSpacing="10">
+                            <Grid ColumnSpacing="16" RowSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -150,7 +150,7 @@
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="10">
-                            <StackPanel Spacing="10">
+                            <StackPanel Spacing="12">
                                 <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Spec Values" />
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.SpecValues, Mode=OneWay}">
                                     <ItemsRepeater.Layout>

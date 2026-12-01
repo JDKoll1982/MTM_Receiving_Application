@@ -26,7 +26,7 @@
             <StackPanel Spacing="16">
                 
                 <Border
-                    Padding="18"
+                    Padding="16"
                     Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -44,7 +44,7 @@
                         <StackPanel
                             Grid.Row="0"
                             Grid.Column="0"
-                            Spacing="6">
+                            Spacing="8">
                             <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="{x:Bind ViewModel.Heading}" />
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.Subheading}" />
                         </StackPanel>
@@ -106,7 +106,7 @@
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="10">
-                                <StackPanel Spacing="10">
+                                <StackPanel Spacing="12">
                                     <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind Title}" />
                                     <ItemsRepeater ItemsSource="{x:Bind Fields}">
                                         <ItemsRepeater.Layout>

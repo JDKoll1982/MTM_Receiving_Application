@@ -25,7 +25,7 @@ public partial class Model_IconDefinition : ObservableObject
     [ObservableProperty]
     private bool _isRecentlyUsed;
 
-    private static readonly Dictionary<string, MaterialIconKind> LegacyMapping = new()
+    private static readonly Dictionary<string, MaterialIconKind> s_legacyMapping = new()
     {
         { "Box", MaterialIconKind.PackageVariantClosed },
         { "Package", MaterialIconKind.PackageVariant },
@@ -58,7 +58,7 @@ public partial class Model_IconDefinition : ObservableObject
                 Kind = result;
                 Name = value;
             }
-            else if (LegacyMapping.TryGetValue(value, out var legacyResult))
+            else if (s_legacyMapping.TryGetValue(value, out var legacyResult))
             {
                 Kind = legacyResult;
                 Name = legacyResult.ToString();

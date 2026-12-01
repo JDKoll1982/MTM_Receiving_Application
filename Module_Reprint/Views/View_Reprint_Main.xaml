@@ -48,12 +48,12 @@
                                     <VisualState x:Name="Normal" />
                                     <VisualState x:Name="PointerOver">
                                         <VisualState.Setters>
-                                            <Setter Target="HoverOverlay.Background" Value="#22000000" />
+                                            <Setter Target="HoverOverlay.Background" Value="{ThemeResource OverlayHoverBrush}" />
                                         </VisualState.Setters>
                                     </VisualState>
                                     <VisualState x:Name="Pressed">
                                         <VisualState.Setters>
-                                            <Setter Target="HoverOverlay.Background" Value="#40000000" />
+                                            <Setter Target="HoverOverlay.Background" Value="{ThemeResource OverlayPressedBrush}" />
                                         </VisualState.Setters>
                                     </VisualState>
                                     <VisualState x:Name="Disabled">
@@ -71,7 +71,7 @@
     </Page.Resources>
 
     <ScrollViewer Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-        <StackPanel Padding="20,18,20,20" Spacing="16">
+        <StackPanel Padding="24,16,24,24" Spacing="16">
             <Button
                 Width="36"
                 Height="36"
@@ -84,7 +84,7 @@
                 Click="OnHelpClick"
                 CornerRadius="4"
                 ToolTipService.ToolTip="Help">
-                <FontIcon FontSize="16" Glyph="&#xE946;" />
+                <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
             </Button>
             <StackPanel Spacing="4">
                 <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Choose a module to reprint labels from" />
@@ -114,7 +114,7 @@
                     <Grid Grid.Column="0" Padding="12">
                         <Button
                             MinHeight="220"
-                            Padding="20"
+                            Padding="24"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
                             AutomationProperties.Name="Reprint Receiving labels"
@@ -124,18 +124,18 @@
                             <StackPanel VerticalAlignment="Center" Spacing="12">
                                 <FontIcon
                                     HorizontalAlignment="Center"
-                                    FontSize="42"
+                                    FontSize="{StaticResource FontSizeIconLarge}"
                                     Foreground="White"
                                     Glyph="&#xE74C;" />
                                 <TextBlock
                                     HorizontalAlignment="Center"
-                                    FontSize="18"
+                                    FontSize="{StaticResource FontSizeSubtitle}"
                                     FontWeight="SemiBold"
                                     Foreground="White"
                                     Text="Receiving"
                                     TextAlignment="Center" />
                                 <TextBlock
-                                    FontSize="12"
+                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                     Foreground="White"
                                     Opacity="0.9"
                                     Text="Receiving labels"
@@ -149,7 +149,7 @@
                     <Grid Grid.Column="1" Padding="12">
                         <Button
                             MinHeight="220"
-                            Padding="20"
+                            Padding="24"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
                             AutomationProperties.Name="Reprint non-inventoried labels"
@@ -159,18 +159,18 @@
                             <StackPanel VerticalAlignment="Center" Spacing="12">
                                 <FontIcon
                                     HorizontalAlignment="Center"
-                                    FontSize="42"
+                                    FontSize="{StaticResource FontSizeIconLarge}"
                                     Foreground="White"
                                     Glyph="&#xEA18;" />
                                 <TextBlock
                                     HorizontalAlignment="Center"
-                                    FontSize="18"
+                                    FontSize="{StaticResource FontSizeSubtitle}"
                                     FontWeight="SemiBold"
                                     Foreground="White"
                                     Text="Non-Inventoried Labels"
                                     TextAlignment="Center" />
                                 <TextBlock
-                                    FontSize="12"
+                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                     Foreground="White"
                                     Opacity="0.9"
                                     Text="Label and part management"
@@ -184,7 +184,7 @@
                     <Grid Grid.Column="2" Padding="12">
                         <Button
                             MinHeight="220"
-                            Padding="20"
+                            Padding="24"
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
                             AutomationProperties.Name="Reprint Volvo labels"
@@ -194,18 +194,18 @@
                             <StackPanel VerticalAlignment="Center" Spacing="12">
                                 <FontIcon
                                     HorizontalAlignment="Center"
-                                    FontSize="42"
+                                    FontSize="{StaticResource FontSizeIconLarge}"
                                     Foreground="White"
                                     Glyph="&#xE7B8;" />
                                 <TextBlock
                                     HorizontalAlignment="Center"
-                                    FontSize="18"
+                                    FontSize="{StaticResource FontSizeSubtitle}"
                                     FontWeight="SemiBold"
                                     Foreground="White"
                                     Text="Volvo"
                                     TextAlignment="Center" />
                                 <TextBlock
-                                    FontSize="12"
+                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                     Foreground="White"
                                     Opacity="0.9"
                                     Text="Volvo generated labels"

@@ -9,7 +9,7 @@
     Title="Needs Attention"
     mc:Ignorable="d">
 
-    <Grid Padding="20" RowSpacing="12">
+    <Grid Padding="24" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

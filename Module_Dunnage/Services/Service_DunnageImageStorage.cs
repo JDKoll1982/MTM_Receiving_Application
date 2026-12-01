@@ -23,7 +23,7 @@ public class Service_DunnageImageStorage : IService_DunnageImageStorage
     private const string SettingsCategory = "Dunnage";
     private const string TempFolderName = "Temp";
     private const string TypeImagePrefix = "DunnageType";
-    private static readonly string[] SupportedExtensions = [".png", ".jpg", ".jpeg"];
+    private static readonly string[] s_supportedExtensions = [".png", ".jpg", ".jpeg"];
 
     private readonly IService_SettingsCoreFacade _settingsCore;
 
@@ -517,7 +517,7 @@ public class Service_DunnageImageStorage : IService_DunnageImageStorage
     private static bool IsSupportedExtension(string? extension)
     {
         return string.IsNullOrWhiteSpace(extension) is false
-            && SupportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
+            && s_supportedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
     }
 
     private static bool ShouldCopyToLocalCache(string sharedImagePath, string localCachePath)

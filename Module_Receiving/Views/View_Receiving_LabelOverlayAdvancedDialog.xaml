@@ -16,7 +16,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Spacing="6">
+        <StackPanel Grid.Row="0" Spacing="8">
             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Where the marking lands" />
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"

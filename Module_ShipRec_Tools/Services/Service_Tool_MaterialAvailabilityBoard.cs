@@ -45,7 +45,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
     /// </summary>
     private const int TransactionSheetRowsPerPage = 5;
 
-    private static readonly Dictionary<string, string> UsageUnitMap = new(
+    private static readonly Dictionary<string, string> s_usageUnitMap = new(
         StringComparer.OrdinalIgnoreCase
     )
     {
@@ -1261,7 +1261,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
         }
 
         var trimmedValue = usageUnit.Trim();
-        return UsageUnitMap.TryGetValue(trimmedValue, out var normalizedValue)
+        return s_usageUnitMap.TryGetValue(trimmedValue, out var normalizedValue)
             ? normalizedValue
             : trimmedValue;
     }

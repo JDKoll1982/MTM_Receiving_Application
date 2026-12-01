@@ -75,7 +75,7 @@
                         Grid.Row="3"
                         Grid.ColumnSpan="2"
                         Orientation="Horizontal"
-                        Spacing="6"
+                        Spacing="8"
                         Visibility="{x:Bind ViewModel.HasReceiptLotMarkings, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock
                             VerticalAlignment="Center"
@@ -105,7 +105,7 @@
                             Grid.Column="0"
                             HorizontalAlignment="Left"
                             Orientation="Horizontal"
-                            Spacing="6">
+                            Spacing="8">
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -129,7 +129,7 @@
                             Grid.Column="1"
                             HorizontalAlignment="Center"
                             Orientation="Horizontal"
-                            Spacing="6"
+                            Spacing="8"
                             Visibility="{x:Bind ViewModel.HasPoNumber, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock
                                 VerticalAlignment="Center"
@@ -167,13 +167,13 @@
                         Grid.Row="1"
                         Grid.ColumnSpan="2"
                         Height="1"
-                        Margin="0,2"
+                        Margin="0,4"
                         Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                     <Grid
                         Grid.Row="2"
                         Grid.Column="0"
-                        ColumnSpacing="32">
+                        ColumnSpacing="{StaticResource SpacingPage}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
@@ -184,7 +184,7 @@
                             Grid.Column="0"
                             VerticalAlignment="Center"
                             Orientation="Horizontal"
-                            Spacing="6">
+                            Spacing="8">
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -195,7 +195,7 @@
                                 TextWrapping="NoWrap" />
                             <TextBlock
                                 VerticalAlignment="Center"
-                                FontSize="14"
+                                FontSize="{StaticResource FontSizeBody}"
                                 MaxLines="1"
                                 Style="{StaticResource BodyStrongTextBlockStyle}"
                                 Text="{x:Bind ViewModel.CurrentNumberOfLoads, Mode=OneWay}"
@@ -205,7 +205,7 @@
                         <StackPanel
                             Grid.Column="1"
                             Orientation="Horizontal"
-                            Spacing="6">
+                            Spacing="8">
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -215,7 +215,7 @@
                                 TextWrapping="NoWrap" />
                             <TextBlock
                                 VerticalAlignment="Center"
-                                FontSize="14"
+                                FontSize="{StaticResource FontSizeBody}"
                                 MaxLines="1"
                                 Style="{StaticResource BodyStrongTextBlockStyle}"
                                 Text="{x:Bind ViewModel.CurrentTotal, Mode=OneWay}"
@@ -226,7 +226,7 @@
                         <Border
                             x:Name="CurrentTotalReminderCard"
                             Grid.Column="3"
-                            Padding="10,4"
+                            Padding="12,4"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center"
                             Background="{ThemeResource LayerFillColorDefaultBrush}"
@@ -247,7 +247,7 @@
                         VerticalAlignment="Center"
                         Command="{x:Bind ViewModel.AutoFillCommand}"
                         Content="{x:Bind ViewModel.WeightQuantityAutoFillText, Mode=OneWay}"
-                        FontSize="15"
+                        FontSize="{StaticResource FontSizeBodyMedium}"
                         Style="{StaticResource AccentButtonStyle}" />
                 </Grid>
             </Border>
@@ -282,7 +282,7 @@
                             <!--  Kept low padding and removed MinHeight to keep the row vertically compact  -->
                             <Grid
                                 Margin="0,0,4,4"
-                                Padding="16,6"
+                                Padding="16,8"
                                 HorizontalAlignment="Stretch"
                                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -302,7 +302,7 @@
                                     Orientation="Horizontal"
                                     Spacing="8">
                                     <FontIcon
-                                        FontSize="14"
+                                        FontSize="{StaticResource FontSizeBody}"
                                         Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                         Glyph="&#xE7B8;" />
                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind LoadNumber, Mode=OneWay, Converter={StaticResource StringFormatConverter}, ConverterParameter='Load #{0}'}" />

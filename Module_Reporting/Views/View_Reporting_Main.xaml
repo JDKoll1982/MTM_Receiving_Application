@@ -13,19 +13,19 @@
         </Grid.RowDefinitions>
 
         <ScrollViewer Grid.Row="0" Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-            <StackPanel Margin="24,20,24,0" Spacing="24">
+            <StackPanel Margin="24,24,24,0" Spacing="24">
                 <TextBlock
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource BodyTextBlockStyle}"
                     Text="Select a date range, review live module availability, and generate a combined preview for the selected modules."
                     TextWrapping="WrapWholeWords" />
                 <Border
-                    Padding="20"
+                    Padding="24"
                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="20">
+                    <StackPanel Spacing="24">
                         <!--  Date range section  -->
                         <StackPanel Spacing="16">
                             <Grid ColumnSpacing="12">
@@ -33,7 +33,7 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Spacing="2">
+                                <StackPanel Grid.Column="0" Spacing="4">
                                     <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Date range" />
                                     <TextBlock
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -54,7 +54,7 @@
                                     Click="OnHelpClick"
                                     CornerRadius="4"
                                     ToolTipService.ToolTip="Help">
-                                    <FontIcon FontSize="16" Glyph="&#xE946;" />
+                                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                                 </Button>
                             </Grid>
 
@@ -75,8 +75,8 @@
                                     MinWidth="118"
                                     Height="32"
                                     ToolTipService.ToolTip="Choose a quick date range">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <FontIcon FontSize="14" Glyph="&#xE787;" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                         <TextBlock Text="{x:Bind ViewModel.SelectedDateRangePreset, Mode=OneWay}" />
                                     </StackPanel>
                                     <Button.Flyout>
@@ -110,7 +110,7 @@
                                     Command="{x:Bind ViewModel.CheckAvailabilityCommand}"
                                     Style="{StaticResource AccentButtonStyle}"
                                     ToolTipService.ToolTip="Check availability">
-                                    <FontIcon FontSize="16" Glyph="&#xE73A;" />
+                                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE73A;" />
                                 </Button>
                             </Grid>
                         </StackPanel>
@@ -122,7 +122,7 @@
 
                         <!--  Select modules section  -->
                         <StackPanel Spacing="16">
-                            <StackPanel Spacing="2">
+                            <StackPanel Spacing="4">
                                 <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Select modules" />
                                 <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"

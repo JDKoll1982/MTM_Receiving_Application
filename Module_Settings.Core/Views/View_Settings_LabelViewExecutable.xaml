@@ -15,7 +15,7 @@
             <StackPanel
                 Width="960"
                 HorizontalAlignment="Center"
-                Spacing="20">
+                Spacing="24">
                 <InfoBar
                     IsClosable="False"
                     IsOpen="True"
@@ -94,7 +94,7 @@
                             SelectedItem="{x:Bind ViewModel.SelectedLabelButton, Mode=TwoWay}">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="models:Model_MainWindowLabelButton">
-                                    <Grid ColumnSpacing="10">
+                                    <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
@@ -105,7 +105,7 @@
                                             Height="18"
                                             VerticalAlignment="Center"
                                             Kind="{x:Bind IconKind, Mode=OneTime}" />
-                                        <StackPanel Grid.Column="1" Spacing="2">
+                                        <StackPanel Grid.Column="1" Spacing="4">
                                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Label, Mode=OneTime}" />
                                             <TextBlock
                                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -153,7 +153,7 @@
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="12">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Selected Button" />
 
                         <TextBox
@@ -173,7 +173,7 @@
                                 Text="{x:Bind ViewModel.SelectedButtonPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             <Button
                                 Grid.Column="1"
-                                Margin="0,28,0,0"
+                                Margin="0,32,0,0"
                                 Click="PickLabelFileButton_Click"
                                 Content="Browse..."
                                 IsEnabled="{x:Bind ViewModel.IsButtonSelected, Mode=OneWay}" />

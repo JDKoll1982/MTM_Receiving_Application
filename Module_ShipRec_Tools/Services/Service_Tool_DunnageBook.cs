@@ -28,13 +28,13 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
     private readonly IService_MySQL_Dunnage _dunnageService;
     private readonly IService_LoggingUtility _logger;
 
-    private static readonly string FallbackImagePath = Path.Combine(
+    private static readonly string s_fallbackImagePath = Path.Combine(
         AppContext.BaseDirectory,
         "Assets",
         "DunnageBookNoImage.png"
     );
 
-    private static readonly string CoverLogoPath = Path.Combine(
+    private static readonly string s_coverLogoPath = Path.Combine(
         AppContext.BaseDirectory,
         "Assets",
         "MTMLogo.jpg"
@@ -127,10 +127,10 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
 
             var totalPages = ComputeTotalPages(sections, config);
             var pageAssignments = AssignSectionStartPages(sections, config);
-            var fallbackImage = Helper_ImageDataUri.TryGetDataUri(FallbackImagePath)
+            var fallbackImage = Helper_ImageDataUri.TryGetDataUri(s_fallbackImagePath)
                 ?? PlaceholderSvgDataUri;
             var coverLogo = config.IncludeCoverPage
-                ? Helper_ImageDataUri.TryGetDataUri(CoverLogoPath)
+                ? Helper_ImageDataUri.TryGetDataUri(s_coverLogoPath)
                 : null;
 
             var html = new StringBuilder();

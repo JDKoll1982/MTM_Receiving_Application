@@ -14,11 +14,11 @@ namespace MTM_Receiving_Application.Module_Core.Services.Database;
 /// </summary>
 public class Service_ErrorHandler : IService_ErrorHandler
 {
-    private static readonly Regex PascalCaseWordBoundaryRegex = new(
+    private static readonly Regex s_pascalCaseWordBoundaryRegex = new(
         "(?<=[a-z0-9])([A-Z])",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
-    private static readonly Regex MultiWhitespaceRegex = new(
+    private static readonly Regex s_multiWhitespaceRegex = new(
         "\\s+",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
@@ -272,8 +272,8 @@ public class Service_ErrorHandler : IService_ErrorHandler
         }
 
         trimmedOperationName = trimmedOperationName.Replace('_', ' ');
-        trimmedOperationName = PascalCaseWordBoundaryRegex.Replace(trimmedOperationName, " $1");
+        trimmedOperationName = s_pascalCaseWordBoundaryRegex.Replace(trimmedOperationName, " $1");
 
-        return MultiWhitespaceRegex.Replace(trimmedOperationName, " ").Trim();
+        return s_multiWhitespaceRegex.Replace(trimmedOperationName, " ").Trim();
     }
 }

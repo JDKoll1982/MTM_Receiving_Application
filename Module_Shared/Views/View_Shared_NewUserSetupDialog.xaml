@@ -30,9 +30,9 @@
         <Grid
             Grid.Row="0"
             Grid.ColumnSpan="2"
-            Padding="20,12"
-            ColumnSpacing="16"
-            RowSpacing="16">
+            Padding="24,12"
+            ColumnSpacing="{StaticResource SpacingRoomy}"
+            RowSpacing="{StaticResource SpacingRoomy}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -45,14 +45,14 @@
             <Border
                 Grid.Row="0"
                 Grid.Column="0"
-                Padding="16"
+                Padding="{StaticResource PaddingSection}"
                 Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                 BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="14">
-                <StackPanel Spacing="14">
+                <StackPanel Spacing="{StaticResource SpacingRoomy}">
 
-                    <StackPanel Spacing="8">
+                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                         <TextBlock
                             Margin="4,0,0,0"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -65,14 +65,14 @@
                             BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="12">
-                            <Grid ColumnSpacing="12">
+                            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
-                                <StackPanel Grid.Column="0" Spacing="6">
-                                    <TextBlock Padding="6,0,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="First Name:" />
+                                <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingSnug}">
+                                    <TextBlock Padding="8,0,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="First Name:" />
                                     <TextBox
                                         x:Name="FirstNameTextBox"
                                         GotFocus="InputControl_GotFocus"
@@ -82,8 +82,8 @@
                                         TabIndex="0" />
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="1" Spacing="6">
-                                    <TextBlock Padding="6,0,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="Last Name:" />
+                                <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingSnug}">
+                                    <TextBlock Padding="8,0,0,0" Style="{StaticResource BodyStrongTextBlockStyle}" Text="Last Name:" />
                                     <TextBox
                                         x:Name="LastNameTextBox"
                                         GotFocus="InputControl_GotFocus"
@@ -96,7 +96,7 @@
                         </Border>
                     </StackPanel>
 
-                    <StackPanel Spacing="8">
+                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                         <TextBlock
                             Margin="4,0,0,0"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -109,8 +109,8 @@
                             BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="12">
-                            <StackPanel Spacing="12">
-                                <StackPanel Spacing="6">
+                            <StackPanel Spacing="{StaticResource SpacingDefault}">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}">
                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Employee Number:" />
                                     <TextBox
                                         x:Name="EmployeeNumberTextBox"
@@ -122,7 +122,7 @@
                                         TabIndex="2" />
                                 </StackPanel>
 
-                                <StackPanel Spacing="6">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}">
                                         <TextBlock
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -137,7 +137,7 @@
                         </Border>
                     </StackPanel>
 
-                    <StackPanel Spacing="8">
+                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                         <TextBlock
                             Margin="4,0,0,0"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -150,8 +150,8 @@
                             BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="12">
-                            <StackPanel Spacing="12">
-                                <StackPanel Spacing="6">
+                            <StackPanel Spacing="{StaticResource SpacingDefault}">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}">
                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Department:" />
                                         <ComboBox
                                         x:Name="DepartmentComboBox"
@@ -165,7 +165,7 @@
 
                                 <StackPanel
                                     x:Name="CustomDepartmentPanel"
-                                    Spacing="6"
+                                    Spacing="{StaticResource SpacingSnug}"
                                     Visibility="Collapsed">
                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Custom Department Name:" />
                                     <TextBox
@@ -185,14 +185,14 @@
             <Border
                 Grid.Row="0"
                 Grid.Column="1"
-                Padding="16"
+                Padding="{StaticResource PaddingSection}"
                 Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                 BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="14">
-                <StackPanel Spacing="14">
+                <StackPanel Spacing="{StaticResource SpacingRoomy}">
 
-                    <StackPanel Spacing="8">
+                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                         <TextBlock
                             Margin="4,0,0,0"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -205,7 +205,7 @@
                             BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="12">
-                            <StackPanel Spacing="6">
+                            <StackPanel Spacing="{StaticResource SpacingSnug}">
                                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Shift:" />
                                 <ComboBox
                                     x:Name="ShiftComboBox"
@@ -222,7 +222,7 @@
                         </Border>
                     </StackPanel>
 
-                    <StackPanel Spacing="8">
+                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                         <TextBlock
                             Margin="4,0,0,0"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -235,7 +235,7 @@
                             BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="12">
-                            <Grid ColumnSpacing="12">
+                            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -243,7 +243,7 @@
 
                                 <StackPanel
                                     Grid.Column="0"
-                                    Spacing="6">
+                                    Spacing="{StaticResource SpacingSnug}">
                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="4-Digit PIN:" />
                                     <PasswordBox
                                         x:Name="PinPasswordBox"
@@ -261,7 +261,7 @@
 
                                 <StackPanel
                                     Grid.Column="1"
-                                    Spacing="6">
+                                    Spacing="{StaticResource SpacingSnug}">
                                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Confirm PIN:" />
                                     <PasswordBox
                                         x:Name="ConfirmPinPasswordBox"
@@ -281,26 +281,26 @@
             <StackPanel
                 Grid.Row="2"
                 Grid.ColumnSpan="2"
-                Spacing="8">
+                Spacing="{StaticResource SpacingSnug}">
                 <TextBlock
                     Margin="4,0,0,0"
-                    FontSize="16"
+                    FontSize="{StaticResource FontSizeBodyLarge}"
                     Style="{StaticResource BodyStrongTextBlockStyle}"
                     Text="ERP System Access" />
                 <Border
                     x:Name="ErpAccessCardBorder"
-                    Padding="14"
+                    Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="12">
-                    <Grid ColumnSpacing="12">
+                    <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Spacing="6">
+                        <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingSnug}">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Visual/Infor Username:" />
                             <TextBox
                                 x:Name="VisualUsernameTextBox"
@@ -311,7 +311,7 @@
                                 TabIndex="8" />
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Spacing="6">
+                        <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingSnug}">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Visual/Infor Password:" />
                             <PasswordBox
                                 x:Name="VisualPasswordBox"
@@ -331,8 +331,8 @@
         <StackPanel
             Grid.Row="2"
             Grid.ColumnSpan="2"
-            Padding="20,8,20,16"
-            Spacing="6">
+            Padding="24,8,24,16"
+            Spacing="{StaticResource SpacingSnug}">
             <ProgressBar
                 x:Name="LoadingProgressBar"
                 Height="4"
@@ -347,7 +347,7 @@
             <StackPanel
                 HorizontalAlignment="Right"
                 Orientation="Horizontal"
-                Spacing="12">
+                Spacing="{StaticResource SpacingDefault}">
                 <Button
                     x:Name="CancelActionButton"
                     Click="CancelActionButton_Click"

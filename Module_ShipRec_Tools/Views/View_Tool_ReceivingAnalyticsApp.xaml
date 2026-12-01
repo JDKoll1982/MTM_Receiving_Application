@@ -24,7 +24,7 @@
         <!--  Filter bar, above the navbar so every page is read through the same filters  -->
         <Border
             Grid.Row="0"
-            Padding="16,10"
+            Padding="16,12"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
@@ -49,14 +49,14 @@
                     Padding="12,0"
                     VerticalAlignment="Center"
                     ToolTipService.ToolTip="Filter by date range">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon FontSize="14" Glyph="&#xE787;" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                         <TextBlock Text="Date Range" />
                     </StackPanel>
                     <Button.Flyout>
                         <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
                             <StackPanel MinWidth="320" Padding="8" Spacing="12">
-                                <Grid ColumnSpacing="6">
+                                <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
@@ -85,7 +85,7 @@
                                     HorizontalAlignment="Stretch"
                                     ToolTipService.ToolTip="Choose a quick date range">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon FontSize="14" Glyph="&#xE787;" />
+                                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                         <TextBlock VerticalAlignment="Center" Text="Date Type" />
                                     </StackPanel>
                                     <DropDownButton.Flyout>
@@ -237,7 +237,7 @@
 
                         <TextBlock
                             Grid.Row="0"
-                            FontSize="12"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Text="Loads, labels and quantity from our own completed receipts, counted on the day they were received."
                             TextWrapping="Wrap" />
@@ -262,7 +262,7 @@
                                 </Grid.RowDefinitions>
                                 <TextBlock
                                     Grid.Row="0"
-                                    FontSize="12"
+                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                     FontWeight="SemiBold"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Text="{x:Bind ViewModel.QuantityLabel, Mode=OneWay}" />
@@ -285,7 +285,7 @@
 
                         <TextBlock
                             Grid.Row="2"
-                            FontSize="12"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Text="{x:Bind ViewModel.MissingLoadNumberText, Mode=OneWay}"
                             TextWrapping="Wrap" />
@@ -309,7 +309,7 @@
 
                         <TextBlock
                             Grid.Row="0"
-                            FontSize="12"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Text="Our completed receipts measured against the date each purchase order was due."
                             TextWrapping="Wrap" />
@@ -324,7 +324,7 @@
 
                         <Grid
                             Grid.Row="1"
-                            RowSpacing="6"
+                            RowSpacing="8"
                             Visibility="{x:Bind ViewModel.IsEmpty, Converter={StaticResource InverseBooleanToVisibilityConverter}, Mode=OneWay}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -336,15 +336,15 @@
                             <StackPanel
                                 Grid.Row="0"
                                 Orientation="Horizontal"
-                                Spacing="10">
+                                Spacing="12">
                                 <TextBlock
-                                    FontSize="24"
+                                    FontSize="{StaticResource FontSizeTitle}"
                                     FontWeight="SemiBold"
                                     Foreground="{x:Bind ViewModel.IsOnTimeBelowTarget, Converter={StaticResource BoolToColorConverter}, ConverterParameter='Red|Green', Mode=OneWay}"
                                     Text="{x:Bind ViewModel.OnTimePercentText, Mode=OneWay}"
                                     Visibility="{x:Bind ViewModel.ShowTargetedPercentage, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}" />
                                 <TextBlock
-                                    FontSize="24"
+                                    FontSize="{StaticResource FontSizeTitle}"
                                     FontWeight="SemiBold"
                                     Text="{x:Bind ViewModel.OnTimePercentText, Mode=OneWay}"
                                     Visibility="{x:Bind ViewModel.ShowPlainPercentage, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}" />
@@ -368,7 +368,7 @@
 
                             <TextBlock
                                 Grid.Row="2"
-                                FontSize="12"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Text="{x:Bind ViewModel.NoDueDateText, Mode=OneWay}"
                                 TextWrapping="Wrap" />
@@ -393,7 +393,7 @@
 
                         <TextBlock
                             Grid.Row="0"
-                            FontSize="12"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Text="Our completed receipts grouped by the supplier named on each one."
                             TextWrapping="Wrap" />
@@ -408,7 +408,7 @@
 
                         <Grid
                             Grid.Row="1"
-                            RowSpacing="6"
+                            RowSpacing="8"
                             Visibility="{x:Bind ViewModel.IsEmpty, Converter={StaticResource InverseBooleanToVisibilityConverter}, Mode=OneWay}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="*" />
@@ -423,7 +423,7 @@
 
                             <TextBlock
                                 Grid.Row="1"
-                                FontSize="12"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Text="{x:Bind ViewModel.SupplierLeadShareText, Mode=OneWay}"
                                 TextWrapping="Wrap" />
@@ -448,7 +448,7 @@
 
                         <TextBlock
                             Grid.Row="0"
-                            FontSize="12"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Text="Our completed purchase-order lines beside what Infor Visual recorded for the same days and the same part numbers."
                             TextWrapping="Wrap" />
@@ -473,7 +473,7 @@
 
                         <Grid
                             Grid.Row="1"
-                            RowSpacing="6"
+                            RowSpacing="8"
                             Visibility="{x:Bind ViewModel.ShowComparison, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="3*" />
@@ -503,14 +503,14 @@
                                 <TextBlock
                                     Grid.Row="0"
                                     Grid.Column="0"
-                                    FontSize="11"
+                                    FontSize="{StaticResource FontSizeCaption}"
                                     FontWeight="SemiBold"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Text="{x:Bind ViewModel.AppMixLabel, Mode=OneWay}" />
                                 <TextBlock
                                     Grid.Row="0"
                                     Grid.Column="1"
-                                    FontSize="11"
+                                    FontSize="{StaticResource FontSizeCaption}"
                                     FontWeight="SemiBold"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Text="ERP receipts" />
@@ -531,7 +531,7 @@
 
                             <TextBlock
                                 Grid.Row="2"
-                                FontSize="12"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Text="Both halves cover only the part numbers our own receipts carry for these dates, and both count purchase-order lines on the day each was last received. Each half is a share of its own side's lines."
                                 TextWrapping="Wrap" />

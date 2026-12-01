@@ -174,7 +174,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     public bool CanNavigate => !IsNavigationLocked;
 
     /// <summary>The dunnage walk, in the order the header step bar draws it.</summary>
-    private static readonly (Enum_DunnageWorkflowStep Step, string Label)[] GuidedWalk =
+    private static readonly (Enum_DunnageWorkflowStep Step, string Label)[] s_guidedWalk =
     [
         (Enum_DunnageWorkflowStep.TypeSelection, "Type"),
         (Enum_DunnageWorkflowStep.PartSelection, "Part"),
@@ -188,14 +188,14 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
 
     /// <summary>The walk's steps, in order, for the main-window header step bar.</summary>
     public IReadOnlyList<string> HeaderStepBarSteps =>
-        GuidedWalk.Select(entry => entry.Label).ToArray();
+        s_guidedWalk.Select(entry => entry.Label).ToArray();
 
     /// <summary>
     /// The step the clerk is on, or -1 outside the walk (edit mode, image search) so the header
     /// hides the bar rather than keeping a stale highlight.
     /// </summary>
     public int HeaderStepBarIndex =>
-        Array.FindIndex(GuidedWalk, entry => entry.Step == _workflowService.CurrentStep);
+        Array.FindIndex(s_guidedWalk, entry => entry.Step == _workflowService.CurrentStep);
 
     private void NotifyHeaderStepBarChanged()
     {

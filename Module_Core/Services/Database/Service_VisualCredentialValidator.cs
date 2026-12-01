@@ -9,13 +9,13 @@ namespace MTM_Receiving_Application.Module_Core.Services.Database;
 /// </summary>
 public class Service_VisualCredentialValidator : IService_VisualCredentialValidator
 {
-    private static readonly string[] _blockedUsernames = ["SHOP2", "MTMDC"];
+    private static readonly string[] s_blockedUsernames = ["SHOP2", "MTMDC"];
 
     /// <inheritdoc/>
     public bool IsAllowed(string visualUserName)
     {
         var normalised = visualUserName?.Trim().ToUpperInvariant() ?? string.Empty;
-        foreach (var blocked in _blockedUsernames)
+        foreach (var blocked in s_blockedUsernames)
         {
             if (normalised == blocked)
             {

@@ -13,7 +13,7 @@
         <converters:Converter_DeliveryStatusToBrush x:Key="DeliveryStatusToBrushConverter" />
     </Page.Resources>
 
-    <Grid Padding="16,8,16,24" RowSpacing="12">
+    <Grid Padding="16,8,16,24" RowSpacing="{StaticResource SpacingDefault}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -22,12 +22,12 @@
         <!--  Compact filter hotbar  -->
         <Border
             Grid.Row="0"
-            Padding="16,10"
+            Padding="16,12"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="8">
-            <Grid ColumnSpacing="16">
+            <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -44,14 +44,14 @@
                     Padding="12,0"
                     VerticalAlignment="Center"
                     ToolTipService.ToolTip="Filter by date range">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon FontSize="14" Glyph="&#xE787;" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                         <TextBlock Text="Date Range" />
                     </StackPanel>
                     <Button.Flyout>
                         <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
-                            <StackPanel MinWidth="320" Padding="8" Spacing="12">
-                                <Grid ColumnSpacing="6">
+                            <StackPanel MinWidth="320" Padding="8" Spacing="{StaticResource SpacingDefault}">
+                                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
@@ -96,7 +96,7 @@
                     Grid.Column="2"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="8">
+                    Spacing="{StaticResource SpacingSnug}">
                     <Button
                         Command="{x:Bind ViewModel.SearchCommand}"
                         Content="Search"
@@ -109,31 +109,31 @@
                     Grid.Column="3"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="8">
+                    Spacing="{StaticResource SpacingSnug}">
                     <Button x:Name="FiltersButton">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon FontSize="14" Glyph="&#xE71E;" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE71E;" />
                             <TextBlock Text="Filters" />
                         </StackPanel>
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
                                 <Border
-                                    Padding="16"
+                                    Padding="{StaticResource PaddingSection}"
                                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8">
-                                    <StackPanel Width="360" Spacing="14">
-                                        <Grid ColumnSpacing="24">
+                                    <StackPanel Width="360" Spacing="{StaticResource SpacingRoomy}">
+                                        <Grid ColumnSpacing="{StaticResource SpacingSection}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
 
                                             <!--  Receiving scope  -->
-                                            <StackPanel Grid.Column="0" Spacing="6">
+                                            <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingSnug}">
                                                 <TextBlock
-                                                    FontSize="12"
+                                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                                     FontWeight="SemiBold"
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                     Text="RECEIVING SCOPE" />
@@ -155,9 +155,9 @@
                                             </StackPanel>
 
                                             <!--  Delivery + PO states  -->
-                                            <StackPanel Grid.Column="1" Spacing="6">
+                                            <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingSnug}">
                                                 <TextBlock
-                                                    FontSize="12"
+                                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                                     FontWeight="SemiBold"
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                     Text="DELIVERY STATES" />
@@ -168,8 +168,8 @@
                                                     Content="Show Closed"
                                                     IsChecked="{x:Bind ViewModel.ShowClosed, Mode=TwoWay}" />
                                                 <TextBlock
-                                                    Margin="0,10,0,0"
-                                                    FontSize="12"
+                                                    Margin="0,12,0,0"
+                                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                                     FontWeight="SemiBold"
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                     Text="PO STATES" />
@@ -185,7 +185,7 @@
                                         <!--  Near-filled (replaces Show Partial): partials below the threshold  -->
                                         <StackPanel
                                             Orientation="Horizontal"
-                                            Spacing="8">
+                                            Spacing="{StaticResource SpacingSnug}">
                                             <CheckBox
                                                 Content="Show Partials Below"
                                                 IsChecked="{x:Bind ViewModel.ShowNearFilled, Mode=TwoWay}" />
@@ -200,7 +200,7 @@
                                         <StackPanel
                                             HorizontalAlignment="Right"
                                             Orientation="Horizontal"
-                                            Spacing="8">
+                                            Spacing="{StaticResource SpacingSnug}">
                                             <Button
                                                 Click="ApplyFiltersButton_Click"
                                                 Content="Apply Filters"
@@ -212,8 +212,8 @@
                         </Button.Flyout>
                     </Button>
                     <Button Command="{x:Bind ViewModel.ExportCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon FontSize="14" Glyph="&#xE74E;" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE74E;" />
                             <TextBlock Text="Export" />
                         </StackPanel>
                     </Button>
@@ -228,7 +228,7 @@
                     Grid.Column="4"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="8">
+                    Spacing="{StaticResource SpacingSnug}">
                     <Rectangle
                         Width="1"
                         Height="24"
@@ -244,7 +244,7 @@
                         Click="OnHelpClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                     </Button>
                 </StackPanel>
             </Grid>
@@ -253,12 +253,12 @@
         <!--  Table container  -->
         <Border
             Grid.Row="1"
-            Padding="16"
+            Padding="{StaticResource PaddingSection}"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="8">
-            <Grid RowSpacing="10">
+            <Grid RowSpacing="{StaticResource SpacingDefault}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -273,25 +273,25 @@
                     <StackPanel
                         Grid.Column="0"
                         Orientation="Horizontal"
-                        Spacing="16">
+                        Spacing="{StaticResource SpacingRoomy}">
                         <TextBlock
                             VerticalAlignment="Center"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Text="Legend:" />
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Ellipse Width="10" Height="10" Fill="#0D6EFD" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingHairline}">
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource ChartStatusInfoBrush}" />
                             <TextBlock VerticalAlignment="Center" Text="Closed" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Ellipse Width="10" Height="10" Fill="#D90429" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingHairline}">
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource ChartStatusAlertBrush}" />
                             <TextBlock VerticalAlignment="Center" Text="Late" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Ellipse Width="10" Height="10" Fill="#FFC107" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingHairline}">
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource ChartStatusWarningBrush}" />
                             <TextBlock VerticalAlignment="Center" Text="Partial" />
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Ellipse Width="10" Height="10" Fill="#28A745" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingHairline}">
+                            <Ellipse Width="10" Height="10" Fill="{StaticResource ChartStatusPositiveBrush}" />
                             <TextBlock VerticalAlignment="Center" Text="On Time / Open" />
                         </StackPanel>
                     </StackPanel>
@@ -323,7 +323,7 @@
                             <controls:DataGridTemplateColumn Width="120" Header="PO Number">
                                 <controls:DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                             <Ellipse
                                                 Width="10"
                                                 Height="10"

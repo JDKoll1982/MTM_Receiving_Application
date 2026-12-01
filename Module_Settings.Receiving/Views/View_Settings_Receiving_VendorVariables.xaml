@@ -13,7 +13,7 @@
             <StackPanel
                 Width="960"
                 HorizontalAlignment="Center"
-                Spacing="20">
+                Spacing="24">
                 <!--  Vendor Selection Card  -->
                 <Border
                     Padding="16"
@@ -45,7 +45,7 @@
                             <Button
                                 Grid.Column="1"
                                 Height="32"
-                                Margin="0,28,0,0"
+                                Margin="0,32,0,0"
                                 Click="SearchVendorButton_Click"
                                 Content="Search"
                                 ToolTipService.ToolTip="Search for vendor in Infor Visual" />
@@ -53,7 +53,7 @@
                             <Button
                                 Grid.Column="2"
                                 Height="32"
-                                Margin="0,28,0,0"
+                                Margin="0,32,0,0"
                                 Command="{x:Bind ViewModel.ClearFormCommand}"
                                 Content="Clear"
                                 ToolTipService.ToolTip="Clear vendor and variable fields" />

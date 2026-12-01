@@ -126,7 +126,7 @@
                         Click="OnHelpClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                     </Button>
                 </StackPanel>
             </Grid>

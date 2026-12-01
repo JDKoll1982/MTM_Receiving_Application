@@ -11,11 +11,11 @@
             HorizontalAlignment="Center"
             VerticalAlignment="Top"
             Orientation="Horizontal"
-            Spacing="20">
+            Spacing="24">
             <Button
                 Width="320"
                 Height="180"
-                Padding="20"
+                Padding="24"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
@@ -24,7 +24,7 @@
                 <StackPanel Spacing="12">
                     <FontIcon
                         HorizontalAlignment="Center"
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE8A5;" />
                     <TextBlock
@@ -44,7 +44,7 @@
             <Button
                 Width="320"
                 Height="180"
-                Padding="20"
+                Padding="24"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
@@ -53,7 +53,7 @@
                 <StackPanel Spacing="12">
                     <FontIcon
                         HorizontalAlignment="Center"
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE715;" />
                     <TextBlock

@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Module_Reconciliation.Services;
 /// </summary>
 public static class Helper_ReconciliationCanonical
 {
-    private static readonly Regex CanonicalPurchaseOrderPattern = new(
+    private static readonly Regex s_canonicalPurchaseOrderPattern = new(
         @"^(?:PO-)?(?<digits>\d{1,6})(?<suffix>[A-Za-z]?)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
@@ -35,7 +35,7 @@ public static class Helper_ReconciliationCanonical
             return string.Empty;
         }
 
-        Match match = CanonicalPurchaseOrderPattern.Match(purchaseOrderNumber.Trim());
+        Match match = s_canonicalPurchaseOrderPattern.Match(purchaseOrderNumber.Trim());
 
         if (match.Success is false)
         {

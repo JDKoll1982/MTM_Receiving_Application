@@ -10,12 +10,12 @@ namespace MTM_Receiving_Application.Module_Core.Helpers.UI;
 /// </summary>
 public static class Helper_UI_ThemeTextBrush
 {
-    private static readonly SolidColorBrush LightThemeTextBrush = new(Microsoft.UI.Colors.Black);
-    private static readonly SolidColorBrush DarkThemeTextBrush = new(Microsoft.UI.Colors.White);
+    private static readonly SolidColorBrush s_lightThemeTextBrush = new(Microsoft.UI.Colors.Black);
+    private static readonly SolidColorBrush s_darkThemeTextBrush = new(Microsoft.UI.Colors.White);
 
     /// <summary>The primary text brush for the theme the application window is showing.</summary>
     public static SolidColorBrush PrimaryText =>
-        IsDarkTheme() ? DarkThemeTextBrush : LightThemeTextBrush;
+        IsDarkTheme() ? s_darkThemeTextBrush : s_lightThemeTextBrush;
 
     private static bool IsDarkTheme()
     {

@@ -57,7 +57,7 @@
                         CornerRadius="4"
                         Style="{StaticResource AccentButtonStyle}"
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Search'), Mode=OneWay}">
-                        <FontIcon FontSize="16" Glyph="&#xE721;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE721;" />
                     </Button>
                     <ProgressRing
                         Grid.Column="2"
@@ -80,7 +80,7 @@
                         Click="OnFiltersClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Filters'), Mode=OneWay}">
-                        <FontIcon FontSize="16" Glyph="&#xE71C;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE71C;" />
                     </Button>
                     <Button
                         Width="34"
@@ -91,7 +91,7 @@
                         CornerRadius="4"
                         IsEnabled="{x:Bind ViewModel.HasMarkings, Mode=OneWay}"
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Print'), Mode=OneWay}">
-                        <FontIcon FontSize="16" Glyph="&#xE749;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
                     </Button>
                     <Button
                         Width="34"
@@ -102,7 +102,7 @@
                         CornerRadius="4"
                         IsEnabled="{x:Bind ViewModel.CanChangeSelectedMarking, Mode=OneWay}"
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.ChangeMarking'), Mode=OneWay}">
-                        <FontIcon FontSize="16" Glyph="&#xE70F;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE70F;" />
                     </Button>
                     <Button
                         Width="34"
@@ -112,7 +112,7 @@
                         Click="OnManagePartsClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.ManageParts'), Mode=OneWay}">
-                        <FontIcon FontSize="16" Glyph="&#xE8FD;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE8FD;" />
                     </Button>
                     <Button
                         Width="34"
@@ -122,7 +122,7 @@
                         Command="{x:Bind ViewModel.UpdateAllLotsCommand}"
                         CornerRadius="4"
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.UpdateAllLots'), Mode=OneWay}">
-                        <FontIcon FontSize="16" Glyph="&#xE895;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE895;" />
                     </Button>
                     <Rectangle
                         Width="1"
@@ -139,7 +139,7 @@
                         Click="OnShowPaletteClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Palette'), Mode=OneWay}">
-                        <FontIcon FontSize="16" Glyph="&#xE790;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE790;" />
                     </Button>
                     <Button
                         Width="34"
@@ -152,7 +152,7 @@
                         Click="OnHelpClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Help'), Mode=OneWay}">
-                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                     </Button>
                 </StackPanel>
             </Grid>
@@ -206,7 +206,7 @@
                                 <DataTemplate x:DataType="models:Model_Tool_LotMarking">
                                     <TextBlock
                                         VerticalAlignment="Center"
-                                        FontSize="18"
+                                        FontSize="{StaticResource FontSizeSubtitle}"
                                         IsColorFontEnabled="False"
                                         Text="{x:Bind ShapeCode, Mode=OneTime}" />
                                 </DataTemplate>
@@ -219,7 +219,7 @@
                                     <StackPanel
                                         VerticalAlignment="Center"
                                         Orientation="Horizontal"
-                                        Spacing="6">
+                                        Spacing="8">
                                         <Rectangle
                                             Width="14"
                                             Height="14"

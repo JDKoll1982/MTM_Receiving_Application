@@ -32,6 +32,12 @@
             </StackPanel>
         </Grid>
 
+        <!--
+            Left, not Auto: this window mirrors the shell pane so switching between the two does not move the
+            navigation. Auto would collapse it here while the shell stayed open.
+            Accepted deviation from xaml.pane-display-auto, recorded in
+            Documentation/Changes-and-Decisions/Decisions.md.
+        -->
         <NavigationView
             x:Name="SettingsNavView"
             PaneDisplayMode="Left"
@@ -55,7 +61,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Spacing="6">
+                    <StackPanel Spacing="8">
                         <TextBlock
                             x:Name="HeaderTitleText"
                             Text="Configuration"
@@ -81,7 +87,7 @@
                         Click="OnHelpClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                     </Button>
                 </Grid>
             </NavigationView.Header>

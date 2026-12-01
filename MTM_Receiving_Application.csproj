@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
@@ -148,10 +148,6 @@
     <Compile Remove="MTM_Database_Deployment\**" />
     <Compile Remove="Scripts\**" />
     <Compile Remove="tools\**" />
-    <Compile Remove="Module_Settings.Core\ViewModels\ViewModel_Settings_Database.cs" />
-    <Compile Remove="Module_Settings.Core\ViewModels\ViewModel_Settings_Logging.cs" />
-    <Compile Remove="Module_Settings.Core\Views\View_Settings_Database.xaml.cs" />
-    <Compile Remove="Module_Settings.Core\Views\View_Settings_Logging.xaml.cs" />
     <Compile Remove="Properties\**" />
     <Compile Remove="obj_verify\**" />
     <EmbeddedResource Remove=".agent_work\**" />

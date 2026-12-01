@@ -108,7 +108,7 @@
                         Click="OnHelpClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                     </Button>
                 </StackPanel>
             </Grid>
@@ -129,7 +129,7 @@
                 </Grid.RowDefinitions>
 
                 <!--  Column header (kept in sync with the row template below)  -->
-                <Grid Grid.Row="0" ColumnSpacing="12" Padding="4,0,4,6">
+                <Grid Grid.Row="0" ColumnSpacing="12" Padding="4,0,4,8">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.6*" />
                         <ColumnDefinition Width="Auto" />

@@ -50,7 +50,7 @@
             >
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="models:Model_FuzzySearchResult">
-                        <StackPanel Spacing="2" Padding="4,6">
+                        <StackPanel Spacing="4" Padding="4,8">
                             <TextBlock
                                 Text="{x:Bind Label}"
                                 Style="{StaticResource BodyStrongTextBlockStyle}"

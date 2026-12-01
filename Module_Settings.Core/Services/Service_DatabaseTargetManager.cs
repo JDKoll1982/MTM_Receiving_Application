@@ -19,7 +19,7 @@ public sealed class Service_DatabaseTargetManager : IService_DatabaseTargetManag
     private readonly IConfiguration _configuration;
     private readonly IService_LoggingUtility _logger;
 
-    private static readonly IReadOnlyList<Model_DatabaseTarget> KnownTargets =
+    private static readonly IReadOnlyList<Model_DatabaseTarget> s_knownTargets =
         new List<Model_DatabaseTarget>
         {
             new(
@@ -50,7 +50,7 @@ public sealed class Service_DatabaseTargetManager : IService_DatabaseTargetManag
     }
 
     /// <inheritdoc/>
-    public IReadOnlyList<Model_DatabaseTarget> Targets => KnownTargets;
+    public IReadOnlyList<Model_DatabaseTarget> Targets => s_knownTargets;
 
     /// <inheritdoc/>
     public string CurrentConnectionString =>
@@ -91,7 +91,7 @@ public sealed class Service_DatabaseTargetManager : IService_DatabaseTargetManag
             return null;
         }
 
-        foreach (var target in KnownTargets)
+        foreach (var target in s_knownTargets)
         {
             if (string.Equals(target.DatabaseName, databaseName, StringComparison.OrdinalIgnoreCase))
             {

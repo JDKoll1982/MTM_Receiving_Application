@@ -30,4 +30,19 @@ public sealed class Model_SharedLookupValidationResult
     public string Message { get; init; } = string.Empty;
 
     public IReadOnlyList<Model_FuzzySearchResult> FuzzyCandidates { get; init; } = [];
+
+    /// <summary>
+    /// The value to commit for this lookup: the resolved value when it holds something, otherwise
+    /// the formatted value, trimmed. Empty when neither does.
+    /// </summary>
+    public string CanonicalValue => Canonicalize(ResolvedValue, FormattedValue);
+
+    /// <summary>
+    /// Resolves which of the two candidate values a lookup should commit, trimmed.
+    /// </summary>
+    /// <param name="resolvedValue">The value the lookup matched, if any.</param>
+    /// <param name="formattedValue">The value after the lookup's formatting rule.</param>
+    public static string Canonicalize(string? resolvedValue, string? formattedValue) =>
+        (string.IsNullOrWhiteSpace(resolvedValue) ? formattedValue : resolvedValue)?.Trim()
+        ?? string.Empty;
 }

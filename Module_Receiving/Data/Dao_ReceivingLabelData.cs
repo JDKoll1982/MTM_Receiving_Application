@@ -15,7 +15,7 @@ public class Dao_ReceivingLabelData
     private readonly string _connectionString;
     private const string DefaultInitialLocation = "Nothing Entered";
     private const int MaxTransactionRetries = 3;
-    private static readonly int[] RetryDelaysMs = [150, 400, 900];
+    private static readonly int[] s_retryDelaysMs = [150, 400, 900];
 
     public Dao_ReceivingLabelData(string connectionString)
     {
@@ -209,7 +209,7 @@ public class Dao_ReceivingLabelData
 
                 if (attempt < MaxTransactionRetries && IsTransientTransactionError(ex))
                 {
-                    await Task.Delay(RetryDelaysMs[attempt - 1]);
+                    await Task.Delay(s_retryDelaysMs[attempt - 1]);
                     continue;
                 }
 

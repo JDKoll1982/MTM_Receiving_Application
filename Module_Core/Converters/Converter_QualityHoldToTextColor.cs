@@ -12,12 +12,12 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// </summary>
 public class Converter_QualityHoldToTextColor : IValueConverter
 {
-    private static readonly SolidColorBrush RedTextBrush = new(Microsoft.UI.Colors.Red);
+    private static readonly SolidColorBrush s_redTextBrush = new(Microsoft.UI.Colors.Red);
 
     public object Convert(object value, Type targetType, object parameter, string language)
     {
         return value is bool requiresQualityHold && requiresQualityHold
-            ? RedTextBrush
+            ? s_redTextBrush
             : Helper_UI_ThemeTextBrush.PrimaryText;
     }
 

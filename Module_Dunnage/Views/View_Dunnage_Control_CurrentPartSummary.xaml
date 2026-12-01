@@ -42,7 +42,7 @@
                     <FontIcon
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        FontSize="28"
+                        FontSize="{StaticResource FontSizeHeading}"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Glyph="&#xE7B8;"
                         Visibility="{x:Bind HasVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
@@ -52,13 +52,13 @@
             <StackPanel
                 Grid.Column="1"
                 VerticalAlignment="Center"
-                Spacing="2">
+                Spacing="4">
                 <TextBlock
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Text="{x:Bind TypeName, Mode=OneWay}" />
                 <TextBlock
-                    FontSize="18"
+                    FontSize="{StaticResource FontSizeSubtitle}"
                     Style="{StaticResource BodyStrongTextBlockStyle}"
                     Text="{x:Bind PartId, Mode=OneWay}"
                     TextTrimming="CharacterEllipsis" />
@@ -81,7 +81,7 @@
                 <StackPanel
                     HorizontalAlignment="Right"
                     Orientation="Horizontal"
-                    Spacing="6">
+                    Spacing="8">
                     <TextBlock
                         VerticalAlignment="Center"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -89,14 +89,14 @@
                         Text="Loads:" />
                     <TextBlock
                         VerticalAlignment="Center"
-                        FontSize="14"
+                        FontSize="{StaticResource FontSizeBody}"
                         Style="{StaticResource BodyStrongTextBlockStyle}"
                         Text="{x:Bind LoadCount, Mode=OneWay}" />
                 </StackPanel>
                 <StackPanel
                     HorizontalAlignment="Right"
                     Orientation="Horizontal"
-                    Spacing="6">
+                    Spacing="8">
                     <TextBlock
                         VerticalAlignment="Center"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -104,7 +104,7 @@
                         Text="Current Total:" />
                     <TextBlock
                         VerticalAlignment="Center"
-                        FontSize="14"
+                        FontSize="{StaticResource FontSizeBody}"
                         Style="{StaticResource BodyStrongTextBlockStyle}"
                         Text="{x:Bind CurrentTotal, Mode=OneWay}" />
                 </StackPanel>

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
@@ -306,7 +306,7 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     /// Loads the palette, the ledger and the enabled-part list the first time the tool opens,
     /// and refreshes them on every later visit.
     /// </summary>
-    public async void ActivateView()
+    public async Task ActivateViewAsync()
     {
         if (_isLoaded)
         {

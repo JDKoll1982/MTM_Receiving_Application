@@ -31,7 +31,7 @@ public sealed partial class Service_ScannerExecution : ObservableObject, IServic
 	/// the destination location. Enter confirms the default button on each dialog - "Yes" on the
 	/// assignment question and "OK" on the Add Part Location form.
 	/// </summary>
-	private static readonly string[] AssignmentDialogTitles =
+	private static readonly string[] s_assignmentDialogTitles =
 	[
 		"Inventory Transaction Entry",
 		"Add Part Location",
@@ -41,7 +41,7 @@ public sealed partial class Service_ScannerExecution : ObservableObject, IServic
 	/// Settle time after the dialog is brought to the foreground and before Enter is injected.
 	/// Without it the keystroke can land on the window behind the dialog.
 	/// </summary>
-	private static readonly TimeSpan DialogFocusSettleDelay = TimeSpan.FromMilliseconds(120);
+	private static readonly TimeSpan s_dialogFocusSettleDelay = TimeSpan.FromMilliseconds(120);
 
 	private readonly IService_ScannerInputEngine _engine;
 	private readonly Dao_ScannerBatchItem _itemDao;
@@ -251,7 +251,7 @@ public sealed partial class Service_ScannerExecution : ObservableObject, IServic
 		CancellationToken cancellationToken
 	)
 	{
-		foreach (var title in AssignmentDialogTitles)
+		foreach (var title in s_assignmentDialogTitles)
 		{
 			if (!_engine.TryFindWindow(null, title, out var dialogHandle) || dialogHandle == IntPtr.Zero)
 			{
@@ -277,7 +277,7 @@ public sealed partial class Service_ScannerExecution : ObservableObject, IServic
 				continue;
 			}
 
-			await Task.Delay(DialogFocusSettleDelay, cancellationToken);
+			await Task.Delay(s_dialogFocusSettleDelay, cancellationToken);
 			_engine.SendKeyPress(VkReturn);
 			return true;
 		}

@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// </summary>
 public class Converter_PartIDToQualityHoldTextColor : IValueConverter
 {
-    private static readonly SolidColorBrush RedTextBrush = new(Microsoft.UI.Colors.Red);
+    private static readonly SolidColorBrush s_redTextBrush = new(Microsoft.UI.Colors.Red);
 
     /// <summary>
     /// Converts a part ID string to a text color brush.
@@ -41,7 +41,7 @@ public class Converter_PartIDToQualityHoldTextColor : IValueConverter
             || partID.Contains("MMCSR", StringComparison.OrdinalIgnoreCase)
         )
         {
-            return RedTextBrush;
+            return s_redTextBrush;
         }
 
         return Helper_UI_ThemeTextBrush.PrimaryText;

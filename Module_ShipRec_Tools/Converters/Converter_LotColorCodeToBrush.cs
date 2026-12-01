@@ -14,7 +14,7 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Converters;
 /// </summary>
 public class Converter_LotColorCodeToBrush : IValueConverter
 {
-    private static readonly SolidColorBrush UnknownColorBrush = new(
+    private static readonly SolidColorBrush s_unknownColorBrush = new(
         Color.FromArgb(255, 128, 134, 139)
     );
 
@@ -22,7 +22,7 @@ public class Converter_LotColorCodeToBrush : IValueConverter
     {
         var color = Model_LotMarkingPalette.FindColor(value as string);
 
-        return color is null ? UnknownColorBrush : ParseBrush(color.HexToken);
+        return color is null ? s_unknownColorBrush : ParseBrush(color.HexToken);
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, string language) =>
@@ -37,7 +37,7 @@ public class Converter_LotColorCodeToBrush : IValueConverter
             || !uint.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var rgb)
         )
         {
-            return UnknownColorBrush;
+            return s_unknownColorBrush;
         }
 
         return new SolidColorBrush(

@@ -18,7 +18,7 @@
         <x:Double x:Key="ContentDialogMaxHeight">760</x:Double>
     </ContentDialog.Resources>
 
-    <Grid Padding="20" RowSpacing="12">
+    <Grid Padding="24" RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -355,29 +355,6 @@ public sealed partial class ViewModel_Settings_Receiving_UserPreferences : ViewM
         SelectedRule ??= PrefixRules[0];
     }
 
-    private void ReplaceVendorVariableMappings(
-        IEnumerable<Model_ReceivingVendorVariableMapping> mappings
-    )
-    {
-        VendorVariableMappings = new ObservableCollection<Model_ReceivingVendorVariableMapping>(
-            mappings
-                .Where(mapping =>
-                    string.IsNullOrWhiteSpace(mapping.VendorName) is false
-                    && string.IsNullOrWhiteSpace(mapping.VariableName) is false
-                )
-                .Select(mapping => new Model_ReceivingVendorVariableMapping
-                {
-                    VendorName = mapping.VendorName.Trim(),
-                    VariableName = mapping.VariableName.Trim(),
-                })
-                .GroupBy(mapping => mapping.VendorName, StringComparer.OrdinalIgnoreCase)
-                .Select(group => group.First())
-                .OrderBy(mapping => mapping.VendorName, StringComparer.OrdinalIgnoreCase)
-        );
-
-        SelectedVendorVariableMapping = null;
-    }
-
     partial void OnSelectedVendorVariableMappingChanged(Model_ReceivingVendorVariableMapping? value)
     {
         if (value is null)
@@ -460,35 +437,6 @@ public sealed partial class ViewModel_Settings_Receiving_UserPreferences : ViewM
             $"Removed vendor variable mapping for '{removedVendorName}'.",
             InfoBarSeverity.Success
         );
-    }
-
-    private static IEnumerable<Model_ReceivingVendorVariableMapping> DeserializeVendorVariableMappings(
-        string json
-    )
-    {
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return [CreateDefaultVendorVariableMapping()];
-        }
-
-        try
-        {
-            return JsonSerializer.Deserialize<Model_ReceivingVendorVariableMapping[]>(json)
-                ?? [CreateDefaultVendorVariableMapping()];
-        }
-        catch
-        {
-            return [CreateDefaultVendorVariableMapping()];
-        }
-    }
-
-    private static Model_ReceivingVendorVariableMapping CreateDefaultVendorVariableMapping()
-    {
-        return new Model_ReceivingVendorVariableMapping
-        {
-            VendorName = "Skana",
-            VariableName = "DM #",
-        };
     }
 
     private static string NormalizeLocationForMatch(string? location)

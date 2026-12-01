@@ -40,7 +40,7 @@
 
         <StackPanel
             x:Name="LoadEntryRootStackPanel"
-            Spacing="16">
+            Spacing="{StaticResource SpacingRoomy}">
             <Border
                 x:Name="LoadEntrySummaryBorder"
                 Padding="16,12"
@@ -49,7 +49,7 @@
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="8">
-                <Grid ColumnSpacing="16" RowSpacing="6">
+                <Grid ColumnSpacing="{StaticResource SpacingRoomy}" RowSpacing="{StaticResource SpacingSnug}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -67,7 +67,7 @@
                         Grid.Row="4"
                         Grid.ColumnSpan="2"
                         Orientation="Horizontal"
-                        Spacing="6"
+                        Spacing="{StaticResource SpacingSnug}"
                         Visibility="{x:Bind ViewModel.HasReceiptLotMarkings, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock
                             VerticalAlignment="Center"
@@ -85,7 +85,7 @@
                     <Grid
                         Grid.Row="0"
                         Grid.ColumnSpan="2"
-                        ColumnSpacing="12">
+                        ColumnSpacing="{StaticResource SpacingDefault}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -97,7 +97,7 @@
                             Grid.Column="0"
                             HorizontalAlignment="Left"
                             Orientation="Horizontal"
-                            Spacing="6">
+                            Spacing="{StaticResource SpacingSnug}">
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -115,7 +115,7 @@
                             Grid.Column="1"
                             HorizontalAlignment="Center"
                             Orientation="Horizontal"
-                            Spacing="6"
+                            Spacing="{StaticResource SpacingSnug}"
                             Visibility="{x:Bind ViewModel.HasPoNumber, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock
                                 VerticalAlignment="Center"
@@ -148,13 +148,13 @@
                         Grid.Row="1"
                         Grid.ColumnSpan="2"
                         Height="1"
-                        Margin="0,2"
+                        Margin="0,4"
                         Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                     <Grid
                         Grid.Row="2"
                         Grid.ColumnSpan="2"
-                        ColumnSpacing="16">
+                        ColumnSpacing="{StaticResource SpacingRoomy}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1*" />
                             <ColumnDefinition Width="1*" />
@@ -193,7 +193,7 @@
                         Grid.Row="3"
                         Grid.ColumnSpan="2"
                         Orientation="Horizontal"
-                        Spacing="6"
+                        Spacing="{StaticResource SpacingSnug}"
                         Visibility="{x:Bind ViewModel.ShowQtyRemainingOnLine, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock
                             VerticalAlignment="Center"
@@ -219,7 +219,7 @@
                 BorderThickness="1"
                 CornerRadius="8">
                 <!--  Reduced Spacing from 12 to 6 to pull layout elements closer together  -->
-                <StackPanel Spacing="6">
+                <StackPanel Spacing="{StaticResource SpacingSnug}">
                     <TextBlock
                         x:Name="RecommendedLocationsHeaderTextBlock"
                         Style="{StaticResource SubtitleTextBlockStyle}"
@@ -246,7 +246,7 @@
                         <ItemsControl HorizontalAlignment="Center" ItemsSource="{x:Bind ViewModel.RecommendedLocations, Mode=OneWay}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
@@ -254,7 +254,7 @@
                                     <!--  Reduced vertical button padding from 12 to 6  -->
                                     <Button
                                         MinWidth="210"
-                                        Padding="12,6"
+                                        Padding="12,8"
                                         HorizontalContentAlignment="Stretch"
                                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                                         BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
@@ -262,7 +262,7 @@
                                         Click="RecommendedLocationButton_Click"
                                         CornerRadius="8"
                                         Tag="{x:Bind}">
-                                        <Grid ColumnSpacing="8">
+                                        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
@@ -270,7 +270,7 @@
                                             <FontIcon
                                                 Grid.Column="0"
                                                 VerticalAlignment="Center"
-                                                FontSize="16"
+                                                FontSize="{StaticResource FontSizeBodyLarge}"
                                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                                 Glyph="&#xE8B7;" />
                                             <!--  Spacing set to 0 to keep the 3 metadata text lines tight  -->

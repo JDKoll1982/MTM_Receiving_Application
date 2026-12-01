@@ -101,13 +101,13 @@
                                         <VisualState x:Name="PointerOver">
                                             <VisualState.Setters>
                                                 <!--  Translucent white keeps the white header text readable on the accent fill.  -->
-                                                <Setter Target="UserCardBorder.Background" Value="#26FFFFFF" />
+                                                <Setter Target="UserCardBorder.Background" Value="{ThemeResource HeaderChromeRestBrush}" />
                                                 <Setter Target="UserCardBorder.BorderBrush" Value="{TemplateBinding BorderBrush}" />
                                             </VisualState.Setters>
                                         </VisualState>
                                         <VisualState x:Name="Pressed">
                                             <VisualState.Setters>
-                                                <Setter Target="UserCardBorder.Background" Value="#3DFFFFFF" />
+                                                <Setter Target="UserCardBorder.Background" Value="{ThemeResource HeaderChromeHoverBrush}" />
                                                 <Setter Target="UserCardBorder.BorderBrush" Value="{TemplateBinding BorderBrush}" />
                                             </VisualState.Setters>
                                         </VisualState>
@@ -160,7 +160,7 @@
                 VerticalAlignment="Center"
                 Click="PaneToggleButton_Click"
                 Style="{StaticResource PaneToggleButtonStyle}">
-                <FontIcon FontSize="16" Glyph="&#xE700;" />
+                <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE700;" />
             </Button>
 
             <!--  App Icon  -->
@@ -178,7 +178,7 @@
                 Grid.Column="3"
                 Margin="4,0,0,0"
                 VerticalAlignment="Center"
-                FontSize="16"
+                FontSize="{StaticResource FontSizeBodyLarge}"
                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                 Style="{StaticResource TitleTextBlockStyle}"
                 Text="MTM Receiving Application" />
@@ -197,10 +197,16 @@
                 TextChanged="TitleBarSearchBox_TextChanged" />
         </Grid>
 
+        <!--
+            Left, not Auto: the shell pane carries the mode chips and the module list. Auto collapses the pane
+            to a top strip on narrow windows, which drops the chip labels the mode workflow depends on.
+            Accepted deviation from xaml.pane-display-auto, recorded in
+            Module_Settings.Core/Documentation/Changes-and-Decisions/Decisions.md.
+        -->
         <NavigationView
             x:Name="NavView"
             Grid.Row="1"
-            Margin="0,20,20,20"
+            Margin="0,24,24,24"
             HorizontalAlignment="Stretch"
             BackRequested="NavView_BackRequested"
             IsBackButtonVisible="Collapsed"
@@ -212,9 +218,9 @@
             <NavigationView.Header>
                 <Grid
                     MinHeight="80"
-                    Margin="-36,0,-4,0"
+                    Margin="-32,0,-4,0"
                     Padding="0,0,24,0"
-                    RowSpacing="8">
+                    RowSpacing="{StaticResource SpacingSnug}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -223,7 +229,7 @@
                     <Border
                         x:Name="HeaderBarBorder"
                         Grid.Row="0"
-                        Padding="12,10"
+                        Padding="12,12"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
@@ -239,7 +245,7 @@
                                 Grid.Column="0"
                                 HorizontalAlignment="Left"
                                 Orientation="Horizontal"
-                                Spacing="8">
+                                Spacing="{StaticResource SpacingSnug}">
                                 <Button
                                     x:Name="HeaderBackButton"
                                     Width="32"
@@ -252,7 +258,7 @@
                                     Click="HeaderBackButton_Click"
                                     CornerRadius="8"
                                     Visibility="Collapsed">
-                                    <FontIcon x:Name="HeaderBackButtonIcon" FontSize="14" Glyph="&#xE72B;" />
+                                    <FontIcon x:Name="HeaderBackButtonIcon" FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72B;" />
                                 </Button>
 
                                 <TextBlock
@@ -289,7 +295,7 @@
                                     <DataTemplate>
                                         <TextBlock
                                             MaxLines="1"
-                                            FontSize="10"
+                                            FontSize="{StaticResource FontSizeCaptionSmall}"
                                             Foreground="White"
                                             Text="{Binding}"
                                             TextTrimming="CharacterEllipsis" />
@@ -309,7 +315,7 @@
                                     </MenuFlyout>
                                 </Button.Flyout>
 
-                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
                                     <Border
                                         x:Name="UserPictureBorder"
                                         Width="32"
@@ -339,7 +345,7 @@
                     <InfoBar
                         x:Name="StatusInfoBar"
                         Grid.Row="1"
-                        Margin="0,0,0,2"
+                        Margin="0,0,0,4"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
                         IsClosable="True"
@@ -391,7 +397,7 @@
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8B7;" />
                     </NavigationViewItem.Icon>
-                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="{StaticResource SpacingHairline}">
                         <TextBlock Text="Receiving Validator" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -465,16 +471,16 @@
                             Grid.Column="0"
                             HorizontalAlignment="Center"
                             Orientation="Horizontal"
-                            Spacing="2" />
+                            Spacing="{StaticResource SpacingHairline}" />
 
                         <StackPanel
                             x:Name="PrimaryLabelButtonsPagingPanel"
                             Grid.Column="1"
-                            Margin="6,0,0,0"
+                            Margin="8,0,0,0"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Orientation="Vertical"
-                            Spacing="2"
+                            Spacing="{StaticResource SpacingHairline}"
                             Visibility="Collapsed">
                             <Button
                                 x:Name="PrimaryLabelButtonsUpButton"
@@ -483,7 +489,7 @@
                                 Padding="0"
                                 Click="PrimaryLabelButtonsPageUpButton_Click"
                                 Style="{StaticResource LabelFileButtonStyle}">
-                                <FontIcon FontSize="10" Glyph="&#xE70E;" />
+                                <FontIcon FontSize="{StaticResource FontSizeCaptionSmall}" Glyph="&#xE70E;" />
                             </Button>
                             <Button
                                 x:Name="PrimaryLabelButtonsDownButton"
@@ -492,7 +498,7 @@
                                 Padding="0"
                                 Click="PrimaryLabelButtonsPageDownButton_Click"
                                 Style="{StaticResource LabelFileButtonStyle}">
-                                <FontIcon FontSize="10" Glyph="&#xE70D;" />
+                                <FontIcon FontSize="{StaticResource FontSizeCaptionSmall}" Glyph="&#xE70D;" />
                             </Button>
                         </StackPanel>
                     </Grid>
@@ -521,7 +527,7 @@
                 <Border
                     x:Name="ShellActionBarHost"
                     Grid.Row="1"
-                    Padding="16,6"
+                    Padding="16,8"
                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                     BorderThickness="0,1,0,0"
                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsVisible), Mode=OneWay}">
@@ -540,7 +546,7 @@
                         -->
                         <Grid
                             MinWidth="{x:Bind ShellActionBarScroller.ActualWidth, Mode=OneWay}"
-                            ColumnSpacing="8">
+                            ColumnSpacing="{StaticResource SpacingSnug}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -604,7 +610,7 @@
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
-                                        FontSize="11"
+                                        FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.Guided.DefaultBadge, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.Guided.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsGuidedDefault), Mode=OneWay}" />
@@ -615,7 +621,7 @@
                                     Grid.Column="1"
                                     Width="1"
                                     Height="20"
-                                    Margin="8,6,8,0"
+                                    Margin="8,8,8,0"
                                     VerticalAlignment="Top"
                                     Background="{ThemeResource DividerStrokeColorDefaultBrush}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Guided.ShowDividerAfter), Mode=OneWay}" />
@@ -643,7 +649,7 @@
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
-                                        FontSize="11"
+                                        FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.ByReceiver.DefaultBadge, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.ByReceiver.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsByReceiverDefault), Mode=OneWay}" />
@@ -654,7 +660,7 @@
                                     Grid.Column="3"
                                     Width="1"
                                     Height="20"
-                                    Margin="8,6,8,0"
+                                    Margin="8,8,8,0"
                                     VerticalAlignment="Top"
                                     Background="{ThemeResource DividerStrokeColorDefaultBrush}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.ByReceiver.ShowDividerAfter), Mode=OneWay}" />
@@ -682,7 +688,7 @@
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
-                                        FontSize="11"
+                                        FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.Manual.DefaultBadge, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.Manual.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsManualDefault), Mode=OneWay}" />
@@ -693,7 +699,7 @@
                                     Grid.Column="5"
                                     Width="1"
                                     Height="20"
-                                    Margin="8,6,8,0"
+                                    Margin="8,8,8,0"
                                     VerticalAlignment="Top"
                                     Background="{ThemeResource DividerStrokeColorDefaultBrush}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Manual.ShowDividerAfter), Mode=OneWay}" />
@@ -721,7 +727,7 @@
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
-                                        FontSize="11"
+                                        FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.Edit.DefaultBadge, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.Edit.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsEditDefault), Mode=OneWay}" />
@@ -732,7 +738,7 @@
                                     Grid.Column="7"
                                     Width="1"
                                     Height="20"
-                                    Margin="8,6,8,0"
+                                    Margin="8,8,8,0"
                                     VerticalAlignment="Top"
                                     Background="{ThemeResource DividerStrokeColorDefaultBrush}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Edit.ShowDividerAfter), Mode=OneWay}" />
@@ -760,7 +766,7 @@
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
-                                        FontSize="11"
+                                        FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.ImageSearch.DefaultBadge, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.ImageSearch.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsImageSearchDefault), Mode=OneWay}" />
@@ -771,7 +777,7 @@
                                     Grid.Column="9"
                                     Width="1"
                                     Height="20"
-                                    Margin="8,6,8,0"
+                                    Margin="8,8,8,0"
                                     VerticalAlignment="Top"
                                     Background="{ThemeResource DividerStrokeColorDefaultBrush}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.ImageSearch.ShowDividerAfter), Mode=OneWay}" />
@@ -793,7 +799,7 @@
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
-                                        FontSize="11"
+                                        FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.Overlay.DefaultBadge, Mode=OneWay}"
                                         Visibility="Collapsed" />
                                 </Grid>
@@ -817,9 +823,9 @@
                                         IsEnabled="{x:Bind ShellActionBar.Back.IsEnabled, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.Back.Tooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Back.IsVisible), Mode=OneWay}">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                             <FontIcon
-                                                FontSize="12"
+                                                FontSize="{StaticResource FontSizeCaptionLarge}"
                                                 Foreground="{x:Bind helpers:Helper_ShellBrush.ForActionKind(ShellActionBar.Back.Kind), Mode=OneWay}"
                                                 Glyph="&#xE72B;" />
                                             <TextBlock
@@ -845,12 +851,12 @@
                                     IsEnabled="{x:Bind ShellActionBar.Next.IsEnabled, Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind ShellActionBar.Next.Tooltip, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Next.IsVisible), Mode=OneWay}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ForActionKind(ShellActionBar.Next.Kind), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Next.Label, Mode=OneWay}" />
                                         <FontIcon
-                                            FontSize="12"
+                                            FontSize="{StaticResource FontSizeCaptionLarge}"
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ForActionKind(ShellActionBar.Next.Kind), Mode=OneWay}"
                                             Glyph="&#xE72A;" />
                                     </StackPanel>
@@ -861,7 +867,7 @@
                                 Grid.Column="2"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Top"
-                                ColumnSpacing="4">
+                                ColumnSpacing="{StaticResource SpacingHairline}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
@@ -876,7 +882,7 @@
                                     ToolTipService.ToolTip="{x:Bind ShellActionBar.ClearLabelData.Tooltip, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.ClearLabelData.IsVisible), Mode=OneWay}">
                                     <FontIcon
-                                        FontSize="14"
+                                        FontSize="{StaticResource FontSizeBody}"
                                         Foreground="{ThemeResource ShellDangerBrush}"
                                         Glyph="&#xE74D;" />
                                 </Button>
@@ -888,7 +894,7 @@
                                     Command="{x:Bind ShellActionBar.Help.Command, Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind ShellActionBar.Help.Tooltip, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Help.IsVisible), Mode=OneWay}">
-                                    <FontIcon FontSize="14" Glyph="&#xE9CE;" />
+                                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE9CE;" />
                                 </Button>
                             </Grid>
                         </Grid>

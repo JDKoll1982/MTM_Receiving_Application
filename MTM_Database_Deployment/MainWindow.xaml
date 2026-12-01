@@ -25,7 +25,7 @@
 
             <Style x:Key="FriendlyBody" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
                 <Setter Property="TextWrapping" Value="Wrap" />
-                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontSize" Value="{StaticResource FontSizeBodyMedium}" />
             </Style>
 
             <Style x:Key="FriendlyHint" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
@@ -42,7 +42,7 @@
         </Grid.RowDefinitions>
 
         <!--  Header: what this app is for, in one sentence.  -->
-        <Grid Padding="28,20,28,10" ColumnSpacing="14">
+        <Grid Padding="32,24,32,12" ColumnSpacing="{StaticResource SpacingRoomy}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -56,12 +56,12 @@
                 Background="{ThemeResource AccentFillColorDefaultBrush}"
                 CornerRadius="12">
                 <FontIcon
-                    FontSize="22"
+                    FontSize="{StaticResource FontSizeTitleSmall}"
                     Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                     Glyph="&#xE74E;" />
             </Border>
 
-            <StackPanel Grid.Column="1" Spacing="2">
+            <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingHairline}">
                 <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Update the MTM database" />
                 <TextBlock Style="{StaticResource FriendlyHint}" Text="This keeps the database in step with the app. It only adds what is missing." />
                 <TextBlock
@@ -78,15 +78,15 @@
                 VerticalAlignment="Center"
                 AutomationProperties.Name="Database sign-in">
                 <Button.Content>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon FontSize="16" Glyph="&#xE77B;" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE77B;" />
                         <TextBlock Text="{x:Bind ViewModel.SignInSummary, Mode=OneWay}" VerticalAlignment="Center" />
-                        <FontIcon FontSize="10" Glyph="&#xE70D;" />
+                        <FontIcon FontSize="{StaticResource FontSizeCaptionSmall}" Glyph="&#xE70D;" />
                     </StackPanel>
                 </Button.Content>
                 <Button.Flyout>
                     <Flyout x:Name="SignInFlyout" Opening="OnSignInFlyoutOpening" Placement="BottomEdgeAlignedRight">
-                        <StackPanel Width="340" Spacing="12">
+                        <StackPanel Width="340" Spacing="{StaticResource SpacingDefault}">
                             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Database sign-in" />
                             <TextBlock Style="{StaticResource FriendlyHint}" Text="The user name and password for the database computer. They are remembered on this PC only." />
 
@@ -96,7 +96,7 @@
                                 Header="Password"
                                 PasswordChanged="OnFlyoutPasswordChanged" />
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <Button Command="{x:Bind ViewModel.CheckSignInCommand}" Content="Check sign-in" />
                                 <Button
                                     Click="OnSaveCredentialsClick"
@@ -104,9 +104,9 @@
                                     Style="{StaticResource AccentButtonStyle}" />
                             </StackPanel>
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon
-                                    FontSize="14"
+                                    FontSize="{StaticResource FontSizeBody}"
                                     Glyph="{x:Bind ViewModel.SignInGlyph, Mode=OneWay}"
                                     VerticalAlignment="Top" />
                                 <TextBlock Style="{StaticResource FriendlyHint}" Text="{x:Bind ViewModel.SignInMessage, Mode=OneWay}" />
@@ -121,7 +121,7 @@
         <dev:StepBar
             x:Name="Trail"
             Grid.Row="1"
-            Margin="28,0,28,6"
+            Margin="32,0,32,8"
             AutomationProperties.Name="Progress through the update"
             AutoSelectOnItemClick="False"
             DisplayMode="Index"
@@ -135,26 +135,26 @@
 
         <ScrollViewer
             Grid.Row="2"
-            Padding="28,6,28,20"
+            Padding="32,8,32,24"
             HorizontalScrollBarVisibility="Disabled"
             HorizontalScrollMode="Disabled"
             VerticalScrollBarVisibility="Auto">
 
-            <StackPanel Spacing="16">
+            <StackPanel Spacing="{StaticResource SpacingRoomy}">
 
-                <StackPanel Spacing="2">
+                <StackPanel Spacing="{StaticResource SpacingHairline}">
                     <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.StepTitle, Mode=OneWay}" />
                     <TextBlock Style="{StaticResource FriendlyHint}" Text="{x:Bind ViewModel.StepHint, Mode=OneWay}" />
                 </StackPanel>
 
                 <!--  STEP 1 - connect  -->
-                <StackPanel Spacing="16" Visibility="{x:Bind ui:Show.If(ViewModel.IsStep1), Mode=OneWay}">
+                <StackPanel Spacing="{StaticResource SpacingRoomy}" Visibility="{x:Bind ui:Show.If(ViewModel.IsStep1), Mode=OneWay}">
 
                     <!--  InfoCard is a fixed-size tile, so two of them read as a deliberate pair rather than one lost tile.  -->
                     <StackPanel
                         HorizontalAlignment="Center"
                         Orientation="Horizontal"
-                        Spacing="16">
+                        Spacing="{StaticResource SpacingRoomy}">
                         <dev:InfoCard
                             MinHeight="104"
                             Description="Press Connect. The tool tries the usual database computer first, then this PC."
@@ -167,7 +167,7 @@
 
                     <!--  Which database. Two clear choices beat a free-text box for an operator.  -->
                     <Border Style="{StaticResource CardStyle}">
-                        <StackPanel Spacing="10">
+                        <StackPanel Spacing="{StaticResource SpacingDefault}">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Which database should we update?" />
                             <TextBlock Style="{StaticResource FriendlyHint}" Text="Pick the live database unless IT has asked you to work on the test copy." />
 
@@ -177,7 +177,7 @@
                                 SelectedIndex="{x:Bind ViewModel.DatabaseIndex, Mode=TwoWay}">
                                 <RadioButtons.ItemTemplate>
                                     <DataTemplate x:DataType="models:Model_DatabaseOption">
-                                        <StackPanel Margin="0,6" Spacing="2">
+                                        <StackPanel Margin="0,8" Spacing="{StaticResource SpacingHairline}">
                                             <TextBlock
                                                 Style="{StaticResource BodyStrongTextBlockStyle}"
                                                 Text="{x:Bind Display}"
@@ -191,19 +191,19 @@
                     </Border>
 
                     <Border Style="{StaticResource CardStyle}">
-                        <Grid ColumnSpacing="16">
+                        <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
                             <FontIcon
-                                FontSize="26"
+                                FontSize="{StaticResource FontSizeTitleLarge}"
                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                 Glyph="&#xE946;"
                                 VerticalAlignment="Top" />
 
-                            <StackPanel Grid.Column="1" Spacing="4">
+                            <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingHairline}">
                                 <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.ConnectionHeadline, Mode=OneWay}" />
                                 <TextBlock Style="{StaticResource FriendlyBody}" Text="{x:Bind ViewModel.ConnectionDetail, Mode=OneWay}" />
                             </StackPanel>
@@ -215,7 +215,7 @@
                         HorizontalContentAlignment="Stretch"
                         Header="Advanced settings - only change these if IT asks you to">
 
-                        <Grid ColumnSpacing="16" RowSpacing="12">
+                        <Grid ColumnSpacing="{StaticResource SpacingRoomy}" RowSpacing="{StaticResource SpacingDefault}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
@@ -265,22 +265,22 @@
                 </StackPanel>
 
                 <!--  STEP 2 - what will change  -->
-                <StackPanel Spacing="16" Visibility="{x:Bind ui:Show.If(ViewModel.IsStep2), Mode=OneWay}">
+                <StackPanel Spacing="{StaticResource SpacingRoomy}" Visibility="{x:Bind ui:Show.If(ViewModel.IsStep2), Mode=OneWay}">
 
                     <Border Style="{StaticResource CardStyle}">
-                        <Grid ColumnSpacing="16">
+                        <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
                             <FontIcon
-                                FontSize="26"
+                                FontSize="{StaticResource FontSizeTitleLarge}"
                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                 Glyph="&#xE9D9;"
                                 VerticalAlignment="Top" />
 
-                            <StackPanel Grid.Column="1" Spacing="4">
+                            <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingHairline}">
                                 <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.ChangeHeadline, Mode=OneWay}" />
                                 <TextBlock Style="{StaticResource FriendlyBody}" Text="{x:Bind ViewModel.ChangeDetail, Mode=OneWay}" />
                             </StackPanel>
@@ -293,10 +293,10 @@
                                 <Border
                                     Margin="0,0,0,12"
                                     Style="{StaticResource CardStyle}">
-                                    <StackPanel Spacing="6">
-                                        <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <StackPanel Spacing="{StaticResource SpacingSnug}">
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
                                             <FontIcon
-                                                FontSize="18"
+                                                FontSize="{StaticResource FontSizeSubtitle}"
                                                 Glyph="{x:Bind Glyph}"
                                                 VerticalAlignment="Center" />
                                             <TextBlock
@@ -315,7 +315,7 @@
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate x:DataType="x:String">
                                                         <TextBlock
-                                                            Margin="0,2"
+                                                            Margin="0,4"
                                                             Style="{StaticResource CaptionTextBlockStyle}"
                                                             Text="{x:Bind}"
                                                             TextWrapping="Wrap" />
@@ -331,22 +331,22 @@
                 </StackPanel>
 
                 <!--  STEP 3 - save  -->
-                <StackPanel Spacing="16" Visibility="{x:Bind ui:Show.If(ViewModel.IsStep3), Mode=OneWay}">
+                <StackPanel Spacing="{StaticResource SpacingRoomy}" Visibility="{x:Bind ui:Show.If(ViewModel.IsStep3), Mode=OneWay}">
 
                     <!--  Recap: the operator should be able to see what they are about to save without going back.  -->
                     <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ui:Show.If(ViewModel.HasChecked), Mode=OneWay}">
-                        <StackPanel Spacing="8">
+                        <StackPanel Spacing="{StaticResource SpacingSnug}">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.ChangeHeadline, Mode=OneWay}" />
                             <TextBlock Style="{StaticResource FriendlyHint}" Text="{x:Bind ViewModel.ChangeDetail, Mode=OneWay}" />
                             <ItemsControl ItemsSource="{x:Bind ViewModel.ChangeGroups}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="models:Model_ChangeGroup">
                                         <StackPanel
-                                            Margin="0,3"
+                                            Margin="0,4"
                                             Orientation="Horizontal"
-                                            Spacing="10">
+                                            Spacing="{StaticResource SpacingDefault}">
                                             <FontIcon
-                                                FontSize="14"
+                                                FontSize="{StaticResource FontSizeBody}"
                                                 Glyph="{x:Bind Glyph}"
                                                 VerticalAlignment="Center" />
                                             <TextBlock
@@ -361,7 +361,7 @@
                     </Border>
 
                     <Border Style="{StaticResource CardStyle}">
-                        <StackPanel Spacing="12">
+                        <StackPanel Spacing="{StaticResource SpacingDefault}">
                             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="How should we update it?" />
                             <TextBlock Style="{StaticResource FriendlyHint}" Text="Leave this on the recommended choice unless IT tells you otherwise." />
 
@@ -377,9 +377,9 @@
                                 <SelectorBarItem Tag="reset" Text="Start over (erases everything)" />
                             </dev:SelectorBarSegmented>
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon
-                                    FontSize="14"
+                                    FontSize="{StaticResource FontSizeBody}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Glyph="&#xE72E;"
                                     VerticalAlignment="Top" />
@@ -399,10 +399,10 @@
 
                 <!--  Outcome. Persistent, not a toast, because it can carry a "send this to IT" action.  -->
                 <Border Style="{StaticResource CardStyle}" Visibility="{x:Bind ui:Show.If(ViewModel.HasResult), Mode=OneWay}">
-                    <StackPanel Spacing="10">
-                        <StackPanel Orientation="Horizontal" Spacing="12">
+                    <StackPanel Spacing="{StaticResource SpacingDefault}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
                             <FontIcon
-                                FontSize="26"
+                                FontSize="{StaticResource FontSizeTitleLarge}"
                                 Glyph="{x:Bind ViewModel.ResultGlyph, Mode=OneWay}"
                                 VerticalAlignment="Top" />
                             <TextBlock
@@ -413,7 +413,7 @@
 
                         <TextBlock Style="{StaticResource FriendlyBody}" Text="{x:Bind ViewModel.ResultDetail, Mode=OneWay}" />
 
-                        <StackPanel Orientation="Horizontal" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
                             <Button
                                 Command="{x:Bind ViewModel.OpenReportCommand}"
                                 Content="Open the details"
@@ -429,8 +429,8 @@
                     HorizontalContentAlignment="Stretch"
                     Visibility="{x:Bind ui:Show.If(ViewModel.HasTechnicalDetails), Mode=OneWay}">
                     <Expander.Header>
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <FontIcon FontSize="14" Glyph="&#xE7C3;" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE7C3;" VerticalAlignment="Center" />
                             <TextBlock Text="Technical details - for IT" VerticalAlignment="Center" />
                         </StackPanel>
                     </Expander.Header>
@@ -438,7 +438,7 @@
                         <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
                             <TextBlock
                                 FontFamily="Consolas"
-                                FontSize="12"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
                                 IsTextSelectionEnabled="True"
                                 Text="{x:Bind ViewModel.TechnicalDetails, Mode=OneWay}"
                                 TextWrapping="Wrap" />
@@ -451,11 +451,11 @@
         <!--  Action bar  -->
         <Border
             Grid.Row="3"
-            Padding="28,14"
+            Padding="32,16"
             Background="{ThemeResource LayerFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="0,1,0,0">
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -465,7 +465,7 @@
 
                 <StackPanel
                     Orientation="Horizontal"
-                    Spacing="10"
+                    Spacing="{StaticResource SpacingDefault}"
                     VerticalAlignment="Center">
                     <ProgressRing
                         Width="18"

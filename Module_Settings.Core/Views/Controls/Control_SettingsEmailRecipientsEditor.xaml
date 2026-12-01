@@ -15,7 +15,7 @@
             <StackPanel
                 Width="1040"
                 HorizontalAlignment="Center"
-                Spacing="20">
+                Spacing="24">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -60,7 +60,7 @@
                 </Grid>
 
                 <Border
-                    Padding="20"
+                    Padding="24"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"

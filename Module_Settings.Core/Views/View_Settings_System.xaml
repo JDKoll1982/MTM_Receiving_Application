@@ -38,7 +38,7 @@
                             Text="These values are saved as system-scoped settings and are shared across users."
                             TextWrapping="Wrap" />
 
-                        <StackPanel Spacing="6">
+                        <StackPanel Spacing="8">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Application Theme" />
                             <ComboBox
                                 IsEnabled="{x:Bind ViewModel.CanManageSystemSettings, Mode=OneWay}"
@@ -46,7 +46,7 @@
                                 SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}" />
                         </StackPanel>
 
-                        <StackPanel Spacing="6">
+                        <StackPanel Spacing="8">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Logging Level" />
                             <ComboBox
                                 IsEnabled="{x:Bind ViewModel.CanManageSystemSettings, Mode=OneWay}"
@@ -54,7 +54,7 @@
                                 SelectedItem="{x:Bind ViewModel.SelectedLoggingLevel, Mode=TwoWay}" />
                         </StackPanel>
 
-                        <StackPanel Spacing="6">
+                        <StackPanel Spacing="8">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Session Inactivity Timeout (Minutes)" />
                             <TextBox
                                 IsEnabled="{x:Bind ViewModel.CanManageSystemSettings, Mode=OneWay}"
@@ -116,7 +116,7 @@
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1"
                                         CornerRadius="6">
-                                        <StackPanel Spacing="6">
+                                        <StackPanel Spacing="8">
                                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind DisplayName}" />
                                             <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Key}" TextWrapping="Wrap" />
                                             <TextBlock Text="{x:Bind Value}" TextWrapping="Wrap" />

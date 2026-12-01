@@ -19,7 +19,7 @@ namespace MTM_Receiving_Application.Module_Receiving.Helpers;
 /// </remarks>
 public static class Helper_ReceivingLotMarkingNeeds
 {
-    private static readonly IReadOnlyList<Model_ReceivingLotMarkingNeed> None = [];
+    private static readonly IReadOnlyList<Model_ReceivingLotMarkingNeed> s_none = [];
 
     /// <summary>
     /// Builds the reminder list from a receipt and the enabled part list, read from the lot marking tool.
@@ -35,14 +35,14 @@ public static class Helper_ReceivingLotMarkingNeeds
     {
         if (lotMarking is null)
         {
-            return None;
+            return s_none;
         }
 
         var result = await lotMarking.GetEnabledPartsAsync();
 
         if (!result.IsSuccess || result.Data is null)
         {
-            return None;
+            return s_none;
         }
 
         return Build(
@@ -67,7 +67,7 @@ public static class Helper_ReceivingLotMarkingNeeds
     {
         if (loads is null || enabledParts is null)
         {
-            return None;
+            return s_none;
         }
 
         var parts = enabledParts
@@ -77,7 +77,7 @@ public static class Helper_ReceivingLotMarkingNeeds
 
         if (parts.Count == 0)
         {
-            return None;
+            return s_none;
         }
 
         var needs = new List<Model_ReceivingLotMarkingNeed>();

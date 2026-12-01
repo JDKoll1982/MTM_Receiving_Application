@@ -21,7 +21,7 @@ public sealed class Service_AppSettings : IService_AppSettings
     private const string UseInforVisualMockDataKey = "UseInforVisualMockData";
     private const string DefaultMockPONumberKey = "DefaultMockPONumber";
 
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions s_jsonOptions = new() { WriteIndented = true };
 
     private readonly IConfiguration _configuration;
     private readonly IHostEnvironment _hostEnvironment;
@@ -89,7 +89,7 @@ public sealed class Service_AppSettings : IService_AppSettings
                     Directory.CreateDirectory(directory);
                 }
 
-                await File.WriteAllTextAsync(path, rootObject.ToJsonString(JsonOptions));
+                await File.WriteAllTextAsync(path, rootObject.ToJsonString(s_jsonOptions));
             }
 
             _logger?.LogInfo(

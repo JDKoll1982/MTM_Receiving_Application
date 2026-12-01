@@ -10,7 +10,7 @@
     <Page.Resources>
         <Style x:Key="ScannerSectionHeaderStyle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
         </Style>
         <Style x:Key="ScannerActionButtonStyle" TargetType="Button">
             <Setter Property="Height" Value="34" />
@@ -76,7 +76,7 @@
                     AutomationProperties.AutomationId="ScannerHistoryRefreshButton"
                     Command="{x:Bind ViewModel.RefreshHistoryCommand}"
                     ToolTipService.ToolTip="Refresh">
-                    <FontIcon FontSize="16" Glyph="&#xE72C;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE72C;" />
                 </Button>
                 <Button
                     Grid.Column="4"
@@ -89,7 +89,7 @@
                     AutomationProperties.AutomationId="ScannerHistoryClearFiltersButton"
                     Command="{x:Bind ViewModel.ClearFiltersCommand}"
                     ToolTipService.ToolTip="Clear filters">
-                    <FontIcon FontSize="16" Glyph="&#xE711;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
                 </Button>
 
                 <!--  Help  -->
@@ -113,7 +113,7 @@
                         Style="{StaticResource ScannerActionButtonStyle}"
                         Click="OnHelpClick"
                         ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                     </Button>
                 </StackPanel>
             </Grid>

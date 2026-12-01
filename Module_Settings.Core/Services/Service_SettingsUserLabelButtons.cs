@@ -17,7 +17,7 @@ public class Service_SettingsUserLabelButtons : IService_SettingsUserLabelButton
 {
     private const int MaxButtons = 10;
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private static readonly JsonSerializerOptions s_jsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
     };
@@ -53,7 +53,7 @@ public class Service_SettingsUserLabelButtons : IService_SettingsUserLabelButton
         {
             var parsed = JsonSerializer.Deserialize<List<Model_MainWindowLabelButton>>(
                 result.Data.Value,
-                JsonOptions
+                s_jsonOptions
             );
 
             var sanitized = Sanitize(parsed);

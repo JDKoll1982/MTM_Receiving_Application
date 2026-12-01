@@ -21,7 +21,7 @@
     </UserControl.Resources>
 
     <Grid
-        Padding="16"
+        Padding="{StaticResource PaddingSection}"
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch">
         <Grid.RowDefinitions>
@@ -38,13 +38,13 @@
         <!--  ============================================================ Row 0: Ribbon toolbar  -->
         <Border
             Grid.Row="0"
-            Padding="10,6"
+            Padding="12,8"
             Margin="0,0,0,8"
             Background="{ThemeResource LayerFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="6">
-            <Grid ColumnSpacing="6">
+            <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <!--  File  -->
@@ -71,8 +71,8 @@
                 </Grid.ColumnDefinitions>
 
                 <!--  Group: File  -->
-                <StackPanel Grid.Column="0" Spacing="3">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
+                <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <Button
                             Width="34"
                             Height="34"
@@ -101,12 +101,12 @@
                     Grid.Column="1"
                     Width="1"
                     Height="54"
-                    Margin="2,0"
+                    Margin="4,0"
                     Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                 <!--  Group: Edit  -->
-                <StackPanel Grid.Column="2" Spacing="3">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
+                <StackPanel Grid.Column="2" Spacing="{StaticResource SpacingHairline}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <Button
                             Width="34"
                             Height="34"
@@ -154,11 +154,11 @@
                     Grid.Column="3"
                     Width="1"
                     Height="54"
-                    Margin="2,0"
+                    Margin="4,0"
                     Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                 <!--  Group: Filter Date — single button opens a flyout with range pickers and presets  -->
-                <StackPanel Grid.Column="4" Spacing="3">
+                <StackPanel Grid.Column="4" Spacing="{StaticResource SpacingHairline}">
                     <Button
                         x:Name="DateRangeButton"
                         Width="34"
@@ -169,9 +169,9 @@
                         <FontIcon Glyph="&#xE787;" />
                         <Button.Flyout>
                             <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
-                                <StackPanel MinWidth="330" Padding="8" Spacing="12">
+                                <StackPanel MinWidth="330" Padding="8" Spacing="{StaticResource SpacingDefault}">
                                     <!--  Start / End date pickers  -->
-                                    <Grid ColumnSpacing="6">
+                                    <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
@@ -194,7 +194,7 @@
                                     </Grid>
 
                                     <!--  Quick date presets  -->
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <Button
                                             Background="{x:Bind ViewModel.TodayFilterButtonBackground, Mode=OneWay}"
                                             Click="DateFilterActionButton_Click"
@@ -249,11 +249,11 @@
                     Grid.Column="5"
                     Width="1"
                     Height="54"
-                    Margin="2,0"
+                    Margin="4,0"
                     Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                 <!--  Group: Batch filter — the skids entered together for one part  -->
-                <StackPanel Grid.Column="6" Spacing="3">
+                <StackPanel Grid.Column="6" Spacing="{StaticResource SpacingHairline}">
                     <ComboBox
                         MinWidth="170"
                         MaxWidth="240"
@@ -277,11 +277,11 @@
                     Grid.Column="7"
                     Width="1"
                     Height="54"
-                    Margin="2,0"
+                    Margin="4,0"
                     Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                 <!--  Group: Find (column picker)  -->
-                <StackPanel Grid.Column="8" Spacing="3">
+                <StackPanel Grid.Column="8" Spacing="{StaticResource SpacingHairline}">
                     <ComboBox
                         MinWidth="180"
                         ItemsSource="{x:Bind ViewModel.SearchByOptions}"
@@ -302,13 +302,13 @@
                     <TextBox
                         x:Name="SearchBox"
                         MinWidth="170"
-                        Padding="8,5,40,5"
+                        Padding="8,4,40,4"
                         PlaceholderText="Type to filter&#x2026;"
                         Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <Button
                         Width="32"
                         Height="32"
-                        Margin="0,0,2,0"
+                        Margin="0,0,4,0"
                         Padding="0"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
@@ -317,7 +317,7 @@
                         Command="{x:Bind ViewModel.ClearSearchCommand}"
                         ToolTipService.ToolTip="Clear search"
                         Visibility="{x:Bind ViewModel.HasSearchText, Mode=OneWay}">
-                        <FontIcon FontSize="11" Glyph="&#xE711;" />
+                        <FontIcon FontSize="{StaticResource FontSizeCaption}" Glyph="&#xE711;" />
                     </Button>
                 </Grid>
 
@@ -336,13 +336,13 @@
         <Border
             Grid.Row="1"
             Margin="0,0,0,8"
-            Padding="12,10"
+            Padding="12,12"
             Background="{ThemeResource LayerFillColorDefaultBrush}"
             BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="6"
             Visibility="{x:Bind ViewModel.IsBatchPanelOpen, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -350,7 +350,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="{StaticResource SpacingHairline}">
                     <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Change the ticked rows" />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -728,7 +728,7 @@
                 Grid.Column="0"
                 VerticalAlignment="Center"
                 Orientation="Horizontal"
-                Spacing="8">
+                Spacing="{StaticResource SpacingSnug}">
                 <Button Command="{x:Bind ViewModel.FirstPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FirstPage'), Mode=OneWay}">
                     <FontIcon Glyph="&#xE892;" />
                 </Button>
@@ -780,7 +780,7 @@
                 Margin="8,0"
                 VerticalAlignment="Center"
                 Orientation="Horizontal"
-                Spacing="6">
+                Spacing="{StaticResource SpacingSnug}">
                 <TextBlock
                     VerticalAlignment="Center"
                     Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
@@ -798,14 +798,14 @@
             <StackPanel
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Spacing="16">
+                Spacing="{StaticResource SpacingRoomy}">
                 <ProgressRing
                     Width="48"
                     Height="48"
                     IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
                 <TextBlock
                     HorizontalAlignment="Center"
-                    FontSize="14"
+                    FontSize="{StaticResource FontSizeBody}"
                     Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
             </StackPanel>
         </Grid>

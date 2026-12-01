@@ -41,7 +41,7 @@ public static class Helper_SharedLocationFormat
     /// "VA-A001" style prefixes intact), middle is a letter plus one digit, and suffix is one
     /// or two digits. Hyphens are optional so every punctuation variant normalizes.
     /// </summary>
-    private static readonly Regex ThreeSegmentRegex = new(
+    private static readonly Regex s_threeSegmentRegex = new(
         @"^(?<prefix>[A-Za-z]{1,2})-?(?<mid>[A-Za-z][0-9])-?(?<suffix>[0-9]{1,2})$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
@@ -50,7 +50,7 @@ public static class Helper_SharedLocationFormat
     /// Two-segment layout used by locations with no middle block. The prefix is a single
     /// letter so <c>R04</c> cannot be mistaken for a three-segment prefix.
     /// </summary>
-    private static readonly Regex TwoSegmentRegex = new(
+    private static readonly Regex s_twoSegmentRegex = new(
         @"^(?<prefix>[A-Za-z])-?(?<digits>[0-9]{1,2})$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
@@ -75,7 +75,7 @@ public static class Helper_SharedLocationFormat
             return null;
         }
 
-        var threeSegment = ThreeSegmentRegex.Match(candidate);
+        var threeSegment = s_threeSegmentRegex.Match(candidate);
         if (threeSegment.Success)
         {
             var prefix = threeSegment.Groups["prefix"].Value.ToUpperInvariant();
@@ -84,7 +84,7 @@ public static class Helper_SharedLocationFormat
             return $"{prefix}-{mid}-{suffix}";
         }
 
-        var twoSegment = TwoSegmentRegex.Match(candidate);
+        var twoSegment = s_twoSegmentRegex.Match(candidate);
         if (twoSegment.Success)
         {
             var prefix = twoSegment.Groups["prefix"].Value.ToUpperInvariant();

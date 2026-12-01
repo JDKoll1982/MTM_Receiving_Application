@@ -10,7 +10,7 @@
     <Page.Resources>
         <Style x:Key="ScannerSectionHeaderStyle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
         </Style>
         <Style x:Key="ScannerActionButtonStyle" TargetType="Button">
             <Setter Property="Height" Value="34" />
@@ -42,7 +42,7 @@
             Click="OnHelpClick"
             CornerRadius="4"
             ToolTipService.ToolTip="Help">
-            <FontIcon FontSize="16" Glyph="&#xE946;" />
+            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
         </Button>
 
         <!-- Profile list -->
@@ -60,7 +60,7 @@
                 ScrollViewer.VerticalScrollBarVisibility="Auto">
                 <ListView.ItemTemplate>
                     <DataTemplate x:DataType="models:Model_ScannerProfile">
-                        <StackPanel Spacing="2" Padding="4">
+                        <StackPanel Spacing="4" Padding="4">
                             <TextBlock FontWeight="SemiBold" Text="{x:Bind ProfileName}" />
                             <TextBlock Opacity="0.7" Text="{x:Bind TargetExecutableName}" />
                         </StackPanel>
@@ -78,7 +78,7 @@
         </Grid>
 
         <!-- Editor -->
-        <Grid Grid.Column="1" RowSpacing="10">
+        <Grid Grid.Column="1" RowSpacing="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />

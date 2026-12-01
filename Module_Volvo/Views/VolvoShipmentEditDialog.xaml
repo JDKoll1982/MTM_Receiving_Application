@@ -27,7 +27,7 @@
     <!--  No ScrollViewer - fixed height layout  -->
     <Grid
         x:Name="RootGrid"
-        Padding="20"
+        Padding="24"
         RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -130,7 +130,7 @@
                     Margin="0,0,8,0"
                     Style="{StaticResource AccentButtonStyle}"
                     Visibility="{x:Bind ActionControlsVisibility, Mode=OneTime}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
                         <SymbolIcon x:Name="AddPartIcon" Symbol="Add" />
                         <TextBlock x:Name="AddPartButtonText" Text="Add Part" />
                     </StackPanel>

@@ -10,43 +10,43 @@ namespace MTM_Receiving_Application.Module_Dunnage.Helpers;
 /// </summary>
 public static class Helper_DunnageImagePaths
 {
-    private static readonly string DefaultSharedRootFolder = Path.Combine(
+    private static readonly string s_defaultSharedRootFolder = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MTM_Receiving_Application",
         "DunnageImages"
     );
-    private static readonly string DefaultLocalCacheRootFolder = Path.Combine(
+    private static readonly string s_defaultLocalCacheRootFolder = Path.Combine(
         AppContext.BaseDirectory,
         "Assets",
         "DunnageImages"
     );
 
-    private static string _sharedRootFolder = DefaultSharedRootFolder;
-    private static string _localCacheRootFolder = DefaultLocalCacheRootFolder;
+    private static string s_sharedRootFolder = s_defaultSharedRootFolder;
+    private static string s_localCacheRootFolder = s_defaultLocalCacheRootFolder;
 
-    public static string RootFolder => _sharedRootFolder;
+    public static string RootFolder => s_sharedRootFolder;
 
-    public static string SharedRootFolder => _sharedRootFolder;
+    public static string SharedRootFolder => s_sharedRootFolder;
 
-    public static string LocalCacheRootFolder => _localCacheRootFolder;
+    public static string LocalCacheRootFolder => s_localCacheRootFolder;
 
     public static void SetRootFolder(string? configuredRootFolder)
     {
-        _sharedRootFolder = string.IsNullOrWhiteSpace(configuredRootFolder)
-            ? DefaultSharedRootFolder
+        s_sharedRootFolder = string.IsNullOrWhiteSpace(configuredRootFolder)
+            ? s_defaultSharedRootFolder
             : configuredRootFolder.Trim();
     }
 
     public static void SetLocalCacheRootFolder(string? localCacheRootFolder)
     {
-        _localCacheRootFolder = string.IsNullOrWhiteSpace(localCacheRootFolder)
-            ? DefaultLocalCacheRootFolder
+        s_localCacheRootFolder = string.IsNullOrWhiteSpace(localCacheRootFolder)
+            ? s_defaultLocalCacheRootFolder
             : localCacheRootFolder.Trim();
     }
 
     public static void EnsureLocalCacheFolder()
     {
-        Directory.CreateDirectory(_localCacheRootFolder);
+        Directory.CreateDirectory(s_localCacheRootFolder);
     }
 
     public static string? GetAbsolutePath(string? relativeImagePath)

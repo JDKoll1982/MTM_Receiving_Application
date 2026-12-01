@@ -20,8 +20,8 @@
         <!--  A part-and-date group header: folds the group open or shut, then states its row count.  -->
         <DataTemplate x:Key="GridGroupHeaderTemplate" x:DataType="models:Model_ReconciliationFindingGroup">
             <Button
-                Margin="0,10,0,2"
-                Padding="4,2"
+                Margin="0,12,0,4"
+                Padding="4,4"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 AutomationProperties.Name="{x:Bind ToggleAutomationName, Mode=OneWay}"
@@ -30,7 +30,7 @@
                 Command="{x:Bind ToggleCommand, Mode=OneWay}"
                 CommandParameter="{x:Bind Key, Mode=OneWay}"
                 ToolTipService.ToolTip="{x:Bind ToggleAutomationName, Mode=OneWay}">
-                <Grid ColumnSpacing="8">
+                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
@@ -39,7 +39,7 @@
                     </Grid.ColumnDefinitions>
                     <FontIcon
                         Grid.Column="0"
-                        FontSize="10"
+                        FontSize="{StaticResource FontSizeCaptionSmall}"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Glyph="{x:Bind ToggleGlyph, Mode=OneWay}" />
                     <TextBlock
@@ -58,13 +58,13 @@
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
                         Orientation="Horizontal"
-                        Spacing="6">
+                        Spacing="{StaticResource SpacingSnug}">
                         <TextBlock
-                            FontSize="12"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Text="Rows:" />
                         <TextBlock
-                            FontSize="12"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Text="{x:Bind Count, Mode=OneWay}" />
                     </StackPanel>
@@ -75,9 +75,9 @@
         <!--  One receiving line, in the three columns the captions above the grid name.  -->
         <DataTemplate x:Key="GridFindingTemplate" x:DataType="models:Model_ReconciliationFinding">
             <Grid
-                Padding="8,6,8,6"
+                Padding="8,8,8,8"
                 Background="{x:Bind Outcome, Converter={StaticResource OutcomeBrushConverter}, Mode=OneWay}"
-                ColumnSpacing="12">
+                ColumnSpacing="{StaticResource SpacingDefault}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="2*" />
                     <ColumnDefinition Width="2*" />
@@ -107,7 +107,7 @@
 
         <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeCaptionLarge}" />
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
         <Style x:Key="FieldValueStyle" TargetType="TextBlock">
@@ -116,12 +116,12 @@
         </Style>
         <Style x:Key="ColumnHeaderStyle" TargetType="TextBlock">
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeCaptionLarge}" />
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
     </Page.Resources>
 
-    <Grid Padding="24,16,24,16" RowSpacing="14">
+    <Grid Padding="24,16,24,16" RowSpacing="{StaticResource SpacingRoomy}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -132,14 +132,14 @@
         </Grid.RowDefinitions>
 
         <!--  Row 0: the working day, the filters, and the attention action  -->
-        <Grid Grid.Row="0" ColumnSpacing="16">
+        <Grid Grid.Row="0" ColumnSpacing="{StaticResource SpacingRoomy}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                 <DatePicker
                     x:Name="WorkingDayPicker"
                     AutomationProperties.Name="Working day"
@@ -164,7 +164,7 @@
                 <ProgressRing
                     Width="20"
                     Height="20"
-                    Margin="4,0,0,2"
+                    Margin="4,0,0,4"
                     VerticalAlignment="Bottom"
                     AutomationProperties.Name="Loading the working day"
                     IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
@@ -174,7 +174,7 @@
                 Grid.Column="1"
                 VerticalAlignment="Bottom"
                 Orientation="Horizontal"
-                Spacing="8">
+                Spacing="{StaticResource SpacingSnug}">
                 <TextBox
                     MinWidth="200"
                     AutomationProperties.Name="Filter by part or purchase order"
@@ -199,23 +199,23 @@
                 Grid.Column="2"
                 VerticalAlignment="Bottom"
                 Orientation="Horizontal"
-                Spacing="8">
+                Spacing="{StaticResource SpacingSnug}">
                 <Border
-                    Padding="10,6,10,6"
+                    Padding="12,8,12,8"
                     VerticalAlignment="Bottom"
                     Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
                     CornerRadius="4"
                     Visibility="{x:Bind ViewModel.IsSelectedDayCompleted, Mode=OneWay}">
                     <TextBlock
                         AutomationProperties.Name="This day is complete for this session"
-                        FontSize="12"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
                         Text="Day complete" />
                 </Border>
                 <Button
                     VerticalAlignment="Bottom"
                     AutomationProperties.Name="Open the lines that need attention"
                     Command="{x:Bind ViewModel.OpenNeedsAttentionCommand, Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <TextBlock Text="Needs Attention" />
                         <TextBlock
                             FontWeight="SemiBold"
@@ -226,11 +226,11 @@
         </Grid>
 
         <!--  Row 1: the day's identity, the day in one sentence, plus run provenance  -->
-        <StackPanel Grid.Row="1" Spacing="2">
+        <StackPanel Grid.Row="1" Spacing="{StaticResource SpacingHairline}">
             <!--  FR-049 needs the day reconciled and a copyable run id on the page, not only in the log.  -->
             <StackPanel
                 Orientation="Horizontal"
-                Spacing="8"
+                Spacing="{StaticResource SpacingSnug}"
                 Visibility="{x:Bind ViewModel.HasRunIdentifier, Mode=OneWay}">
                 <TextBlock
                     Style="{StaticResource ColumnHeaderStyle}"
@@ -249,11 +249,11 @@
                     Style="{StaticResource FieldValueStyle}"
                     Text="{x:Bind ViewModel.RunIdentifier, Mode=OneWay}" />
                 <Button
-                    Padding="8,2,8,2"
+                    Padding="8,4,8,4"
                     AutomationProperties.Name="Copy the run id"
                     Command="{x:Bind ViewModel.CopyRunIdentifierCommand, Mode=OneWay}"
                     Content="Copy"
-                    FontSize="12"
+                    FontSize="{StaticResource FontSizeCaptionLarge}"
                     ToolTipService.ToolTip="Copy the run id, so it can be pasted into a report" />
             </StackPanel>
             <TextBlock
@@ -262,7 +262,7 @@
                 TextWrapping="Wrap" />
             <TextBlock
                 AutomationProperties.Name="Cycle position with the accepted and skipped counts, who moved the material, and run duration"
-                FontSize="12"
+                FontSize="{StaticResource FontSizeCaptionLarge}"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Text="{x:Bind ViewModel.RunProvenanceText, Mode=OneWay}"
                 TextWrapping="Wrap" />
@@ -274,7 +274,7 @@
             HorizontalAlignment="Stretch"
             AutomationProperties.Name="Sweep a backlog one day at a time"
             Header="Sweep a backlog">
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                 <DatePicker
                     AutomationProperties.Name="Sweep start date"
                     Date="{x:Bind ViewModel.SweepStartDateOffset, Mode=OneWay}"
@@ -296,7 +296,7 @@
                     Command="{x:Bind ViewModel.StopSweepCommand, Mode=OneWay}"
                     Content="Stop" />
                 <TextBlock
-                    Margin="8,0,0,2"
+                    Margin="8,0,0,4"
                     VerticalAlignment="Bottom"
                     AutomationProperties.Name="Sweep progress"
                     Text="{x:Bind ViewModel.SweepProgressText, Mode=OneWay}" />
@@ -314,7 +314,7 @@
             Title="Infor Visual unavailable" />
 
         <!--  Row 4: page-level states  -->
-        <StackPanel Grid.Row="4" Spacing="2">
+        <StackPanel Grid.Row="4" Spacing="{StaticResource SpacingHairline}">
             <!--  FR-024 and FR-048: the residual disagreement is a page-level state, not a line reason.
                   An empty TextBlock still measures a full line, so the row is collapsed rather than
                   left blank when the residual agrees.  -->
@@ -335,13 +335,13 @@
         </StackPanel>
 
         <!--  Row 5: the day's lines on the left, the selected line on the right  -->
-        <Grid Grid.Row="5" ColumnSpacing="16">
+        <Grid Grid.Row="5" ColumnSpacing="{StaticResource SpacingRoomy}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="2*" MinWidth="320" />
             </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" RowSpacing="6">
+            <Grid Grid.Column="0" RowSpacing="{StaticResource SpacingSnug}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -350,8 +350,8 @@
                 <!--  Column captions, aligned with the row template below  -->
                 <Grid
                     Grid.Row="0"
-                    Padding="12,0,28,0"
-                    ColumnSpacing="12">
+                    Padding="12,0,32,0"
+                    ColumnSpacing="{StaticResource SpacingDefault}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*" />
                         <ColumnDefinition Width="2*" />
@@ -378,7 +378,7 @@
             <!--  Detail pane: labelled fields, grouped, with the action at the bottom  -->
             <Border
                 Grid.Column="1"
-                Padding="16"
+                Padding="{StaticResource PaddingSection}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
@@ -403,10 +403,10 @@
                         HorizontalScrollBarVisibility="Disabled"
                         HorizontalScrollMode="Disabled"
                         Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-                        <StackPanel Spacing="14">
+                        <StackPanel Spacing="{StaticResource SpacingRoomy}">
 
                             <!--  What this line is  -->
-                            <StackPanel Spacing="2">
+                            <StackPanel Spacing="{StaticResource SpacingHairline}">
                                 <TextBlock
                                     FontFamily="Consolas"
                                     Style="{StaticResource SubtitleTextBlockStyle}"
@@ -418,29 +418,29 @@
                             </StackPanel>
 
                             <!--  The move this line records: saved -> proposed  -->
-                            <Grid ColumnSpacing="12">
+                            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Spacing="2">
+                                <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
                                     <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Saved" />
                                     <TextBlock
-                                        FontSize="16"
+                                        FontSize="{StaticResource FontSizeBodyLarge}"
                                         IsTextSelectionEnabled="True"
                                         Text="{x:Bind ViewModel.SelectedFinding.SavedLocation, Mode=OneWay}" />
                                 </StackPanel>
                                 <FontIcon
                                     Grid.Column="1"
                                     Margin="0,16,0,0"
-                                    FontSize="14"
+                                    FontSize="{StaticResource FontSizeBody}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Glyph="&#xE72A;" />
-                                <StackPanel Grid.Column="2" Spacing="2">
+                                <StackPanel Grid.Column="2" Spacing="{StaticResource SpacingHairline}">
                                     <TextBlock Style="{StaticResource FieldLabelStyle}" Text="Visual says" />
                                     <TextBlock
-                                        FontSize="16"
+                                        FontSize="{StaticResource FontSizeBodyLarge}"
                                         FontWeight="SemiBold"
                                         IsTextSelectionEnabled="True"
                                         Text="{x:Bind ViewModel.SelectedFinding.ProposedLocation, Mode=OneWay}" />
@@ -448,20 +448,20 @@
                             </Grid>
 
                             <!--  Why, in one sentence, next to the outcome badge  -->
-                            <Grid ColumnSpacing="10">
+                            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border
                                     Grid.Column="0"
-                                    Padding="8,2,8,2"
+                                    Padding="8,4,8,4"
                                     VerticalAlignment="Top"
                                     Background="{x:Bind ViewModel.SelectedFinding.Outcome, Converter={StaticResource OutcomeBrushConverter}, Mode=OneWay}"
                                     CornerRadius="4">
                                     <TextBlock
                                         AutomationProperties.Name="Outcome"
-                                        FontSize="12"
+                                        FontSize="{StaticResource FontSizeCaptionLarge}"
                                         FontWeight="SemiBold"
                                         Text="{x:Bind ViewModel.SelectedFinding.Outcome, Converter={StaticResource OutcomeTextConverter}, Mode=OneWay}" />
                                 </Border>
@@ -473,7 +473,7 @@
                             </Grid>
 
                             <!--  Two columns of fields, so the card fits the window height  -->
-                            <Grid ColumnSpacing="16" RowSpacing="6">
+                            <Grid ColumnSpacing="{StaticResource SpacingRoomy}" RowSpacing="{StaticResource SpacingSnug}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" MinWidth="64" />
                                     <ColumnDefinition Width="*" />
@@ -493,7 +493,7 @@
                                     Grid.Row="0"
                                     Grid.Column="1"
                                     Orientation="Horizontal"
-                                    Spacing="6">
+                                    Spacing="{StaticResource SpacingSnug}">
                                     <TextBlock Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.SelectedFinding.Row.PurchaseOrderNumber, Mode=OneWay}" />
                                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="/" />
                                     <TextBlock Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.SelectedFinding.Row.PurchaseOrderLineNumber, Mode=OneWay}" />
@@ -525,7 +525,7 @@
                             </Grid>
 
                             <!--  The transfer trail, on its own line because it can be long  -->
-                            <Grid ColumnSpacing="16">
+                            <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" MinWidth="64" />
                                     <ColumnDefinition Width="*" />
@@ -535,12 +535,12 @@
                             </Grid>
 
                             <!--  The action: the destination is pre-set, Enter writes, Escape skips  -->
-                            <StackPanel Spacing="8">
+                            <StackPanel Spacing="{StaticResource SpacingSnug}">
                                 <TextBox
                                     AutomationProperties.Name="Destination location"
                                     Header="Write this location"
                                     Text="{x:Bind ViewModel.DestinationField, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                     <Button
                                         MinWidth="96"
                                         AutomationProperties.Name="Accept this line and write the destination"
@@ -554,7 +554,7 @@
                                         Content="Skip" />
                                 </StackPanel>
                                 <TextBlock
-                                    FontSize="12"
+                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Text="Enter accepts · Escape skips" />
                             </StackPanel>

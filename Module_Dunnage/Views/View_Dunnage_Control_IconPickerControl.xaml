@@ -69,7 +69,7 @@
         <StackPanel Spacing="8" Visibility="{x:Bind RecentlyUsedIcons.Count, Mode=OneWay, Converter={StaticResource IntToVisibilityConverter}}">
             <!--  Section label for the recently used icons  -->
             <TextBlock
-                FontSize="12"
+                FontSize="{StaticResource FontSizeCaptionLarge}"
                 FontWeight="SemiBold"
                 Text="Recently Used" />
             <!--  Grid of recently used icons; selecting an item triggers OnRecentIconSelectionChanged  -->

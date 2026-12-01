@@ -25,7 +25,7 @@
         </Style>
     </Page.Resources>
 
-    <Grid x:Name="RootGrid" Padding="20,18,20,20" RowSpacing="12">
+    <Grid x:Name="RootGrid" Padding="24,16,24,24" RowSpacing="12">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="ReprintModuleAdaptiveStates">
                 <!--  Default (narrow) layout  -->
@@ -50,7 +50,7 @@
         </Grid.RowDefinitions>
 
         <!--  Filters Row  -->
-        <Grid Grid.Row="0" ColumnSpacing="10">
+        <Grid Grid.Row="0" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -74,7 +74,7 @@
                 Date="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
                 Header="To" />
 
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Bottom">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
                 <Button Content="All" Command="{x:Bind ViewModel.LoadAllCommand}" />
                 <Button
                     Width="34"
@@ -84,7 +84,7 @@
                     Command="{x:Bind ViewModel.ToggleDatePresetsCommand}"
                     ToolTipService.ToolTip="More date ranges">
                     <FontIcon
-                        FontSize="12"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
                         Glyph="{x:Bind ViewModel.DatePresetsToggleGlyph, Mode=OneWay}" />
                 </Button>
 
@@ -93,7 +93,7 @@
                     x:Name="DatePresetsPanel"
                     x:Load="{x:Bind ViewModel.DatePresetsExpanded, Mode=OneWay}"
                     Orientation="Horizontal"
-                    Spacing="6">
+                    Spacing="8">
                     <Button Content="Today" Command="{x:Bind ViewModel.LoadTodayCommand}" />
                     <Button Content="Yesterday" Command="{x:Bind ViewModel.LoadYesterdayCommand}" />
                     <Button Content="Week" Command="{x:Bind ViewModel.LoadThisWeekCommand}" />
@@ -164,7 +164,7 @@
                 <!--  Column headers  -->
                 <Grid
                     Grid.Row="1"
-                    Padding="8,6"
+                    Padding="8,8"
                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                     ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
@@ -233,7 +233,7 @@
                                         <StackPanel
                                             Grid.Column="5"
                                             Orientation="Horizontal"
-                                            Spacing="6"
+                                            Spacing="8"
                                             VerticalAlignment="Center">
                                             <TextBlock
                                                 x:Phase="1"
@@ -260,7 +260,7 @@
                             Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
                             <FontIcon
                                 HorizontalAlignment="Center"
-                                FontSize="40"
+                                FontSize="{StaticResource FontSizeIcon}"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Glyph="&#xE71D;" />
                             <TextBlock

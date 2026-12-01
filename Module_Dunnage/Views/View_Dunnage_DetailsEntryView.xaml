@@ -13,7 +13,7 @@
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
     </UserControl.Resources>
 
-    <Grid Padding="16">
+    <Grid Padding="{StaticResource PaddingSection}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -31,7 +31,7 @@
 
         <!--  Details Form  -->
         <ScrollViewer Grid.Row="1" Style="{StaticResource SharedScrollViewerHorizontalAutoVerticalOffHiddenStyle}">
-            <StackPanel Spacing="12">
+            <StackPanel Spacing="{StaticResource SpacingDefault}">
                 <!--  Current part summary with the running Quantity Per Load total  -->
                 <views:View_Dunnage_Control_CurrentPartSummary
                     x:Name="CurrentPartSummaryCard"
@@ -45,19 +45,19 @@
 
                 <!--  PO Number and Location Card  -->
                 <Border
-                    Padding="16"
+                    Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <Grid ColumnSpacing="12">
+                    <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
                         <!--  PO Number  -->
-                        <StackPanel Grid.Column="0" Spacing="6">
+                        <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingSnug}">
                             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="PO Number" />
                             <TextBox
                                 x:Name="PoNumberTextBox"
@@ -72,7 +72,7 @@
                         </StackPanel>
 
                         <!--  Location  -->
-                        <StackPanel Grid.Column="1" Spacing="6">
+                        <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingSnug}">
                             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Location" />
                             <TextBox
                                 x:Name="LocationTextBox"
@@ -90,12 +90,12 @@
 
                 <!--  Specifications Card  -->
                 <Border
-                    Padding="16"
+                    Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="8">
+                    <StackPanel Spacing="{StaticResource SpacingSnug}">
                         <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Load Details" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -103,7 +103,7 @@
                             Text="Review the saved part details below and enter anything needed for this load."
                             TextWrapping="Wrap" />
 
-                        <Grid ColumnSpacing="12">
+                        <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
@@ -114,14 +114,14 @@
                             <!--  Column 1: Text Specs  -->
                             <StackPanel
                                 Grid.Column="0"
-                                Spacing="4"
+                                Spacing="{StaticResource SpacingHairline}"
                                 Visibility="{x:Bind ViewModel.HasTextSpecs, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.TextSpecs, Mode=OneWay}">
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Margin="0,0,0,6" Spacing="2">
+                                            <StackPanel Margin="0,0,0,8" Spacing="{StaticResource SpacingHairline}">
                                                 <TextBlock
-                                                    FontSize="12"
+                                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                                     FontWeight="SemiBold"
                                                     Text="{Binding SpecName}" />
                                                 <TextBox Width="180" Text="{Binding Value, Mode=TwoWay}" />
@@ -134,14 +134,14 @@
                             <!--  Column 2: Number Specs  -->
                             <StackPanel
                                 Grid.Column="1"
-                                Spacing="4"
+                                Spacing="{StaticResource SpacingHairline}"
                                 Visibility="{x:Bind ViewModel.HasNumberSpecs, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.NumberSpecs, Mode=OneWay}">
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Margin="0,0,0,6" Spacing="2">
+                                            <StackPanel Margin="0,0,0,8" Spacing="{StaticResource SpacingHairline}">
                                                 <TextBlock
-                                                    FontSize="12"
+                                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                                     FontWeight="SemiBold"
                                                     Text="{Binding SpecName}" />
                                                 <TextBox Width="180" Text="{Binding Value, Mode=TwoWay}" />
@@ -154,13 +154,13 @@
                             <!--  Column 3: Boolean Specs  -->
                             <StackPanel
                                 Grid.Column="2"
-                                Spacing="4"
+                                Spacing="{StaticResource SpacingHairline}"
                                 Visibility="{x:Bind ViewModel.HasBooleanSpecs, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.BooleanSpecs, Mode=OneWay}">
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate>
                                             <CheckBox
-                                                Margin="0,0,0,6"
+                                                Margin="0,0,0,8"
                                                 Content="{Binding SpecName}"
                                                 IsChecked="{Binding Value, Mode=TwoWay}" />
                                         </DataTemplate>
@@ -171,14 +171,14 @@
                             <!--  Column 4: Choice Specs  -->
                             <StackPanel
                                 Grid.Column="3"
-                                Spacing="4"
+                                Spacing="{StaticResource SpacingHairline}"
                                 Visibility="{x:Bind ViewModel.HasChoiceSpecs, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.ChoiceSpecs, Mode=OneWay}">
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate>
-                                            <StackPanel Margin="0,0,0,6" Spacing="2">
+                                            <StackPanel Margin="0,0,0,8" Spacing="{StaticResource SpacingHairline}">
                                                 <TextBlock
-                                                    FontSize="12"
+                                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                                     FontWeight="SemiBold"
                                                     Text="{Binding SpecName}" />
                                                 <ComboBox

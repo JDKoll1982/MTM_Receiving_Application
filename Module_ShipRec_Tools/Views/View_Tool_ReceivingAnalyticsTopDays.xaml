@@ -15,7 +15,7 @@
 
         <!--  Column headers, so every table reads the same  -->
         <Style x:Key="RecordDayHeaderStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeCaptionLarge}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
         </Style>
@@ -28,7 +28,7 @@
 
         <!--  One row of an item-type ranking  -->
         <DataTemplate x:Key="ItemTypeDayRowTemplate" x:DataType="models:Model_Tool_ReceivingAnalyticsAppTopDayRow">
-            <Grid ColumnSpacing="8" Padding="0,3">
+            <Grid ColumnSpacing="{StaticResource SpacingSnug}" Padding="0,4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="24" />
                     <ColumnDefinition Width="*" />
@@ -62,7 +62,7 @@
 
         <!--  One row of the all-item-type ranking  -->
         <DataTemplate x:Key="BusiestDayRowTemplate" x:DataType="models:Model_Tool_ReceivingAnalyticsAppBusiestDayRow">
-            <Grid ColumnSpacing="8" Padding="0,3">
+            <Grid ColumnSpacing="{StaticResource SpacingSnug}" Padding="0,4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="24" />
                     <ColumnDefinition Width="*" />
@@ -102,7 +102,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Padding="16,8,16,16" RowSpacing="12">
+    <Grid Padding="16,8,16,16" RowSpacing="{StaticResource SpacingDefault}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="2*" />
@@ -112,12 +112,12 @@
         <!--  Filter bar, shared by every table  -->
         <Border
             Grid.Row="0"
-            Padding="16,10"
+            Padding="16,12"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="8">
-            <Grid ColumnSpacing="16">
+            <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -130,7 +130,7 @@
                     Grid.Column="0"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="8">
+                    Spacing="{StaticResource SpacingSnug}">
                     <TextBlock VerticalAlignment="Center" Text="From:" />
                     <CalendarDatePicker
                         Width="130"
@@ -147,7 +147,7 @@
                     Grid.Column="1"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="8">
+                    Spacing="{StaticResource SpacingSnug}">
                     <TextBlock VerticalAlignment="Center" Text="Show:" />
                     <ComboBox
                         MinWidth="90"
@@ -162,7 +162,7 @@
                     Grid.Column="2"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="8">
+                    Spacing="{StaticResource SpacingSnug}">
                     <Button
                         Command="{x:Bind ViewModel.LoadCommand}"
                         Content="Load"
@@ -185,7 +185,7 @@
         </Border>
 
         <!--  One ranking per item type, side by side  -->
-        <Grid Grid.Row="1" ColumnSpacing="12">
+        <Grid Grid.Row="1" ColumnSpacing="{StaticResource SpacingDefault}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -195,12 +195,12 @@
             <!--  Coils (MMC)  -->
             <Border
                 Grid.Column="0"
-                Padding="16"
+                Padding="{StaticResource PaddingSection}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="8">
-                <Grid RowSpacing="6">
+                <Grid RowSpacing="{StaticResource SpacingSnug}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -209,18 +209,18 @@
 
                     <TextBlock
                         Grid.Row="0"
-                        Margin="0,0,0,2"
-                        FontSize="18"
+                        Margin="0,0,0,4"
+                        FontSize="{StaticResource FontSizeSubtitle}"
                         FontWeight="SemiBold"
-                        Foreground="#3CB371"
+                        Foreground="{StaticResource ChartCategoryFourBrush}"
                         Text="Top Coil Days" />
 
                     <Border
                         Grid.Row="1"
-                        Padding="0,0,0,6"
+                        Padding="0,0,0,8"
                         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                         BorderThickness="0,0,0,1">
-                        <Grid ColumnSpacing="8">
+                        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="24" />
                                 <ColumnDefinition Width="*" />
@@ -268,12 +268,12 @@
             <!--  Flat stock (MMF)  -->
             <Border
                 Grid.Column="1"
-                Padding="16"
+                Padding="{StaticResource PaddingSection}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="8">
-                <Grid RowSpacing="6">
+                <Grid RowSpacing="{StaticResource SpacingSnug}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -282,18 +282,18 @@
 
                     <TextBlock
                         Grid.Row="0"
-                        Margin="0,0,0,2"
-                        FontSize="18"
+                        Margin="0,0,0,4"
+                        FontSize="{StaticResource FontSizeSubtitle}"
                         FontWeight="SemiBold"
-                        Foreground="#9370DB"
+                        Foreground="{StaticResource ChartCategoryFiveBrush}"
                         Text="Top Flat Stock Days" />
 
                     <Border
                         Grid.Row="1"
-                        Padding="0,0,0,6"
+                        Padding="0,0,0,8"
                         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                         BorderThickness="0,0,0,1">
-                        <Grid ColumnSpacing="8">
+                        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="24" />
                                 <ColumnDefinition Width="*" />
@@ -341,12 +341,12 @@
             <!--  Other (Standard)  -->
             <Border
                 Grid.Column="2"
-                Padding="16"
+                Padding="{StaticResource PaddingSection}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="8">
-                <Grid RowSpacing="6">
+                <Grid RowSpacing="{StaticResource SpacingSnug}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -355,18 +355,18 @@
 
                     <TextBlock
                         Grid.Row="0"
-                        Margin="0,0,0,2"
-                        FontSize="18"
+                        Margin="0,0,0,4"
+                        FontSize="{StaticResource FontSizeSubtitle}"
                         FontWeight="SemiBold"
-                        Foreground="#1E90FF"
+                        Foreground="{StaticResource ChartCategorySixBrush}"
                         Text="Top Other Item Days" />
 
                     <Border
                         Grid.Row="1"
-                        Padding="0,0,0,6"
+                        Padding="0,0,0,8"
                         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                         BorderThickness="0,0,0,1">
-                        <Grid ColumnSpacing="8">
+                        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="24" />
                                 <ColumnDefinition Width="*" />
@@ -415,25 +415,25 @@
         <!--  Busiest days across every item type, spanning the full width  -->
         <Border
             Grid.Row="2"
-            Padding="16"
+            Padding="{StaticResource PaddingSection}"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="8">
-            <Grid RowSpacing="6">
+            <Grid RowSpacing="{StaticResource SpacingSnug}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Spacing="2">
+                <StackPanel Grid.Row="0" Spacing="{StaticResource SpacingHairline}">
                     <TextBlock
-                        FontSize="18"
+                        FontSize="{StaticResource FontSizeSubtitle}"
                         FontWeight="SemiBold"
                         Text="Busiest Days" />
                     <TextBlock
-                        FontSize="12"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Text="Total loads recorded per day across all item types. A load carrying more than one item type is counted once."
                         TextWrapping="Wrap" />
@@ -441,10 +441,10 @@
 
                 <Border
                     Grid.Row="1"
-                    Padding="0,0,0,6"
+                    Padding="0,0,0,8"
                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                     BorderThickness="0,0,0,1">
-                    <Grid ColumnSpacing="8">
+                    <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="24" />
                             <ColumnDefinition Width="*" />

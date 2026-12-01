@@ -14,7 +14,7 @@ namespace MTM_Receiving_Application.Module_Settings.Core.Helpers;
 /// </summary>
 public static class Helper_LocalAppConfigFile
 {
-    private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions s_writeOptions = new() { WriteIndented = true };
 
     /// <summary>Gets the absolute path of the local override file.</summary>
     public static string OverrideFilePath =>
@@ -52,6 +52,6 @@ public static class Helper_LocalAppConfigFile
             Directory.CreateDirectory(directory);
         }
 
-        await File.WriteAllTextAsync(OverrideFilePath, root.ToJsonString(WriteOptions));
+        await File.WriteAllTextAsync(OverrideFilePath, root.ToJsonString(s_writeOptions));
     }
 }

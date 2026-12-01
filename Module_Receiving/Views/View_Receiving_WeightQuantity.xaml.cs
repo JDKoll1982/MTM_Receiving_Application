@@ -8,203 +8,201 @@ using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
 
-namespace MTM_Receiving_Application.Module_Receiving.Views
+namespace MTM_Receiving_Application.Module_Receiving.Views;
+public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceivingWorkflowFocusable
 {
-    public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceivingWorkflowFocusable
+    private readonly Storyboard _currentTotalReminderStoryboard = new();
+    private readonly SolidColorBrush _currentTotalReminderBorderBrush = new(
+        Windows.UI.Color.FromArgb(255, 0, 0, 0));
+    private bool _isViewLoaded;
+    private bool _pendingCurrentTotalReminderAnimation;
+
+    public ViewModel_Receiving_WeightQuantity ViewModel
     {
-        private readonly Storyboard _currentTotalReminderStoryboard = new();
-        private readonly SolidColorBrush _currentTotalReminderBorderBrush = new(
-            Windows.UI.Color.FromArgb(255, 0, 0, 0));
-        private bool _isViewLoaded;
-        private bool _pendingCurrentTotalReminderAnimation;
+        get => (ViewModel_Receiving_WeightQuantity)GetValue(ViewModelProperty);
+        private set => SetValue(ViewModelProperty, value);
+    }
 
-        public ViewModel_Receiving_WeightQuantity ViewModel
+    public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
+        nameof(ViewModel),
+        typeof(ViewModel_Receiving_WeightQuantity),
+        typeof(View_Receiving_WeightQuantity),
+        new PropertyMetadata(null)
+    );
+    private readonly IService_Focus _focusService;
+    private readonly IService_AdaptiveLayout _adaptiveLayout;
+
+    public View_Receiving_WeightQuantity(
+        ViewModel_Receiving_WeightQuantity viewModel,
+        IService_Focus focusService,
+        IService_AdaptiveLayout adaptiveLayout
+    )
+    {
+        ArgumentNullException.ThrowIfNull(viewModel);
+        ArgumentNullException.ThrowIfNull(focusService);
+        ArgumentNullException.ThrowIfNull(adaptiveLayout);
+
+        ViewModel = viewModel;
+        _focusService = focusService;
+        _adaptiveLayout = adaptiveLayout;
+        DataContext = ViewModel;
+        this.InitializeComponent();
+        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
+        Loaded += View_Receiving_WeightQuantity_Loaded;
+        SizeChanged += View_Receiving_WeightQuantity_SizeChanged;
+        this.Unloaded += View_Receiving_WeightQuantity_Unloaded;
+        InitializeCurrentTotalReminderAnimation();
+        CurrentTotalReminderCard.BorderBrush = _currentTotalReminderBorderBrush;
+    }
+
+    /// <summary>
+    /// Moves focus to the first weight or quantity input whenever guided mode re-enters this step.
+    /// </summary>
+    public bool FocusForAccess()
+    {
+        return FocusFirstLoadQuantityInput();
+    }
+
+    private bool FocusFirstLoadQuantityInput()
+    {
+        if (this.Visibility != Visibility.Visible)
         {
-            get => (ViewModel_Receiving_WeightQuantity)GetValue(ViewModelProperty);
-            private set => SetValue(ViewModelProperty, value);
+            return false;
         }
 
-        public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
-            nameof(ViewModel),
-            typeof(ViewModel_Receiving_WeightQuantity),
-            typeof(View_Receiving_WeightQuantity),
-            new PropertyMetadata(null)
-        );
-        private readonly IService_Focus _focusService;
-        private readonly IService_AdaptiveLayout _adaptiveLayout;
+        var target = FindDescendant<TextBox>(LoadsItemsControl);
+        return target is not null && _focusService.TrySetFocus(target);
+    }
 
-        public View_Receiving_WeightQuantity(
-            ViewModel_Receiving_WeightQuantity viewModel,
-            IService_Focus focusService,
-            IService_AdaptiveLayout adaptiveLayout
-        )
+    /// <summary>
+    /// Blocks any keystroke that would put a non-digit character into a weight or quantity box,
+    /// so the live Current Total can never be computed from unparseable input.
+    /// </summary>
+    private void WeightQuantityTextBox_BeforeTextChanging(
+        TextBox sender,
+        TextBoxBeforeTextChangingEventArgs args
+    )
+    {
+        _ = sender;
+        args.Cancel = args.NewText.Any(character => !char.IsDigit(character));
+    }
+
+    private void View_Receiving_WeightQuantity_Unloaded(object sender, RoutedEventArgs e)
+    {
+        _isViewLoaded = false;
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        this.Unloaded -= View_Receiving_WeightQuantity_Unloaded;
+        Loaded -= View_Receiving_WeightQuantity_Loaded;
+        SizeChanged -= View_Receiving_WeightQuantity_SizeChanged;
+    }
+
+    private void View_Receiving_WeightQuantity_Loaded(object sender, RoutedEventArgs e)
+    {
+        _isViewLoaded = true;
+        ApplyAdaptiveLayout();
+
+        if (_pendingCurrentTotalReminderAnimation)
         {
-            ArgumentNullException.ThrowIfNull(viewModel);
-            ArgumentNullException.ThrowIfNull(focusService);
-            ArgumentNullException.ThrowIfNull(adaptiveLayout);
-
-            ViewModel = viewModel;
-            _focusService = focusService;
-            _adaptiveLayout = adaptiveLayout;
-            DataContext = ViewModel;
-            this.InitializeComponent();
-            ViewModel.PropertyChanged += ViewModel_PropertyChanged;
-            Loaded += View_Receiving_WeightQuantity_Loaded;
-            SizeChanged += View_Receiving_WeightQuantity_SizeChanged;
-            this.Unloaded += View_Receiving_WeightQuantity_Unloaded;
-            InitializeCurrentTotalReminderAnimation();
-            CurrentTotalReminderCard.BorderBrush = _currentTotalReminderBorderBrush;
-        }
-
-        /// <summary>
-        /// Moves focus to the first weight or quantity input whenever guided mode re-enters this step.
-        /// </summary>
-        public bool FocusForAccess()
-        {
-            return FocusFirstLoadQuantityInput();
-        }
-
-        private bool FocusFirstLoadQuantityInput()
-        {
-            if (this.Visibility != Visibility.Visible)
-            {
-                return false;
-            }
-
-            var target = FindDescendant<TextBox>(LoadsItemsControl);
-            return target is not null && _focusService.TrySetFocus(target);
-        }
-
-        /// <summary>
-        /// Blocks any keystroke that would put a non-digit character into a weight or quantity box,
-        /// so the live Current Total can never be computed from unparseable input.
-        /// </summary>
-        private void WeightQuantityTextBox_BeforeTextChanging(
-            TextBox sender,
-            TextBoxBeforeTextChangingEventArgs args
-        )
-        {
-            _ = sender;
-            args.Cancel = args.NewText.Any(character => !char.IsDigit(character));
-        }
-
-        private void View_Receiving_WeightQuantity_Unloaded(object sender, RoutedEventArgs e)
-        {
-            _isViewLoaded = false;
-            ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
-            this.Unloaded -= View_Receiving_WeightQuantity_Unloaded;
-            Loaded -= View_Receiving_WeightQuantity_Loaded;
-            SizeChanged -= View_Receiving_WeightQuantity_SizeChanged;
-        }
-
-        private void View_Receiving_WeightQuantity_Loaded(object sender, RoutedEventArgs e)
-        {
-            _isViewLoaded = true;
-            ApplyAdaptiveLayout();
-
-            if (_pendingCurrentTotalReminderAnimation)
-            {
-                _pendingCurrentTotalReminderAnimation = false;
-                StartCurrentTotalReminderAnimation();
-            }
-        }
-
-        private void View_Receiving_WeightQuantity_SizeChanged(object sender, SizeChangedEventArgs e)
-        {
-            _ = sender;
-            _ = e;
-            ApplyAdaptiveLayout();
-        }
-
-        private void ApplyAdaptiveLayout()
-        {
-            var state = _adaptiveLayout.ResolveReceivingLayoutState(ActualWidth);
-            _ = VisualStateManager.GoToState(this, state, false);
-        }
-
-        private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
-        {
-            if (e.PropertyName == nameof(ViewModel_Receiving_WeightQuantity.CurrentTotal))
-            {
-                TriggerCurrentTotalReminderAnimation();
-            }
-        }
-
-        private void TriggerCurrentTotalReminderAnimation()
-        {
-            if (_isViewLoaded is false)
-            {
-                _pendingCurrentTotalReminderAnimation = true;
-                return;
-            }
-
+            _pendingCurrentTotalReminderAnimation = false;
             StartCurrentTotalReminderAnimation();
         }
+    }
 
-        private void InitializeCurrentTotalReminderAnimation()
+    private void View_Receiving_WeightQuantity_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        ApplyAdaptiveLayout();
+    }
+
+    private void ApplyAdaptiveLayout()
+    {
+        var state = _adaptiveLayout.ResolveReceivingLayoutState(ActualWidth);
+        _ = VisualStateManager.GoToState(this, state, false);
+    }
+
+    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ViewModel_Receiving_WeightQuantity.CurrentTotal))
         {
-            var cycle = new ColorAnimationUsingKeyFrames();
-            Storyboard.SetTarget(cycle, _currentTotalReminderBorderBrush);
-            Storyboard.SetTargetProperty(cycle, "Color");
+            TriggerCurrentTotalReminderAnimation();
+        }
+    }
 
-            //  Black to red and back, on a repeat, so the border reads as a rotating two-colour ring.
-            cycle.RepeatBehavior = RepeatBehavior.Forever;
-
-            // 0ms: black
-            cycle.KeyFrames.Add(
-                new LinearColorKeyFrame
-                {
-                    KeyTime = KeyTime.FromTimeSpan(TimeSpan.Zero),
-                    Value = Windows.UI.Color.FromArgb(255, 0, 0, 0),
-                }
-            );
-            // 1000ms: red
-            cycle.KeyFrames.Add(
-                new LinearColorKeyFrame
-                {
-                    KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1000)),
-                    Value = Windows.UI.Color.FromArgb(255, 204, 0, 0),
-                }
-            );
-            // 2000ms: back to black, which is where the repeat starts
-            cycle.KeyFrames.Add(
-                new LinearColorKeyFrame
-                {
-                    KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(2000)),
-                    Value = Windows.UI.Color.FromArgb(255, 0, 0, 0),
-                }
-            );
-
-            _currentTotalReminderStoryboard.Children.Add(cycle);
+    private void TriggerCurrentTotalReminderAnimation()
+    {
+        if (_isViewLoaded is false)
+        {
+            _pendingCurrentTotalReminderAnimation = true;
+            return;
         }
 
+        StartCurrentTotalReminderAnimation();
+    }
 
-        private void StartCurrentTotalReminderAnimation()
-        {
-            _currentTotalReminderStoryboard.Stop();
-            _currentTotalReminderStoryboard.Begin();
-        }
+    private void InitializeCurrentTotalReminderAnimation()
+    {
+        var cycle = new ColorAnimationUsingKeyFrames();
+        Storyboard.SetTarget(cycle, _currentTotalReminderBorderBrush);
+        Storyboard.SetTargetProperty(cycle, "Color");
 
-        private static T? FindDescendant<T>(DependencyObject parent)
-            where T : DependencyObject
-        {
-            var childCount = VisualTreeHelper.GetChildrenCount(parent);
-            for (var index = 0; index < childCount; index++)
+        //  Black to red and back, on a repeat, so the border reads as a rotating two-colour ring.
+        cycle.RepeatBehavior = RepeatBehavior.Forever;
+
+        // 0ms: black
+        cycle.KeyFrames.Add(
+            new LinearColorKeyFrame
             {
-                var child = VisualTreeHelper.GetChild(parent, index);
-                if (child is T match)
-                {
-                    return match;
-                }
+                KeyTime = KeyTime.FromTimeSpan(TimeSpan.Zero),
+                Value = Windows.UI.Color.FromArgb(255, 0, 0, 0),
+            }
+        );
+        // 1000ms: red
+        cycle.KeyFrames.Add(
+            new LinearColorKeyFrame
+            {
+                KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1000)),
+                Value = Windows.UI.Color.FromArgb(255, 204, 0, 0),
+            }
+        );
+        // 2000ms: back to black, which is where the repeat starts
+        cycle.KeyFrames.Add(
+            new LinearColorKeyFrame
+            {
+                KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(2000)),
+                Value = Windows.UI.Color.FromArgb(255, 0, 0, 0),
+            }
+        );
 
-                var nestedMatch = FindDescendant<T>(child);
-                if (nestedMatch != null)
-                {
-                    return nestedMatch;
-                }
+        _currentTotalReminderStoryboard.Children.Add(cycle);
+    }
+
+
+    private void StartCurrentTotalReminderAnimation()
+    {
+        _currentTotalReminderStoryboard.Stop();
+        _currentTotalReminderStoryboard.Begin();
+    }
+
+    private static T? FindDescendant<T>(DependencyObject parent)
+        where T : DependencyObject
+    {
+        var childCount = VisualTreeHelper.GetChildrenCount(parent);
+        for (var index = 0; index < childCount; index++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, index);
+            if (child is T match)
+            {
+                return match;
             }
 
-            return null;
+            var nestedMatch = FindDescendant<T>(child);
+            if (nestedMatch != null)
+            {
+                return nestedMatch;
+            }
         }
+
+        return null;
     }
 }

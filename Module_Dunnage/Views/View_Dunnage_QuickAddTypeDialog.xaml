@@ -48,13 +48,13 @@
                 VerticalAlignment="Top"
                 Style="{StaticResource HelpButtonStyle}"
                 ToolTipService.ToolTip="Click for help about non-inventoried types">
-                <StackPanel Orientation="Horizontal" Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                     <FontIcon
-                        FontSize="14"
+                        FontSize="{StaticResource FontSizeBody}"
                         Foreground="{StaticResource DunnageAccentBrush}"
                         Glyph="&#xE946;" />
                     <TextBlock
-                        FontSize="12"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
                         Foreground="{StaticResource DunnageAccentBrush}"
                         Text="Help" />
                 </StackPanel>
@@ -63,8 +63,8 @@
                         <StackPanel
                             MaxWidth="400"
                             Padding="4"
-                            Spacing="16">
-                            <StackPanel Spacing="8">
+                            Spacing="{StaticResource SpacingRoomy}">
+                            <StackPanel Spacing="{StaticResource SpacingSnug}">
                                 <TextBlock
                                     Foreground="{StaticResource DunnageAccentBrush}"
                                     Style="{StaticResource SubtitleTextBlockStyle}"
@@ -83,13 +83,13 @@
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="6">
-                                <StackPanel Spacing="8">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}">
                                     <TextBlock
-                                        FontSize="13"
+                                        FontSize="{StaticResource FontSizeBodySmall}"
                                         FontWeight="SemiBold"
                                         Text="Type Name" />
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{StaticResource FontSizeCaptionLarge}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         TextWrapping="Wrap">
                                         Choose a descriptive name like 'Pallet', 'Crate', or 'Foam Insert'. This will be displayed in selection lists.
@@ -102,13 +102,13 @@
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="6">
-                                <StackPanel Spacing="8">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}">
                                     <TextBlock
-                                        FontSize="13"
+                                        FontSize="{StaticResource FontSizeBodySmall}"
                                         FontWeight="SemiBold"
                                         Text="Specifications" />
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{StaticResource FontSizeCaptionLarge}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         TextWrapping="Wrap">
                                         Add custom fields to capture specific data for this type. For example, 'Material' (Text), 'Weight Capacity' (Number with unit 'lbs'), or 'Recyclable' (Boolean).
@@ -121,19 +121,19 @@
                                 BorderBrush="{ThemeResource SystemFillColorAttentionBrush}"
                                 BorderThickness="1"
                                 CornerRadius="6">
-                                <StackPanel Spacing="6">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="12"
+                                            FontSize="{StaticResource FontSizeCaptionLarge}"
                                             Foreground="{ThemeResource SystemFillColorAttentionBrush}"
                                             Glyph="&#xE946;" />
                                         <TextBlock
-                                            FontSize="12"
+                                            FontSize="{StaticResource FontSizeCaptionLarge}"
                                             FontWeight="SemiBold"
                                             Foreground="{ThemeResource SystemFillColorAttentionBrush}"
                                             Text="Tip" />
                                     </StackPanel>
-                                    <TextBlock FontSize="11" TextWrapping="Wrap">Required specs must be filled when creating new parts. Use Number type for measurements and validation.</TextBlock>
+                                    <TextBlock FontSize="{StaticResource FontSizeCaption}" TextWrapping="Wrap">Required specs must be filled when creating new parts. Use Number type for measurements and validation.</TextBlock>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -143,14 +143,14 @@
         </Grid>
 
         <!--  Row 1: Two-column main content  -->
-        <Grid Grid.Row="1" ColumnSpacing="16">
+        <Grid Grid.Row="1" ColumnSpacing="{StaticResource SpacingRoomy}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="360" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!--  Left column: Type Name + Visual Mode  -->
-            <StackPanel Grid.Column="0" Spacing="12">
+            <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingDefault}">
 
                 <!--  Type Name  -->
                 <Border
@@ -159,7 +159,7 @@
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="6">
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="{StaticResource SpacingDefault}">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Type Name" />
                         <TextBox
                             MaxLength="100"
@@ -198,7 +198,7 @@
                         BorderThickness="1"
                         CornerRadius="6"
                         Visibility="{x:Bind ViewModel.UseIconVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <StackPanel Spacing="12">
+                        <StackPanel Spacing="{StaticResource SpacingDefault}">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Select Icon" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -210,7 +210,7 @@
                                 HorizontalAlignment="Stretch"
                                 Click="OnSelectIconClick"
                                 ToolTipService.ToolTip="Click to browse and select an icon from the icon library">
-                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
                                     <materialIcons:MaterialIcon
                                         Width="24"
                                         Height="24"
@@ -219,7 +219,7 @@
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock FontWeight="SemiBold" Text="Click to select icon" />
                                         <TextBlock
-                                            FontSize="12"
+                                            FontSize="{StaticResource FontSizeCaptionLarge}"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Text="{x:Bind ViewModel.SelectedIconKind, Mode=OneWay}" />
                                     </StackPanel>
@@ -255,8 +255,8 @@
                                 TextWrapping="Wrap" />
                             <Grid
                                 Grid.Row="2"
-                                ColumnSpacing="12"
-                                RowSpacing="8">
+                                ColumnSpacing="{StaticResource SpacingDefault}"
+                                RowSpacing="{StaticResource SpacingSnug}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -294,8 +294,8 @@
                                         TextWrapping="NoWrap" />
                                     <Grid
                                         Grid.Row="2"
-                                        ColumnSpacing="6"
-                                        RowSpacing="6">
+                                        ColumnSpacing="{StaticResource SpacingSnug}"
+                                        RowSpacing="{StaticResource SpacingSnug}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
@@ -358,7 +358,7 @@
                 <StackPanel
                     Grid.Row="0"
                     Margin="0,0,0,8"
-                    Spacing="2">
+                    Spacing="{StaticResource SpacingHairline}">
                     <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Specifications" />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -384,7 +384,7 @@
                         <Grid
                             Grid.Row="0"
                             Padding="16,16,16,0"
-                            ColumnSpacing="12">
+                            ColumnSpacing="{StaticResource SpacingDefault}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="2*" />
                                 <ColumnDefinition Width="*" />
@@ -410,11 +410,11 @@
                             Grid.Row="1"
                             Padding="16,12,16,0"
                             Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-                            <StackPanel Spacing="12">
+                            <StackPanel Spacing="{StaticResource SpacingDefault}">
 
                                 <!--  Default value (auto per type: Boolean=false, Number=0, Text=blank unless typed)  -->
                                 <StackPanel
-                                    Spacing="4"
+                                    Spacing="{StaticResource SpacingHairline}"
                                     Visibility="{x:Bind ViewModel.ShowDefaultValueEditor, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBox
                                         Header="Default Value"
@@ -424,13 +424,13 @@
                                 </StackPanel>
 
                                 <!--  Number validation  -->
-                                <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.ShowNumberOptions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}" Visibility="{x:Bind ViewModel.ShowNumberOptions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{StaticResource FontSizeCaptionLarge}"
                                         FontWeight="SemiBold"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Text="Number Validation" />
-                                    <Grid ColumnSpacing="12">
+                                    <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
@@ -466,9 +466,9 @@
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     Visibility="{x:Bind ViewModel.ShowChoicesOptions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                    <StackPanel Spacing="10">
+                                    <StackPanel Spacing="{StaticResource SpacingDefault}">
                                         <TextBlock
-                                            FontSize="12"
+                                            FontSize="{StaticResource FontSizeCaptionLarge}"
                                             FontWeight="SemiBold"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Text="Choice Values" />
@@ -482,7 +482,7 @@
                                             Style="{StaticResource CaptionTextBlockStyle}"
                                             Text="The first choice is used as the default value for new parts and labels."
                                             TextWrapping="Wrap" />
-                                        <Grid ColumnSpacing="12">
+                                        <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
@@ -532,7 +532,7 @@
                         <Grid
                             Grid.Row="2"
                             Padding="16,12,16,16"
-                            ColumnSpacing="12">
+                            ColumnSpacing="{StaticResource SpacingDefault}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -580,25 +580,25 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Spacing="2">
+                                <StackPanel Spacing="{StaticResource SpacingHairline}">
                                     <TextBlock
-                                        FontSize="13"
+                                        FontSize="{StaticResource FontSizeBodySmall}"
                                         FontWeight="SemiBold"
                                         Text="{x:Bind Name}" />
                                     <TextBlock
-                                        FontSize="11"
+                                        FontSize="{StaticResource FontSizeCaption}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Text="{x:Bind Description}" />
                                 </StackPanel>
                                 <Border
                                     Grid.Column="1"
                                     Margin="8,0"
-                                    Padding="6,2"
+                                    Padding="8,4"
                                     Background="{ThemeResource SystemFillColorAttentionBackgroundBrush}"
                                     CornerRadius="3"
                                     Visibility="{x:Bind IsRequiredVisibility}">
                                     <TextBlock
-                                        FontSize="10"
+                                        FontSize="{StaticResource FontSizeCaptionSmall}"
                                         FontWeight="SemiBold"
                                         Text="Required" />
                                 </Border>
@@ -626,7 +626,7 @@
             <StackPanel
                 HorizontalAlignment="Right"
                 Orientation="Horizontal"
-                Spacing="8">
+                Spacing="{StaticResource SpacingSnug}">
                 <Button
                     x:Name="FooterDeleteButton"
                     MinWidth="100"

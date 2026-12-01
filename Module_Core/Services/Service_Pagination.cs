@@ -3,139 +3,137 @@ using System.Collections.Generic;
 using System.Linq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 
-namespace MTM_Receiving_Application.Module_Core.Services
+namespace MTM_Receiving_Application.Module_Core.Services;
+public class Service_Pagination : IService_Pagination
 {
-    public class Service_Pagination : IService_Pagination
+    private IEnumerable<object>? _source;
+
+    /// <summary>
+    /// Default page size
+    /// </summary>
+    private int _pageSize = 20;
+
+    public int CurrentPage { get; private set; } = 1;
+
+    public int TotalPages
     {
-        private IEnumerable<object>? _source;
-
-        /// <summary>
-        /// Default page size
-        /// </summary>
-        private int _pageSize = 20;
-
-        public int CurrentPage { get; private set; } = 1;
-
-        public int TotalPages
+        get
         {
-            get
+            if (_source?.Any() != true)
             {
-                if (_source?.Any() != true)
-                {
-                    return 1;
-                }
+                return 1;
+            }
 
-                return (int)Math.Ceiling((double)TotalItems / PageSize);
+            return (int)Math.Ceiling((double)TotalItems / PageSize);
+        }
+    }
+
+    public int PageSize
+    {
+        get => _pageSize;
+        set
+        {
+            if (_pageSize != value)
+            {
+                _pageSize = value;
+                CurrentPage = 1; // Reset to first page on size change
+                OnPageChanged();
             }
         }
+    }
 
-        public int PageSize
+    public int TotalItems => _source?.Count() ?? 0;
+
+    public bool HasNextPage => CurrentPage < TotalPages;
+
+    public bool HasPreviousPage => CurrentPage > 1;
+
+    public event EventHandler? PageChanged;
+
+    public void SetSource<T>(IEnumerable<T> source)
+    {
+        _source = source?.Cast<object>() ?? Enumerable.Empty<object>();
+        CurrentPage = 1;
+        OnPageChanged();
+    }
+
+    public IEnumerable<T> GetCurrentPageItems<T>()
+    {
+        if (_source == null)
         {
-            get => _pageSize;
-            set
-            {
-                if (_pageSize != value)
-                {
-                    _pageSize = value;
-                    CurrentPage = 1; // Reset to first page on size change
-                    OnPageChanged();
-                }
-            }
+            return Enumerable.Empty<T>();
         }
 
-        public int TotalItems => _source?.Count() ?? 0;
+        return _source.Skip((CurrentPage - 1) * PageSize).Take(PageSize).Cast<T>();
+    }
 
-        public bool HasNextPage => CurrentPage < TotalPages;
-
-        public bool HasPreviousPage => CurrentPage > 1;
-
-        public event EventHandler? PageChanged;
-
-        public void SetSource<T>(IEnumerable<T> source)
+    public bool NextPage()
+    {
+        if (HasNextPage)
         {
-            _source = source?.Cast<object>() ?? Enumerable.Empty<object>();
+            CurrentPage++;
+            OnPageChanged();
+            return true;
+        }
+        return false;
+    }
+
+    public bool PreviousPage()
+    {
+        if (HasPreviousPage)
+        {
+            CurrentPage--;
+            OnPageChanged();
+            return true;
+        }
+        return false;
+    }
+
+    public bool FirstPage()
+    {
+        if (CurrentPage != 1)
+        {
             CurrentPage = 1;
             OnPageChanged();
+            return true;
         }
+        return false;
+    }
 
-        public IEnumerable<T> GetCurrentPageItems<T>()
+    public bool LastPage()
+    {
+        if (CurrentPage != TotalPages)
         {
-            if (_source == null)
-            {
-                return Enumerable.Empty<T>();
-            }
-
-            return _source.Skip((CurrentPage - 1) * PageSize).Take(PageSize).Cast<T>();
+            CurrentPage = TotalPages;
+            OnPageChanged();
+            return true;
         }
+        return false;
+    }
 
-        public bool NextPage()
+    public bool GoToPage(int pageNumber)
+    {
+        if (pageNumber < 1)
         {
-            if (HasNextPage)
-            {
-                CurrentPage++;
-                OnPageChanged();
-                return true;
-            }
-            return false;
+            pageNumber = 1;
         }
 
-        public bool PreviousPage()
+        if (pageNumber > TotalPages)
         {
-            if (HasPreviousPage)
-            {
-                CurrentPage--;
-                OnPageChanged();
-                return true;
-            }
-            return false;
+            pageNumber = TotalPages;
         }
 
-        public bool FirstPage()
+        if (CurrentPage != pageNumber)
         {
-            if (CurrentPage != 1)
-            {
-                CurrentPage = 1;
-                OnPageChanged();
-                return true;
-            }
-            return false;
+            CurrentPage = pageNumber;
+            OnPageChanged();
+            return true;
         }
+        return false;
+    }
 
-        public bool LastPage()
-        {
-            if (CurrentPage != TotalPages)
-            {
-                CurrentPage = TotalPages;
-                OnPageChanged();
-                return true;
-            }
-            return false;
-        }
-
-        public bool GoToPage(int pageNumber)
-        {
-            if (pageNumber < 1)
-            {
-                pageNumber = 1;
-            }
-
-            if (pageNumber > TotalPages)
-            {
-                pageNumber = TotalPages;
-            }
-
-            if (CurrentPage != pageNumber)
-            {
-                CurrentPage = pageNumber;
-                OnPageChanged();
-                return true;
-            }
-            return false;
-        }
-
-        private void OnPageChanged()
-        {
-            PageChanged?.Invoke(this, EventArgs.Empty);
-        }
+    private void OnPageChanged()
+    {
+        PageChanged?.Invoke(this, EventArgs.Empty);
     }
 }

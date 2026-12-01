@@ -16,7 +16,7 @@ namespace MTM_Receiving_Application.Module_Core.Helpers.Database;
 public static class Helper_Database_StoredProcedure
 {
     private const int MaxRetries = 3;
-    private static readonly int[] RetryDelaysMs = { 100, 200, 400 };
+    private static readonly int[] s_retryDelaysMs = { 100, 200, 400 };
 
     /// <summary>
     /// Executes a stored procedure using MySqlParameter array (compatible with legacy/receiving DAOs)
@@ -84,7 +84,7 @@ public static class Helper_Database_StoredProcedure
             }
             catch (MySqlException ex) when (IsTransientError(ex) && attempt < MaxRetries)
             {
-                await Task.Delay(RetryDelaysMs[attempt - 1]);
+                await Task.Delay(s_retryDelaysMs[attempt - 1]);
                 continue;
             }
             catch (Exception ex)
@@ -189,7 +189,7 @@ public static class Helper_Database_StoredProcedure
             }
             catch (MySqlException ex) when (IsTransientError(ex) && attempt < MaxRetries)
             {
-                await Task.Delay(RetryDelaysMs[attempt - 1]);
+                await Task.Delay(s_retryDelaysMs[attempt - 1]);
                 continue;
             }
             catch (Exception ex)
@@ -292,7 +292,7 @@ public static class Helper_Database_StoredProcedure
             }
             catch (MySqlException ex) when (IsTransientError(ex) && attempt < MaxRetries)
             {
-                await Task.Delay(RetryDelaysMs[attempt - 1]);
+                await Task.Delay(s_retryDelaysMs[attempt - 1]);
                 continue;
             }
             catch (Exception ex)
@@ -399,7 +399,7 @@ public static class Helper_Database_StoredProcedure
             }
             catch (MySqlException ex) when (IsTransientError(ex) && attempt < MaxRetries)
             {
-                await Task.Delay(RetryDelaysMs[attempt - 1]);
+                await Task.Delay(s_retryDelaysMs[attempt - 1]);
                 continue;
             }
             catch (Exception ex)
@@ -478,7 +478,7 @@ public static class Helper_Database_StoredProcedure
             }
             catch (MySqlException ex) when (IsTransientError(ex) && attempt < MaxRetries)
             {
-                await Task.Delay(RetryDelaysMs[attempt - 1]);
+                await Task.Delay(s_retryDelaysMs[attempt - 1]);
                 continue;
             }
             catch (Exception ex)

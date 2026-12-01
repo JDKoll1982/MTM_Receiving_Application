@@ -18,10 +18,10 @@
         <StackPanel
             Width="Auto"
             HorizontalAlignment="Center"
-            Spacing="20">
+            Spacing="24">
 
 
-            <Grid ColumnSpacing="20">
+            <Grid ColumnSpacing="24">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -31,7 +31,7 @@
                     Height="Auto"
                     VerticalAlignment="Stretch"
                     Grid.Column="0"
-                    Padding="20"
+                    Padding="24"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -107,7 +107,7 @@
 
                 <StackPanel Grid.Column="1" Spacing="16">
                     <Border
-                        Padding="10"
+                        Padding="12"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
@@ -170,7 +170,7 @@
                     </Border>
 
                     <Border
-                        Padding="10"
+                        Padding="12"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
@@ -189,7 +189,7 @@
                     </Border>
 
                     <Border
-                        Padding="10"
+                        Padding="12"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"

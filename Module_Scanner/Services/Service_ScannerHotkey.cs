@@ -22,8 +22,8 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 
 	private const int HotkeySendId = 0x4D54; // "MT"
 
-	private static readonly SubclassProcDelegate _subclassProcedure = SubclassProc;
-	private static Service_ScannerHotkey? _activeInstance;
+	private static readonly SubclassProcDelegate s_subclassProcedure = SubclassProc;
+	private static Service_ScannerHotkey? s_activeInstance;
 
 	private IntPtr _hwnd = IntPtr.Zero;
 	private bool _subclassInstalled;
@@ -60,7 +60,7 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 		// registration failure and roll back.
 		_subclassInstalled = SetWindowSubclass(
 			hwnd,
-			_subclassProcedure,
+			s_subclassProcedure,
 			new UIntPtr(1),
 			UIntPtr.Zero
 		);
@@ -71,7 +71,7 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 			return false;
 		}
 
-		_activeInstance = this;
+		s_activeInstance = this;
 		_isRegistered = true;
 		return true;
 	}
@@ -80,7 +80,7 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 	{
 		if (_subclassInstalled)
 		{
-			RemoveWindowSubclass(_hwnd, _subclassProcedure, new UIntPtr(1));
+			RemoveWindowSubclass(_hwnd, s_subclassProcedure, new UIntPtr(1));
 			_subclassInstalled = false;
 		}
 
@@ -91,9 +91,9 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 		}
 
 		_isRegistered = false;
-		if (ReferenceEquals(_activeInstance, this))
+		if (ReferenceEquals(s_activeInstance, this))
 		{
-			_activeInstance = null;
+			s_activeInstance = null;
 		}
 	}
 
@@ -221,7 +221,7 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 	{
 		if (uMsg == WmHotkey)
 		{
-			var instance = _activeInstance;
+			var instance = s_activeInstance;
 			if (instance is not null)
 			{
 				var id = wParam.ToInt32();

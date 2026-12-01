@@ -125,7 +125,7 @@ public sealed partial class Control_Shared_TypedLookupTextBox : UserControl
             new PropertyMetadata(false)
         );
 
-    private static readonly TimeSpan ValidationTimeout = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan s_validationTimeout = TimeSpan.FromSeconds(20);
 
     private int _validationGate;
 
@@ -297,7 +297,7 @@ public sealed partial class Control_Shared_TypedLookupTextBox : UserControl
             var validationTask = workflow.ValidateAsync(request, timeoutSource.Token);
             var completed = await Task.WhenAny(
                 validationTask,
-                Task.Delay(ValidationTimeout, timeoutSource.Token)
+                Task.Delay(s_validationTimeout, timeoutSource.Token)
             );
 
             if (completed != validationTask)
@@ -305,7 +305,7 @@ public sealed partial class Control_Shared_TypedLookupTextBox : UserControl
                 ObserveAbandonedValidation(validationTask);
                 return BuildInvalidResult(
                     request,
-                    $"Timed out after {ValidationTimeout.TotalSeconds:0} seconds while validating the {request.LookupType}. Check the ERP connection and try again."
+                    $"Timed out after {s_validationTimeout.TotalSeconds:0} seconds while validating the {request.LookupType}. Check the ERP connection and try again."
                 );
             }
 

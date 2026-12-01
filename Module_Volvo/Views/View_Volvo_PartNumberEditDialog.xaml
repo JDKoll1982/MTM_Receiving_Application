@@ -33,7 +33,7 @@
             SelectionMode="Single">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:Model_VolvoPart">
-                    <StackPanel Padding="8" Spacing="2">
+                    <StackPanel Padding="8" Spacing="4">
                         <TextBlock FontWeight="SemiBold" Text="{x:Bind PartNumber, Mode=OneTime}" />
                         <TextBlock
                             Opacity="0.75"

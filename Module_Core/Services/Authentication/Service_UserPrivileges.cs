@@ -14,13 +14,13 @@ namespace MTM_Receiving_Application.Module_Core.Services.Authentication;
 /// </summary>
 public class Service_UserPrivileges : IService_UserPrivileges
 {
-    private static readonly string[] SupervisorOrAboveRoles =
+    private static readonly string[] s_supervisorOrAboveRoles =
     {
         "Supervisor",
         "Admin",
         "Developer",
     };
-    private static readonly string[] AdminOrAboveRoles = { "Admin", "Developer" };
+    private static readonly string[] s_adminOrAboveRoles = { "Admin", "Developer" };
 
     private readonly Dao_SettingsCoreRoles _rolesDao;
     private readonly Dao_SettingsCoreUserRoles _userRolesDao;
@@ -166,8 +166,8 @@ public class Service_UserPrivileges : IService_UserPrivileges
         return requiredLevel switch
         {
             Enum_SettingsPermissionLevel.User => true,
-            Enum_SettingsPermissionLevel.Supervisor => HasAnyRole(SupervisorOrAboveRoles),
-            Enum_SettingsPermissionLevel.Admin => HasAnyRole(AdminOrAboveRoles),
+            Enum_SettingsPermissionLevel.Supervisor => HasAnyRole(s_supervisorOrAboveRoles),
+            Enum_SettingsPermissionLevel.Admin => HasAnyRole(s_adminOrAboveRoles),
             Enum_SettingsPermissionLevel.Developer => HasRole("Developer"),
             _ => false,
         };

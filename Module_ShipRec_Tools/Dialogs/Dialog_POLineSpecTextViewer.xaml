@@ -21,7 +21,7 @@
             VerticalAlignment="Stretch"
             HorizontalAlignment="Stretch"
             FontFamily="Consolas"
-            FontSize="13"
+            FontSize="{StaticResource FontSizeBodySmall}"
             TextWrapping="NoWrap" />
         
     </Grid>

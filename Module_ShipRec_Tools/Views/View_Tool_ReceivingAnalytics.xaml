@@ -41,12 +41,12 @@
             <Border
                 Grid.Column="0"
                 Padding="16"
-                Background="#7B1FA2"
+                Background="{StaticResource ChartCategoryOneBrush}"
                 CornerRadius="8">
                 <StackPanel Spacing="4">
                     <TextBlock Foreground="White" Text="Total Lines" />
                     <TextBlock
-                        FontSize="32"
+                        FontSize="{StaticResource FontSizeDisplaySmall}"
                         FontWeight="Bold"
                         Foreground="White"
                         Text="{x:Bind ViewModel.TotalLinesText, Mode=OneWay}" />
@@ -56,12 +56,12 @@
             <Border
                 Grid.Column="1"
                 Padding="16"
-                Background="#E91E63"
+                Background="{StaticResource ChartCategoryTwoBrush}"
                 CornerRadius="8">
                 <StackPanel Spacing="4">
                     <TextBlock Foreground="White" Text="Avg/Day" />
                     <TextBlock
-                        FontSize="32"
+                        FontSize="{StaticResource FontSizeDisplaySmall}"
                         FontWeight="Bold"
                         Foreground="White"
                         Text="{x:Bind ViewModel.AvgPerDayText, Mode=OneWay}" />
@@ -71,12 +71,12 @@
             <Border
                 Grid.Column="2"
                 Padding="16"
-                Background="#00BCD4"
+                Background="{StaticResource ChartCategoryThreeBrush}"
                 CornerRadius="8">
                 <StackPanel Spacing="4">
                     <TextBlock Foreground="White" Text="Peak Day" />
                     <TextBlock
-                        FontSize="32"
+                        FontSize="{StaticResource FontSizeDisplaySmall}"
                         FontWeight="Bold"
                         Foreground="White"
                         Text="{x:Bind ViewModel.PeakDayText, Mode=OneWay}" />
@@ -87,7 +87,7 @@
         <!--  Compact controls hotbar  -->
         <Border
             Grid.Row="1"
-            Padding="16,10"
+            Padding="16,12"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
@@ -126,14 +126,14 @@
                     Padding="12,0"
                     VerticalAlignment="Center"
                     ToolTipService.ToolTip="Filter by date range">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <FontIcon FontSize="14" Glyph="&#xE787;" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                         <TextBlock Text="Date Range" />
                     </StackPanel>
                     <Button.Flyout>
                         <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
                             <StackPanel MinWidth="320" Padding="8" Spacing="12">
-                                <Grid ColumnSpacing="6">
+                                <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
@@ -162,7 +162,7 @@
                                     HorizontalAlignment="Stretch"
                                     ToolTipService.ToolTip="Choose a quick date range">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon FontSize="14" Glyph="&#xE787;" />
+                                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                         <TextBlock VerticalAlignment="Center" Text="Date Type" />
                                     </StackPanel>
                                     <DropDownButton.Flyout>
@@ -316,7 +316,7 @@
                         Height="34"
                         Padding="0"
                         ToolTipService.ToolTip="Filters">
-                        <FontIcon FontSize="16" Glyph="&#xE71E;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE71E;" />
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
                                 <Border
@@ -327,7 +327,7 @@
                                     CornerRadius="8">
                                     <StackPanel Width="320" Spacing="12">
                                         <TextBlock
-                                            FontSize="12"
+                                            FontSize="{StaticResource FontSizeCaptionLarge}"
                                             FontWeight="SemiBold"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Text="CATEGORIES" />
@@ -357,7 +357,7 @@
                         Command="{x:Bind ViewModel.LoadCommand}"
                         Style="{StaticResource AccentButtonStyle}"
                         ToolTipService.ToolTip="Refresh">
-                        <FontIcon FontSize="16" Glyph="&#xE72C;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE72C;" />
                     </Button>
                     <Button
                         Width="34"
@@ -365,7 +365,7 @@
                         Padding="0"
                         Command="{x:Bind ViewModel.ClearCommand}"
                         ToolTipService.ToolTip="Reset">
-                        <FontIcon FontSize="16" Glyph="&#xE711;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
                     </Button>
                     <Button
                         Width="34"
@@ -373,7 +373,7 @@
                         Padding="0"
                         Command="{x:Bind ViewModel.ExportCommand}"
                         ToolTipService.ToolTip="Export">
-                        <FontIcon FontSize="16" Glyph="&#xE74E;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE74E;" />
                     </Button>
                     <ProgressRing
                         Width="20"
@@ -402,7 +402,7 @@
                         Click="OnHelpClick"
                         CornerRadius="4"
                         ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="16" Glyph="&#xE946;" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                     </Button>
                 </StackPanel>
             </Grid>
@@ -425,7 +425,7 @@
 
                 <TextBlock
                     Grid.Row="0"
-                    FontSize="18"
+                    FontSize="{StaticResource FontSizeSubtitle}"
                     FontWeight="SemiBold"
                     Text="Receiving Analytics" />
 

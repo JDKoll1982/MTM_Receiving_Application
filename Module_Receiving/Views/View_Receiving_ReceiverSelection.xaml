@@ -19,7 +19,7 @@
         Padding="24,0,24,0"
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch"
-        RowSpacing="10">
+        RowSpacing="12">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="ReceivingReceiverSelectionAdaptiveStates">
                 <VisualState x:Name="ReceivingDefaultState" />
@@ -89,8 +89,8 @@
                 AutomationProperties.Name="{x:Bind ViewModel.RefreshText, Mode=OneWay}"
                 Command="{x:Bind ViewModel.RefreshCommand}"
                 ToolTipService.ToolTip="{x:Bind ViewModel.RefreshText, Mode=OneWay}">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <FontIcon FontSize="14" Glyph="&#xE72C;" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72C;" />
                     <TextBlock Text="{x:Bind ViewModel.RefreshText, Mode=OneWay}" />
                 </StackPanel>
             </Button>
@@ -99,7 +99,7 @@
         <!--  Progress for the read in flight  -->
         <ProgressBar
             Grid.Row="0"
-            Margin="0,0,0,-6"
+            Margin="0,0,0,-4"
             VerticalAlignment="Bottom"
             IsIndeterminate="True"
             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
@@ -107,7 +107,7 @@
         <!--  Column headers, in the order the contract pins  -->
         <Grid
             Grid.Row="1"
-            Padding="12,6"
+            Padding="12,8"
             Background="{ThemeResource LayerFillColorDefaultBrush}"
             ColumnSpacing="8"
             CornerRadius="4">
@@ -264,7 +264,7 @@
         <!--  Pager: present whenever the list is, inactive when everything fits on one page  -->
         <Grid
             Grid.Row="3"
-            Margin="0,6,0,0"
+            Margin="0,8,0,0"
             ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -280,7 +280,7 @@
                 Command="{x:Bind ViewModel.GoToPreviousPageCommand}"
                 IsEnabled="{x:Bind ViewModel.CanGoPreviousPage, Mode=OneWay}"
                 ToolTipService.ToolTip="{x:Bind ViewModel.PreviousPageText, Mode=OneWay}">
-                <FontIcon FontSize="14" Glyph="&#xE76B;" />
+                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76B;" />
             </Button>
 
             <TextBlock
@@ -297,7 +297,7 @@
                 Command="{x:Bind ViewModel.GoToNextPageCommand}"
                 IsEnabled="{x:Bind ViewModel.CanGoNextPage, Mode=OneWay}"
                 ToolTipService.ToolTip="{x:Bind ViewModel.NextPageText, Mode=OneWay}">
-                <FontIcon FontSize="14" Glyph="&#xE76C;" />
+                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76C;" />
             </Button>
         </Grid>
 

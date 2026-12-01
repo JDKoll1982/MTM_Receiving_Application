@@ -18,7 +18,7 @@
                 Grid.Column="0"
                 Width="320"
                 Height="180"
-                Padding="20"
+                Padding="24"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -28,7 +28,7 @@
                 CornerRadius="8">
                 <StackPanel Spacing="12">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE8D1;" />
                     <TextBlock
@@ -48,7 +48,7 @@
                 Grid.Column="1"
                 Width="320"
                 Height="180"
-                Padding="20"
+                Padding="24"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Top"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -58,7 +58,7 @@
                 CornerRadius="8">
                 <StackPanel Spacing="12">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE715;" />
                     <TextBlock

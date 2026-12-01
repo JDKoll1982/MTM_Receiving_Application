@@ -58,15 +58,15 @@
                     <Border
                         Grid.Row="1"
                         Margin="0,0,0,12"
-                        Padding="16"
+                        Padding="{StaticResource PaddingSection}"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         CornerRadius="8">
-                        <StackPanel Spacing="10">
+                        <StackPanel Spacing="{StaticResource SpacingDefault}">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Narrow this list" />
 
-                            <Grid ColumnSpacing="8">
+                            <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -102,7 +102,7 @@
                                     Visibility="{x:Bind ViewModel.HasActiveFilter, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                             </Grid>
 
-                            <Grid ColumnSpacing="8">
+                            <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -154,9 +154,9 @@
                     <!--  Actions, sitting directly above the tags they change  -->
                     <StackPanel
                         Grid.Row="2"
-                        Margin="0,0,0,10"
+                        Margin="0,0,0,12"
                         Orientation="Horizontal"
-                        Spacing="8">
+                        Spacing="{StaticResource SpacingSnug}">
                         <Button
                             Command="{x:Bind ViewModel.SelectAllMarkedCommand}"
                             Content="Select All" />
@@ -179,9 +179,9 @@
 
                             <Grid
                                 Grid.Row="0"
-                                Padding="12,10"
+                                Padding="12,12"
                                 Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                ColumnSpacing="12">
+                                ColumnSpacing="{StaticResource SpacingDefault}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="36" />
                                     <ColumnDefinition Width="160" />
@@ -235,7 +235,7 @@
                                     </ListView.ItemContainerStyle>
                                     <ListView.ItemTemplate>
                                         <DataTemplate x:DataType="models:Model_ReceivingLabelOverlayItem">
-                                            <Grid ColumnSpacing="12">
+                                            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="36" />
                                                     <ColumnDefinition Width="160" />
@@ -291,7 +291,7 @@
                                 </ListView>
 
                                 <TextBlock
-                                    Margin="24"
+                                    Margin="{StaticResource MarginPage}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -306,7 +306,7 @@
                     <!--  The running total, read after the list it counts  -->
                     <TextBlock
                         Grid.Row="4"
-                        Margin="0,10,0,0"
+                        Margin="0,12,0,0"
                         FontWeight="SemiBold"
                         Text="{x:Bind ViewModel.SelectionSummary, Mode=OneWay}"
                         TextWrapping="WrapWholeWords" />
@@ -335,12 +335,12 @@
                     <Border
                         Grid.Row="1"
                         Margin="0,0,0,12"
-                        Padding="16"
+                        Padding="{StaticResource PaddingSection}"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         CornerRadius="8">
-                        <StackPanel Spacing="8">
+                        <StackPanel Spacing="{StaticResource SpacingSnug}">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Which part number?" />
 
                             <ComboBox
@@ -357,15 +357,15 @@
                     <Border
                         Grid.Row="2"
                         Margin="0,0,0,12"
-                        Padding="16"
+                        Padding="{StaticResource PaddingSection}"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         CornerRadius="8">
-                        <StackPanel Spacing="10">
+                        <StackPanel Spacing="{StaticResource SpacingDefault}">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Narrow the lots" />
 
-                            <Grid ColumnSpacing="8">
+                            <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
@@ -401,7 +401,7 @@
                                     Visibility="{x:Bind ViewModel.HasActiveFilter, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                             </Grid>
 
-                            <Grid ColumnSpacing="8">
+                            <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -465,9 +465,9 @@
 
                             <Grid
                                 Grid.Row="0"
-                                Padding="12,10"
+                                Padding="12,12"
                                 Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                ColumnSpacing="12">
+                                ColumnSpacing="{StaticResource SpacingDefault}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="36" />
                                     <ColumnDefinition Width="160" />
@@ -521,7 +521,7 @@
                                     </ListView.ItemContainerStyle>
                                     <ListView.ItemTemplate>
                                         <DataTemplate x:DataType="models:Model_ReceivingLabelOverlayItem">
-                                            <Grid ColumnSpacing="12">
+                                            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="36" />
                                                     <ColumnDefinition Width="160" />
@@ -577,7 +577,7 @@
                                 </ListView>
 
                                 <TextBlock
-                                    Margin="24"
+                                    Margin="{StaticResource MarginPage}"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -592,7 +592,7 @@
                     <!--  The running total, read after the list it counts  -->
                     <TextBlock
                         Grid.Row="4"
-                        Margin="0,10,0,0"
+                        Margin="0,12,0,0"
                         FontWeight="SemiBold"
                         Text="{x:Bind ViewModel.SelectionSummary, Mode=OneWay}"
                         TextWrapping="WrapWholeWords" />
@@ -602,7 +602,7 @@
             <!--  ═══ Printer Settings  ═══  -->
             <TabViewItem Header="Printer Settings">
                 <ScrollViewer Padding="40,16,40,16">
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="{StaticResource SpacingRoomy}">
 
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -610,12 +610,12 @@
                             TextWrapping="WrapWholeWords" />
 
                         <Border
-                            Padding="16"
+                            Padding="{StaticResource PaddingSection}"
                             Background="{ThemeResource LayerFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
-                            <StackPanel Spacing="10">
+                            <StackPanel Spacing="{StaticResource SpacingDefault}">
                                 <ComboBox
                                     HorizontalAlignment="Stretch"
                                     AutomationProperties.Name="Which output to set up"
@@ -642,15 +642,15 @@
                         </Border>
 
                         <Border
-                            Padding="16"
+                            Padding="{StaticResource PaddingSection}"
                             Background="{ThemeResource LayerFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="8">
-                            <StackPanel Spacing="10">
+                            <StackPanel Spacing="{StaticResource SpacingDefault}">
                                 <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Page setup" />
 
-                                <Grid ColumnSpacing="12" RowSpacing="8">
+                                <Grid ColumnSpacing="{StaticResource SpacingDefault}" RowSpacing="{StaticResource SpacingSnug}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
@@ -728,7 +728,7 @@
                                         SelectedItem="{x:Bind ViewModel.SelectedPaperSource, Mode=TwoWay}" />
                                 </Grid>
 
-                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                     <Button
                                         Command="{x:Bind ViewModel.OpenPrinterSetupCommand}"
                                         Content="Printer setup…"
@@ -757,7 +757,7 @@
             Background="{ThemeResource LayerFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="0,1,0,0">
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -773,8 +773,8 @@
                     AutomationProperties.Name="Advanced settings"
                     Click="OnAdvancedClick"
                     ToolTipService.ToolTip="Where the marking lands on the tag">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon FontSize="16" Glyph="&#xE713;" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE713;" />
                         <TextBlock Text="Advanced" />
                     </StackPanel>
                 </Button>
@@ -793,7 +793,7 @@
                     Grid.Column="2"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
-                    Spacing="8">
+                    Spacing="{StaticResource SpacingSnug}">
                     <TextBlock
                         VerticalAlignment="Center"
                         Text="Copies:" />
@@ -840,20 +840,20 @@
         <Grid
             Grid.RowSpan="3"
             Canvas.ZIndex="10"
-            Background="#99000000"
+            Background="{ThemeResource OverlayScrimModalBrush}"
             Visibility="{x:Bind ViewModel.IsWorkOverlayVisible, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
             <Border
                 MaxWidth="520"
-                Padding="28,24"
+                Padding="32,24"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="8">
-                <StackPanel Spacing="14">
+                <StackPanel Spacing="{StaticResource SpacingRoomy}">
                     <TextBlock
-                        FontSize="20"
+                        FontSize="{StaticResource FontSizeSubtitleLarge}"
                         FontWeight="SemiBold"
                         Text="{x:Bind ViewModel.WorkOverlayTitle, Mode=OneWay}"
                         TextWrapping="WrapWholeWords" />
@@ -870,13 +870,13 @@
                         TextWrapping="WrapWholeWords" />
 
                     <TextBlock
-                        FontSize="12"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
                         Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                         Text="{x:Bind ViewModel.WorkOverlayStepText, Mode=OneWay}"
                         Visibility="{x:Bind ViewModel.HasWorkOverlayStepText, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
 
                     <TextBlock
-                        FontSize="12"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
                         Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                         Text="The window will not respond until this finishes."
                         TextWrapping="WrapWholeWords" />

@@ -9,7 +9,7 @@
     mc:Ignorable="d">
 
     <Border
-        Padding="20"
+        Padding="24"
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch"
         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -29,7 +29,7 @@
 
             <Button
                 Grid.Row="1"
-                Padding="24,20"
+                Padding="24,24"
                 HorizontalAlignment="Stretch"
                 VerticalAlignment="Top"
                 AutomationProperties.Name="{x:Bind ViewModel.CardAccessibilityName, Mode=OneWay}"
@@ -44,7 +44,7 @@
                     Spacing="12">
                     <FontIcon
                         HorizontalAlignment="Center"
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{StaticResource ReconciliationAccentBrush}"
                         Glyph="&#xE8B7;" />
                     <TextBlock

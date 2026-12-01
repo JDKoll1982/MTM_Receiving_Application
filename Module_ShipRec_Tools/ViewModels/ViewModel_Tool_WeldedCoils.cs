@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -90,7 +90,7 @@ public partial class ViewModel_Tool_WeldedCoils : ViewModel_Tool_Base
     }
 
     /// <summary>Loads the coil list the first time the tool becomes active.</summary>
-    public async void ActivateView()
+    public async Task ActivateViewAsync()
     {
         if (_isLoaded)
         {

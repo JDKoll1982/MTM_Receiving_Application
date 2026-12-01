@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
@@ -128,7 +128,7 @@ public sealed partial class View_ShipRecTools_Main : Page
 
         if (ViewModel.IsWeldedCoilsVisible)
         {
-            _weldedCoilsViewModel.ActivateView();
+            _ = _weldedCoilsViewModel.ActivateViewAsync();
             return;
         }
 
@@ -146,7 +146,7 @@ public sealed partial class View_ShipRecTools_Main : Page
 
         if (ViewModel.IsHeatLotManagementVisible)
         {
-            _lotMarkingViewModel.ActivateView();
+            _ = _lotMarkingViewModel.ActivateViewAsync();
         }
     }
 }

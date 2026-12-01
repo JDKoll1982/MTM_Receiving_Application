@@ -12,7 +12,7 @@
             Text="{x:Bind Header, Mode=OneWay}"
             Visibility="Collapsed" />
 
-        <Grid ColumnSpacing="6">
+        <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -35,7 +35,7 @@
                 x:Name="StateIcon"
                 Grid.Column="1"
                 VerticalAlignment="Center"
-                FontSize="14"
+                FontSize="{StaticResource FontSizeBody}"
                 Visibility="Collapsed" />
         </Grid>
     </StackPanel>

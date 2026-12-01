@@ -14,7 +14,7 @@
             <StackPanel
                 Width="960"
                 HorizontalAlignment="Center"
-                Spacing="20">
+                Spacing="24">
                 <!--  Add a part  -->
                 <Border
                     Padding="16"
@@ -49,7 +49,7 @@
                             <Button
                                 Grid.Column="1"
                                 Height="32"
-                                Margin="0,28,0,0"
+                                Margin="0,32,0,0"
                                 Command="{x:Bind ViewModel.AddPartCommand}"
                                 Content="Add Part"
                                 Style="{StaticResource AccentButtonStyle}" />

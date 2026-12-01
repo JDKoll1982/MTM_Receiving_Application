@@ -7,9 +7,9 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 
 public class Converter_VolvoPoStatusToBrush : IValueConverter
 {
-    private static readonly SolidColorBrush PendingBrush = new(Color.FromArgb(255, 254, 249, 195));
-    private static readonly SolidColorBrush ReceivedBrush = new(Color.FromArgb(255, 220, 252, 231));
-    private static readonly SolidColorBrush DefaultBrush = new(Color.FromArgb(255, 248, 250, 252));
+    private static readonly SolidColorBrush s_pendingBrush = new(Color.FromArgb(255, 254, 249, 195));
+    private static readonly SolidColorBrush s_receivedBrush = new(Color.FromArgb(255, 220, 252, 231));
+    private static readonly SolidColorBrush s_defaultBrush = new(Color.FromArgb(255, 248, 250, 252));
 
     public object Convert(object value, System.Type targetType, object parameter, string language)
     {
@@ -17,9 +17,9 @@ public class Converter_VolvoPoStatusToBrush : IValueConverter
 
         return normalizedStatus switch
         {
-            VolvoLinePoStatus.Pending => PendingBrush,
-            VolvoLinePoStatus.Received => ReceivedBrush,
-            _ => DefaultBrush,
+            VolvoLinePoStatus.Pending => s_pendingBrush,
+            VolvoLinePoStatus.Received => s_receivedBrush,
+            _ => s_defaultBrush,
         };
     }
 

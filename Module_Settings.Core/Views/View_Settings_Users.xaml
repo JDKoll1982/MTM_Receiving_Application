@@ -105,7 +105,7 @@
                         </ListView.ItemContainerStyle>
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="viewmodels:ViewModel_SettingsUserRoleRow">
-                                <StackPanel Spacing="10">
+                                <StackPanel Spacing="12">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -123,7 +123,7 @@
                                         <TextBlock
                                             Grid.Column="1"
                                             VerticalAlignment="Center"
-                                            FontSize="11"
+                                            FontSize="{StaticResource FontSizeCaption}"
                                             Opacity="0.7"
                                             Text="{x:Bind User.IsActive, Mode=OneTime, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Active|Inactive'}" />
                                     </Grid>
@@ -160,7 +160,7 @@
                 Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}"
                 Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Border
-                    Padding="20"
+                    Padding="24"
                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -238,7 +238,7 @@
                                 PasswordChanged="VisualPasswordBox_PasswordChanged"
                                 PlaceholderText="Enter new password to change" />
                             <TextBlock
-                                FontSize="12"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
                                 Opacity="0.7"
                                 Text="{x:Bind ViewModel.VisualPasswordMask, Mode=OneWay}" />
                         </StackPanel>

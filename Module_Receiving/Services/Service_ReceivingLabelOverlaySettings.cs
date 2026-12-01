@@ -29,7 +29,7 @@ public sealed class Service_ReceivingLabelOverlaySettings : IService_ReceivingLa
 {
     private const string Category = "Receiving";
 
-    private static readonly JsonSerializerOptions SerializerOptions = new()
+    private static readonly JsonSerializerOptions s_serializerOptions = new()
     {
         Converters = { new JsonStringEnumConverter() },
     };
@@ -57,7 +57,7 @@ public sealed class Service_ReceivingLabelOverlaySettings : IService_ReceivingLa
         {
             var settings = JsonSerializer.Deserialize<Model_LabelOverlayPrintSettings>(
                 stored,
-                SerializerOptions
+                s_serializerOptions
             );
 
             return Model_Dao_Result_Factory.Success(
@@ -80,7 +80,7 @@ public sealed class Service_ReceivingLabelOverlaySettings : IService_ReceivingLa
 
         return await WriteAsync(
             PrintProfileKey(format),
-            JsonSerializer.Serialize(RepairProfile(settings, format), SerializerOptions),
+            JsonSerializer.Serialize(RepairProfile(settings, format), s_serializerOptions),
             userId
         );
     }
@@ -101,7 +101,7 @@ public sealed class Service_ReceivingLabelOverlaySettings : IService_ReceivingLa
         {
             var storedFilter = JsonSerializer.Deserialize<Model_StoredListFilter>(
                 stored,
-                SerializerOptions
+                s_serializerOptions
             );
 
             return Model_Dao_Result_Factory.Success(
@@ -126,7 +126,7 @@ public sealed class Service_ReceivingLabelOverlaySettings : IService_ReceivingLa
 
         return await WriteAsync(
             ListFilterKey(format),
-            JsonSerializer.Serialize(stored, SerializerOptions),
+            JsonSerializer.Serialize(stored, s_serializerOptions),
             userId
         );
     }

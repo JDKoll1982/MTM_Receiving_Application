@@ -9,19 +9,19 @@ namespace MTM_Receiving_Application.Module_Core.Helpers.Database;
 /// </summary>
 public static class Helper_Database_Variables
 {
-    private static string _productionConnectionString = string.Empty;
-    private static string _testConnectionString = string.Empty;
-    private static string _inforVisualConnectionString = string.Empty;
+    private static string s_productionConnectionString = string.Empty;
+    private static string s_testConnectionString = string.Empty;
+    private static string s_inforVisualConnectionString = string.Empty;
 
     /// <summary>
     /// Production MySQL connection string. Non-empty after <see cref="Initialize"/> is called.
     /// </summary>
-    public static string ProductionConnectionString => _productionConnectionString;
+    public static string ProductionConnectionString => s_productionConnectionString;
 
     /// <summary>
     /// Test MySQL connection string. Non-empty after <see cref="Initialize"/> is called.
     /// </summary>
-    public static string TestConnectionString => _testConnectionString;
+    public static string TestConnectionString => s_testConnectionString;
 
     /// <summary>
     /// Initializes connection strings from IConfiguration.
@@ -32,14 +32,14 @@ public static class Helper_Database_Variables
     /// <param name="configuration"></param>
     public static void Initialize(IConfiguration configuration)
     {
-        _productionConnectionString = configuration.GetConnectionString("MySql") ?? string.Empty;
+        s_productionConnectionString = configuration.GetConnectionString("MySql") ?? string.Empty;
 
-        _testConnectionString =
+        s_testConnectionString =
             configuration.GetConnectionString("MySqlTest")
             ?? configuration.GetConnectionString("MySql")
             ?? string.Empty;
 
-        _inforVisualConnectionString =
+        s_inforVisualConnectionString =
             configuration.GetConnectionString("InforVisual") ?? string.Empty;
     }
 
@@ -49,7 +49,7 @@ public static class Helper_Database_Variables
     /// <param name="useProduction">True for production, false for test database.</param>
     public static string GetConnectionString(bool useProduction = true)
     {
-        return useProduction ? _productionConnectionString : _testConnectionString;
+        return useProduction ? s_productionConnectionString : s_testConnectionString;
     }
 
     /// <summary>
@@ -57,6 +57,6 @@ public static class Helper_Database_Variables
     /// </summary>
     public static string GetInforVisualConnectionString()
     {
-        return _inforVisualConnectionString;
+        return s_inforVisualConnectionString;
     }
 }

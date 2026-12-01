@@ -17,8 +17,8 @@ namespace MTM_Receiving_Application.Module_Core.Services.Versioning;
 public class Service_SoftwareVersionMonitor : IService_SoftwareVersionMonitor
 {
     private const string LogContext = "Core.SoftwareVersion";
-    private static readonly TimeSpan MonitoringInterval = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan PromptTimeout = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan s_monitoringInterval = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan s_promptTimeout = TimeSpan.FromMinutes(1);
 
     private readonly Dao_SoftwareVersion _softwareVersionDao;
     private readonly IService_Window _windowService;
@@ -66,13 +66,13 @@ public class Service_SoftwareVersionMonitor : IService_SoftwareVersionMonitor
         }
 
         _monitoringTimer = _dispatcher.CreateTimer();
-        _monitoringTimer.Interval = MonitoringInterval;
+        _monitoringTimer.Interval = s_monitoringInterval;
         _monitoringTimer.IsRepeating = true;
         _monitoringTimer.Tick += OnMonitoringTimerTick;
         _monitoringTimer.Start();
 
         _logger.LogInfo(
-            $"Started software version monitoring every {MonitoringInterval.TotalMinutes:0} minutes.",
+            $"Started software version monitoring every {s_monitoringInterval.TotalMinutes:0} minutes.",
             LogContext
         );
     }
@@ -286,7 +286,7 @@ public class Service_SoftwareVersionMonitor : IService_SoftwareVersionMonitor
         {
             try
             {
-                await Task.Delay(PromptTimeout, timingSource.Token);
+                await Task.Delay(s_promptTimeout, timingSource.Token);
                 _dispatcher.TryEnqueue(() =>
                 {
                     allowClose = true;

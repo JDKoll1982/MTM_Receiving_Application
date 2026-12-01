@@ -13,7 +13,7 @@
             <StackPanel
                 Width="960"
                 HorizontalAlignment="Center"
-                Spacing="20">
+                Spacing="24">
                 <InfoBar
                     IsClosable="False"
                     IsOpen="{x:Bind ViewModel.IsStatusOpen, Mode=OneWay}"
@@ -99,7 +99,7 @@
                                             VerticalAlignment="Center"
                                             IsChecked="{x:Bind IsAllowed, Mode=TwoWay}" />
 
-                                        <StackPanel Grid.Column="1" Spacing="2">
+                                        <StackPanel Grid.Column="1" Spacing="4">
                                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind FullName, Mode=OneTime}" />
                                             <TextBlock
                                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -108,7 +108,7 @@
                                                 TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
 
-                                        <StackPanel Grid.Column="2" Spacing="2">
+                                        <StackPanel Grid.Column="2" Spacing="4">
                                             <TextBlock
                                                 HorizontalAlignment="Right"
                                                 Style="{StaticResource CaptionTextBlockStyle}"

@@ -12,7 +12,7 @@
 
 
                 <Border
-                    Padding="20"
+                    Padding="24"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -43,7 +43,7 @@
                         </Grid>
 
 
-                        <Grid ColumnSpacing="20">
+                        <Grid ColumnSpacing="24">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="280" />
                                 <ColumnDefinition Width="*" />
@@ -68,9 +68,9 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
 
-                                                    <StackPanel Grid.Column="0" Spacing="2">
+                                                    <StackPanel Grid.Column="0" Spacing="4">
                                                         <TextBlock
-                                                            FontSize="14"
+                                                            FontSize="{StaticResource FontSizeBody}"
                                                             FontWeight="SemiBold"
                                                             Text="{x:Bind Name, Mode=OneWay}" />
                                                         <TextBlock
@@ -109,7 +109,7 @@
                                         HorizontalAlignment="Stretch"
                                         Command="{x:Bind ViewModel.AddRuleCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon FontSize="14" Glyph="&#xE710;" />
+                                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
                                             <TextBlock Text="Add" />
                                         </StackPanel>
                                     </Button>
@@ -119,7 +119,7 @@
                                         HorizontalAlignment="Stretch"
                                         Command="{x:Bind ViewModel.RemoveRuleCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon FontSize="14" Glyph="&#xE74D;" />
+                                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE74D;" />
                                             <TextBlock Text="Remove" />
                                         </StackPanel>
                                     </Button>
@@ -128,7 +128,7 @@
 
                             <Border
                                 Grid.Column="1"
-                                Padding="20"
+                                Padding="24"
                                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
@@ -136,7 +136,7 @@
                                 <StackPanel Spacing="16">
                                     <StackPanel Spacing="4">
                                         <TextBlock
-                                            FontSize="16"
+                                            FontSize="{StaticResource FontSizeBodyLarge}"
                                             Style="{StaticResource BodyStrongTextBlockStyle}"
                                             Text="Rule Configuration" />
                                         <TextBlock
@@ -199,7 +199,7 @@
                 </Border>
 
                 <Border
-                    Padding="20"
+                    Padding="24"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"

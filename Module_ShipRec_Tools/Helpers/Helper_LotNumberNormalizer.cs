@@ -19,7 +19,7 @@ public static class Helper_LotNumberNormalizer
     /// Characters that carry no meaning in a heat number and are removed before matching,
     /// so values a user typed slightly differently still reach one lot.
     /// </summary>
-    private static readonly char[] IgnoredCharacters =
+    private static readonly char[] s_ignoredCharacters =
     [
         '-',
         '_',
@@ -79,7 +79,7 @@ public static class Helper_LotNumberNormalizer
 
         foreach (var character in upper)
         {
-            if (char.IsWhiteSpace(character) || Array.IndexOf(IgnoredCharacters, character) >= 0)
+            if (char.IsWhiteSpace(character) || Array.IndexOf(s_ignoredCharacters, character) >= 0)
             {
                 continue;
             }

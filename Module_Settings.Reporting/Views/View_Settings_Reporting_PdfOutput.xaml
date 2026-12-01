@@ -13,7 +13,7 @@
             <StackPanel
                 Width="960"
                 HorizontalAlignment="Center"
-                Spacing="20">
+                Spacing="24">
                 <InfoBar
                     IsClosable="False"
                     IsOpen="True"

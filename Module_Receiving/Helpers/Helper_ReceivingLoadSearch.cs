@@ -22,7 +22,7 @@ public static class Helper_ReceivingLoadSearch
     /// <summary>The option that searches every column, and the value a fresh page starts on.</summary>
     public const string AllFieldsKey = "All Fields";
 
-    private static readonly string[] ColumnKeysInOrder =
+    private static readonly string[] s_columnKeysInOrder =
     [
         AllFieldsKey,
         "Part ID",
@@ -55,7 +55,7 @@ public static class Helper_ReceivingLoadSearch
     ];
 
     /// <summary>The columns the Find picker offers, all-fields first.</summary>
-    public static IReadOnlyList<string> ColumnKeys { get; } = ColumnKeysInOrder;
+    public static IReadOnlyList<string> ColumnKeys { get; } = s_columnKeysInOrder;
 
     /// <summary>
     /// Tests one row against the Find picker's selection.
@@ -117,7 +117,7 @@ public static class Helper_ReceivingLoadSearch
         };
 
     private static IEnumerable<string> EveryColumn(Model_ReceivingLoad load) =>
-        ColumnKeysInOrder
+        s_columnKeysInOrder
             .Where(key => key != AllFieldsKey)
             .SelectMany(key => ValuesFor(load, key));
 

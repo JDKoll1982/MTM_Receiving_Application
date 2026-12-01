@@ -17,8 +17,8 @@ namespace MTM_Receiving_Application.Module_Settings.Core.Views;
 public sealed partial class View_Settings_CoreWindow : Window, ISettingsNavigationHost
 {
     // Static reference to allow child pages to access this window
-    private static View_Settings_CoreWindow? _instance;
-    private static ISettingsNavigationHost? _activeHost;
+    private static View_Settings_CoreWindow? s_instance;
+    private static ISettingsNavigationHost? s_activeHost;
 
     public ViewModel_SettingsWindow? ViewModel { get; }
     private bool _hasSetTitleBarDragRegion;
@@ -33,18 +33,18 @@ public sealed partial class View_Settings_CoreWindow : Window, ISettingsNavigati
     )
     {
         InitializeComponent();
-        _instance = this;
+        s_instance = this;
         SetActiveHost(this);
         Closed += (_, _) =>
         {
-            if (ReferenceEquals(_instance, this))
+            if (ReferenceEquals(s_instance, this))
             {
-                _instance = null;
+                s_instance = null;
             }
 
-            if (ReferenceEquals(_activeHost, this))
+            if (ReferenceEquals(s_activeHost, this))
             {
-                _activeHost = null;
+                s_activeHost = null;
             }
         };
 
@@ -130,13 +130,13 @@ public sealed partial class View_Settings_CoreWindow : Window, ISettingsNavigati
     /// <summary>
     /// Gets the current instance of the CoreWindow for use by child pages/NavigationHubs.
     /// </summary>
-    public static View_Settings_CoreWindow? GetInstance() => _instance;
+    public static View_Settings_CoreWindow? GetInstance() => s_instance;
 
-    public static ISettingsNavigationHost? GetActiveHost() => _instance ?? _activeHost;
+    public static ISettingsNavigationHost? GetActiveHost() => s_instance ?? s_activeHost;
 
     public static void SetActiveHost(ISettingsNavigationHost? host)
     {
-        _activeHost = host;
+        s_activeHost = host;
     }
 
     public FrameworkElement? GetContentRoot() => Content as FrameworkElement;
@@ -395,17 +395,9 @@ public sealed partial class View_Settings_CoreWindow : Window, ISettingsNavigati
                 "Theme Settings",
                 "Configure application appearance and theme."
             ),
-            "View_Settings_Database" => (
-                "Database Settings",
-                "Configure database connections and options."
-            ),
             "View_Settings_DatabaseConfig" => (
                 "Database Config",
                 "Choose the MySQL database the application connects to and run the reference-data sync tool."
-            ),
-            "View_Settings_Logging" => (
-                "Logging Settings",
-                "Configure logging and diagnostic options."
             ),
             "View_Settings_SharedPaths" => (
                 "Shared Paths",

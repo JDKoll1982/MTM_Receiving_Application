@@ -2,7 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Settings.Core.Views.View_Settings_CoreNavigationHub"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid Padding="24" RowSpacing="20">
+    <Grid Padding="{StaticResource PaddingCard}" RowSpacing="{StaticResource SpacingSection}">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -11,8 +11,8 @@
             Grid.Row="0"
             HorizontalAlignment="Center"
             VerticalAlignment="Center"
-            ColumnSpacing="16"
-            RowSpacing="16">
+            ColumnSpacing="{StaticResource SpacingRoomy}"
+            RowSpacing="{StaticResource SpacingRoomy}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -29,15 +29,15 @@
                 Grid.Column="0"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateUsers"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE8D4;" />
                     <TextBlock
@@ -58,15 +58,15 @@
                 Grid.Column="1"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateTheme"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE790;" />
                     <TextBlock
@@ -88,16 +88,16 @@
                 Grid.Column="2"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateSystemSettings"
                 CornerRadius="8"
                 Visibility="Collapsed">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE713;" />
                     <TextBlock
@@ -118,15 +118,15 @@
                 Grid.Column="0"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateSharedPaths"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE838;" />
                     <TextBlock
@@ -147,15 +147,15 @@
                 Grid.Column="1"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateMaterialAvailabilityFields"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE8FD;" />
                     <TextBlock
@@ -177,15 +177,15 @@
                 Grid.Column="2"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateLabelView"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE8A5;" />
                     <TextBlock
@@ -206,15 +206,15 @@
                 Grid.Column="2"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateLotMarking"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE790;" />
                     <TextBlock
@@ -236,16 +236,16 @@
                 Grid.Column="0"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateDatabaseConfig"
                 CornerRadius="8"
                 Visibility="Collapsed">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE8C8;" />
                     <TextBlock
@@ -267,16 +267,16 @@
                 Grid.Column="1"
                 Width="280"
                 Height="180"
-                Padding="20"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnNavigateScannerAccess"
                 CornerRadius="8"
                 Visibility="Collapsed">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
-                        FontSize="40"
+                        FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                         Glyph="&#xE72E;" />
                     <TextBlock

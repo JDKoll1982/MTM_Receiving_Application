@@ -110,7 +110,7 @@
         <!--  Copyright  -->
         <TextBlock
             Grid.Row="3"
-            Margin="0,28,0,0"
+            Margin="0,32,0,0"
             HorizontalAlignment="Center"
             Foreground="{ThemeResource TextFillColorTertiaryBrush}"
             Style="{StaticResource CaptionTextBlockStyle}"

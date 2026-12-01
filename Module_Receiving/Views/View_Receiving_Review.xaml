@@ -20,10 +20,10 @@
 
     <Grid
         x:Name="ReviewRootGrid"
-        Padding="24"
+        Padding="{StaticResource PaddingCard}"
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch"
-        RowSpacing="16">
+        RowSpacing="{StaticResource SpacingRoomy}">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="ReceivingReviewAdaptiveStates">
                 <VisualState x:Name="ReceivingDefaultState" />
@@ -66,13 +66,13 @@
                 <!--  Entry Counter  -->
                 <Border
                     Grid.Row="0"
-                    Padding="12,6"
+                    Padding="12,8"
                     HorizontalAlignment="Stretch"
                     Background="{StaticResource ReceivingAccentBrush}"
                     CornerRadius="8,8,0,0">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <FontIcon
-                            FontSize="16"
+                            FontSize="{StaticResource FontSizeBodyLarge}"
                             Foreground="White"
                             Glyph="&#xE8FD;" />
                         <TextBlock Foreground="White" Style="{ThemeResource SubtitleTextBlockStyle}">
@@ -90,7 +90,7 @@
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch">
                     <Border
-                        Padding="20"
+                        Padding="{StaticResource PaddingCard}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Stretch"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -100,9 +100,9 @@
                         <controls:UniformGrid
                             HorizontalAlignment="Stretch"
                             VerticalAlignment="Stretch"
-                            ColumnSpacing="8"
+                            ColumnSpacing="{StaticResource SpacingSnug}"
                             Columns="3"
-                            RowSpacing="8">
+                            RowSpacing="{StaticResource SpacingSnug}">
                             <!--  PO Number  -->
 
                             <controls:UniformGrid
@@ -113,13 +113,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xE8A5;" />
                                         <TextBlock
@@ -148,13 +148,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xE8B7;" />
                                         <TextBlock
@@ -183,13 +183,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xEA8B;" />
                                         <TextBlock
@@ -218,13 +218,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xE8B4;" />
                                         <TextBlock
@@ -255,13 +255,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xE7C1;" />
                                         <TextBlock
@@ -293,13 +293,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xE790;" />
                                         <TextBlock
@@ -328,13 +328,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xE707;" />
                                         <TextBlock
@@ -363,13 +363,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xE7B8;" />
                                         <TextBlock
@@ -398,13 +398,13 @@
                                 Rows="2">
                                 <Border
                                     Grid.Row="0"
-                                    Padding="12,6"
+                                    Padding="12,8"
                                     HorizontalAlignment="Stretch"
                                     Background="{ThemeResource CardStrokeColorDefault}"
                                     CornerRadius="8,8,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
-                                            FontSize="14"
+                                            FontSize="{StaticResource FontSizeBody}"
                                             Foreground="{ThemeResource TextFillColorPrimary}"
                                             Glyph="&#xE7B8;" />
                                         <TextBlock
@@ -465,7 +465,7 @@
 
                 <Border
                     Grid.Row="0"
-                    Padding="16"
+                    Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -564,9 +564,9 @@
             Grid.Row="1"
             Duration="6"
             Glow="0.8"
-            GlowBrush1="#FFE0A03A"
-            GlowBrush2="#FFF2C45C"
-            GlowBrush3="#FFB4760F"
+            GlowBrush1="{StaticResource LabelGlowOuterBrush}"
+            GlowBrush2="{StaticResource LabelGlowInnerBrush}"
+            GlowBrush3="{StaticResource LabelGlowEdgeBrush}"
             GlowSize="8"
             Kind="Beam"
             Radius="4"
@@ -578,8 +578,8 @@
                 Title="Colored symbol needed">
                 <InfoBar.Content>
                     <StackPanel
-                        Margin="0,4,16,10"
-                        Spacing="6">
+                        Margin="0,4,16,12"
+                        Spacing="{StaticResource SpacingSnug}">
                         <TextBlock
                             Text="{x:Bind ViewModel.LotMarkingNeedsText, Mode=OneWay}"
                             TextWrapping="Wrap" />
@@ -589,13 +589,13 @@
                             Text="Print in LabelView first, then print the symbol over them."
                             TextWrapping="WrapWholeWords" />
                         <Button
-                            Margin="0,6,0,0"
+                            Margin="0,8,0,0"
                             HorizontalAlignment="Left"
                             AutomationProperties.Name="Save, then print the colored symbol over these labels"
                             Command="{x:Bind ViewModel.SaveAndOpenOverlayCommand}"
                             Style="{StaticResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="16" Glyph="&#xE7B3;" />
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE7B3;" />
                                 <TextBlock>
                                     <Run Text="Save &amp; print symbol (" />
                                     <Run Text="{x:Bind ViewModel.LotMarkingNeedsCountText, Mode=OneWay}" />

@@ -22,9 +22,9 @@
         <!--  Hero  -->
         <Border
             Grid.Row="0"
-            Padding="20,18"
+            Padding="24,16"
             Background="{ThemeResource AccentFillColorDefaultBrush}">
-            <Grid ColumnSpacing="14">
+            <Grid ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -33,11 +33,11 @@
                 <FontIcon
                     Grid.Column="0"
                     VerticalAlignment="Center"
-                    FontSize="34"
+                    FontSize="{StaticResource FontSizeDisplay}"
                     Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                     Glyph="&#xE8EF;" />
 
-                <StackPanel Grid.Column="1" Spacing="2">
+                <StackPanel Grid.Column="1" Spacing="4">
                     <TextBlock
                         Style="{StaticResource TitleTextBlockStyle}"
                         Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
@@ -53,7 +53,7 @@
 
         <ScrollViewer
             Grid.Row="1"
-            Padding="20,16"
+            Padding="24,16"
             VerticalScrollBarVisibility="Auto">
             <StackPanel Spacing="12">
 
@@ -66,7 +66,7 @@
                     CornerRadius="8">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon FontSize="16" Glyph="&#xE73E;" />
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE73E;" />
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="What it takes" />
                         </StackPanel>
                         <TextBlock TextWrapping="Wrap" Text="Only whole numbers. 12 is fine, 12.5 is not." />
@@ -84,7 +84,7 @@
                     CornerRadius="8">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon FontSize="16" Glyph="&#xE8EF;" />
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE8EF;" />
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Type the math" />
                         </StackPanel>
                         <TextBlock TextWrapping="Wrap" Text="The box works out the answer for you. Type an expression, then press = or Enter, or click away." />
@@ -128,11 +128,11 @@
                     CornerRadius="8">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon FontSize="16" Glyph="&#xE7BA;" />
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE7BA;" />
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="What the icon on the right means" />
                         </StackPanel>
 
-                        <Grid ColumnSpacing="10">
+                        <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -140,7 +140,7 @@
                             <FontIcon
                                 Grid.Column="0"
                                 VerticalAlignment="Top"
-                                FontSize="14"
+                                FontSize="{StaticResource FontSizeBody}"
                                 Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                 Glyph="&#xE7BA;" />
                             <TextBlock
@@ -149,7 +149,7 @@
                                 TextWrapping="Wrap" />
                         </Grid>
 
-                        <Grid ColumnSpacing="10">
+                        <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -157,7 +157,7 @@
                             <FontIcon
                                 Grid.Column="0"
                                 VerticalAlignment="Top"
-                                FontSize="14"
+                                FontSize="{StaticResource FontSizeBody}"
                                 Foreground="{ThemeResource SystemFillColorSuccessBrush}"
                                 Glyph="&#xE73E;" />
                             <TextBlock
@@ -182,7 +182,7 @@
                     CornerRadius="8">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon FontSize="16" Glyph="&#xE765;" />
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE765;" />
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Keys" />
                         </StackPanel>
                         <Grid ColumnSpacing="12" RowSpacing="4">
@@ -222,7 +222,7 @@
                     CornerRadius="8">
                     <StackPanel Spacing="8">
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon FontSize="16" Glyph="&#xE70F;" />
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE70F;" />
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Examples" />
                         </StackPanel>
                         <Grid ColumnSpacing="12" RowSpacing="4">
@@ -266,7 +266,7 @@
         <!--  Footer  -->
         <Border
             Grid.Row="2"
-            Padding="20,12"
+            Padding="24,12"
             Background="{ThemeResource LayerFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="0,1,0,0">

@@ -6,20 +6,20 @@
     xmlns:models="using:MTM_Receiving_Application.Module_Receiving.Models"
     xmlns:viewmodels="using:MTM_Receiving_Application.Module_Settings.Receiving.ViewModels">
     <ScrollViewer Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-        <Grid Padding="24">
+        <Grid Padding="{StaticResource PaddingCard}">
             <StackPanel
                 Width="960"
                 HorizontalAlignment="Center"
-                Spacing="20">
+                Spacing="{StaticResource SpacingSection}">
                 <!--  Enable/Disable Card  -->
                 <Border
-                    Padding="20"
+                    Padding="{StaticResource PaddingCard}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="12">
-                        <StackPanel Spacing="4">
+                    <StackPanel Spacing="{StaticResource SpacingDefault}">
+                        <StackPanel Spacing="{StaticResource SpacingHairline}">
                             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Part Number Auto-Padding" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -37,13 +37,13 @@
 
                 <!--  Padding Rules Card  -->
                 <Border
-                    Padding="20"
+                    Padding="{StaticResource PaddingCard}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="16">
-                        <StackPanel Spacing="4">
+                    <StackPanel Spacing="{StaticResource SpacingRoomy}">
+                        <StackPanel Spacing="{StaticResource SpacingHairline}">
                             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Padding Rules" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -52,14 +52,14 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <Grid ColumnSpacing="20">
+                        <Grid ColumnSpacing="{StaticResource SpacingSection}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="280" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
                             <!--  Rules List  -->
-                            <StackPanel Grid.Column="0" Spacing="12">
+                            <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingDefault}">
                                 <Border
                                     Height="280"
                                     Background="{ThemeResource LayerFillColorDefaultBrush}"
@@ -72,15 +72,15 @@
                                         SelectionMode="Single">
                                         <ListView.ItemTemplate>
                                             <DataTemplate x:DataType="models:Model_PartNumberPrefixRule">
-                                                <Grid Padding="12,8" ColumnSpacing="8">
+                                                <Grid Padding="12,8" ColumnSpacing="{StaticResource SpacingSnug}">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
 
-                                                    <StackPanel Grid.Column="0" Spacing="2">
+                                                    <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
                                                         <TextBlock
-                                                            FontSize="14"
+                                                            FontSize="{StaticResource FontSizeBody}"
                                                             FontWeight="SemiBold"
                                                             Text="{x:Bind Name, Mode=OneWay}" />
                                                         <TextBlock
@@ -109,7 +109,7 @@
                                     </ListView>
                                 </Border>
 
-                                <Grid ColumnSpacing="8">
+                                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
@@ -119,8 +119,8 @@
                                         Grid.Column="0"
                                         HorizontalAlignment="Stretch"
                                         Command="{x:Bind ViewModel.AddRuleCommand}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon FontSize="14" Glyph="&#xE710;" />
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
                                             <TextBlock Text="Add" />
                                         </StackPanel>
                                     </Button>
@@ -129,8 +129,8 @@
                                         Grid.Column="1"
                                         HorizontalAlignment="Stretch"
                                         Command="{x:Bind ViewModel.RemoveRuleCommand}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon FontSize="14" Glyph="&#xE74D;" />
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE74D;" />
                                             <TextBlock Text="Remove" />
                                         </StackPanel>
                                     </Button>
@@ -140,15 +140,15 @@
                             <!--  Rule Editor  -->
                             <Border
                                 Grid.Column="1"
-                                Padding="20"
+                                Padding="{StaticResource PaddingCard}"
                                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="4">
-                                <StackPanel Spacing="16">
-                                    <StackPanel Spacing="4">
+                                <StackPanel Spacing="{StaticResource SpacingRoomy}">
+                                    <StackPanel Spacing="{StaticResource SpacingHairline}">
                                         <TextBlock
-                                            FontSize="16"
+                                            FontSize="{StaticResource FontSizeBodyLarge}"
                                             Style="{StaticResource BodyStrongTextBlockStyle}"
                                             Text="Rule Configuration" />
                                         <TextBlock
@@ -160,7 +160,7 @@
 
                                     <StackPanel
                                         x:Name="RuleEditorFields"
-                                        Spacing="16"
+                                        Spacing="{StaticResource SpacingRoomy}"
                                         Visibility="Collapsed">
                                         <TextBox
                                             x:Name="NameTextBox"
@@ -185,7 +185,7 @@
                                             SpinButtonPlacementMode="Inline"
                                             ValueChanged="MaxLengthNumberBox_ValueChanged" />
 
-                                        <StackPanel Spacing="8">
+                                        <StackPanel Spacing="{StaticResource SpacingSnug}">
                                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Padding Character" />
                                             <ComboBox
                                                 x:Name="PadCharComboBox"
@@ -203,9 +203,9 @@
                                             Padding="12"
                                             Background="{ThemeResource SystemFillColorAttentionBackgroundBrush}"
                                             CornerRadius="4">
-                                            <StackPanel Spacing="4">
+                                            <StackPanel Spacing="{StaticResource SpacingHairline}">
                                                 <TextBlock
-                                                    FontSize="12"
+                                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                                     FontWeight="SemiBold"
                                                     Text="Example" />
                                                 <TextBlock Style="{StaticResource CaptionTextBlockStyle}">
@@ -232,13 +232,13 @@
 
 
                 <Border
-                    Padding="20"
+                    Padding="{StaticResource PaddingCard}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="16">
-                        <StackPanel Spacing="4">
+                    <StackPanel Spacing="{StaticResource SpacingRoomy}">
+                        <StackPanel Spacing="{StaticResource SpacingHairline}">
                             <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Vendor Variable Prompts" />
                             <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -247,13 +247,13 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <Grid ColumnSpacing="20">
+                        <Grid ColumnSpacing="{StaticResource SpacingSection}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="320" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0" Spacing="12">
+                            <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingDefault}">
                                 <Border
                                     Height="280"
                                     Background="{ThemeResource LayerFillColorDefaultBrush}"
@@ -267,9 +267,9 @@
                                         <ListView.ItemTemplate>
                                             <DataTemplate x:DataType="models:Model_ReceivingVendorVariableMapping">
                                                 <Grid Padding="12,8">
-                                                    <StackPanel Spacing="2">
+                                                    <StackPanel Spacing="{StaticResource SpacingHairline}">
                                                         <TextBlock
-                                                            FontSize="14"
+                                                            FontSize="{StaticResource FontSizeBody}"
                                                             FontWeight="SemiBold"
                                                             Text="{x:Bind VendorName, Mode=OneWay}" />
                                                         <TextBlock
@@ -283,7 +283,7 @@
                                     </ListView>
                                 </Border>
 
-                                <Grid ColumnSpacing="8">
+                                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="*" />
@@ -293,8 +293,8 @@
                                         Grid.Column="0"
                                         HorizontalAlignment="Stretch"
                                         Command="{x:Bind ViewModel.SaveVendorVariableMappingCommand}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon FontSize="14" Glyph="&#xE710;" />
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
                                             <TextBlock Text="{x:Bind ViewModel.VendorVariableActionText, Mode=OneWay}" />
                                         </StackPanel>
                                     </Button>
@@ -303,8 +303,8 @@
                                         Grid.Column="1"
                                         HorizontalAlignment="Stretch"
                                         Command="{x:Bind ViewModel.RemoveVendorVariableMappingCommand}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon FontSize="14" Glyph="&#xE74D;" />
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE74D;" />
                                             <TextBlock Text="Remove" />
                                         </StackPanel>
                                     </Button>
@@ -313,15 +313,15 @@
 
                             <Border
                                 Grid.Column="1"
-                                Padding="20"
+                                Padding="{StaticResource PaddingCard}"
                                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="4">
-                                <StackPanel Spacing="16">
-                                    <StackPanel Spacing="4">
+                                <StackPanel Spacing="{StaticResource SpacingRoomy}">
+                                    <StackPanel Spacing="{StaticResource SpacingHairline}">
                                         <TextBlock
-                                            FontSize="16"
+                                            FontSize="{StaticResource FontSizeBodyLarge}"
                                             Style="{StaticResource BodyStrongTextBlockStyle}"
                                             Text="Prompt Configuration" />
                                         <TextBlock
@@ -353,16 +353,16 @@
 
                 <!--  Test Padding Card  -->
                 <Border
-                    Padding="20"
+                    Padding="{StaticResource PaddingCard}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="16">
-                        <StackPanel Spacing="4">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Spacing="{StaticResource SpacingRoomy}">
+                        <StackPanel Spacing="{StaticResource SpacingHairline}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon
-                                    FontSize="20"
+                                    FontSize="{StaticResource FontSizeSubtitleLarge}"
                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                     Glyph="&#xE8CB;" />
                                 <TextBlock
@@ -376,7 +376,7 @@
                                 Text="Preview how part numbers will be formatted" />
                         </StackPanel>
 
-                        <Grid ColumnSpacing="16">
+                        <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -390,9 +390,9 @@
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="4">
-                                <StackPanel Spacing="8">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}">
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{StaticResource FontSizeCaptionLarge}"
                                         FontWeight="SemiBold"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Text="Input" />
@@ -407,7 +407,7 @@
                             <FontIcon
                                 Grid.Column="1"
                                 VerticalAlignment="Center"
-                                FontSize="24"
+                                FontSize="{StaticResource FontSizeTitle}"
                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                 Glyph="&#xE72A;" />
 
@@ -418,14 +418,14 @@
                                 BorderBrush="{ThemeResource AccentControlElevationBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="4">
-                                <StackPanel Spacing="8">
+                                <StackPanel Spacing="{StaticResource SpacingSnug}">
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{StaticResource FontSizeCaptionLarge}"
                                         FontWeight="SemiBold"
                                         Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                         Text="Output" />
                                     <TextBlock
-                                        FontSize="16"
+                                        FontSize="{StaticResource FontSizeBodyLarge}"
                                         FontWeight="SemiBold"
                                         Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                         Text="{x:Bind ViewModel.TestOutput, Mode=OneWay}"
@@ -438,7 +438,7 @@
 
                 <!--  Save Button Card  -->
                 <Border
-                    Padding="16"
+                    Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -454,8 +454,8 @@
                             MinWidth="140"
                             Command="{x:Bind ViewModel.SaveCommand}"
                             Style="{StaticResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="16" Glyph="&#xE74E;" />
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE74E;" />
                                 <TextBlock Text="Save Settings" />
                             </StackPanel>
                         </Button>
@@ -465,7 +465,7 @@
                             Margin="16,0,0,0"
                             VerticalAlignment="Center"
                             Orientation="Horizontal"
-                            Spacing="12">
+                            Spacing="{StaticResource SpacingDefault}">
                             <ProgressRing
                                 Width="20"
                                 Height="20"

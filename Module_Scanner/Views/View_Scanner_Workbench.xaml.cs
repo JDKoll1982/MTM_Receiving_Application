@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -39,7 +39,7 @@ public sealed partial class View_Scanner_Workbench : Page
     private bool _isPickerOpen;
 
     private bool _isPaddingEnabled;
-    private List<Model_PartNumberPrefixRule> _paddingRules = [];
+    private string? _paddingRulesJson;
 
     public ViewModel_Scanner_Workbench ViewModel { get; }
 
@@ -268,11 +268,7 @@ public sealed partial class View_Scanner_Workbench : Page
                 ReceivingSettingsKeys.PartNumberPadding.RulesJson
             );
 
-            if (!string.IsNullOrWhiteSpace(rulesJson))
-            {
-                var rules = JsonSerializer.Deserialize<Model_PartNumberPrefixRule[]>(rulesJson);
-                _paddingRules = rules?.Where(static rule => rule is not null).ToList() ?? [];
-            }
+            _paddingRulesJson = rulesJson;
 
             ApplyPartPaddingRulesToLookupControl();
         }
@@ -280,7 +276,7 @@ public sealed partial class View_Scanner_Workbench : Page
         {
             Debug.WriteLine($"[ScannerWorkbench] Failed to load part padding settings: {ex.Message}");
             _isPaddingEnabled = false;
-            _paddingRules = [];
+            _paddingRulesJson = null;
             ApplyPartPaddingRulesToLookupControl();
         }
     }
@@ -296,22 +292,9 @@ public sealed partial class View_Scanner_Workbench : Page
             return;
         }
 
-        if (!_isPaddingEnabled || _paddingRules.Count == 0)
-        {
-            PartIdLookupControl.PrefixPaddingRules = Array.Empty<Model_SharedLookupPrefixPaddingRule>();
-            return;
-        }
-
-        PartIdLookupControl.PrefixPaddingRules = _paddingRules
-            .Where(rule => rule.IsEnabled && !string.IsNullOrWhiteSpace(rule.Prefix) && rule.MaxLength > 0)
-            .Select(rule => new Model_SharedLookupPrefixPaddingRule
-            {
-                Prefix = rule.Prefix.Trim(),
-                MaxLength = rule.MaxLength,
-                PadCharacter = rule.PadChar,
-                IsEnabled = rule.IsEnabled,
-            })
-            .ToArray();
+        PartIdLookupControl.PrefixPaddingRules = _isPaddingEnabled
+            ? Model_SharedLookupPrefixPaddingRule.ParseMany(_paddingRulesJson)
+            : Array.Empty<Model_SharedLookupPrefixPaddingRule>();
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)

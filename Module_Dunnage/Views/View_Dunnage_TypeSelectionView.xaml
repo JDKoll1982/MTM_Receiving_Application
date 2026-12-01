@@ -124,7 +124,7 @@
                                     Margin="0,4,0,0"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    FontSize="15"
+                                    FontSize="{StaticResource FontSizeBodyMedium}"
                                     FontWeight="SemiBold"
                                     MaxLines="2"
                                     Text="{x:Bind TypeName}"
@@ -179,7 +179,7 @@
                     Grid.Column="0"
                     Command="{x:Bind ViewModel.FirstPageCommand}"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FirstPage'), Mode=OneWay}">
-                    <FontIcon FontSize="14" Glyph="&#xE892;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE892;" />
                 </Button>
 
                 <!--  Previous Page  -->
@@ -187,14 +187,14 @@
                     Grid.Column="1"
                     Command="{x:Bind ViewModel.PreviousPageCommand}"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.PreviousPage'), Mode=OneWay}">
-                    <FontIcon FontSize="14" Glyph="&#xE76B;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76B;" />
                 </Button>
 
                 <!--  Page Info  -->
                 <Border
                     Grid.Column="2"
                     MinWidth="120"
-                    Padding="12,6"
+                    Padding="12,8"
                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                     CornerRadius="4">
                     <TextBlock
@@ -208,7 +208,7 @@
                     Grid.Column="3"
                     Command="{x:Bind ViewModel.NextPageCommand}"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.NextPage'), Mode=OneWay}">
-                    <FontIcon FontSize="14" Glyph="&#xE76C;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76C;" />
                 </Button>
 
                 <!--  Last Page  -->
@@ -216,20 +216,20 @@
                     Grid.Column="4"
                     Command="{x:Bind ViewModel.LastPageCommand}"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LastPage'), Mode=OneWay}">
-                    <FontIcon FontSize="14" Glyph="&#xE893;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE893;" />
                 </Button>
             </Grid>
 
             <!--  Quick Add Button  -->
             <Button
                 Grid.Column="2"
-                Margin="20,0,0,0"
+                Margin="24,0,0,0"
                 HorizontalAlignment="Right"
                 Command="{x:Bind ViewModel.QuickAddTypeCommand}"
                 Style="{StaticResource AccentButtonStyle}"
                 Visibility="{Binding ElementName=RootUserControl, Path=ViewModel.CanManageDefinitions, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon FontSize="14" Glyph="&#xE710;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
                     <TextBlock Text="Quick Add Type" />
                 </StackPanel>
             </Button>

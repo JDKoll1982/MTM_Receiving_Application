@@ -176,27 +176,6 @@ public sealed partial class View_Settings_Dunnage_NavigationHub : Page
 
     private void OnStep5Clicked(object sender, RoutedEventArgs e) => NavigateToStepIndex(5);
 
-    private void OnStepClicked(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button button)
-        {
-            return;
-        }
-
-        var step =
-            button.Content as Model_SettingsNavigationStep
-            ?? button.DataContext as Model_SettingsNavigationStep;
-
-        if (step is null || step.ViewType is null)
-        {
-            return;
-        }
-
-        NavigateUsingServiceProvider(step.ViewType);
-        ViewModel.CurrentStepTitle = step.Title;
-        TrySyncNavStateFromFrame();
-    }
-
     private void TrySyncNavStateFromFrame()
     {
         var content = NavigationFrameControl?.Content;

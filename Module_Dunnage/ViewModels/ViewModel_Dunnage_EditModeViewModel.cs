@@ -107,16 +107,16 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
     public bool HasUnsavedChanges => GetEditedLoads().Count > 0 || _removedLoads.Count > 0;
 
     // Lazy brushes avoid WinRT Colors/Brush init in non-XAML hosts (unit tests).
-    private static readonly Lazy<Brush> ActiveFilterButtonBrush = new(
+    private static readonly Lazy<Brush> s_activeFilterButtonBrush = new(
         () => new SolidColorBrush(Colors.DodgerBlue)
     );
-    private static readonly Lazy<Brush> InactiveFilterButtonBrush = new(
+    private static readonly Lazy<Brush> s_inactiveFilterButtonBrush = new(
         () => new SolidColorBrush(Colors.Transparent)
     );
 
     private static Brush ResolveFilterButtonBackground(bool isActive)
     {
-        return isActive ? ActiveFilterButtonBrush.Value : InactiveFilterButtonBrush.Value;
+        return isActive ? s_activeFilterButtonBrush.Value : s_inactiveFilterButtonBrush.Value;
     }
 
     public void ResetToDefaults()

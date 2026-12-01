@@ -97,7 +97,7 @@ public static class Helper_LabelOverlayPrinter
     private static readonly ConcurrentDictionary<
         string,
         RectangleF?
-    > GlyphInkProbes = new(StringComparer.Ordinal);
+    > s_glyphInkProbes = new(StringComparer.Ordinal);
 
     /// <summary>
     /// The circle's border and the heading's underline, in points. Pen widths are in page units, and the
@@ -1384,7 +1384,7 @@ public static class Helper_LabelOverlayPrinter
     /// <returns>The ink box, or <c>null</c> when the glyph draws nothing at all.</returns>
     private static RectangleF? ProbeGlyphInk(string glyph)
     {
-        if (GlyphInkProbes.TryGetValue(glyph, out var cached))
+        if (s_glyphInkProbes.TryGetValue(glyph, out var cached))
         {
             return cached;
         }
@@ -1427,7 +1427,7 @@ public static class Helper_LabelOverlayPrinter
             ink = null;
         }
 
-        GlyphInkProbes[glyph] = ink;
+        s_glyphInkProbes[glyph] = ink;
 
         return ink;
     }

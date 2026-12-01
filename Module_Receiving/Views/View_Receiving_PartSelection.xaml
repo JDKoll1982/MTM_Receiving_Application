@@ -36,7 +36,7 @@
             <StackPanel Spacing="12">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon
-                        FontSize="16"
+                        FontSize="{StaticResource FontSizeBodyLarge}"
                         Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                         Glyph="&#xE8FD;" />
                     <TextBlock
@@ -59,7 +59,7 @@
 
                     <Border
                         Grid.Column="0"
-                        Padding="10,4"
+                        Padding="12,4"
                         VerticalAlignment="Center"
                         Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                         CornerRadius="4">
@@ -86,17 +86,17 @@
                     <Button
                         x:Name="PartFilterButton"
                         Grid.Column="3"
-                        Padding="10,4"
+                        Padding="12,4"
                         VerticalAlignment="Stretch"
                         AutomationProperties.Name="Filter the parts list"
                         ToolTipService.ToolTip="Filter the parts list">
                         <Grid>
                             <FontIcon
-                                FontSize="16"
+                                FontSize="{StaticResource FontSizeBodyLarge}"
                                 Glyph="&#xE71C;"
                                 Visibility="{x:Bind ViewModel.HasActiveFilters, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
                             <FontIcon
-                                FontSize="16"
+                                FontSize="{StaticResource FontSizeBodyLarge}"
                                 Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                 Glyph="&#xE71C;"
                                 Visibility="{x:Bind ViewModel.HasActiveFilters, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
@@ -112,7 +112,7 @@
                                 <TextBlock
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
-                                    FontSize="9"
+                                    FontSize="{StaticResource FontSizeCaptionMicro}"
                                     Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                     Text="{x:Bind ViewModel.ActiveFilterCount, Mode=OneWay}" />
                             </Border>
@@ -214,7 +214,7 @@
                 Spacing="8"
                 Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <FontIcon
-                    FontSize="32"
+                    FontSize="{StaticResource FontSizeDisplaySmall}"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Glyph="&#xE946;" />
                 <TextBlock
@@ -244,19 +244,19 @@
                     Orientation="Horizontal"
                     Spacing="16"
                     Visibility="{x:Bind ViewModel.HasSelectedPart, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="4">
                         <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="On hand" />
                         <TextBlock Text="{x:Bind ViewModel.SelectedPart.OnHandQtyDisplay, Mode=OneWay}" />
                     </StackPanel>
-                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="4">
                         <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="Default location" />
                         <TextBlock Text="{x:Bind ViewModel.SelectedPart.Location, Mode=OneWay}" />
                     </StackPanel>
-                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="4">
                         <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="Unit of measure" />
                         <TextBlock Text="{x:Bind ViewModel.SelectedPart.UnitOfMeasure, Mode=OneWay}" />
                     </StackPanel>
-                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="4">
                         <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="Remaining on PO" />
                         <TextBlock Text="{x:Bind ViewModel.SelectedPart.RemainingQuantityDisplay, Mode=OneWay}" />
                     </StackPanel>

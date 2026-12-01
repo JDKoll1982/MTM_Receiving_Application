@@ -73,7 +73,7 @@
                         Grid.Row="3"
                         Grid.ColumnSpan="2"
                         Orientation="Horizontal"
-                        Spacing="6"
+                        Spacing="8"
                         Visibility="{x:Bind ViewModel.HasReceiptLotMarkings, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <TextBlock
                             VerticalAlignment="Center"
@@ -104,7 +104,7 @@
                             Grid.Column="0"
                             HorizontalAlignment="Left"
                             Orientation="Horizontal"
-                            Spacing="6">
+                            Spacing="8">
                             <TextBlock
                                 VerticalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -128,7 +128,7 @@
                             Grid.Column="1"
                             HorizontalAlignment="Center"
                             Orientation="Horizontal"
-                            Spacing="6"
+                            Spacing="8"
                             Visibility="{x:Bind ViewModel.HasPoNumber, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <TextBlock
                                 VerticalAlignment="Center"
@@ -166,7 +166,7 @@
                         Grid.Row="1"
                         Grid.ColumnSpan="2"
                         Height="1"
-                        Margin="0,2"
+                        Margin="0,4"
                         Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                     <!--  Preset fillers stay left justified; auto-fill sits right justified  -->
@@ -204,7 +204,7 @@
                             Command="{x:Bind ViewModel.ApplyHeatLotPresetCommand}"
                             ToolTipService.ToolTip="Overwrite all heat/lot values with the selected preset">
 
-                            <FontIcon FontSize="16" Glyph="&#xE790;" />
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE790;" />
 
                         </Button>
                     </Grid>
@@ -219,7 +219,7 @@
                         Command="{x:Bind ViewModel.AutoFillCommand}"
                         Content="{x:Bind ViewModel.HeatLotAutoFillText, Mode=OneWay}"
                         CornerRadius="8"
-                        FontSize="16"
+                        FontSize="{StaticResource FontSizeBodyLarge}"
                         Style="{StaticResource AccentButtonStyle}"
                         ToolTipService.ToolTip="{x:Bind ViewModel.HeatLotAutoFillTooltipText, Mode=OneWay}" />
                 </Grid>
@@ -276,7 +276,7 @@
                                     Orientation="Horizontal"
                                     Spacing="8">
                                     <FontIcon
-                                        FontSize="14"
+                                        FontSize="{StaticResource FontSizeBody}"
                                         Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                         Glyph="&#xE7B8;" />
                                     <TextBlock

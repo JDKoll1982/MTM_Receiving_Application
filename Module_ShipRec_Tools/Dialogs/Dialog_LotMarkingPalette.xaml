@@ -12,7 +12,7 @@
     MaxWidth="720"
     MaxHeight="640">
 
-    <StackPanel Spacing="10">
+    <StackPanel Spacing="12">
         <TextBlock
             x:Name="SummaryText"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -20,7 +20,7 @@
             TextWrapping="WrapWholeWords" />
 
         <ScrollViewer Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-            <StackPanel Spacing="10">
+            <StackPanel Spacing="12">
                 <TextBlock
                     Style="{StaticResource BodyStrongTextBlockStyle}"
                     Text="Shapes" />
@@ -35,16 +35,16 @@
                         <DataTemplate x:DataType="models:Model_LotMarkingShape">
                             <StackPanel
                                 Width="76"
-                                Margin="0,2,8,2"
+                                Margin="0,4,8,4"
                                 ToolTipService.ToolTip="{x:Bind DisplayName}">
                                 <TextBlock
                                     HorizontalAlignment="Center"
-                                    FontSize="18"
+                                    FontSize="{StaticResource FontSizeSubtitle}"
                                     IsColorFontEnabled="False"
                                     Text="{x:Bind Glyph}" />
                                 <TextBlock
                                     HorizontalAlignment="Center"
-                                    FontSize="11"
+                                    FontSize="{StaticResource FontSizeCaption}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Text="{x:Bind DisplayName}"
                                     TextTrimming="CharacterEllipsis" />
@@ -54,7 +54,7 @@
                 </ItemsControl>
 
                 <TextBlock
-                    Margin="0,6,0,0"
+                    Margin="0,8,0,0"
                     Style="{StaticResource BodyStrongTextBlockStyle}"
                     Text="Colors" />
 
@@ -68,16 +68,16 @@
                         <DataTemplate x:DataType="models:Model_LotMarkingColor">
                             <StackPanel
                                 Width="76"
-                                Margin="0,2,8,2"
+                                Margin="0,4,8,4"
                                 ToolTipService.ToolTip="{x:Bind DisplayName}">
                                 <TextBlock
                                     HorizontalAlignment="Center"
                                     FontWeight="SemiBold"
-                                    FontSize="12"
+                                    FontSize="{StaticResource FontSizeCaptionLarge}"
                                     Text="{x:Bind Code}" />
                                 <TextBlock
                                     HorizontalAlignment="Center"
-                                    FontSize="11"
+                                    FontSize="{StaticResource FontSizeCaption}"
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Text="{x:Bind DisplayName}"
                                     TextTrimming="CharacterEllipsis" />

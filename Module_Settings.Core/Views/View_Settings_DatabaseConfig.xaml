@@ -79,7 +79,7 @@
                                 Text="{x:Bind ViewModel.CurrentServerDisplay, Mode=OneWay}" />
                         </Grid>
 
-                        <StackPanel Spacing="6">
+                        <StackPanel Spacing="8">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Connect to this database on the next launch" />
                             <ComboBox
                                 IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"

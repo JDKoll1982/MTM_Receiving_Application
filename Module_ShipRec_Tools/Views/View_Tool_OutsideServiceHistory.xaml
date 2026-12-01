@@ -34,14 +34,14 @@
             Click="OnHelpClick"
             CornerRadius="4"
             ToolTipService.ToolTip="Help">
-            <FontIcon FontSize="16" Glyph="&#xE946;" />
+            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
         </Button>
 
         <!--  Search Row  -->
         <StackPanel
             Grid.Row="0"
             Margin="0,0,0,16"
-            Spacing="10">
+            Spacing="12">
             <!--  Mode toggle: Part Number ↔ Vendor Name  -->
             <StackPanel
                 VerticalAlignment="Center"
@@ -72,7 +72,7 @@
             <StackPanel
                 VerticalAlignment="Center"
                 Orientation="Horizontal"
-                Spacing="10">
+                Spacing="12">
                 <TextBlock
                     VerticalAlignment="Center"
                     Style="{StaticResource BodyStrongTextBlockStyle}"

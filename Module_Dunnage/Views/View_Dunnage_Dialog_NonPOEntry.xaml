@@ -82,7 +82,7 @@
                                 Click="OnDeleteEntryClick"
                                 Tag="{x:Bind}"
                                 ToolTipService.ToolTip="Remove saved entry">
-                                <FontIcon FontSize="12" Glyph="&#xE74D;" />
+                                <FontIcon FontSize="{StaticResource FontSizeCaptionLarge}" Glyph="&#xE74D;" />
                             </Button>
                         </Grid>
                     </DataTemplate>

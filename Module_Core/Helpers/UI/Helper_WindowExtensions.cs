@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Module_Core.Helpers.UI;
 /// </summary>
 public static class Helper_WindowExtensions
 {
-    private static readonly string[] SharedWindowIconRelativePaths =
+    private static readonly string[] s_sharedWindowIconRelativePaths =
     [
         "MTMIcon.ico",
         "Assets\\MTMIcon.ico",
@@ -24,7 +24,7 @@ public static class Helper_WindowExtensions
     /// hook is attached only once per window even if <see cref="ApplySharedIcon"/> is called
     /// more than once on the same window.
     /// </summary>
-    private static readonly ConditionalWeakTable<Window, object> IconReapplyHookRegistry = new();
+    private static readonly ConditionalWeakTable<Window, object> s_iconReapplyHookRegistry = new();
 
     /// <summary>
     /// Sets the window size
@@ -162,9 +162,9 @@ public static class Helper_WindowExtensions
         // is shown/activated (e.g. windows created hidden during startup, like the main window).
         // Re-apply the icon once on the first activation so every window shows the app icon on
         // the taskbar, matching the splash screen.
-        if (!IconReapplyHookRegistry.TryGetValue(window, out _))
+        if (!s_iconReapplyHookRegistry.TryGetValue(window, out _))
         {
-            IconReapplyHookRegistry.Add(window, new object());
+            s_iconReapplyHookRegistry.Add(window, new object());
             window.Activated += Window_Activated_ReapplySharedIcon;
         }
     }
@@ -205,7 +205,7 @@ public static class Helper_WindowExtensions
 
     private static string? ResolveSharedWindowIconPath()
     {
-        foreach (var relativePath in SharedWindowIconRelativePaths)
+        foreach (var relativePath in s_sharedWindowIconRelativePaths)
         {
             var candidatePath = System.IO.Path.Combine(AppContext.BaseDirectory, relativePath);
             if (System.IO.File.Exists(candidatePath))

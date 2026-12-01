@@ -19,7 +19,7 @@
         Padding="24,0,24,0"
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch"
-        RowSpacing="20">
+        RowSpacing="24">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="ReceivingPOEntryAdaptiveStates">
                 <VisualState x:Name="ReceivingDefaultState" />
@@ -47,7 +47,7 @@
             <!--  PO Entry Mode  -->
             <StackPanel Visibility="{x:Bind ViewModel.IsNonPOItem, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverse}">
                 <Border
-                    Padding="20"
+                    Padding="24"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -57,7 +57,7 @@
                         <StackPanel Spacing="8">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon
-                                    FontSize="16"
+                                    FontSize="{StaticResource FontSizeBodyLarge}"
                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                     Glyph="&#xE8A5;" />
                                 <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.PoNumberHeaderText, Mode=OneWay}" />
@@ -76,7 +76,7 @@
 
                             <!--  Validation Message  -->
                             <TextBlock
-                                FontSize="12"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
                                 Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                 Text="{x:Bind ViewModel.PoValidationMessage, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsLoadPOEnabled, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverse}" />
@@ -90,13 +90,13 @@
                                 BorderThickness="1"
                                 CornerRadius="4">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon FontSize="14" Glyph="&#xE8C9;" />
+                                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE8C9;" />
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{StaticResource FontSizeCaptionLarge}"
                                         FontWeight="SemiBold"
                                         Text="{x:Bind ViewModel.PoStatusLabelText, Mode=OneWay}" />
                                     <TextBlock
-                                        FontSize="12"
+                                        FontSize="{StaticResource FontSizeCaptionLarge}"
                                         FontWeight="SemiBold"
                                         Text="{x:Bind ViewModel.PoStatusDescription, Mode=OneWay}" />
                                 </StackPanel>
@@ -118,7 +118,7 @@
                                 Style="{StaticResource AccentButtonStyle}"
                                 ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LoadPO'), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon FontSize="16" Glyph="&#xE896;" />
+                                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE896;" />
                                     <TextBlock Text="{x:Bind ViewModel.LoadPoButtonText, Mode=OneWay}" />
                                 </StackPanel>
                             </Button>
@@ -136,7 +136,7 @@
             <!--  Non-PO Entry Mode  -->
             <StackPanel Visibility="{x:Bind ViewModel.IsNonPOItem, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <Border
-                    Padding="20"
+                    Padding="24"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
@@ -146,7 +146,7 @@
                         <StackPanel Spacing="8">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon
-                                    FontSize="16"
+                                    FontSize="{StaticResource FontSizeBodyLarge}"
                                     Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                     Glyph="&#xE8B7;" />
                                 <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.PartIdentifierHeaderText, Mode=OneWay}" />
@@ -169,7 +169,7 @@
                         <StackPanel Spacing="8">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon
-                                    FontSize="16"
+                                    FontSize="{StaticResource FontSizeBodyLarge}"
                                     Foreground="{ThemeResource AccentTextFillColorSecondaryBrush}"
                                     Glyph="&#xE7B8;" />
                                 <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.PackageTypeAutoHeaderText, Mode=OneWay}" />
@@ -195,7 +195,7 @@
                                 Style="{StaticResource AccentButtonStyle}"
                                 ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LookupPart'), Mode=OneWay}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon FontSize="16" Glyph="&#xE721;" />
+                                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE721;" />
                                     <TextBlock Text="{x:Bind ViewModel.LookupPartButtonText, Mode=OneWay}" />
                                 </StackPanel>
                             </Button>
@@ -214,7 +214,7 @@
         <!--  Loading Indicator  -->
         <ProgressBar
             Grid.Row="0"
-            Margin="0,0,0,-10"
+            Margin="0,0,0,-8"
             VerticalAlignment="Bottom"
             IsIndeterminate="True"
             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />

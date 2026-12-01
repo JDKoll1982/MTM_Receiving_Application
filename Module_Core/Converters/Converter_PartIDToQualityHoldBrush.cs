@@ -11,10 +11,10 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// </summary>
 public class Converter_PartIDToQualityHoldBrush : IValueConverter
 {
-    private static readonly SolidColorBrush LightRedBrush = new(
+    private static readonly SolidColorBrush s_lightRedBrush = new(
         Windows.UI.Color.FromArgb(255, 255, 230, 230)
     ); // #FFE6E6
-    private static readonly SolidColorBrush TransparentBrush = new(Microsoft.UI.Colors.Transparent);
+    private static readonly SolidColorBrush s_transparentBrush = new(Microsoft.UI.Colors.Transparent);
 
     /// <summary>
     /// Converts a part ID string to a brush color for highlighting.
@@ -28,12 +28,12 @@ public class Converter_PartIDToQualityHoldBrush : IValueConverter
     {
         if (value is not string partID)
         {
-            return TransparentBrush;
+            return s_transparentBrush;
         }
 
         if (string.IsNullOrWhiteSpace(partID))
         {
-            return TransparentBrush;
+            return s_transparentBrush;
         }
 
         // Check for restricted part patterns: MMFSR or MMCSR
@@ -42,10 +42,10 @@ public class Converter_PartIDToQualityHoldBrush : IValueConverter
             || partID.Contains("MMCSR", StringComparison.OrdinalIgnoreCase)
         )
         {
-            return LightRedBrush; // Light red background for visibility
+            return s_lightRedBrush; // Light red background for visibility
         }
 
-        return TransparentBrush;
+        return s_transparentBrush;
     }
 
     /// <summary>

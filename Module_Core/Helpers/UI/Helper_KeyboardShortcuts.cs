@@ -16,7 +16,7 @@ public static class Helper_KeyboardShortcuts
 {
     private const int OemQuestionVirtualKeyCode = 191;
 
-    private static readonly IReadOnlyDictionary<string, VirtualKey> KeyAliases = new Dictionary<
+    private static readonly IReadOnlyDictionary<string, VirtualKey> s_keyAliases = new Dictionary<
         string,
         VirtualKey
     >(StringComparer.OrdinalIgnoreCase)
@@ -34,7 +34,7 @@ public static class Helper_KeyboardShortcuts
         ["?"] = (VirtualKey)OemQuestionVirtualKeyCode,
     };
 
-    private static readonly IReadOnlyDictionary<string, string> DisplayAliases = new Dictionary<
+    private static readonly IReadOnlyDictionary<string, string> s_displayAliases = new Dictionary<
         string,
         string
     >(StringComparer.OrdinalIgnoreCase)
@@ -115,7 +115,7 @@ public static class Helper_KeyboardShortcuts
 
         var trimmedKey = key.Trim();
 
-        if (KeyAliases.TryGetValue(trimmedKey, out var parsedAlias))
+        if (s_keyAliases.TryGetValue(trimmedKey, out var parsedAlias))
         {
             return parsedAlias == (VirtualKey)OemQuestionVirtualKeyCode ? "Slash" : trimmedKey;
         }
@@ -161,7 +161,7 @@ public static class Helper_KeyboardShortcuts
 
         var normalizedKey = NormalizeKey(binding.Key);
         parts.Add(
-            DisplayAliases.TryGetValue(normalizedKey, out var displayKey)
+            s_displayAliases.TryGetValue(normalizedKey, out var displayKey)
                 ? displayKey
                 : normalizedKey
         );
@@ -263,7 +263,7 @@ public static class Helper_KeyboardShortcuts
 
         var normalizedKey = NormalizeKey(key);
 
-        if (KeyAliases.TryGetValue(normalizedKey, out virtualKey))
+        if (s_keyAliases.TryGetValue(normalizedKey, out virtualKey))
         {
             return true;
         }

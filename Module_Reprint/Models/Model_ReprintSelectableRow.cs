@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Module_Reprint.Models;
 /// </summary>
 public partial class Model_ReprintSelectableRow : ObservableObject
 {
-    private static readonly SolidColorBrush AlreadyQueuedBackground = new(Microsoft.UI.Colors.LightCoral);
+    private static readonly SolidColorBrush s_alreadyQueuedBackground = new(Microsoft.UI.Colors.LightCoral);
 
     [ObservableProperty]
     private bool _isSelected;
@@ -52,5 +52,5 @@ public partial class Model_ReprintSelectableRow : ObservableObject
     /// </summary>
     public bool CanSelect => !Row.AlreadyQueued;
 
-    public Brush? RowBackground => AlreadyQueued ? AlreadyQueuedBackground : null;
+    public Brush? RowBackground => AlreadyQueued ? s_alreadyQueuedBackground : null;
 }

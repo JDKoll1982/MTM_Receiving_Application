@@ -52,7 +52,7 @@
                     Command="{x:Bind ViewModel.SearchPartsCommand}"
                     CornerRadius="4"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.FilterParts'), Mode=OneWay}">
-                    <FontIcon FontSize="16" Glyph="&#xE71C;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE71C;" />
                 </Button>
                 <Button
                     Width="34"
@@ -63,7 +63,7 @@
                     CornerRadius="4"
                     Style="{StaticResource AccentButtonStyle}"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.AddPart'), Mode=OneWay}">
-                    <FontIcon FontSize="16" Glyph="&#xE710;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE710;" />
                 </Button>
                 <Button
                     Width="34"
@@ -73,7 +73,7 @@
                     Command="{x:Bind ViewModel.RemovePartCommand}"
                     CornerRadius="4"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.RemovePart'), Mode=OneWay}">
-                    <FontIcon FontSize="16" Glyph="&#xE74D;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE74D;" />
                 </Button>
                 <Button
                     Width="34"
@@ -83,7 +83,7 @@
                     Command="{x:Bind ViewModel.ReEnablePartCommand}"
                     CornerRadius="4"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.ReEnablePart'), Mode=OneWay}">
-                    <FontIcon FontSize="16" Glyph="&#xE7A7;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE7A7;" />
                 </Button>
                 <Button
                     Width="34"
@@ -93,7 +93,7 @@
                     Command="{x:Bind ViewModel.FillUnmarkedLotsCommand}"
                     CornerRadius="4"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.FillUnmarkedLots'), Mode=OneWay}">
-                    <FontIcon FontSize="16" Glyph="&#xE895;" />
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE895;" />
                 </Button>
                 <ProgressRing
                     Width="20"
@@ -117,7 +117,7 @@
                         SelectedItem="{x:Bind ViewModel.SelectedPart, Mode=TwoWay}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="models:Model_Tool_LotMarkingScope">
-                                <Grid Padding="0,2" ColumnSpacing="12">
+                                <Grid Padding="0,4" ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -131,7 +131,7 @@
                                     <TextBlock
                                         Grid.Column="1"
                                         VerticalAlignment="Center"
-                                        FontSize="11"
+                                        FontSize="{StaticResource FontSizeCaption}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Text="removed"
                                         Visibility="{x:Bind IsEnabled, Converter={StaticResource InverseBoolToVisibility}}" />
@@ -146,7 +146,7 @@
                                         IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
                                         Tag="{x:Bind}"
                                         ToolTipService.ToolTip="Remove this part">
-                                        <FontIcon FontSize="12" Glyph="&#xE74D;" />
+                                        <FontIcon FontSize="{StaticResource FontSizeCaptionLarge}" Glyph="&#xE74D;" />
                                     </Button>
                                 </Grid>
                             </DataTemplate>

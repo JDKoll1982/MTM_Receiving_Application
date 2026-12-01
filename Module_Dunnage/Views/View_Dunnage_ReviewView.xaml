@@ -15,7 +15,7 @@
         <converters:Converter_EmptyStringToVisibility x:Key="EmptyStringToVisibilityConverter" />
     </UserControl.Resources>
 
-    <Grid Padding="6">
+    <Grid Padding="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -42,10 +42,10 @@
                 <!--  Entry Header  -->
                 <Border
                     Grid.Row="0"
-                    Padding="16,10"
+                    Padding="16,12"
                     Background="{StaticResource DunnageAccentBrush}"
                     CornerRadius="8">
-                    <Grid ColumnSpacing="12">
+                    <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -55,7 +55,7 @@
                         <FontIcon
                             Grid.Column="0"
                             VerticalAlignment="Center"
-                            FontSize="20"
+                            FontSize="{StaticResource FontSizeSubtitleLarge}"
                             Foreground="White"
                             Glyph="&#xE8FD;" />
 
@@ -94,7 +94,7 @@
                 <Grid
                     Grid.Row="1"
                     Margin="0,12,0,0"
-                    ColumnSpacing="12">
+                    ColumnSpacing="{StaticResource SpacingDefault}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -103,16 +103,16 @@
                     <!--  Details Card  -->
                     <Border
                         Grid.Column="0"
-                        Padding="20"
+                        Padding="{StaticResource PaddingCard}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Top"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         CornerRadius="8">
-                        <StackPanel Spacing="16">
+                        <StackPanel Spacing="{StaticResource SpacingRoomy}">
 
-                            <StackPanel Spacing="2">
+                            <StackPanel Spacing="{StaticResource SpacingHairline}">
                                 <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
@@ -125,7 +125,7 @@
 
                             <Rectangle Height="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" />
 
-                            <Grid ColumnSpacing="24" RowSpacing="16">
+                            <Grid ColumnSpacing="{StaticResource SpacingSection}" RowSpacing="{StaticResource SpacingRoomy}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -138,7 +138,7 @@
                                 <StackPanel
                                     Grid.Row="0"
                                     Grid.Column="0"
-                                    Spacing="2">
+                                    Spacing="{StaticResource SpacingHairline}">
                                     <TextBlock
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Style="{StaticResource CaptionTextBlockStyle}"
@@ -152,7 +152,7 @@
                                 <StackPanel
                                     Grid.Row="0"
                                     Grid.Column="1"
-                                    Spacing="2">
+                                    Spacing="{StaticResource SpacingHairline}">
                                     <TextBlock
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Style="{StaticResource CaptionTextBlockStyle}"
@@ -166,7 +166,7 @@
                                 <StackPanel
                                     Grid.Row="1"
                                     Grid.Column="0"
-                                    Spacing="2">
+                                    Spacing="{StaticResource SpacingHairline}">
                                     <TextBlock
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Style="{StaticResource CaptionTextBlockStyle}"
@@ -180,7 +180,7 @@
                                 <StackPanel
                                     Grid.Row="1"
                                     Grid.Column="1"
-                                    Spacing="2"
+                                    Spacing="{StaticResource SpacingHairline}"
                                     Visibility="{x:Bind ViewModel.HasCurrentVendorState, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -202,7 +202,7 @@
 
                             <Rectangle Height="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" />
 
-                            <StackPanel Spacing="4">
+                            <StackPanel Spacing="{StaticResource SpacingHairline}">
                                 <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
@@ -228,7 +228,7 @@
                         Tapped="OnPhotoCardTapped"
                         ToolTipService.ToolTip="Click to view the full image"
                         Visibility="{x:Bind ViewModel.HasCurrentVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <StackPanel Spacing="8">
+                        <StackPanel Spacing="{StaticResource SpacingSnug}">
                             <Border
                                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -285,7 +285,7 @@
 
                 <Border
                     Grid.Row="0"
-                    Padding="16"
+                    Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"

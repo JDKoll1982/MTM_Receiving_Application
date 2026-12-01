@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Module_Core.Services;
 
 public class Service_LabelViewLauncher : IService_LabelViewLauncher
 {
-    private static readonly string DocumentsFolder = Environment.GetFolderPath(
+    private static readonly string s_documentsFolder = Environment.GetFolderPath(
         Environment.SpecialFolder.MyDocuments
     );
 
@@ -163,7 +163,7 @@ public class Service_LabelViewLauncher : IService_LabelViewLauncher
 
         if (File.Exists(sanitizedPath))
         {
-            workingDirectory = Path.GetDirectoryName(sanitizedPath) ?? DocumentsFolder;
+            workingDirectory = Path.GetDirectoryName(sanitizedPath) ?? s_documentsFolder;
             return $"/select,\"{sanitizedPath}\"";
         }
 
@@ -176,7 +176,7 @@ public class Service_LabelViewLauncher : IService_LabelViewLauncher
         var sanitizedPath = configuredPath?.Trim().Trim('"') ?? string.Empty;
         if (string.IsNullOrWhiteSpace(sanitizedPath))
         {
-            return DocumentsFolder;
+            return s_documentsFolder;
         }
 
         if (Directory.Exists(sanitizedPath))
@@ -186,7 +186,7 @@ public class Service_LabelViewLauncher : IService_LabelViewLauncher
 
         if (File.Exists(sanitizedPath))
         {
-            return Path.GetDirectoryName(sanitizedPath) ?? DocumentsFolder;
+            return Path.GetDirectoryName(sanitizedPath) ?? s_documentsFolder;
         }
 
         var parentDirectory = Path.GetDirectoryName(sanitizedPath);
@@ -198,6 +198,6 @@ public class Service_LabelViewLauncher : IService_LabelViewLauncher
             return parentDirectory;
         }
 
-        return DocumentsFolder;
+        return s_documentsFolder;
     }
 }

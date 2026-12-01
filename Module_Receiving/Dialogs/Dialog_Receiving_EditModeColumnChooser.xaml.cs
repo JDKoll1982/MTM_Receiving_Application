@@ -15,7 +15,7 @@ namespace MTM_Receiving_Application.Module_Receiving.Dialogs;
 
 public sealed partial class Dialog_Receiving_EditModeColumnChooser : ContentDialog
 {
-    private static readonly (string Title, string[] Keys)[] GroupDefinitions =
+    private static readonly (string Title, string[] Keys)[] s_groupDefinitions =
     [
         (
             "Part and receiving details",
@@ -112,7 +112,7 @@ public sealed partial class Dialog_Receiving_EditModeColumnChooser : ContentDial
         var columnsByKey = selectableColumns.ToDictionary(column => column.Key);
         var groupedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var (title, keys) in GroupDefinitions)
+        foreach (var (title, keys) in s_groupDefinitions)
         {
             var groupColumns = keys.Where(columnsByKey.ContainsKey)
                 .Select(key => columnsByKey[key])

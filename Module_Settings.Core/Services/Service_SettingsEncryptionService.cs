@@ -12,7 +12,7 @@ namespace MTM_Receiving_Application.Module_Settings.Core.Services;
 public class Service_SettingsEncryptionService : ISettingsEncryptionService
 {
     private const int KeySize = 32; // 256-bit
-    private static readonly string KeyPath = Path.Combine(
+    private static readonly string s_keyPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MTM_Receiving_Application",
         "Settings",
@@ -98,7 +98,7 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
 
     public void RotateKey()
     {
-        var directory = Path.GetDirectoryName(KeyPath);
+        var directory = Path.GetDirectoryName(s_keyPath);
         if (!string.IsNullOrWhiteSpace(directory))
         {
             Directory.CreateDirectory(directory);
@@ -106,16 +106,16 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
 
         var newKey = RandomNumberGenerator.GetBytes(KeySize);
         var protectedKey = ProtectedData.Protect(newKey, null, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(KeyPath, protectedKey);
+        File.WriteAllBytes(s_keyPath, protectedKey);
     }
 
     private static byte[] GetOrCreateKey()
     {
-        if (File.Exists(KeyPath))
+        if (File.Exists(s_keyPath))
         {
             try
             {
-                var protectedKey = File.ReadAllBytes(KeyPath);
+                var protectedKey = File.ReadAllBytes(s_keyPath);
                 return ProtectedData.Unprotect(protectedKey, null, DataProtectionScope.CurrentUser);
             }
             catch (CryptographicException ex)
@@ -137,7 +137,7 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
 
     private static byte[] CreateAndPersistKey()
     {
-        var directory = Path.GetDirectoryName(KeyPath);
+        var directory = Path.GetDirectoryName(s_keyPath);
         if (!string.IsNullOrWhiteSpace(directory))
         {
             Directory.CreateDirectory(directory);
@@ -145,7 +145,7 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
 
         var key = RandomNumberGenerator.GetBytes(KeySize);
         var encrypted = ProtectedData.Protect(key, null, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(KeyPath, encrypted);
+        File.WriteAllBytes(s_keyPath, encrypted);
         return key;
     }
 }

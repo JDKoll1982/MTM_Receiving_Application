@@ -152,7 +152,7 @@
                                             <FontIcon
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                FontSize="36"
+                                                FontSize="{StaticResource FontSizeDisplayLarge}"
                                                 Foreground="{ThemeResource AccentFillColorDefaultBrush}"
                                                 Glyph="&#xE8B7;"/>
                                         </Border>
@@ -167,7 +167,7 @@
 
                                         <TextBlock
                                             Grid.Row="2"
-                                            Margin="0,2,0,0"
+                                            Margin="0,4,0,0"
                                             HorizontalAlignment="Center"
                                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                             Style="{StaticResource CaptionTextBlockStyle}"
@@ -222,8 +222,8 @@
                                 Grid.RowSpan="4"
                             Width="88"
                             Height="88"
-                            Margin="0,0,10,0"
-                            Padding="2"
+                            Margin="0,0,12,0"
+                            Padding="4"
                                 Background="{ThemeResource LayerFillColorDefaultBrush}"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
@@ -260,7 +260,7 @@
                                    Text="Specs:"/>
                         <StackPanel Grid.Row="2"
                                     Grid.Column="2"
-                                    Spacing="2">
+                                    Spacing="4">
                             <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedPartSpecSummaries, Mode=OneWay}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
@@ -282,9 +282,9 @@
                         <StackPanel Grid.Row="3"
                                     Grid.Column="2"
                                     Orientation="Horizontal"
-                                    Spacing="6"
+                                    Spacing="8"
                                     Visibility="{x:Bind ViewModel.IsSelectedPartNoLabelRequired, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <FontIcon FontSize="14"
+                            <FontIcon FontSize="{StaticResource FontSizeBody}"
                                       Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                       Glyph="&#xE946;"/>
                             <TextBlock Foreground="{ThemeResource SystemFillColorCautionBrush}"
@@ -297,7 +297,7 @@
                                 Orientation="Horizontal"
                                 Spacing="8"
                                 Visibility="{x:Bind ViewModel.IsInventoryNotificationVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <FontIcon FontSize="16"
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
                                   Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                   Glyph="&#xE946;"/>
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -340,7 +340,7 @@
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="16"
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
                                   Glyph="&#xE710;"/>
                         <TextBlock Text="Add New Part"/>
                     </StackPanel>
@@ -353,7 +353,7 @@
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="16"
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
                                   Glyph="&#xE70F;"/>
                         <TextBlock Text="Edit Part"/>
                     </StackPanel>
@@ -366,7 +366,7 @@
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="16"
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
                                   Glyph="&#xE74D;"/>
                         <TextBlock Text="Delete Part"/>
                     </StackPanel>
@@ -378,7 +378,7 @@
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.Refresh'), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="16"
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
                                   Glyph="&#xE72C;"/>
                         <TextBlock Text="Refresh Parts"/>
                     </StackPanel>
@@ -391,7 +391,7 @@
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="16"
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
                                   Glyph="&#xE8A9;"/>
                         <TextBlock Text="Change Type"/>
                     </StackPanel>

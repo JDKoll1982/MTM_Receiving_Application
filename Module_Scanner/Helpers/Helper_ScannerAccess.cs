@@ -15,7 +15,7 @@ public static class Helper_ScannerAccess
 	public const string DeveloperFullName = "John Koll";
 
 	/// <summary>Developer Windows usernames (domain-stripped) that unlock the Scanner module.</summary>
-	private static readonly string[] DeveloperUserNames = ["jkoll", "johnk"];
+	private static readonly string[] s_developerUserNames = ["jkoll", "johnk"];
 
 	/// <summary>Department value treated as a developer user type.</summary>
 	public const string DeveloperUserType = "Developer";
@@ -35,7 +35,7 @@ public static class Helper_ScannerAccess
 			}
 
 			var username = StripDomain(user.WindowsUsername);
-			foreach (var candidate in DeveloperUserNames)
+			foreach (var candidate in s_developerUserNames)
 			{
 				if (string.Equals(username, candidate, StringComparison.OrdinalIgnoreCase))
 				{
@@ -55,7 +55,7 @@ public static class Helper_ScannerAccess
 		}
 
 		var fallback = StripDomain(fallbackWindowsUserName);
-		foreach (var candidate in DeveloperUserNames)
+		foreach (var candidate in s_developerUserNames)
 		{
 			if (string.Equals(fallback, candidate, StringComparison.OrdinalIgnoreCase))
 			{

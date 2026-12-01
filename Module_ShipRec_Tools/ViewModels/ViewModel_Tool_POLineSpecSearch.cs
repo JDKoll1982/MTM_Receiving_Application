@@ -18,7 +18,7 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 /// </summary>
 public partial class ViewModel_Tool_POLineSpecSearch : ViewModel_Shared_Base
 {
-    private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> PoStatusAliases =
+    private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> s_poStatusAliases =
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase)
         {
             ["Firmed"] = ["F", "FIRMED"],
@@ -236,7 +236,7 @@ public partial class ViewModel_Tool_POLineSpecSearch : ViewModel_Shared_Base
 
         var normalizedRowStatus = rowPoStatus.Trim();
 
-        if (PoStatusAliases.TryGetValue(selectedFilter, out var aliases) is false)
+        if (s_poStatusAliases.TryGetValue(selectedFilter, out var aliases) is false)
         {
             return normalizedRowStatus.Contains(selectedFilter, StringComparison.OrdinalIgnoreCase);
         }

@@ -36,7 +36,7 @@
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="12">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Which dates to include" />
 
                         <TextBlock
@@ -72,7 +72,7 @@
                             AutomationProperties.Name="Quick date range"
                             ToolTipService.ToolTip="Fill both dates from a quick range">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="14" Glyph="&#xE787;" />
+                                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                 <TextBlock VerticalAlignment="Center" Text="Quick date range" />
                             </StackPanel>
                             <DropDownButton.Flyout>
@@ -89,7 +89,7 @@
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="12">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="What to sort by" />
 
                         <ComboBox
@@ -120,7 +120,7 @@
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="12">
                         <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Which columns to show" />
 
                         <TextBlock
@@ -133,7 +133,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:Model_Tool_LotMarkingColumnOption">
                                     <CheckBox
-                                        Margin="0,2"
+                                        Margin="0,4"
                                         Content="{x:Bind DisplayName}"
                                         IsChecked="{x:Bind IsVisible, Mode=TwoWay}" />
                                 </DataTemplate>

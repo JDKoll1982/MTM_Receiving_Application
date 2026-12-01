@@ -26,8 +26,8 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_UserPrivileges _userPrivileges;
 
-    private static readonly string[] ThemeOptions = { "System", "Light", "Dark" };
-    private static readonly string[] LoggingLevelOptions =
+    private static readonly string[] s_themeOptions = { "System", "Light", "Dark" };
+    private static readonly string[] s_loggingLevelOptions =
     {
         "Verbose",
         "Debug",
@@ -65,8 +65,8 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
     private string _workstationDefaultTimeoutsDisplay =
         $"Shared terminal: {WorkstationDefaults.SharedTerminalTimeoutMinutes} min, personal workstation: {WorkstationDefaults.PersonalWorkstationTimeoutMinutes} min";
 
-    public IReadOnlyList<string> ThemeChoices => ThemeOptions;
-    public IReadOnlyList<string> LoggingLevelChoices => LoggingLevelOptions;
+    public IReadOnlyList<string> ThemeChoices => s_themeOptions;
+    public IReadOnlyList<string> LoggingLevelChoices => s_loggingLevelOptions;
 
     public ViewModel_Settings_System(
         IService_SettingsCoreFacade settingsCore,
@@ -187,7 +187,7 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
             );
 
             SelectedTheme = await GetStringSettingAsync(CoreSettingsKeys.SystemCategory, "Core.Theme");
-            if (!ThemeOptions.Contains(SelectedTheme, StringComparer.OrdinalIgnoreCase))
+            if (!s_themeOptions.Contains(SelectedTheme, StringComparer.OrdinalIgnoreCase))
             {
                 SelectedTheme = "System";
             }
@@ -197,7 +197,7 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
                 "Core.Logging.Level"
             );
             if (
-                !LoggingLevelOptions.Contains(
+                !s_loggingLevelOptions.Contains(
                     SelectedLoggingLevel,
                     StringComparer.OrdinalIgnoreCase
                 )
