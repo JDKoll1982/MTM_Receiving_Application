@@ -35,7 +35,7 @@ public sealed class WeldedCoilsStoredProcedureTests : StoredProcedureTestBase, I
     }
 
     [SkippableFact]
-    public async Task WeldedCoils_ShouldAddRenameDeactivateListAndDelete()
+    public async Task WeldedCoils_ShouldAddRenameDeactivateListAndDelete_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 

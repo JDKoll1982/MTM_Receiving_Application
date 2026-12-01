@@ -80,7 +80,7 @@ public sealed class Service_ReprintTests
     }
 
     [Fact]
-    public async Task VolvoReprintAsync_ShouldPassUserContextAndBucketOutcomes()
+    public async Task VolvoReprintAsync__ShouldPassUserContextAndBucketOutcomes_WhenTheLabelIsGenerated()
     {
         var generatedLabelDao = new Mock<IDao_VolvoGeneratedLabelData>();
         generatedLabelDao

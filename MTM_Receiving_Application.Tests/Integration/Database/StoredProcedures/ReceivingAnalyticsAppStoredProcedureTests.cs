@@ -20,8 +20,8 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     : StoredProcedureIntegrationTestBase,
         IAsyncLifetime
 {
-    private static readonly DateTime WindowStart = new(2099, 3, 10);
-    private static readonly DateTime WindowEnd = new(2099, 3, 20);
+    private static readonly DateTime s_windowStart = new(2099, 3, 10);
+    private static readonly DateTime s_windowEnd = new(2099, 3, 20);
 
     private string? _connectionString;
     private string _partIdPrefix = string.Empty;
@@ -58,19 +58,19 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
             return;
         }
 
-        await SeedAsync(connectionString, "ITEST-BOUNDARY-START", WindowStart, WindowStart, "ITEST VENDOR", "LB", 1, null);
-        await SeedAsync(connectionString, "ITEST-BOUNDARY-END", WindowEnd, WindowEnd, "ITEST VENDOR", "LB", 1, null);
+        await SeedAsync(connectionString, "ITEST-BOUNDARY-START", s_windowStart, s_windowStart, "ITEST VENDOR", "LB", 1, null);
+        await SeedAsync(connectionString, "ITEST-BOUNDARY-END", s_windowEnd, s_windowEnd, "ITEST VENDOR", "LB", 1, null);
 
         var table = await ExecuteStoredProcedureQueryAsync(
             connectionString,
             "sp_Reporting_ReceivingAnalyticsApp_GetActivityByDay",
-            new MySqlParameter("p_start_date", WindowStart),
-            new MySqlParameter("p_end_date", WindowEnd)
+            new MySqlParameter("p_start_date", s_windowStart),
+            new MySqlParameter("p_end_date", s_windowEnd)
         );
 
         var buckets = BucketDates(table);
-        buckets.Should().Contain(WindowStart.Date);
-        buckets.Should().NotContain(WindowEnd.Date);
+        buckets.Should().Contain(s_windowStart.Date);
+        buckets.Should().NotContain(s_windowEnd.Date);
     }
 
     [Fact]
@@ -82,15 +82,15 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
             return;
         }
 
-        var received = WindowStart.AddDays(2);
-        var transacted = WindowStart.AddDays(5);
+        var received = s_windowStart.AddDays(2);
+        var transacted = s_windowStart.AddDays(5);
         await SeedAsync(connectionString, "ITEST-BOTH-DATES", received, transacted, "ITEST VENDOR", "LB", 7, null);
 
         var table = await ExecuteStoredProcedureQueryAsync(
             connectionString,
             "sp_Reporting_ReceivingAnalyticsApp_GetActivityByDay",
-            new MySqlParameter("p_start_date", WindowStart),
-            new MySqlParameter("p_end_date", WindowEnd)
+            new MySqlParameter("p_start_date", s_windowStart),
+            new MySqlParameter("p_end_date", s_windowEnd)
         );
 
         // A row that carries both columns belongs to one day, not two: the received date wins and
@@ -111,14 +111,14 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
             return;
         }
 
-        var transacted = WindowStart.AddDays(3);
+        var transacted = s_windowStart.AddDays(3);
         await SeedAsync(connectionString, "ITEST-TRANSACTION-ONLY", null, transacted, "ITEST VENDOR", "LB", 1, null);
 
         var table = await ExecuteStoredProcedureQueryAsync(
             connectionString,
             "sp_Reporting_ReceivingAnalyticsApp_GetActivityByDay",
-            new MySqlParameter("p_start_date", WindowStart),
-            new MySqlParameter("p_end_date", WindowEnd)
+            new MySqlParameter("p_start_date", s_windowStart),
+            new MySqlParameter("p_end_date", s_windowEnd)
         );
 
         var rows = RowsForPartType(table, "ITEST-TRANSACTION-ONLY");
@@ -128,7 +128,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     }
 
     [Fact]
-    public async Task GetSupplierTotals_ShouldGroupABlankSupplierAsUnknown()
+    public async Task GetSupplierTotals__ShouldGroupABlankSupplier_AsUnknown()
     {
         var connectionString = TestConnection();
         if (connectionString is null)
@@ -138,14 +138,14 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
 
         // Both spellings of "no supplier" land in the same group, so a reader sees one Unknown
         // rather than a blank row beside a null row.
-        await SeedAsync(connectionString, "ITEST-BLANK-VENDOR", WindowStart, WindowStart, string.Empty, "LB", 1, null);
-        await SeedAsync(connectionString, "ITEST-NULL-VENDOR", WindowStart, WindowStart, null, "LB", 1, null);
+        await SeedAsync(connectionString, "ITEST-BLANK-VENDOR", s_windowStart, s_windowStart, string.Empty, "LB", 1, null);
+        await SeedAsync(connectionString, "ITEST-NULL-VENDOR", s_windowStart, s_windowStart, null, "LB", 1, null);
 
         var table = await ExecuteStoredProcedureQueryAsync(
             connectionString,
             "sp_Reporting_ReceivingAnalyticsApp_GetSupplierTotals",
-            new MySqlParameter("p_start_date", WindowStart),
-            new MySqlParameter("p_end_date", WindowEnd)
+            new MySqlParameter("p_start_date", s_windowStart),
+            new MySqlParameter("p_end_date", s_windowEnd)
         );
 
         var unknown = table
@@ -161,7 +161,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     }
 
     [Fact]
-    public async Task GetMissingLoadNumberCount_ShouldMatchTheSeededRow()
+    public async Task GetMissingLoadNumberCount__ShouldMatchTheSeededRow_WhenTheSeedRowIsPresent()
     {
         var connectionString = TestConnection();
         if (connectionString is null)
@@ -169,14 +169,14 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
             return;
         }
 
-        await SeedAsync(connectionString, "ITEST-NO-LOAD", WindowStart, WindowStart, "ITEST VENDOR", "LB", null, null);
-        await SeedAsync(connectionString, "ITEST-WITH-LOAD", WindowStart, WindowStart, "ITEST VENDOR", "LB", 42, null);
+        await SeedAsync(connectionString, "ITEST-NO-LOAD", s_windowStart, s_windowStart, "ITEST VENDOR", "LB", null, null);
+        await SeedAsync(connectionString, "ITEST-WITH-LOAD", s_windowStart, s_windowStart, "ITEST VENDOR", "LB", 42, null);
 
         var table = await ExecuteStoredProcedureQueryAsync(
             connectionString,
             "sp_Reporting_ReceivingAnalyticsApp_GetMissingLoadNumberCount",
-            new MySqlParameter("p_start_date", WindowStart),
-            new MySqlParameter("p_end_date", WindowEnd)
+            new MySqlParameter("p_start_date", s_windowStart),
+            new MySqlParameter("p_end_date", s_windowEnd)
         );
 
         var row = table.Rows.Cast<DataRow>().Should().ContainSingle().Subject;
@@ -184,7 +184,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     }
 
     [Fact]
-    public async Task GetOnTimeByDay_ShouldClassifyOneSeededReceiptInEachStatus()
+    public async Task GetOnTimeByDay__ShouldClassifyOneSeededReceipt_InEachStatus()
     {
         var connectionString = TestConnection();
         if (connectionString is null)
@@ -192,7 +192,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
             return;
         }
 
-        var received = WindowStart.AddDays(2);
+        var received = s_windowStart.AddDays(2);
         await SeedAsync(connectionString, "ITEST-EARLY", received, received, "ITEST VENDOR", "LB", 1, received.AddDays(2));
         await SeedAsync(connectionString, "ITEST-ONTIME", received, received, "ITEST VENDOR", "LB", 1, received);
         await SeedAsync(connectionString, "ITEST-LATE", received, received, "ITEST VENDOR", "LB", 1, received.AddDays(-1));
@@ -201,8 +201,8 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
         var table = await ExecuteStoredProcedureQueryAsync(
             connectionString,
             "sp_Reporting_ReceivingAnalyticsApp_GetOnTimeByDay",
-            new MySqlParameter("p_start_date", WindowStart),
-            new MySqlParameter("p_end_date", WindowEnd)
+            new MySqlParameter("p_start_date", s_windowStart),
+            new MySqlParameter("p_end_date", s_windowEnd)
         );
 
         var byStatus = table
@@ -221,7 +221,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     }
 
     [Fact]
-    public async Task GetTopDaysByItemType_ShouldCountLoadsPerItemTypeAndDay()
+    public async Task GetTopDaysByItemType__ShouldCountLoadsPerItemTypeAndDay_WhenLoadsSpanSeveralDays()
     {
         var connectionString = TestConnection();
         if (connectionString is null)
@@ -231,8 +231,8 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
 
         // 2099-03-10 is a Tuesday and 2099-03-12 a Thursday, so both days survive the
         // weekend filter the procedure applies.
-        var busiest = WindowStart;
-        var quieter = WindowStart.AddDays(2);
+        var busiest = s_windowStart;
+        var quieter = s_windowStart.AddDays(2);
 
         await SeedAsync(connectionString, "Coil", busiest, busiest, "ITEST VENDOR", "LB", 1, null, $"{_partIdPrefix}-MMC-1");
         await SeedAsync(connectionString, "Coil", busiest, busiest, "ITEST VENDOR", "LB", 2, null, $"{_partIdPrefix}-MMC-2");
@@ -242,8 +242,8 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
         var table = await ExecuteStoredProcedureQueryAsync(
             connectionString,
             "sp_Reporting_ReceivingAnalyticsApp_GetTopDaysByItemType",
-            new MySqlParameter("p_start_date", WindowStart),
-            new MySqlParameter("p_end_date", WindowEnd),
+            new MySqlParameter("p_start_date", s_windowStart),
+            new MySqlParameter("p_end_date", s_windowEnd),
             new MySqlParameter("p_top_count", 10)
         );
 

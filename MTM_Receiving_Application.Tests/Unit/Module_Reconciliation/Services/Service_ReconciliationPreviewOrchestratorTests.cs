@@ -25,7 +25,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
 {
     private const string MixedUnitWarningMarker = "more than one unit of measure";
 
-    private static readonly DateOnly TestDay = new(2026, 11, 12);
+    private static readonly DateOnly s_testDay = new(2026, 11, 12);
 
     private readonly Mock<IService_ReconciliationDayReader> _dayReader = new();
     private readonly Mock<IService_ReconciliationSettings> _settings = new();
@@ -224,7 +224,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     }
 
     [Fact]
-    public async Task PreviewDayAsync_ShouldAttributeTheRunToTheDaysDistinctInforVisualUsers()
+    public async Task PreviewDayAsync__ShouldAttributeTheRunToTheDaysDistinct_InforVisualUsers()
     {
         Model_ReconciliationDay day = DayOf(
             Row("MMC0001000", "PO-066868", 5_000, 1),
@@ -428,7 +428,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     private static Model_ReconciliationDay DayOf(IReadOnlyList<Model_ReconciliationRow> rows) =>
         new()
         {
-            Date = TestDay,
+            Date = s_testDay,
             HasActivity = true,
             Rows = rows,
             State = Enum_ReconciliationDayState.Loaded,
@@ -466,7 +466,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
             PartId = partId,
             PurchaseOrderNumber = purchaseOrderNumber,
             PurchaseOrderLineNumber = "1",
-            TransactionDate = TestDay,
+            TransactionDate = s_testDay,
             Quantity = quantity,
             SavedLocation = savedLocation,
             UnitOfMeasure = unitOfMeasure,

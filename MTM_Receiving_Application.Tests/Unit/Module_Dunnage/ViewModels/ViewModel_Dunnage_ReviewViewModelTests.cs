@@ -14,7 +14,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.ViewModels;
 public sealed class ViewModel_Dunnage_ReviewViewModelTests
 {
     [Fact]
-    public async Task StartNewEntryAsync_ShouldRestartWorkflowUsingDefaultModeResolution()
+    public async Task StartNewEntryAsync__ShouldRestartWorkflowUsingDefaultModeResolution_WhenNoModeIsOverridden()
     {
         var workflowService = new Mock<IService_DunnageWorkflow>();
         workflowService

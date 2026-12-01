@@ -17,7 +17,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 public sealed class ViewModel_Receiving_ByReceiverFailureTests
 {
     [Fact]
-    public async Task FailedRead_ShouldLeaveTheListFailedWithTheSourceMessage()
+    public async Task FailedRead__ShouldLeaveTheListFailed_WithTheSourceMessage()
     {
         var workflow = CreateWorkflowMock();
         var inforVisual = new Mock<IService_InforVisual>();

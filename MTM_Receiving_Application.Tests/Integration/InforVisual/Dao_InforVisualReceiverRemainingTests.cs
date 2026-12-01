@@ -17,7 +17,7 @@ public sealed class Dao_InforVisualReceiverRemainingTests
     }
 
     [SkippableFact]
-    public void GetRecentReceiversAsync_ShouldNeverShowANegativeRemainingQuantity()
+    public void GetRecentReceiversAsync_ShouldNeverShowANegativeRemainingQuantity_WhenTheSourceIsConfigured()
     {
         Skip.If(!_connection.IsConfigured, _connection.SkipReason);
 

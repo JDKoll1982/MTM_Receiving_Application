@@ -18,7 +18,7 @@ public sealed class Helper_LabelOverlayPrinterGlyphTests
     private const float CentreY = 1f;
 
     [Fact]
-    public void DrawOverlay_ShouldCentreEveryShapeOnTheCircle()
+    public void DrawOverlay__ShouldCentreEveryShape_OnTheCircle()
     {
         var shapes = Model_LotMarkingPalette.Shapes;
 
@@ -64,7 +64,7 @@ public sealed class Helper_LabelOverlayPrinterGlyphTests
     }
 
     [Fact]
-    public void DrawOverlay_ShouldGiveEveryShapeTheSameVisualSize()
+    public void DrawOverlay__ShouldGiveEveryShapeTheSameVisualSize_ForEveryPaletteShape()
     {
         var shapes = Model_LotMarkingPalette.Shapes;
 

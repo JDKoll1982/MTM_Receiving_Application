@@ -54,7 +54,7 @@ public sealed class Helper_PrinterDevModeTests
     }
 
     [Fact]
-    public void Describe_ShouldReadTheTrayAndCopiesFromTheirOwnFields()
+    public void Describe__ShouldReadTheTrayAndCopies_FromTheirOwnFields()
     {
         var block = BuildDevMode(
             DmOrientation | DmCopies | DmDefaultSource | DmDuplex,
@@ -79,7 +79,7 @@ public sealed class Helper_PrinterDevModeTests
     }
 
     [Fact]
-    public void Describe_ShouldReadThePaperSizeAsASingleField()
+    public void Describe__ShouldReadThePaperSize_AsASingleField()
     {
         var block = BuildDevMode(DmPaperSize, paperSize: 1);
 
@@ -87,7 +87,7 @@ public sealed class Helper_PrinterDevModeTests
     }
 
     [Fact]
-    public void ReadPaperSource_ShouldReturnTheTrayTheBlockNames()
+    public void ReadPaperSource__ShouldReturnTheTrayTheBlockNames_WhenTheDevModeBlockNamesATray()
     {
         var block = BuildDevMode(DmDefaultSource, defaultSource: DmBinAuto);
 

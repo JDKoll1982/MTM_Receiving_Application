@@ -17,7 +17,7 @@ public sealed class Dao_InforVisualReceiverPartNumberTests
     }
 
     [SkippableFact]
-    public void GetRecentReceiversAsync_ShouldReturnNoRowWithABlankPartNumber()
+    public void GetRecentReceiversAsync_ShouldReturnNoRowWithABlankPartNumber_WhenTheSourceIsConfigured()
     {
         Skip.If(!_connection.IsConfigured, _connection.SkipReason);
 

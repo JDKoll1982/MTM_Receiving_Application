@@ -61,7 +61,7 @@ public sealed class ViewModel_Settings_Receiving_VendorVariablesTests
     }
 
     [Fact]
-    public async Task DeleteSelectedCommand_ShouldRemoveSelectedMapping()
+    public async Task DeleteSelectedCommand__ShouldRemoveSelectedMapping_WhenAMappingIsSelected()
     {
         var viewModel = CreateViewModel();
         await viewModel.LoadMappingForVendorAsync("Skana");

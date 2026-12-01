@@ -147,7 +147,7 @@ public sealed class Service_ScannerExecutionDialogWatcherTests
     }
 
     [Fact]
-    public async Task StopTransferDialogWatcher_ShouldPreventFurtherConfirmation()
+    public async Task StopTransferDialogWatcher__ShouldPreventFurtherConfirmation_AfterTheWatcherStops()
     {
         var dialogVisible = false;
         var dialogPressed = new TaskCompletionSource<ushort>(

@@ -117,7 +117,7 @@ public sealed class Model_ReportingPreviewModuleCardTests
     }
 
     [Fact]
-    public void InitializeColumns_ShouldExposeSourceOrderAndColumnSortOptions()
+    public void InitializeColumns__ShouldExposeSourceOrderAndColumnSortOptions_WhenTheCardIsBuilt()
     {
         var card = CreateReceivingPreviewCard(
             CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001")

@@ -7,7 +7,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.Helpers;
 public sealed class Helper_EmailRecipientFormattingTests
 {
     [Fact]
-    public void GenerateDefaultEmail_ShouldUseFirstInitialAndLastName()
+    public void GenerateDefaultEmail__ShouldUseFirst_InitialAndLastName()
     {
         var email = Helper_EmailRecipientFormatting.GenerateDefaultEmail("Michelle", "Laurin");
 
@@ -15,7 +15,7 @@ public sealed class Helper_EmailRecipientFormattingTests
     }
 
     [Fact]
-    public void BuildFormattedRecipientList_ShouldJoinRecipientsWithoutTrailingSemicolon()
+    public void BuildFormattedRecipientList__ShouldJoinRecipients_WithoutTrailingSemicolon()
     {
         var recipients = new List<Model_EmailRecipientSetting>
         {

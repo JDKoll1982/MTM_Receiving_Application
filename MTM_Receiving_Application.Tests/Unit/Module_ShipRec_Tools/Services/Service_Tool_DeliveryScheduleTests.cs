@@ -28,7 +28,7 @@ public sealed class Service_Tool_DeliveryScheduleTests
         new(inforVisualMock.Object, new Mock<IService_LoggingUtility>().Object);
 
     [Fact]
-    public async Task SearchAsync_ShouldReturnMappedRows()
+    public async Task SearchAsync_ShouldReturnMappedRows_WhenTheSourceReturnsRows()
     {
         var source = new List<Model_InforVisualDeliveryScheduleLine>
         {
@@ -101,7 +101,7 @@ public sealed class Service_Tool_DeliveryScheduleTests
     }
 
     [Fact]
-    public async Task SearchAsync_ShouldPropagateFailure()
+    public async Task SearchAsync_ShouldPropagateFailure_WhenTheSourceFails()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         inforVisualMock
@@ -120,7 +120,7 @@ public sealed class Service_Tool_DeliveryScheduleTests
     }
 
     [Fact]
-    public async Task SearchAsync_ShouldPassThroughFilter()
+    public async Task SearchAsync_ShouldPassThroughFilter_WhenAFilterIsSupplied()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         Model_InforVisualDeliveryScheduleFilter? captured = null;

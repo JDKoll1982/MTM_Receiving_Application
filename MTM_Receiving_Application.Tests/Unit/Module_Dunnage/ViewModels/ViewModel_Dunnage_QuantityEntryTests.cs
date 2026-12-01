@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.ViewModels;
 public sealed class ViewModel_Dunnage_QuantityEntryTests
 {
     [Fact]
-    public void LoadContextData_ShouldShowPartSummaryAndTotalOfQuantityPerLoad()
+    public void LoadContextData__ShouldShowPartSummaryAnd_TotalOfQuantityPerLoad()
     {
         var session = CreateSession();
         var viewModel = CreateViewModel(session);
@@ -27,7 +27,7 @@ public sealed class ViewModel_Dunnage_QuantityEntryTests
     }
 
     [Fact]
-    public void LoadQuantityChange_ShouldUpdateRunningTotal()
+    public void LoadQuantityChange__ShouldUpdateRunning_Total()
     {
         var session = CreateSession();
         var viewModel = CreateViewModel(session);
@@ -40,7 +40,7 @@ public sealed class ViewModel_Dunnage_QuantityEntryTests
     }
 
     [Fact]
-    public void LoadContextData_ShouldFallBackWhenPartHasNoHomeLocationOrQuantityType()
+    public void LoadContextData__ShouldFallBack_WhenPartHasNoHomeLocationOrQuantityType()
     {
         var session = new Model_DunnageSession
         {

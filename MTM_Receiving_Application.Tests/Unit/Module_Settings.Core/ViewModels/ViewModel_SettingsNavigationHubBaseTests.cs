@@ -10,7 +10,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.ViewModels;
 public sealed class ViewModel_SettingsNavigationHubBaseTests
 {
     [Fact]
-    public void SetSteps_ShouldReplaceStepsAndBuildFirstPage()
+    public void SetSteps__ShouldReplaceStepsAndBuildFirstPage_WhenNewStepsAreSupplied()
     {
         var viewModel = CreateViewModel();
 
@@ -27,7 +27,7 @@ public sealed class ViewModel_SettingsNavigationHubBaseTests
     }
 
     [Fact]
-    public void NextButtonPage_ShouldRebuildVisibleStepsForNextPage()
+    public void NextButtonPage__ShouldRebuildVisibleSteps_ForNextPage()
     {
         var viewModel = CreateViewModel();
 

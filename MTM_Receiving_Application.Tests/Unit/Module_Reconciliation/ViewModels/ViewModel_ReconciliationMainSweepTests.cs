@@ -19,7 +19,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reconciliation.ViewModels;
 /// </summary>
 public sealed class ViewModel_ReconciliationMainSweepTests
 {
-    private static readonly DateOnly FirstDay = new(2026, 11, 10);
+    private static readonly DateOnly s_firstDay = new(2026, 11, 10);
 
     private readonly Mock<IService_ReconciliationPreview> _preview = new();
     private readonly Mock<IService_ReconciliationSettings> _settings = new();
@@ -31,7 +31,7 @@ public sealed class ViewModel_ReconciliationMainSweepTests
     }
 
     [Fact]
-    public async Task SweepShouldRunEachDayInOrderWithPerDayProgress()
+    public async Task Sweep_ShouldRunEachDay_InOrderWithPerDayProgress()
     {
         ViewModel_ReconciliationMain viewModel = Build(3);
 
@@ -39,7 +39,7 @@ public sealed class ViewModel_ReconciliationMainSweepTests
 
         for (int offset = 0; offset < 3; offset++)
         {
-            DateOnly day = FirstDay.AddDays(offset);
+            DateOnly day = s_firstDay.AddDays(offset);
             _preview.Verify(preview => preview.PreviewDayAsync(day), Times.Once);
             viewModel.IsDayCompleted(day).Should().BeTrue();
         }
@@ -49,26 +49,26 @@ public sealed class ViewModel_ReconciliationMainSweepTests
     }
 
     [Fact]
-    public async Task SweepShouldStopBetweenDaysOnRequest()
+    public async Task Sweep_ShouldStopBetweenDays_OnRequest()
     {
         ViewModel_ReconciliationMain viewModel = Build(5);
         _preview
-            .Setup(preview => preview.PreviewDayAsync(FirstDay))
+            .Setup(preview => preview.PreviewDayAsync(s_firstDay))
             .Callback(() => viewModel.StopSweepCommand.Execute(null))
-            .ReturnsAsync(Model_Dao_Result_Factory.Success(Day(FirstDay)));
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(Day(s_firstDay)));
 
         await viewModel.StartSweepCommand.ExecuteAsync(null);
 
-        viewModel.IsDayCompleted(FirstDay).Should().BeTrue();
-        _preview.Verify(preview => preview.PreviewDayAsync(FirstDay), Times.AtMost(2));
+        viewModel.IsDayCompleted(s_firstDay).Should().BeTrue();
+        _preview.Verify(preview => preview.PreviewDayAsync(s_firstDay), Times.AtMost(2));
         viewModel.IsSweepRunning.Should().BeFalse();
     }
 
     [Fact]
-    public async Task SweepShouldStopOnTheFirstFailingDayAndLeaveTheOperatorThere()
+    public async Task Sweep_ShouldStop_OnTheFirstFailingDayAndLeaveTheOperatorThere()
     {
         ViewModel_ReconciliationMain viewModel = Build(5);
-        DateOnly failingDay = FirstDay.AddDays(1);
+        DateOnly failingDay = s_firstDay.AddDays(1);
 
         _preview
             .Setup(preview => preview.PreviewDayAsync(failingDay))
@@ -80,19 +80,19 @@ public sealed class ViewModel_ReconciliationMainSweepTests
 
         await viewModel.StartSweepCommand.ExecuteAsync(null);
 
-        viewModel.IsDayCompleted(FirstDay).Should().BeTrue();
+        viewModel.IsDayCompleted(s_firstDay).Should().BeTrue();
         viewModel.IsDayCompleted(failingDay).Should().BeFalse();
         viewModel.SelectedDate.Should().Be(failingDay);
         viewModel.DayState.Should().Be(Enum_ReconciliationDayState.Failed);
         viewModel.SweepProgressText.Should().Contain("failed");
         _preview.Verify(
-            preview => preview.PreviewDayAsync(FirstDay.AddDays(2)),
+            preview => preview.PreviewDayAsync(s_firstDay.AddDays(2)),
             Times.Never
         );
     }
 
     [Fact]
-    public async Task SweepShouldNeverWidenEitherWindow()
+    public async Task Sweep_ShouldNeverWidenEitherWindow_WhenTheSweepRuns()
     {
         ViewModel_ReconciliationMain viewModel = Build(2);
 
@@ -108,7 +108,7 @@ public sealed class ViewModel_ReconciliationMainSweepTests
     {
         for (int offset = 0; offset < dayCount; offset++)
         {
-            DateOnly day = FirstDay.AddDays(offset);
+            DateOnly day = s_firstDay.AddDays(offset);
             _preview.Setup(preview => preview.PreviewDayAsync(day))
                 .ReturnsAsync(Model_Dao_Result_Factory.Success(Day(day)));
         }
@@ -123,8 +123,8 @@ public sealed class ViewModel_ReconciliationMainSweepTests
             new Mock<IService_Notification>().Object
         )
         {
-            SweepStartDate = FirstDay,
-            SweepEndDate = FirstDay.AddDays(dayCount - 1),
+            SweepStartDate = s_firstDay,
+            SweepEndDate = s_firstDay.AddDays(dayCount - 1),
         };
 
         return viewModel;

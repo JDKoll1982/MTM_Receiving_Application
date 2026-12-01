@@ -21,22 +21,22 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reconciliation.ViewModels;
 /// </summary>
 public sealed class ViewModel_ReconciliationMainTests
 {
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.Today);
-    private static readonly DateOnly Yesterday = Today.AddDays(-1);
+    private static readonly DateOnly s_today = DateOnly.FromDateTime(DateTime.Today);
+    private static readonly DateOnly s_yesterday = s_today.AddDays(-1);
 
     private readonly Mock<IService_ReconciliationPreview> _preview = new();
     private readonly Mock<IService_ReconciliationDayReader> _dayReader = new();
 
     [Fact]
-    public void ViewModelShouldOpenOnToday()
+    public void ViewModel_ShouldOpen_OnToday()
     {
         ViewModel_ReconciliationMain viewModel = Build();
 
-        viewModel.SelectedDate.Should().Be(Today);
+        viewModel.SelectedDate.Should().Be(s_today);
     }
 
     [Fact]
-    public void SelectedDateOffsetShouldRoundTripToTheSameDayInLocalTime()
+    public void SelectedDateOffset_ShouldRoundTripToTheSameDay_InLocalTime()
     {
         ViewModel_ReconciliationMain viewModel = Build();
 
@@ -52,7 +52,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public void SweepOffsetsShouldRoundTripToTheSameDayInLocalTime()
+    public void SweepOffsets_ShouldRoundTripToTheSameDay_InLocalTime()
     {
         ViewModel_ReconciliationMain viewModel = Build();
 
@@ -68,7 +68,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public void MovementTimeTextShouldOmitTheTimeWhenVisualHeldOnlyADate()
+    public void MovementTimeText_ShouldOmitTheTime_WhenVisualHeldOnlyADate()
     {
         var finding = new Model_ReconciliationFinding(
             new Model_ReconciliationRow { PartId = "MMC0000850" },
@@ -90,7 +90,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public void MovementTimeTextShouldShowTheTimeWhenVisualRecordedOne()
+    public void MovementTimeText_ShouldShowTheTime_WhenVisualRecordedOne()
     {
         var finding = new Model_ReconciliationFinding(
             new Model_ReconciliationRow { PartId = "MMC0000850" },
@@ -110,7 +110,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public void FindingShouldNameTheMoveFromItsBucketEvenWhenTheLineIsNotWritable()
+    public void Finding_ShouldNameTheMoveFromItsBucketEven_WhenTheLineIsNotWritable()
     {
         var bucket = new Model_ReconciliationDestinationBucket
         {
@@ -139,7 +139,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public void MovementTimeTextShouldBeEmptyWhenTheBucketCarriesNoTime()
+    public void MovementTimeText_ShouldBeEmpty_WhenTheBucketCarriesNoTime()
     {
         var bucket = new Model_ReconciliationDestinationBucket
         {
@@ -162,49 +162,49 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task GoToNextDayShouldMoveOnlyToADayThatHoldsRows()
+    public async Task GoToNextDay_ShouldMove_OnlyToADayThatHoldsRows()
     {
         ViewModel_ReconciliationMain viewModel = Build();
-        StubDay(viewModel, YahooDay(Today));
-        StubDay(viewModel, YahooDay(Yesterday.AddDays(-5)));
+        StubDay(viewModel, YahooDay(s_today));
+        StubDay(viewModel, YahooDay(s_yesterday.AddDays(-5)));
         _dayReader
-            .Setup(reader => reader.FindNearestActiveDayAsync(Today, 1))
-            .ReturnsAsync(Model_Dao_Result_Factory.Success<DateOnly?>(Yesterday.AddDays(-5)));
+            .Setup(reader => reader.FindNearestActiveDayAsync(s_today, 1))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success<DateOnly?>(s_yesterday.AddDays(-5)));
 
         await viewModel.GoToNextDayCommand.ExecuteAsync(null);
 
-        viewModel.SelectedDate.Should().Be(Yesterday.AddDays(-5));
-        _preview.Verify(preview => preview.PreviewDayAsync(Yesterday.AddDays(-5)), Times.Once);
+        viewModel.SelectedDate.Should().Be(s_yesterday.AddDays(-5));
+        _preview.Verify(preview => preview.PreviewDayAsync(s_yesterday.AddDays(-5)), Times.Once);
     }
 
     [Fact]
-    public async Task GoToNextDayShouldStayPutWhenNoLaterDayHoldsRows()
+    public async Task GoToNextDay_ShouldStayPut_WhenNoLaterDayHoldsRows()
     {
         ViewModel_ReconciliationMain viewModel = Build();
-        StubDay(viewModel, YahooDay(Today));
+        StubDay(viewModel, YahooDay(s_today));
         _dayReader
-            .Setup(reader => reader.FindNearestActiveDayAsync(Today, 1))
+            .Setup(reader => reader.FindNearestActiveDayAsync(s_today, 1))
             .ReturnsAsync(Model_Dao_Result_Factory.Success<DateOnly?>(null));
 
         await viewModel.GoToNextDayCommand.ExecuteAsync(null);
 
-        viewModel.SelectedDate.Should().Be(Today);
+        viewModel.SelectedDate.Should().Be(s_today);
     }
 
     [Fact]
-    public async Task GoToTodayShouldReturnFromAnyPositionInOneAction()
+    public async Task GoToToday_ShouldReturnFromAnyPosition_InOneAction()
     {
         ViewModel_ReconciliationMain viewModel = Build();
-        StubDay(viewModel, YahooDay(Today));
+        StubDay(viewModel, YahooDay(s_today));
 
         await viewModel.GoToTodayCommand.ExecuteAsync(null);
 
-        viewModel.SelectedDate.Should().Be(Today);
-        _preview.Verify(preview => preview.PreviewDayAsync(Today), Times.Once);
+        viewModel.SelectedDate.Should().Be(s_today);
+        _preview.Verify(preview => preview.PreviewDayAsync(s_today), Times.Once);
     }
 
     [Fact]
-    public async Task FiltersShouldNarrowTheVisibleGridByOutcomeAndText()
+    public async Task Filters_ShouldNarrowTheVisibleGrid_ByOutcomeAndText()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(
@@ -234,7 +234,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public void OutcomeChoicesShouldOfferEveryNamedOutcomeFromThePinnedText()
+    public void OutcomeChoices_ShouldOfferEveryNamedOutcome_FromThePinnedText()
     {
         ViewModel_ReconciliationMain viewModel = Build();
 
@@ -261,7 +261,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task AGridShouldHideMatchingLinesUntilTheUnchangedFilterAsksForThem()
+    public async Task AGrid_ShouldHideMatchingLinesUntilTheUnchangedFilterAsks_ForThem()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(
@@ -294,7 +294,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task AGroupShouldKeepItsRowsListedUntilItsHeaderIsClickedShut()
+    public async Task AGroup_ShouldKeepItsRowsListed_UntilItsHeaderIsClickedShut()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(
@@ -340,7 +340,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task SelectingAGroupHeaderShouldLeaveTheSelectedLineAlone()
+    public async Task SelectingAGroupHeader_ShouldLeaveTheSelectedLineAlone_WhenTheHeaderIsToggled()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(
@@ -362,7 +362,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task OutcomeSelectorShouldDriveTheFilterAndClearBackToEveryVisibleOutcome()
+    public async Task OutcomeSelector_ShouldDriveTheFilterAndClearBack_ToEveryVisibleOutcome()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(
@@ -393,7 +393,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task LoadShouldShowTheRunsInforVisualUserAttribution()
+    public async Task Load_ShouldShowTheRuns_InforVisualUserAttribution()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         Model_ReconciliationDay day = Day(
@@ -402,7 +402,7 @@ public sealed class ViewModel_ReconciliationMainTests
         day.Run = new Model_ReconciliationRun
         {
             RunId = Guid.NewGuid(),
-            Day = Today,
+            Day = s_today,
             StartedAt = DateTime.Now,
             VisualUserId = "vuser, vuser2",
         };
@@ -414,7 +414,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task AFailedDayShouldClearTheWholePageRatherThanShowThePreviousDay()
+    public async Task AFailedDay_ShouldClearTheWholePage_RatherThanShowThePreviousDay()
     {
         ViewModel_ReconciliationMain viewModel = Build();
 
@@ -433,7 +433,7 @@ public sealed class ViewModel_ReconciliationMainTests
         good.Run = new Model_ReconciliationRun
         {
             RunId = Guid.NewGuid(),
-            Day = Today,
+            Day = s_today,
             StartedAt = DateTime.Now,
             FinishedAt = DateTime.Now,
             VisualUserId = "vuser",
@@ -451,14 +451,14 @@ public sealed class ViewModel_ReconciliationMainTests
         viewModel.CurrentLineIndex.Should().BeGreaterThan(0);
 
         _preview
-            .Setup(preview => preview.PreviewDayAsync(Yesterday))
+            .Setup(preview => preview.PreviewDayAsync(s_yesterday))
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Failure<Model_ReconciliationDay>(
                     "The day could not be read."
                 )
             );
 
-        await viewModel.SelectDateAsync(Yesterday);
+        await viewModel.SelectDateAsync(s_yesterday);
 
         viewModel.DayState.Should().Be(Enum_ReconciliationDayState.Failed);
         viewModel.FailureMessage.Should().Be("The day could not be read.");
@@ -479,7 +479,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task AFailedDayShouldClearTheEmptyStateMessageTheEarlierDaySet()
+    public async Task AFailedDay_ShouldClearTheEmptyStateMessageTheEarlierDaySet_WhenTheNextDayFails()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(viewModel, Day());
@@ -488,20 +488,20 @@ public sealed class ViewModel_ReconciliationMainTests
         viewModel.EmptyStateMessage.Should().NotBeNullOrWhiteSpace();
 
         _preview
-            .Setup(preview => preview.PreviewDayAsync(Yesterday))
+            .Setup(preview => preview.PreviewDayAsync(s_yesterday))
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Failure<Model_ReconciliationDay>(
                     "The day could not be read."
                 )
             );
 
-        await viewModel.SelectDateAsync(Yesterday);
+        await viewModel.SelectDateAsync(s_yesterday);
 
         viewModel.EmptyStateMessage.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task AnAllMatchingDayShouldPointAtTheFilterUntilTheFilterIsChosen()
+    public async Task AnAllMatchingDay_ShouldPointAtTheFilter_UntilTheFilterIsChosen()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(
@@ -527,7 +527,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task LoadShouldReportTheEmptyStateForADayWithNoRows()
+    public async Task Load_ShouldReportTheEmptyState_ForADayWithNoRows()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(viewModel, Day());
@@ -540,7 +540,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task ADayOfCandidacySkipsShouldNotClaimTheOperatorSkippedIt()
+    public async Task ADayOfCandidacySkips_Should_NotClaimTheOperatorSkippedIt()
     {
         ViewModel_ReconciliationMain viewModel = Build();
 
@@ -552,7 +552,7 @@ public sealed class ViewModel_ReconciliationMainTests
             PartId = string.Empty,
             PurchaseOrderNumber = string.Empty,
             PurchaseOrderLineNumber = "1",
-            TransactionDate = Today,
+            TransactionDate = s_today,
             Quantity = 10,
             SavedLocation = "RECV",
             UnitOfMeasure = "EA",
@@ -580,7 +580,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task TheDaySummaryShouldCarryTheDayReconciledAndItsRunId()
+    public async Task TheDaySummary_ShouldCarryTheDayReconciledAndItsRunId_WhenTheDayHasARun()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         Model_ReconciliationDay day = Day(
@@ -590,7 +590,7 @@ public sealed class ViewModel_ReconciliationMainTests
         day.Run = new Model_ReconciliationRun
         {
             RunId = runId,
-            Day = Today,
+            Day = s_today,
             StartedAt = DateTime.Now,
             FinishedAt = DateTime.Now,
         };
@@ -599,13 +599,13 @@ public sealed class ViewModel_ReconciliationMainTests
         await viewModel.LoadSelectedDateAsync();
 
         // FR-049: the day reconciled and a copyable run id, on the page rather than in the log.
-        viewModel.DayHeaderText.Should().Be(Today.ToString("yyyy-MM-dd"));
+        viewModel.DayHeaderText.Should().Be(s_today.ToString("yyyy-MM-dd"));
         viewModel.RunIdentifier.Should().Be(runId.ToString("D"));
         viewModel.HasRunIdentifier.Should().BeTrue();
     }
 
     [Fact]
-    public async Task AFailedDayShouldClearTheDayAndTheRunIdTheStripShows()
+    public async Task AFailedDay_ShouldClearTheDayAndTheRunIdTheStripShows_WhenThePreviewFails()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         Model_ReconciliationDay good = Day(
@@ -614,7 +614,7 @@ public sealed class ViewModel_ReconciliationMainTests
         good.Run = new Model_ReconciliationRun
         {
             RunId = Guid.NewGuid(),
-            Day = Today,
+            Day = s_today,
             StartedAt = DateTime.Now,
             FinishedAt = DateTime.Now,
         };
@@ -624,21 +624,21 @@ public sealed class ViewModel_ReconciliationMainTests
         viewModel.HasRunIdentifier.Should().BeTrue();
 
         _preview
-            .Setup(preview => preview.PreviewDayAsync(Yesterday))
+            .Setup(preview => preview.PreviewDayAsync(s_yesterday))
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Failure<Model_ReconciliationDay>(
                     "The day could not be read."
                 )
             );
 
-        await viewModel.SelectDateAsync(Yesterday);
+        await viewModel.SelectDateAsync(s_yesterday);
 
         viewModel.RunIdentifier.Should().BeEmpty();
         viewModel.HasRunIdentifier.Should().BeFalse("the strip must not offer a copy action for no id");
     }
 
     [Fact]
-    public async Task AnAllSkippedDayShouldSayItWasSkippedRatherThanThatItMatches()
+    public async Task AnAllSkippedDay_ShouldSayItWasSkipped_RatherThanThatItMatches()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         Model_ReconciliationDay day = Day(
@@ -662,7 +662,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task ADisagreeingResidualShouldBeStatedOnThePageNotOnlyInALineReason()
+    public async Task ADisagreeingResidual_ShouldBeStatedOnThePageNotOnly_InALineReason()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         Model_ReconciliationDay day = Day(
@@ -680,7 +680,7 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public async Task AnAgreeingResidualShouldSayNothingOnThePage()
+    public async Task AnAgreeingResidual_ShouldSay_NothingOnThePage()
     {
         ViewModel_ReconciliationMain viewModel = Build();
         StubDay(
@@ -715,7 +715,7 @@ public sealed class ViewModel_ReconciliationMainTests
         );
 
     private static Model_ReconciliationDay Day(params Model_ReconciliationFinding[] findings) =>
-        Day(Today, findings);
+        Day(s_today, findings);
 
     private static Model_ReconciliationDay Day(
         DateOnly date,
@@ -754,7 +754,7 @@ public sealed class ViewModel_ReconciliationMainTests
             PartId = partId,
             PurchaseOrderNumber = purchaseOrderNumber,
             PurchaseOrderLineNumber = "1",
-            TransactionDate = Today,
+            TransactionDate = s_today,
             Quantity = 100,
             SavedLocation = "RECV",
             UnitOfMeasure = "EA",

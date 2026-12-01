@@ -20,7 +20,7 @@ public sealed class Dao_InforVisualReceiverOrderingTests
     }
 
     [SkippableFact]
-    public void GetRecentReceiversAsync_ShouldNeverIncreaseTheReceivedDateDownTheWindow()
+    public void GetRecentReceiversAsync_ShouldNeverIncreaseTheReceivedDateDownTheWindow_WhenTheSourceIsConfigured()
     {
         Skip.If(!_connection.IsConfigured, _connection.SkipReason);
         _connection.Rows.Count.Should().BeGreaterThan(1, "ordering needs at least two rows to mean anything");
@@ -41,7 +41,7 @@ public sealed class Dao_InforVisualReceiverOrderingTests
     }
 
     [SkippableFact]
-    public void GetRecentReceiversAsync_ShouldRunEqualDatesByReceiverNumberDescending()
+    public void GetRecentReceiversAsync_ShouldRunEqualDatesByReceiverNumberDescending_WhenTheSourceIsConfigured()
     {
         Skip.If(!_connection.IsConfigured, _connection.SkipReason);
 

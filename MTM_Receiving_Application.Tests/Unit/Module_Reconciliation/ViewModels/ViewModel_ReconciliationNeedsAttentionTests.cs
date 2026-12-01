@@ -20,12 +20,12 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reconciliation.ViewModels;
 /// </summary>
 public sealed class ViewModel_ReconciliationNeedsAttentionTests
 {
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.Today);
+    private static readonly DateOnly s_today = DateOnly.FromDateTime(DateTime.Today);
 
     private readonly Mock<IService_ReconciliationWriteService> _writeService = new();
 
     [Fact]
-    public void LoadShouldListOnlyUnresolvedLines()
+    public void Load_ShouldList_OnlyUnresolvedLines()
     {
         ViewModel_ReconciliationNeedsAttention viewModel = Build();
 
@@ -43,7 +43,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
     }
 
     [Fact]
-    public void ItemsShouldCarryTheReasonEvidenceAndRawDifference()
+    public void Items_ShouldCarryTheReasonEvidenceAndRawDifference_WhenAFindingNeedsAttention()
     {
         ViewModel_ReconciliationNeedsAttention viewModel = Build();
 
@@ -56,7 +56,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
     }
 
     [Fact]
-    public async Task SubmitShouldWriteThroughTheAcceptedLinePathAndMarkItManuallySet()
+    public async Task Submit_ShouldWriteThroughTheAcceptedLinePathAndMarkItManuallySet_WhenALocationIsChosen()
     {
         Model_ReconciliationFinding finding = Finding(
             Enum_ReconciliationOutcome.NotEnough,
@@ -90,7 +90,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
     }
 
     [Fact]
-    public async Task SubmitShouldLeaveUntouchedLinesCountedAsUnresolved()
+    public async Task Submit_ShouldLeaveUntouchedLinesCounted_AsUnresolved()
     {
         Model_ReconciliationFinding first = Finding(Enum_ReconciliationOutcome.NotEnough, 40m);
         Model_ReconciliationFinding second = Finding(Enum_ReconciliationOutcome.NotEnough, 20m);
@@ -111,7 +111,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
     }
 
     [Fact]
-    public async Task ARejectedWriteShouldKeepTheLineAndReportTheReason()
+    public async Task ARejectedWrite_ShouldKeepTheLineAndReportTheReason_WhenTheWriteServiceFails()
     {
         Model_ReconciliationFinding finding = Finding(Enum_ReconciliationOutcome.NotEnough, 40m);
 
@@ -157,7 +157,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
             PartId = "MMC0001000",
             PurchaseOrderNumber = "PO-066868",
             PurchaseOrderLineNumber = "1",
-            TransactionDate = Today,
+            TransactionDate = s_today,
             Quantity = 100,
             SavedLocation = "RECV",
             UnitOfMeasure = "EA",

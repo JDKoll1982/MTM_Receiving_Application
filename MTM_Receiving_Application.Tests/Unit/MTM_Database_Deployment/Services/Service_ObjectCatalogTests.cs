@@ -86,7 +86,7 @@ public sealed class Service_ObjectCatalogTests : IDisposable
     }
 
     [Fact]
-    public void LoadObjects_ShouldRecurseIntoProcedureSubfoldersButNotIntoFlatFolders()
+    public void LoadObjects__ShouldRecurse_IntoProcedureSubfoldersButNotIntoFlatFolders()
     {
         WriteFile("StoredProcedures/Dunnage/sp_Dunnage_Types_Insert.sql");
         WriteFile("Schemas/Nested/05_Table_unreachable.sql");
@@ -98,7 +98,7 @@ public sealed class Service_ObjectCatalogTests : IDisposable
     }
 
     [Fact]
-    public void LoadObjects_ShouldIgnoreNonSqlFiles()
+    public void LoadObjects__ShouldIgnoreNonSqlFiles_WhenTheFolderHoldsNonSqlFiles()
     {
         WriteFile("Schemas/04_Table_dunnage_types.sql");
         WriteFile("Schemas/notes.txt");

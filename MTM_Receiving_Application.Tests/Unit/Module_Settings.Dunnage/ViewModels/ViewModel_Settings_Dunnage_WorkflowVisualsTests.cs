@@ -12,7 +12,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Dunnage.ViewModel
 public sealed class ViewModel_Settings_Dunnage_WorkflowVisualsTests
 {
     [Fact]
-    public async Task Constructor_ShouldLoadSavedWorkflowVisualSettings()
+    public async Task Constructor_ShouldLoadSavedWorkflowVisualSettings_WhenSettingsWereSaved()
     {
         var dunnageSettings = CreateDunnageSettingsMock(
             new Dictionary<string, bool>
@@ -34,7 +34,7 @@ public sealed class ViewModel_Settings_Dunnage_WorkflowVisualsTests
     }
 
     [Fact]
-    public async Task SaveAsync_ShouldPersistAllWorkflowVisualFlags()
+    public async Task SaveAsync_ShouldPersistAllWorkflowVisualFlags_WhenEveryFlagChanges()
     {
         var dunnageSettings = CreateDunnageSettingsMock();
         var viewModel = CreateViewModel(dunnageSettings: dunnageSettings);
@@ -86,7 +86,7 @@ public sealed class ViewModel_Settings_Dunnage_WorkflowVisualsTests
     }
 
     [Fact]
-    public async Task ResetAsync_ShouldResetAllSettingsAndReloadDefaults()
+    public async Task ResetAsync_ShouldResetAllSettingsAndReloadDefaults_WhenDefaultsAreReapplied()
     {
         var workflowValues = new Dictionary<string, bool>
         {

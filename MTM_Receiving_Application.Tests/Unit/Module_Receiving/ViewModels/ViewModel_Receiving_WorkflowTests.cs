@@ -15,7 +15,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 public sealed class ViewModel_Receiving_WorkflowTests
 {
     [Fact]
-    public async Task Constructor_ShouldLoadClearLabelDataAvailability()
+    public async Task Constructor_ShouldLoadClearLabelDataAvailability_WhenLabelDataIsActive()
     {
         var workflow = CreateWorkflowMock();
         workflow.Setup(service => service.HasActiveLabelDataAsync()).ReturnsAsync(true);
@@ -27,7 +27,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
     }
 
     [Fact]
-    public async Task StepChanged_ShouldRefreshClearLabelDataAvailability()
+    public async Task StepChanged_ShouldRefreshClearLabelDataAvailability_WhenTheStepChanges()
     {
         var workflow = CreateWorkflowMock();
         Enum_ReceivingWorkflowStep currentStep = Enum_ReceivingWorkflowStep.ManualEntry;
@@ -51,7 +51,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
     }
 
     [Fact]
-    public async Task StepChanged_ShouldExposeHeaderContextSubtitle()
+    public async Task StepChanged_ShouldExposeHeaderContextSubtitle_WhenTheStepBecomesReview()
     {
         var workflow = CreateWorkflowMock();
         Enum_ReceivingWorkflowStep currentStep = Enum_ReceivingWorkflowStep.ManualEntry;

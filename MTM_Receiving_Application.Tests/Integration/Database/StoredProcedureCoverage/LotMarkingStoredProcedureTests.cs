@@ -52,7 +52,7 @@ public sealed class LotMarkingStoredProcedureTests : StoredProcedureTestBase, IA
     }
 
     [SkippableFact]
-    public async Task PartScope_ShouldUpsertSearchDisableAndDelete()
+    public async Task PartScope_ShouldUpsertSearchDisableAndDelete_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
@@ -95,7 +95,7 @@ public sealed class LotMarkingStoredProcedureTests : StoredProcedureTestBase, IA
     }
 
     [SkippableFact]
-    public async Task LotMarkings_ShouldInsertResolveLockUpdateAndDelete()
+    public async Task LotMarkings_ShouldInsertResolveLockUpdateAndDelete_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
@@ -221,7 +221,7 @@ public sealed class LotMarkingStoredProcedureTests : StoredProcedureTestBase, IA
     }
 
     [SkippableFact]
-    public async Task UnmarkedLotMarkings_ShouldPreviewThenFillInTheMarking()
+    public async Task UnmarkedLotMarkings_ShouldPreviewThenFillInTheMarking_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 

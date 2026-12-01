@@ -64,7 +64,7 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
         new(dunnageService, new Mock<IService_LoggingUtility>().Object);
 
     [Fact]
-    public async Task LoadDunnageGroupsAsync_ShouldGroupPartsByTypeAndResolveCustomFieldValues()
+    public async Task LoadDunnageGroupsAsync__ShouldGroupParts_ByTypeAndResolveCustomFieldValues()
     {
         var customFields = new List<Model_CustomFieldDefinition>
         {
@@ -123,7 +123,7 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
     }
 
     [Fact]
-    public async Task BuildBookAsync_ShouldIncludeCoverAndTableOfContentsWithPageNumbers()
+    public async Task BuildBookAsync__Should_IncludeCoverAndTableOfContentsWithPageNumbers()
     {
         var dunnageService = CreateDunnageServiceMock(
             [CreateType(1, "Pallets")],
@@ -151,7 +151,7 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
     }
 
     [Fact]
-    public async Task BuildBookAsync_ShouldExcludeUnselectedEntries()
+    public async Task BuildBookAsync__ShouldExcludeUnselectedEntries_WhenSomeEntriesAreUnselected()
     {
         var dunnageService = CreateDunnageServiceMock(
             [CreateType(1, "Pallets")],

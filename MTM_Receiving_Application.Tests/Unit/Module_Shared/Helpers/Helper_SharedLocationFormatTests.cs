@@ -30,7 +30,7 @@ public sealed class Helper_SharedLocationFormatTests
     [InlineData("VA0-1", "V-A0-01")]
     [InlineData("VAA01", "VA-A0-01")]
     [InlineData("VA01", "V-A0-01")]
-    public void Sanitize_ShouldNormalizeThreeSegmentLayouts(string rawInput, string expected)
+    public void Sanitize_ShouldNormalizeThreeSegmentLayouts_ForEachThreeSegmentLocation(string rawInput, string expected)
     {
         Helper_SharedLocationFormat.Sanitize(rawInput).Should().Be(expected);
     }
@@ -41,7 +41,7 @@ public sealed class Helper_SharedLocationFormatTests
     [InlineData("Va001", "V-A0-01")]
     [InlineData("V-A001", "V-A0-01")]
     [InlineData("VA0-01", "V-A0-01")]
-    public void Sanitize_ShouldNormalizeEveryDocumentedVaVariant(
+    public void Sanitize_ShouldNormalizeEveryDocumentedVaVariant_ForEachDocumentedVariant(
         string rawInput,
         string expected
     )
@@ -65,7 +65,7 @@ public sealed class Helper_SharedLocationFormatTests
     [InlineData("W04", "W-04")]
     [InlineData("W-4", "W-04")]
     [InlineData("T-00", "T-00")]
-    public void Sanitize_ShouldNormalizeTwoSegmentLayouts(string rawInput, string expected)
+    public void Sanitize_ShouldNormalizeTwoSegmentLayouts_ForEachTwoSegmentLocation(string rawInput, string expected)
     {
         Helper_SharedLocationFormat.Sanitize(rawInput).Should().Be(expected);
     }
@@ -100,7 +100,7 @@ public sealed class Helper_SharedLocationFormatTests
     [InlineData("RECV", "RECV")]
     [InlineData("recv", "RECV")]
     [InlineData("  recv  ", "RECV")]
-    public void FormatOrPassThrough_ShouldReturnCanonicalValueOrUppercaseInput(
+    public void FormatOrPassThrough__ShouldReturnCanonicalValueOrUppercase_Input(
         string rawInput,
         string expected
     )

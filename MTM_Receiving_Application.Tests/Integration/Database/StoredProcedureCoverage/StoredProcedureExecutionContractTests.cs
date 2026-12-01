@@ -37,7 +37,7 @@ public sealed class StoredProcedureExecutionContractTests
     }
 
     [SkippableFact]
-    public void SqlTree_ShouldDeployWithoutFailures()
+    public void SqlTree_ShouldDeployWithoutFailures_WhenTheDatabaseIsAvailable()
     {
         SkipDatabase();
 
@@ -47,7 +47,7 @@ public sealed class StoredProcedureExecutionContractTests
     }
 
     [SkippableFact]
-    public async Task DeployedSchema_ShouldHoldEveryProcedureInTheTree()
+    public async Task DeployedSchema_ShouldHoldEveryProcedureInTheTree_WhenTheDatabaseIsAvailable()
     {
         SkipDatabase();
 

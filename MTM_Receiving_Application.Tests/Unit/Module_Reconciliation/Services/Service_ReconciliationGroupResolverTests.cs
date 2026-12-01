@@ -17,7 +17,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reconciliation.Services;
 /// </summary>
 public sealed class Service_ReconciliationGroupResolverTests
 {
-    private static readonly DateOnly WorkingDay = new(2026, 11, 12);
+    private static readonly DateOnly s_workingDay = new(2026, 11, 12);
 
     private readonly Mock<IService_ReconciliationNonPurchaseOrderResolver> _nonPurchaseOrderResolver =
         new();
@@ -57,7 +57,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     }
 
     [Fact]
-    public void ResolveShouldMakeOneGroupOfOnePurchaseOrderAndPartOnOneDay()
+    public void Resolve_ShouldMake_OneGroupOfOnePurchaseOrderAndPartOnOneDay()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [Row("PO-066868", 1_000), Row("PO-066868", 2_000)]
@@ -70,7 +70,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     }
 
     [Fact]
-    public void ResolveShouldMakeTwoGroupsWhenThePurchaseOrderDiffersOnTheSameDay()
+    public void Resolve_ShouldMakeTwoGroups_WhenThePurchaseOrderDiffersOnTheSameDay()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [Row("PO-066868", 1_000), Row("PO-066914", 1_000)]
@@ -80,12 +80,12 @@ public sealed class Service_ReconciliationGroupResolverTests
     }
 
     [Fact]
-    public void ResolveShouldMakeTwoGroupsWhenTheDayDiffers()
+    public void Resolve_ShouldMakeTwoGroups_WhenTheDayDiffers()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [
                 Row("PO-066868", 1_000),
-                Row("PO-066868", 1_000, day: WorkingDay.AddDays(-1)),
+                Row("PO-066868", 1_000, day: s_workingDay.AddDays(-1)),
             ]
         );
 
@@ -93,7 +93,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     }
 
     [Fact]
-    public void ResolveShouldReconcileCurrentLabelAndHistoryRowsTogether()
+    public void Resolve_ShouldReconcileCurrentLabelAndHistoryRows_Together()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [
@@ -107,7 +107,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     }
 
     [Fact]
-    public void ResolveShouldRouteNonPurchaseOrderRowsToTheInjectedResolver()
+    public void Resolve_ShouldRouteNonPurchaseOrderRowsToThe_InjectedResolver()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [Row("PO-066868", 1_000), NonPurchaseOrderRow("ACME STEEL")]
@@ -122,7 +122,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     }
 
     [Fact]
-    public void ResolveShouldNotGroupARowThatFailsCandidacy()
+    public void Resolve_Should_NotGroupARowThatFailsCandidacy()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [Row("PO-066868", 1_000), Row("NOT-A-PO", 1_000)]
@@ -143,7 +143,7 @@ public sealed class Service_ReconciliationGroupResolverTests
             PartId = "MMC0001000",
             PurchaseOrderNumber = purchaseOrderNumber,
             PurchaseOrderLineNumber = "1",
-            TransactionDate = day ?? WorkingDay,
+            TransactionDate = day ?? s_workingDay,
             Quantity = quantity,
             SavedLocation = "RECV",
             UnitOfMeasure = "EA",
@@ -154,7 +154,7 @@ public sealed class Service_ReconciliationGroupResolverTests
         {
             PartId = "MMC0001000",
             PurchaseOrderNumber = string.Empty,
-            TransactionDate = WorkingDay,
+            TransactionDate = s_workingDay,
             Quantity = 500,
             SavedLocation = "RECV",
             VendorName = vendor,

@@ -121,22 +121,34 @@ public class {ClassName}_Tests
 
 ### Test Method Naming
 
-Use descriptive names that explain what is being tested:
+The convention scanner enforces **three underscore-separated parts** on every test method. Use the
+result-first shape:
 
 ```csharp
-[Fact]
-public void MethodName_Scenario_ExpectedBehavior()
+public void MethodUnderTest_ShouldExpectedResult_WhenCondition()
 
 // Examples:
-[Fact]
-public void InsertReceivingLine_ValidData_ReturnsSuccess()
+public void InsertReceivingLine_ShouldReturnSuccess_WhenTheDataIsValid()
 
-[Fact]
-public void LoadData_EmptyDatabase_ReturnsEmptyList()
+public void LoadData_ShouldReturnAnEmptyList_WhenTheDatabaseIsEmpty()
 
-[Fact]
-public void ValidateInput_NullValue_ThrowsArgumentNullException()
+public void ValidateInput_ShouldThrowArgumentNullException_WhenTheValueIsNull()
 ```
+
+Two further shapes satisfy the rule without inventing a condition:
+
+- **Scope form** — when the third part is a range or location rather than a condition:
+  `Sanitize_ShouldNormalizeTwoSegmentLayouts_ForEachTwoSegmentLocation`.
+- **Theory form** — for data-driven tests the case table is the condition:
+  `TryEvaluate_ShouldApplyStandardPrecedence_ForEachExpression`.
+
+Rules that are easy to get wrong:
+
+- Never write `MethodName_Scenario_ExpectedBehavior`; the result must come second, not third.
+- Never write a two-part name such as `CardsPerSheet_ShouldBeEight`.
+- Never generate a `_When…` suffix you did not read out of the arrange block. A guessed scenario is
+  worse than a scope-form third part, because it lies about what the test sets up.
+- Two tests in one file may never share a name.
 
 ### Unit Test Template
 
@@ -669,6 +681,6 @@ dotnet watch test
 
 ---
 
-**Last Updated**: January 11, 2026
+**Last Updated**: December 1, 2026
 **Framework**: xUnit 2.9.3
 **Target**: .NET 10 (net10.0-windows10.0.22621.0)

@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_OutsideService.ViewModels;
 public class ViewModel_OutsideService_WaitlistTests
 {
     [Fact]
-    public async Task MarkSelectedLineCompleteAsync_ShouldMarkSetupLineComplete()
+    public async Task MarkSelectedLineCompleteAsync__ShouldMarkSetupLineComplete_WhenALineIsSelected()
     {
         var outsideServiceMock = new Mock<IService_OutsideService>();
         outsideServiceMock

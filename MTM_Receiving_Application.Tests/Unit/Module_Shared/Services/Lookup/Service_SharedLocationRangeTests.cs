@@ -105,7 +105,7 @@ public sealed class Service_SharedLocationRangeTests
     }
 
     [Fact]
-    public async Task ResolveRangeAsync_ShouldOrderAndDeduplicateLocations()
+    public async Task ResolveRangeAsync__ShouldOrderAndDeduplicateLocations_WhenTheSourceRepeatsLocations()
     {
         var inforVisual = new Mock<IService_InforVisual>();
         inforVisual

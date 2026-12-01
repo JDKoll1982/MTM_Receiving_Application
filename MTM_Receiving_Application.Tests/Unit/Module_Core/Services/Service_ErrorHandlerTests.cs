@@ -8,10 +8,10 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Core.Services;
 public sealed class Service_ErrorHandlerTests
 {
     [Fact]
-    public void BuildDaoDialogTitle_ShouldConvertMethodNameIntoFriendlyAction()
+    public void BuildDaoDialogTitle__ShouldConvertMethodName_IntoFriendlyAction()
     {
         var title = InvokePrivateStatic<string>(
-            nameof(BuildDaoDialogTitle_ShouldConvertMethodNameIntoFriendlyAction),
+            nameof(BuildDaoDialogTitle__ShouldConvertMethodName_IntoFriendlyAction),
             "BuildDaoDialogTitle",
             "DeleteTypeAsync",
             Enum_ErrorSeverity.Error
@@ -21,13 +21,13 @@ public sealed class Service_ErrorHandlerTests
     }
 
     [Fact]
-    public void BuildDaoDialogMessage_ShouldReturnUserFacingMessageWithoutWrapper()
+    public void BuildDaoDialogMessage__ShouldReturnUserFacingMessage_WithoutWrapper()
     {
         const string rawMessage =
             "This type can't be deleted because 2 parts still use it. Reassign or delete those parts first.";
 
         var message = InvokePrivateStatic<string>(
-            nameof(BuildDaoDialogMessage_ShouldReturnUserFacingMessageWithoutWrapper),
+            nameof(BuildDaoDialogMessage__ShouldReturnUserFacingMessage_WithoutWrapper),
             "BuildDaoDialogMessage",
             rawMessage
         );
@@ -36,10 +36,10 @@ public sealed class Service_ErrorHandlerTests
     }
 
     [Fact]
-    public void BuildDaoLogMessage_ShouldPreserveTechnicalOperationName()
+    public void BuildDaoLogMessage__ShouldPreserveTechnicalOperationName_WhenTheMessageIsUserFacing()
     {
         var logMessage = InvokePrivateStatic<string>(
-            nameof(BuildDaoLogMessage_ShouldPreserveTechnicalOperationName),
+            nameof(BuildDaoLogMessage__ShouldPreserveTechnicalOperationName_WhenTheMessageIsUserFacing),
             "BuildDaoLogMessage",
             "DeleteTypeAsync",
             "This type can't be deleted because 2 parts still use it."

@@ -45,7 +45,7 @@ public sealed class ViewModel_Dunnage_TypeSelectionViewModelTests
     }
 
     [Fact]
-    public async Task ChangingSortOption_ShouldPersistSelectionAndReorderDisplayedTypes()
+    public async Task ChangingSortOption_ShouldPersistSelectionAndReorderDisplayedTypes_WhenADifferentSortIsPicked()
     {
         var dunnageService = CreateDunnageServiceMock(CreateTypes(), CreateLoads());
         var dunnageSettings = CreateSettingsMock("Name (A-Z)");
@@ -82,7 +82,7 @@ public sealed class ViewModel_Dunnage_TypeSelectionViewModelTests
     [InlineData("Last Used", new[] { "Bravo", "Charlie", "Alpha", "Delta" })]
     [InlineData("Newest Added", new[] { "Delta", "Bravo", "Charlie", "Alpha" })]
     [InlineData("Recently Updated", new[] { "Charlie", "Delta", "Alpha", "Bravo" })]
-    public async Task SortOptions_ShouldReturnExpectedTypeOrder(
+    public async Task SortOptions_ShouldReturnExpectedTypeOrder_ForEachSortOption(
         string sortOption,
         string[] expectedOrder
     )
@@ -129,7 +129,7 @@ public sealed class ViewModel_Dunnage_TypeSelectionViewModelTests
     }
 
     [Fact]
-    public async Task SelectTypeAsync_ShouldUpdateWorkflowSessionAndNavigate()
+    public async Task SelectTypeAsync_ShouldUpdateWorkflowSessionAndNavigate_WhenATypeIsChosen()
     {
         var workflow = new Mock<IService_DunnageWorkflow>();
         var session = new Model_DunnageSession();
@@ -149,7 +149,7 @@ public sealed class ViewModel_Dunnage_TypeSelectionViewModelTests
     }
 
     [Fact]
-    public void BuildSavedRowRewriteWarning_ShouldDescribeNameAndIconChanges()
+    public void BuildSavedRowRewriteWarning_ShouldDescribeNameAndIconChanges_WhenBothNameAndIconChange()
     {
         var message = InvokeSavedRowRewriteWarning(
             "Bins",
@@ -196,7 +196,7 @@ public sealed class ViewModel_Dunnage_TypeSelectionViewModelTests
     }
 
     [Fact]
-    public void BuildTypeDeleteWarning_ShouldListAffectedCounts()
+    public void BuildTypeDeleteWarning_ShouldListAffectedCounts_WhenTheTypeHasDependentRows()
     {
         var message = InvokeTypeDeleteWarning(
             "Bins",

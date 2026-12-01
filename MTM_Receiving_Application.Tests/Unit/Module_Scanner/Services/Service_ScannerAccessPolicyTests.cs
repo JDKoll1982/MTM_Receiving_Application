@@ -121,7 +121,7 @@ public sealed class Service_ScannerAccessPolicyTests
     }
 
     [Fact]
-    public async Task SaveAllowedEmployeeNumbersAsync_ShouldPersistDistinctSortedArray()
+    public async Task SaveAllowedEmployeeNumbersAsync__ShouldPersistDistinctSortedArray_WhenDuplicatesAreSupplied()
     {
         string? capturedValue = null;
         var settingsCore = new Mock<IService_SettingsCoreFacade>();

@@ -21,13 +21,13 @@ public sealed class Service_ReconciliationDayReaderTests
     private const string DummyConnectionString =
         "Server=172.16.1.104;Database=test;Uid=test;Pwd=test;Connection Timeout=1;";
 
-    private static readonly DateOnly WorkingDay = new(2026, 11, 12);
+    private static readonly DateOnly s_workingDay = new(2026, 11, 12);
 
     [Fact]
-    public async Task GetDayShouldExcludeReprintsAndReportTheCount()
+    public async Task GetDay_ShouldExcludeReprintsAndReportTheCount_WhenTheDayHasReprints()
     {
         var dao = new Mock<Dao_ReconciliationReceivingRows>(DummyConnectionString, Mock.Of<IService_LoggingUtility>());
-        dao.Setup(instance => instance.GetDayRowsAsync(WorkingDay))
+        dao.Setup(instance => instance.GetDayRowsAsync(s_workingDay))
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(
                     new List<Model_ReconciliationRow>
@@ -40,7 +40,7 @@ public sealed class Service_ReconciliationDayReaderTests
 
         var reader = new Service_ReconciliationDayReader(dao.Object);
 
-        Model_Dao_Result<Model_ReconciliationDay> result = await reader.GetDayAsync(WorkingDay);
+        Model_Dao_Result<Model_ReconciliationDay> result = await reader.GetDayAsync(s_workingDay);
 
         result.IsSuccess.Should().BeTrue();
         result.Data!.Rows.Should().ContainSingle();
@@ -51,24 +51,24 @@ public sealed class Service_ReconciliationDayReaderTests
     }
 
     [Fact]
-    public async Task GetDayShouldReportNoActivityWhenTheDayHasNoRows()
+    public async Task GetDay_ShouldReportNoActivity_WhenTheDayHasNoRows()
     {
         var dao = new Mock<Dao_ReconciliationReceivingRows>(DummyConnectionString, Mock.Of<IService_LoggingUtility>());
-        dao.Setup(instance => instance.GetDayRowsAsync(WorkingDay))
+        dao.Setup(instance => instance.GetDayRowsAsync(s_workingDay))
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(new List<Model_ReconciliationRow>())
             );
 
         var reader = new Service_ReconciliationDayReader(dao.Object);
 
-        Model_Dao_Result<Model_ReconciliationDay> result = await reader.GetDayAsync(WorkingDay);
+        Model_Dao_Result<Model_ReconciliationDay> result = await reader.GetDayAsync(s_workingDay);
 
         result.Data!.HasActivity.Should().BeFalse();
         result.Data.Rows.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task GetActivityDatesShouldComeFromTheRangeQuery()
+    public async Task GetActivityDates_ShouldCome_FromTheRangeQuery()
     {
         var dao = new Mock<Dao_ReconciliationReceivingRows>(DummyConnectionString, Mock.Of<IService_LoggingUtility>());
         dao.Setup(instance =>
@@ -76,7 +76,7 @@ public sealed class Service_ReconciliationDayReaderTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(
-                    new List<DateOnly> { new(2026, 11, 5), WorkingDay }
+                    new List<DateOnly> { new(2026, 11, 5), s_workingDay }
                 )
             );
 
@@ -91,11 +91,11 @@ public sealed class Service_ReconciliationDayReaderTests
     }
 
     [Fact]
-    public async Task FindNearestActiveDayShouldAnswerTheNearestDayInEitherDirection()
+    public async Task FindNearestActiveDay_ShouldAnswerTheNearestDay_InEitherDirection()
     {
         var dao = new Mock<Dao_ReconciliationReceivingRows>(DummyConnectionString, Mock.Of<IService_LoggingUtility>());
         dao.Setup(instance =>
-                instance.GetActivityDatesAsync(It.IsAny<DateOnly>(), WorkingDay.AddDays(-1))
+                instance.GetActivityDatesAsync(It.IsAny<DateOnly>(), s_workingDay.AddDays(-1))
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(
@@ -103,7 +103,7 @@ public sealed class Service_ReconciliationDayReaderTests
                 )
             );
         dao.Setup(instance =>
-                instance.GetActivityDatesAsync(WorkingDay.AddDays(1), It.IsAny<DateOnly>())
+                instance.GetActivityDatesAsync(s_workingDay.AddDays(1), It.IsAny<DateOnly>())
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(new List<DateOnly> { new(2026, 11, 14) })
@@ -111,8 +111,8 @@ public sealed class Service_ReconciliationDayReaderTests
 
         var reader = new Service_ReconciliationDayReader(dao.Object);
 
-        Model_Dao_Result<DateOnly?> earlier = await reader.FindNearestActiveDayAsync(WorkingDay, -1);
-        Model_Dao_Result<DateOnly?> later = await reader.FindNearestActiveDayAsync(WorkingDay, 1);
+        Model_Dao_Result<DateOnly?> earlier = await reader.FindNearestActiveDayAsync(s_workingDay, -1);
+        Model_Dao_Result<DateOnly?> later = await reader.FindNearestActiveDayAsync(s_workingDay, 1);
 
         earlier.Data.Should().Be(new DateOnly(2026, 11, 10));
         later.Data.Should().Be(new DateOnly(2026, 11, 14));
@@ -124,7 +124,7 @@ public sealed class Service_ReconciliationDayReaderTests
     }
 
     [Fact]
-    public async Task FindNearestActiveDayShouldReturnNullWhenTheRangeIsExhausted()
+    public async Task FindNearestActiveDay_ShouldReturnNull_WhenTheRangeIsExhausted()
     {
         var dao = new Mock<Dao_ReconciliationReceivingRows>(DummyConnectionString, Mock.Of<IService_LoggingUtility>());
         dao.Setup(instance =>
@@ -134,7 +134,7 @@ public sealed class Service_ReconciliationDayReaderTests
 
         var reader = new Service_ReconciliationDayReader(dao.Object);
 
-        Model_Dao_Result<DateOnly?> result = await reader.FindNearestActiveDayAsync(WorkingDay, 1);
+        Model_Dao_Result<DateOnly?> result = await reader.FindNearestActiveDayAsync(s_workingDay, 1);
 
         result.Data.Should().BeNull();
     }
@@ -145,7 +145,7 @@ public sealed class Service_ReconciliationDayReaderTests
             PartId = "MMC0001000",
             PurchaseOrderNumber = "PO-066868",
             PurchaseOrderLineNumber = "1",
-            TransactionDate = WorkingDay,
+            TransactionDate = s_workingDay,
             Quantity = quantity,
             SavedLocation = "RECV",
             IsReprint = isReprint,

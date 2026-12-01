@@ -47,7 +47,7 @@ public sealed class Model_ConnectionSettingsTests
     }
 
     [Fact]
-    public void ResolveAvailableDatabases_ShouldIgnoreBlanksAndCaseDuplicates()
+    public void ResolveAvailableDatabases__ShouldIgnoreBlanksAndCaseDuplicates_WhenTheListHasBlanksAndDuplicates()
     {
         var settings = new Model_ConnectionSettings
         {

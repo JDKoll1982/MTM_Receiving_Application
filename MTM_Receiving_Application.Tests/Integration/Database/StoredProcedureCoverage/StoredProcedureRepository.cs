@@ -1,4 +1,4 @@
-using System.Net.Sockets;
+﻿using System.Net.Sockets;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using MTM_Database_Deployment.Models;
@@ -13,15 +13,15 @@ namespace MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCo
 /// </summary>
 internal static partial class StoredProcedureRepository
 {
-    private static readonly string[] SqlRootSegments = ["Database", "Database_Deployment", "Sql_Files"];
+    private static readonly string[] s_sqlRootSegments = ["Database", "Database_Deployment", "Sql_Files"];
 
-    private static readonly string[] ConnectionStringVariables =
+    private static readonly string[] s_connectionStringVariables =
     [
         "MTM_TEST_MYSQL_CONNECTION_STRING",
         "MTM_MYSQL_CONNECTION_STRING",
     ];
 
-    private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan s_probeTimeout = TimeSpan.FromSeconds(2);
 
     /// <summary>
     /// Walks up from the test output folder to the folder that holds the solution and database tree.
@@ -31,7 +31,7 @@ internal static partial class StoredProcedureRepository
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null)
         {
-            if (Directory.Exists(Path.Combine([directory.FullName, .. SqlRootSegments])))
+            if (Directory.Exists(Path.Combine([directory.FullName, .. s_sqlRootSegments])))
             {
                 return directory.FullName;
             }
@@ -45,7 +45,7 @@ internal static partial class StoredProcedureRepository
     public static string? ResolveSqlRoot()
     {
         var root = ResolveRepositoryRoot();
-        return root is null ? null : Path.Combine([root, .. SqlRootSegments]);
+        return root is null ? null : Path.Combine([root, .. s_sqlRootSegments]);
     }
 
     public static IReadOnlyList<Model_SqlObject> LoadSqlObjects()
@@ -118,7 +118,7 @@ internal static partial class StoredProcedureRepository
     /// </summary>
     public static ResolvedConnection ResolveServer()
     {
-        foreach (var variable in ConnectionStringVariables)
+        foreach (var variable in s_connectionStringVariables)
         {
             var configured = Environment.GetEnvironmentVariable(variable);
             if (!string.IsNullOrWhiteSpace(configured))
@@ -228,7 +228,7 @@ internal static partial class StoredProcedureRepository
         try
         {
             using var client = new TcpClient();
-            return client.ConnectAsync(server, port).Wait(ProbeTimeout) && client.Connected;
+            return client.ConnectAsync(server, port).Wait(s_probeTimeout) && client.Connected;
         }
         catch (Exception exception) when (exception is SocketException or AggregateException)
         {

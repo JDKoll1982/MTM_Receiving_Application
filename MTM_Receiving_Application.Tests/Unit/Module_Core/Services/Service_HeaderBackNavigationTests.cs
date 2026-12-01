@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Core.Services;
 public sealed class Service_HeaderBackNavigationTests
 {
     [Fact]
-    public async Task RegisterBackAction_ShouldExposeAndExecuteBackAction()
+    public async Task RegisterBackAction__ShouldExposeAndExecuteBackAction_WhenABackActionIsRegistered()
     {
         var service = new Service_HeaderBackNavigation();
         var actionExecuted = false;
@@ -29,7 +29,7 @@ public sealed class Service_HeaderBackNavigationTests
     }
 
     [Fact]
-    public void ClearBackAction_ShouldHideBackButton()
+    public void ClearBackAction__ShouldHideBackButton_AfterABackActionWasRegistered()
     {
         var service = new Service_HeaderBackNavigation();
 

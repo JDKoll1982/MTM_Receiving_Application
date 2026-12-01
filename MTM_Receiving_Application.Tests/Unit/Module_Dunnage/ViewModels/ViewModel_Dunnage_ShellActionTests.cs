@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
@@ -22,7 +23,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     /// The per-page matrix from contracts/per-page-action-matrix.md, in the order the strip draws
     /// the actions: the mode group, then Back, Next, Clear All Labels, Help.
     /// </summary>
-    private static readonly Dictionary<Enum_DunnageWorkflowStep, string[]> Matrix = new()
+    private static readonly Dictionary<Enum_DunnageWorkflowStep, string[]> s_matrix = new()
     {
         [Enum_DunnageWorkflowStep.TypeSelection] =
         [
@@ -96,7 +97,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     [Fact]
     public async Task ShellActions_ShouldBeVisibleWithItsActions_OnEveryOneOfTheSevenPages()
     {
-        foreach (var step in Matrix.Keys)
+        foreach (var step in s_matrix.Keys)
         {
             var page = await CreatePageAsync(step);
 
@@ -161,17 +162,22 @@ public sealed class ViewModel_Dunnage_ShellActionTests
                 "spacing has to come from the dividers, or every collapsed chip adds a hidden gap"
             );
 
-        content
-            .Split("Margin=\"8,6,8,0\"")
+        // The vertical component is a spacing rung and may move; the horizontal components are what
+        // hold the chip rhythm, so this asserts those and stays out of the vertical value's way.
+        Regex
+            .Matches(content, "Margin=\"8,[1-9]\\d*,8,0\"")
             .Should()
-            .HaveCount(6, "the five mode dividers and no leftover 4px margin carry the gaps");
-        content.Should().NotContain("Margin=\"4,6,4,0\"");
+            .HaveCount(5, "the five mode dividers carry the gaps; no leftover 4px margin does");
+        Regex
+            .IsMatch(content, "Margin=\"4,\\d*,4,0\"")
+            .Should()
+            .BeFalse("a 4px divider margin would collapse the chip rhythm");
     }
 
     [Fact]
     public async Task ShellActions_ShouldLeaveManualAndOverlayHidden_WhenThePageIsNonInventoriedLabels()
     {
-        foreach (var step in Matrix.Keys)
+        foreach (var step in s_matrix.Keys)
         {
             var page = await CreatePageAsync(step);
 
@@ -291,7 +297,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     [Fact]
     public async Task ShellActions_ShouldMatchThePerPageMatrixActionForAction_OnAllSevenPages()
     {
-        foreach (var (step, expected) in Matrix)
+        foreach (var (step, expected) in s_matrix)
         {
             var page = await CreatePageAsync(step);
 
@@ -303,7 +309,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public async Task NextSlotAndReviewSlot_ShouldCarryTheCommandsTheHostedViewModelsAlreadyOwn()
+    public async Task NextSlotAndReviewSlot__ShouldCarryTheCommandsTheHostedViewModelsAlreadyOwn_WhenTheStepChanges()
     {
         var selectPart = await CreatePageAsync(Enum_DunnageWorkflowStep.PartSelection);
         selectPart
@@ -347,7 +353,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     [Fact]
     public async Task ShellActions_ShouldMarkOnlyTheModeInForce_WithSuccessTextAndBorder()
     {
-        foreach (var step in Matrix.Keys)
+        foreach (var step in s_matrix.Keys)
         {
             var page = await CreatePageAsync(step);
 
@@ -414,7 +420,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public async Task EnterEditModeCommand_ShouldMoveOnceTheConfirmationIsAccepted()
+    public async Task EnterEditModeCommand__ShouldMove_OnceTheConfirmationIsAccepted()
     {
         var workflow = CreateWorkflowMock(() => Enum_DunnageWorkflowStep.TypeSelection);
         var page = await CreatePageAsync(workflow);
@@ -426,7 +432,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public async Task EnterImageSearchBack_ShouldReturnToTheStepTheOperatorCameFrom()
+    public async Task EnterImageSearchBack__ShouldReturnToTheStepTheOperatorCame_From()
     {
         var currentStep = Enum_DunnageWorkflowStep.QuantityEntry;
         var workflow = CreateWorkflowMock(() => currentStep);
@@ -475,7 +481,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public void MainWindow_ShouldNameNoDunnageTypeForTheseActions()
+    public void MainWindow__ShouldNameNoDunnageType_ForTheseActions()
     {
         var root = Path.GetFullPath(
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..")

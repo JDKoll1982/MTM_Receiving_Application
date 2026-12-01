@@ -21,11 +21,11 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
 {
     private const string TestConnectionString = "TEST-connection";
 
-    private static readonly DateTime RangeStart = new(2026, 9, 1);
-    private static readonly DateTime RangeEnd = new(2026, 10, 1);
+    private static readonly DateTime s_rangeStart = new(2026, 9, 1);
+    private static readonly DateTime s_rangeEnd = new(2026, 10, 1);
 
     private static Model_Tool_ReceivingAnalyticsAppFilter CreateFilter() =>
-        new() { StartDate = RangeStart, EndDate = RangeEnd };
+        new() { StartDate = s_rangeStart, EndDate = s_rangeEnd };
 
     private static Mock<Dao_Tool_ReceivingAnalyticsApp> CreateDaoMock()
     {
@@ -37,7 +37,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                     {
                         new()
                         {
-                            BucketDate = RangeStart,
+                            BucketDate = s_rangeStart,
                             PartType = "STANDARD",
                             UnitOfMeasure = "LB",
                             QuantityTotal = 10m,
@@ -54,7 +54,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                     {
                         new()
                         {
-                            BucketDate = RangeStart,
+                            BucketDate = s_rangeStart,
                             Status = "OnTime",
                             ReceiptCount = 2,
                         },
@@ -90,13 +90,13 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                     {
                         new()
                         {
-                            LastReceivedDate = RangeStart,
+                            LastReceivedDate = s_rangeStart,
                             PartId = "TEST-STANDARD",
                             LineCount = 3,
                         },
                         new()
                         {
-                            LastReceivedDate = RangeStart,
+                            LastReceivedDate = s_rangeStart,
                             PartId = "MMC-TEST-1",
                             LineCount = 1,
                         },
@@ -117,7 +117,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
         );
 
     [Fact]
-    public async Task GetAppDataAsync_ShouldAssembleTheFourReadsIntoOneDataset()
+    public async Task GetAppDataAsync__ShouldAssembleTheFourReads_IntoOneDataset()
     {
         var service = CreateService();
 
@@ -153,17 +153,17 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetAppDataAsync_ShouldSendTheSameBoundsToEveryRead()
+    public async Task GetAppDataAsync__ShouldSendTheSameBounds_ToEveryRead()
     {
         var dao = CreateDaoMock();
         var service = CreateService(dao);
 
         await service.GetAppDataAsync(CreateFilter());
 
-        dao.Verify(x => x.GetActivityByDayAsync(RangeStart, RangeEnd), Times.Once);
-        dao.Verify(x => x.GetOnTimeByDayAsync(RangeStart, RangeEnd), Times.Once);
-        dao.Verify(x => x.GetSupplierTotalsAsync(RangeStart, RangeEnd), Times.Once);
-        dao.Verify(x => x.GetMissingLoadNumberCountAsync(RangeStart, RangeEnd), Times.Once);
+        dao.Verify(x => x.GetActivityByDayAsync(s_rangeStart, s_rangeEnd), Times.Once);
+        dao.Verify(x => x.GetOnTimeByDayAsync(s_rangeStart, s_rangeEnd), Times.Once);
+        dao.Verify(x => x.GetSupplierTotalsAsync(s_rangeStart, s_rangeEnd), Times.Once);
+        dao.Verify(x => x.GetMissingLoadNumberCountAsync(s_rangeStart, s_rangeEnd), Times.Once);
     }
 
     [Fact]
@@ -178,7 +178,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                         // One day, three item types, each row repeating the day's own totals.
                         new()
                         {
-                            BucketDate = RangeStart,
+                            BucketDate = s_rangeStart,
                             PartType = "Coil",
                             UnitOfMeasure = "EA",
                             LoadCount = 10,
@@ -186,7 +186,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                         },
                         new()
                         {
-                            BucketDate = RangeStart,
+                            BucketDate = s_rangeStart,
                             PartType = "Sheet",
                             UnitOfMeasure = "EA",
                             LoadCount = 10,
@@ -194,7 +194,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                         },
                         new()
                         {
-                            BucketDate = RangeStart.AddDays(1),
+                            BucketDate = s_rangeStart.AddDays(1),
                             PartType = "Standard",
                             UnitOfMeasure = "LB",
                             LoadCount = 4,
@@ -210,7 +210,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
 
         result.IsSuccess.Should().BeTrue();
         result.Data.Should().HaveCount(2);
-        result.Data![0].DayDate.Should().Be(RangeStart);
+        result.Data![0].DayDate.Should().Be(s_rangeStart);
         result.Data[0].LoadCount.Should().Be(10);
         result.Data[0].LabelCount.Should().Be(12);
         result.Data[1].LoadCount.Should().Be(4);
@@ -236,7 +236,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetComparisonAsync_ShouldPassTheSameBoundsToTheErpRead()
+    public async Task GetComparisonAsync__ShouldPassTheSameBounds_ToTheErpRead()
     {
         Model_InforVisualReceivingAnalyticsFilter? requested = null;
         var inforVisual = new Mock<IService_InforVisual>();
@@ -253,7 +253,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                     {
                         new()
                         {
-                            ActivityDate = RangeStart,
+                            ActivityDate = s_rangeStart,
                             Category = "Parts",
                             PartId = "TEST-PART-1",
                             LineCount = 5,
@@ -268,15 +268,15 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
 
         result.IsSuccess.Should().BeTrue();
         requested.Should().NotBeNull();
-        requested!.FromDate.Should().Be(RangeStart);
-        requested.ToDate.Should().Be(RangeEnd);
+        requested!.FromDate.Should().Be(s_rangeStart);
+        requested.ToDate.Should().Be(s_rangeEnd);
         result.Data!.ErpAvailable.Should().BeTrue();
         result.Data.ErpCoverageSeries.Should().ContainSingle();
         result.Data.ErpCategoryTotals["Parts"].Should().Be(5);
     }
 
     [Fact]
-    public async Task GetComparisonAsync_ShouldCountOnlyErpRowsWhosePartTheAppAlsoReceived()
+    public async Task GetComparisonAsync__ShouldCount_OnlyErpRowsWhosePartTheAppAlsoReceived()
     {
         var inforVisual = new Mock<IService_InforVisual>();
         inforVisual
@@ -291,21 +291,21 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                     {
                         new()
                         {
-                            ActivityDate = RangeStart,
+                            ActivityDate = s_rangeStart,
                             Category = "Parts",
                             PartId = "TEST-PART-1",
                             LineCount = 3,
                         },
                         new()
                         {
-                            ActivityDate = RangeStart,
+                            ActivityDate = s_rangeStart,
                             Category = "Parts",
                             PartId = "TEST-PART-2",
                             LineCount = 4,
                         },
                         new()
                         {
-                            ActivityDate = RangeStart,
+                            ActivityDate = s_rangeStart,
                             Category = "MMC Coils",
                             PartId = "TEST-NEVER-IN-APP",
                             LineCount = 90,
@@ -324,7 +324,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetComparisonAsync_ShouldMatchPartNumbersRegardlessOfCase()
+    public async Task GetComparisonAsync__ShouldMatchPartNumbersRegardlessOfCase_WhenThePartNumbersDifferInCase()
     {
         var inforVisual = new Mock<IService_InforVisual>();
         inforVisual
@@ -339,7 +339,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                     {
                         new()
                         {
-                            ActivityDate = RangeStart,
+                            ActivityDate = s_rangeStart,
                             Category = "Parts",
                             PartId = " test-part-1 ",
                             LineCount = 6,
@@ -381,7 +381,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetComparisonAsync_ShouldCountAppPurchaseOrderLinesOnTheirLastReceivedDate()
+    public async Task GetComparisonAsync__ShouldCountAppPurchaseOrderLines_OnTheirLastReceivedDate()
     {
         var dao = CreateDaoMock();
         dao.Setup(x => x.GetCoverageLinesAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
@@ -391,13 +391,13 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
                     {
                         new()
                         {
-                            LastReceivedDate = RangeStart,
+                            LastReceivedDate = s_rangeStart,
                             PartId = "TEST-STANDARD",
                             LineCount = 6,
                         },
                         new()
                         {
-                            LastReceivedDate = RangeStart.AddDays(1),
+                            LastReceivedDate = s_rangeStart.AddDays(1),
                             PartId = "MMF-TEST-1",
                             LineCount = 2,
                         },

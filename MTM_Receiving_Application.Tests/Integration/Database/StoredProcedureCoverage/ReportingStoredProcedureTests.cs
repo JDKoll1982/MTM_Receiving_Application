@@ -11,8 +11,8 @@ namespace MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCo
 [Collection(StoredProcedureCoverageCollection.Name)]
 public sealed class ReportingStoredProcedureTests : StoredProcedureTestBase, IAsyncLifetime
 {
-    private static readonly DateTime WindowStart = new(2099, 8, 3);
-    private static readonly DateTime WindowEnd = new(2099, 8, 9);
+    private static readonly DateTime s_windowStart = new(2099, 8, 3);
+    private static readonly DateTime s_windowEnd = new(2099, 8, 9);
 
     private string _partId = string.Empty;
 
@@ -43,16 +43,16 @@ public sealed class ReportingStoredProcedureTests : StoredProcedureTestBase, IAs
     }
 
     [SkippableFact]
-    public async Task ReceivedPartNumbers_ShouldIncludeThePartsTheAppReceivedInTheRange()
+    public async Task ReceivedPartNumbers_ShouldIncludeThePartsTheAppReceivedInTheRange_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
-        await SeedHistoryRowAsync(WindowStart.AddDays(1), quantity: 4);
+        await SeedHistoryRowAsync(s_windowStart.AddDays(1), quantity: 4);
 
         var parts = await QueryAsync(
             "sp_Reporting_ReceivingAnalyticsApp_GetReceivedPartNumbers",
-            Parameter("p_start_date", WindowStart.Date),
-            Parameter("p_end_date", WindowEnd.Date));
+            Parameter("p_start_date", s_windowStart.Date),
+            Parameter("p_end_date", s_windowEnd.Date));
 
         parts.Rows.Cast<DataRow>()
             .Select(row => row[0].ToString())
@@ -60,17 +60,17 @@ public sealed class ReportingStoredProcedureTests : StoredProcedureTestBase, IAs
     }
 
     [SkippableFact]
-    public async Task CoverageLines_ShouldReportOneLinePerReceivedDateAndPart()
+    public async Task CoverageLines_ShouldReportOneLinePerReceivedDateAndPart_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
-        var receivedDate = WindowStart.AddDays(2);
+        var receivedDate = s_windowStart.AddDays(2);
         await SeedHistoryRowAsync(receivedDate, quantity: 6, poNumber: "TEST-PO-COV", poLine: "1");
 
         var lines = await QueryAsync(
             "sp_Reporting_ReceivingAnalyticsApp_GetCoverageLines",
-            Parameter("p_start_date", WindowStart.Date),
-            Parameter("p_end_date", WindowEnd.Date));
+            Parameter("p_start_date", s_windowStart.Date),
+            Parameter("p_end_date", s_windowEnd.Date));
 
         var line = lines.Rows.Cast<DataRow>()
             .Should().ContainSingle(row => row["part_id"].ToString() == _partId).Subject;
@@ -91,14 +91,14 @@ public sealed class ReportingStoredProcedureTests : StoredProcedureTestBase, IAs
             + "VALUES (@originalId, 1, 1000, @shipmentDate, @partId, 1, 1, 1, 'TEST DESCRIPTION', "
             + "'TEST-USER', @batchId);",
             new MySqlParameter("@originalId", originalId),
-            new MySqlParameter("@shipmentDate", WindowStart.Date),
+            new MySqlParameter("@shipmentDate", s_windowStart.Date),
             new MySqlParameter("@partId", _partId),
             new MySqlParameter("@batchId", Guid.NewGuid().ToString()));
 
         var rows = await QueryAsync(
             "sp_Volvo_GeneratedLabelHistory_GetForReprint",
-            Parameter("p_start_date", WindowStart.Date),
-            Parameter("p_end_date", WindowEnd.Date),
+            Parameter("p_start_date", s_windowStart.Date),
+            Parameter("p_end_date", s_windowEnd.Date),
             Parameter("p_search_by", "part"),
             Parameter("p_search_text", _partId));
 

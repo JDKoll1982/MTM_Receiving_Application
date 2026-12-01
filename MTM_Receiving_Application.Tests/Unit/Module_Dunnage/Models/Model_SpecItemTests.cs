@@ -34,7 +34,7 @@ public class Model_SpecItemTests
     }
 
     [Fact]
-    public void CreateDefinition_ShouldRoundTripSpecItemToCustomField()
+    public void CreateDefinition__ShouldRoundTripSpecItem_ToCustomField()
     {
         var specItem = new Model_SpecItem
         {
@@ -54,7 +54,7 @@ public class Model_SpecItemTests
     }
 
     [Fact]
-    public void CreateSpecItem_ShouldRoundTripCustomFieldToSpecItem()
+    public void CreateSpecItem__ShouldRoundTripCustomField_ToSpecItem()
     {
         var field = new Model_CustomFieldDefinition
         {

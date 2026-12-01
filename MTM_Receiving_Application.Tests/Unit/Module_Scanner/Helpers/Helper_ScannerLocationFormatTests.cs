@@ -20,7 +20,7 @@ public sealed class Helper_ScannerLocationFormatTests
     [InlineData("VA0-01", "V-A0-01")]
     [InlineData("VAA001", "VA-A0-01")]
     [InlineData("VA001", "V-A0-01")]
-    public void SanitizeLocationFormat_ShouldNormalizeStandardPaddedLayouts(
+    public void SanitizeLocationFormat_ShouldNormalizeStandardPaddedLayouts_ForEachPaddedVariant(
         string rawInput,
         string expected
     )
@@ -41,7 +41,7 @@ public sealed class Helper_ScannerLocationFormatTests
     [InlineData("VA0-1", "V-A0-01")]
     [InlineData("VAA01", "VA-A0-01")]
     [InlineData("VA01", "V-A0-01")]
-    public void SanitizeLocationFormat_ShouldPadUnpaddedSuffixLayouts(
+    public void SanitizeLocationFormat_ShouldPadUnpaddedSuffixLayouts_ForEachUnpaddedSuffix(
         string rawInput,
         string expected
     )
@@ -52,7 +52,7 @@ public sealed class Helper_ScannerLocationFormatTests
     }
 
     [Fact]
-    public void SanitizeLocationFormat_ShouldUppercaseLowercaseInput()
+    public void SanitizeLocationFormat__ShouldUppercaseLowercase_Input()
     {
         Helper_ScannerLocationFormat.SanitizeLocationFormat("va-a0-01").Should().Be("VA-A0-01");
     }
@@ -66,7 +66,7 @@ public sealed class Helper_ScannerLocationFormatTests
     [InlineData("S00", "S-00")]
     [InlineData("w04", "W-04")]
     [InlineData("W04", "W-04")]
-    public void SanitizeLocationFormat_ShouldNormalizeTwoSegmentLayouts(
+    public void SanitizeLocationFormat_ShouldNormalizeTwoSegmentLayouts_ForEachTwoSegmentLocation(
         string rawInput,
         string expected
     )

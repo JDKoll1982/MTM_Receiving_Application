@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.Services;
 public sealed class SettingsManifestScannerAccessTests
 {
     [Fact]
-    public void SettingsManifest_ShouldContainScannerAccessDefinition()
+    public void SettingsManifest__ShouldContainScannerAccessDefinition_WhenTheManifestIsLoaded()
     {
         var manifestPath = Path.GetFullPath(
             Path.Combine(

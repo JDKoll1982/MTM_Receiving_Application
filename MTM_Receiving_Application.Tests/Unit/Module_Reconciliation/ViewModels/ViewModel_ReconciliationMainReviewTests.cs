@@ -19,7 +19,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reconciliation.ViewModels;
 /// </summary>
 public sealed class ViewModel_ReconciliationMainReviewTests
 {
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.Today);
+    private static readonly DateOnly s_today = DateOnly.FromDateTime(DateTime.Today);
 
     private readonly Mock<IService_ReconciliationPreview> _preview = new();
     private readonly Mock<IService_ReconciliationWriteService> _writeService = new();
@@ -45,7 +45,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task LoadShouldPreFillTheDestinationFromTheProposal()
+    public async Task Load_ShouldPreFillTheDestination_FromTheProposal()
     {
         ViewModel_ReconciliationMain viewModel = await Loaded();
 
@@ -54,7 +54,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task AcceptShouldWriteOnceAndClearTheSelectionWhenNoWritableLinesRemain()
+    public async Task Accept_ShouldWriteOnceAndClearTheSelection_WhenNoWritableLinesRemain()
     {
         ViewModel_ReconciliationMain viewModel = await Loaded();
         Model_ReconciliationFinding first = viewModel.SelectedFinding!;
@@ -70,7 +70,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task SkipShouldCountWithoutWritingAnything()
+    public async Task Skip_ShouldCount_WithoutWritingAnything()
     {
         ViewModel_ReconciliationMain viewModel = await Loaded();
 
@@ -90,7 +90,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task TheCycleShouldStateItsPositionTogetherWithTheAcceptedAndSkippedCounts()
+    public async Task TheCycle_ShouldStateItsPosition_TogetherWithTheAcceptedAndSkippedCounts()
     {
         Model_ReconciliationDay day = Day();
         Model_ReconciliationFinding extra = Finding(
@@ -102,7 +102,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
         day.Findings = [.. day.Findings, extra];
         day.Rows = [.. day.Rows, extra.Row];
 
-        _preview.Setup(preview => preview.PreviewDayAsync(Today))
+        _preview.Setup(preview => preview.PreviewDayAsync(s_today))
             .ReturnsAsync(Model_Dao_Result_Factory.Success(day));
 
         ViewModel_ReconciliationMain viewModel = LoadedViewModel();
@@ -136,7 +136,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task UnresolvedLinesShouldNotEnterTheCycleButShouldStayReachableAsNeedsAttention()
+    public async Task UnresolvedLines_Should_NotEnterTheCycleButShouldStayReachableAsNeedsAttention()
     {
         ViewModel_ReconciliationMain viewModel = await Loaded();
 
@@ -151,7 +151,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task AcceptShouldResumeAtTheFirstReviewableLineWithinTheSession()
+    public async Task Accept_ShouldResume_AtTheFirstReviewableLineWithinTheSession()
     {
         ViewModel_ReconciliationMain viewModel = await Loaded();
         Model_ReconciliationFinding first = viewModel.SelectedFinding!;
@@ -162,7 +162,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task AcceptShouldRemoveTheRowFromTheGrid()
+    public async Task Accept_ShouldRemoveTheRow_FromTheGrid()
     {
         ViewModel_ReconciliationMain viewModel = await Loaded();
         Model_ReconciliationFinding accepted = viewModel.SelectedFinding!;
@@ -173,10 +173,10 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task AcceptShouldRemoveTheGroup_WhenItsLastRowIsAccepted()
+    public async Task Accept_ShouldRemoveTheGroup_WhenItsLastRowIsAccepted()
     {
         _preview
-            .Setup(preview => preview.PreviewDayAsync(Today))
+            .Setup(preview => preview.PreviewDayAsync(s_today))
             .ReturnsAsync(Model_Dao_Result_Factory.Success(TodayWithOneWritableLine()));
 
         ViewModel_ReconciliationMain viewModel = LoadedViewModel();
@@ -194,7 +194,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task AcceptShouldKeepTheGroup_WhenItsOtherRowsAreStillOpen()
+    public async Task Accept_ShouldKeepTheGroup_WhenItsOtherRowsAreStillOpen()
     {
         ViewModel_ReconciliationMain viewModel = await Loaded();
 
@@ -206,7 +206,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
-    public async Task CountsShouldSurviveAReload()
+    public async Task Counts_ShouldSurviveAReload_WhenTheDayIsLoadedAgain()
     {
         Model_ReconciliationDay day = Day();
         Model_ReconciliationFinding extra = Finding(
@@ -218,7 +218,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
         day.Findings = [.. day.Findings, extra];
         day.Rows = [.. day.Rows, extra.Row];
 
-        _preview.Setup(preview => preview.PreviewDayAsync(Today))
+        _preview.Setup(preview => preview.PreviewDayAsync(s_today))
             .ReturnsAsync(Model_Dao_Result_Factory.Success(day));
 
         ViewModel_ReconciliationMain viewModel = LoadedViewModel();
@@ -236,7 +236,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     {
         Model_ReconciliationDay day = Day();
 
-        _preview.Setup(preview => preview.PreviewDayAsync(Today))
+        _preview.Setup(preview => preview.PreviewDayAsync(s_today))
             .ReturnsAsync(Model_Dao_Result_Factory.Success(day));
 
         ViewModel_ReconciliationMain viewModel = LoadedViewModel();
@@ -268,7 +268,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
 
         return new Model_ReconciliationDay
         {
-            Date = Today,
+            Date = s_today,
             HasActivity = true,
             Rows = findings.Select(finding => finding.Row).ToList(),
             Findings = findings,
@@ -288,7 +288,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
 
         return new Model_ReconciliationDay
         {
-            Date = Today,
+            Date = s_today,
             HasActivity = true,
             Rows = [finding.Row],
             Findings = [finding],
@@ -309,7 +309,7 @@ public sealed class ViewModel_ReconciliationMainReviewTests
             PartId = "MMC0001000",
             PurchaseOrderNumber = "PO-066868",
             PurchaseOrderLineNumber = "1",
-            TransactionDate = Today,
+            TransactionDate = s_today,
             Quantity = 100,
             SavedLocation = "RECV",
             UnitOfMeasure = "EA",

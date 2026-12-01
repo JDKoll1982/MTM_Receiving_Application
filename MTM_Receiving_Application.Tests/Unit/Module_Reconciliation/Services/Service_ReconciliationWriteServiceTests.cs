@@ -25,7 +25,7 @@ public sealed class Service_ReconciliationWriteServiceTests
     private const string VisualConnectionString =
         "Data Source=172.16.1.104;Initial Catalog=Test;Integrated Security=True;ApplicationIntent=ReadOnly;";
 
-    private static readonly DateOnly WorkingDay = new(2026, 11, 12);
+    private static readonly DateOnly s_workingDay = new(2026, 11, 12);
 
     private readonly Mock<Dao_ReconciliationReceivingRows> _receivingRows = new(
         DummyConnectionString,
@@ -62,7 +62,7 @@ public sealed class Service_ReconciliationWriteServiceTests
     }
 
     [Fact]
-    public async Task AcceptShouldReproveTheLineAndWriteExactlyOnce()
+    public async Task Accept_ShouldReproveTheLineAndWriteExactly_Once()
     {
         _receivingRows
             .Setup(dao =>
@@ -103,7 +103,7 @@ public sealed class Service_ReconciliationWriteServiceTests
     }
 
     [Fact]
-    public async Task AcceptShouldRefuseAFindingThatIsNotWritable()
+    public async Task Accept_ShouldRefuseAFindingThatIs_NotWritable()
     {
         (Model_ReconciliationFinding finding, _) = WritableFinding();
         finding.State = Enum_ReconciliationFindingState.Proposed;
@@ -128,7 +128,7 @@ public sealed class Service_ReconciliationWriteServiceTests
     }
 
     [Fact]
-    public async Task AcceptShouldRefuseAProposalWhoseBucketNoLongerPassesTheProof()
+    public async Task Accept_ShouldRefuseAProposalWhoseBucketNoLongerPassesTheProof_WhenTheBucketFailsTheProof()
     {
         (Model_ReconciliationFinding finding, Model_ReconciliationGroup group) = WritableFinding();
         finding.ProofContext!.Allocations = [];
@@ -155,7 +155,7 @@ public sealed class Service_ReconciliationWriteServiceTests
     }
 
     [Fact]
-    public async Task AcceptShouldRecordAnOperatorDestinationAsManuallySet()
+    public async Task Accept_ShouldRecordAnOperatorDestination_AsManuallySet()
     {
         _receivingRows
             .Setup(dao =>
@@ -182,7 +182,7 @@ public sealed class Service_ReconciliationWriteServiceTests
     }
 
     [Fact]
-    public async Task AcceptShouldLeaveAFailedWriteUnresolvedWithTheReason()
+    public async Task Accept_ShouldLeaveAFailedWriteUnresolved_WithTheReason()
     {
         _receivingRows
             .Setup(dao =>
@@ -233,7 +233,7 @@ public sealed class Service_ReconciliationWriteServiceTests
 
         var group = new Model_ReconciliationGroup
         {
-            Key = new Model_ReconciliationGroupKey("PO-066868", "MMC0001000", WorkingDay, string.Empty),
+            Key = new Model_ReconciliationGroupKey("PO-066868", "MMC0001000", s_workingDay, string.Empty),
             Rows = [row],
             SourceLocations = new HashSet<string>(StringComparer.Ordinal) { "RECV" },
             ReceivingLocation = "RECV",
@@ -300,7 +300,7 @@ public sealed class Service_ReconciliationWriteServiceTests
             PartId = "MMC0001000",
             PurchaseOrderNumber = "PO-066868",
             PurchaseOrderLineNumber = "1",
-            TransactionDate = WorkingDay,
+            TransactionDate = s_workingDay,
             Quantity = quantity,
             SavedLocation = "RECV",
             UnitOfMeasure = "EA",

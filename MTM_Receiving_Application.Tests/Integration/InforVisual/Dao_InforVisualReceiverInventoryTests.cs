@@ -18,7 +18,7 @@ public sealed class Dao_InforVisualReceiverInventoryTests
     }
 
     [SkippableFact]
-    public void GetRecentReceiversAsync_ShouldReturnNoRowWithABlankWarehouse()
+    public void GetRecentReceiversAsync_ShouldReturnNoRowWithABlankWarehouse_ForEveryReturnedRow()
     {
         Skip.If(!_connection.IsConfigured, _connection.SkipReason);
 

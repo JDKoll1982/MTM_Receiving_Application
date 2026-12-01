@@ -33,7 +33,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     /// to sit on 2026-09-30, so once the clock moved on the rows fell outside the window and the
     /// series came back empty.
     /// </remarks>
-    private static readonly DateTime MillTestStart = MondayOnOrBefore(DateTime.Today.AddDays(-21));
+    private static readonly DateTime s_millTestStart = MondayOnOrBefore(DateTime.Today.AddDays(-21));
 
     private static DateTime MondayOnOrBefore(DateTime date) =>
         date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
@@ -80,7 +80,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
 
     private static Model_Tool_ReceivingAnalyticsAppDataset SampleDataset()
     {
-        var start = MillTestStart;
+        var start = s_millTestStart;
 
         return new Model_Tool_ReceivingAnalyticsAppDataset
         {
@@ -142,7 +142,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         axes.OfType<Axis>().First().Labels?.ToList() ?? [];
 
     [Fact]
-    public void Constructor_ShouldDefaultTheRangeToTheLastThirtyDays()
+    public void Constructor__ShouldDefaultTheRange_ToTheLastThirtyDays()
     {
         var viewModel = CreateViewModel(
             CreateServiceMock(new Model_Tool_ReceivingAnalyticsAppDataset())
@@ -155,7 +155,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldAskForTheInclusiveRangeAsAnExclusiveEnd()
+    public async Task LoadAsync__ShouldAskForThe_InclusiveRangeAsAnExclusiveEnd()
     {
         Model_Tool_ReceivingAnalyticsAppFilter? requested = null;
         var serviceMock = new Mock<IService_Tool_ReceivingAnalyticsApp>();
@@ -183,7 +183,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task ApplyDateTypeAsync_ShouldSetAnInclusiveSevenDayRangeAndReload()
+    public async Task ApplyDateTypeAsync__ShouldSetAn_InclusiveSevenDayRangeAndReload()
     {
         Model_Tool_ReceivingAnalyticsAppFilter? requested = null;
         var serviceMock = new Mock<IService_Tool_ReceivingAnalyticsApp>();
@@ -213,7 +213,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task ApplyDateTypeAsync_ShouldEndLastMonthOnItsOwnLastDay()
+    public async Task ApplyDateTypeAsync__ShouldEndLastMonth_OnItsOwnLastDay()
     {
         var viewModel = CreateViewModel(
             CreateServiceMock(new Model_Tool_ReceivingAnalyticsAppDataset())
@@ -244,7 +244,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldOpenOnTheDominantUnit()
+    public async Task LoadAsync__ShouldOpen_OnTheDominantUnit()
     {
         var viewModel = CreateViewModel(CreateServiceMock(SampleDataset()));
 
@@ -258,7 +258,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     [Fact]
     public async Task LoadAsync_ShouldDrawOneQuantityLinePerUnit_WhenTwoUnitsTie()
     {
-        var start = MillTestStart;
+        var start = s_millTestStart;
         var dataset = new Model_Tool_ReceivingAnalyticsAppDataset
         {
             ActivityRows =
@@ -294,7 +294,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task SelectedPeriodIndex_ShouldRebucketWithoutQueryingAgain()
+    public async Task SelectedPeriodIndex__ShouldRebucket_WithoutQueryingAgain()
     {
         var serviceMock = CreateServiceMock(SampleDataset());
         var viewModel = CreateViewModel(serviceMock);
@@ -318,7 +318,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldLeaveWeekendsOffTheDayAxis()
+    public async Task LoadAsync_ShouldLeaveWeekendsOffTheDayAxis_WhenTheRangeSpansWeekends()
     {
         var viewModel = CreateViewModel(CreateServiceMock(SampleDataset()));
 
@@ -337,7 +337,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task Clear_ShouldRestoreTheDefaultsAndEmptyThePanels()
+    public async Task Clear_ShouldRestoreTheDefaultsAndEmptyThePanels_AfterAFilteredLoad()
     {
         var viewModel = CreateViewModel(CreateServiceMock(SampleDataset()));
         await viewModel.LoadCommand.ExecuteAsync(null);
@@ -360,7 +360,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public void Constructor_ShouldOpenOnTheFirstPanel()
+    public void Constructor__ShouldOpen_OnTheFirstPanel()
     {
         var viewModel = CreateViewModel(
             CreateServiceMock(new Model_Tool_ReceivingAnalyticsAppDataset())
@@ -370,7 +370,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task Clear_ShouldLeaveTheNavbarOnThePanelTheUserChose()
+    public async Task Clear__ShouldLeaveTheNavbar_OnThePanelTheUserChose()
     {
         var viewModel = CreateViewModel(CreateServiceMock(SampleDataset()));
         await viewModel.LoadCommand.ExecuteAsync(null);
@@ -399,7 +399,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     [Theory]
     [InlineData("lb", "Quantity (LB)")]
     [InlineData("Coils", "Quantity (COILS)")]
-    public void QuantityLabel_ShouldUppercaseTheUnit(string unit, string expected)
+    public void QuantityLabel_ShouldUppercaseTheUnit_ForEverySelectedUnit(string unit, string expected)
     {
         var viewModel = CreateViewModel(
             CreateServiceMock(new Model_Tool_ReceivingAnalyticsAppDataset())
@@ -420,7 +420,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         int noDueDate
     )
     {
-        var start = MillTestStart;
+        var start = s_millTestStart;
         var onTimeRows = new List<Model_Tool_ReceivingAnalyticsAppOnTimeRow>();
 
         void Add(string status, int count)
@@ -467,7 +467,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     ) => SeriesValues(viewModel.OnTimeSeries, status).Sum();
 
     [Fact]
-    public async Task LoadAsync_ShouldSplitDatedReceiptsIntoEarlyOnTimeAndLate()
+    public async Task LoadAsync__ShouldSplitDatedReceipts_IntoEarlyOnTimeAndLate()
     {
         var viewModel = CreateViewModel(CreateServiceMock(OnTimeDataset(3, 5, 2, 0)));
 
@@ -483,7 +483,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldKeepTheNoDueDateRemainderOutOfThePercentage()
+    public async Task LoadAsync_ShouldKeepTheNoDueDateRemainderOutOfThePercentage_WhenSomeReceiptsHaveNoDueDate()
     {
         // 8 of the 10 dated receipts arrived early or on time, and the 7 undated ones are
         // neither: counting them would drag the share down to 47.06 per cent.
@@ -500,7 +500,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldCountAReceiptCompletedOnItsDueDateAsOnTime()
+    public async Task LoadAsync__ShouldCountAReceiptCompleted_OnItsDueDateAsOnTime()
     {
         var viewModel = CreateViewModel(CreateServiceMock(OnTimeDataset(0, 4, 0, 0)));
 
@@ -546,7 +546,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     [InlineData(96, 4, 95, false)]
     [InlineData(94, 6, 95, true)]
     [InlineData(92, 8, 90, false)]
-    public async Task LoadAsync_ShouldCompareThePercentageToTheConfiguredTarget(
+    public async Task LoadAsync__ShouldCompareThePercentage_ToTheConfiguredTarget(
         int onTime,
         int late,
         decimal target,
@@ -609,7 +609,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         params Model_Tool_ReceivingAnalyticsAppSupplierRow[] suppliers
     )
     {
-        var start = MillTestStart;
+        var start = s_millTestStart;
 
         return new Model_Tool_ReceivingAnalyticsAppDataset
         {
@@ -630,7 +630,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldRankSuppliersByLabelsByDefault()
+    public async Task LoadAsync__ShouldRankSuppliers_ByLabelsByDefault()
     {
         var viewModel = CreateViewModel(
             CreateServiceMock(
@@ -706,7 +706,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldRankABlankSupplierAsUnknown()
+    public async Task LoadAsync__ShouldRankABlankSupplier_AsUnknown()
     {
         var viewModel = CreateViewModel(
             CreateServiceMock(
@@ -738,7 +738,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task SupplierMeasure_ShouldReRankWithoutQueryingAgain()
+    public async Task SupplierMeasure__ShouldReRank_WithoutQueryingAgain()
     {
         var serviceMock = CreateServiceMock(
             SupplierDataset(Supplier("ALPHA", "LB", 9, 1, 10m), Supplier("BRAVO", "LB", 2, 8, 90m))
@@ -794,7 +794,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         };
 
     [Fact]
-    public async Task LoadAsync_ShouldRequestTheComparisonWithTheSameBoundsAsTheAppData()
+    public async Task LoadAsync__ShouldRequestTheComparison_WithTheSameBoundsAsTheAppData()
     {
         Model_Tool_ReceivingAnalyticsAppFilter? appFilter = null;
         Model_Tool_ReceivingAnalyticsAppFilter? comparisonFilter = null;
@@ -825,9 +825,9 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldAlignBothCoverageLinesOnTheSameDates()
+    public async Task LoadAsync__ShouldAlignBothCoverageLines_OnTheSameDates()
     {
-        var first = MillTestStart;
+        var first = s_millTestStart;
         var comparison = new Model_Tool_ReceivingAnalyticsAppComparison
         {
             AppCoverageSeries = [new(first, 5), new(first.AddDays(2), 3)],
@@ -847,7 +847,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     [Fact]
     public async Task LoadAsync_ShouldNameTheSameFiveCategoriesOnBothSplits_EachSummingTo100()
     {
-        var start = MillTestStart;
+        var start = s_millTestStart;
         var dataset = new Model_Tool_ReceivingAnalyticsAppDataset
         {
             ActivityRows = [Activity(start, "STANDARD", "LB", 60m, receipts: 2)],
@@ -896,7 +896,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     [Fact]
     public async Task LoadAsync_ShouldGiveTheOneCategoryAMonthHolds_AHundredPerCentAppShare()
     {
-        var start = MillTestStart;
+        var start = s_millTestStart;
         var dataset = new Model_Tool_ReceivingAnalyticsAppDataset
         {
             ActivityRows = [Activity(start, "STANDARD", "LB", 40m, receipts: 3)],
@@ -926,9 +926,9 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldKeepAnErpOnlyCategoryAsItsOwnSegment()
+    public async Task LoadAsync__ShouldKeepAnErp_OnlyCategoryAsItsOwnSegment()
     {
-        var start = MillTestStart;
+        var start = s_millTestStart;
         var dataset = new Model_Tool_ReceivingAnalyticsAppDataset
         {
             ActivityRows = [Activity(start, "STANDARD", "LB", 10m)],

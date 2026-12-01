@@ -25,7 +25,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Receiving.ViewMod
 public sealed class ViewModel_Settings_Receiving_ByReceiverDefaultTests
 {
     [Fact]
-    public void WorkflowDefaults_ShouldOfferByReceiverBesideTheOtherModes()
+    public void WorkflowDefaults__ShouldOffer_ByReceiverBesideTheOtherModes()
     {
         var viewModel = CreateWorkflowDefaults();
 
@@ -41,7 +41,7 @@ public sealed class ViewModel_Settings_Receiving_ByReceiverDefaultTests
     }
 
     [Fact]
-    public void BusinessRules_ShouldOfferTheSameByReceiverOption()
+    public void BusinessRules__ShouldOfferTheSame_ByReceiverOption()
     {
         var viewModel = CreateBusinessRules();
 
@@ -81,7 +81,7 @@ public sealed class ViewModel_Settings_Receiving_ByReceiverDefaultTests
     }
 
     [Fact]
-    public async Task SwitchingToGuidedAndBack_ShouldReloadTheListWithoutError()
+    public async Task SwitchingToGuidedAndBack__ShouldReloadTheList_WithoutError()
     {
         var step = Enum_ReceivingWorkflowStep.ReceiverSelection;
         var workflow = new Mock<IService_ReceivingWorkflow>();

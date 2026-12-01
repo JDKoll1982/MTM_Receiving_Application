@@ -18,7 +18,7 @@ internal static class StoredProcedureInvoker
     /// Error numbers that mean the procedure body no longer matches the database: an unknown column
     /// or table, a syntax error, a missing routine, or an ambiguous reference.
     /// </summary>
-    private static readonly HashSet<int> BrokenSqlErrors =
+    private static readonly HashSet<int> s_brokenSqlErrors =
     [
         1051, // Unknown table
         1052, // Ambiguous column
@@ -52,7 +52,7 @@ internal static class StoredProcedureInvoker
             return StoredProcedureInvocationResult.FromFailure(
                 exception.Number,
                 exception.Message,
-                BrokenSqlErrors.Contains(exception.Number));
+                s_brokenSqlErrors.Contains(exception.Number));
         }
 
         foreach (MySqlParameter parameter in command.Parameters)
@@ -82,7 +82,7 @@ internal static class StoredProcedureInvoker
             return StoredProcedureInvocationResult.FromFailure(
                 exception.Number,
                 exception.Message,
-                BrokenSqlErrors.Contains(exception.Number));
+                s_brokenSqlErrors.Contains(exception.Number));
         }
     }
 

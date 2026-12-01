@@ -15,7 +15,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.Services;
 public sealed class Service_Tool_MaterialAvailabilityBoardTests
 {
     [Fact]
-    public async Task GetBoardByLocationAsync_ShouldGroupCardsAndSortByEarliestIncomingDate()
+    public async Task GetBoardByLocationAsync__ShouldGroupCardsAndSortByEarliest_IncomingDate()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var today = DateTime.Today;
@@ -116,7 +116,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByLocationAsync_ShouldProjectOnHandAfterEachJobInRunDateOrder()
+    public async Task GetBoardByLocationAsync__ShouldProjectOnHandAfterEachJob_InRunDateOrder()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var today = DateTime.Today;
@@ -220,7 +220,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldCreateCardWhenPositiveLocationsDoNotExist()
+    public async Task GetBoardByPartAsync__ShouldCreateCard_WhenPositiveLocationsDoNotExist()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
 
@@ -274,7 +274,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldUseBlanketLastReceivedDateInUpcomingDates()
+    public async Task GetBoardByPartAsync__ShouldUseBlanketLastReceivedDate_InUpcomingDates()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var blanketDate = DateTime.Today.AddDays(-2);
@@ -346,7 +346,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldUseBlanketPromiseDateWhenNoReceiptExists()
+    public async Task GetBoardByPartAsync__ShouldUseBlanketPromiseDate_WhenNoReceiptExists()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var promiseDate = DateTime.Today.AddDays(12);
@@ -437,7 +437,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldKeepIncomingRollupWithoutUsingOrderDateAsDelivery()
+    public async Task GetBoardByPartAsync__ShouldKeep_IncomingRollupWithoutUsingOrderDateAsDelivery()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var orderDate = DateTime.Today.AddDays(-10);
@@ -513,7 +513,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldShowConfirmedAndRequestedDeliverySeparately()
+    public async Task GetBoardByPartAsync_ShouldShowConfirmedAndRequestedDeliverySeparately_WhenBothDatesArePresent()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var today = DateTime.Today;
@@ -609,7 +609,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldMarkPastRequestedDeliveryAsOverdue()
+    public async Task GetBoardByPartAsync__ShouldMarkPastRequestedDelivery_AsOverdue()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var today = DateTime.Today;
@@ -689,7 +689,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldUseOpenPoDateEvenWhenItFallsOutsideSelectedWindow()
+    public async Task GetBoardByPartAsync__ShouldUseOpenPoDateEven_WhenItFallsOutsideSelectedWindow()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var lastShipmentDate = DateTime.Today.AddDays(-14);
@@ -764,7 +764,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldUseLinePromiseShipWhenLinePromiseDeliveryIsMissing()
+    public async Task GetBoardByPartAsync__ShouldUseLinePromiseShip_WhenLinePromiseDeliveryIsMissing()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var promiseShipDate = DateTime.Today.AddDays(8);
@@ -834,7 +834,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldKeepThreeOpenPosVisibleForMmc000744()
+    public async Task GetBoardByPartAsync__ShouldKeepThreeOpenPosVisible_ForMmc000744()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var firstPromiseDeliveryDate = new DateTime(2026, 04, 22);
@@ -956,7 +956,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldKeepAssociatedPartRunsVisibleOutsideSelectedWindow()
+    public async Task GetBoardByPartAsync__ShouldKeep_AssociatedPartRunsVisibleOutsideSelectedWindow()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var today = DateTime.Today;
@@ -1056,7 +1056,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldUseScheduledStartDateAndCurrentRunLabelWhenJobIsRunning()
+    public async Task GetBoardByPartAsync__ShouldUseScheduledStartDateAndCurrentRunLabel_WhenJobIsRunning()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var startDate = DateTime.Today.AddDays(-1);
@@ -1144,7 +1144,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldKeepAssociatedPartsVisibleWhenNoScheduledRunDateExists()
+    public async Task GetBoardByPartAsync__ShouldKeepAssociatedPartsVisible_WhenNoScheduledRunDateExists()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
 
@@ -1221,7 +1221,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldFormatAssociatedWorkOrderUsingInforVisualEntryFormat()
+    public async Task GetBoardByPartAsync__ShouldFormatAssociatedWorkOrderUsing_InforVisualEntryFormat()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var today = DateTime.Today;
@@ -1297,7 +1297,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     [InlineData("WO-CO-048999", "WO-048999")]
     [InlineData("CO-048999", "WO-048999")]
     [InlineData("PO-048999", "WO-048999")]
-    public async Task GetBoardByPartAsync_ShouldStripMixedNonWorkOrderPrefixesFromDisplayedWorkOrder(
+    public async Task GetBoardByPartAsync__ShouldStripMixedNonWorkOrderPrefixes_FromDisplayedWorkOrder(
         string rawWorkOrderBaseId,
         string expectedDisplay
     )
@@ -1480,7 +1480,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldPreferOpenDemandWithoutScheduleOverClosedHistory()
+    public async Task GetBoardByPartAsync__ShouldPreferOpenDemand_WithoutScheduleOverClosedHistory()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var today = DateTime.Today;
@@ -1584,7 +1584,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldLabelOpenPastDueDemandAsOverdue()
+    public async Task GetBoardByPartAsync__ShouldLabelOpenPastDueDemand_AsOverdue()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var today = DateTime.Today;
@@ -1686,7 +1686,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task FormatBoardForPrintAsync_ShouldCreateReportingStyleHtmlDocument()
+    public async Task FormatBoardForPrintAsync_ShouldCreateReportingStyleHtmlDocument_WhenCardsAreSupplied()
     {
         var service = new Service_Tool_MaterialAvailabilityBoard(
             new Mock<IService_InforVisual>().Object,
@@ -1805,7 +1805,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task FormatBoardForPrintAsync_ShouldOmitIncomingSectionWhenNoIncomingDataExists()
+    public async Task FormatBoardForPrintAsync__ShouldOmitIncomingSection_WhenNoIncomingDataExists()
     {
         var service = new Service_Tool_MaterialAvailabilityBoard(
             new Mock<IService_InforVisual>().Object,
@@ -1845,7 +1845,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task FormatBoardForPrintAsync_ShouldShowManualTransferTableWhenNoCurrentLocationsExist()
+    public async Task FormatBoardForPrintAsync__ShouldShowManualTransferTable_WhenNoCurrentLocationsExist()
     {
         var service = new Service_Tool_MaterialAvailabilityBoard(
             new Mock<IService_InforVisual>().Object,
@@ -1876,7 +1876,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task FormatBoardForPrintAsync_ShouldAssignWrappingPartColorClassesAndExposePaletteCss()
+    public async Task FormatBoardForPrintAsync__Should_AssignWrappingPartColorClassesAndExposePaletteCss()
     {
         var service = new Service_Tool_MaterialAvailabilityBoard(
             new Mock<IService_InforVisual>().Object,
@@ -1926,7 +1926,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task FormatBoardForPrintAsync_ShouldCreateTransactionSheetDocumentForLocationSearch()
+    public async Task FormatBoardForPrintAsync__ShouldCreateTransactionSheetDocument_ForLocationSearch()
     {
         var service = new Service_Tool_MaterialAvailabilityBoard(
             new Mock<IService_InforVisual>().Object,
@@ -2071,7 +2071,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task FormatBoardForPrintAsync_ShouldCountReceiptsInsideTheSuppliedRange()
+    public async Task FormatBoardForPrintAsync__ShouldCountReceipts_InsideTheSuppliedRange()
     {
         var receiptsDao = new Mock<Dao_Tool_MaterialAvailabilityReceipts>(
             "Server=172.16.1.104;Database=test;"
@@ -2172,7 +2172,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task FormatBoardForPrintAsync_ShouldStartANewPageForEachLocation()
+    public async Task FormatBoardForPrintAsync__ShouldStartANewPage_ForEachLocation()
     {
         var service = new Service_Tool_MaterialAvailabilityBoard(
             new Mock<IService_InforVisual>().Object,
@@ -2279,7 +2279,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldSeparateRequiredPartCountFromEstimatedCoilUse()
+    public async Task GetBoardByPartAsync__ShouldSeparateRequiredPartCount_FromEstimatedCoilUse()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var runDate = new DateTime(2026, 04, 20);
@@ -2380,7 +2380,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task GetBoardByPartAsync_ShouldBuildIncomingDetailLinesForModal()
+    public async Task GetBoardByPartAsync__ShouldBuild_IncomingDetailLinesForModal()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var promiseDate = new DateTime(2026, 04, 18);
@@ -2453,7 +2453,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task FormatWorkOrderDetailsForPrintAsync_ShouldRenderProvidedSections()
+    public async Task FormatWorkOrderDetailsForPrintAsync_ShouldRenderProvidedSections_WhenSectionsAreSupplied()
     {
         var service = new Service_Tool_MaterialAvailabilityBoard(
             new Mock<IService_InforVisual>().Object,

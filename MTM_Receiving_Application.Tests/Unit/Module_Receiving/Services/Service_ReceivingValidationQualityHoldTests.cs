@@ -10,7 +10,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.Services;
 public sealed class Service_ReceivingValidationQualityHoldTests
 {
     [Fact]
-    public async Task IsRestrictedPartAsync_ShouldRespectExplicitMockQualityHoldFlags()
+    public async Task IsRestrictedPartAsync__ShouldRespectExplicitMockQualityHoldFlags_WhenMockDataIsEnabled()
     {
         var inforVisualServiceMock = new Mock<IService_InforVisual>();
         var receivingSettingsMock = new Mock<IService_ReceivingSettings>();

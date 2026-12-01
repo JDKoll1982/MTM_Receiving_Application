@@ -15,7 +15,7 @@ namespace MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCo
 public sealed partial class StoredProcedureCoverageTests
 {
     [Fact]
-    public void SqlTree_ShouldDeclareStoredProcedures()
+    public void SqlTree_ShouldDeclareStoredProcedures_WhenLoadedByTheRepository()
     {
         var names = StoredProcedureRepository.LoadProcedureNames();
 
@@ -25,7 +25,7 @@ public sealed partial class StoredProcedureCoverageTests
     }
 
     [Fact]
-    public void EveryProcedureName_ShouldBeUnique()
+    public void EveryProcedureName_ShouldBeUnique_AcrossTheWholeTree()
     {
         var names = StoredProcedureRepository.LoadProcedureNames();
         var declared = StoredProcedureRepository
@@ -45,7 +45,7 @@ public sealed partial class StoredProcedureCoverageTests
     }
 
     [Fact]
-    public void EveryProcedureScript_ShouldDeclareAtLeastOneProcedure()
+    public void EveryProcedureScript__ShouldDeclareAtLeast_OneProcedure()
     {
         var scriptsWithoutProcedure = StoredProcedureRepository
             .LoadSqlObjects()
@@ -59,7 +59,7 @@ public sealed partial class StoredProcedureCoverageTests
     }
 
     [Fact]
-    public void EveryProcedure_ShouldBeNamedByATest()
+    public void EveryProcedure__ShouldBeNamed_ByATest()
     {
         var names = StoredProcedureRepository.LoadProcedureNames();
         var sources = StoredProcedureRepository.LoadTestSourceFiles();
@@ -80,7 +80,7 @@ public sealed partial class StoredProcedureCoverageTests
     }
 
     [Fact]
-    public void ProcedureNames_ShouldFollowTheSpPrefixConvention()
+    public void ProcedureNames_ShouldFollowTheSpPrefixConvention_ForEveryProcedure()
     {
         var offConvention = StoredProcedureRepository
             .LoadProcedureNames()

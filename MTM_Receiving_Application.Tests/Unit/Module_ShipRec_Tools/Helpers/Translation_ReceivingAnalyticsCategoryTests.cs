@@ -10,7 +10,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("Standard", "Parts")]
     [InlineData("Coil", "MMC Coils")]
     [InlineData("Sheet", "MMF Flat")]
-    public void ToErpCategory_ShouldMapAppCategoryToErpCategory(string input, string expected)
+    public void ToErpCategory__ShouldMapAppCategory_ToErpCategory(string input, string expected)
     {
         Translation_ReceivingAnalyticsCategory.ToErpCategory(input).Should().Be(expected);
     }
@@ -29,7 +29,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("Parts", "Standard")]
     [InlineData("MMC Coils", "Coil")]
     [InlineData("MMF Flat", "Sheet")]
-    public void ToAppCategory_ShouldMapErpCategoryToAppCategory(string input, string expected)
+    public void ToAppCategory__ShouldMapErpCategory_ToAppCategory(string input, string expected)
     {
         Translation_ReceivingAnalyticsCategory.ToAppCategory(input).Should().Be(expected);
     }
@@ -55,7 +55,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("", "Standard")]
     [InlineData("   ", "Standard")]
     [InlineData(null, "Standard")]
-    public void FromPartType_ShouldDeriveCategoryByContains(string? input, string expected)
+    public void FromPartType__ShouldDeriveCategory_ByContains(string? input, string expected)
     {
         Translation_ReceivingAnalyticsCategory.FromPartType(input).Should().Be(expected);
     }
@@ -64,7 +64,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("standard", "Parts")]
     [InlineData("COIL", "MMC Coils")]
     [InlineData("  sHeEt  ", "MMF Flat")]
-    public void ToErpCategory_ShouldIgnoreCaseAndSurroundingWhitespace(
+    public void ToErpCategory_ShouldIgnoreCaseAndSurroundingWhitespace_ForEachInputVariant(
         string input,
         string expected
     )
@@ -76,7 +76,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("parts", "Standard")]
     [InlineData("mmc coils", "Coil")]
     [InlineData("  mmf flat  ", "Sheet")]
-    public void ToAppCategory_ShouldIgnoreCaseAndSurroundingWhitespace(
+    public void ToAppCategory_ShouldIgnoreCaseAndSurroundingWhitespace_ForEachInputVariant(
         string input,
         string expected
     )
@@ -88,7 +88,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("mmc", "Coil")]
     [InlineData("MMF", "Sheet")]
     [InlineData("  MMC  ", "Coil")]
-    public void FromPartType_ShouldIgnoreCaseAndSurroundingWhitespace(
+    public void FromPartType_ShouldIgnoreCaseAndSurroundingWhitespace_ForEachInputVariant(
         string input,
         string expected
     )
@@ -97,7 +97,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     }
 
     [Fact]
-    public void ErpCategories_ShouldHoldTheFiveNamesInContractedOrder()
+    public void ErpCategories__ShouldHoldTheFiveNames_InContractedOrder()
     {
         Translation_ReceivingAnalyticsCategory.ErpCategories.Should().Equal(
             "Parts",
@@ -109,7 +109,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     }
 
     [Fact]
-    public void AppCategories_ShouldHoldTheThreeNamesInContractedOrder()
+    public void AppCategories__ShouldHoldTheThreeNames_InContractedOrder()
     {
         Translation_ReceivingAnalyticsCategory.AppCategories.Should().Equal(
             "Standard",

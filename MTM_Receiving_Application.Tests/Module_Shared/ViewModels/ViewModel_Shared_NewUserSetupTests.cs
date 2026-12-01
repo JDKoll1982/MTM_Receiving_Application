@@ -13,7 +13,7 @@ public class ViewModel_Shared_NewUserSetupTests
     [InlineData("JOHN", "KOLL", "John Koll")]
     [InlineData("jOhN", "KoLL", "John Koll")]
     [InlineData("mary ann", "o'connor", "Mary Ann O'Connor")]
-    public void FullName_ShouldNormalizeFirstAndLastName(
+    public void FullName__ShouldNormalizeFirstAndLastName_WhenBothPartsAreSupplied(
         string firstName,
         string lastName,
         string expected
@@ -28,7 +28,7 @@ public class ViewModel_Shared_NewUserSetupTests
     }
 
     [Fact]
-    public async Task CreateAccountAsync_ShouldSendFormattedFullNameToAuthenticationService()
+    public async Task CreateAccountAsync__ShouldSend_FormattedFullNameToAuthenticationService()
     {
         var authServiceMock = new Mock<IService_Authentication>();
         Model_User? capturedUser = null;
@@ -67,7 +67,7 @@ public class ViewModel_Shared_NewUserSetupTests
     }
 
     [Fact]
-    public async Task LoadDepartmentsAsync_ShouldReplaceDepartmentsWithLatestValues()
+    public async Task LoadDepartmentsAsync__ShouldReplaceDepartments_WithLatestValues()
     {
         var authServiceMock = new Mock<IService_Authentication>();
         authServiceMock

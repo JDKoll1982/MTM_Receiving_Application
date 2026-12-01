@@ -14,12 +14,12 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reconciliation.Services;
 /// </summary>
 public sealed class Service_ReconciliationMovementSelectorTests
 {
-    private static readonly DateOnly WorkingDay = new(2026, 11, 12);
+    private static readonly DateOnly s_workingDay = new(2026, 11, 12);
 
     private readonly Service_ReconciliationMovementSelector _selector = new();
 
     [Fact]
-    public void SelectShouldAdmitMovementReachableBySourceLocation()
+    public void Select_ShouldAdmitMovementReachable_BySourceLocation()
     {
         Model_ReconciliationGroup group = Group(["RECV"], Row("RECV", 100));
         Model_ReconciliationMovement reachable = Movement("RECV", "SHIP", 40m, 1, 2);
@@ -41,7 +41,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldAdmitMovementReachableByPurchaseOrderKey()
+    public void Select_ShouldAdmitMovementReachable_ByPurchaseOrderKey()
     {
         Model_ReconciliationGroup group = Group(["RECV"], Row("RECV", 100));
         Model_ReconciliationMovement byPurchaseOrder = Movement(
@@ -63,7 +63,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldRepeatUntilNothingMoreIsAdmitted()
+    public void Select_ShouldRepeatUntil_NothingMoreIsAdmitted()
     {
         Model_ReconciliationGroup group = Group(["RECV"], Row("RECV", 100));
         Model_ReconciliationMovement firstLeg = Movement("RECV", "SHIP", 40m, 1, 2);
@@ -80,7 +80,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldDiscardMovementWhoseLegsAreTheSameLocation()
+    public void Select_ShouldDiscardMovementWhoseLegsAreTheSameLocation_WhenTheLocationsDifferOnlyByCase()
     {
         Model_ReconciliationGroup group = Group(["RECV"], Row("RECV", 100));
         Model_ReconciliationMovement sameLocation = Movement("RECV", "recv", 40m, 1, 2);
@@ -94,7 +94,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldReturnAStableOrder()
+    public void Select_ShouldReturnAStableOrder_ForTheSameMovementSet()
     {
         Model_ReconciliationGroup group = Group(["RECV"], Row("RECV", 100));
         Model_ReconciliationMovement later = Movement(
@@ -123,7 +123,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldAdmitMovementWhoseDestinationIsTheSavedLocation()
+    public void Select_ShouldAdmitMovementWhoseDestinationIsTheSavedLocation_WhenTheMovementArrivesThere()
     {
         Model_ReconciliationGroup group = Group(["V-B3-22"], Row("V-B3-22", 24000));
         Model_ReconciliationMovement arrived = Movement(
@@ -145,7 +145,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldTraceBackwardsFromASavedDestinationToTheOrigin()
+    public void Select_ShouldTraceBackwards_FromASavedDestinationToTheOrigin()
     {
         Model_ReconciliationGroup group = Group(["V-B3-22"], Row("V-B3-22", 24000));
         Model_ReconciliationMovement firstLeg = Movement(
@@ -177,7 +177,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldRejectMovementTouchingNoKnownLocation()
+    public void Select_ShouldRejectMovement_TouchingNoKnownLocation()
     {
         Model_ReconciliationGroup group = Group(["V-B3-22"], Row("V-B3-22", 24000));
         Model_ReconciliationMovement unrelated = Movement(
@@ -199,7 +199,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldIgnoreMovementBookedBeforeTheRowsWereReceived()
+    public void Select_ShouldIgnoreMovementBooked_BeforeTheRowsWereReceived()
     {
         Model_ReconciliationGroup group = Group(
             ["RECV"],
@@ -223,7 +223,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldAdmitMovementBookedAfterTheRowsWereReceived()
+    public void Select_ShouldAdmitMovementBooked_AfterTheRowsWereReceived()
     {
         Model_ReconciliationGroup group = Group(
             ["RECV"],
@@ -247,7 +247,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
-    public void SelectShouldKeepDateOnlyMovementWhenTheReceiptTimeIsKnown()
+    public void Select_ShouldKeepDateOnlyMovement_WhenTheReceiptTimeIsKnown()
     {
         Model_ReconciliationGroup group = Group(
             ["RECV"],
@@ -266,7 +266,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
     private static Model_ReconciliationGroup Group(string[] locations, params Model_ReconciliationRow[] rows) =>
         new()
         {
-            Key = new Model_ReconciliationGroupKey("PO-066868", "MMC0001000", WorkingDay, string.Empty),
+            Key = new Model_ReconciliationGroupKey("PO-066868", "MMC0001000", s_workingDay, string.Empty),
             Rows = rows,
             SourceLocations = locations.ToHashSet(StringComparer.OrdinalIgnoreCase),
             ReceivingLocation = locations[0],
@@ -282,7 +282,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
             PartId = "MMC0001000",
             PurchaseOrderNumber = "PO-066868",
             PurchaseOrderLineNumber = "1",
-            TransactionDate = WorkingDay,
+            TransactionDate = s_workingDay,
             ReceivedAt = receivedAt,
             Quantity = quantity,
             SavedLocation = savedLocation,

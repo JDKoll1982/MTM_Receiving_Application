@@ -22,7 +22,7 @@ namespace MTM_Receiving_Application.Tests.Integration.Database;
 /// </remarks>
 public sealed class DunnageSeedIdempotencyIntegrationTests : IAsyncLifetime
 {
-    private static readonly string[] SeededTables =
+    private static readonly string[] s_seededTables =
     [
         "dunnage_types",
         "dunnage_parts",
@@ -184,7 +184,7 @@ public sealed class DunnageSeedIdempotencyIntegrationTests : IAsyncLifetime
     private static async Task<long[]> ReadRowCountsAsync(MySqlConnection connection)
     {
         var counts = new List<long>();
-        foreach (var table in SeededTables)
+        foreach (var table in s_seededTables)
         {
             var value = await ExecuteScalarAsync(connection, $"SELECT COUNT(*) FROM `{table}`;");
             counts.Add(Convert.ToInt64(value));

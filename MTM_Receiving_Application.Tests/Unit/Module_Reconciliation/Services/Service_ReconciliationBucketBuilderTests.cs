@@ -15,7 +15,7 @@ public sealed class Service_ReconciliationBucketBuilderTests
     private readonly Service_ReconciliationBucketBuilder _builder = new();
 
     [Fact]
-    public void BuildShouldDropLocationThatFullyForwards()
+    public void Build_ShouldDropLocationThatFully_Forwards()
     {
         var movements = new List<Model_ReconciliationMovement>
         {
@@ -30,7 +30,7 @@ public sealed class Service_ReconciliationBucketBuilderTests
     }
 
     [Fact]
-    public void BuildShouldKeepLocationThatRetainsQuantity()
+    public void Build_ShouldKeepLocationThatRetainsQuantity_WhenTheWindowLeavesAStock()
     {
         var movements = new List<Model_ReconciliationMovement>
         {
@@ -46,7 +46,7 @@ public sealed class Service_ReconciliationBucketBuilderTests
     }
 
     [Fact]
-    public void BuildShouldRefuseToMakeBucketOfDestinationThatRanNegative()
+    public void Build_ShouldRefuse_ToMakeBucketOfDestinationThatRanNegative()
     {
         // SHIP ends the window owing material: 500 arrived and 800 left, so its net
         // is negative and it is not a bucket at all (FR-025).
@@ -63,7 +63,7 @@ public sealed class Service_ReconciliationBucketBuilderTests
     }
 
     [Fact]
-    public void BuildShouldMarkBucketThatDippedBelowZeroDuringTheWindow()
+    public void Build_ShouldMarkBucketThatDippedBelowZeroDuringTheWindow_WhenAnOutboundLegPrecedesInbound()
     {
         // SHIP ends the window holding 1,000, but the 800 left before the 1,800
         // arrived, so its running balance went below zero inside the window.
@@ -84,7 +84,7 @@ public sealed class Service_ReconciliationBucketBuilderTests
     }
 
     [Fact]
-    public void BuildShouldOrderBucketsDeterministically()
+    public void Build_ShouldOrderBucketsDeterministically_ForTheSameMovementSet()
     {
         var movements = new List<Model_ReconciliationMovement>
         {

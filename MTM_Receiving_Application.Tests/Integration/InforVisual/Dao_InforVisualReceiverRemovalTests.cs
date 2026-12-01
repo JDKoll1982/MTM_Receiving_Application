@@ -20,7 +20,7 @@ public sealed class Dao_InforVisualReceiverRemovalTests
     }
 
     [SkippableFact]
-    public async Task GetRecentReceiversAsync_ShouldReturnNoReceiverTheSourceMarkedForPurge()
+    public async Task GetRecentReceiversAsync_ShouldReturnNoReceiverTheSourceMarkedForPurge_WhenTheSourceIsConfigured()
     {
         Skip.If(!_connection.IsConfigured, _connection.SkipReason);
         _connection.Rows.Should().NotBeEmpty("the configured source produced an empty window");

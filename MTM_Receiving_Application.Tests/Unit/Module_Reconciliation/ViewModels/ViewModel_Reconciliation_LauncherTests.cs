@@ -17,7 +17,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reconciliation.ViewModels;
 public sealed class ViewModel_Reconciliation_LauncherTests
 {
     [Fact]
-    public void TheLauncherShouldReportTheModulesHeaderTitleThroughItsProvider()
+    public void TheLauncher_ShouldReportTheModulesHeaderTitleThroughItsProvider_WhenResolvedAsHeaderProvider()
     {
         var provider = new ReconciliationHeaderTitleProvider();
         ViewModel_Reconciliation_Launcher viewModel = Build(provider);

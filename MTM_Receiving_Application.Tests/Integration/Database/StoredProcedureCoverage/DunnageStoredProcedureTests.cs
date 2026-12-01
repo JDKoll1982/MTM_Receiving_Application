@@ -60,7 +60,7 @@ public sealed class DunnageStoredProcedureTests : StoredProcedureTestBase, IAsyn
     }
 
     [SkippableFact]
-    public async Task CustomFieldChoices_ShouldRoundTripThroughInsertGetAndDelete()
+    public async Task CustomFieldChoices_ShouldRoundTripThroughInsertGetAndDelete_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 

@@ -94,7 +94,7 @@ public sealed class ReceivingStoredProcedureTests : StoredProcedureTestBase, IAs
     }
 
     [SkippableFact]
-    public async Task VendorVariables_ShouldInsertReadUpdateAndDelete()
+    public async Task VendorVariables_ShouldInsertReadUpdateAndDelete_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 

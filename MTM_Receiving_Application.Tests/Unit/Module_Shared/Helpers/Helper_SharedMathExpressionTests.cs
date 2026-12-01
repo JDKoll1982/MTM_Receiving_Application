@@ -21,7 +21,7 @@ public sealed class Helper_SharedMathExpressionTests
     [InlineData("(2+3)*4", 20)]
     [InlineData("100 - (25+5) / 3", 90)]
     [InlineData("-(4+6)", -10)]
-    public void TryEvaluate_ShouldApplyStandardPrecedence(string expression, decimal expected)
+    public void TryEvaluate_ShouldApplyStandardPrecedence_ForEachExpression(string expression, decimal expected)
     {
         Helper_SharedMathExpression.TryEvaluate(expression, out var result).Should().BeTrue();
         result.Should().Be(expected);
@@ -57,7 +57,7 @@ public sealed class Helper_SharedMathExpressionTests
     [InlineData("10/4", 3, true)]
     [InlineData("2/3", 1, true)]
     [InlineData("11/2", 6, true)]
-    public void TryEvaluateWholeNumber_ShouldRoundToNearestWholeNumber(
+    public void TryEvaluateWholeNumber__ShouldRound_ToNearestWholeNumber(
         string expression,
         decimal expected,
         bool expectedRounded
@@ -95,7 +95,7 @@ public sealed class Helper_SharedMathExpressionTests
     [InlineData(',', false)]
     [InlineData('%', false)]
     [InlineData('a', false)]
-    public void IsAllowedInputCharacter_ShouldOnlyAcceptArithmeticCharacters(
+    public void IsAllowedInputCharacter__Should_OnlyAcceptArithmeticCharacters(
         char character,
         bool expected
     )
@@ -104,7 +104,7 @@ public sealed class Helper_SharedMathExpressionTests
     }
 
     [Fact]
-    public void ToInputText_ShouldRenderWholeNumberWithoutSeparators()
+    public void ToInputText__ShouldRenderWholeNumber_WithoutSeparators()
     {
         Helper_SharedMathExpression.ToInputText(12500m).Should().Be("12500");
     }
@@ -113,7 +113,7 @@ public sealed class Helper_SharedMathExpressionTests
     [InlineData("48", 48)]
     [InlineData(" 48 ", 48)]
     [InlineData("2.5", 2.5)]
-    public void TryParseQuantityText_ShouldAcceptPlainNumbers(string rawInput, decimal expected)
+    public void TryParseQuantityText_ShouldAcceptPlainNumbers_ForEachPlainNumber(string rawInput, decimal expected)
     {
         Helper_SharedMathExpression.TryParseQuantityText(rawInput, out var value).Should().BeTrue();
         value.Should().Be(expected);
@@ -127,7 +127,7 @@ public sealed class Helper_SharedMathExpressionTests
     [InlineData("1e3")]
     [InlineData("")]
     [InlineData(null)]
-    public void TryParseQuantityText_ShouldRejectLeftoverExpressionsAndSigns(string? rawInput)
+    public void TryParseQuantityText_ShouldRejectLeftoverExpressionsAndSigns_ForEachMalformedInput(string? rawInput)
     {
         // decimal.TryParse alone reads "5+" as 5, which would silently move the wrong quantity.
         Helper_SharedMathExpression.TryParseQuantityText(rawInput, out var value).Should().BeFalse();

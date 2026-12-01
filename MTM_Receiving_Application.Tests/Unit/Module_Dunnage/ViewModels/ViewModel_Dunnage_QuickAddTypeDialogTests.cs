@@ -21,7 +21,7 @@ public sealed class ViewModel_Dunnage_QuickAddTypeDialogTests
     }
 
     [Fact]
-    public void AddSpec_ShouldRejectNumberDefaultAboveMax()
+    public void AddSpec_ShouldRejectNumberDefaultAboveMax_WhenTheDefaultExceedsMaxValue()
     {
         var viewModel = CreateViewModel();
         viewModel.NewSpecName = "Weight";
@@ -36,7 +36,7 @@ public sealed class ViewModel_Dunnage_QuickAddTypeDialogTests
     }
 
     [Fact]
-    public void AddSpec_ShouldRejectNumberDefaultBelowMin()
+    public void AddSpec_ShouldRejectNumberDefaultBelowMin_WhenTheDefaultIsBelowMinValue()
     {
         var viewModel = CreateViewModel();
         viewModel.NewSpecName = "Weight";
@@ -51,7 +51,7 @@ public sealed class ViewModel_Dunnage_QuickAddTypeDialogTests
     }
 
     [Fact]
-    public void AddSpec_ShouldRejectNonNumericNumberDefault()
+    public void AddSpec_ShouldRejectNonNumericNumberDefault_WhenTheDefaultIsNotANumber()
     {
         var viewModel = CreateViewModel();
         viewModel.NewSpecName = "Weight";
@@ -65,7 +65,7 @@ public sealed class ViewModel_Dunnage_QuickAddTypeDialogTests
     }
 
     [Fact]
-    public void AddSpec_ShouldRejectWhenMinIsGreaterThanMax()
+    public void AddSpec__ShouldReject_WhenMinIsGreaterThanMax()
     {
         var viewModel = CreateViewModel();
         viewModel.NewSpecName = "Weight";
@@ -104,7 +104,7 @@ public sealed class ViewModel_Dunnage_QuickAddTypeDialogTests
     }
 
     [Fact]
-    public void AddSpec_ShouldClampBlankNumberDefaultIntoRange()
+    public void AddSpec__ShouldClampBlankNumberDefault_IntoRange()
     {
         var viewModel = CreateViewModel();
         viewModel.NewSpecName = "Weight";

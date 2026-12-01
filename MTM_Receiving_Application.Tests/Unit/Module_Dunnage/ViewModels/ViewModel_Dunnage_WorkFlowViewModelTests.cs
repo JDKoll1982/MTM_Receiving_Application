@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.ViewModels;
 public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
 {
     [Fact]
-    public async Task Constructor_ShouldStartWorkflowAsync()
+    public async Task Constructor__ShouldStartWorkflow_Async()
     {
         var workflow = CreateWorkflowMock();
 
@@ -24,7 +24,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task StepChanged_ShouldShowImageSearchAndUpdateHeaderTitle()
+    public async Task StepChanged_ShouldShowImageSearchAndUpdateHeaderTitle_WhenTheStepBecomesImagePartSearch()
     {
         var workflow = CreateWorkflowMock();
         Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.TypeSelection;
@@ -46,7 +46,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task StepChanged_ShouldExposePartSelectionHeaderContext()
+    public async Task StepChanged_ShouldExposePartSelectionHeaderContext_WhenTheStepBecomesPartSelection()
     {
         var workflow = CreateWorkflowMock();
         Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.TypeSelection;
@@ -81,7 +81,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task StepChanged_ShouldExposeQuantityEntryHeaderContext()
+    public async Task StepChanged_ShouldExposeQuantityEntryHeaderContext_WhenTheStepBecomesQuantityEntry()
     {
         var workflow = CreateWorkflowMock();
         Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.TypeSelection;
@@ -107,7 +107,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task StepChanged_ShouldExposeDetailsEntryHeaderContext()
+    public async Task StepChanged_ShouldExposeDetailsEntryHeaderContext_WhenTheStepBecomesDetailsEntry()
     {
         var workflow = CreateWorkflowMock();
         Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.TypeSelection;
@@ -135,7 +135,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task NavigationLockChanged_ShouldUpdateCanNavigate()
+    public async Task NavigationLockChanged_ShouldUpdateCanNavigate_WhenTheWorkflowLocksNavigation()
     {
         var workflow = CreateWorkflowMock();
         var isLocked = false;
@@ -156,7 +156,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task Constructor_ShouldLoadClearLabelDataAvailability()
+    public async Task Constructor_ShouldLoadClearLabelDataAvailability_WhenLabelDataIsActive()
     {
         var workflow = CreateWorkflowMock();
         workflow.Setup(service => service.HasActiveLabelDataAsync()).ReturnsAsync(true);
@@ -168,7 +168,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task StepChanged_ShouldRefreshClearLabelDataAvailability()
+    public async Task StepChanged_ShouldRefreshClearLabelDataAvailability_WhenTheStepChanges()
     {
         var workflow = CreateWorkflowMock();
         Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.ImagePartSearch;
@@ -196,7 +196,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task StepChanged_ShouldPointTheHeaderStepBarAtTheCurrentWalkStep()
+    public async Task StepChanged__ShouldPointTheHeaderStepBar_AtTheCurrentWalkStep()
     {
         var workflow = CreateWorkflowMock();
         Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.ImagePartSearch;

@@ -22,12 +22,12 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     private const string VisualConnectionString =
         "Data Source=172.16.1.104;Initial Catalog=Test;Integrated Security=True;ApplicationIntent=ReadOnly;";
 
-    private static readonly DateOnly WorkingDay = new(2026, 11, 12);
+    private static readonly DateOnly s_workingDay = new(2026, 11, 12);
 
     private readonly Service_ReconciliationNonPurchaseOrderResolver _resolver = new();
 
     [Fact]
-    public void ResolveShouldGroupByPartDayAndVendor()
+    public void Resolve_ShouldGroup_ByPartDayAndVendor()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [
@@ -44,7 +44,7 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     }
 
     [Fact]
-    public void ResolveShouldGroupARowWithoutAVendorUnderAnEmptyVendorKey()
+    public void Resolve_ShouldGroupARow_WithoutAVendorUnderAnEmptyVendorKey()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [NonPurchaseOrderRow(string.Empty, 500)]
@@ -56,7 +56,7 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     }
 
     [Fact]
-    public void ResolveShouldNeverSkipARowForLackingAPurchaseOrder()
+    public void Resolve_ShouldNeverSkipARow_ForLackingAPurchaseOrder()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [NonPurchaseOrderRow("ACME STEEL", 500)]
@@ -70,7 +70,7 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     }
 
     [Fact]
-    public void ResolveShouldProduceGroupsOfTheSameShapeAsThePurchaseOrderResolver()
+    public void Resolve_ShouldProduceGroupsOfTheSameShape_AsThePurchaseOrderResolver()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
             [NonPurchaseOrderRow("ACME STEEL", 500)]
@@ -83,14 +83,14 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     }
 
     [Fact]
-    public async Task ARowWithoutAVendorShouldReachNotEnoughWithAReasonNamingTheVendor()
+    public async Task ARowWithoutAVendor_ShouldReach_NotEnoughWithAReasonNamingTheVendor()
     {
         Service_ReconciliationPreviewOrchestrator orchestrator = Orchestrator(
             NonPurchaseOrderRow(string.Empty, 500)
         );
 
         Model_Dao_Result<Model_ReconciliationDay> result = await orchestrator.PreviewDayAsync(
-            WorkingDay
+            s_workingDay
         );
 
         Model_ReconciliationFinding finding = result.Data!.Findings.Should().ContainSingle().Which;
@@ -105,12 +105,12 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     )
     {
         var dayReader = new Mock<IService_ReconciliationDayReader>();
-        dayReader.Setup(reader => reader.GetDayAsync(WorkingDay))
+        dayReader.Setup(reader => reader.GetDayAsync(s_workingDay))
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(
                     new Model_ReconciliationDay
                     {
-                        Date = WorkingDay,
+                        Date = s_workingDay,
                         HasActivity = true,
                         Rows = rows,
                         State = Enum_ReconciliationDayState.Loaded,
@@ -171,7 +171,7 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
         {
             PartId = "MMC0001000",
             PurchaseOrderNumber = string.Empty,
-            TransactionDate = WorkingDay,
+            TransactionDate = s_workingDay,
             Quantity = quantity,
             SavedLocation = "RECV",
             VendorName = vendor,

@@ -35,7 +35,7 @@ public sealed class Service_Tool_ReceivingAnalyticsTests
         new(inforVisualMock.Object, new Mock<IService_LoggingUtility>().Object);
 
     [Fact]
-    public async Task GetAnalyticsAsync_ShouldReturnBothDatasets()
+    public async Task GetAnalyticsAsync__ShouldReturnBothDatasets_WhenHistoryAndForecastBothReturn()
     {
         var history = new List<Model_InforVisualReceivingAnalyticsPoint>
         {
@@ -55,7 +55,7 @@ public sealed class Service_Tool_ReceivingAnalyticsTests
     }
 
     [Fact]
-    public async Task GetAnalyticsAsync_ShouldPropagateHistoryFailure()
+    public async Task GetAnalyticsAsync__ShouldPropagateHistoryFailure_WhenTheHistoryQueryFails()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         inforVisualMock
@@ -77,7 +77,7 @@ public sealed class Service_Tool_ReceivingAnalyticsTests
     }
 
     [Fact]
-    public async Task ComputeStatsAsync_ShouldComputeTotalsAverageAndPeak()
+    public async Task ComputeStatsAsync__ShouldCompute_TotalsAverageAndPeak()
     {
         var service = CreateService(CreateInforVisualMock());
         var points = new List<Model_Tool_ReceivingAnalyticsPoint>

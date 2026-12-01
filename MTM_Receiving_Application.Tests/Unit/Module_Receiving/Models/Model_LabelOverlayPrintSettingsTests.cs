@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.Models;
 public sealed class Model_LabelOverlayPrintSettingsTests
 {
     [Fact]
-    public void CreateDefault_ShouldBeLandscapeLetterMatchingTheTagArtwork()
+    public void CreateDefault__ShouldBeLandscapeLetterMatchingTheTagArtwork_ForTheTagOverlayFormat()
     {
         var settings = Model_LabelOverlayPrintSettings.CreateDefault();
 
@@ -70,7 +70,7 @@ public sealed class Model_LabelOverlayPrintSettingsTests
     }
 
     [Fact]
-    public void Describe_ShouldNameThePaperOrientationAndPage()
+    public void Describe__ShouldNameThePaperOrientationAndPage_ForTheDefaultSettings()
     {
         var settings = new Model_LabelOverlayPrintSettings();
 
@@ -96,7 +96,7 @@ public sealed class Model_LabelOverlayPrintSettingsTests
     }
 
     [Fact]
-    public void ResolveCopies_ShouldDefaultToOneCopy()
+    public void ResolveCopies__ShouldDefaultTo_OneCopy()
     {
         Model_LabelOverlayPrintSettings.CreateDefault().ResolveCopies().Should().Be(1);
     }
@@ -106,7 +106,7 @@ public sealed class Model_LabelOverlayPrintSettingsTests
     [InlineData(-5, 1)]
     [InlineData(4, 4)]
     [InlineData(999, 50)]
-    public void ResolveCopies_ShouldHoldTheCountToTheAllowedRange(int stored, int expected)
+    public void ResolveCopies__ShouldHoldTheCount_ToTheAllowedRange(int stored, int expected)
     {
         var settings = new Model_LabelOverlayPrintSettings { Copies = stored };
 

@@ -93,7 +93,7 @@ public sealed class SettingsManifestDefaultsTests
     }
 
     [Fact]
-    public void Manifest_ShouldGiveEveryJsonSettingAParseableDefault()
+    public void Manifest__ShouldGiveEveryJsonSettingAParseableDefault_ForEachJsonSetting()
     {
         var jsonSettings = LoadSettings()
             .EnumerateArray()

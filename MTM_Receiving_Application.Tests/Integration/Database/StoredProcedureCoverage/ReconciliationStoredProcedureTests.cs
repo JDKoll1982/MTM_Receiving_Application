@@ -11,8 +11,8 @@ namespace MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCo
 [Collection(StoredProcedureCoverageCollection.Name)]
 public sealed class ReconciliationStoredProcedureTests : StoredProcedureTestBase, IAsyncLifetime
 {
-    private static readonly DateTime WindowStart = new(2099, 7, 10);
-    private static readonly DateTime WindowEnd = new(2099, 7, 12);
+    private static readonly DateTime s_windowStart = new(2099, 7, 10);
+    private static readonly DateTime s_windowEnd = new(2099, 7, 12);
 
     private string _partId = string.Empty;
 
@@ -47,21 +47,21 @@ public sealed class ReconciliationStoredProcedureTests : StoredProcedureTestBase
     {
         SkipWhenUnavailable();
 
-        await SeedQueueRowAsync(WindowStart);
-        await SeedHistoryRowAsync(WindowEnd);
+        await SeedQueueRowAsync(s_windowStart);
+        await SeedHistoryRowAsync(s_windowEnd);
 
         var days = await QueryAsync(
             "sp_Reconciliation_DayActivity_GetRange",
-            Parameter("p_from", WindowStart.Date),
-            Parameter("p_to", WindowEnd.Date));
+            Parameter("p_from", s_windowStart.Date),
+            Parameter("p_to", s_windowEnd.Date));
 
         var dates = days.Rows.Cast<DataRow>()
             .Select(row => Convert.ToDateTime(row["activity_date"]).Date)
             .ToList();
 
-        dates.Should().Contain(WindowStart.Date);
-        dates.Should().Contain(WindowEnd.Date);
-        dates.Should().NotContain(WindowStart.Date.AddDays(1));
+        dates.Should().Contain(s_windowStart.Date);
+        dates.Should().Contain(s_windowEnd.Date);
+        dates.Should().NotContain(s_windowStart.Date.AddDays(1));
     }
 
     [SkippableFact]
@@ -69,12 +69,12 @@ public sealed class ReconciliationStoredProcedureTests : StoredProcedureTestBase
     {
         SkipWhenUnavailable();
 
-        await SeedQueueRowAsync(WindowStart);
-        await SeedHistoryRowAsync(WindowStart);
+        await SeedQueueRowAsync(s_windowStart);
+        await SeedHistoryRowAsync(s_windowStart);
 
         var rows = await QueryAsync(
             "sp_Reconciliation_ReceivingRows_GetDay",
-            Parameter("p_transaction_date", WindowStart.Date));
+            Parameter("p_transaction_date", s_windowStart.Date));
 
         var mine = rows.Rows.Cast<DataRow>()
             .Where(row => (string)row["part_id"] == _partId)
@@ -89,11 +89,11 @@ public sealed class ReconciliationStoredProcedureTests : StoredProcedureTestBase
     {
         SkipWhenUnavailable();
 
-        await SeedQueueRowAsync(WindowStart);
+        await SeedQueueRowAsync(s_windowStart);
 
         var rows = await QueryAsync(
             "sp_Reconciliation_ReceivingRows_GetDay",
-            Parameter("p_transaction_date", WindowStart.Date));
+            Parameter("p_transaction_date", s_windowStart.Date));
         var recordId = ToInt(
             rows.Rows.Cast<DataRow>()
                 .Single(row => (string)row["row_source"] == "CurrentLabel"

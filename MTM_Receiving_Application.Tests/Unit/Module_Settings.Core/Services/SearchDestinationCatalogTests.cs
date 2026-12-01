@@ -13,17 +13,17 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.Services;
 
 public sealed class SearchDestinationCatalogTests
 {
-    private static readonly Type WindowType = typeof(MainWindow);
-    private static readonly Type DestinationType =
-        WindowType.GetNestedType("SearchDestination", BindingFlags.NonPublic)
+    private static readonly Type s_windowType = typeof(MainWindow);
+    private static readonly Type s_destinationType =
+        s_windowType.GetNestedType("SearchDestination", BindingFlags.NonPublic)
         ?? throw new InvalidOperationException("SearchDestination is missing from MainWindow");
 
     [Fact]
     public void Catalog_ShouldNameEveryRouteInNavRoutes_ExceptTheDisabledModule()
     {
         var navRouteTags = ((IDictionary)
-                WindowType
-                    .GetField("_navRoutes", BindingFlags.NonPublic | BindingFlags.Static)!
+                s_windowType
+                    .GetField("s_navRoutes", BindingFlags.NonPublic | BindingFlags.Static)!
                     .GetValue(null)!)
             .Keys.Cast<string>()
             .ToArray();
@@ -45,7 +45,7 @@ public sealed class SearchDestinationCatalogTests
     }
 
     [Fact]
-    public void Catalog_ShouldNameEveryCardOnTheReceivingAndNonInventoriedLabelsHubs()
+    public void Catalog__ShouldNameEveryCardOnTheReceivingAndNon_InventoriedLabelsHubs()
     {
         var catalogPageTypes = Catalog()
             .Select(SettingsPageType)
@@ -115,7 +115,7 @@ public sealed class SearchDestinationCatalogTests
     [Fact]
     public void OfferedResults_ShouldHideTheScannerEntry_WhenThePolicyRefusesTheUser_AndRestoreItWhenTheListChanges()
     {
-        var filter = WindowType.GetMethod(
+        var filter = s_windowType.GetMethod(
             "FilterOfferedResults",
             BindingFlags.NonPublic | BindingFlags.Static
         );
@@ -136,7 +136,7 @@ public sealed class SearchDestinationCatalogTests
     }
 
     [Fact]
-    public void BothEntryPaths_ShouldUseTheOneOpenerThatCarriesTheScannerGateAndTheLeaveConfirmation()
+    public void BothEntryPaths__ShouldUseThe_OneOpenerThatCarriesTheScannerGateAndTheLeaveConfirmation()
     {
         var root = Path.GetFullPath(
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..")
@@ -272,22 +272,22 @@ public sealed class SearchDestinationCatalogTests
 
     private static IEnumerable CatalogList() =>
         (IEnumerable)
-            WindowType
-                .GetField("_searchDestinations", BindingFlags.NonPublic | BindingFlags.Static)!
+            s_windowType
+                .GetField("s_searchDestinations", BindingFlags.NonPublic | BindingFlags.Static)!
                 .GetValue(null)!;
 
     private static object[] Invoke(MethodInfo filter, object matches, bool isScannerAllowed) =>
         ((IEnumerable)filter.Invoke(null, [matches, isScannerAllowed])!).Cast<object>().ToArray();
 
     private static string? RouteTag(object destination) =>
-        (string?)DestinationType.GetProperty("RouteTag")!.GetValue(destination);
+        (string?)s_destinationType.GetProperty("RouteTag")!.GetValue(destination);
 
     private static string Label(object destination) =>
-        (string)DestinationType.GetProperty("Label")!.GetValue(destination)!;
+        (string)s_destinationType.GetProperty("Label")!.GetValue(destination)!;
 
     private static Type? SettingsPageType(object destination) =>
-        (Type?)DestinationType.GetProperty("SettingsPageType")!.GetValue(destination);
+        (Type?)s_destinationType.GetProperty("SettingsPageType")!.GetValue(destination);
 
     private static IEnumerable<string> Terms(object destination) =>
-        ((IEnumerable<string>)DestinationType.GetProperty("SearchTerms")!.GetValue(destination)!);
+        ((IEnumerable<string>)s_destinationType.GetProperty("SearchTerms")!.GetValue(destination)!);
 }

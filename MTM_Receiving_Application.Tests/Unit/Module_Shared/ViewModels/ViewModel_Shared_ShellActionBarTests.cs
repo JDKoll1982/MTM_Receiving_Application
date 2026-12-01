@@ -106,7 +106,7 @@ public sealed class ViewModel_Shared_ShellActionBarTests
     }
 
     [Fact]
-    public void Attach_ShouldProjectTheImageSearchChipAndItsDefaultMarker()
+    public void Attach__ShouldProjectTheImageSearchChipAndItsDefaultMarker_WhenTheProviderSuppliesState()
     {
         var bar = new ViewModel_Shared_ShellActionBar();
         var provider = new ProviderStub(

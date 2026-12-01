@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.Views;
 
 public sealed class View_Receiving_ReceiverSelectionColumnsTests
 {
-    private static readonly string[] HeaderNames =
+    private static readonly string[] s_headerNames =
     [
         "HeaderReceiverNumber",
         "HeaderPoNumber",
@@ -22,7 +22,7 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
         "HeaderQtyRemaining",
     ];
 
-    private static readonly string[] ColumnKeys =
+    private static readonly string[] s_columnKeys =
     [
         ReceivingSettingsKeys.ReceiverSelection.ColumnReceiverNumber,
         ReceivingSettingsKeys.ReceiverSelection.ColumnPoNumber,
@@ -35,7 +35,7 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
         ReceivingSettingsKeys.ReceiverSelection.ColumnQtyRemaining,
     ];
 
-    private static readonly string[] ExpectedHeaders =
+    private static readonly string[] s_expectedHeaders =
     [
         "Receiver Number",
         "PO #",
@@ -49,14 +49,14 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
     ];
 
     [Fact]
-    public void ReceiverSelectionXaml_ShouldDeclareTheNineHeadersInContractOrder()
+    public void ReceiverSelectionXaml__ShouldDeclareTheNineHeaders_InContractOrder()
     {
         var path = FindRepoFile(
             Path.Combine("Module_Receiving", "Views", "View_Receiving_ReceiverSelection.xaml")
         );
         var content = File.ReadAllText(path);
 
-        var indices = HeaderNames
+        var indices = s_headerNames
             .Select(name => content.IndexOf($"x:Name=\"{name}\"", StringComparison.Ordinal))
             .ToArray();
 
@@ -65,15 +65,15 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
     }
 
     [Fact]
-    public void StringDefaults_ShouldHoldTheNineHeadersVerbatimInContractOrder()
+    public void StringDefaults__ShouldHoldTheNineHeadersVerbatim_InContractOrder()
     {
         // The view binds these nine keys in that order, which is what makes the x:Name order above
         // and the settings order below a single contract.
         var defaults = ReceivingSettingsDefaults.StringDefaults;
 
-        var headers = ColumnKeys.Select(key => defaults[key]).ToArray();
+        var headers = s_columnKeys.Select(key => defaults[key]).ToArray();
 
-        headers.Should().Equal(ExpectedHeaders);
+        headers.Should().Equal(s_expectedHeaders);
     }
 
     [Fact]

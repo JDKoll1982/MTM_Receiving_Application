@@ -76,7 +76,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldRequestSingleDataset()
+    public async Task LoadAsync__ShouldRequestSingleDataset_WhenTheLoadCommandRuns()
     {
         var serviceMock = CreateServiceMock();
         var viewModel = CreateViewModel(serviceMock);
@@ -169,7 +169,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsTests
     }
 
     [Fact]
-    public void DefaultDateWindow_ShouldCoverHistoryAndIncoming()
+    public void DefaultDateWindow__ShouldCoverHistoryAnd_Incoming()
     {
         var viewModel = CreateViewModel(CreateServiceMock());
 

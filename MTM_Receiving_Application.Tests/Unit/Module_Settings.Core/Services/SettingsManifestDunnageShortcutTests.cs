@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.Services;
 public sealed class SettingsManifestDunnageShortcutTests
 {
     [Fact]
-    public void SettingsManifest_ShouldContainDunnageShortcutDefinitions()
+    public void SettingsManifest__ShouldContainDunnageShortcutDefinitions_WhenTheManifestIsLoaded()
     {
         var manifestPath = Path.GetFullPath(
             Path.Combine(

@@ -32,7 +32,7 @@ public sealed class ViewModel_Dunnage_EditModeTests
     }
 
     [Fact]
-    public void BuildSaveConfirmationMessage_ShouldDescribeEditedAndRemovedCounts()
+    public void BuildSaveConfirmationMessage__ShouldDescribeEditedAndRemovedCounts_WhenBothCountsAreNonZero()
     {
         var message = InvokeBuildSaveConfirmationMessage(2, 1);
 
@@ -40,7 +40,7 @@ public sealed class ViewModel_Dunnage_EditModeTests
     }
 
     [Fact]
-    public void BuildSaveCompletedMessage_ShouldDescribeRemovalOnly()
+    public void BuildSaveCompletedMessage__ShouldDescribeRemoval_Only()
     {
         var message = InvokeBuildSaveCompletedMessage(0, 3);
 
@@ -74,7 +74,7 @@ public sealed class ViewModel_Dunnage_EditModeTests
     }
 
     [Fact]
-    public async Task SetFilterTodayCommand_ShouldQueryInclusiveCurrentDayRange()
+    public async Task SetFilterTodayCommand__ShouldQuery_InclusiveCurrentDayRange()
     {
         var requestedRanges = new List<(DateTime Start, DateTime End)>();
         var dunnageService = new Mock<IService_MySQL_Dunnage>();

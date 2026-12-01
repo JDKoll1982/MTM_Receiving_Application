@@ -50,7 +50,7 @@ public sealed class SettingsCoreStoredProcedureTests : StoredProcedureTestBase, 
     }
 
     [SkippableFact]
-    public async Task Meta_ShouldReportTheSettingsTablesAndProcedures()
+    public async Task Meta_ShouldReportTheSettingsTablesAndProcedures_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
@@ -69,7 +69,7 @@ public sealed class SettingsCoreStoredProcedureTests : StoredProcedureTestBase, 
     }
 
     [SkippableFact]
-    public async Task System_ShouldUpsertReadAndResetAValue()
+    public async Task System_ShouldUpsertReadAndResetAValue_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
@@ -109,7 +109,7 @@ public sealed class SettingsCoreStoredProcedureTests : StoredProcedureTestBase, 
     }
 
     [SkippableFact]
-    public async Task User_ShouldUpsertReadAndResetAValue()
+    public async Task User_ShouldUpsertReadAndResetAValue_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
@@ -154,7 +154,7 @@ public sealed class SettingsCoreStoredProcedureTests : StoredProcedureTestBase, 
     }
 
     [SkippableFact]
-    public async Task Audit_ShouldInsertAndReadBackBySettingAndByUser()
+    public async Task Audit_ShouldInsertAndReadBackBySettingAndByUser_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
@@ -187,7 +187,7 @@ public sealed class SettingsCoreStoredProcedureTests : StoredProcedureTestBase, 
     }
 
     [SkippableFact]
-    public async Task Roles_ShouldListFindByNameAndAssignToAUser()
+    public async Task Roles_ShouldListFindByNameAndAssignToAUser_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 

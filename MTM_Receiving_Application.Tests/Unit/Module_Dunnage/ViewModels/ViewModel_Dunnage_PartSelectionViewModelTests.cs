@@ -39,7 +39,7 @@ public sealed class ViewModel_Dunnage_PartSelectionViewModelTests
     }
 
     [Fact]
-    public async Task HandleDisplayFormatChangedAsync_ShouldPersistUpdatedDisplayPreference()
+    public async Task HandleDisplayFormatChangedAsync_ShouldPersistUpdatedDisplayPreference_WhenThePreferenceIsSaved()
     {
         var dunnageSettings = CreateDunnageSettingsMock(savedPreference: true);
         var sessionManager = CreateSessionManager(42);
@@ -66,7 +66,7 @@ public sealed class ViewModel_Dunnage_PartSelectionViewModelTests
     }
 
     [Fact]
-    public void BuildSavedRowRewriteWarning_ShouldDescribePropagatedPartChanges()
+    public void BuildSavedRowRewriteWarning_ShouldDescribePropagatedPartChanges_WhenThePartFieldsChange()
     {
         var message = InvokeSavedRowRewriteWarning(
             "BIN-100",
@@ -106,7 +106,7 @@ public sealed class ViewModel_Dunnage_PartSelectionViewModelTests
     }
 
     [Fact]
-    public void BuildSavedRowRewriteWarning_ShouldIgnoreHomeLocationWhenNewValueIsBlank()
+    public void BuildSavedRowRewriteWarning__ShouldIgnoreHomeLocation_WhenNewValueIsBlank()
     {
         var message = InvokeSavedRowRewriteWarning(
             "BIN-100",
@@ -161,7 +161,7 @@ public sealed class ViewModel_Dunnage_PartSelectionViewModelTests
     }
 
     [Fact]
-    public void BuildPartDeleteWarning_ShouldListAffectedCounts()
+    public void BuildPartDeleteWarning_ShouldListAffectedCounts_WhenThePartHasDependentRows()
     {
         var message = InvokePartDeleteWarning(
             "BIN-100",

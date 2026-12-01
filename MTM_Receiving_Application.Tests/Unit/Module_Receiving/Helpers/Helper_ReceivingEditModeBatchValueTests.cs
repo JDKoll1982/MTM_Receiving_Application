@@ -11,28 +11,28 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.Helpers;
 /// </summary>
 public sealed class Helper_ReceivingEditModeBatchValueTests
 {
-    private static readonly Model_EditModeBatchField IntegerField = new()
+    private static readonly Model_EditModeBatchField s_integerField = new()
     {
         Key = "PackagesPerLoad",
         Label = "Packages per load",
         Kind = Enum_EditModeBatchFieldKind.Integer,
     };
 
-    private static readonly Model_EditModeBatchField DecimalField = new()
+    private static readonly Model_EditModeBatchField s_decimalField = new()
     {
         Key = "WeightPerPackage",
         Label = "Weight per package",
         Kind = Enum_EditModeBatchFieldKind.Decimal,
     };
 
-    private static readonly Model_EditModeBatchField PackageTypeField = new()
+    private static readonly Model_EditModeBatchField s_packageTypeField = new()
     {
         Key = "PackageTypeName",
         Label = "Package type",
         Kind = Enum_EditModeBatchFieldKind.PackageType,
     };
 
-    private static readonly Model_EditModeBatchField TextField = new()
+    private static readonly Model_EditModeBatchField s_textField = new()
     {
         Key = "HeatLotNumber",
         Label = "Heat/Lot number",
@@ -43,7 +43,7 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     public void TryRead_ShouldTrimText_ForATextField()
     {
         Helper_ReceivingEditModeBatchValue
-            .TryRead(TextField, "  25-1043  ", out var value, out var error)
+            .TryRead(s_textField, "  25-1043  ", out var value, out var error)
             .Should()
             .BeTrue();
 
@@ -55,7 +55,7 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     public void TryRead_ShouldRefuseAWord_ForAWholeNumberField()
     {
         Helper_ReceivingEditModeBatchValue
-            .TryRead(IntegerField, "two", out var value, out var error)
+            .TryRead(s_integerField, "two", out var value, out var error)
             .Should()
             .BeFalse();
 
@@ -67,7 +67,7 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     public void TryRead_ShouldReadDecimals_WithTheCurrentCulture()
     {
         Helper_ReceivingEditModeBatchValue
-            .TryRead(DecimalField, "1250.5", out var value, out _)
+            .TryRead(s_decimalField, "1250.5", out var value, out _)
             .Should()
             .BeTrue();
 
@@ -79,12 +79,12 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     [InlineData("skids", "Skid")]
     [InlineData("COIL", "Coil")]
     [InlineData("Sheets", "Sheet")]
-    public void TryRead_ShouldAcceptAPackageTypeNameOrItsPlural(
+    public void TryRead__ShouldAcceptAPackageTypeNameOrItsPlural_ForEachAcceptedSpelling(
         string typed,
         string expected)
     {
         Helper_ReceivingEditModeBatchValue
-            .TryRead(PackageTypeField, typed, out var value, out _)
+            .TryRead(s_packageTypeField, typed, out var value, out _)
             .Should()
             .BeTrue();
 
@@ -95,7 +95,7 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     public void TryRead_ShouldNameTheAllowedPackageTypes_WhenTheValueIsNotOne()
     {
         Helper_ReceivingEditModeBatchValue
-            .TryRead(PackageTypeField, "Trolley", out _, out var error)
+            .TryRead(s_packageTypeField, "Trolley", out _, out var error)
             .Should()
             .BeFalse();
 
@@ -106,7 +106,7 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     [Fact]
     public void TryRead_ShouldRefuseAnEmptyValue_ForEveryField()
     {
-        foreach (var field in new[] { TextField, IntegerField, DecimalField, PackageTypeField })
+        foreach (var field in new[] { s_textField, s_integerField, s_decimalField, s_packageTypeField })
         {
             Helper_ReceivingEditModeBatchValue
                 .TryRead(field, "   ", out _, out var error)
@@ -118,7 +118,7 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     }
 
     [Fact]
-    public void BatchFields_ShouldOfferOnlyTheFieldsThatGetCorrectedInBulk()
+    public void BatchFields__ShouldOfferOnlyTheFieldsThatGetCorrected_InBulk()
     {
         var keys = new[]
         {
@@ -137,6 +137,6 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     [Fact]
     public void BatchField_ShouldAnnounceItsLabel_RatherThanItsTypeName()
     {
-        PackageTypeField.ToString().Should().Be("Package type");
+        s_packageTypeField.ToString().Should().Be("Package type");
     }
 }

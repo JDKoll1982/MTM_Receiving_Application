@@ -24,7 +24,7 @@ public sealed class Model_Tool_DunnageBook_TypeGroupTests
         };
 
     [Fact]
-    public void IsTypeSelected_ShouldPropagateToAllEntries()
+    public void IsTypeSelected__ShouldPropagate_ToAllEntries()
     {
         var group = CreateGroupWithTwoEntries();
 
@@ -34,7 +34,7 @@ public sealed class Model_Tool_DunnageBook_TypeGroupTests
     }
 
     [Fact]
-    public void EntrySelectionChange_ShouldUpdateGroupIsTypeSelected()
+    public void EntrySelectionChange__ShouldUpdateGroupIsTypeSelected_WhenEveryEntryIsSelected()
     {
         var group = CreateGroupWithTwoEntries();
 

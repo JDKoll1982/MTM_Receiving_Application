@@ -21,7 +21,7 @@ public sealed class Service_ReconciliationQuantityProofTests
     private readonly Service_ReconciliationQuantityProof _proof = new();
 
     [Fact]
-    public async Task VerifyShouldReproduceTheReferenceCase()
+    public async Task Verify_ShouldReproduceTheReferenceCase_ForTheReferenceMovements()
     {
         var movements = new List<Model_ReconciliationMovement>
         {
@@ -54,7 +54,7 @@ public sealed class Service_ReconciliationQuantityProofTests
     }
 
     [Fact]
-    public async Task VerifyShouldFailTheResidualWhenTheBalanceDiffers()
+    public async Task Verify_ShouldFailTheResidual_WhenTheBalanceDiffers()
     {
         Model_ReconciliationGroup group = Group(
             [Row(41_000)],
@@ -70,7 +70,7 @@ public sealed class Service_ReconciliationQuantityProofTests
     }
 
     [Fact]
-    public async Task VerifyShouldFailABucketThatRanNegative()
+    public async Task Verify_ShouldFailABucketThatRanNegative_WhenTheBucketWentNegative()
     {
         Model_ReconciliationDestinationBucket negativeBucket = Bucket("SHIP", 100m, ranNegative: true);
         Model_ReconciliationGroup group = Group([Row(100)], [], onHand: 0m);
@@ -89,7 +89,7 @@ public sealed class Service_ReconciliationQuantityProofTests
     }
 
     [Fact]
-    public async Task VerifyShouldUseExactArithmeticWithNoTolerance()
+    public async Task Verify_ShouldUseExactArithmeticWithNo_Tolerance()
     {
         Model_ReconciliationDestinationBucket bucket = Bucket("SHIP", 100m);
         Model_ReconciliationGroup group = Group([Row(100)], [], onHand: 0m);
@@ -108,7 +108,7 @@ public sealed class Service_ReconciliationQuantityProofTests
     }
 
     [Fact]
-    public async Task VerifyShouldFailWhenNoBalanceWasReturnedForTheReceivingLocation()
+    public async Task Verify_ShouldFail_WhenNoBalanceWasReturnedForTheReceivingLocation()
     {
         Model_ReconciliationGroup group = Group([Row(41_000)], [], onHand: 41_000m);
         group.Balances = [];

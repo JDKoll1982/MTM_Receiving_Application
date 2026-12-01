@@ -22,7 +22,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     // ── ScannerUpdate.md Task 6: baseline input states ───────────────────────────
 
     [Fact]
-    public void BaselineInputStates_ShouldMatchScannerWorkflow()
+    public void BaselineInputStates_ShouldMatchScannerWorkflow_WhenTheWorkbenchIsFresh()
     {
         var viewModel = CreateWorkbenchViewModel();
 
@@ -99,7 +99,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public void InventoryWindowClosedMessage_ShouldExplainTheDisabledButton()
+    public void InventoryWindowClosedMessage_ShouldExplainTheDisabledButton_WhileTheWindowIsClosed()
     {
         var viewModel = CreateWorkbenchViewModel();
 
@@ -108,7 +108,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task CheckInventoryWindowAsync_ShouldApplyTheExecutionServiceResult()
+    public async Task CheckInventoryWindowAsync_ShouldApplyTheExecutionServiceResult_WhenTheWindowReportsClosed()
     {
         var execution = new Mock<IService_ScannerExecution>();
         execution
@@ -219,7 +219,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task ValidateSessionItemAsync_ShouldSanitizeToAndMarkValid()
+    public async Task ValidateSessionItemAsync__ShouldSanitize_ToAndMarkValid()
     {
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
         var item = new Model_ScannerBatchItem
@@ -314,7 +314,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task ValidateSessionItemAsync_ShouldNotReplaceSessionItems()
+    public async Task ValidateSessionItemAsync__Should_NotReplaceSessionItems()
     {
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
         var item = new Model_ScannerBatchItem
@@ -835,7 +835,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     // ── Header error (non-blocking, clearable) ──────────────────────────────────
 
     [Fact]
-    public void ClearHeaderError_ShouldHideImmediately()
+    public void ClearHeaderError_ShouldHideImmediately_WhenAnErrorIsShowing()
     {
         var viewModel = CreateWorkbenchViewModel();
         viewModel.ShowHeaderError("Some problem");
@@ -886,7 +886,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public void SendButtonText_ShouldAlwaysBeSend()
+    public void SendButtonText_ShouldAlwaysBeSend_WhateverTheSelectionState()
     {
         var viewModel = CreateWorkbenchViewModel();
 
@@ -921,7 +921,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task SendSelectedCommand_ShouldSendTheSelectedLineOnly()
+    public async Task SendSelectedCommand__ShouldSendTheSelectedLine_Only()
     {
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
         var item = new Model_ScannerBatchItem
@@ -1034,7 +1034,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task OpenInventoryCommand_ShouldOpenTheInventoryWindow()
+    public async Task OpenInventoryCommand__ShouldOpenThe_InventoryWindow()
     {
         var execution = new Mock<IService_ScannerExecution>();
         execution
@@ -1062,7 +1062,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     // ── Clear List ──────────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task ClearListCommand_ShouldEmptyTheCurrentList()
+    public async Task ClearListCommand_ShouldEmptyTheCurrentList_WhenTheSessionHoldsItems()
     {
         var workflow = new Mock<IService_ScannerWorkflow>();
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
@@ -1120,7 +1120,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     // ── Remove Selected ─────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task RemoveSelectedSessionItemCommand_ShouldRemoveSelectedAndPersist()
+    public async Task RemoveSelectedSessionItemCommand_ShouldRemoveSelectedAndPersist_WhenAnItemIsSelected()
     {
         var workflow = new Mock<IService_ScannerWorkflow>();
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
@@ -1341,7 +1341,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task CheckAllCommand_ShouldOnlyValidateRowsNotAlreadyValid()
+    public async Task CheckAllCommand__ShouldOnlyValidateRows_NotAlreadyValid()
     {
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
         var validItem = new Model_ScannerBatchItem
@@ -1407,7 +1407,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task RevalidateResumedValidItemsAsync_ShouldRevalidateOnlyPreviouslyValidWaitingRows()
+    public async Task RevalidateResumedValidItemsAsync__ShouldRevalidate_OnlyPreviouslyValidWaitingRows()
     {
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
         var resumedValid = new Model_ScannerBatchItem
@@ -1535,7 +1535,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task ConfirmSavedCommand_ShouldClearOnlyTheSentLineAndSelectTheNext()
+    public async Task ConfirmSavedCommand__ShouldClear_OnlyTheSentLineAndSelectTheNext()
     {
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
         var first = new Model_ScannerBatchItem
@@ -1607,7 +1607,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task ConfirmNotSavedCommand_ShouldKeepTheLineWaitingForRetry()
+    public async Task ConfirmNotSavedCommand__ShouldKeepTheLineWaiting_ForRetry()
     {
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
         var first = new Model_ScannerBatchItem
@@ -1692,7 +1692,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task LocationRangeValidationCompletedAsync_ShouldPopulateRowsFromEveryPickedLocation()
+    public async Task LocationRangeValidationCompletedAsync__ShouldPopulateRows_FromEveryPickedLocation()
     {
         var session = new Model_ScannerBatchSession { SessionId = Guid.NewGuid() };
         var workflow = SetupUpsertWorkflow(session);
@@ -1922,7 +1922,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public void TogglingAutoMode_ShouldTellTheAutomationAndSaveTheChoice()
+    public void TogglingAutoMode_ShouldTellTheAutomationAndSaveTheChoice_WhenAutoModeIsEnabled()
     {
         var execution = new Mock<IService_ScannerExecution>();
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
@@ -1949,7 +1949,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task LoadAutoMode_ShouldApplyTheSavedValueWithoutWritingItBack()
+    public async Task LoadAutoMode__ShouldApplyTheSavedValue_WithoutWritingItBack()
     {
         var execution = new Mock<IService_ScannerExecution>();
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
@@ -1985,7 +1985,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     }
 
     [Fact]
-    public async Task ConfirmNotSaved_ShouldTurnAutoModeOff()
+    public async Task ConfirmNotSaved_ShouldTurnAutoModeOff_AfterASendIsRefused()
     {
         var (viewModel, execution, _) = await SentOnceWithAutoModeAsync();
 

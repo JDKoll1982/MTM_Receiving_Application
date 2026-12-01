@@ -46,7 +46,7 @@ public sealed class ReceivingScannerStoredProcedureTests : StoredProcedureTestBa
     }
 
     [SkippableFact]
-    public async Task ScannerProfile_ShouldUpsertPromoteAndDelete()
+    public async Task ScannerProfile_ShouldUpsertPromoteAndDelete_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 
@@ -84,7 +84,7 @@ public sealed class ReceivingScannerStoredProcedureTests : StoredProcedureTestBa
     }
 
     [SkippableFact]
-    public async Task ScannerSessionAndItems_ShouldPersistThenClearTheList()
+    public async Task ScannerSessionAndItems_ShouldPersistThenClearTheList_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();
 

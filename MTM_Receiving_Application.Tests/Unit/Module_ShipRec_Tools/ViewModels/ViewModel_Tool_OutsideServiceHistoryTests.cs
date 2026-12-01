@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels;
 public sealed class ViewModel_Tool_OutsideServiceHistoryTests
 {
     [Fact]
-    public void ActivateView_ShouldShowSharedSearchStatus()
+    public void ActivateView__ShouldShowSharedSearchStatus_WhenTheViewActivates()
     {
         var notificationServiceMock = new Mock<IService_Notification>();
         var viewModel = new ViewModel_Tool_OutsideServiceHistory(

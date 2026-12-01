@@ -16,7 +16,7 @@ public sealed class Service_ReconciliationAllocatorTests
     private readonly Service_ReconciliationAllocator _allocator = new();
 
     [Fact]
-    public void AllocateShouldBindSavedLocationBeforeTheGeneralPass()
+    public void Allocate_ShouldBindSavedLocation_BeforeTheGeneralPass()
     {
         var savedBucket = Bucket("V-C0-01", 2_500m);
         var otherBucket = Bucket("SHIP", 2_500m);
@@ -33,7 +33,7 @@ public sealed class Service_ReconciliationAllocatorTests
     }
 
     [Fact]
-    public void AllocateShouldPreferAnExactFitOverASmallerConsumingBucket()
+    public void Allocate_ShouldPreferAnExactFitOverASmallerConsumingBucket_WhenABucketMatchesExactly()
     {
         var largeBucket = Bucket("SHIP", 20m);
         var exactBucket = Bucket("V-C0-01", 5m);
@@ -51,7 +51,7 @@ public sealed class Service_ReconciliationAllocatorTests
     }
 
     [Fact]
-    public void AllocateShouldOtherwiseTakeTheSmallestSufficientBucket()
+    public void Allocate_ShouldOtherwiseTakeTheSmallestSufficientBucket_WhenNoBucketFitsExactly()
     {
         var largerBucket = Bucket("SHIP", 20m);
         var smallerSufficient = Bucket("V-C0-01", 8m);
@@ -68,7 +68,7 @@ public sealed class Service_ReconciliationAllocatorTests
     }
 
     [Fact]
-    public void AllocateShouldOrderRowsByQuantityThenLoadNumberThenLoadId()
+    public void Allocate_ShouldOrderRows_ByQuantityThenLoadNumberThenLoadId()
     {
         var bucket = Bucket("SHIP", 50m);
         Model_ReconciliationRow higherLoadNumber = Row(50, loadNumber: 2, loadId: Guid.Parse("00000000-0000-0000-0000-000000000001"));
@@ -84,7 +84,7 @@ public sealed class Service_ReconciliationAllocatorTests
     }
 
     [Fact]
-    public void AllocateShouldNeverGateOnUnitOfMeasure()
+    public void Allocate_ShouldNeverGate_OnUnitOfMeasure()
     {
         var bucket = Bucket("SHIP", 40m);
         Model_ReconciliationRow pounds = Row(40, unitOfMeasure: "LB");
@@ -100,7 +100,7 @@ public sealed class Service_ReconciliationAllocatorTests
     }
 
     [Fact]
-    public void AllocateShouldLeaveRowUnallocatedWhenNothingCoversIt()
+    public void Allocate_ShouldLeaveRowUnallocated_WhenNothingCoversIt()
     {
         var bucket = Bucket("SHIP", 10m);
         Model_ReconciliationRow tooLarge = Row(50);
@@ -115,7 +115,7 @@ public sealed class Service_ReconciliationAllocatorTests
     }
 
     [Fact]
-    public void AllocateShouldNeverDriveABucketBelowZero()
+    public void Allocate_ShouldNeverDriveABucketBelowZero_WhenRowsExceedSupply()
     {
         var bucket = Bucket("SHIP", 30m);
 

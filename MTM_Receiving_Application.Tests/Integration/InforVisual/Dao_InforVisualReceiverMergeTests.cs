@@ -20,7 +20,7 @@ public sealed class Dao_InforVisualReceiverMergeTests
     }
 
     [SkippableFact]
-    public void GetRecentReceiversAsync_ShouldReturnOneRowPerReceiverAndPart()
+    public void GetRecentReceiversAsync_ShouldReturnOneRowPerReceiverAndPart_WhenTheSourceIsConfigured()
     {
         Skip.If(!_connection.IsConfigured, _connection.SkipReason);
         _connection.Rows.Should().NotBeEmpty("the configured source produced an empty window");

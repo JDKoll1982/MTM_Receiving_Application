@@ -31,7 +31,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
         };
 
     [Fact]
-    public void Build_ShouldNameOnlyTheLoadsWhosePartIsOnTheList()
+    public void Build__ShouldName_OnlyTheLoadsWhosePartIsOnTheList()
     {
         var loads = new List<Model_ReceivingLoad>
         {
@@ -48,7 +48,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     }
 
     [Fact]
-    public void NeedsMarking_ShouldMatchThePartWhateverTheCaseOrSpacing()
+    public void NeedsMarking__ShouldMatchThePartWhateverTheCaseOrSpacing_WhenThePartIdsDifferInCaseAndSpacing()
     {
         var needs = Helper_ReceivingLotMarkingNeeds.Build(
             [Load("MMC0000848", "L1", 1)],
@@ -59,7 +59,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     }
 
     [Fact]
-    public void NeedsMarking_ShouldBeFalseForAPartThatIsNotOnTheList()
+    public void NeedsMarking__ShouldBeFalse_ForAPartThatIsNotOnTheList()
     {
         var needs = Helper_ReceivingLotMarkingNeeds.Build(
             [Load("MMC0000848", "L1", 1)],
@@ -73,7 +73,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     }
 
     [Fact]
-    public void Build_ShouldMatchThePartWhateverTheCaseOrSpacing()
+    public void Build__ShouldMatchThePartWhateverTheCaseOrSpacing_WhenThePartIdsDifferInCaseAndSpacing()
     {
         var loads = new List<Model_ReceivingLoad> { Load(" mmc0000848 ", "L1", 1) };
 
@@ -117,7 +117,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     }
 
     [Fact]
-    public void Build_ShouldSkipLoadsWithNoPartNumber()
+    public void Build__ShouldSkipLoads_WithNoPartNumber()
     {
         Helper_ReceivingLotMarkingNeeds
             .Build([Load("   ", "L1", 1)], ["MMC0000848"])
@@ -126,7 +126,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     }
 
     [Fact]
-    public void Build_ShouldSurviveMissingInputs()
+    public void Build__ShouldSurviveMissing_Inputs()
     {
         Helper_ReceivingLotMarkingNeeds.Build(null, ["MMC0000848"]).Should().BeEmpty();
         Helper_ReceivingLotMarkingNeeds.Build([Load("MMC0000848", "L1", 1)], null).Should().BeEmpty();
@@ -180,7 +180,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     }
 
     [Fact]
-    public void Summarize_ShouldListEachPartOnceInTheOrderTheyAppear()
+    public void Summarize__ShouldListEachPartOnce_InTheOrderTheyAppear()
     {
         var needs = new List<Model_ReceivingLotMarkingNeed>
         {

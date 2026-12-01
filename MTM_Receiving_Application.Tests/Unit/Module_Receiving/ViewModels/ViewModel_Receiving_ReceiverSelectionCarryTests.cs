@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 public sealed class ViewModel_Receiving_ReceiverSelectionCarryTests
 {
     [Fact]
-    public void SelectRowCommand_ShouldCarryTheRowIntoTheWorkflowAndOpenLoadEntry()
+    public void SelectRowCommand__ShouldCarryTheRow_IntoTheWorkflowAndOpenLoadEntry()
     {
         var workflow = new Mock<IService_ReceivingWorkflow>();
         workflow.SetupGet(service => service.CurrentStep).Returns(Enum_ReceivingWorkflowStep.POEntry);

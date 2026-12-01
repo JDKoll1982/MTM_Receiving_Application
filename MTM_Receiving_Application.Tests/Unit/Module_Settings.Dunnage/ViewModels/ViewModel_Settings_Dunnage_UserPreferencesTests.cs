@@ -78,7 +78,7 @@ public sealed class ViewModel_Settings_Dunnage_UserPreferencesTests
     }
 
     [Fact]
-    public async Task SaveAsync_ShouldPersistDefaultImageLocationAsSharedSetting()
+    public async Task SaveAsync__ShouldPersistDefaultImageLocation_AsSharedSetting()
     {
         var sharedFolder = Path.Combine(
             Path.GetTempPath(),

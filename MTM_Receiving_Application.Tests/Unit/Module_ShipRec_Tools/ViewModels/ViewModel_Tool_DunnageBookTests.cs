@@ -49,7 +49,7 @@ public sealed class ViewModel_Tool_DunnageBookTests
         );
 
     [Fact]
-    public async Task LoadAsync_ShouldPopulateFilteredGroupsAndTypeFilterOptions()
+    public async Task LoadAsync__ShouldPopulateFilteredGroupsAndTypeFilterOptions_WhenGroupsAndTypesAreLoaded()
     {
         var serviceMock = new Mock<IService_Tool_DunnageBook>();
         serviceMock
@@ -71,7 +71,7 @@ public sealed class ViewModel_Tool_DunnageBookTests
     }
 
     [Fact]
-    public async Task SelectAll_ShouldSelectAllVisibleEntries()
+    public async Task SelectAll__ShouldSelectAllVisibleEntries_WhenTheGroupsAreVisible()
     {
         var serviceMock = new Mock<IService_Tool_DunnageBook>();
         serviceMock
@@ -118,7 +118,7 @@ public sealed class ViewModel_Tool_DunnageBookTests
     }
 
     [Fact]
-    public async Task SearchText_ShouldFilterVisibleEntriesByPartId()
+    public async Task SearchText__ShouldFilterVisibleEntries_ByPartId()
     {
         var serviceMock = new Mock<IService_Tool_DunnageBook>();
         serviceMock

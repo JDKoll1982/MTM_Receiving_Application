@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.Data;
 public sealed class Dao_DunnageLabelDataTests
 {
     [Fact]
-    public void OrderLoadsAndAssignPartSkidCounters_ShouldAssignSequenceAndTotalsPerPart()
+    public void OrderLoadsAndAssignPartSkidCounters__ShouldAssignSequenceAnd_TotalsPerPart()
     {
         var firstA = new Model_DunnageLoad
         {
@@ -42,7 +42,7 @@ public sealed class Dao_DunnageLabelDataTests
     }
 
     [Fact]
-    public void MapFromReader_ShouldPreservePartSkidFields()
+    public void MapFromReader__ShouldPreservePartSkidFields_WhenTheRowCarriesSkidFields()
     {
         using var reader = CreateActiveLabelReader();
         reader.Read().Should().BeTrue();
