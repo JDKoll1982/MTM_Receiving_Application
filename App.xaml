@@ -17,6 +17,11 @@
                 <ResourceDictionary Source="ms-appx:///DevWinUI/Themes/Generic.xaml" />
                 <ResourceDictionary Source="ms-appx:///Module_Core/Themes/MaterialIcons.xaml" />
                 <ResourceDictionary Source="ms-appx:///Module_Core/Themes/ModuleAccentBrushes.xaml" />
+                <ResourceDictionary Source="ms-appx:///Module_Core/Themes/TypeRamp.xaml" />
+                <ResourceDictionary Source="ms-appx:///Module_Core/Themes/Spacing.xaml" />
+                <ResourceDictionary Source="ms-appx:///Module_Core/Themes/OverlayScrims.xaml" />
+                <ResourceDictionary Source="ms-appx:///Module_Core/Themes/ChartPalette.xaml" />
+                <ResourceDictionary Source="ms-appx:///Module_Core/Themes/LabelArtworkPalette.xaml" />
                 <!--  Other merged dictionaries here  -->
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>

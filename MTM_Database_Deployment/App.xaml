@@ -9,6 +9,9 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <!--  DevWinUI controls read their templates from this dictionary.  -->
                 <ResourceDictionary Source="ms-appx:///DevWinUI/Themes/Generic.xaml" />
+                <!--  The solution-wide type ramp and spacing scale, compiled from ..\Module_Core\Themes.  -->
+                <ResourceDictionary Source="ms-appx:///Themes/TypeRamp.xaml" />
+                <ResourceDictionary Source="ms-appx:///Themes/Spacing.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>

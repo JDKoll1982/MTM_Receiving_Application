@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    The spacing scale. Values are 4 epx up to 16, then 8 epx: 0, 4, 8, 12, 16, 24, 32, 40, 48.
+    20 and 28 are multiples of four but sit off the scale, which is why the convention scan reports
+    them.
+
+    A page may still write a bare on-scale number — the rule constrains the value, not its carrier.
+    Name a token where the number means "the standard gap" or "a card's padding", so a future change
+    to that role is one edit. See .github/instructions/architecture/xaml-spacing.instructions.md.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Doubles: StackPanel and grid gaps.  -->
+    <x:Double x:Key="SpacingHairline">4</x:Double>
+    <x:Double x:Key="SpacingSnug">8</x:Double>
+    <x:Double x:Key="SpacingDefault">12</x:Double>
+    <x:Double x:Key="SpacingRoomy">16</x:Double>
+    <x:Double x:Key="SpacingSection">24</x:Double>
+    <x:Double x:Key="SpacingPage">32</x:Double>
+
+    <!--  Thickness: padding and margin.  -->
+    <Thickness x:Key="PaddingSection">16</Thickness>
+    <Thickness x:Key="PaddingCard">24</Thickness>
+    <Thickness x:Key="MarginPage">24</Thickness>
+
+</ResourceDictionary>

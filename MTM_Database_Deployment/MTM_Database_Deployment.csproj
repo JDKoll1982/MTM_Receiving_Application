@@ -33,6 +33,20 @@
     </None>
   </ItemGroup>
 
+  <!--
+    This tool is a standalone WinExe with no reference to the main application, so it cannot merge
+    the app-level type ramp. It compiles the same source file under its own logical path instead,
+    which keeps one ramp in the repository rather than a copy that can drift.
+  -->
+  <ItemGroup>
+    <Page Include="..\Module_Core\Themes\TypeRamp.xaml">
+      <Link>Themes\TypeRamp.xaml</Link>
+    </Page>
+    <Page Include="..\Module_Core\Themes\Spacing.xaml">
+      <Link>Themes\Spacing.xaml</Link>
+    </Page>
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="DevWinUI" Version="10.9.1" />
