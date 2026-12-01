@@ -1,0 +1,1130 @@
+{
+  "exportedAt": "2026-12-01T16:06:05.733Z",
+  "report": "findings",
+  "workspace": "c:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application",
+  "generatedAt": "2026-12-01T16:05:07.800Z",
+  "scope": {
+    "description": "whole workspace",
+    "layout": "grid",
+    "density": "compact",
+    "labels": "zoom",
+    "layers": [
+      "view",
+      "viewmodel",
+      "service"
+    ],
+    "edgeKinds": [
+      "resolves",
+      "getservice",
+      "binds",
+      "injects",
+      "field",
+      "constructs",
+      "composes"
+    ],
+    "module": "all",
+    "search": "",
+    "focus": null,
+    "focusDepth": 1,
+    "hideUnconnected": true,
+    "onlyProblems": false,
+    "scope": null,
+    "scopeExact": false,
+    "unpackedGroups": [],
+    "cardOrder": "name",
+    "cardPorts": true,
+    "foldedCards": []
+  },
+  "counts": {
+    "cycles": 1,
+    "deadBindings": 0,
+    "unboundViews": 0,
+    "unusedTypes": 9,
+    "unusedMembers": 6
+  },
+  "modelTotals": {
+    "cycles": 3,
+    "deadBindings": 0,
+    "unboundViews": 0,
+    "unusedTypes": 194,
+    "unusedMembers": 7
+  },
+  "findings": [
+    {
+      "id": "f97_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused class: Converter_EnumToVisibility",
+      "detail": "MTM_Receiving_Application.Module_Core.Converters.Converter_EnumToVisibility is never referenced. Nothing in the analysed files refers to it, by type name or by edge. Test projects are excluded from the analysis, so a type used only by its tests is reported here — check that before treating it as dead.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Core.Converters.Converter_EnumToVisibility"
+      ],
+      "location": {
+        "file": "Module_Core/Converters/Converter_EnumToVisibility.cs",
+        "line": 10
+      }
+    },
+    {
+      "id": "f96_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused class: Converter_LoadNumberToOneBased",
+      "detail": "MTM_Receiving_Application.Module_Core.Converters.Converter_LoadNumberToOneBased is never referenced. Nothing in the analysed files refers to it, by type name or by edge. Test projects are excluded from the analysis, so a type used only by its tests is reported here — check that before treating it as dead.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Core.Converters.Converter_LoadNumberToOneBased"
+      ],
+      "location": {
+        "file": "Module_Core/Converters/Converter_LoadNumberToOneBased.cs",
+        "line": 9
+      }
+    },
+    {
+      "id": "f12_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused class: RemovePartFromShipmentCommandHandler",
+      "detail": "MTM_Receiving_Application.Module_Volvo.Handlers.Commands.RemovePartFromShipmentCommandHandler is never referenced. Nothing in the analysed files refers to it, by type name or by edge. Test projects are excluded from the analysis, so a type used only by its tests is reported here — check that before treating it as dead.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Volvo.Handlers.Commands.RemovePartFromShipmentCommandHandler"
+      ],
+      "location": {
+        "file": "Module_Volvo/Handlers/Commands/RemovePartFromShipmentCommandHandler.cs",
+        "line": 13
+      }
+    },
+    {
+      "id": "f23_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused interface: IDao_VolvoPart",
+      "detail": "MTM_Receiving_Application.Module_Volvo.Interfaces.IDao_VolvoPart is never referenced. Nothing in the analysed files refers to it, by type name or by edge. Test projects are excluded from the analysis, so a type used only by its tests is reported here — check that before treating it as dead.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Volvo.Interfaces.IDao_VolvoPart"
+      ],
+      "location": {
+        "file": "Module_Volvo/Interfaces/IDao_VolvoPart.cs",
+        "line": 12
+      }
+    },
+    {
+      "id": "f22_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused interface: IDao_VolvoShipment",
+      "detail": "MTM_Receiving_Application.Module_Volvo.Interfaces.IDao_VolvoShipment is never referenced. Nothing in the analysed files refers to it, by type name or by edge. Test projects are excluded from the analysis, so a type used only by its tests is reported here — check that before treating it as dead.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Volvo.Interfaces.IDao_VolvoShipment"
+      ],
+      "location": {
+        "file": "Module_Volvo/Interfaces/IDao_VolvoShipment.cs",
+        "line": 12
+      }
+    },
+    {
+      "id": "f21_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused interface: IDao_VolvoShipmentLine",
+      "detail": "MTM_Receiving_Application.Module_Volvo.Interfaces.IDao_VolvoShipmentLine is never referenced. Nothing in the analysed files refers to it, by type name or by edge. Test projects are excluded from the analysis, so a type used only by its tests is reported here — check that before treating it as dead.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Volvo.Interfaces.IDao_VolvoShipmentLine"
+      ],
+      "location": {
+        "file": "Module_Volvo/Interfaces/IDao_VolvoShipmentLine.cs",
+        "line": 12
+      }
+    },
+    {
+      "id": "f75_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused view: View_Reporting_PreviewDialog",
+      "detail": "MTM_Receiving_Application.Module_Reporting.Views.View_Reporting_PreviewDialog is never referenced. It is not registered with the container and nothing navigates to it. A view is normally reached by navigation, so check its registration.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Reporting.Views.View_Reporting_PreviewDialog"
+      ],
+      "location": {
+        "file": "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml.cs",
+        "line": 8
+      }
+    },
+    {
+      "id": "f103_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused view: View_Settings_Database",
+      "detail": "MTM_Receiving_Application.Module_Settings.Core.Views.View_Settings_Database is never referenced. It is not registered with the container and nothing navigates to it. A view is normally reached by navigation, so check its registration.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Settings.Core.Views.View_Settings_Database"
+      ],
+      "location": {
+        "file": "Module_Settings.Core/Views/View_Settings_Database.xaml.cs",
+        "line": 7
+      }
+    },
+    {
+      "id": "f102_unusedtype",
+      "kind": "unused-type",
+      "severity": "medium",
+      "title": "Unused view: View_Settings_Logging",
+      "detail": "MTM_Receiving_Application.Module_Settings.Core.Views.View_Settings_Logging is never referenced. It is not registered with the container and nothing navigates to it. A view is normally reached by navigation, so check its registration.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Settings.Core.Views.View_Settings_Logging"
+      ],
+      "location": {
+        "file": "Module_Settings.Core/Views/View_Settings_Logging.xaml.cs",
+        "line": 7
+      }
+    },
+    {
+      "id": "f3_cycle",
+      "kind": "cycle",
+      "severity": "low",
+      "title": "Mutual references across 101 types: App ↔ MainWindow ↔ Dialog_FuzzySearchPicker ↔ Helper_UI_ContentDialogTheme …",
+      "detail": "101 types reach each other only through low-confidence references — static access, `typeof`, or an attribute. Nothing here blocks construction, so this is a tangle of shared constants and helpers rather than a dependency loop to break. Only 30 members are listed and highlighted so the canvas stays readable.",
+      "nodeIds": [
+        "MTM_Receiving_Application.App",
+        "MTM_Receiving_Application.MainWindow",
+        "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+        "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+        "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_EditMode",
+        "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_PartSelection",
+        "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_WorkFlowViewModel",
+        "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_ChangeTypeDialog",
+        "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Dialog_NonPOEntry",
+        "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_EditPartDialog",
+        "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_QuickAddPartDialog",
+        "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_SelectExistingSpecsDialog",
+        "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Window_ImageCrop",
+        "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_WorkflowView",
+        "MTM_Receiving_Application.Module_Receiving.Dialogs.Dialog_Receiving_EditModeColumnChooser",
+        "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_ManualEntry",
+        "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_PartSelection",
+        "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_POEntry",
+        "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_Workflow",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Dialog_NonPOEntry",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_EditMode",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayAdvancedWindow",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayDialog",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayWindow",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LoadEntry",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_ManualEntry",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_PartSelection",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_POEntry",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Review",
+        "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow"
+      ],
+      "edgeIds": [
+        "e8_reference",
+        "e15_reference",
+        "e23_reference",
+        "e34_reference",
+        "e70_reference",
+        "e71_reference",
+        "e75_reference",
+        "e106_reference",
+        "e107_reference",
+        "e111_reference",
+        "e135_reference",
+        "e136_reference",
+        "e170_reference",
+        "e205_reference",
+        "e209_reference",
+        "e226_reference",
+        "e381_reference",
+        "e382_reference",
+        "e383_reference",
+        "e384_reference",
+        "e386_reference",
+        "e465_reference",
+        "e923_reference",
+        "e3219_reference",
+        "e3767_reference",
+        "e4754_reference",
+        "e4762_reference",
+        "e4764_reference",
+        "e4765_reference",
+        "e4766_reference",
+        "e4768_reference",
+        "e4769_reference",
+        "e4773_reference",
+        "e4775_reference",
+        "e4776_reference",
+        "e4799_reference",
+        "e4800_reference",
+        "e4819_reference",
+        "e4828_reference",
+        "e4829_reference",
+        "e4835_reference",
+        "e4856_reference",
+        "e4867_reference",
+        "e4881_reference",
+        "e4886_reference",
+        "e4888_reference",
+        "e4894_reference",
+        "e4901_reference",
+        "e4929_reference",
+        "e4930_reference",
+        "e4931_reference",
+        "e4937_reference",
+        "e4938_reference",
+        "e4995_reference",
+        "e5008_reference",
+        "e5152_reference",
+        "e5165_reference",
+        "e5246_reference",
+        "e6609_reference",
+        "e6618_reference",
+        "e6619_reference",
+        "e6655_reference",
+        "e6671_reference"
+      ],
+      "location": {
+        "file": "App.xaml.cs",
+        "line": 25
+      }
+    },
+    {
+      "id": "f198_unusedmember",
+      "kind": "unused-member",
+      "severity": "low",
+      "title": "Unused method: View_Settings_Volvo_NavigationHub.OnStep6Clicked",
+      "detail": "The private method `OnStep6Clicked` is declared but never read or called anywhere in the analysed files.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Settings.Volvo.Views.View_Settings_Volvo_NavigationHub"
+      ],
+      "location": {
+        "file": "Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs",
+        "line": 152
+      }
+    },
+    {
+      "id": "f203_unusedmember",
+      "kind": "unused-member",
+      "severity": "low",
+      "title": "Unused method: ViewModel_Receiving_EditMode.CanReprintFromHistory",
+      "detail": "The private method `CanReprintFromHistory` is declared but never read or called anywhere in the analysed files.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_EditMode"
+      ],
+      "location": {
+        "file": "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "line": 2351
+      }
+    },
+    {
+      "id": "f202_unusedmember",
+      "kind": "unused-member",
+      "severity": "low",
+      "title": "Unused method: ViewModel_Receiving_EditMode.TryLoadFromDefaultLabelDataAsync",
+      "detail": "The private method `TryLoadFromDefaultLabelDataAsync` is declared but never read or called anywhere in the analysed files.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_EditMode"
+      ],
+      "location": {
+        "file": "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "line": 1936
+      }
+    },
+    {
+      "id": "f201_unusedmember",
+      "kind": "unused-member",
+      "severity": "low",
+      "title": "Unused method: ViewModel_Settings_Receiving_UserPreferences.DeserializeVendorVariableMappings",
+      "detail": "The private method `DeserializeVendorVariableMappings` is declared but never read or called anywhere in the analysed files.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Settings.Receiving.ViewModels.ViewModel_Settings_Receiving_UserPreferences"
+      ],
+      "location": {
+        "file": "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_UserPreferences.cs",
+        "line": 465
+      }
+    },
+    {
+      "id": "f200_unusedmember",
+      "kind": "unused-member",
+      "severity": "low",
+      "title": "Unused method: ViewModel_Settings_Receiving_UserPreferences.ReplaceVendorVariableMappings",
+      "detail": "The private method `ReplaceVendorVariableMappings` is declared but never read or called anywhere in the analysed files.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Settings.Receiving.ViewModels.ViewModel_Settings_Receiving_UserPreferences"
+      ],
+      "location": {
+        "file": "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_UserPreferences.cs",
+        "line": 358
+      }
+    },
+    {
+      "id": "f199_unusedmember",
+      "kind": "unused-member",
+      "severity": "low",
+      "title": "Unused method: ViewModel_Volvo_ShipmentEntry.FormatRecipientsFromJson",
+      "detail": "The private method `FormatRecipientsFromJson` is declared but never read or called anywhere in the analysed files.",
+      "nodeIds": [
+        "MTM_Receiving_Application.Module_Volvo.ViewModels.ViewModel_Volvo_ShipmentEntry"
+      ],
+      "location": {
+        "file": "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "line": 1992
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e8_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_WorkflowView",
+      "target": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_WorkFlowViewModel",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml.cs",
+        "line": 30
+      },
+      "label": "ViewModel"
+    },
+    {
+      "id": "e15_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_WorkflowView",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml.cs",
+        "line": 89
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e23_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Window_ImageCrop",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_Window_ImageCrop.xaml.cs",
+        "line": 45
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e34_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_SelectExistingSpecsDialog",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_SelectExistingSpecsDialog.xaml.cs",
+        "line": 21
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    },
+    {
+      "id": "e70_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_QuickAddPartDialog",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_QuickAddPartDialog.xaml.cs",
+        "line": 80
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e71_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_QuickAddPartDialog",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_QuickAddPartDialog.xaml.cs",
+        "line": 82
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    },
+    {
+      "id": "e75_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_QuickAddPartDialog",
+      "target": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Window_ImageCrop",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_QuickAddPartDialog.xaml.cs",
+        "line": 640
+      },
+      "label": "static access View_Dunnage_Window_ImageCrop"
+    },
+    {
+      "id": "e106_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_EditPartDialog",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_EditPartDialog.xaml.cs",
+        "line": 88
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e107_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_EditPartDialog",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_EditPartDialog.xaml.cs",
+        "line": 90
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    },
+    {
+      "id": "e111_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_EditPartDialog",
+      "target": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Window_ImageCrop",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_EditPartDialog.xaml.cs",
+        "line": 703
+      },
+      "label": "static access View_Dunnage_Window_ImageCrop"
+    },
+    {
+      "id": "e135_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Dialog_NonPOEntry",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_Dialog_NonPOEntry.xaml.cs",
+        "line": 35
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    },
+    {
+      "id": "e136_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Dialog_NonPOEntry",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_Dialog_NonPOEntry.xaml.cs",
+        "line": 36
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e170_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_ChangeTypeDialog",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/Views/View_Dunnage_ChangeTypeDialog.xaml.cs",
+        "line": 50
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    },
+    {
+      "id": "e205_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_WorkFlowViewModel",
+      "target": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_PartSelection",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.ShellActions.cs",
+        "line": 35
+      },
+      "label": "_partSelection"
+    },
+    {
+      "id": "e209_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_WorkFlowViewModel",
+      "target": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_EditMode",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.ShellActions.cs",
+        "line": 39
+      },
+      "label": "_editMode"
+    },
+    {
+      "id": "e226_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_WorkFlowViewModel",
+      "target": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Dialog_NonPOEntry",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.ShellActions.cs",
+        "line": 802
+      },
+      "label": "new View_Dunnage_Dialog_NonPOEntry"
+    },
+    {
+      "id": "e381_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_PartSelection",
+      "target": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_QuickAddPartDialog",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_PartSelectionViewModel.cs",
+        "line": 889
+      },
+      "label": "new Module_Dunnage.Views.View_Dunnage_QuickAddPartDialog"
+    },
+    {
+      "id": "e382_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_PartSelection",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_PartSelectionViewModel.cs",
+        "line": 897
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e383_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_PartSelection",
+      "target": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_EditPartDialog",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_PartSelectionViewModel.cs",
+        "line": 1049
+      },
+      "label": "new Module_Dunnage.Views.View_Dunnage_EditPartDialog"
+    },
+    {
+      "id": "e384_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_PartSelection",
+      "target": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_ChangeTypeDialog",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_PartSelectionViewModel.cs",
+        "line": 1243
+      },
+      "label": "new Module_Dunnage.Views.View_Dunnage_ChangeTypeDialog"
+    },
+    {
+      "id": "e386_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_PartSelection",
+      "target": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_SelectExistingSpecsDialog",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_PartSelectionViewModel.cs",
+        "line": 1742
+      },
+      "label": "new Module_Dunnage.Views.View_Dunnage_SelectExistingSpecsDialog"
+    },
+    {
+      "id": "e465_reference",
+      "source": "MTM_Receiving_Application.Module_Dunnage.ViewModels.ViewModel_Dunnage_EditMode",
+      "target": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Dunnage/ViewModels/ViewModel_Dunnage_EditModeViewModel.cs",
+        "line": 1596
+      },
+      "label": "new Dialog_FuzzySearchPicker"
+    },
+    {
+      "id": "e923_reference",
+      "source": "MTM_Receiving_Application.App",
+      "target": "MTM_Receiving_Application.MainWindow",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "App.xaml.cs",
+        "line": 189
+      },
+      "label": "static access MainWindow"
+    },
+    {
+      "id": "e3219_reference",
+      "source": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Core/Helpers/Helper_UI_ContentDialogTheme.cs",
+        "line": 23
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e3767_reference",
+      "source": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Core/Dialogs/Dialog_FuzzySearchPicker.xaml.cs",
+        "line": 58
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    },
+    {
+      "id": "e4754_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_Workflow",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 41
+      },
+      "label": "ViewModel"
+    },
+    {
+      "id": "e4762_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayWindow",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 50
+      },
+      "label": "_openLabelOverlayWindow"
+    },
+    {
+      "id": "e4764_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_ManualEntry",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 61
+      },
+      "label": "parameter View_Receiving_ManualEntry"
+    },
+    {
+      "id": "e4765_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_EditMode",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 62
+      },
+      "label": "parameter View_Receiving_EditMode"
+    },
+    {
+      "id": "e4766_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_POEntry",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 63
+      },
+      "label": "parameter View_Receiving_POEntry"
+    },
+    {
+      "id": "e4768_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_PartSelection",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 65
+      },
+      "label": "parameter View_Receiving_PartSelection"
+    },
+    {
+      "id": "e4769_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LoadEntry",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 66
+      },
+      "label": "parameter View_Receiving_LoadEntry"
+    },
+    {
+      "id": "e4773_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Review",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 70
+      },
+      "label": "parameter View_Receiving_Review"
+    },
+    {
+      "id": "e4775_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 317
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    },
+    {
+      "id": "e4776_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "line": 404
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e4799_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Review",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Review.xaml.cs",
+        "line": 47
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e4800_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Review",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayWindow",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Review.xaml.cs",
+        "line": 55
+      },
+      "label": "new View_Receiving_LabelOverlayWindow"
+    },
+    {
+      "id": "e4819_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_POEntry",
+      "target": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_POEntry",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "line": 28
+      },
+      "label": "ViewModel"
+    },
+    {
+      "id": "e4828_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_POEntry",
+      "target": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "line": 358
+      },
+      "label": "new Dialog_FuzzySearchPicker"
+    },
+    {
+      "id": "e4829_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_POEntry",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_POEntry.xaml.cs",
+        "line": 381
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e4835_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_PartSelection",
+      "target": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_PartSelection",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_PartSelection.xaml.cs",
+        "line": 38
+      },
+      "label": "ViewModel"
+    },
+    {
+      "id": "e4856_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_ManualEntry",
+      "target": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_ManualEntry",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "line": 30
+      },
+      "label": "ViewModel"
+    },
+    {
+      "id": "e4867_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_ManualEntry",
+      "target": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs",
+        "line": 795
+      },
+      "label": "new Dialog_FuzzySearchPicker"
+    },
+    {
+      "id": "e4881_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LoadEntry",
+      "target": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_LoadEntry.xaml.cs",
+        "line": 146
+      },
+      "label": "new Dialog_FuzzySearchPicker"
+    },
+    {
+      "id": "e4886_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayWindow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayDialog",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_LabelOverlayWindow.cs",
+        "line": 21
+      },
+      "label": "_contentPage"
+    },
+    {
+      "id": "e4888_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayWindow",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_LabelOverlayWindow.cs",
+        "line": 44
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e4894_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayDialog",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayAdvancedWindow",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_LabelOverlayDialog.xaml.cs",
+        "line": 56
+      },
+      "label": "new View_Receiving_LabelOverlayAdvancedWindow"
+    },
+    {
+      "id": "e4901_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LabelOverlayAdvancedWindow",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_LabelOverlayAdvancedWindow.cs",
+        "line": 34
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e4929_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_EditMode",
+      "target": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "line": 303
+      },
+      "label": "new Dialog_FuzzySearchPicker"
+    },
+    {
+      "id": "e4930_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_EditMode",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "line": 322
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e4931_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_EditMode",
+      "target": "MTM_Receiving_Application.Module_Receiving.Dialogs.Dialog_Receiving_EditModeColumnChooser",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "line": 391
+      },
+      "label": "new Dialog_Receiving_EditModeColumnChooser"
+    },
+    {
+      "id": "e4937_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Dialog_NonPOEntry",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs",
+        "line": 30
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    },
+    {
+      "id": "e4938_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Dialog_NonPOEntry",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs",
+        "line": 31
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e4995_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_ManualEntry",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "line": 1128
+      },
+      "label": "_manualEntryViewModel"
+    },
+    {
+      "id": "e5008_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_Workflow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Dialog_NonPOEntry",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "line": 776
+      },
+      "label": "new View_Receiving_Dialog_NonPOEntry"
+    },
+    {
+      "id": "e5152_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_POEntry",
+      "target": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs",
+        "line": 660
+      },
+      "label": "new Dialog_FuzzySearchPicker"
+    },
+    {
+      "id": "e5165_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_PartSelection",
+      "target": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_POEntry",
+      "kind": "reference",
+      "confidence": "medium",
+      "evidence": {
+        "file": "Module_Receiving/ViewModels/ViewModel_Receiving_PartSelection.cs",
+        "line": 151
+      },
+      "label": "PoEntry"
+    },
+    {
+      "id": "e5246_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_ManualEntry",
+      "target": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "line": 1500
+      },
+      "label": "local Dialog_FuzzySearchPicker"
+    },
+    {
+      "id": "e6609_reference",
+      "source": "MTM_Receiving_Application.MainWindow",
+      "target": "MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Workflow",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "MainWindow.xaml.cs",
+        "line": 513
+      },
+      "label": "typeof Module_Receiving.Views.View_Receiving_Workflow"
+    },
+    {
+      "id": "e6618_reference",
+      "source": "MTM_Receiving_Application.MainWindow",
+      "target": "MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_WorkflowView",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "MainWindow.xaml.cs",
+        "line": 969
+      },
+      "label": "is Module_Dunnage.Views.View_Dunnage_WorkflowView"
+    },
+    {
+      "id": "e6619_reference",
+      "source": "MTM_Receiving_Application.MainWindow",
+      "target": "MTM_Receiving_Application.App",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "MainWindow.xaml.cs",
+        "line": 1405
+      },
+      "label": "static access App"
+    },
+    {
+      "id": "e6655_reference",
+      "source": "MTM_Receiving_Application.MainWindow",
+      "target": "MTM_Receiving_Application.Module_Core.Dialogs.Dialog_FuzzySearchPicker",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "MainWindow.Search.cs",
+        "line": 1054
+      },
+      "label": "new Dialog_FuzzySearchPicker"
+    },
+    {
+      "id": "e6671_reference",
+      "source": "MTM_Receiving_Application.Module_Receiving.Dialogs.Dialog_Receiving_EditModeColumnChooser",
+      "target": "MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme",
+      "kind": "reference",
+      "confidence": "low",
+      "evidence": {
+        "file": "Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs",
+        "line": 67
+      },
+      "label": "static access Helper_UI_ContentDialogTheme"
+    }
+  ]
+}

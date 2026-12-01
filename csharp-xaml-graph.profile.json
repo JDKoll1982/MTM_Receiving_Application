@@ -5,6 +5,15 @@
     "rules": [
       {
         "layer": "model",
+        "kinds": ["class"],
+        "nameSuffixes": ["Tests"]
+      },
+      {
+        "layer": "service",
+        "namespaceSegments": ["Converters"]
+      },
+      {
+        "layer": "model",
         "namePrefixes": ["Model_", "Enum_"]
       },
       {
@@ -19,6 +28,11 @@
       {
         "layer": "service",
         "namePrefixes": ["Service_", "IService_", "Dao_", "IDao_", "Helper_", "Strategy_"]
+      },
+      {
+        "layer": "service",
+        "kinds": ["class"],
+        "namespaceSegments": ["Helpers"]
       },
       {
         "layer": "view",
@@ -55,6 +69,7 @@
     "default": "model"
   },
   "links": {
+    "typeofPairCalls": ["AddBehavior"],
     "dependencyPropertyCall": "Register",
     "addCallPattern": "^Add[A-Z]",
     "serviceLocator": ["GetService", "GetRequiredService"]
@@ -65,6 +80,11 @@
       "Application",
       "ContentDialog",
       "DataTemplateSelector",
+      "EventArgs",
+      "IAsyncLifetime",
+      "IClassFixture",
+      "ICollectionFixture",
+      "IValueConverter",
       "ModalWindow",
       "ObservableObject",
       "Page",
