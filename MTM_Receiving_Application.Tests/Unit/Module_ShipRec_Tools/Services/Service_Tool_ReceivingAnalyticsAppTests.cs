@@ -117,7 +117,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
         );
 
     [Fact]
-    public async Task GetAppDataAsync__ShouldAssembleTheFourReads_IntoOneDataset()
+    public async Task GetAppDataAsync_ShouldAssembleTheFourReads_IntoOneDataset()
     {
         var service = CreateService();
 
@@ -153,7 +153,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetAppDataAsync__ShouldSendTheSameBounds_ToEveryRead()
+    public async Task GetAppDataAsync_ShouldSendTheSameBounds_ToEveryRead()
     {
         var dao = CreateDaoMock();
         var service = CreateService(dao);
@@ -236,7 +236,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetComparisonAsync__ShouldPassTheSameBounds_ToTheErpRead()
+    public async Task GetComparisonAsync_ShouldPassTheSameBounds_ToTheErpRead()
     {
         Model_InforVisualReceivingAnalyticsFilter? requested = null;
         var inforVisual = new Mock<IService_InforVisual>();
@@ -276,7 +276,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetComparisonAsync__ShouldCount_OnlyErpRowsWhosePartTheAppAlsoReceived()
+    public async Task GetComparisonAsync_ShouldCount_OnlyErpRowsWhosePartTheAppAlsoReceived()
     {
         var inforVisual = new Mock<IService_InforVisual>();
         inforVisual
@@ -324,7 +324,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetComparisonAsync__ShouldMatchPartNumbersRegardlessOfCase_WhenThePartNumbersDifferInCase()
+    public async Task GetComparisonAsync_ShouldMatchPartNumbersRegardlessOfCase_WhenThePartNumbersDifferInCase()
     {
         var inforVisual = new Mock<IService_InforVisual>();
         inforVisual
@@ -381,7 +381,7 @@ public sealed class Service_Tool_ReceivingAnalyticsAppTests
     }
 
     [Fact]
-    public async Task GetComparisonAsync__ShouldCountAppPurchaseOrderLines_OnTheirLastReceivedDate()
+    public async Task GetComparisonAsync_ShouldCountAppPurchaseOrderLines_OnTheirLastReceivedDate()
     {
         var dao = CreateDaoMock();
         dao.Setup(x => x.GetCoverageLinesAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>()))

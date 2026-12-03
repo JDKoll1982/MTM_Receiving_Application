@@ -8,14 +8,14 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Core.Helpers.UI;
 public sealed class Helper_KeyboardShortcutsTests
 {
     [Fact]
-    public void NormalizeKey__ShouldCanonicalizeSlashAliases_ForEachSlashAlias()
+    public void NormalizeKey_ShouldCanonicalizeSlashAliases_ForEachSlashAlias()
     {
         Helper_KeyboardShortcuts.NormalizeKey("?").Should().Be("Slash");
         Helper_KeyboardShortcuts.NormalizeKey("OemQuestion").Should().Be("Slash");
     }
 
     [Fact]
-    public void ToDisplayText__Should_FormatFriendlyModifierText()
+    public void ToDisplayText_ShouldFormatFriendlyModifierText_WhenShiftIsEnabled()
     {
         var binding = new Model_KeyboardShortcutBinding { Key = "Slash", IsShiftEnabled = true };
 
@@ -25,7 +25,7 @@ public sealed class Helper_KeyboardShortcutsTests
     }
 
     [Fact]
-    public void GetModifiers__ShouldCombineConfiguredModifierFlags_WhenBothModifiersAreEnabled()
+    public void GetModifiers_ShouldCombineConfiguredModifierFlags_WhenBothModifiersAreEnabled()
     {
         var binding = new Model_KeyboardShortcutBinding
         {

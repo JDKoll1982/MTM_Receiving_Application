@@ -56,7 +56,7 @@ public class Service_OutsideServiceTests
     }
 
     [Fact]
-    public async Task GetVendorSuggestionsAsync__ShouldReturnDistinctVendorsOrdered_ByMostRecentDispatch()
+    public async Task GetVendorSuggestionsAsync_ShouldReturnDistinctVendorsOrdered_ByMostRecentDispatch()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var loggerMock = new Mock<IService_LoggingUtility>();

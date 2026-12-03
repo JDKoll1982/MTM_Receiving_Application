@@ -70,9 +70,9 @@
   },
   "links": {
     "typeofPairCalls": ["AddBehavior"],
-    "dependencyPropertyCall": "Register",
+    "dependencyPropertyCall": ["Register", "RegisterAttached"],
     "addCallPattern": "^Add[A-Z]",
-    "serviceLocator": ["GetService", "GetRequiredService"]
+    "serviceLocator": ["GetService", "GetRequiredService", "GetViewModels"]
   },
   "findings": {
     "entryPoints": ["App", "MainWindow"],

@@ -14,7 +14,7 @@ public sealed class VolvoShipmentStatusTests
     [InlineData("Completed", VolvoShipmentStatus.Completed)]
     [InlineData("archived", VolvoShipmentStatus.Archived)]
     [InlineData("All", VolvoShipmentStatus.All)]
-    public void NormalizeStorageValue__ShouldReturnCanonicalStatus_ForEachStoredValue(string rawStatus, string expected)
+    public void NormalizeStorageValue_ShouldReturnCanonicalStatus_ForEachStoredValue(string rawStatus, string expected)
     {
         var normalizedStatus = VolvoShipmentStatus.NormalizeStorageValue(rawStatus);
 
@@ -27,7 +27,7 @@ public sealed class VolvoShipmentStatusTests
     [InlineData("completed", VolvoShipmentStatus.CompletedDisplayName)]
     [InlineData("archived", VolvoShipmentStatus.ArchivedDisplayName)]
     [InlineData("in_review", "In Review")]
-    public void ToDisplayName__ShouldReturnFriendlyLabel_ForEachStoredValue(string rawStatus, string expectedDisplay)
+    public void ToDisplayName_ShouldReturnFriendlyLabel_ForEachStoredValue(string rawStatus, string expectedDisplay)
     {
         var displayStatus = VolvoShipmentStatus.ToDisplayName(rawStatus);
 
@@ -35,7 +35,7 @@ public sealed class VolvoShipmentStatusTests
     }
 
     [Fact]
-    public void ModelVolvoShipment__ShouldExposeNormalizedStatusDisplay_WhenAStatusIsAssigned()
+    public void ModelVolvoShipment_ShouldExposeNormalizedStatusDisplay_WhenAStatusIsAssigned()
     {
         var shipment = new Model_VolvoShipment { Status = "Pending" };
 

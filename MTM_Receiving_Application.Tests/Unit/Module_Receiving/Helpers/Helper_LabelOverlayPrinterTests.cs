@@ -57,7 +57,7 @@ public sealed class Helper_LabelOverlayPrinterTests
     }
 
     [Fact]
-    public void DefaultGeometry__ShouldSit_InsideTheTag()
+    public void DefaultGeometry_ShouldSit_InsideTheTag()
     {
         Model_LabelOverlayGeometry
             .Default.IsInsideTag(

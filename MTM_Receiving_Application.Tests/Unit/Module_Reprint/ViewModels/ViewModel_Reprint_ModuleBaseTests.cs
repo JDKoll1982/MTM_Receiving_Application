@@ -17,7 +17,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reprint.ViewModels;
 public sealed class ViewModel_Reprint_ModuleBaseTests
 {
     [Fact]
-    public async Task ActivateAsync__ShouldLoadRowsAndMarkAlreadyQueuedUnselectable_WhenSomeRowsAreQueued()
+    public async Task ActivateAsync_ShouldLoadRowsAndMarkAlreadyQueuedUnselectable_WhenSomeRowsAreQueued()
     {
         var vm = CreateViewModel(
             load: _ =>

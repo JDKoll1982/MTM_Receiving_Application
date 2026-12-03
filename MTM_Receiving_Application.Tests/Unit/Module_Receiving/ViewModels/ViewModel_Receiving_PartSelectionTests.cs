@@ -68,7 +68,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     }
 
     [Fact]
-    public void ResetToDefaults__ShouldClearTheSearchAndTheChosenPart_AfterASearchAndSelection()
+    public void ResetToDefaults_ShouldClearTheSearchAndTheChosenPart_AfterASearchAndSelection()
     {
         var viewModel = CreateViewModel(out _, out _);
         viewModel.SearchText = "MMF";
@@ -82,7 +82,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     }
 
     [Fact]
-    public void HasQualityHold__ShouldFollowTheChosenPart_WhenThePartRequiresQualityHold()
+    public void HasQualityHold_ShouldFollowTheChosenPart_WhenThePartRequiresQualityHold()
     {
         var viewModel = CreateViewModel(out _, out _);
 
@@ -110,7 +110,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     // ── sorting ─────────────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task Parts__ShouldDefault_ToMostRecentlyReceivedFirst()
+    public async Task Parts_ShouldDefault_ToMostRecentlyReceivedFirst()
     {
         var viewModel = CreateViewModel(
             out _,
@@ -205,7 +205,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     }
 
     [Fact]
-    public async Task QualityHoldOnly__ShouldKeep_OnlyRestrictedParts()
+    public async Task QualityHoldOnly_ShouldKeep_OnlyRestrictedParts()
     {
         var viewModel = CreateViewModel(
             out _,
@@ -272,7 +272,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     // ── per-user persistence ───────────────────────────────────────────────────
 
     [Fact]
-    public async Task FilterChange__ShouldSaveTheFilter_ForTheUser()
+    public async Task FilterChange_ShouldSaveTheFilter_ForTheUser()
     {
         var saved = new TaskCompletionSource<string>();
         var viewModel = CreateViewModel(out _, out var settings, parts: [Part("TEST-A", onHand: 3m)]);

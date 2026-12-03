@@ -49,7 +49,7 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
     ];
 
     [Fact]
-    public void ReceiverSelectionXaml__ShouldDeclareTheNineHeaders_InContractOrder()
+    public void ReceiverSelectionXaml_ShouldDeclareTheNineHeaders_InContractOrder()
     {
         var path = FindRepoFile(
             Path.Combine("Module_Receiving", "Views", "View_Receiving_ReceiverSelection.xaml")
@@ -65,7 +65,7 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
     }
 
     [Fact]
-    public void StringDefaults__ShouldHoldTheNineHeadersVerbatim_InContractOrder()
+    public void StringDefaults_ShouldHoldTheNineHeadersVerbatim_InContractOrder()
     {
         // The view binds these nine keys in that order, which is what makes the x:Name order above
         // and the settings order below a single contract.

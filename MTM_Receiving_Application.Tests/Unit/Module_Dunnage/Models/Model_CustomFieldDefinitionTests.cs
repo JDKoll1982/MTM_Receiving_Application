@@ -10,7 +10,7 @@ public sealed class Model_CustomFieldDefinitionTests
     [InlineData(10, "udc10")]
     [InlineData(0, "")]
     [InlineData(11, "")]
-    public void UdcColumnName__ShouldMapDisplayOrder_ToSlotColumn(
+    public void UdcColumnName_ShouldMapDisplayOrder_ToSlotColumn(
         int displayOrder,
         string expectedColumnName
     )

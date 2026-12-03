@@ -33,7 +33,7 @@ public sealed class ViewModel_Receiving_ShellByReceiverTests
     }
 
     [Fact]
-    public void MainWindowXaml__ShouldPlace_ByReceiverChipBetweenGuidedAndManual()
+    public void MainWindowXaml_ShouldPlace_ByReceiverChipBetweenGuidedAndManual()
     {
         var path = FindRepoFile("MainWindow.xaml");
         var content = File.ReadAllText(path);

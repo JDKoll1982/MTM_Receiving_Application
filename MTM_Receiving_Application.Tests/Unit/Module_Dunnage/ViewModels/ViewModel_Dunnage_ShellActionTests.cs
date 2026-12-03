@@ -309,7 +309,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public async Task NextSlotAndReviewSlot__ShouldCarryTheCommandsTheHostedViewModelsAlreadyOwn_WhenTheStepChanges()
+    public async Task NextSlotAndReviewSlot_ShouldCarryTheCommandsTheHostedViewModelsAlreadyOwn_WhenTheStepChanges()
     {
         var selectPart = await CreatePageAsync(Enum_DunnageWorkflowStep.PartSelection);
         selectPart
@@ -420,7 +420,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public async Task EnterEditModeCommand__ShouldMove_OnceTheConfirmationIsAccepted()
+    public async Task EnterEditModeCommand_ShouldMove_OnceTheConfirmationIsAccepted()
     {
         var workflow = CreateWorkflowMock(() => Enum_DunnageWorkflowStep.TypeSelection);
         var page = await CreatePageAsync(workflow);
@@ -432,7 +432,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public async Task EnterImageSearchBack__ShouldReturnToTheStepTheOperatorCame_From()
+    public async Task EnterImageSearchBack_ShouldReturnToTheStepTheOperatorCame_From()
     {
         var currentStep = Enum_DunnageWorkflowStep.QuantityEntry;
         var workflow = CreateWorkflowMock(() => currentStep);
@@ -481,7 +481,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public void MainWindow__ShouldNameNoDunnageType_ForTheseActions()
+    public void MainWindow_ShouldNameNoDunnageType_ForTheseActions()
     {
         var root = Path.GetFullPath(
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..")

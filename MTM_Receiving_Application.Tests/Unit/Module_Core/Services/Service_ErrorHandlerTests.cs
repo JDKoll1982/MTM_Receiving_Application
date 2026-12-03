@@ -8,10 +8,10 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Core.Services;
 public sealed class Service_ErrorHandlerTests
 {
     [Fact]
-    public void BuildDaoDialogTitle__ShouldConvertMethodName_IntoFriendlyAction()
+    public void BuildDaoDialogTitle_ShouldConvertMethodName_IntoFriendlyAction()
     {
         var title = InvokePrivateStatic<string>(
-            nameof(BuildDaoDialogTitle__ShouldConvertMethodName_IntoFriendlyAction),
+            nameof(BuildDaoDialogTitle_ShouldConvertMethodName_IntoFriendlyAction),
             "BuildDaoDialogTitle",
             "DeleteTypeAsync",
             Enum_ErrorSeverity.Error
@@ -21,13 +21,13 @@ public sealed class Service_ErrorHandlerTests
     }
 
     [Fact]
-    public void BuildDaoDialogMessage__ShouldReturnUserFacingMessage_WithoutWrapper()
+    public void BuildDaoDialogMessage_ShouldReturnUserFacingMessage_WithoutWrapper()
     {
         const string rawMessage =
             "This type can't be deleted because 2 parts still use it. Reassign or delete those parts first.";
 
         var message = InvokePrivateStatic<string>(
-            nameof(BuildDaoDialogMessage__ShouldReturnUserFacingMessage_WithoutWrapper),
+            nameof(BuildDaoDialogMessage_ShouldReturnUserFacingMessage_WithoutWrapper),
             "BuildDaoDialogMessage",
             rawMessage
         );
@@ -36,10 +36,10 @@ public sealed class Service_ErrorHandlerTests
     }
 
     [Fact]
-    public void BuildDaoLogMessage__ShouldPreserveTechnicalOperationName_WhenTheMessageIsUserFacing()
+    public void BuildDaoLogMessage_ShouldPreserveTechnicalOperationName_WhenTheMessageIsUserFacing()
     {
         var logMessage = InvokePrivateStatic<string>(
-            nameof(BuildDaoLogMessage__ShouldPreserveTechnicalOperationName_WhenTheMessageIsUserFacing),
+            nameof(BuildDaoLogMessage_ShouldPreserveTechnicalOperationName_WhenTheMessageIsUserFacing),
             "BuildDaoLogMessage",
             "DeleteTypeAsync",
             "This type can't be deleted because 2 parts still use it."

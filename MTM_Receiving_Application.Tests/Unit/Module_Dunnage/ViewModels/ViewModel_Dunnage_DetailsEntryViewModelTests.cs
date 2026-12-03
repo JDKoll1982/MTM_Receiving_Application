@@ -20,7 +20,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.ViewModels;
 public sealed class ViewModel_Dunnage_DetailsEntryViewModelTests
 {
     [Fact]
-    public async Task GoNextAsync__ShouldApplySpecValuesToLoads_BeforeNavigatingToReview()
+    public async Task GoNextAsync_ShouldApplySpecValuesToLoads_BeforeNavigatingToReview()
     {
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
         settingsCore
@@ -137,7 +137,7 @@ public sealed class ViewModel_Dunnage_DetailsEntryViewModelTests
     }
 
     [Fact]
-    public async Task LoadSpecsForSelectedPartAsync__ShouldBuild_InputsFromCustomFieldDefinitions()
+    public async Task LoadSpecsForSelectedPartAsync_ShouldBuild_InputsFromCustomFieldDefinitions()
     {
         var dunnageService = new Mock<IService_MySQL_Dunnage>();
         dunnageService
@@ -217,7 +217,7 @@ public sealed class ViewModel_Dunnage_DetailsEntryViewModelTests
     }
 
     [Fact]
-    public async Task LoadSpecsForSelectedPartAsync__ShouldNormalizeChoiceValue_FromSelectedPartData()
+    public async Task LoadSpecsForSelectedPartAsync_ShouldNormalizeChoiceValue_FromSelectedPartData()
     {
         var dunnageService = new Mock<IService_MySQL_Dunnage>();
         dunnageService
@@ -281,7 +281,7 @@ public sealed class ViewModel_Dunnage_DetailsEntryViewModelTests
     }
 
     [Fact]
-    public async Task LoadSpecsForSelectedPartAsync__ShouldPreFillLocation_FromSelectedPartHomeLocation()
+    public async Task LoadSpecsForSelectedPartAsync_ShouldPreFillLocation_FromSelectedPartHomeLocation()
     {
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
         settingsCore

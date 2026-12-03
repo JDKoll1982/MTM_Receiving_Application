@@ -62,7 +62,7 @@ public class ViewModel_OutsideService_CompleteHistoryTests
     }
 
     [Fact]
-    public async Task ResetFiltersToDefaults__ShouldClearSearchAndRestoreAllFilters_WhenFiltersWereChanged()
+    public async Task ResetFiltersToDefaults_ShouldClearSearchAndRestoreAllFilters_WhenFiltersWereChanged()
     {
         var outsideServiceMock = new Mock<IService_OutsideService>();
         var completedLines = new List<Model_OutsideServiceRequestLine>

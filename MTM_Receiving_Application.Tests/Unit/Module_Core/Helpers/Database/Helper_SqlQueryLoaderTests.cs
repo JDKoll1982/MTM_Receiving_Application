@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Core.Helpers.Database;
 public sealed class Helper_SqlQueryLoaderTests
 {
     [Fact]
-    public void ExtractQueryFromFile__ShouldKeepCte_WhenQueryStartsWithSemicolonWith()
+    public void ExtractQueryFromFile_ShouldKeepCte_WhenQueryStartsWithSemicolonWith()
     {
         var sql = """
             -- sample query
@@ -28,7 +28,7 @@ public sealed class Helper_SqlQueryLoaderTests
     }
 
     [Fact]
-    public void LoadAndPrepareQuery__ShouldKeep_InputPartNumberInAssociatedPartRunsProjection()
+    public void LoadAndPrepareQuery_ShouldKeep_InputPartNumberInAssociatedPartRunsProjection()
     {
         var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
             "20_GetMaterialAvailabilityAssociatedPartRuns.sql"
@@ -51,7 +51,7 @@ public sealed class Helper_SqlQueryLoaderTests
     }
 
     [Fact]
-    public void LoadAndPrepareQuery__ShouldDetectBlanketOrders_ByPurchaseOrderSuffix()
+    public void LoadAndPrepareQuery_ShouldDetectBlanketOrders_ByPurchaseOrderSuffix()
     {
         var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
             "19_GetMaterialAvailabilityIncomingSupply.sql"
@@ -61,7 +61,7 @@ public sealed class Helper_SqlQueryLoaderTests
     }
 
     [Fact]
-    public void LoadAndPrepareQuery__ShouldNotFilterAssociatedPartRuns_ByWarehouse()
+    public void LoadAndPrepareQuery_ShouldNotFilterAssociatedPartRuns_ByWarehouse()
     {
         var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
             "20_GetMaterialAvailabilityAssociatedPartRuns.sql"
@@ -72,7 +72,7 @@ public sealed class Helper_SqlQueryLoaderTests
     }
 
     [Fact]
-    public void LoadAndPrepareQuery__ShouldNotFilter_IncomingSupplyByWarehouse()
+    public void LoadAndPrepareQuery_ShouldNotFilter_IncomingSupplyByWarehouse()
     {
         // Warehouse 002 is the only warehouse, the board is warehouse-scoped by configuration, and
         // 899 of 969 open PO lines carry no warehouse at either level. Filtering on it hid 93% of
@@ -86,7 +86,7 @@ public sealed class Helper_SqlQueryLoaderTests
     }
 
     [Fact]
-    public void LoadAndPrepareQuery__ShouldTrimWarehouse_WhenReadingStock()
+    public void LoadAndPrepareQuery_ShouldTrimWarehouse_WhenReadingStock()
     {
         // A handful of stock rows store the warehouse as ' 002'; the stock query must normalize
         // the value so those rows are not silently dropped.
@@ -98,7 +98,7 @@ public sealed class Helper_SqlQueryLoaderTests
     }
 
     [Fact]
-    public void LoadAndPrepareQuery__ShouldResolveLocations_InRangeQuery()
+    public void LoadAndPrepareQuery_ShouldResolveLocations_InRangeQuery()
     {
         // Guards the embedded-resource name and the shape the range service depends on:
         // an inclusive BETWEEN on the location ID with a TOP row cap.

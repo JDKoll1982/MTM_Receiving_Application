@@ -106,7 +106,7 @@ public sealed class ViewModel_Dunnage_PartSelectionViewModelTests
     }
 
     [Fact]
-    public void BuildSavedRowRewriteWarning__ShouldIgnoreHomeLocation_WhenNewValueIsBlank()
+    public void BuildSavedRowRewriteWarning_ShouldIgnoreHomeLocation_WhenNewValueIsBlank()
     {
         var message = InvokeSavedRowRewriteWarning(
             "BIN-100",

@@ -57,7 +57,10 @@ public sealed partial class View_Settings_Receiving_NavigationHub : Page
                 );
             }
         }
-        catch { }
+        catch
+        {
+            // Logging is optional: a page that cannot resolve the logger still has to open.
+        }
     }
 
     private void NavigateToStepIndex(int index)
@@ -128,7 +131,10 @@ public sealed partial class View_Settings_Receiving_NavigationHub : Page
                 .Core.Views.View_Settings_CoreWindow.GetActiveHost()
                 ?.UpdateHeaderForPageType(pageType);
         }
-        catch { }
+        catch
+        {
+            // The header is decoration: a refresh that fails must not stop the page from opening.
+        }
     }
 
     /// <summary>

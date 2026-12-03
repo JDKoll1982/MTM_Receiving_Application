@@ -31,7 +31,7 @@ public sealed class Service_DunnageSettingsTests
     }
 
     [Fact]
-    public async Task GetBoolAsyncAndGetIntAsync__ShouldParseStoredValues_WhenTheSettingsAreStored()
+    public async Task GetBoolAsyncAndGetIntAsync_ShouldParseStoredValues_WhenTheSettingsAreStored()
     {
         var settingsValues = new Dictionary<string, string>
         {
@@ -67,7 +67,7 @@ public sealed class Service_DunnageSettingsTests
     }
 
     [Fact]
-    public async Task SaveStringAsync__ShouldDelegate_ToSettingsCore()
+    public async Task SaveStringAsync_ShouldDelegate_ToSettingsCore()
     {
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
         settingsCore

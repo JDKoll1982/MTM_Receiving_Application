@@ -224,7 +224,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     }
 
     [Fact]
-    public async Task PreviewDayAsync__ShouldAttributeTheRunToTheDaysDistinct_InforVisualUsers()
+    public async Task PreviewDayAsync_ShouldAttributeTheRunToTheDaysDistinct_InforVisualUsers()
     {
         Model_ReconciliationDay day = DayOf(
             Row("MMC0001000", "PO-066868", 5_000, 1),

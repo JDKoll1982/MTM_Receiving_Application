@@ -57,7 +57,7 @@ public sealed class Helper_SharedMathExpressionTests
     [InlineData("10/4", 3, true)]
     [InlineData("2/3", 1, true)]
     [InlineData("11/2", 6, true)]
-    public void TryEvaluateWholeNumber__ShouldRound_ToNearestWholeNumber(
+    public void TryEvaluateWholeNumber_ShouldRound_ToNearestWholeNumber(
         string expression,
         decimal expected,
         bool expectedRounded
@@ -95,7 +95,7 @@ public sealed class Helper_SharedMathExpressionTests
     [InlineData(',', false)]
     [InlineData('%', false)]
     [InlineData('a', false)]
-    public void IsAllowedInputCharacter__Should_OnlyAcceptArithmeticCharacters(
+    public void IsAllowedInputCharacter_ShouldOnlyAcceptArithmeticCharacters_ForEachInputCharacter(
         char character,
         bool expected
     )
@@ -104,7 +104,7 @@ public sealed class Helper_SharedMathExpressionTests
     }
 
     [Fact]
-    public void ToInputText__ShouldRenderWholeNumber_WithoutSeparators()
+    public void ToInputText_ShouldRenderWholeNumber_WithoutSeparators()
     {
         Helper_SharedMathExpression.ToInputText(12500m).Should().Be("12500");
     }

@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.Services;
 public sealed class SettingsManifestReceivingShortcutTests
 {
     [Fact]
-    public void SettingsManifest__ShouldContainReceivingShortcutDefinitions_WhenTheManifestIsLoaded()
+    public void SettingsManifest_ShouldContainReceivingShortcutDefinitions_WhenTheManifestIsLoaded()
     {
         var manifestPath = Path.GetFullPath(
             Path.Combine(

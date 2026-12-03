@@ -45,7 +45,7 @@ public sealed class SearchDestinationCatalogTests
     }
 
     [Fact]
-    public void Catalog__ShouldNameEveryCardOnTheReceivingAndNon_InventoriedLabelsHubs()
+    public void Catalog_ShouldNameEveryCardOnTheReceivingAndNon_InventoriedLabelsHubs()
     {
         var catalogPageTypes = Catalog()
             .Select(SettingsPageType)
@@ -136,7 +136,7 @@ public sealed class SearchDestinationCatalogTests
     }
 
     [Fact]
-    public void BothEntryPaths__ShouldUseThe_OneOpenerThatCarriesTheScannerGateAndTheLeaveConfirmation()
+    public void BothEntryPaths_ShouldUseThe_OneOpenerThatCarriesTheScannerGateAndTheLeaveConfirmation()
     {
         var root = Path.GetFullPath(
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..")

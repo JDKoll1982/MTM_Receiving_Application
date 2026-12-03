@@ -152,7 +152,7 @@ public sealed class Model_ReceivingLabelOverlayItemTests
     }
 
     [Fact]
-    public void Default__Should_IncludeEveryColumnAndNoDateLimit()
+    public void Default_ShouldIncludeEveryColumnAndNoDateLimit_ForTheStaticDefault()
     {
         var filter = Model_LabelOverlayListFilter.Default;
 

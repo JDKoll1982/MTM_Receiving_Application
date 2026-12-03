@@ -5,7 +5,7 @@ namespace MTM_Receiving_Application.Tests.CopilotForms;
 public class CopilotFormsConfigTests
 {
     [Fact]
-    public void FeaturesConfig__ShouldNotReferenceBulk_InventoryModule()
+    public void FeaturesConfig_ShouldNotReferenceBulk_InventoryModule()
     {
         var configPath = Path.GetFullPath(
             Path.Combine(

@@ -46,7 +46,7 @@ public sealed class ViewModel_Tool_DeliveryScheduleTests
     }
 
     [Fact]
-    public async Task SearchAsync__ShouldMapQuickSearch_ToAllSearchTerms()
+    public async Task SearchAsync_ShouldMapQuickSearch_ToAllSearchTerms()
     {
         var serviceMock = new Mock<IService_Tool_DeliverySchedule>();
         Model_InforVisualDeliveryScheduleFilter? captured = null;
@@ -99,7 +99,7 @@ public sealed class ViewModel_Tool_DeliveryScheduleTests
     }
 
     [Fact]
-    public async Task SearchAsync__ShouldMapNearFilledFilter_WhenTheFilterIsPartlyFilled()
+    public async Task SearchAsync_ShouldMapNearFilledFilter_WhenTheFilterIsPartlyFilled()
     {
         var serviceMock = new Mock<IService_Tool_DeliverySchedule>();
         Model_InforVisualDeliveryScheduleFilter? captured = null;
@@ -121,7 +121,7 @@ public sealed class ViewModel_Tool_DeliveryScheduleTests
     }
 
     [Fact]
-    public void NearFillPctValue__ShouldClamp_ToValidRange()
+    public void NearFillPctValue_ShouldClamp_ToValidRange()
     {
         var serviceMock = new Mock<IService_Tool_DeliverySchedule>();
         var viewModel = CreateViewModel(serviceMock);

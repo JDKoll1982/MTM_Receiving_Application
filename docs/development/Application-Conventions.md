@@ -1,6 +1,6 @@
 # Application Conventions
 
-Last Updated: 2026-12-01
+Last Updated: 2026-12-03
 
 The rules the convention scanner enforces, why each one exists, and where the canonical home for
 each is. Nine of them are now guarded by tests in
@@ -69,6 +69,9 @@ invented: a scope form (`_ForEachTwoSegmentLocation`) or a theory form (`_ForEac
 - Guard: `TestMethods_ShouldStateMethodScenarioAndExpectation_ForEveryTestMethod`.
 - The guard identifies a test by its `[Fact]`/`[Theory]` attribute, not by an exemption list. A
   Task-returning helper in a test class is not a test.
+- No part may be empty: `Method__ShouldResult_Condition` is not a three-part name. The rename in
+  spec 013 produced 293 of them, and they passed until the guard rejected a doubled underscore
+  (2026-12-03).
 
 ### 7. A Task-returning method ends with `Async`
 

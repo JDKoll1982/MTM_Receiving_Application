@@ -10,7 +10,7 @@ namespace MTM_Receiving_Application.Tests.Unit.MTM_Database_Deployment.Services;
 public sealed class Service_FailureLogTests
 {
     [Fact]
-    public void Describe__ShouldNameTheSourceAndTheExecutableFolder_ForAFailure()
+    public void Describe_ShouldNameTheSourceAndTheExecutableFolder_ForAFailure()
     {
         var text = Service_FailureLog.Describe("Startup", new InvalidOperationException("boom"));
 

@@ -493,3 +493,43 @@ Workflow Logic rows, from `repo-risks.csv`:
 | `workflow.swallowed-catch` | 12 | 0 | 12 | 0 | 0 | reported here |
 | `workflow.async-void` | 3 | 0 | 0 | 3 | 0 | accepted deviation |
 | **Total** | **782** | **1** | **733** | **48** | **0** | |
+
+---
+
+## 2026-12-03 re-scan
+
+Three files were scanned again on 2026-12-03: `cleanup-findings.csv` (2 rows),
+`convention-violations.csv` (502 rows) and `repo-risks.csv` (9 rows). Every rule still reports the
+rows reconciled above, with two exceptions.
+
+| Rule | Rows | Verdict |
+| --- | --- | --- |
+| `naming.test-method` | 293 | **Fixed.** |
+| `workflow.catch-all` | 7 | False; the sites now carry the comment this document already claimed. |
+| `workflow.swallowed-catch` | 2 | False; the fallback chain now carries the comment this document already claimed. |
+| everything else | 209 | Unchanged false findings and accepted deviations listed above. |
+
+### Fixed — `naming.test-method` (293 rows)
+
+Spec 013 renamed 455 tests to `Method_ShouldResult_WhenCondition` by inserting the qualifier beside
+the one the name already held, so 293 names came out as `Method__ShouldResult_Condition`. The
+guard's `Split('_').Length < 3` test counts the empty part as a part, so a name with a doubled
+underscore passed and the regression stayed green.
+
+All 293 names now hold one underscore between the parts. Twelve that read `Method_Should_Result`
+were read against their arrange block and given a real result and condition rather than a bare
+`Should` (for example `BuildConfigurationOverride_ShouldCarryOnlyTheMySqlKey_WhenTheFallbackServerIsReachable`).
+
+The guard now also rejects a doubled underscore, which is the shape the rename produced. It was
+proved by injecting `FeaturesConfig__ShouldNotReferenceBulk_InventoryModule` into
+`CopilotFormsConfigTests.cs`, confirming the failure named the file and line, then reverting.
+
+### Commented, not changed — the nine workflow rows
+
+The nine rows are the two shapes already justified above: a header refresh in the parent settings
+window that must never stop navigation, and constructor logging that must never stop a page from
+opening. The narrow `IOException` / `UnauthorizedAccessException` catches in
+`CacheSecretForCurrentWorkstation` are the machine → user → file fallback chain. Each site now
+states in a comment why the failure is ignored, so the next scan has the rationale at the line
+rather than only in this document.
+

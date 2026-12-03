@@ -120,7 +120,10 @@ public sealed partial class View_Settings_Volvo_NavigationHub : Page
                     {
                         View_Settings_CoreWindow.GetActiveHost()?.UpdateHeaderForPageType(pageType);
                     }
-                    catch { }
+                    catch
+                    {
+                        // The header is decoration: a refresh that fails must not stop navigation.
+                    }
                 }
             }
         }

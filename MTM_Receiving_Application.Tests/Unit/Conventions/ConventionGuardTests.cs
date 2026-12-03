@@ -232,7 +232,15 @@ public sealed class ConventionGuardTests
 
                 var name = match.Groups["name"].Value;
 
-                if (isTest && name.Split('_').Length < 3)
+                // A doubled underscore reads as an empty part, which is how 293 names lost
+                // their shape when a rename inserted the qualifier beside an existing one.
+                if (
+                    isTest
+                    && (
+                        name.Split('_').Length < 3
+                        || name.Contains("__", StringComparison.Ordinal)
+                    )
+                )
                 {
                     offenders.Add($"{Rel(path)}:{number}  {name}");
                 }

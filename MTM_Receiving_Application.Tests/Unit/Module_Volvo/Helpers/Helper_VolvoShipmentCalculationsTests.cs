@@ -7,7 +7,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Volvo.Helpers;
 public sealed class Helper_VolvoShipmentCalculationsTests
 {
     [Fact]
-    public void CalculateRequestedComponentQuantity__ShouldUseParentSkidCountAndComponentQuantity_Only()
+    public void CalculateRequestedComponentQuantity_ShouldUseParentSkidCountAndComponentQuantity_Only()
     {
         var component = new Model_VolvoPartComponent
         {
@@ -23,7 +23,7 @@ public sealed class Helper_VolvoShipmentCalculationsTests
     }
 
     [Fact]
-    public void CalculateRequestedComponentQuantity__ShouldMultiplyByComponent_InclusionCount()
+    public void CalculateRequestedComponentQuantity_ShouldMultiplyByComponent_InclusionCount()
     {
         var component = new Model_VolvoPartComponent
         {

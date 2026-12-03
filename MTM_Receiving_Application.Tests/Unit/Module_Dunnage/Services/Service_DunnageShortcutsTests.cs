@@ -33,7 +33,7 @@ public sealed class Service_DunnageShortcutsTests
     }
 
     [Fact]
-    public async Task SaveShortcutsAsync__ShouldPersistBindingsAnd_Toggle()
+    public async Task SaveShortcutsAsync_ShouldPersistBindingsAnd_Toggle()
     {
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
         settingsCore

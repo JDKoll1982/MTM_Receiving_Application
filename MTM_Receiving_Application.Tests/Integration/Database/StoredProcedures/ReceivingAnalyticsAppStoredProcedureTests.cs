@@ -128,7 +128,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     }
 
     [Fact]
-    public async Task GetSupplierTotals__ShouldGroupABlankSupplier_AsUnknown()
+    public async Task GetSupplierTotals_ShouldGroupABlankSupplier_AsUnknown()
     {
         var connectionString = TestConnection();
         if (connectionString is null)
@@ -161,7 +161,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     }
 
     [Fact]
-    public async Task GetMissingLoadNumberCount__ShouldMatchTheSeededRow_WhenTheSeedRowIsPresent()
+    public async Task GetMissingLoadNumberCount_ShouldMatchTheSeededRow_WhenTheSeedRowIsPresent()
     {
         var connectionString = TestConnection();
         if (connectionString is null)
@@ -184,7 +184,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     }
 
     [Fact]
-    public async Task GetOnTimeByDay__ShouldClassifyOneSeededReceipt_InEachStatus()
+    public async Task GetOnTimeByDay_ShouldClassifyOneSeededReceipt_InEachStatus()
     {
         var connectionString = TestConnection();
         if (connectionString is null)
@@ -221,7 +221,7 @@ public sealed class ReceivingAnalyticsAppStoredProcedureTests
     }
 
     [Fact]
-    public async Task GetTopDaysByItemType__ShouldCountLoadsPerItemTypeAndDay_WhenLoadsSpanSeveralDays()
+    public async Task GetTopDaysByItemType_ShouldCountLoadsPerItemTypeAndDay_WhenLoadsSpanSeveralDays()
     {
         var connectionString = TestConnection();
         if (connectionString is null)

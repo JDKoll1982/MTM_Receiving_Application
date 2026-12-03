@@ -79,7 +79,7 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     [InlineData("skids", "Skid")]
     [InlineData("COIL", "Coil")]
     [InlineData("Sheets", "Sheet")]
-    public void TryRead__ShouldAcceptAPackageTypeNameOrItsPlural_ForEachAcceptedSpelling(
+    public void TryRead_ShouldAcceptAPackageTypeNameOrItsPlural_ForEachAcceptedSpelling(
         string typed,
         string expected)
     {
@@ -118,7 +118,7 @@ public sealed class Helper_ReceivingEditModeBatchValueTests
     }
 
     [Fact]
-    public void BatchFields__ShouldOfferOnlyTheFieldsThatGetCorrected_InBulk()
+    public void BatchFields_ShouldOfferOnlyTheFieldsThatGetCorrected_InBulk()
     {
         var keys = new[]
         {

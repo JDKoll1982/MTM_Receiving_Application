@@ -145,6 +145,8 @@ Two further shapes satisfy the rule without inventing a condition:
 Rules that are easy to get wrong:
 
 - Never write `MethodName_Scenario_ExpectedBehavior`; the result must come second, not third.
+- Never leave an empty part: `Method__ShouldResult_Condition` is a doubled underscore, not three
+  parts.
 - Never write a two-part name such as `CardsPerSheet_ShouldBeEight`.
 - Never generate a `_When…` suffix you did not read out of the arrange block. A guessed scenario is
   worse than a scope-form third part, because it lies about what the test sets up.

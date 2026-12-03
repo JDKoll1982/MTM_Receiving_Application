@@ -48,7 +48,7 @@ public sealed class Service_Settings_ReceivingWeldedPartsTests
     }
 
     [Fact]
-    public async Task AddAsync__ShouldTrimAndUppercasePartId_WhenThePartIdHasWhitespaceOrCase()
+    public async Task AddAsync_ShouldTrimAndUppercasePartId_WhenThePartIdHasWhitespaceOrCase()
     {
         var daoMock = new Mock<Dao_Settings_ReceivingWeldedParts>("Server=x;Database=y;");
         daoMock
@@ -118,7 +118,7 @@ public sealed class Service_Settings_ReceivingWeldedPartsTests
     }
 
     [Fact]
-    public async Task DeleteAsync__ShouldDelegate_ToDao()
+    public async Task DeleteAsync_ShouldDelegate_ToDao()
     {
         var daoMock = new Mock<Dao_Settings_ReceivingWeldedParts>("Server=x;Database=y;");
         daoMock

@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 public sealed class ViewModel_Receiving_LoadEntryTests
 {
     [Fact]
-    public void ApplyRecommendedLocationCommand__ShouldPopulateLocationAndWorkflowState_WhenARecommendationExists()
+    public void ApplyRecommendedLocationCommand_ShouldPopulateLocationAndWorkflowState_WhenARecommendationExists()
     {
         var workflowService = new Mock<IService_ReceivingWorkflow>();
         workflowService.SetupProperty(service => service.CurrentLocation, string.Empty);

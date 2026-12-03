@@ -127,7 +127,7 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task LoadLocationRangeAsync__ShouldSkipLocations_WithoutParts()
+    public async Task LoadLocationRangeAsync_ShouldSkipLocations_WithoutParts()
     {
         var service = new Mock<IService_Tool_MaterialAvailabilityBoard>();
         service
@@ -158,7 +158,7 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task SetSearchByPartCommand__ShouldClearLocationGroups_WhenPartSearchTakesOver()
+    public async Task SetSearchByPartCommand_ShouldClearLocationGroups_WhenPartSearchTakesOver()
     {
         var service = new Mock<IService_Tool_MaterialAvailabilityBoard>();
         service
@@ -244,7 +244,7 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public void ClearReceiptDateRange__ShouldFallBack_ToToday()
+    public void ClearReceiptDateRange_ShouldFallBack_ToToday()
     {
         var viewModel = CreateViewModel(
             new Mock<IService_Tool_MaterialAvailabilityBoard>().Object,
@@ -262,7 +262,7 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
-    public async Task PrintAsync__ShouldPassTheReceiptRange_ToThePrintableSheet()
+    public async Task PrintAsync_ShouldPassTheReceiptRange_ToThePrintableSheet()
     {
         var service = new Mock<IService_Tool_MaterialAvailabilityBoard>();
         service

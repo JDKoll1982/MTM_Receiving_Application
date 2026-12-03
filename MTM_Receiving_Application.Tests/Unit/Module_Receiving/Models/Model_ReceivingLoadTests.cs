@@ -86,7 +86,7 @@ public sealed class Model_ReceivingLoadTests
     }
 
     [Fact]
-    public void ReceivedDateOffset__ShouldExposeReceivedDateDate_WhenAReceivedDateIsSet()
+    public void ReceivedDateOffset_ShouldExposeReceivedDateDate_WhenAReceivedDateIsSet()
     {
         var load = new Model_ReceivingLoad
         {

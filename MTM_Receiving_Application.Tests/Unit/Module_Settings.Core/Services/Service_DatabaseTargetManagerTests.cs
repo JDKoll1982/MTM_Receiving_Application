@@ -44,7 +44,7 @@ public sealed class Service_DatabaseTargetManagerTests : IDisposable
     }
 
     [Fact]
-    public void Targets__ShouldOfferLiveAndTest_WithDistinctDatabaseNames()
+    public void Targets_ShouldOfferLiveAndTest_WithDistinctDatabaseNames()
     {
         var manager = CreateManager();
 
@@ -81,7 +81,7 @@ public sealed class Service_DatabaseTargetManagerTests : IDisposable
     }
 
     [Fact]
-    public async Task SaveTargetAsync__ShouldMakeTheTestDatabaseThePending_One()
+    public async Task SaveTargetAsync_ShouldMakeTheTestDatabaseThePending_One()
     {
         var manager = CreateManager();
         var test = manager.Targets.Single(target => target.Id == "test");
@@ -95,7 +95,7 @@ public sealed class Service_DatabaseTargetManagerTests : IDisposable
     }
 
     [Fact]
-    public async Task SaveTargetAsync__ShouldKeepTheRestOfTheOverrideFile_Intact()
+    public async Task SaveTargetAsync_ShouldKeepTheRestOfTheOverrideFile_Intact()
     {
         await File.WriteAllTextAsync(
             Helper_LocalAppConfigFile.OverrideFilePath,
@@ -125,7 +125,7 @@ public sealed class Service_DatabaseTargetManagerTests : IDisposable
     }
 
     [Fact]
-    public void FindByDatabaseName__ShouldResolveEachTarget_ForEachKnownDatabase()
+    public void FindByDatabaseName_ShouldResolveEachTarget_ForEachKnownDatabase()
     {
         var manager = CreateManager();
 

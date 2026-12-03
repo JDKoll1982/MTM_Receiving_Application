@@ -10,7 +10,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels;
 public sealed class ViewModel_ShipRecTools_ToolSelectionTests
 {
     [Fact]
-    public void ActivateView__ShouldShowSharedSelectionStatus_WhenTheViewActivates()
+    public void ActivateView_ShouldShowSharedSelectionStatus_WhenTheViewActivates()
     {
         var notificationServiceMock = new Mock<IService_Notification>();
         var viewModel = new ViewModel_ShipRecTools_ToolSelection(
@@ -33,7 +33,7 @@ public sealed class ViewModel_ShipRecTools_ToolSelectionTests
     }
 
     [Fact]
-    public void LoadTools__ShouldReplaceAll_ToolsCollection()
+    public void LoadTools_ShouldReplaceAll_ToolsCollection()
     {
         var navigationServiceMock = new Mock<IService_ShipRecTools_Navigation>();
         navigationServiceMock

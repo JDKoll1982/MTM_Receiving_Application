@@ -24,7 +24,7 @@ public sealed class Service_DunnageImageStorageTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateRotatedWorkingCopyAsync__ShouldSwapImageDimensions_WhenTheImageIsRotated()
+    public async Task CreateRotatedWorkingCopyAsync_ShouldSwapImageDimensions_WhenTheImageIsRotated()
     {
         var localCacheRoot = Path.Combine(Path.GetTempPath(), $"dunnage-cache-{Guid.NewGuid():N}");
         Helper_DunnageImagePaths.SetRootFolder(null);
@@ -68,7 +68,7 @@ public sealed class Service_DunnageImageStorageTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateRotatedWorkingCopyAsync__ShouldFail_WhenImageDoesNotExist()
+    public async Task CreateRotatedWorkingCopyAsync_ShouldFail_WhenImageDoesNotExist()
     {
         var localCacheRoot = Path.Combine(Path.GetTempPath(), $"dunnage-cache-{Guid.NewGuid():N}");
         Helper_DunnageImagePaths.SetRootFolder(null);
@@ -259,7 +259,7 @@ public sealed class Service_DunnageImageStorageTests : IDisposable
     }
 
     [Fact]
-    public async Task SyncLocalCacheAsync__ShouldMirrorConfiguredFolder_IntoLocalCache()
+    public async Task SyncLocalCacheAsync_ShouldMirrorConfiguredFolder_IntoLocalCache()
     {
         var configuredFolder = Path.Combine(Path.GetTempPath(), $"dunnage-root-{Guid.NewGuid():N}");
         var localCacheRoot = Path.Combine(Path.GetTempPath(), $"dunnage-cache-{Guid.NewGuid():N}");
@@ -302,7 +302,7 @@ public sealed class Service_DunnageImageStorageTests : IDisposable
     }
 
     [Fact]
-    public void GetDisplayAbsolutePath__ShouldPreferLocalCacheAndFallback_ToConfiguredRoot()
+    public void GetDisplayAbsolutePath_ShouldPreferLocalCacheAndFallback_ToConfiguredRoot()
     {
         var configuredFolder = Path.Combine(Path.GetTempPath(), $"dunnage-root-{Guid.NewGuid():N}");
         var localCacheRoot = Path.Combine(Path.GetTempPath(), $"dunnage-cache-{Guid.NewGuid():N}");

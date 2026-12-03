@@ -38,7 +38,7 @@ public sealed class ViewModel_ShipRecTools_MainTests
     }
 
     [Fact]
-    public void ShowToolSelectionCommand__ShouldClearHeaderBackAction_WhenTheToolSelectionIsShown()
+    public void ShowToolSelectionCommand_ShouldClearHeaderBackAction_WhenTheToolSelectionIsShown()
     {
         var navigationServiceMock = new Mock<IService_ShipRecTools_Navigation>();
         var headerBackServiceMock = new Mock<IService_HeaderBackNavigation>();

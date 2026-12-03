@@ -21,7 +21,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 public sealed class ViewModel_Receiving_ReceiverPagingTests
 {
     [Fact]
-    public async Task PageSizes__ShouldOfferFourCountsAndOpen_OnFifty()
+    public async Task PageSizes_ShouldOfferFourCountsAndOpen_OnFifty()
     {
         var viewModel = await CreateLoadedViewModelAsync();
 
@@ -46,7 +46,7 @@ public sealed class ViewModel_Receiving_ReceiverPagingTests
     }
 
     [Fact]
-    public async Task Pager__ShouldMoveThePageAndUpdateThe_Indicator()
+    public async Task Pager_ShouldMoveThePageAndUpdateThe_Indicator()
     {
         var viewModel = await CreateLoadedViewModelAsync(100);
         viewModel.PageIndicator.Should().Be("Page 1 of 2");
@@ -85,7 +85,7 @@ public sealed class ViewModel_Receiving_ReceiverPagingTests
     }
 
     [Fact]
-    public async Task SelectRow__ShouldCarryTheRow_FromThePageTheOperatorWasOn()
+    public async Task SelectRow_ShouldCarryTheRow_FromThePageTheOperatorWasOn()
     {
         var workflow = new Mock<IService_ReceivingWorkflow>();
         workflow.SetupProperty(service => service.SelectedReceiver);

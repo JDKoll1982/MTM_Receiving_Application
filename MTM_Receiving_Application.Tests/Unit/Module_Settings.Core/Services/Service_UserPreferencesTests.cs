@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.Services;
 public sealed class Service_UserPreferencesTests
 {
     [Fact]
-    public async Task GetLatestUserPreferenceAsync__ShouldPreserveMissingModuleDefaults_WhenAModuleHasNoSavedPreference()
+    public async Task GetLatestUserPreferenceAsync_ShouldPreserveMissingModuleDefaults_WhenAModuleHasNoSavedPreference()
     {
         var userDao = new Mock<Dao_User>(
             "Server=172.16.1.104;Database=test;",
@@ -42,7 +42,7 @@ public sealed class Service_UserPreferencesTests
     }
 
     [Fact]
-    public async Task UpdateDefaultDunnageModeAsync__ShouldNormalizeModeAndPassUserId_ToDao()
+    public async Task UpdateDefaultDunnageModeAsync_ShouldNormalizeModeAndPassUserId_ToDao()
     {
         var userDao = new Mock<Dao_User>(
             "Server=172.16.1.104;Database=test;",

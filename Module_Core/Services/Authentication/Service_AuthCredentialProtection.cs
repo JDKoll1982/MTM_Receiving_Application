@@ -226,6 +226,8 @@ public class Service_AuthCredentialProtection : IService_AuthCredentialProtectio
             catch (System.Security.SecurityException) { }
         }
 
+        // Persisting is best-effort: the process-scope cache set above already lets this session
+        // read the secret, so a location that refuses the write must not abort the caller.
         try
         {
             var localSecretDirectory = Path.Combine(

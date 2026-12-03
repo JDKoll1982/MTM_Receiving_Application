@@ -52,7 +52,7 @@ public sealed class Helper_ScannerLocationFormatTests
     }
 
     [Fact]
-    public void SanitizeLocationFormat__ShouldUppercaseLowercase_Input()
+    public void SanitizeLocationFormat_ShouldUppercaseLowercase_Input()
     {
         Helper_ScannerLocationFormat.SanitizeLocationFormat("va-a0-01").Should().Be("VA-A0-01");
     }

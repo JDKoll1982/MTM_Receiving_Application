@@ -37,7 +37,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     }
 
     [Fact]
-    public void BuildCardRects__ShouldStartAtThe_TopLeftCorner()
+    public void BuildCardRects_ShouldStartAtThe_TopLeftCorner()
     {
         var tiles = Helper_LabelOverlayPrinter.BuildCardRects(
             Helper_LabelOverlayPrinter.PageWidthInches,
@@ -53,7 +53,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     }
 
     [Fact]
-    public void BuildCardRects__ShouldPutTheLastCard_InTheBottomRightCorner()
+    public void BuildCardRects_ShouldPutTheLastCard_InTheBottomRightCorner()
     {
         var tiles = Helper_LabelOverlayPrinter.BuildCardRects(
             Helper_LabelOverlayPrinter.PageWidthInches,
@@ -73,7 +73,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     }
 
     [Fact]
-    public void BuildSheetCards__ShouldFillEveryTileWithThe_OneCard()
+    public void BuildSheetCards_ShouldFillEveryTileWithThe_OneCard()
     {
         var card = new Model_LabelOverlayCard("TEST-PART-1", "TEST-LOT-1", "⭐", "BLUE");
 
@@ -84,7 +84,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     }
 
     [Fact]
-    public void BuildSheetCards__Should_NotMixTwoLotsOnOneSheet()
+    public void BuildSheetCards_ShouldNotMixTwoLotsOnOneSheet_WhenASecondLotIsAdded()
     {
         var first = new Model_LabelOverlayCard("TEST-PART-1", "TEST-LOT-1", "⭐", "BLUE");
         var second = new Model_LabelOverlayCard("TEST-PART-1", "TEST-LOT-2", "▲", "TEAL");
@@ -108,7 +108,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     [InlineData(3, 1, 3)]
     [InlineData(3, 4, 12)]
     [InlineData(9, 2, 18)]
-    public void CardSheetPageCount__ShouldGive_OnePagePerLotPerDuplicate(
+    public void CardSheetPageCount_ShouldGive_OnePagePerLotPerDuplicate(
         int cardCount,
         int duplicates,
         int expected
@@ -157,7 +157,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     }
 
     [Fact]
-    public void BuildCardOutlines__ShouldBoxEveryCard_OnAllFourSides()
+    public void BuildCardOutlines_ShouldBoxEveryCard_OnAllFourSides()
     {
         var outlines = Helper_LabelOverlayPrinter.BuildCardOutlines(
             Helper_LabelOverlayPrinter.PageWidthInches,
@@ -185,7 +185,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     }
 
     [Fact]
-    public void BuildCardOutlines__ShouldSit_OnTheTileItBelongsTo()
+    public void BuildCardOutlines_ShouldSit_OnTheTileItBelongsTo()
     {
         var tiles = Helper_LabelOverlayPrinter.BuildCardRects(
             Helper_LabelOverlayPrinter.PageWidthInches,
@@ -206,7 +206,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     }
 
     [Fact]
-    public void ResolveCardSheetArea__ShouldFitTheGridToThePageBeingDrawn_On()
+    public void ResolveCardSheetArea_ShouldFitTheGridToThePageBeingDrawn_On()
     {
         // The driver claims the whole sheet is reachable, but this page can only be marked over a smaller
         // area — the grid has to follow the page, or its outer borders are clipped away.
@@ -406,7 +406,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     }
 
     [Fact]
-    public void MediaCanHoldPage__ShouldAcceptLetter_ForTheTag()
+    public void MediaCanHoldPage_ShouldAcceptLetter_ForTheTag()
     {
         Helper_LabelOverlayPrinter
             .MediaCanHoldPage(11f, 8.5f, 11f, 8.5f)
@@ -429,7 +429,7 @@ public sealed class Helper_LabelOverlayPrinterCardSheetTests
     [InlineData(4f, 6f)]
     [InlineData(3f, 2f)]
     [InlineData(0f, 0f)]
-    public void MediaCanHoldPage__ShouldRejectMediaTooSmall_ForTheTag(float longEdge, float shortEdge)
+    public void MediaCanHoldPage_ShouldRejectMediaTooSmall_ForTheTag(float longEdge, float shortEdge)
     {
         Helper_LabelOverlayPrinter
             .MediaCanHoldPage(longEdge, shortEdge, 11f, 8.5f)

@@ -75,7 +75,7 @@ public sealed class Service_ReceivingLocationReconciliationTests
     }
 
     [Fact]
-    public async Task GetRecommendedLocationsAsync__ShouldReturnNothing_WhenThePurchaseOrderIsMissing()
+    public async Task GetRecommendedLocationsAsync_ShouldReturnNothing_WhenThePurchaseOrderIsMissing()
     {
         var inforVisualMock = new Mock<IService_InforVisual>();
         var service = new Service_ReceivingLocationReconciliation(inforVisualMock.Object);

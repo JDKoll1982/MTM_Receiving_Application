@@ -100,7 +100,7 @@ public sealed class Helper_SharedLocationFormatTests
     [InlineData("RECV", "RECV")]
     [InlineData("recv", "RECV")]
     [InlineData("  recv  ", "RECV")]
-    public void FormatOrPassThrough__ShouldReturnCanonicalValueOrUppercase_Input(
+    public void FormatOrPassThrough_ShouldReturnCanonicalValueOrUppercase_Input(
         string rawInput,
         string expected
     )

@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.Data;
 public sealed class Dao_DunnageLoadTests
 {
     [Fact]
-    public void MapFromReader__ShouldPreservePartSkidFields_FromHistory()
+    public void MapFromReader_ShouldPreservePartSkidFields_FromHistory()
     {
         using var reader = CreateHistoryReader();
         reader.Read().Should().BeTrue();

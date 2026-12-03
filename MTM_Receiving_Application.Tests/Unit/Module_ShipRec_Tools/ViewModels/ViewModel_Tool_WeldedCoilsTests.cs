@@ -33,7 +33,7 @@ public sealed class ViewModel_Tool_WeldedCoilsTests
     }
 
     [Fact]
-    public async Task LoadCoilsAsync__ShouldPopulateCoilsAnd_TotalCount()
+    public async Task LoadCoilsAsync_ShouldPopulateCoilsAnd_TotalCount()
     {
         var serviceMock = CreateServiceMockWithCoils(
             CreateCoil(1, "A-001"),
@@ -107,7 +107,7 @@ public sealed class ViewModel_Tool_WeldedCoilsTests
     }
 
     [Fact]
-    public async Task DeleteCoilAsync__ShouldDeleteRowAndUpdateCount_WhenACoilIsDeleted()
+    public async Task DeleteCoilAsync_ShouldDeleteRowAndUpdateCount_WhenACoilIsDeleted()
     {
         var coilA = CreateCoil(1, "21-28841");
         var coilB = CreateCoil(2, "21-28842");
@@ -159,7 +159,7 @@ public sealed class ViewModel_Tool_WeldedCoilsTests
     }
 
     [Fact]
-    public async Task DeleteSelectedAsync__ShouldDeleteSelectedCoilAndClearSelection_WhenACoilIsSelected()
+    public async Task DeleteSelectedAsync_ShouldDeleteSelectedCoilAndClearSelection_WhenACoilIsSelected()
     {
         var coilA = CreateCoil(1, "21-28841", isActive: true);
         var coilB = CreateCoil(2, "21-28842", isActive: false);
@@ -191,7 +191,7 @@ public sealed class ViewModel_Tool_WeldedCoilsTests
     }
 
     [Fact]
-    public async Task SearchText__ShouldFilterFilteredCoils_WhenSearchTextIsEntered()
+    public async Task SearchText_ShouldFilterFilteredCoils_WhenSearchTextIsEntered()
     {
         var serviceMock = CreateServiceMockWithCoils(
             CreateCoil(1, "MMC0000262"),

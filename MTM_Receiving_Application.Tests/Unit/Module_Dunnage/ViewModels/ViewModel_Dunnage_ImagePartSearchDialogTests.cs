@@ -92,7 +92,7 @@ public sealed class ViewModel_Dunnage_ImagePartSearchDialogTests
     }
 
     [Fact]
-    public async Task FilterText__ShouldMatchUserDefinedVariablesAndSavedQuantityType_WhenThePartHasSavedVariables()
+    public async Task FilterText_ShouldMatchUserDefinedVariablesAndSavedQuantityType_WhenThePartHasSavedVariables()
     {
         var dunnageService = new Mock<IService_MySQL_Dunnage>();
         dunnageService
@@ -136,7 +136,7 @@ public sealed class ViewModel_Dunnage_ImagePartSearchDialogTests
     }
 
     [Fact]
-    public async Task FilterText__ShouldMatch_InventoryTypeAndAdditionalNotes()
+    public async Task FilterText_ShouldMatch_InventoryTypeAndAdditionalNotes()
     {
         var dunnageService = new Mock<IService_MySQL_Dunnage>();
         dunnageService
@@ -193,7 +193,7 @@ public sealed class ViewModel_Dunnage_ImagePartSearchDialogTests
     }
 
     [Fact]
-    public async Task FilterText__ShouldStillFilter_ByPartTypeOrLocation()
+    public async Task FilterText_ShouldStillFilter_ByPartTypeOrLocation()
     {
         var dunnageService = new Mock<IService_MySQL_Dunnage>();
         dunnageService
@@ -233,7 +233,7 @@ public sealed class ViewModel_Dunnage_ImagePartSearchDialogTests
     }
 
     [Fact]
-    public async Task SelectPartAsync__ShouldPopulateSessionAndNavigate_ToPartSelection()
+    public async Task SelectPartAsync_ShouldPopulateSessionAndNavigate_ToPartSelection()
     {
         var session = new Model_DunnageSession();
         var workflow = new Mock<IService_DunnageWorkflow>();

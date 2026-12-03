@@ -20,7 +20,7 @@ public sealed class Helper_ScannerSequenceTests
     }
 
     [Fact]
-    public void BuildFieldValues__ShouldEmitSixOrderedFields_ForTheScannedItem()
+    public void BuildFieldValues_ShouldEmitSixOrderedFields_ForTheScannedItem()
     {
         var values = Helper_ScannerSequence.BuildFieldValues(CreateItem());
 
@@ -35,7 +35,7 @@ public sealed class Helper_ScannerSequenceTests
     }
 
     [Fact]
-    public void BuildFieldSequence__ShouldEnd_WithNoTrailingTab()
+    public void BuildFieldSequence_ShouldEnd_WithNoTrailingTab()
     {
         var sequence = Helper_ScannerSequence.BuildFieldSequence(CreateItem());
 
@@ -78,7 +78,7 @@ public sealed class Helper_ScannerSequenceTests
     }
 
     [Fact]
-    public void FindNextEligible__ShouldReturnLowestSequenceWaitingValidItem_WhenEarlierItemsAreInvalid()
+    public void FindNextEligible_ShouldReturnLowestSequenceWaitingValidItem_WhenEarlierItemsAreInvalid()
     {
         var skipped = CreateItem();
         skipped.SequenceNumber = 1;
@@ -107,7 +107,7 @@ public sealed class Helper_ScannerSequenceTests
     [InlineData("vminvent", "VMINVENT.exe", true)]
     [InlineData("explorer", "VMINVENT.exe", false)]
     [InlineData(null, "VMINVENT.exe", false)]
-    public void IsTargetProcess__ShouldMatch_ByName(string? foreground, string target, bool expected)
+    public void IsTargetProcess_ShouldMatch_ByName(string? foreground, string target, bool expected)
     {
         Helper_ScannerSequence.IsTargetProcess(foreground, target).Should().Be(expected);
     }

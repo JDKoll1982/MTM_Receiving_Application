@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.Data;
 public sealed class Dao_DunnageCustomFieldTests
 {
     [Fact]
-    public void MapFromReader__ShouldPopulateFullCustomFieldDefinition_WhenEveryColumnIsPresent()
+    public void MapFromReader_ShouldPopulateFullCustomFieldDefinition_WhenEveryColumnIsPresent()
     {
         using var reader = CreateReader();
         reader.Read().Should().BeTrue();

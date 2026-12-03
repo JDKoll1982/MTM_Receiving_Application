@@ -169,7 +169,10 @@ public sealed partial class View_Settings_CoreNavigationHub : Page
         {
             View_Settings_CoreWindow.GetActiveHost()?.UpdateHeaderForPageType(pageType);
         }
-        catch { }
+        catch
+        {
+            // The header is decoration: a refresh that fails must not stop the page from opening.
+        }
     }
 
     private void OnNavigateUsers(object sender, RoutedEventArgs e)

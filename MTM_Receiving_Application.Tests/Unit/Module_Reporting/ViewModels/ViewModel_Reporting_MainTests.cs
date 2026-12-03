@@ -16,7 +16,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reporting.ViewModels;
 public sealed class ViewModel_Reporting_MainTests
 {
     [Fact]
-    public void TheCopiedReportTitle__ShouldNameTheDay_WithoutCallingItselfAPreview()
+    public void TheCopiedReportTitle_ShouldNameTheDay_WithoutCallingItselfAPreview()
     {
         var viewModel = CreateViewModel();
         viewModel.SelectedDateRangePreset = "Today";
@@ -34,7 +34,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void SelectingYesterdayPreset__ShouldSetBothDates_ToYesterday()
+    public void SelectingYesterdayPreset_ShouldSetBothDates_ToYesterday()
     {
         var viewModel = CreateViewModel();
         var today = DateTimeOffset.Now.Date;
@@ -48,7 +48,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void SelectingTodayPreset__ShouldSetBothDates_ToToday()
+    public void SelectingTodayPreset_ShouldSetBothDates_ToToday()
     {
         var viewModel = CreateViewModel();
         var today = DateTimeOffset.Now.Date;
@@ -62,7 +62,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void SelectingThisWeekPreset__ShouldStart_AtCurrentCultureWeekBoundary()
+    public void SelectingThisWeekPreset_ShouldStart_AtCurrentCultureWeekBoundary()
     {
         var viewModel = CreateViewModel();
         var today = DateTimeOffset.Now.Date;
@@ -78,7 +78,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void ChangingDateManually__ShouldResetPreset_ToCustom()
+    public void ChangingDateManually_ShouldResetPreset_ToCustom()
     {
         var viewModel = CreateViewModel();
 
@@ -135,7 +135,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void RowDisplayModeSettings__ShouldBeCollapsed_ByDefault()
+    public void RowDisplayModeSettings_ShouldBeCollapsed_ByDefault()
     {
         var viewModel = CreateViewModel();
 
@@ -143,7 +143,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void SelectedRowDisplayModeOption__ShouldTrackUnderlyingEnumSelection_WhenTheOptionIsChosen()
+    public void SelectedRowDisplayModeOption_ShouldTrackUnderlyingEnumSelection_WhenTheOptionIsChosen()
     {
         var viewModel = CreateViewModel();
         var option = viewModel.RowDisplayModeOptions.Single(item =>
@@ -159,7 +159,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void SelectedRowDisplayModeExplanation__ShouldDescribeCurrentSelection_WhenAModeIsSelected()
+    public void SelectedRowDisplayModeExplanation_ShouldDescribeCurrentSelection_WhenAModeIsSelected()
     {
         var viewModel = CreateViewModel();
 
@@ -260,7 +260,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void ApplySavedModulePreferences__Should_NotOverrideExplicitModuleSelection()
+    public void ApplySavedModulePreferences_ShouldNotOverrideExplicitModuleSelection_WhenTheUserHasSelectedTheModule()
     {
         var settingsService = new StubReportingSettingsService(
             new Model_ReportingPreviewSettings
@@ -289,7 +289,7 @@ public sealed class ViewModel_Reporting_MainTests
     }
 
     [Fact]
-    public void ChangingDateRange__Should_NotChangeOutgoingPreviewModuleSelection()
+    public void ChangingDateRange_ShouldNotChangeOutgoingPreviewModuleSelection_WhenTheStartDateMoves()
     {
         var viewModel = CreateViewModel();
         viewModel.IsReceivingEnabled = true;

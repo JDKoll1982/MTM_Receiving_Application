@@ -21,7 +21,7 @@ public sealed class Helper_Dunnage_PartSpecsTests
     }
 
     [Fact]
-    public void CreateDefaultUdcValues__ShouldFillDefaults_BySlot()
+    public void CreateDefaultUdcValues_ShouldFillDefaults_BySlot()
     {
         var fields = new List<Model_CustomFieldDefinition>
         {
@@ -59,7 +59,7 @@ public sealed class Helper_Dunnage_PartSpecsTests
     }
 
     [Fact]
-    public void CreateSpecItem__ShouldMapDefinition_ToDialogRow()
+    public void CreateSpecItem_ShouldMapDefinition_ToDialogRow()
     {
         var field = new Model_CustomFieldDefinition
         {

@@ -45,7 +45,7 @@ public sealed partial class StoredProcedureCoverageTests
     }
 
     [Fact]
-    public void EveryProcedureScript__ShouldDeclareAtLeast_OneProcedure()
+    public void EveryProcedureScript_ShouldDeclareAtLeast_OneProcedure()
     {
         var scriptsWithoutProcedure = StoredProcedureRepository
             .LoadSqlObjects()
@@ -59,7 +59,7 @@ public sealed partial class StoredProcedureCoverageTests
     }
 
     [Fact]
-    public void EveryProcedure__ShouldBeNamed_ByATest()
+    public void EveryProcedure_ShouldBeNamed_ByATest()
     {
         var names = StoredProcedureRepository.LoadProcedureNames();
         var sources = StoredProcedureRepository.LoadTestSourceFiles();

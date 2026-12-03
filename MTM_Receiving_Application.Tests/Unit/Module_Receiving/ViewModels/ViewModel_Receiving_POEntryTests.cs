@@ -101,7 +101,7 @@ public sealed class ViewModel_Receiving_POEntryTests
     }
 
     [Fact]
-    public async Task PartTextBoxLostFocusCommand__ShouldLookup_WithoutAdvancingTheWalk()
+    public async Task PartTextBoxLostFocusCommand_ShouldLookup_WithoutAdvancingTheWalk()
     {
         var inforVisualService = new Mock<IService_InforVisual>();
         inforVisualService

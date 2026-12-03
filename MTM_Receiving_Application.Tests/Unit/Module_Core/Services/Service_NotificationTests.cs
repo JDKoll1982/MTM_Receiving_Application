@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Core.Services;
 public sealed class Service_NotificationTests
 {
     [Fact]
-    public async Task ShowStatusWithAction__ShouldExposeActionAndExecuteCallback_WhenAnActionIsSupplied()
+    public async Task ShowStatusWithAction_ShouldExposeActionAndExecuteCallback_WhenAnActionIsSupplied()
     {
         var dispatcherMock = new Mock<IService_Dispatcher>();
         var notificationService = new Service_Notification(dispatcherMock.Object);
@@ -38,7 +38,7 @@ public sealed class Service_NotificationTests
     }
 
     [Fact]
-    public void ShowStatus__ShouldClearExistingAction_WhenStatusReplacesAnActionableOne()
+    public void ShowStatus_ShouldClearExistingAction_WhenStatusReplacesAnActionableOne()
     {
         var dispatcherMock = new Mock<IService_Dispatcher>();
         var notificationService = new Service_Notification(dispatcherMock.Object);

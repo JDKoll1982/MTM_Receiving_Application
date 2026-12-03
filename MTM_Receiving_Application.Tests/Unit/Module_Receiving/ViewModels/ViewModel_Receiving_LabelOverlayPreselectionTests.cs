@@ -89,7 +89,7 @@ public sealed class ViewModel_Receiving_LabelOverlayPreselectionTests
     }
 
     [Fact]
-    public async Task ActivateAsync__ShouldList_OnlyTheTagsThatCarryAMarking()
+    public async Task ActivateAsync_ShouldList_OnlyTheTagsThatCarryAMarking()
     {
         var marked = Item("MMC0000848", "344934", 1);
         var unmarked = new Model_ReceivingLabelOverlayItem
@@ -110,7 +110,7 @@ public sealed class ViewModel_Receiving_LabelOverlayPreselectionTests
     }
 
     [Fact]
-    public async Task ActivateAsync__Should_NotTickARequestedTagThatCarriesNoMarking()
+    public async Task ActivateAsync_ShouldNotTickARequestedTagThatCarriesNoMarking_WhenTheOnlyRequestedTagIsUnmarked()
     {
         var unmarked = new Model_ReceivingLabelOverlayItem
         {
@@ -147,7 +147,7 @@ public sealed class ViewModel_Receiving_LabelOverlayPreselectionTests
     }
 
     [Fact]
-    public async Task ActivateAsync__ShouldTickEveryLoadOfTheRequestedLot_WhenTheLotIsRequested()
+    public async Task ActivateAsync_ShouldTickEveryLoadOfTheRequestedLot_WhenTheLotIsRequested()
     {
         var first = Item("MMC0000848", "344934", 1);
         var second = Item("MMC0000848", "344934", 2);
@@ -162,7 +162,7 @@ public sealed class ViewModel_Receiving_LabelOverlayPreselectionTests
     }
 
     [Fact]
-    public async Task ActivateAsync__ShouldMatchWhateverTheCaseOfTheRequestedValues_WhenTheRequestedValuesDifferInCase()
+    public async Task ActivateAsync_ShouldMatchWhateverTheCaseOfTheRequestedValues_WhenTheRequestedValuesDifferInCase()
     {
         var item = Item("MMC0000848", "344934", 1);
 

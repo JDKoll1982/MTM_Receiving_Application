@@ -65,7 +65,7 @@ public sealed class ViewModel_Dunnage_QuickAddTypeDialogTests
     }
 
     [Fact]
-    public void AddSpec__ShouldReject_WhenMinIsGreaterThanMax()
+    public void AddSpec_ShouldReject_WhenMinIsGreaterThanMax()
     {
         var viewModel = CreateViewModel();
         viewModel.NewSpecName = "Weight";
@@ -104,7 +104,7 @@ public sealed class ViewModel_Dunnage_QuickAddTypeDialogTests
     }
 
     [Fact]
-    public void AddSpec__ShouldClampBlankNumberDefault_IntoRange()
+    public void AddSpec_ShouldClampBlankNumberDefault_IntoRange()
     {
         var viewModel = CreateViewModel();
         viewModel.NewSpecName = "Weight";

@@ -59,7 +59,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsTopDaysTests
     ) => new() { DayDate = day, ItemType = itemType, LoadCount = loads, LabelCount = loads * 2 };
 
     [Fact]
-    public async Task LoadAsync__ShouldRankEachItemType_ByLoads()
+    public async Task LoadAsync_ShouldRankEachItemType_ByLoads()
     {
         var viewModel = CreateViewModel(
             CreateServiceMock(
@@ -83,7 +83,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsTopDaysTests
     }
 
     [Fact]
-    public async Task LoadAsync__ShouldCutEachRanking_ToTheSelectedTopCount()
+    public async Task LoadAsync_ShouldCutEachRanking_ToTheSelectedTopCount()
     {
         var rows = new List<Model_Tool_ReceivingAnalyticsAppTopDayRow>();
         for (var day = 1; day <= 8; day++)
@@ -104,7 +104,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsTopDaysTests
     }
 
     [Fact]
-    public async Task LoadAsync__ShouldRankTheBusiestDays_AcrossAllItemTypes()
+    public async Task LoadAsync_ShouldRankTheBusiestDays_AcrossAllItemTypes()
     {
         var serviceMock = CreateServiceMock(Row(new DateTime(2026, 9, 1), "Coil", 4));
         serviceMock
@@ -154,7 +154,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsTopDaysTests
     }
 
     [Fact]
-    public async Task LoadAsync__ShouldRequestTheRangeWithTheLastDay_Included()
+    public async Task LoadAsync_ShouldRequestTheRangeWithTheLastDay_Included()
     {
         var serviceMock = CreateServiceMock();
         Model_Tool_ReceivingAnalyticsAppFilter? captured = null;

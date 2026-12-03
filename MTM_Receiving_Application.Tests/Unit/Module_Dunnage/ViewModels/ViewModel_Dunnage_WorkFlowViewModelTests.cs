@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.ViewModels;
 public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
 {
     [Fact]
-    public async Task Constructor__ShouldStartWorkflow_Async()
+    public async Task Constructor_ShouldStartWorkflow_Async()
     {
         var workflow = CreateWorkflowMock();
 
@@ -196,7 +196,7 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
-    public async Task StepChanged__ShouldPointTheHeaderStepBar_AtTheCurrentWalkStep()
+    public async Task StepChanged_ShouldPointTheHeaderStepBar_AtTheCurrentWalkStep()
     {
         var workflow = CreateWorkflowMock();
         Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.ImagePartSearch;

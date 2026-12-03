@@ -91,7 +91,7 @@ public sealed class Helper_Database_ServerFallbackTests
     }
 
     [Fact]
-    public void BuildConfigurationOverride__Should_OnlyCarryTheMySqlKey()
+    public void BuildConfigurationOverride_ShouldCarryOnlyTheMySqlKey_WhenTheFallbackServerIsReachable()
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(
@@ -133,7 +133,7 @@ public sealed class Helper_Database_ServerFallbackTests
     }
 
     [Fact]
-    public void DescribeTargetServer__ShouldNameTheHostAndPort_ForAValidConnectionString()
+    public void DescribeTargetServer_ShouldNameTheHostAndPort_ForAValidConnectionString()
     {
         Helper_Database_ServerFallback.DescribeTargetServer(BuildConnectionString(ShopServer))
             .Should().Be($"{ShopServer}:3306");

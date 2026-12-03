@@ -10,7 +10,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("Standard", "Parts")]
     [InlineData("Coil", "MMC Coils")]
     [InlineData("Sheet", "MMF Flat")]
-    public void ToErpCategory__ShouldMapAppCategory_ToErpCategory(string input, string expected)
+    public void ToErpCategory_ShouldMapAppCategory_ToErpCategory(string input, string expected)
     {
         Translation_ReceivingAnalyticsCategory.ToErpCategory(input).Should().Be(expected);
     }
@@ -29,7 +29,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("Parts", "Standard")]
     [InlineData("MMC Coils", "Coil")]
     [InlineData("MMF Flat", "Sheet")]
-    public void ToAppCategory__ShouldMapErpCategory_ToAppCategory(string input, string expected)
+    public void ToAppCategory_ShouldMapErpCategory_ToAppCategory(string input, string expected)
     {
         Translation_ReceivingAnalyticsCategory.ToAppCategory(input).Should().Be(expected);
     }
@@ -55,7 +55,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     [InlineData("", "Standard")]
     [InlineData("   ", "Standard")]
     [InlineData(null, "Standard")]
-    public void FromPartType__ShouldDeriveCategory_ByContains(string? input, string expected)
+    public void FromPartType_ShouldDeriveCategory_ByContains(string? input, string expected)
     {
         Translation_ReceivingAnalyticsCategory.FromPartType(input).Should().Be(expected);
     }
@@ -97,7 +97,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     }
 
     [Fact]
-    public void ErpCategories__ShouldHoldTheFiveNames_InContractedOrder()
+    public void ErpCategories_ShouldHoldTheFiveNames_InContractedOrder()
     {
         Translation_ReceivingAnalyticsCategory.ErpCategories.Should().Equal(
             "Parts",
@@ -109,7 +109,7 @@ public sealed class Translation_ReceivingAnalyticsCategoryTests
     }
 
     [Fact]
-    public void AppCategories__ShouldHoldTheThreeNames_InContractedOrder()
+    public void AppCategories_ShouldHoldTheThreeNames_InContractedOrder()
     {
         Translation_ReceivingAnalyticsCategory.AppCategories.Should().Equal(
             "Standard",

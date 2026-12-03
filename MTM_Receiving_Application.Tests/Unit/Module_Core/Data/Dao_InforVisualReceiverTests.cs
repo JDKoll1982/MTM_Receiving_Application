@@ -29,7 +29,7 @@ public sealed class Dao_InforVisualReceiverTests
     }
 
     [Fact]
-    public void QueryFile__ShouldContainNoWriteStatements_ForTheReceiverQueryFile()
+    public void QueryFile_ShouldContainNoWriteStatements_ForTheReceiverQueryFile()
     {
         var path = FindRepoFile(
             Path.Combine("Database", "InforVisualScripts", "Queries", "35_GetRecentReceivers.sql")
@@ -44,7 +44,7 @@ public sealed class Dao_InforVisualReceiverTests
     }
 
     [Fact]
-    public void QueryFile__ShouldGroupOnly_ByReceiverAndPart()
+    public void QueryFile_ShouldGroupOnly_ByReceiverAndPart()
     {
         // FR-008: a receiver with several lines for one part is one row whose quantity received is
         // the sum of those lines. Grouping on the warehouse or the location as well would split that

@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Volvo.ViewModels;
 public sealed class ViewModel_Volvo_HistoryTests
 {
     [Fact]
-    public void EditAndDeleteCommands__ShouldOnlyEnable_ForCompletedArchivedSelection()
+    public void EditAndDeleteCommands_ShouldOnlyEnable_ForCompletedArchivedSelection()
     {
         var viewModel = CreateViewModel();
 
