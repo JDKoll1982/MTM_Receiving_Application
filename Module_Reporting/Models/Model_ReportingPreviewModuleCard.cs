@@ -140,24 +140,7 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
         PreviewRows.Clear();
         foreach (var previewRowSource in BuildPreviewRowSources())
         {
-            var previewRow = new Model_ReportingPreviewRow();
-            foreach (var includedColumn in IncludedColumns)
-            {
-                previewRow.Cells.Add(
-                    new Model_ReportingPreviewCell
-                    {
-                        Value = GetPreviewCellValue(previewRowSource, includedColumn.Key),
-                        Width = includedColumn.Width,
-                        WrapText = includedColumn.WrapText,
-                        IsNumeric = includedColumn.IsNumeric,
-                        TextAlignment = includedColumn.IsNumeric
-                            ? TextAlignment.Right
-                            : TextAlignment.Left,
-                    }
-                );
-            }
-
-            PreviewRows.Add(previewRow);
+            PreviewRows.Add(CreatePreviewRow(previewRowSource, IncludedColumns.ToList()));
         }
 
         DetailTableWidth = IncludedColumns.Sum(column => column.Width);
@@ -166,6 +149,124 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
         OnPropertyChanged(nameof(DetailSectionTitle));
         OnPropertyChanged(nameof(DetailSectionNote));
         OnPropertyChanged(nameof(HasDetailSectionNote));
+    }
+
+    /// <summary>
+    /// Builds the detail rows as a full row-by-row breakdown of <see cref="Rows"/>, ignoring the
+    /// grouped display mode and sorting used by the on-screen preview. The saved PDF uses this so
+    /// it always carries every transaction row for the report date range.
+    /// </summary>
+    public IReadOnlyList<Model_ReportingPreviewRow> BuildRowByRowPreviewRows()
+    {
+        var sourceRows = Rows.ToList();
+        var columns = IncludedColumns.Count > 0
+            ? IncludedColumns.ToList()
+            : AvailableColumns.Where(column => column.IsIncluded).ToList();
+
+        var previewRows = new List<Model_ReportingPreviewRow>(sourceRows.Count);
+        var previousGroupKey = string.Empty;
+        for (var index = 0; index < sourceRows.Count; index++)
+        {
+            var sourceRow = sourceRows[index];
+            var groupKey = sourceRow.DisplayPo;
+            var previewRow = CreatePreviewRow(
+                PreviewRowSource.CreateRaw(sourceRow, index),
+                columns
+            );
+
+            previewRow.StartsNewGroup =
+                index > 0
+                && !string.IsNullOrWhiteSpace(groupKey)
+                && !string.Equals(groupKey, previousGroupKey, StringComparison.OrdinalIgnoreCase);
+
+            previousGroupKey = groupKey;
+            previewRows.Add(previewRow);
+        }
+
+        return previewRows;
+    }
+
+    /// <summary>
+    /// Builds one image card per part that has a stored photo, using the included columns for the
+    /// card's information. Parts without their own photo are left to the row-by-row table.
+    /// </summary>
+    public IReadOnlyList<Model_ReportingPreviewImageCard> BuildImageCards()
+    {
+        var columns = IncludedColumns.Count > 0
+            ? IncludedColumns.ToList()
+            : AvailableColumns.Where(column => column.IsIncluded).ToList();
+        if (columns.Count == 0)
+        {
+            return [];
+        }
+
+        var partGroups = Rows
+            .Where(row => !string.IsNullOrWhiteSpace(row.ImagePath))
+            .GroupBy(
+                row => NormalizeGroupValue(row.PartNumber, NoPartNumberLabel),
+                StringComparer.OrdinalIgnoreCase
+            )
+            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var imageCards = new List<Model_ReportingPreviewImageCard>(partGroups.Count);
+        foreach (var partGroup in partGroups)
+        {
+            var groupRows = partGroup.ToList();
+            var previewRowSource = new PreviewRowSource(
+                groupRows,
+                partGroup.Key,
+                NormalizeGroupValue(groupRows[0].HeatLotNumber, NoLotLabel),
+                groupRows.Min(row => row.CreatedDate == default ? (DateTime?)null : row.CreatedDate.Date),
+                0
+            );
+
+            var imageCard = new Model_ReportingPreviewImageCard
+            {
+                ImagePath = groupRows[0].ImagePath!.Trim(),
+            };
+
+            foreach (var column in columns)
+            {
+                imageCard.Fields.Add(
+                    new Model_ReportingPreviewImageField
+                    {
+                        Header = column.Header,
+                        Value = GetPreviewCellValue(previewRowSource, column.Key),
+                        IsNumeric = column.IsNumeric,
+                    }
+                );
+            }
+
+            imageCards.Add(imageCard);
+        }
+
+        return imageCards;
+    }
+
+    private Model_ReportingPreviewRow CreatePreviewRow(
+        PreviewRowSource previewRowSource,
+        IReadOnlyList<Model_ReportingPreviewColumnOption> columns
+    )
+    {
+        var previewRow = new Model_ReportingPreviewRow();
+        foreach (var includedColumn in columns)
+        {
+            previewRow.Cells.Add(
+                new Model_ReportingPreviewCell
+                {
+                    Value = GetPreviewCellValue(previewRowSource, includedColumn.Key),
+                    Width = includedColumn.Width,
+                    WrapText = includedColumn.WrapText,
+                    IsNumeric = includedColumn.IsNumeric,
+                    TextAlignment = includedColumn.IsNumeric
+                        ? TextAlignment.Right
+                        : TextAlignment.Left,
+                }
+            );
+        }
+
+        return previewRow;
     }
 
     partial void OnRowDisplayModeChanged(Enum_ReportingPreviewRowDisplayMode value)

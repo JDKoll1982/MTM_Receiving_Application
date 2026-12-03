@@ -301,8 +301,84 @@ public sealed class Model_ReportingPreviewModuleCardTests
     }
 
     [Fact]
-    public void RefreshPreviewRows_PartBasedModeWithoutPartNumbers_FallsBackToRawRows()
+    public void BuildRowByRowPreviewRows_GroupedAndSortedPreview_ReturnsEverySourceRowInSourceOrder()
     {
+        var card = CreateReceivingPreviewCard(
+            CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001"),
+            CreateReportRow("PART-A", "LOT-2", new DateTime(2026, 3, 20), 2m, "PO-1002")
+        );
+        card.RowDisplayMode = Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersEntireDateRange;
+        card.SelectedSortOptionKey = nameof(Model_ReportRow.DisplayQuantity);
+        card.IsDescendingSortDirection = true;
+
+        var detailRows = card.BuildRowByRowPreviewRows();
+
+        detailRows.Should().HaveCount(2);
+        detailRows[0].Cells[0].Value.Should().Be("PART-A");
+        detailRows[0].Cells[1].Value.Should().Be("LOT-1");
+        detailRows[1].Cells[0].Value.Should().Be("PART-A");
+        detailRows[1].Cells[1].Value.Should().Be("LOT-2");
+        detailRows[0].StartsNewGroup.Should().BeFalse();
+        detailRows[1].StartsNewGroup.Should().BeTrue();
+        card.PreviewRows.Should().HaveCount(1);
+    }
+
+    [Fact]
+    public void BuildImageCards_PartsWithStoredPhotos_ReturnsOneCardPerPartWithIncludedColumnValues()
+    {
+        var firstRow = CreateReportRow(
+            "PART-A",
+            "LOT-1",
+            new DateTime(2026, 3, 20),
+            1m,
+            "PO-1001",
+            "Dunnage"
+        );
+        firstRow.ImagePath = @"C:\images\PART-A.png";
+
+        var repeatedRow = CreateReportRow(
+            "PART-A",
+            "LOT-2",
+            new DateTime(2026, 3, 20),
+            2m,
+            "PO-1002",
+            "Dunnage"
+        );
+        repeatedRow.ImagePath = @"C:\images\PART-A.png";
+
+        var noImageRow = CreateReportRow(
+            "PART-B",
+            "LOT-3",
+            new DateTime(2026, 3, 20),
+            4m,
+            "PO-1003",
+            "Dunnage"
+        );
+
+        var card = CreatePreviewCard("Dunnage", firstRow, repeatedRow, noImageRow);
+
+        var imageCards = card.BuildImageCards();
+
+        imageCards.Should().HaveCount(1);
+        imageCards[0].ImagePath.Should().Be(@"C:\images\PART-A.png");
+        imageCards[0].Fields.Should().HaveCount(card.IncludedColumns.Count);
+        imageCards[0].Fields[0].Value.Should().Be("PART-A");
+        imageCards[0].Fields[3].Value.Should().Be("3");
+    }
+
+    [Fact]
+    public void BuildImageCards_NoRowsWithStoredPhotos_ReturnsNoCards()
+    {
+        var card = CreatePreviewCard(
+            "Dunnage",
+            CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001", "Dunnage")
+        );
+
+        card.BuildImageCards().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void RefreshPreviewRows_PartBasedModeWithoutPartNumbers_FallsBackToRawRows()    {
         var card = CreatePreviewCard(
             "Dunnage",
             CreateReportRow(null, null, new DateTime(2026, 3, 20), 1m, "PO-1001", "Dunnage"),

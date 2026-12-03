@@ -15,6 +15,12 @@ public class Model_ReportRow
 
     public string? PartDescription { get; set; }
 
+    /// <summary>
+    /// Absolute path to the part photo used by the report PDF image cards, when the item has one.
+    /// Only the Dunnage report attaches this value; other modules leave it null.
+    /// </summary>
+    public string? ImagePath { get; set; }
+
     public decimal? Quantity { get; set; }
 
     public decimal? WeightLbs { get; set; }
