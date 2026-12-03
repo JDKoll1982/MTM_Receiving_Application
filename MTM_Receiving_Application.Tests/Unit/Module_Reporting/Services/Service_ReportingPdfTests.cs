@@ -14,6 +14,9 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reporting.Services;
 
 public sealed class Service_ReportingPdfTests : IDisposable
 {
+    private const string OnePixelPngBase64 =
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
     private readonly string _workingDirectory = Path.Combine(
         Path.GetTempPath(),
         $"mtm-reporting-pdf-tests-{Guid.NewGuid():N}"
@@ -43,6 +46,27 @@ public sealed class Service_ReportingPdfTests : IDisposable
         File.Exists(filePath).Should().BeTrue();
         new FileInfo(filePath).Length.Should().BeGreaterThan(1000);
         Encoding.ASCII.GetString(File.ReadAllBytes(filePath)[..4]).Should().Be("%PDF");
+    }
+
+    [Fact]
+    public async Task CreateReportPdfAsync_ShouldIncludeImageCards_WhenDunnageRowsHaveStoredPhotos()
+    {
+        var imagePath = Path.Combine(_workingDirectory, "part.png");
+        await File.WriteAllBytesAsync(imagePath, Convert.FromBase64String(OnePixelPngBase64));
+
+        var service = new Service_ReportingPdf(new Mock<IService_LoggingUtility>().Object);
+        var filePath = Path.Combine(_workingDirectory, "dunnage-report.pdf");
+
+        var result = await service.CreateReportPdfAsync(
+            [CreateDunnageCard(imagePath)],
+            "End of Day Report for 11/24/2026",
+            new DateTime(2026, 11, 24, 8, 30, 0),
+            "jkoll",
+            filePath
+        );
+
+        result.IsSuccess.Should().BeTrue(result.ErrorMessage);
+        File.Exists(filePath).Should().BeTrue();
     }
 
     [Fact]
@@ -93,11 +117,21 @@ public sealed class Service_ReportingPdfTests : IDisposable
             Title = "Receiving Activity for 11/24/2026",
             Description = "Rows received on the selected day",
         };
+        card.DetailSection.Rows.Add(
+            new Model_ReportRow
+            {
+                PONumber = "PO-1001",
+                PartNumber = "PART-A",
+                HeatLotNumber = "LOT-1",
+                CreatedDate = new DateTime(2026, 11, 24),
+                Quantity = 40m,
+            }
+        );
 
         card.IncludedColumns.Add(
             new Model_ReportingPreviewColumnOption
             {
-                Key = "po",
+                Key = nameof(Model_ReportRow.PONumber),
                 Header = "PO Number",
                 Width = 120,
             }
@@ -105,7 +139,7 @@ public sealed class Service_ReportingPdfTests : IDisposable
         card.IncludedColumns.Add(
             new Model_ReportingPreviewColumnOption
             {
-                Key = "qty",
+                Key = nameof(Model_ReportRow.Quantity),
                 Header = "Qty",
                 Width = 80,
                 IsNumeric = true,
@@ -116,6 +150,56 @@ public sealed class Service_ReportingPdfTests : IDisposable
         detailRow.Cells.Add(new Model_ReportingPreviewCell { Value = "PO-1001" });
         detailRow.Cells.Add(new Model_ReportingPreviewCell { Value = "40", IsNumeric = true });
         card.PreviewRows.Add(detailRow);
+
+        return card;
+    }
+
+    private static Model_ReportingPreviewModuleCard CreateDunnageCard(string imagePath)
+    {
+        var card = new Model_ReportingPreviewModuleCard
+        {
+            ModuleName = "Dunnage",
+            CardTitle = "Dunnage Report for 11/24/2026",
+            DetailSection = new Model_ReportSection { ModuleName = "Dunnage" },
+        };
+
+        card.DetailSection.Rows.Add(
+            new Model_ReportRow
+            {
+                PartNumber = "PART-A",
+                DunnageType = "Bulk",
+                CreatedDate = new DateTime(2026, 11, 24),
+                Quantity = 2m,
+                ImagePath = imagePath,
+            }
+        );
+        card.DetailSection.Rows.Add(
+            new Model_ReportRow
+            {
+                PartNumber = "PART-B",
+                DunnageType = "Bulk",
+                CreatedDate = new DateTime(2026, 11, 24),
+                Quantity = 3m,
+            }
+        );
+
+        card.IncludedColumns.Add(
+            new Model_ReportingPreviewColumnOption
+            {
+                Key = nameof(Model_ReportRow.PartNumber),
+                Header = "Part Number",
+                Width = 120,
+            }
+        );
+        card.IncludedColumns.Add(
+            new Model_ReportingPreviewColumnOption
+            {
+                Key = nameof(Model_ReportRow.Quantity),
+                Header = "Qty",
+                Width = 80,
+                IsNumeric = true,
+            }
+        );
 
         return card;
     }
