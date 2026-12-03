@@ -1,3 +1,0 @@
-rule,severity,file,line,subject,detail
-workflow.swallowed-catch,high,Module_Core/Services/Authentication/Service_AuthCredentialProtection.cs,242,,"This catch handles nothing, so the failure disappears here."
-workflow.swallowed-catch,high,Module_Core/Services/Authentication/Service_AuthCredentialProtection.cs,243,,"This catch handles nothing, so the failure disappears here."
