@@ -443,12 +443,14 @@ public static class ModuleServicesExtensions
         services.AddSingleton(_ => new Dao_ReportingRecipientSettings(mySqlConnectionString));
 
         // Services (Singleton)
+        services.AddSingleton<IService_ReportingDunnageImages, Service_ReportingDunnageImages>();
         services.AddSingleton<IService_Reporting>(sp =>
         {
             var dao = sp.GetRequiredService<Dao_Reporting>();
             var logger = sp.GetRequiredService<IService_LoggingUtility>();
             var receivingSettings = sp.GetRequiredService<IService_ReceivingSettings>();
-            return new Service_Reporting(dao, logger, receivingSettings);
+            var dunnageImages = sp.GetRequiredService<IService_ReportingDunnageImages>();
+            return new Service_Reporting(dao, logger, receivingSettings, dunnageImages);
         });
         services.AddSingleton<IService_ReportingClipboard, Service_ReportingClipboard>();
         services.AddSingleton<IService_ReportingSettings, Service_ReportingSettings>();

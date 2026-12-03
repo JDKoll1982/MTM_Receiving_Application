@@ -4,6 +4,7 @@ using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Reporting.Contracts;
 using MTM_Receiving_Application.Module_Reporting.Data;
 using MTM_Receiving_Application.Module_Reporting.Models;
 using MTM_Receiving_Application.Module_Reporting.Services;
@@ -18,7 +19,8 @@ public sealed class Service_ReportingFormattingTests
         var service = new Service_Reporting(
             new Dao_Reporting("Server=test;Database=test;"),
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_ReceivingSettings>().Object
+            new Mock<IService_ReceivingSettings>().Object,
+            new Mock<IService_ReportingDunnageImages>().Object
         );
 
         var previewModuleCard = new Model_ReportingPreviewModuleCard
@@ -98,7 +100,8 @@ public sealed class Service_ReportingFormattingTests
         var service = new Service_Reporting(
             new Dao_Reporting("Server=test;Database=test;"),
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_ReceivingSettings>().Object
+            new Mock<IService_ReceivingSettings>().Object,
+            new Mock<IService_ReportingDunnageImages>().Object
         );
 
         var previewModuleCard = new Model_ReportingPreviewModuleCard
@@ -189,7 +192,8 @@ public sealed class Service_ReportingFormattingTests
         var service = new Service_Reporting(
             new Dao_Reporting("Server=test;Database=test;"),
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_ReceivingSettings>().Object
+            new Mock<IService_ReceivingSettings>().Object,
+            new Mock<IService_ReportingDunnageImages>().Object
         );
 
         var previewModuleCard = new Model_ReportingPreviewModuleCard
@@ -264,7 +268,8 @@ public sealed class Service_ReportingFormattingTests
         var service = new Service_Reporting(
             new Dao_Reporting("Server=test;Database=test;"),
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_ReceivingSettings>().Object
+            new Mock<IService_ReceivingSettings>().Object,
+            new Mock<IService_ReportingDunnageImages>().Object
         );
 
         var previewModuleCard = new Model_ReportingPreviewModuleCard

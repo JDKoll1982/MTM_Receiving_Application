@@ -26,17 +26,20 @@ public class Service_Reporting : IService_Reporting
     private readonly Dao_Reporting _dao;
     private readonly IService_LoggingUtility _logger;
     private readonly IService_ReceivingSettings _receivingSettings;
+    private readonly IService_ReportingDunnageImages _dunnageImages;
 
     public Service_Reporting(
         Dao_Reporting dao,
         IService_LoggingUtility logger,
-        IService_ReceivingSettings receivingSettings
+        IService_ReceivingSettings receivingSettings,
+        IService_ReportingDunnageImages dunnageImages
     )
     {
         _dao = dao ?? throw new ArgumentNullException(nameof(dao));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _receivingSettings =
             receivingSettings ?? throw new ArgumentNullException(nameof(receivingSettings));
+        _dunnageImages = dunnageImages ?? throw new ArgumentNullException(nameof(dunnageImages));
     }
 
     public async Task<Model_Dao_Result<List<Model_ReportRow>>> GetReceivingHistoryAsync(
@@ -65,7 +68,45 @@ public class Service_Reporting : IService_Reporting
         _logger.LogInfo(
             $"Retrieving Dunnage history from {startDate:yyyy-MM-dd} to {endDate:yyyy-MM-dd}"
         );
-        return await _dao.GetDunnageHistoryAsync(startDate, endDate);
+        var result = await _dao.GetDunnageHistoryAsync(startDate, endDate);
+
+        if (result.IsSuccess && result.Data is { Count: > 0 })
+        {
+            await AttachDunnagePartImagesAsync(result.Data);
+        }
+
+        return result;
+    }
+
+    private async Task AttachDunnagePartImagesAsync(List<Model_ReportRow> rows)
+    {
+        try
+        {
+            var partImagePaths = await _dunnageImages.GetPartImagePathsAsync();
+            if (partImagePaths.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var row in rows)
+            {
+                if (string.IsNullOrWhiteSpace(row.PartNumber))
+                {
+                    continue;
+                }
+
+                row.ImagePath = partImagePaths.TryGetValue(
+                    row.PartNumber.Trim(),
+                    out var imagePath
+                )
+                    ? imagePath
+                    : null;
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Error attaching dunnage part images: {ex.Message}", ex);
+        }
     }
 
     public async Task<Model_Dao_Result<List<Model_ReportRow>>> GetVolvoHistoryAsync(
@@ -471,6 +512,45 @@ public class Service_Reporting : IService_Reporting
             )
         );
 
+        var useWeights = ReportUsesWeights(rows);
+        var cards = new List<Model_ReportSummaryCard>();
+
+        foreach (var rule in activeRules)
+        {
+            var matchedRows = rows.Where(row =>
+                    ReferenceEquals(FindMatchingRule(row, configuredRules), rule)
+                )
+                .ToList();
+            cards.Add(CreateSummaryCard(GetRuleLabel(rule), matchedRows, useWeights));
+        }
+
+        if (includeNonPoColumns)
+        {
+            cards.Add(
+                CreateSummaryCard(
+                    "Non-PO",
+                    rows.Where(row => row.IsNonPOItem).ToList(),
+                    useWeights
+                )
+            );
+        }
+
+        if (includeOtherColumns)
+        {
+            cards.Add(
+                CreateSummaryCard(
+                    "Other",
+                    rows.Where(row =>
+                            !row.IsNonPOItem && FindMatchingRule(row, configuredRules) is null
+                        )
+                        .ToList(),
+                    useWeights
+                )
+            );
+        }
+
+        cards.Add(CreateSummaryCard("Grand Total", rows, useWeights, isGrandTotal: true));
+
         return new Model_ReportSummaryTable
         {
             ModuleName = section.ModuleName,
@@ -478,26 +558,121 @@ public class Service_Reporting : IService_Reporting
                 $"{section.ModuleName} Summary by Prefix for {section.Title.Replace(section.ModuleName + " Activity for ", string.Empty, StringComparison.OrdinalIgnoreCase)}",
             Columns = [.. columns],
             Rows = [.. summaryRows],
+            Cards = [.. cards],
             TableWidth = columns.Sum(column => column.Width),
         };
     }
 
+    private static Model_ReportSummaryCard CreateSummaryCard(
+        string label,
+        IReadOnlyCollection<Model_ReportRow> rows,
+        bool useWeights,
+        bool isGrandTotal = false
+    )
+    {
+        var totalValue = useWeights
+            ? rows.Sum(row => row.WeightLbs ?? 0m)
+            : rows.Sum(row => row.Quantity ?? 0m);
+        var unit = useWeights ? " lbs" : string.Empty;
+
+        return new Model_ReportSummaryCard
+        {
+            Label = label,
+            Value = $"{Model_ReportSummaryCard.FormatNumber(totalValue)}{unit}",
+            Detail =
+                $"{Model_ReportSummaryCard.FormatCount(rows.Count)} {(rows.Count == 1 ? "row" : "rows")}",
+            IsGrandTotal = isGrandTotal,
+        };
+    }
+
+    /// <summary>
+    /// Weights are only used when every row has one. Receiving rows mix weighed coils with
+    /// quantity-only loads, and mixing the two would show zero-weight categories against a
+    /// non-zero total.
+    /// </summary>
+    private static bool ReportUsesWeights(IReadOnlyCollection<Model_ReportRow> rows) =>
+        rows.Count > 0 && rows.All(row => row.WeightLbs is > 0m);
+
     private static Model_ReportSummaryTable BuildDunnageSummaryTable(Model_ReportSection section)
     {
-        var categories = section
-            .Rows.Select(row => NormalizeDunnageType(row.DunnageType))
-            .Where(label => !string.IsNullOrWhiteSpace(label))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderBy(label => label, StringComparer.OrdinalIgnoreCase)
+        var rows = section.Rows.ToList();
+        var groups = rows.GroupBy(row => NormalizeDunnageType(row.DunnageType))
+            .Select(group => new
+            {
+                Label = string.IsNullOrWhiteSpace(group.Key) ? "Other" : group.Key,
+                Quantity = group.Sum(row => row.Quantity ?? 0m),
+                Count = group.Count(),
+            })
+            .OrderByDescending(group => group.Quantity)
+            .ThenBy(group => group.Label, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        return BuildCategorySummaryTable(
-            section,
-            categories,
-            row => NormalizeDunnageType(row.DunnageType),
-            amountHeaderSuffix: "Qty",
-            titlePrefix: "Summary by Type"
+        var columns = new List<Model_ReportSummaryColumn>
+        {
+            new() { Header = "Type", Width = 260d },
+            new() { Header = "Quantity", Width = 120d },
+            new() { Header = "Rows", Width = 100d },
+        };
+
+        var summaryRows = new List<Model_ReportSummaryTableRow>(groups.Count + 1);
+        foreach (var group in groups)
+        {
+            summaryRows.Add(
+                CreateDunnageSummaryRow(
+                    group.Label,
+                    Model_ReportSummaryCard.FormatNumber(group.Quantity),
+                    Model_ReportSummaryCard.FormatCount(group.Count),
+                    columns
+                )
+            );
+        }
+
+        summaryRows.Add(
+            CreateDunnageSummaryRow(
+                "GRAND TOTAL",
+                Model_ReportSummaryCard.FormatNumber(rows.Sum(row => row.Quantity ?? 0m)),
+                Model_ReportSummaryCard.FormatCount(rows.Count),
+                columns,
+                isGrandTotal: true
+            )
         );
+
+        return new Model_ReportSummaryTable
+        {
+            ModuleName = section.ModuleName,
+            Title =
+                $"{section.ModuleName} Summary by Type for {section.Title.Replace(section.ModuleName + " Activity for ", string.Empty, StringComparison.OrdinalIgnoreCase)}",
+            Columns = [.. columns],
+            Rows = [.. summaryRows],
+            TotalsText =
+                $"{Model_ReportSummaryCard.FormatNumber(rows.Sum(row => row.Quantity ?? 0m))} units / "
+                + $"{Model_ReportSummaryCard.FormatCount(rows.Count)} skids",
+            TableWidth = columns.Sum(column => column.Width),
+        };
+    }
+
+    private static Model_ReportSummaryTableRow CreateDunnageSummaryRow(
+        string label,
+        string quantity,
+        string rowCount,
+        IReadOnlyList<Model_ReportSummaryColumn> columns,
+        bool isGrandTotal = false
+    )
+    {
+        return new Model_ReportSummaryTableRow
+        {
+            Cells =
+            [
+                new Model_ReportSummaryTableCell { Value = label, Width = columns[0].Width },
+                new Model_ReportSummaryTableCell
+                {
+                    Value = quantity,
+                    Width = columns[1].Width,
+                },
+                new Model_ReportSummaryTableCell { Value = rowCount, Width = columns[2].Width },
+            ],
+            IsGrandTotal = isGrandTotal,
+        };
     }
 
     private static Model_ReportSummaryTable BuildVolvoSummaryTable(Model_ReportSection section)

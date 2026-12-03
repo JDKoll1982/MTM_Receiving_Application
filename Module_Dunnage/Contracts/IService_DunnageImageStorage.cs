@@ -37,5 +37,11 @@ public interface IService_DunnageImageStorage
 
     string? GetAbsolutePath(string? relativeImagePath);
 
+    /// <summary>
+    /// Resolves the path to show or embed, preferring the synced local cache copy and falling
+    /// back to the shared image root.
+    /// </summary>
+    string? GetDisplayAbsolutePath(string? relativeImagePath);
+
     string? GetNormalizedFullPath(string? imagePath);
 }

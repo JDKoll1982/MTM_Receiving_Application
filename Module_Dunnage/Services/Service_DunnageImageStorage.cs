@@ -368,6 +368,11 @@ public class Service_DunnageImageStorage : IService_DunnageImageStorage
         return Helper_DunnageImagePaths.GetAbsolutePath(relativeImagePath);
     }
 
+    public string? GetDisplayAbsolutePath(string? relativeImagePath)
+    {
+        return Helper_DunnageImagePaths.GetDisplayAbsolutePath(relativeImagePath);
+    }
+
     public string? GetNormalizedFullPath(string? imagePath)
     {
         var absolutePath = ResolveSharedAbsoluteImagePath(imagePath);
