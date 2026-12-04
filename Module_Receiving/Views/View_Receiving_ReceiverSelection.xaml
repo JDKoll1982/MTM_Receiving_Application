@@ -60,8 +60,9 @@
             <Grid Grid.Column="0">
                 <TextBox
                     x:Name="ReceiverSearchTextBox"
+                    Height="32"
                     MinWidth="260"
-                    Padding="32,0,8,0"
+                    Padding="32,4,8,4"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Center"
                     VerticalContentAlignment="Center"
