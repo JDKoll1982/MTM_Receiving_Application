@@ -25,7 +25,8 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
     private readonly IService_DunnageSettings _dunnageSettings;
     private readonly IService_UserSessionManager _sessionManager;
     private const int MaxUdcSlots = 10;
-    private const int GridPageSize = 9;
+    private const int DefaultGridPageSize = 9;
+    private int _gridPageSize = DefaultGridPageSize;
     private List<Model_DunnagePart> _allParts = new();
     private List<Model_DunnagePart> _filteredParts = new();
     private Dictionary<string, Model_InventoriedDunnage> _inventoryDetailsByPartId =
@@ -334,6 +335,23 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
         }
     }
 
+    /// <summary>
+    /// Reports how many cards the responsive grid can show, so a page always holds exactly one
+    /// grid's worth of parts. The first visible card is kept in view across the change.
+    /// </summary>
+    public void SetGridPageSize(int pageSize)
+    {
+        var normalizedPageSize = Math.Max(1, pageSize);
+        if (normalizedPageSize == _gridPageSize)
+        {
+            return;
+        }
+
+        var firstVisibleIndex = (CurrentPage - 1) * _gridPageSize;
+        _gridPageSize = normalizedPageSize;
+        RecalculatePages(firstVisibleIndex);
+    }
+
     public void GoToPageIndex(int pageIndex)
     {
         var targetPage = pageIndex + 1;
@@ -363,17 +381,22 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
         }
 
         _filteredParts = filteredParts.ToList();
-        TotalPages = Math.Max(1, (int)Math.Ceiling(_filteredParts.Count / (double)GridPageSize));
-        CurrentPage = 1;
-        SelectedPageIndex = 0;
+        RecalculatePages(0);
+    }
+
+    private void RecalculatePages(int firstVisibleIndex)
+    {
+        TotalPages = Math.Max(1, (int)Math.Ceiling(_filteredParts.Count / (double)_gridPageSize));
+        CurrentPage = Math.Clamp((firstVisibleIndex / _gridPageSize) + 1, 1, TotalPages);
+        SelectedPageIndex = CurrentPage - 1;
         UpdateDisplayedPage();
     }
 
     private void UpdateDisplayedPage()
     {
         var pageItems = _filteredParts
-            .Skip((CurrentPage - 1) * GridPageSize)
-            .Take(GridPageSize)
+            .Skip((CurrentPage - 1) * _gridPageSize)
+            .Take(_gridPageSize)
             .ToList();
 
         DisplayedParts = new ObservableCollection<Model_DunnagePart>(pageItems);

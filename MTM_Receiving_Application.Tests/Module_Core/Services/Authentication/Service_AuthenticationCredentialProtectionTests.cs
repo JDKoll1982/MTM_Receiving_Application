@@ -4,23 +4,23 @@ using MTM_Receiving_Application.Module_Core.Services.Authentication;
 
 namespace MTM_Receiving_Application.Tests.Module_Core.Services.Authentication;
 
-public sealed class Service_AuthCredentialProtectionTests : IDisposable
+public sealed class Service_AuthenticationCredentialProtectionTests : IDisposable
 {
     private readonly string? _originalSecret;
-    private readonly Service_AuthCredentialProtection _service;
+    private readonly Service_AuthenticationCredentialProtection _service;
 
-    public Service_AuthCredentialProtectionTests()
+    public Service_AuthenticationCredentialProtectionTests()
     {
         _originalSecret = Environment.GetEnvironmentVariable(
-            Service_AuthCredentialProtection.EnvironmentVariableName
+            Service_AuthenticationCredentialProtection.EnvironmentVariableName
         );
 
         Environment.SetEnvironmentVariable(
-            Service_AuthCredentialProtection.EnvironmentVariableName,
+            Service_AuthenticationCredentialProtection.EnvironmentVariableName,
             "unit-test-shared-secret"
         );
 
-        _service = new Service_AuthCredentialProtection();
+        _service = new Service_AuthenticationCredentialProtection();
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class Service_AuthCredentialProtectionTests : IDisposable
     public void HashPin_ShouldRespectFallbackSecretSources_WhenEnvironmentVariableIsMissing()
     {
         Environment.SetEnvironmentVariable(
-            Service_AuthCredentialProtection.EnvironmentVariableName,
+            Service_AuthenticationCredentialProtection.EnvironmentVariableName,
             null
         );
 
@@ -73,7 +73,7 @@ public sealed class Service_AuthCredentialProtectionTests : IDisposable
         action
             .Should()
             .Throw<InvalidOperationException>()
-            .WithMessage($"*{Service_AuthCredentialProtection.EnvironmentVariableName}*");
+            .WithMessage($"*{Service_AuthenticationCredentialProtection.EnvironmentVariableName}*");
     }
 
     private static bool HasAvailableFallbackSecret()
@@ -102,7 +102,7 @@ public sealed class Service_AuthCredentialProtectionTests : IDisposable
 
     private static string[] GetFallbackSecretPaths()
     {
-        var protectionType = typeof(Service_AuthCredentialProtection);
+        var protectionType = typeof(Service_AuthenticationCredentialProtection);
         var localDirectoryName = GetPrivateConstantValue(
             protectionType,
             "LocalSecretDirectoryName"
@@ -143,7 +143,7 @@ public sealed class Service_AuthCredentialProtectionTests : IDisposable
     public void Dispose()
     {
         Environment.SetEnvironmentVariable(
-            Service_AuthCredentialProtection.EnvironmentVariableName,
+            Service_AuthenticationCredentialProtection.EnvironmentVariableName,
             _originalSecret
         );
     }

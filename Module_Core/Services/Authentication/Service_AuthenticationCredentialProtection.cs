@@ -8,7 +8,7 @@ namespace MTM_Receiving_Application.Module_Core.Services.Authentication;
 /// <summary>
 /// Protects auth user secrets using a shared environment-variable key.
 /// </summary>
-public class Service_AuthCredentialProtection : IService_AuthCredentialProtection
+public class Service_AuthenticationCredentialProtection : IService_AuthenticationCredentialProtection
 {
     public const string EnvironmentVariableName = "MTM_AUTH_USER_SECRET_KEY";
 

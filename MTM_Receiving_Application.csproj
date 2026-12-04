@@ -100,15 +100,9 @@
     <Exec Command="&quot;$(MSBuildProjectDirectory)\.venv\Scripts\python.exe&quot; &quot;$(MSBuildProjectDirectory)\Database\SyncTool\build_exe.py&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" />
   </Target>
   <ItemGroup>
-    <Content Remove="docs\development\CopilotForms\**" />
-    <Content Remove="docs\CopilotForms\data\module-metadata\Module_Settings.Receiving\settings-receiving-configuration.json" />
     <!-- Schema reference exports only; ~5,900 files that would otherwise be copied to output. -->
     <Content Remove="docs\development\InforVisual\DatabaseCSVFiles\**" />
     <None Remove="docs\development\InforVisual\DatabaseCSVFiles\**" />
-    <None Include="docs\development\CopilotForms\**">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <Link>docs\development\CopilotForms\%(RecursiveDir)%(Filename)%(Extension)</Link>
-    </None>
   </ItemGroup>
   <!-- Configuration Files -->
   <ItemGroup>
@@ -139,7 +133,6 @@
   <!-- Exclude .github folder from PRI generation -->
   <ItemGroup>
     <PRIResource Remove=".github\**" />
-    <PRIResource Remove="docs\development\CopilotForms\**" />
   </ItemGroup>
   <!-- Exclude test project files from compilation -->
   <ItemGroup>

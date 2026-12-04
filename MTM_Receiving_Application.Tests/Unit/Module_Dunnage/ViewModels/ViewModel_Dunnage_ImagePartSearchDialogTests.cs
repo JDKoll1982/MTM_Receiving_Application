@@ -378,6 +378,60 @@ public sealed class ViewModel_Dunnage_ImagePartSearchDialogTests
         viewModel.DisplayedParts.Select(part => part.PartId).Should().Equal("PART-100");
     }
 
+    [Fact]
+    public async Task SetGridPageSize_ShouldLandOnThePageHoldingTheCurrentCard_WhenTheGridShrinks()
+    {
+        var dunnageService = CreateDunnageServiceWithParts(20);
+        var viewModel = CreateViewModel(dunnageService: dunnageService);
+        await viewModel.LoadPartsCommand.ExecuteAsync(null);
+
+        viewModel.GoToPageIndex(2);
+        viewModel.SetGridPageSize(4);
+
+        viewModel.TotalPages.Should().Be(5);
+        viewModel.CurrentPage.Should().Be(5);
+        viewModel.SelectedPageIndex.Should().Be(4);
+        viewModel
+            .DisplayedParts.Select(part => part.PartId)
+            .Should()
+            .Equal("PART-017", "PART-018", "PART-019", "PART-020");
+    }
+
+    [Fact]
+    public async Task SetGridPageSize_ShouldClampToTheLastPage_WhenTheGridGrows()
+    {
+        var dunnageService = CreateDunnageServiceWithParts(20);
+        var viewModel = CreateViewModel(dunnageService: dunnageService);
+        await viewModel.LoadPartsCommand.ExecuteAsync(null);
+
+        viewModel.GoToPageIndex(2);
+        viewModel.SetGridPageSize(21);
+
+        viewModel.TotalPages.Should().Be(1);
+        viewModel.CurrentPage.Should().Be(1);
+        viewModel.SelectedPageIndex.Should().Be(0);
+        viewModel.DisplayedParts.Should().HaveCount(20);
+    }
+
+    private static Mock<IService_MySQL_Dunnage> CreateDunnageServiceWithParts(int partCount)
+    {
+        var parts = Enumerable
+            .Range(1, partCount)
+            .Select(index => new Model_DunnagePart
+            {
+                PartId = $"PART-{index:D3}",
+                DunnageTypeName = "Bags",
+                ImagePath = $"Images/part{index:D3}.png",
+            })
+            .ToList();
+
+        var dunnageService = new Mock<IService_MySQL_Dunnage>();
+        dunnageService
+            .Setup(service => service.GetAllPartsAsync())
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(parts));
+        return dunnageService;
+    }
+
     private static ViewModel_Dunnage_ImagePartSearchDialog CreateViewModel(
         Mock<IService_MySQL_Dunnage>? dunnageService = null,
         Mock<IService_DunnageWorkflow>? workflow = null,

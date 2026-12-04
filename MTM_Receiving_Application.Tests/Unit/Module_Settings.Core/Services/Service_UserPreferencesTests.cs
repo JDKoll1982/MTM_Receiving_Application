@@ -15,7 +15,7 @@ public sealed class Service_UserPreferencesTests
     {
         var userDao = new Mock<Dao_User>(
             "Server=172.16.1.104;Database=test;",
-            new Mock<IService_AuthCredentialProtection>().Object
+            new Mock<IService_AuthenticationCredentialProtection>().Object
         );
         userDao
             .Setup(dao => dao.GetUserByWindowsUsernameAsync("DOMAIN\\user"))
@@ -46,7 +46,7 @@ public sealed class Service_UserPreferencesTests
     {
         var userDao = new Mock<Dao_User>(
             "Server=172.16.1.104;Database=test;",
-            new Mock<IService_AuthCredentialProtection>().Object
+            new Mock<IService_AuthenticationCredentialProtection>().Object
         );
         userDao
             .Setup(dao => dao.GetUserByWindowsUsernameAsync("DOMAIN\\dunnage"))
@@ -75,7 +75,7 @@ public sealed class Service_UserPreferencesTests
     {
         var userDao = new Mock<Dao_User>(
             "Server=172.16.1.104;Database=test;",
-            new Mock<IService_AuthCredentialProtection>().Object
+            new Mock<IService_AuthenticationCredentialProtection>().Object
         );
         userDao
             .Setup(dao => dao.GetUserByWindowsUsernameAsync("DOMAIN\\missing"))

@@ -71,7 +71,7 @@
                 SelectionMode="None">
                 <GridView.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <controls:UniformGrid Columns="3" Rows="3" />
+                        <controls:UniformGrid Columns="3" Rows="2" />
                     </ItemsPanelTemplate>
                 </GridView.ItemsPanel>
                 <GridView.ItemContainerStyle>

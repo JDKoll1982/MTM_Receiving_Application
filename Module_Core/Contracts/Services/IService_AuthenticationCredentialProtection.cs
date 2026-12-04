@@ -3,7 +3,7 @@ namespace MTM_Receiving_Application.Module_Core.Contracts.Services;
 /// Protects authentication-related secrets before they are persisted.
 /// PINs are hashed one-way, while ERP credentials are encrypted reversibly.
 /// </summary>
-public interface IService_AuthCredentialProtection
+public interface IService_AuthenticationCredentialProtection
 {
     string HashPin(string pin);
 

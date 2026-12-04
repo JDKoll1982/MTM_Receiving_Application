@@ -16,7 +16,7 @@ namespace MTM_Receiving_Application.Module_Core.Data.Authentication;
 public class Dao_User
 {
     private readonly string _connectionString;
-    private readonly IService_AuthCredentialProtection _credentialProtection;
+    private readonly IService_AuthenticationCredentialProtection _credentialProtection;
 
     /// <summary>
     /// Constructor with connection string injection
@@ -25,7 +25,7 @@ public class Dao_User
     /// <param name="credentialProtection"></param>
     public Dao_User(
         string connectionString,
-        IService_AuthCredentialProtection credentialProtection
+        IService_AuthenticationCredentialProtection credentialProtection
     )
     {
         _connectionString =

@@ -1,4 +1,5 @@
 using System;
+using CommunityToolkit.WinUI.UI.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
@@ -11,6 +12,11 @@ namespace MTM_Receiving_Application.Module_Dunnage.Views;
 
 public sealed partial class View_Dunnage_Dialog_ImagePartSearch : UserControl
 {
+    private const int MinimumCardColumns = 3;
+    private const int MaximumCardColumns = 8;
+    private const int CardRows = 2;
+    private const double PreferredCardSide = 140;
+
     public ViewModel_Dunnage_ImagePartSearchDialog ViewModel { get; }
 
     public View_Dunnage_Dialog_ImagePartSearch(ViewModel_Dunnage_ImagePartSearchDialog viewModel)
@@ -19,6 +25,7 @@ public sealed partial class View_Dunnage_Dialog_ImagePartSearch : UserControl
         InitializeComponent();
         DataContext = ViewModel;
         PartGridHost.SizeChanged += OnPartGridHostSizeChanged;
+        PartGridView.Loaded += OnPartGridViewLoaded;
     }
 
     public View_Dunnage_Dialog_ImagePartSearch()
@@ -26,27 +33,53 @@ public sealed partial class View_Dunnage_Dialog_ImagePartSearch : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        UpdateSquareGridSize();
+        UpdateCardGridLayout();
+    }
+
+    private void OnPartGridViewLoaded(object sender, RoutedEventArgs e)
+    {
+        UpdateCardGridLayout();
     }
 
     private void OnPartGridHostSizeChanged(object sender, SizeChangedEventArgs e)
     {
-        UpdateSquareGridSize();
+        UpdateCardGridLayout();
     }
 
     /// <summary>
-    /// Keeps the 3x3 UniformGrid square so every card stays 1:1 at any window size.
+    /// Lays out square cards in two rows across the host area: columns grow with the window between
+    /// three and eight, and the page size follows the cell count so paging stays exact.
     /// </summary>
-    private void UpdateSquareGridSize()
+    private void UpdateCardGridLayout()
     {
-        var side = Math.Floor(Math.Min(PartGridHost.ActualWidth, PartGridHost.ActualHeight));
-        if (side <= 0)
+        if (PartGridView.ItemsPanelRoot is not UniformGrid panel)
         {
             return;
         }
 
-        PartGridView.Width = side;
-        PartGridView.Height = side;
+        var availableWidth = PartGridHost.ActualWidth;
+        var availableHeight = PartGridHost.ActualHeight;
+        if (availableWidth <= 0 || availableHeight <= 0)
+        {
+            return;
+        }
+
+        var columns = Math.Clamp(
+            (int)(availableWidth / PreferredCardSide),
+            MinimumCardColumns,
+            MaximumCardColumns
+        );
+        var cardSide = Math.Min(
+            availableWidth / columns,
+            availableHeight / CardRows
+        );
+
+        panel.Columns = columns;
+        panel.Rows = CardRows;
+        PartGridView.Width = columns * cardSide;
+        PartGridView.Height = CardRows * cardSide;
+
+        ViewModel.SetGridPageSize(columns * CardRows);
     }
 
     private void PartPagerControl_SelectedIndexChanged(

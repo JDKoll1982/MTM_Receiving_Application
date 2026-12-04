@@ -76,8 +76,8 @@ public static class CoreServiceExtensions
         });
         services.AddSingleton<IService_SoftwareVersionMonitor, Service_SoftwareVersionMonitor>();
         services.AddSingleton<
-            IService_AuthCredentialProtection,
-            Service_AuthCredentialProtection
+            IService_AuthenticationCredentialProtection,
+            Service_AuthenticationCredentialProtection
         >();
 
         // Dispatcher Service (Singleton - Wraps the UI thread dispatcher)
@@ -130,7 +130,7 @@ public static class CoreServiceExtensions
         // User DAO (Singleton - Stateless data access)
         services.AddSingleton(sp => new Dao_User(
             mySqlConnectionString,
-            sp.GetRequiredService<IService_AuthCredentialProtection>()
+            sp.GetRequiredService<IService_AuthenticationCredentialProtection>()
         ));
 
         // Authentication Service (Singleton - Stateless authentication logic)
