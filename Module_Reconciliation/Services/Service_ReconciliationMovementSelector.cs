@@ -8,10 +8,9 @@ namespace MTM_Receiving_Application.Module_Reconciliation.Services;
 
 /// <summary>
 /// Narrows a part's movements down to the ones reachable from one group's own
-/// evidence. A movement is reachable when either of its locations has already been
-/// reached or its purchase order key is one of the group's seeds, and the pass
-/// repeats until nothing more is admitted so a chained transfer is followed to its
-/// end (FR-017, FR-030).
+/// evidence. A movement is reachable when its source has already been reached or its
+/// purchase order key is one of the group's seeds, and the pass repeats until nothing
+/// more is admitted so a chained transfer is followed to its end (FR-017, FR-030).
 /// </summary>
 /// <remarks>
 /// The walk is bidirectional on purpose. A row's saved location is frequently the
@@ -19,6 +18,14 @@ namespace MTM_Receiving_Application.Module_Reconciliation.Services;
 /// reject the very movement that delivered it and report the part as not found.
 /// Transfer rows in Infor Visual usually carry no purchase order, so the purchase
 /// order branch cannot rescue those groups.
+/// <para>
+/// Backwards admission is limited to an <em>unambiguous</em> delivery: a destination
+/// reached only because a row is saved there is walked back only when exactly one
+/// movement arrived in it. A busy location can collect unrelated transfers from other
+/// sources (another skid moved from a neighbouring location into the same lane), and
+/// admitting those would credit the group's rows with quantity that never came from
+/// this receipt - which is what reported a false Extra Surplus.
+/// </para>
 /// <para>
 /// Only movements booked at or after the group's own receipt time count. Another
 /// user moving the same part into the same location earlier in the day is not
@@ -43,6 +50,15 @@ public sealed class Service_ReconciliationMovementSelector
             StringComparer.Ordinal
         );
 
+        string receivingLocation = Helper_ReconciliationCanonical.Normalize(
+            group.ReceivingLocation
+        );
+
+        if (receivingLocation.Length != 0)
+        {
+            reachedLocations.Add(receivingLocation);
+        }
+
         var allowedPurchaseOrderKeys = new HashSet<string>(
             group.Rows
                 .Select(row =>
@@ -61,6 +77,15 @@ public sealed class Service_ReconciliationMovementSelector
             .Where(movement => movement.IsSameLocation is false)
             .Where(movement => WasBookedAfterReceipt(movement, receivedNotBefore))
             .ToList();
+
+        Dictionary<string, int> inboundCounts = pending
+            .GroupBy(
+                movement =>
+                    Helper_ReconciliationCanonical.Normalize(movement.DestinationLocationId),
+                StringComparer.Ordinal
+            )
+            .ToDictionary(grouping => grouping.Key, grouping => grouping.Count(), StringComparer.Ordinal);
+
         var selected = new List<Model_ReconciliationMovement>();
 
         bool admittedAny = true;
@@ -73,7 +98,15 @@ public sealed class Service_ReconciliationMovementSelector
             {
                 Model_ReconciliationMovement movement = pending[index];
 
-                if (IsReachable(movement, reachedLocations, allowedPurchaseOrderKeys) is false)
+                if (
+                    IsReachable(
+                        movement,
+                        reachedLocations,
+                        allowedPurchaseOrderKeys,
+                        inboundCounts
+                    )
+                    is false
+                )
                 {
                     continue;
                 }
@@ -149,16 +182,26 @@ public sealed class Service_ReconciliationMovementSelector
     private static bool IsReachable(
         Model_ReconciliationMovement movement,
         HashSet<string> reachedLocations,
-        HashSet<string> allowedPurchaseOrderKeys
+        HashSet<string> allowedPurchaseOrderKeys,
+        IReadOnlyDictionary<string, int> inboundCounts
     )
     {
+        string sourceLocation = Helper_ReconciliationCanonical.Normalize(
+            movement.SourceLocationId
+        );
+        string destinationLocation = Helper_ReconciliationCanonical.Normalize(
+            movement.DestinationLocationId
+        );
+
+        if (reachedLocations.Contains(sourceLocation))
+        {
+            return true;
+        }
+
         if (
-            reachedLocations.Contains(
-                Helper_ReconciliationCanonical.Normalize(movement.SourceLocationId)
-            )
-            || reachedLocations.Contains(
-                Helper_ReconciliationCanonical.Normalize(movement.DestinationLocationId)
-            )
+            reachedLocations.Contains(destinationLocation)
+            && inboundCounts.TryGetValue(destinationLocation, out int inboundCount)
+            && inboundCount == 1
         )
         {
             return true;

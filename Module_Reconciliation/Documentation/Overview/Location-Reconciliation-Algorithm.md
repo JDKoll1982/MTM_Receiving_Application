@@ -1,6 +1,6 @@
 # Location Reconciliation Algorithm
 
-Last Updated: 2026-11-13
+Last Updated: 2026-12-04
 
 This document replaced the Receiving reconciliation process note when the algorithm moved into its own module. The rules below are the algorithm; the day scope, the settings and the outcomes are the ones the Receiving Validator uses.
 
@@ -11,8 +11,9 @@ This document replaced the Receiving reconciliation process note when the algori
 - Rows without a purchase order are grouped by part, receipt day and vendor instead, and are never skipped for lacking a purchase order.
 - It asks Infor Visual for the transfer movements of the group's part around the receipt day.
 - Only the movements booked at or after the receipt time count. The receipt time is the earliest receipt stamp on the group's rows, so a transfer another user posted into the same location earlier in the day is not treated as transport of this material. A movement whose stamp carries no time of day is kept, because that is the date-only record Infor Visual writes when it has no create date.
-- It follows chained moves from either end of a saved location and from the purchase order evidence tied to the group's rows. Because a row's saved location is often the destination the material already reached, and Infor Visual transfer rows usually carry no purchase order, the walk traces backwards as well as forwards; otherwise the movement that delivered the material would be rejected and the part reported as not found.
+- It follows chained moves forward from the group's receiving location and from the purchase order evidence tied to the group's rows. A movement into a location the group is already known to have reached is followed backwards only when that location holds exactly one inbound transfer, because a busy lane can collect unrelated skids from other sources and crediting those would invent a surplus. Because a row's saved location is often the destination the material already reached, that single-inbound step is what keeps an already-corrected day resolvable.
 - It collapses the movement graph into net destination buckets.
+- A receipt that landed straight in a stock location other than the receiving location becomes a destination bucket of its own, carrying the receipt quantity. Such a receipt produces no transfer pair, so without it a location whose material arrived by direct receipt can never be proven and its rows report a false surplus or shortfall (LG-15).
 - When a group resolves no transfer at all, it falls back to the day's receipts for that part: material received straight into its stock location never produces a transfer, and the receipt names the location the material reached. A row already saved against a receipt location is unchanged; any other row reports the receipt location instead of claiming Infor Visual holds no evidence.
 - It hides a line whose saved location already matches from the grid, and does not offer that outcome in the filter, because such a line needs no review. The day summary still counts it.
 - It allocates saved skids or tags by deterministic exact-fit then best-fit allocation: rows are sorted by quantity descending, then load number, then load id. For each row, an exact fit wins; otherwise the allocator chooses the smallest destination bucket that can still fully cover the row. Ties break by latest transfer time, then location id.
@@ -31,6 +32,13 @@ This document replaced the Receiving reconciliation process note when the algori
 - Example: `RECV -> V-STAGE -> V-Z9-01` ends at `V-Z9-01` if the staging quantity is fully transferred onward.
 - If a staging location keeps some quantity after onward transfers, that remaining net quantity stays eligible as a destination bucket.
 - If the movement graph nets to zero or cannot support a full row quantity, the row stays unresolved for manual review.
+
+## Inbound source rule
+
+- A transfer is transport of this receipt only when it starts from a location the receipt is known to have reached.
+- A destination a row is saved in is walked backwards to find its delivery, but only while that destination holds exactly one inbound transfer in the window. Once a lane has two inbound transfers, the ones that cannot be traced forward from the receiving location belong to different material and are ignored.
+- Worked example, `MMC0000416` on 2026-12-04: 8,780 moved `RECV -> V-D0-09`, and another operator moved 4,660 from `V-D0-06` into `V-D0-09`. The 4,660 is not part of this receipt, so the destination bucket is 8,780 and the two rows resolve.
+- Worked example, `MMC0000746` on 2026-12-04: 47,076 was received into `RECV` and split 7,888 to `V-B0-00` and 39,188 to `V-D0-05`, while a second receipt of 39,066 landed straight in `V-B0-00`. The direct receipt makes `V-B0-00` a destination of 46,954, so all eleven rows resolve with no attention needed.
 
 ## Direction rule
 

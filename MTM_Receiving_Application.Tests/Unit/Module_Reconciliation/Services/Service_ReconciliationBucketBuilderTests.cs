@@ -100,6 +100,62 @@ public sealed class Service_ReconciliationBucketBuilderTests
         buckets[2].LocationId.Should().Be("R-04");
     }
 
+    [Fact]
+    public void Build_ShouldCountAReceiptThatLandedInItsStockLocation_AsADestination()
+    {
+        // MMC0000746 on 2026-12-04: 7,888 left RECV for V-B0-00, and a second receipt
+        // of 39,066 landed straight in V-B0-00 with no transfer pair. Both delivered
+        // material the group's rows must account for.
+        var movements = new List<Model_ReconciliationMovement>
+        {
+            Movement("RECV", "V-B0-00", 7_888m, 3895575, 3895576),
+        };
+
+        var receipts = new List<Model_ReconciliationReceipt>
+        {
+            Receipt("V-B0-00", 39_066m),
+            Receipt("RECV", 47_076m),
+        };
+
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets = _builder.Build(
+            movements,
+            receipts,
+            "RECV"
+        );
+
+        buckets.Should().ContainSingle().Which.LocationId.Should().Be("V-B0-00");
+        buckets[0].NetQuantity.Should().Be(46_954m);
+        buckets[0].RemainingQuantity.Should().Be(46_954m);
+    }
+
+    [Fact]
+    public void Build_ShouldIgnoreAReceiptAtTheReceivingLocation_WhenCountingDestinations()
+    {
+        var receipts = new List<Model_ReconciliationReceipt> { Receipt("RECV", 47_076m) };
+
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets = _builder.Build(
+            [],
+            receipts,
+            "RECV"
+        );
+
+        buckets.Should().BeEmpty();
+    }
+
+    private static Model_ReconciliationReceipt Receipt(string locationId, decimal quantity) =>
+        new()
+        {
+            PartId = "MMC0001000",
+            WarehouseId = "002",
+            LocationId = locationId,
+            Quantity = quantity,
+            PurchaseOrderNumber = "PO-066868",
+            PurchaseOrderLineNumber = "1",
+            ReceiptDateTime = new DateTime(2026, 11, 12, 7, 24, 40, DateTimeKind.Unspecified),
+            ReceiptUserId = "JKOLL",
+            TransactionId = 3_895_703,
+        };
+
     private static Model_ReconciliationMovement Movement(
         string source,
         string destination,

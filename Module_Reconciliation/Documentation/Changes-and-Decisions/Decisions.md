@@ -1,6 +1,6 @@
 # Decisions
 
-Last Updated: 2026-11-12
+Last Updated: 2026-12-04
 
 ## D-01 — The module boundary is a namespace rule, not a project reference
 
@@ -67,3 +67,11 @@ A part received straight into its stock location produces no transfer pair, so t
 `CLASS = 'R'` identifies a receipt. Transfer legs carry `CLASS = 'A'` and issue-to-work-centre rows carry `TYPE = 'O'` with `CLASS = 'I'`, so the class filter and the null transfer id together select receipts and nothing else.
 
 A row whose saved location already matches where the material went is not listed in the grid, because it carries no decision for the reviewer and hiding it is what makes the reported `S-00` case read correctly. It is not made unreachable by that rule: the outcome filter offers `Unchanged` like every other named outcome, so the matching lines are one selection away, and the day summary counts them whether or not the filter is asking for them. Decided with the operator on 2026-11-13: matching lines are for checking, not for working, so they stay out of the default view and stay reachable through the filter.
+
+## D-15 - Backwards movement walking requires an unambiguous delivery
+
+A saved destination is a seed, not proof: the same lane can receive several skids, and only one of them came on this receipt. Backwards admission therefore requires the destination to hold exactly one inbound transfer in the window; everything else must be reachable forwards from the receiving location. This keeps an already-corrected day resolvable without letting a neighbouring move inflate the bucket.
+
+## D-16 - A direct receipt is a destination
+
+A receipt into a location other than the receiving location produces no transfer pair, so the movement graph cannot see it. The receipt itself carries the quantity and the location, and it is added as a destination bucket for the group's own purchase order only. Without this the rows that arrived that way reported a surplus at the lane and a shortfall at the receiving location.

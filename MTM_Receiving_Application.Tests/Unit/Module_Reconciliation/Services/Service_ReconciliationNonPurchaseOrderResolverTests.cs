@@ -149,6 +149,9 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(new List<Model_ReconciliationLocationBalance>())
             );
+        inforVisual
+            .Setup(dao => dao.GetReceivingReceiptsAsync(It.IsAny<string>(), It.IsAny<DateOnly>(), It.IsAny<int>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(new List<Model_ReconciliationReceipt>()));
 
         var settings = new Mock<IService_ReconciliationSettings>();
         settings.Setup(service => service.GetDiscoveryWindowDaysAsync()).ReturnsAsync(2);

@@ -167,10 +167,20 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
 
         group.Movements = selected;
 
+        IReadOnlyList<Model_ReconciliationReceipt> receipts = await ReadReceiptsAsync(
+            group,
+            date,
+            discoveryWindowDays,
+            runId
+        );
+
         if (selected.Count == 0)
         {
-            IReadOnlyList<Model_ReconciliationFinding>? byReceipt =
-                await ResolveDirectReceiptAsync(group, date, discoveryWindowDays, runId);
+            IReadOnlyList<Model_ReconciliationFinding>? byReceipt = ResolveDirectReceipt(
+                group,
+                receipts,
+                runId
+            );
 
             if (byReceipt is not null)
             {
@@ -189,7 +199,15 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
             );
         }
 
-        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets = _bucketBuilder.Build(selected);
+        // A receipt into a location other than the receiving location produced no
+        // transfer pair, so it is added as its own destination. Without it the rows
+        // that arrived that way can never be proven against anything.
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets = _bucketBuilder.Build(
+            selected,
+            receipts,
+            group.ReceivingLocation
+        );
+
         group.Buckets = buckets;
 
         DateOnly afterStrictWindow = date.AddDays(strictWindowDays + 1);
@@ -443,18 +461,13 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
     }
 
     /// <summary>
-    /// Adjudicates a group that has no transfer pair from the day's receipts instead.
-    /// A part received straight into its stock location never produces a transfer, so
-    /// the pair queries cannot speak for it; the receipt names the location the
-    /// material actually reached (FR-015, LG-15).
+    /// Reads the group's receipts for the discovery window and keeps only the ones that
+    /// belong to the group's own purchase order. A receipt carries no transfer pair, so
+    /// it is the only evidence for material that landed straight in its stock location
+    /// (FR-015, LG-15). A failed read is logged and treated as "no receipts": the
+    /// transfer evidence may still be enough to prove the group.
     /// </summary>
-    /// <returns>
-    /// One finding per row when the day holds a receipt for the part, otherwise
-    /// <see langword="null"/> so the caller keeps its own verdict. A row whose saved
-    /// location is a receipt location is unchanged; every other row reports the
-    /// receipt location instead of claiming Infor Visual holds no evidence.
-    /// </returns>
-    private async Task<IReadOnlyList<Model_ReconciliationFinding>?> ResolveDirectReceiptAsync(
+    private async Task<IReadOnlyList<Model_ReconciliationReceipt>> ReadReceiptsAsync(
         Model_ReconciliationGroup group,
         DateOnly date,
         int discoveryWindowDays,
@@ -468,17 +481,69 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
                 discoveryWindowDays
             );
 
-        if (receipts.IsSuccess is false)
+        if (receipts is null || receipts.IsSuccess is false)
         {
             _logger?.LogWarning(
                 $"Reconciliation run {runId}: Infor Visual receipt read failed for group "
-                    + $"{group.Key.DisplayText}. {receipts.ErrorMessage}"
+                    + $"{group.Key.DisplayText}. {receipts?.ErrorMessage}"
             );
-            return null;
+            return [];
         }
 
         IReadOnlyList<Model_ReconciliationReceipt> found = receipts.Data ?? [];
 
+        if (found.Count == 0)
+        {
+            return [];
+        }
+
+        var allowedPurchaseOrderKeys = new HashSet<string>(
+            group.Rows
+                .Select(row =>
+                    Helper_ReconciliationCanonical.PurchaseOrderKey(
+                        row.PurchaseOrderNumber,
+                        row.PurchaseOrderLineNumber
+                    )
+                )
+                .Where(key => key.Length != 0),
+            StringComparer.Ordinal
+        );
+
+        if (allowedPurchaseOrderKeys.Count == 0)
+        {
+            return found;
+        }
+
+        return found
+            .Where(receipt =>
+                allowedPurchaseOrderKeys.Contains(
+                    Helper_ReconciliationCanonical.PurchaseOrderKey(
+                        receipt.PurchaseOrderNumber,
+                        receipt.PurchaseOrderLineNumber
+                    )
+                )
+            )
+            .ToList();
+    }
+
+    /// <summary>
+    /// Adjudicates a group that has no transfer pair from the day's receipts instead.
+    /// A part received straight into its stock location never produces a transfer, so
+    /// the pair queries cannot speak for it; the receipt names the location the
+    /// material actually reached (FR-015, LG-15).
+    /// </summary>
+    /// <returns>
+    /// One finding per row when the day holds a receipt for the part, otherwise
+    /// <see langword="null"/> so the caller keeps its own verdict. A row whose saved
+    /// location is a receipt location is unchanged; every other row reports the
+    /// receipt location instead of claiming Infor Visual holds no evidence.
+    /// </returns>
+    private IReadOnlyList<Model_ReconciliationFinding>? ResolveDirectReceipt(
+        Model_ReconciliationGroup group,
+        IReadOnlyList<Model_ReconciliationReceipt> found,
+        Guid runId
+    )
+    {
         if (found.Count == 0)
         {
             return null;

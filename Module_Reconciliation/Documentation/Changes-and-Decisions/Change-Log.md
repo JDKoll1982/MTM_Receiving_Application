@@ -341,7 +341,7 @@ A date picker that silently changes the working day is a correctness problem, no
 - Renamed 1 private field to the repo naming rule: `_camelCase` for an instance field, `s_camelCase` for a static field.
 - Source: `convention-violations.json` rules `naming.static-field-s` and `naming.private-field-underscore`, applied by spec `008-convention-naming-fields`.
 - Behaviour unchanged. Build and test suite green after the rename.
-
+
 ## 2026-12-01 - Convention remediation (specs 008, 012, 014, 015)
 
 - `xaml.spacing-scale`: 24 finding(s) resolved.
@@ -355,3 +355,19 @@ A date picker that silently changes the working day is a correctness problem, no
   value, or a colour literal.
 - See `Documentation/AI-Handoff/Guardrails.md` in this module for the do and do-not list, and
   `docs/development/Application-Conventions.md` for the reasoning.
+
+## 2026-12-04 - False surplus and shortfall on direct-receipt groups
+
+- Service_ReconciliationMovementSelector: a movement whose destination a row is saved in is now
+  walked backwards only when that destination holds exactly one inbound transfer. A lane that
+  collected a second skid from another source no longer credits the group with material it never
+  received (MMC0000416: 4,660 from V-D0-06 into V-D0-09).
+- Service_ReconciliationBucketBuilder: a receipt that landed straight in a stock location other
+  than the receiving location now becomes a destination bucket carrying the receipt quantity, so a
+  group whose material arrived by direct receipt can be proven (MMC0000746: 39,066 into
+  V-B0-00). The orchestrator reads the group's receipts once per group and keeps only those on
+  the group's own purchase order.
+- View_ReconciliationMain / View_ReconciliationNeedsAttentionWindow: the attention window opens
+  with the application window as its Win32 owner instead of OverlappedPresenter.IsModal, and the
+  click handler reports a failure rather than letting it terminate the process.
+- See Overview/Location-Reconciliation-Algorithm.md for the inbound source rule.

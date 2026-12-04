@@ -177,6 +177,40 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
+    public void Select_ShouldRejectAnUnrelatedInboundTransfer_WhenTheDestinationAlsoReceivedTheGroupsOwnDelivery()
+    {
+        // MMC0000416 on 2026-12-04: 8,780 went RECV -> V-D0-09, and another
+        // operator moved 4,660 from V-D0-06 into the same lane. The second move is
+        // different material and must not be credited to this receipt.
+        Model_ReconciliationGroup group = Group(["RECV"], Row("RECV", 8780));
+        Model_ReconciliationMovement delivery = Movement(
+            "RECV",
+            "V-D0-09",
+            8780m,
+            3895569,
+            3895570,
+            purchaseOrderNumber: string.Empty,
+            purchaseOrderLineNumber: string.Empty
+        );
+        Model_ReconciliationMovement unrelatedInflow = Movement(
+            "V-D0-06",
+            "V-D0-09",
+            4660m,
+            3895602,
+            3895603,
+            purchaseOrderNumber: string.Empty,
+            purchaseOrderLineNumber: string.Empty
+        );
+
+        IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
+            group,
+            [delivery, unrelatedInflow]
+        );
+
+        selected.Should().ContainSingle().Which.Should().BeSameAs(delivery);
+    }
+
+    [Fact]
     public void Select_ShouldRejectMovement_TouchingNoKnownLocation()
     {
         Model_ReconciliationGroup group = Group(["V-B3-22"], Row("V-B3-22", 24000));

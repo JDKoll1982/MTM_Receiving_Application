@@ -334,6 +334,54 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         );
 
     [Fact]
+    public async Task PreviewDayAsync_ShouldResolveEveryRow_WhenADirectReceiptLandedInADestinationBesideTheTransferredOne()
+    {
+        // MMC0000746 on 2026-12-04, exactly as Infor Visual holds it: one receipt of
+        // 47,076 into RECV that was split 7,888 -> V-B0-00 and 39,188 -> V-D0-05, plus
+        // a second receipt of 39,066 that landed straight in V-B0-00. The five rows
+        // saved at V-B0-00 came in on the second receipt, so they are already right and
+        // the six RECV rows belong to the two transfers. Nothing here needs attention.
+        Model_ReconciliationDay day = DayOf(
+            Row("MMC0000746", "067736", 7_660, 1),
+            Row("MMC0000746", "067736", 7_924, 2),
+            Row("MMC0000746", "067736", 7_880, 3),
+            Row("MMC0000746", "067736", 7_852, 4),
+            Row("MMC0000746", "067736", 7_872, 5),
+            Row("MMC0000746", "067736", 7_888, 6),
+            Row("MMC0000746", "067736", 7_682, 1, savedLocation: "V-B0-00"),
+            Row("MMC0000746", "067736", 7_634, 2, savedLocation: "V-B0-00"),
+            Row("MMC0000746", "067736", 7_902, 3, savedLocation: "V-B0-00"),
+            Row("MMC0000746", "067736", 7_916, 4, savedLocation: "V-B0-00"),
+            Row("MMC0000746", "067736", 7_932, 5, savedLocation: "V-B0-00")
+        );
+
+        StubGroup(
+            "MMC0000746",
+            [
+                Movement("MMC0000746", "067736", "V-B0-00", 7_888m, 3_895_575, 3_895_576),
+                Movement("MMC0000746", "067736", "V-D0-05", 39_188m, 3_895_589, 3_895_590),
+            ],
+            onHand: 0m
+        );
+        _inforVisual.ReceiptsByPart["MMC0000746"] =
+        [
+            Receipt("MMC0000746", "RECV", 47_076m, "PO-067736"),
+            Receipt("MMC0000746", "V-B0-00", 39_066m, "PO-067736"),
+        ];
+
+        Model_ReconciliationDay previewed = await PreviewAsync(day);
+
+        previewed.Summary.Unresolved.Should().Be(0);
+        previewed.Summary.Unchanged.Should().Be(5);
+        previewed.Summary.Written.Should().Be(6);
+        previewed.Findings.Should()
+            .OnlyContain(finding =>
+                finding.Outcome == Enum_ReconciliationOutcome.Unchanged
+                || finding.Outcome == Enum_ReconciliationOutcome.Updated
+            );
+    }
+
+    [Fact]
     public async Task PreviewDayAsync_ShouldReportUnchanged_WhenTheMaterialWasReceivedStraightIntoTheSavedLocation()
     {
         Model_ReconciliationDay day = DayOf(

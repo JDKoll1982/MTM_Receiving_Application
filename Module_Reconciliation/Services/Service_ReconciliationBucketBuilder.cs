@@ -18,6 +18,32 @@ public sealed class Service_ReconciliationBucketBuilder : IService_Reconciliatio
     /// <inheritdoc />
     public IReadOnlyList<Model_ReconciliationDestinationBucket> Build(
         IReadOnlyList<Model_ReconciliationMovement> movements
+    ) => Build(movements, [], string.Empty);
+
+    /// <inheritdoc />
+    public IReadOnlyList<Model_ReconciliationDestinationBucket> Build(
+        IReadOnlyList<Model_ReconciliationMovement> movements,
+        IReadOnlyList<Model_ReconciliationReceipt> receipts,
+        string receivingLocation
+    )
+    {
+        ArgumentNullException.ThrowIfNull(movements);
+        ArgumentNullException.ThrowIfNull(receipts);
+
+        IReadOnlyList<Model_ReconciliationDestinationBucket> fromMovements = BuildFromMovements(
+            movements
+        );
+
+        if (receipts.Count == 0)
+        {
+            return fromMovements;
+        }
+
+        return MergeReceiptEvidence(fromMovements, receipts, receivingLocation);
+    }
+
+    private static IReadOnlyList<Model_ReconciliationDestinationBucket> BuildFromMovements(
+        IReadOnlyList<Model_ReconciliationMovement> movements
     )
     {
         ArgumentNullException.ThrowIfNull(movements);
@@ -97,6 +123,83 @@ public sealed class Service_ReconciliationBucketBuilder : IService_Reconciliatio
         }
 
         return buckets
+            .OrderByDescending(bucket => bucket.NetQuantity)
+            .ThenByDescending(bucket => bucket.LatestMovementAt)
+            .ThenBy(bucket => bucket.LocationId, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Adds a receipt that landed straight in its stock location to that location's
+    /// bucket. The receiving location is skipped - material that stayed there is what
+    /// the source residual measures - and a receipt in the same location as a transfer
+    /// adds to it rather than replacing it, because both delivered material the group's
+    /// rows have to account for.
+    /// </summary>
+    private static IReadOnlyList<Model_ReconciliationDestinationBucket> MergeReceiptEvidence(
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets,
+        IReadOnlyList<Model_ReconciliationReceipt> receipts,
+        string receivingLocation
+    )
+    {
+        string receivingKey = Helper_ReconciliationCanonical.Normalize(receivingLocation);
+
+        var merged = buckets.ToList();
+
+        foreach (Model_ReconciliationReceipt receipt in receipts)
+        {
+            string locationKey = Helper_ReconciliationCanonical.Normalize(receipt.LocationId);
+
+            if (locationKey.Length == 0 || receipt.Quantity <= 0m || locationKey == receivingKey)
+            {
+                continue;
+            }
+
+            int existingIndex = merged.FindIndex(bucket =>
+                Helper_ReconciliationCanonical.LocationsEqual(bucket.LocationId, receipt.LocationId)
+            );
+
+            if (existingIndex < 0)
+            {
+                merged.Add(
+                    new Model_ReconciliationDestinationBucket
+                    {
+                        WarehouseId = receipt.WarehouseId.Trim(),
+                        LocationId = receipt.LocationId.Trim(),
+                        NetQuantity = receipt.Quantity,
+                        RemainingQuantity = receipt.Quantity,
+                        LatestMovementAt = receipt.ReceiptDateTime,
+                        TransactionUserId = receipt.ReceiptUserId,
+                        MovementCount = 1,
+                        EvidenceLocations = $"receipt → {receipt.LocationId.Trim()}",
+                        RanNegative = false,
+                    }
+                );
+
+                continue;
+            }
+
+            Model_ReconciliationDestinationBucket existing = merged[existingIndex];
+
+            merged[existingIndex] = new Model_ReconciliationDestinationBucket
+            {
+                WarehouseId = existing.WarehouseId,
+                LocationId = existing.LocationId,
+                NetQuantity = existing.NetQuantity + receipt.Quantity,
+                RemainingQuantity = existing.RemainingQuantity + receipt.Quantity,
+                AllocatedQuantity = existing.AllocatedQuantity,
+                LatestMovementAt =
+                    receipt.ReceiptDateTime > existing.LatestMovementAt
+                        ? receipt.ReceiptDateTime
+                        : existing.LatestMovementAt,
+                TransactionUserId = existing.TransactionUserId,
+                MovementCount = existing.MovementCount + 1,
+                EvidenceLocations = existing.EvidenceLocations,
+                RanNegative = existing.RanNegative,
+            };
+        }
+
+        return merged
             .OrderByDescending(bucket => bucket.NetQuantity)
             .ThenByDescending(bucket => bucket.LatestMovementAt)
             .ThenBy(bucket => bucket.LocationId, StringComparer.OrdinalIgnoreCase)
