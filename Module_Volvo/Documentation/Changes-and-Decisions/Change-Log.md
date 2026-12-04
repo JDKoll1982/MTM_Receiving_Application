@@ -2,13 +2,20 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-04
 - Quick TOC:
-  - Line 8-10: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
+  - Line 14-19: ## 2026-12-04 - Date range row uses the shared control
+  - Line 20-22: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-04 - Date range row uses the shared control
+
+- The history filter bar now hosts `Control_Shared_DateRangeRow` instead of two fixed-width pickers of its own.
+- The start and end boxes keep the app-wide caption headers and the centred `to`, and the row keeps its 412 epx share of the ribbon so the status filter and buttons stay put.
+- Behaviour is unchanged: the same `StartDate` and `EndDate` properties feed the filter.
 
 ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
 

@@ -18,10 +18,44 @@ public sealed partial class View_Dunnage_Dialog_ImagePartSearch : UserControl
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
         DataContext = ViewModel;
+        PartGridHost.SizeChanged += OnPartGridHostSizeChanged;
     }
 
     public View_Dunnage_Dialog_ImagePartSearch()
         : this(App.GetService<ViewModel_Dunnage_ImagePartSearchDialog>()) { }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        UpdateSquareGridSize();
+    }
+
+    private void OnPartGridHostSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateSquareGridSize();
+    }
+
+    /// <summary>
+    /// Keeps the 3x3 UniformGrid square so every card stays 1:1 at any window size.
+    /// </summary>
+    private void UpdateSquareGridSize()
+    {
+        var side = Math.Floor(Math.Min(PartGridHost.ActualWidth, PartGridHost.ActualHeight));
+        if (side <= 0)
+        {
+            return;
+        }
+
+        PartGridView.Width = side;
+        PartGridView.Height = side;
+    }
+
+    private void PartPagerControl_SelectedIndexChanged(
+        DevWinUI.PagerControl sender,
+        DevWinUI.PagerControlSelectedIndexChangedEventArgs args
+    )
+    {
+        ViewModel.GoToPageIndex(args.NewPageIndex);
+    }
 
     
     private async void PartGridView_ItemClick(object sender, ItemClickEventArgs e)

@@ -767,13 +767,13 @@ public class Service_Help : IService_Help
                 Key = "Reporting.Main",
                 Title = "End of Day Reports",
                 Content =
-                    "Generate end-of-day reports for one or more modules.\n\n"
-                    + "**Date range:**\n"
-                    + "• Pick a quick range or set Start/End dates\n"
-                    + "• Check availability to see which modules have data\n\n"
-                    + "**Select modules:**\n"
-                    + "• Choose which modules to include\n"
-                    + "• Generate a combined preview for the selected modules",
+                    "Create end-of-day reports for one or more areas.\n\n"
+                    + "**Dates:**\n"
+                    + "• Click the date button to pick the days\n"
+                    + "• Use Yesterday, Today, or This week for a quick choice\n\n"
+                    + "**What to include:**\n"
+                    + "• The check button shows what was recorded on those dates\n"
+                    + "• Tick the areas you want, then click Create the report",
                 Category = "Reporting",
                 HelpType = Enum_HelpType.Tutorial,
                 Icon = "FileChart",

@@ -6,6 +6,7 @@
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:models="using:MTM_Receiving_Application.Module_ShipRec_Tools.Models"
     mc:Ignorable="d">
     <Page.Resources>
@@ -559,50 +560,19 @@
                             </StackPanel>
                             <Button.Flyout>
                                 <Flyout x:Name="ReceiptDateRangeFlyout" Placement="Bottom">
-                                    <StackPanel
-                                        MinWidth="320"
-                                        Padding="8"
-                                        Spacing="{StaticResource SpacingDefault}">
-                                        <TextBlock
-                                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                                            Text="Skids / packages received"
-                                            TextWrapping="Wrap" />
-                                        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <CalendarDatePicker
-                                                Grid.Column="0"
-                                                Width="128"
-                                                Date="{x:Bind ViewModel.ReceiptsFromDate, Mode=TwoWay}"
-                                                PlaceholderText="From" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Text="to" />
-                                            <CalendarDatePicker
-                                                Grid.Column="2"
-                                                Width="128"
-                                                Date="{x:Bind ViewModel.ReceiptsToDate, Mode=TwoWay}"
-                                                PlaceholderText="To" />
-                                        </Grid>
-                                        <TextBlock
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="Leave both dates empty to count today's receipts."
-                                            TextWrapping="Wrap" />
-                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                                            <Button
-                                                Click="ApplyReceiptDateRangeButton_Click"
-                                                Content="Apply"
-                                                Style="{StaticResource AccentButtonStyle}" />
-                                            <Button
-                                                Click="ClearReceiptDateRangeButton_Click"
-                                                Content="Use Today" />
-                                        </StackPanel>
-                                    </StackPanel>
+                                    <sharedControls:Control_Shared_DateRangeFlyout
+                                        Applied="ReceiptDateRange_Applied"
+                                        ApplyButtonText="Apply"
+                                        ApplyCommand="{x:Bind ViewModel.ApplyReceiptDateRangeCommand}"
+                                        EndDate="{x:Bind ViewModel.ReceiptsToDate, Mode=TwoWay}"
+                                        EndPlaceholder="To"
+                                        FooterText="Leave both dates empty to count today's receipts."
+                                        SecondaryButtonText="Use Today"
+                                        SecondaryClicked="ReceiptDateRange_SecondaryClicked"
+                                        SecondaryCommand="{x:Bind ViewModel.ClearReceiptDateRangeCommand}"
+                                        StartDate="{x:Bind ViewModel.ReceiptsFromDate, Mode=TwoWay}"
+                                        StartPlaceholder="From"
+                                        Title="Skids / packages received" />
                                 </Flyout>
                             </Button.Flyout>
                         </Button>

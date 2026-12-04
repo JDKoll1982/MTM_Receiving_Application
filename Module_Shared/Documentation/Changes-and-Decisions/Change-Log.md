@@ -2,13 +2,19 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-04
 - Quick TOC:
-  - Line 7-9: ## 2026-12-01 - Private field naming
+  - Line 13-18: ## 2026-12-04 - Shared date range controls
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-04 - Shared date range controls
+
+- Added `Views/Controls/Control_Shared_DateRangeRow`, the one date range row in the app: an optional caption above each box, two boxes that stretch to the width they are given, and a `to` connector centred in the auto middle column with equal gaps either side.
+- Added `Views/Controls/Control_Shared_DateRangeFlyout`, the one popup body that hosts that row, plus an optional preset area, an optional footer note, the apply action, and an optional secondary action.
+- Each page keeps its own shortcuts through `PresetContent`, so no filter lost a preset; the page code-behind only closes the flyout on `Applied` or `SecondaryClicked`.
 
 ## 2026-12-01 - Private field naming
 

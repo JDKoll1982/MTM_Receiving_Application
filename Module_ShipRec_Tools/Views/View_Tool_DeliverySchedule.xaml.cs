@@ -49,16 +49,8 @@ public sealed partial class View_Tool_DeliverySchedule : Page
 
     // ------------------------------------------------------------------ date range flyout
     /// <summary>Executes the command attached to a flyout button's Tag, then closes the flyout.</summary>
-    private void DateFilterActionButton_Click(object sender, RoutedEventArgs e)
+    private void DateRangeFilter_Applied(object? sender, EventArgs e)
     {
-        if (
-            sender is FrameworkElement { Tag: System.Windows.Input.ICommand command }
-            && command.CanExecute(null)
-        )
-        {
-            command.Execute(null);
-        }
-
         DateRangeFlyout?.Hide();
     }
 

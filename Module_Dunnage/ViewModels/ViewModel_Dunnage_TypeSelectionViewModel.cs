@@ -102,6 +102,9 @@ public partial class ViewModel_dunnage_typeselection : ViewModel_Shared_Base, IR
     private int _currentPage = 1;
 
     [ObservableProperty]
+    private int _selectedPageIndex;
+
+    [ObservableProperty]
     private int _totalPages = 1;
 
     [ObservableProperty]
@@ -278,6 +281,15 @@ public partial class ViewModel_dunnage_typeselection : ViewModel_Shared_Base, IR
     private void LastPage()
     {
         _paginationService.LastPage();
+    }
+
+    public void GoToPageIndex(int pageIndex)
+    {
+        var targetPage = pageIndex + 1;
+        if (targetPage >= 1 && targetPage <= TotalPages && targetPage != _paginationService.CurrentPage)
+        {
+            _paginationService.GoToPage(targetPage);
+        }
     }
 
     #endregion
@@ -880,6 +892,7 @@ public partial class ViewModel_dunnage_typeselection : ViewModel_Shared_Base, IR
     private void UpdatePaginationProperties()
     {
         CurrentPage = _paginationService.CurrentPage;
+        SelectedPageIndex = Math.Max(0, CurrentPage - 1);
         TotalPages = _paginationService.TotalPages;
         CanGoNext = _paginationService.HasNextPage;
         CanGoPrevious = _paginationService.HasPreviousPage;

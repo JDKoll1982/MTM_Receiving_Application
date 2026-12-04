@@ -303,6 +303,11 @@ public sealed partial class View_Receiving_EditMode : UserControl
         DateRangeFlyout?.Hide();
     }
 
+    private void DateRangeFilter_Applied(object? sender, EventArgs e)
+    {
+        DateRangeFlyout?.Hide();
+    }
+
     private async void OnShowColumnChooserRequested(object? sender, EventArgs e)
     {
         await ShowColumnChooserDialogAsync();

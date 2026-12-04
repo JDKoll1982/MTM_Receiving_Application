@@ -13,7 +13,7 @@
     Title="MTM_Receiving_Application"
     mc:Ignorable="d">
     <Window.SystemBackdrop>
-        <MicaBackdrop />
+        <MicaBackdrop Kind="BaseAlt" />
     </Window.SystemBackdrop>
 
     <Grid>
@@ -184,17 +184,19 @@
                 Text="MTM Receiving Application" />
 
             <!--  Search Box  -->
-            <AutoSuggestBox
+            <dev:SearchBox
                 x:Name="TitleBarSearchBox"
                 Grid.Column="5"
-                MaxWidth="600"
+                Width="320"
+                MaxWidth="420"
                 Margin="8,0,8,0"
+                HorizontalAlignment="Center"
                 VerticalAlignment="Center"
+                ConstrainToAppBounds="True"
+                FlyoutPlacement="Bottom"
                 PlaceholderText="Search"
-                QueryIcon="Find"
-                QuerySubmitted="TitleBarSearchBox_QuerySubmitted"
-                SuggestionChosen="TitleBarSearchBox_SuggestionChosen"
-                TextChanged="TitleBarSearchBox_TextChanged" />
+                QueryChanged="TitleBarSearchBox_QueryChanged"
+                ResultInvoked="TitleBarSearchBox_ResultInvoked" />
         </Grid>
 
         <!--
@@ -348,6 +350,7 @@
                         Margin="0,0,0,4"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Center"
+                        CornerRadius="8"
                         IsClosable="True"
                         IsOpen="{x:Bind ViewModel.NotificationService.IsStatusOpen, Mode=TwoWay}"
                         Message="{x:Bind ViewModel.NotificationService.StatusMessage, Mode=OneWay}"

@@ -133,6 +133,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         }
 
         _settingsMenuItems.AddRange(CreateSettingsNavigationItems());
+        PopulateTitleBarSearchResults(string.Empty);
 
         // Configure Frame to use DI for view activation
         if (ContentFrame is not null)
@@ -398,6 +399,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
             }
 
             ApplyScannerHotkey(_isScannerAccessAllowed);
+            PopulateTitleBarSearchResults(TitleBarSearchBox?.QueryText);
         }
         catch (Exception ex)
         {
@@ -1308,6 +1310,12 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
             return;
         }
 
+        if (IsReportingPage(pageType))
+        {
+            ApplyReportingHeaderAccent();
+            return;
+        }
+
         var accent = GetModuleAccent(pageType);
         if (accent?.Fill is not null)
         {
@@ -1386,6 +1394,51 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
             UserPictureBorder.BorderThickness = new Thickness(1);
         }
     }
+
+    /// <summary>
+    /// True for any page in the reporting module, which is the one module whose header is a
+    /// banner rather than a solid accent block.
+    /// </summary>
+    private static bool IsReportingPage(Type? pageType) =>
+        pageType?.FullName?.StartsWith(
+            "MTM_Receiving_Application.Module_Reporting",
+            StringComparison.Ordinal
+        ) == true;
+
+    /// <summary>
+    /// Paints the reports header as a translucent purple-to-indigo gradient card over the
+    /// Mica Alt backdrop. The border drops to the neutral card stroke so the banner reads as
+    /// glass rather than a filled block, while the title stays white for contrast.
+    /// </summary>
+    private void ApplyReportingHeaderAccent()
+    {
+        if (HeaderBarBorder is null)
+        {
+            return;
+        }
+
+        HeaderBarBorder.Background =
+            ResolveAppBrushAsBrush("ReportingHeaderGradientBrush")
+            ?? ResolveAppBrush("ReportingAccentBrush");
+        HeaderBarBorder.BorderBrush = ResolveAppBrush("CardStrokeColorDefaultBrush");
+        HeaderBarBorder.BorderThickness = new Thickness(1);
+
+        PageTitleTextBlock.Foreground = new SolidColorBrush(Colors.White);
+        HeaderBackButton.BorderBrush = new SolidColorBrush(
+            ColorHelper.FromArgb(64, 255, 255, 255)
+        );
+        if (HeaderBackButtonIcon is not null)
+        {
+            HeaderBackButtonIcon.Foreground = new SolidColorBrush(Colors.White);
+        }
+
+        ApplyUserCardAccentBorder(ResolveThemeAwareBrush("ReportingAccentBorderBrush"));
+        UserMenuButton.Background = new SolidColorBrush(Colors.Transparent);
+        UserDisplayTextBlock.Foreground = new SolidColorBrush(Colors.White);
+    }
+
+    private static Brush? ResolveAppBrushAsBrush(string key) =>
+        App.Current.Resources[key] as Brush;
 
     /// <summary>
     /// Resolves a theme-aware accent border brush from the app theme

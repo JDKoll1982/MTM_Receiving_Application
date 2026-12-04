@@ -169,72 +169,67 @@
                         <FontIcon Glyph="&#xE787;" />
                         <Button.Flyout>
                             <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
-                                <StackPanel MinWidth="330" Padding="8" Spacing="{StaticResource SpacingDefault}">
-                                    <!--  Start / End date pickers  -->
-                                    <Grid ColumnSpacing="{StaticResource SpacingSnug}">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <CalendarDatePicker
-                                            Grid.Column="0"
-                                            Width="112"
-                                            Date="{x:Bind ViewModel.FilterStartDate, Mode=TwoWay}"
-                                            PlaceholderText="{x:Bind ViewModel.GetPlaceholder('Field.StartDate'), Mode=OneWay}" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            Text="{x:Bind ViewModel.EditModeToText, Mode=OneWay}" />
-                                        <CalendarDatePicker
-                                            Grid.Column="2"
-                                            Width="112"
-                                            Date="{x:Bind ViewModel.FilterEndDate, Mode=TwoWay}"
-                                            PlaceholderText="{x:Bind ViewModel.GetPlaceholder('Field.EndDate'), Mode=OneWay}" />
-                                    </Grid>
-
-                                    <!--  Quick date presets  -->
-                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                                        <Button
-                                            Background="{x:Bind ViewModel.TodayFilterButtonBackground, Mode=OneWay}"
-                                            Click="DateFilterActionButton_Click"
-                                            Content="Today"
-                                            Tag="{x:Bind ViewModel.SetFilterTodayCommand}"
-                                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterToday'), Mode=OneWay}" />
-                                        <Button
-                                            Background="{x:Bind ViewModel.YesterdayFilterButtonBackground, Mode=OneWay}"
-                                            Click="DateFilterActionButton_Click"
-                                            Content="Yesterday"
-                                            Tag="{x:Bind ViewModel.SetFilterYesterdayCommand}"
-                                            ToolTipService.ToolTip="Filter to yesterday" />
-                                        <Button
-                                            Background="{x:Bind ViewModel.ThisWeekFilterButtonBackground, Mode=OneWay}"
-                                            Click="DateFilterActionButton_Click"
-                                            Content="Week"
-                                            Tag="{x:Bind ViewModel.SetFilterThisWeekCommand}"
-                                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterThisWeek'), Mode=OneWay}" />
-                                        <Button
-                                            Background="{x:Bind ViewModel.ThisQuarterFilterButtonBackground, Mode=OneWay}"
-                                            Click="DateFilterActionButton_Click"
-                                            Content="Quarter"
-                                            Tag="{x:Bind ViewModel.SetFilterThisQuarterCommand}"
-                                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterThisQuarter'), Mode=OneWay}" />
-                                        <Button
-                                            Background="{x:Bind ViewModel.ShowAllFilterButtonBackground, Mode=OneWay}"
-                                            Click="DateFilterActionButton_Click"
-                                            Content="All"
-                                            Tag="{x:Bind ViewModel.SetFilterShowAllCommand}"
-                                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ClearFilters'), Mode=OneWay}" />
-                                    </StackPanel>
-
-                                    <!--  Apply a custom range  -->
-                                    <Button
-                                        HorizontalAlignment="Stretch"
-                                        Click="DateFilterActionButton_Click"
-                                        Content="Apply Date Range"
-                                        Tag="{x:Bind ViewModel.SearchByDateCommand}"
-                                        ToolTipService.ToolTip="Search by date range" />
-                                </StackPanel>
+                                <sharedControls:Control_Shared_DateRangeFlyout
+                                    Applied="DateRangeFilter_Applied"
+                                    ApplyButtonText="Apply Date Range"
+                                    ApplyCommand="{x:Bind ViewModel.SearchByDateCommand}"
+                                    ConnectorText="{x:Bind ViewModel.EditModeToText, Mode=OneWay}"
+                                    EndDate="{x:Bind ViewModel.FilterEndDate, Mode=TwoWay}"
+                                    EndPlaceholder="{x:Bind ViewModel.GetPlaceholder('Field.EndDate'), Mode=OneWay}"
+                                    StartDate="{x:Bind ViewModel.FilterStartDate, Mode=TwoWay}"
+                                    StartPlaceholder="{x:Bind ViewModel.GetPlaceholder('Field.StartDate'), Mode=OneWay}">
+                                    <!--  Quick date presets: content-sized buttons spread edge to edge  -->
+                                    <sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
+                                        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button
+                                                Grid.Column="0"
+                                                Background="{x:Bind ViewModel.TodayFilterButtonBackground, Mode=OneWay}"
+                                                Click="DateFilterActionButton_Click"
+                                                Content="Today"
+                                                Tag="{x:Bind ViewModel.SetFilterTodayCommand}"
+                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterToday'), Mode=OneWay}" />
+                                            <Button
+                                                Grid.Column="2"
+                                                Background="{x:Bind ViewModel.YesterdayFilterButtonBackground, Mode=OneWay}"
+                                                Click="DateFilterActionButton_Click"
+                                                Content="Yesterday"
+                                                Tag="{x:Bind ViewModel.SetFilterYesterdayCommand}"
+                                                ToolTipService.ToolTip="Filter to yesterday" />
+                                            <Button
+                                                Grid.Column="4"
+                                                Background="{x:Bind ViewModel.ThisWeekFilterButtonBackground, Mode=OneWay}"
+                                                Click="DateFilterActionButton_Click"
+                                                Content="Week"
+                                                Tag="{x:Bind ViewModel.SetFilterThisWeekCommand}"
+                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterThisWeek'), Mode=OneWay}" />
+                                            <Button
+                                                Grid.Column="6"
+                                                Background="{x:Bind ViewModel.ThisQuarterFilterButtonBackground, Mode=OneWay}"
+                                                Click="DateFilterActionButton_Click"
+                                                Content="Quarter"
+                                                Tag="{x:Bind ViewModel.SetFilterThisQuarterCommand}"
+                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterThisQuarter'), Mode=OneWay}" />
+                                            <Button
+                                                Grid.Column="8"
+                                                Background="{x:Bind ViewModel.ShowAllFilterButtonBackground, Mode=OneWay}"
+                                                Click="DateFilterActionButton_Click"
+                                                Content="All"
+                                                Tag="{x:Bind ViewModel.SetFilterShowAllCommand}"
+                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ClearFilters'), Mode=OneWay}" />
+                                        </Grid>
+                                    </sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
+                                </sharedControls:Control_Shared_DateRangeFlyout>
                             </Flyout>
                         </Button.Flyout>
                     </Button>

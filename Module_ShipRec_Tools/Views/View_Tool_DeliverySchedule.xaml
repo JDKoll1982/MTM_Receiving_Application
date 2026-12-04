@@ -6,6 +6,7 @@
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     mc:Ignorable="d">
 
     <Page.Resources>
@@ -50,36 +51,14 @@
                     </StackPanel>
                     <Button.Flyout>
                         <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
-                            <StackPanel MinWidth="320" Padding="8" Spacing="{StaticResource SpacingDefault}">
-                                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <CalendarDatePicker
-                                        Grid.Column="0"
-                                        Width="112"
-                                        Date="{x:Bind ViewModel.FromDate, Mode=TwoWay}"
-                                        PlaceholderText="From" />
-                                    <TextBlock
-                                        Grid.Column="1"
-                                        VerticalAlignment="Center"
-                                        Text="to" />
-                                    <CalendarDatePicker
-                                        Grid.Column="2"
-                                        Width="112"
-                                        Date="{x:Bind ViewModel.ToDate, Mode=TwoWay}"
-                                        PlaceholderText="To" />
-                                </Grid>
-                                <Button
-                                    HorizontalAlignment="Stretch"
-                                    Click="DateFilterActionButton_Click"
-                                    Content="Apply Date Range"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    Tag="{x:Bind ViewModel.SearchCommand}"
-                                    ToolTipService.ToolTip="Run search with the selected date range" />
-                            </StackPanel>
+                            <sharedControls:Control_Shared_DateRangeFlyout
+                                Applied="DateRangeFilter_Applied"
+                                ApplyButtonText="Apply Date Range"
+                                ApplyCommand="{x:Bind ViewModel.SearchCommand}"
+                                EndDate="{x:Bind ViewModel.ToDate, Mode=TwoWay}"
+                                EndPlaceholder="To"
+                                StartDate="{x:Bind ViewModel.FromDate, Mode=TwoWay}"
+                                StartPlaceholder="From" />
                         </Flyout>
                     </Button.Flyout>
                 </Button>

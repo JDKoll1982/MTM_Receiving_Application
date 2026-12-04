@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
@@ -21,12 +22,23 @@ using Windows.ApplicationModel.DataTransfer;
 
 namespace MTM_Receiving_Application.Module_Reporting.ViewModels;
 
-public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
+public partial class ViewModel_Reporting_Main
+    : ViewModel_Shared_Base,
+        IViewModel_HeaderStepBarProvider
 {
     private const string CustomDateRangePreset = "Custom";
     private const string YesterdayDateRangePreset = "Yesterday";
     private const string TodayDateRangePreset = "Today";
     private const string ThisWeekDateRangePreset = "This Week";
+
+    private static readonly string[] s_headerStepLabels =
+    [
+        "Select Date",
+        "Choose Areas",
+        "Generate Report",
+    ];
+
+    private bool _isSyncingSelectAll;
 
     private readonly IService_Reporting _reportingService;
     private readonly IService_ReportingClipboard _reportingClipboard;
@@ -44,9 +56,11 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
     public event EventHandler? PreviewRequested;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DateRangeButtonText))]
     private DateTimeOffset? _startDate = DateTimeOffset.Now.AddDays(-7);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DateRangeButtonText))]
     private DateTimeOffset? _endDate = DateTimeOffset.Now;
 
     [ObservableProperty]
@@ -60,6 +74,9 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
 
     [ObservableProperty]
     private bool _isVolvoChecked;
+
+    [ObservableProperty]
+    private bool _isAllSelected;
 
     [ObservableProperty]
     private bool _isReceivingEnabled = true;
@@ -102,6 +119,9 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
     private bool _isRowDisplayModeSettingsExpanded;
 
     [ObservableProperty]
+    private string _selectedOptionsModuleName = "Receiving";
+
+    [ObservableProperty]
     private Model_ReportingPreviewModuleCard? _receivingPreviewModuleCard;
 
     [ObservableProperty]
@@ -138,27 +158,27 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
 
     public IReadOnlyList<Model_ReportingPreviewRowDisplayModeOption> RowDisplayModeOptions { get; } =
     [
-        new() { Value = Enum_ReportingPreviewRowDisplayMode.RawRows, Label = "Show Every Row" },
+        new() { Value = Enum_ReportingPreviewRowDisplayMode.RawRows, Label = "Every row as recorded" },
         new()
         {
             Value = Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersEntireDateRange,
-            Label = "Unique Part Numbers - Entire Date Range",
+            Label = "One row per part number (all dates)",
         },
         new()
         {
             Value =
                 Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersAndLotNumbersEntireDateRange,
-            Label = "Unique Part Numbers And Lot Numbers - Entire Date Range",
+            Label = "One row per part number and lot (all dates)",
         },
         new()
         {
             Value = Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersPerDay,
-            Label = "Unique Part Numbers - Per Day",
+            Label = "One row per part number (each day)",
         },
         new()
         {
             Value = Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersAndLotNumbersPerDay,
-            Label = "Unique Part Numbers And Lot Numbers - Per Day",
+            Label = "One row per part number and lot (each day)",
         },
     ];
 
@@ -194,15 +214,15 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         SelectedRowDisplayMode switch
         {
             Enum_ReportingPreviewRowDisplayMode.RawRows =>
-                "Keeps the current raw transaction-row view for each selected module.",
+                "Shows every row exactly as it was recorded.",
             Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersEntireDateRange =>
-                "Combines rows by part number across the full selected date range.",
+                "Adds the rows together for each part number over all the dates you picked.",
             Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersAndLotNumbersEntireDateRange =>
-                "Combines rows by part number and lot across the full selected date range.",
+                "Adds the rows together for each part number and lot over all the dates you picked.",
             Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersPerDay =>
-                "Combines rows by part number inside each created-date bucket.",
+                "Adds the rows together for each part number, one day at a time.",
             Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersAndLotNumbersPerDay =>
-                "Combines rows by part number and lot inside each created-date bucket.",
+                "Adds the rows together for each part number and lot, one day at a time.",
             _ => string.Empty,
         };
 
@@ -317,7 +337,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         {
             IsBusy = true;
             NotifyActionCommands();
-            ShowStatus("Checking data availability...", InfoBarSeverity.Informational);
+            ShowStatus("Checking what was recorded on these dates...", InfoBarSeverity.Informational);
 
             var result = await _reportingService.CheckAvailabilityAsync(
                 (StartDate ?? DateTimeOffset.Now.AddDays(-7)).DateTime,
@@ -352,8 +372,8 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
                 var totalCount = ReceivingCount + DunnageCount + VolvoCount;
                 ShowStatus(
                     totalCount == 0
-                        ? "No report data found for the selected date range"
-                        : $"Found {totalCount} total records",
+                        ? "Nothing was recorded on these dates"
+                        : $"Found {totalCount} records",
                     totalCount == 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success
                 );
             }
@@ -362,7 +382,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
                 ClearPreviewState();
                 ResetAvailabilityState();
                 ShowStatus(
-                    result.ErrorMessage ?? "Failed to check availability",
+                    result.ErrorMessage ?? "Could not check these dates",
                     InfoBarSeverity.Error
                 );
             }
@@ -372,7 +392,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
             _logger.LogError($"Error checking availability: {ex.Message}", ex);
             ClearPreviewState();
             ResetAvailabilityState();
-            ShowStatus("Error checking data availability", InfoBarSeverity.Error);
+            ShowStatus("Could not check these dates", InfoBarSeverity.Error);
         }
         finally
         {
@@ -393,7 +413,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         if (selectedModules.Count == 0)
         {
             ShowStatus(
-                "Select at least one module before generating a report.",
+                "Tick at least one area before creating the report.",
                 InfoBarSeverity.Warning
             );
             return;
@@ -403,7 +423,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         {
             IsBusy = true;
             NotifyActionCommands();
-            ShowStatus("Generating report preview...", InfoBarSeverity.Informational);
+            ShowStatus("Building the report...", InfoBarSeverity.Informational);
 
             var sections = new List<Model_ReportSection>();
 
@@ -414,7 +434,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
                 {
                     ClearPreviewState();
                     ShowStatus(
-                        result.ErrorMessage ?? $"Failed to load {module.ModuleName} data",
+                        result.ErrorMessage ?? $"Could not load {module.ModuleName}",
                         InfoBarSeverity.Error
                     );
                     return;
@@ -436,7 +456,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
             {
                 ClearPreviewState();
                 ShowStatus(
-                    summaryTablesResult.ErrorMessage ?? "Failed to build report summaries",
+                    summaryTablesResult.ErrorMessage ?? "Could not add up the totals",
                     InfoBarSeverity.Error
                 );
                 return;
@@ -448,14 +468,14 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
             if (PreviewSections.Count == 0)
             {
                 ShowStatus(
-                    "No report data found for the selected modules and date range.",
+                    "Nothing was recorded for the areas and dates you picked.",
                     InfoBarSeverity.Warning
                 );
                 return;
             }
 
             ShowStatus(
-                $"Prepared preview for {PreviewSections.Count} selected module(s)",
+                $"Showing {PreviewSections.Count} area(s)",
                 InfoBarSeverity.Success
             );
             PreviewRequested?.Invoke(this, EventArgs.Empty);
@@ -464,7 +484,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         {
             _logger.LogError($"Error generating reports: {ex.Message}", ex);
             ClearPreviewState();
-            ShowStatus("Error generating report preview", InfoBarSeverity.Error);
+            ShowStatus("Could not build the report", InfoBarSeverity.Error);
         }
         finally
         {
@@ -480,6 +500,117 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
     /// </summary>
     public string ReportDocumentTitle => $"End of Day Report for {GetDateRangeText()}";
 
+    /// <summary>The days the report covers, shown on the button that opens the date flyout.</summary>
+    public string DateRangeButtonText => GetDateRangeText();
+
+    /// <summary>The shell header draws these steps while the report is being set up.</summary>
+    public IReadOnlyList<string> HeaderStepBarSteps => s_headerStepLabels;
+
+    /// <inheritdoc />
+    public bool IsHeaderStepBarVisible => true;
+
+    /// <summary>
+    /// Choosing the areas is step two: the dates have been picked, the report has not been made.
+    /// </summary>
+    public int HeaderStepBarIndex => PreviewSections.Count > 0 ? 2 : 1;
+
+    /// <summary>Records the current ticks will put in the report.</summary>
+    public int TotalSelectedRecords =>
+        (IsReceivingChecked && IsReceivingEnabled ? ReceivingCount : 0)
+        + (IsDunnageChecked && IsDunnageEnabled ? DunnageCount : 0)
+        + (IsVolvoChecked && IsVolvoEnabled ? VolvoCount : 0);
+
+    /// <summary>How many areas are ticked and have records.</summary>
+    public int SelectedAreaCount =>
+        (IsReceivingChecked && IsReceivingEnabled ? 1 : 0)
+        + (IsDunnageChecked && IsDunnageEnabled ? 1 : 0)
+        + (IsVolvoChecked && IsVolvoEnabled ? 1 : 0);
+
+    /// <summary>The live total shown under the area cards.</summary>
+    public string TotalSelectedSummary =>
+        $"Total Selected: {TotalSelectedRecords} records across {SelectedAreaCount} "
+        + (SelectedAreaCount == 1 ? "area" : "areas");
+
+    /// <summary>How many areas the report on screen covers.</summary>
+    public int ReportAreaCount => IncludedPreviewModuleCards.Count;
+
+    /// <summary>Banner text on the report view, kept until the operator leaves the report.</summary>
+    public string ReportSummaryBannerText => $"Showing {ReportAreaCount} area(s)";
+
+    public bool IsReportSummaryBannerOpen => ReportAreaCount > 0;
+
+    /// <summary>The card whose sort and column settings the options dialog edits.</summary>
+    public Model_ReportingPreviewModuleCard? SelectedOptionsModuleCard =>
+        SelectedOptionsModuleName switch
+        {
+            "Dunnage" => DunnagePreviewModuleCard,
+            "Volvo" => VolvoPreviewModuleCard,
+            _ => ReceivingPreviewModuleCard,
+        };
+
+    public bool IsOptionsReceivingSelected
+    {
+        get => SelectedOptionsModuleName == "Receiving";
+        set
+        {
+            if (value)
+            {
+                SelectedOptionsModuleName = "Receiving";
+            }
+        }
+    }
+
+    public bool IsOptionsDunnageSelected
+    {
+        get => SelectedOptionsModuleName == "Dunnage";
+        set
+        {
+            if (value)
+            {
+                SelectedOptionsModuleName = "Dunnage";
+            }
+        }
+    }
+
+    public bool IsOptionsVolvoSelected
+    {
+        get => SelectedOptionsModuleName == "Volvo";
+        set
+        {
+            if (value)
+            {
+                SelectedOptionsModuleName = "Volvo";
+            }
+        }
+    }
+
+    partial void OnSelectedOptionsModuleNameChanged(string value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(SelectedOptionsModuleCard));
+        OnPropertyChanged(nameof(IsOptionsReceivingSelected));
+        OnPropertyChanged(nameof(IsOptionsDunnageSelected));
+        OnPropertyChanged(nameof(IsOptionsVolvoSelected));
+    }
+
+    partial void OnReceivingPreviewModuleCardChanged(Model_ReportingPreviewModuleCard? value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(SelectedOptionsModuleCard));
+    }
+
+    partial void OnDunnagePreviewModuleCardChanged(Model_ReportingPreviewModuleCard? value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(SelectedOptionsModuleCard));
+    }
+
+    partial void OnVolvoPreviewModuleCardChanged(Model_ReportingPreviewModuleCard? value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(SelectedOptionsModuleCard));
+    }
+
     private bool CanGenerateReports() => !IsBusy && GetSelectedModules().Any();
 
     [RelayCommand(CanExecute = nameof(CanCopyEmail))]
@@ -494,7 +625,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         {
             IsBusy = true;
             NotifyActionCommands();
-            ShowStatus("Copying formatted report...", InfoBarSeverity.Informational);
+            ShowStatus("Copying the report text...", InfoBarSeverity.Informational);
 
             var formatResult = await _reportingService.FormatForEmailAsync(
                 IncludedPreviewModuleCards.ToList(),
@@ -503,7 +634,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
 
             if (!formatResult.IsSuccess || formatResult.Data == null)
             {
-                ShowStatus(formatResult.ErrorMessage ?? "Formatting failed", InfoBarSeverity.Error);
+                ShowStatus(formatResult.ErrorMessage ?? "Could not put the report together", InfoBarSeverity.Error);
                 return;
             }
 
@@ -511,20 +642,20 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
             if (!clipboardResult.IsSuccess || clipboardResult.Data == null)
             {
                 ShowStatus(
-                    clipboardResult.ErrorMessage ?? "Failed to prepare clipboard content",
+                    clipboardResult.ErrorMessage ?? "Could not copy the report text",
                     InfoBarSeverity.Error
                 );
                 return;
             }
 
             Clipboard.SetContent(clipboardResult.Data);
-            ShowStatus("Formatted report copied to clipboard", InfoBarSeverity.Success);
+            ShowStatus("Report text copied", InfoBarSeverity.Success);
             _logger.LogInfo("Formatted report copied to clipboard");
         }
         catch (Exception ex)
         {
             _logger.LogError($"Error copying email format: {ex.Message}", ex);
-            ShowStatus("Error copying formatted report", InfoBarSeverity.Error);
+            ShowStatus("Could not copy the report text", InfoBarSeverity.Error);
         }
         finally
         {
@@ -549,14 +680,14 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
     {
         if (IsBusy)
         {
-            return Model_Dao_Result_Factory.Failure<string>("A report action is already running.");
+            return Model_Dao_Result_Factory.Failure<string>("The report is already working. Wait for it to finish.");
         }
 
         try
         {
             IsBusy = true;
             NotifyActionCommands();
-            ShowStatus("Creating report PDF...", InfoBarSeverity.Informational);
+            ShowStatus("Saving the PDF...", InfoBarSeverity.Informational);
 
             var folderPath = await _reportingSettings.GetPdfSaveFolderAsync();
             var pdfResult = await _reportingOutput.WriteReportPdfAsync(
@@ -571,13 +702,13 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
             if (!pdfResult.IsSuccess || string.IsNullOrWhiteSpace(pdfResult.Data))
             {
                 ShowStatus(
-                    pdfResult.ErrorMessage ?? "Failed to create the report PDF.",
+                    pdfResult.ErrorMessage ?? "Could not save the PDF.",
                     InfoBarSeverity.Error
                 );
                 return pdfResult;
             }
 
-            ShowStatus($"Report saved to {pdfResult.Data}", InfoBarSeverity.Success);
+            ShowStatus($"PDF saved to {pdfResult.Data}", InfoBarSeverity.Success);
             _logger.LogInfo($"Report PDF saved to {pdfResult.Data}");
 
             await RevealSavedReportAsync(pdfResult.Data);
@@ -586,10 +717,10 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         catch (Exception ex)
         {
             _logger.LogError($"Error saving report PDF: {ex.Message}", ex);
-            ShowStatus("Error saving report PDF", InfoBarSeverity.Error);
+            ShowStatus("Could not save the PDF", InfoBarSeverity.Error);
 
             return Model_Dao_Result_Factory.Failure<string>(
-                $"Failed to save the report PDF: {ex.Message}",
+                $"Could not save the PDF: {ex.Message}",
                 ex
             );
         }
@@ -610,7 +741,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         if (!revealResult.IsSuccess)
         {
             ShowStatus(
-                $"{revealResult.ErrorMessage} The report is at {filePath}.",
+                $"{revealResult.ErrorMessage} The report is in this folder: {filePath}.",
                 InfoBarSeverity.Warning
             );
         }
@@ -628,19 +759,19 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
             exception,
             nameof(ViewModel_Reporting_Main)
         );
-        ShowStatus($"Could not save the report PDF: {exception.Message}", InfoBarSeverity.Error);
+        ShowStatus($"Could not save the PDF: {exception.Message}", InfoBarSeverity.Error);
     }
 
     [RelayCommand(CanExecute = nameof(CanCopyToRecipients))]
     private async Task CopyToRecipientsAsync()
     {
-        await CopyRecipientsAsync(ToRecipients, "To", "To recipients copied to clipboard");
+        await CopyRecipientsAsync(ToRecipients, "To", "The To addresses were copied");
     }
 
     [RelayCommand(CanExecute = nameof(CanCopyCcRecipients))]
     private async Task CopyCcRecipientsAsync()
     {
-        await CopyRecipientsAsync(CcRecipients, "CC", "CC recipients copied to clipboard");
+        await CopyRecipientsAsync(CcRecipients, "CC", "The CC addresses were copied");
     }
 
     [RelayCommand]
@@ -667,7 +798,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
             if (string.IsNullOrWhiteSpace(recipients))
             {
                 ShowStatus(
-                    $"No {recipientType} recipients are configured.",
+                    $"No {recipientType} addresses are set up.",
                     InfoBarSeverity.Warning
                 );
                 return;
@@ -682,7 +813,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         catch (Exception ex)
         {
             _logger.LogError($"Error copying {recipientType} recipients: {ex.Message}", ex);
-            ShowStatus($"Error copying {recipientType} recipients", InfoBarSeverity.Error);
+            ShowStatus($"Could not copy the {recipientType} addresses", InfoBarSeverity.Error);
         }
         finally
         {
@@ -697,13 +828,37 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         IsOptionsOpen = false;
     }
 
+    /// <summary>Switches every changeable column on, or off when they are all already on.</summary>
+    [RelayCommand]
+    private void ToggleAllOptionsColumns()
+    {
+        var card = SelectedOptionsModuleCard;
+        if (card is null)
+        {
+            return;
+        }
+
+        card.SetAllColumnsIncluded(!card.HasAllColumnsIncluded);
+    }
+
+    /// <summary>
+    /// Puts the options dialog back to its starting state: every row as recorded, the original
+    /// row order, and every column that may change switched back on.
+    /// </summary>
+    [RelayCommand]
+    private void ResetOptionsToDefaults()
+    {
+        SelectedRowDisplayMode = Enum_ReportingPreviewRowDisplayMode.RawRows;
+        SelectedOptionsModuleCard?.ResetOptionsToDefaults();
+    }
+
     private IEnumerable<SelectedModuleRequest> GetSelectedModules()
     {
         if (IsReceivingChecked && IsReceivingEnabled)
         {
             yield return new SelectedModuleRequest(
                 "Receiving",
-                "Detailed receiving rows captured for the selected date range.",
+                "Every receiving row for the dates you picked.",
                 () =>
                     _reportingService.GetReceivingHistoryAsync(
                         (StartDate ?? DateTimeOffset.Now.AddDays(-7)).DateTime,
@@ -716,7 +871,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         {
             yield return new SelectedModuleRequest(
                 "Dunnage",
-                "Detailed non-inventoried labels activity captured for the selected date range.",
+                "Every non-inventoried label for the dates you picked.",
                 () =>
                     _reportingService.GetDunnageHistoryAsync(
                         (StartDate ?? DateTimeOffset.Now.AddDays(-7)).DateTime,
@@ -729,7 +884,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         {
             yield return new SelectedModuleRequest(
                 "Volvo",
-                "Detailed Volvo activity captured for the selected date range.",
+                "Every Volvo shipment for the dates you picked.",
                 () =>
                     _reportingService.GetVolvoHistoryAsync(
                         (StartDate ?? DateTimeOffset.Now.AddDays(-7)).DateTime,
@@ -783,7 +938,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         RefreshIncludedPreviewModuleCards();
 
         UpdatePreviewLayout();
-        PreviewSummaryTitle = $"End of Day Report Preview for {GetDateRangeText()}";
+        PreviewSummaryTitle = $"Report for {GetDateRangeText()}";
         CopyEmailFormatCommand.NotifyCanExecuteChanged();
     }
 
@@ -1412,7 +1567,7 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
         ClearPreviewState();
         ResetAvailabilityState();
         ShowStatus(
-            "Date range changed. Check availability to refresh the report options.",
+            "Dates changed. Check these dates again to refresh the totals.",
             InfoBarSeverity.Informational
         );
     }
@@ -1554,34 +1709,123 @@ public partial class ViewModel_Reporting_Main : ViewModel_Shared_Base
     partial void OnIsReceivingEnabledChanged(bool value)
     {
         GenerateReportsCommand.NotifyCanExecuteChanged();
+        SyncSelectAllFromAreas();
     }
 
     partial void OnIsDunnageEnabledChanged(bool value)
     {
         GenerateReportsCommand.NotifyCanExecuteChanged();
+        SyncSelectAllFromAreas();
     }
 
     partial void OnIsVolvoEnabledChanged(bool value)
     {
         GenerateReportsCommand.NotifyCanExecuteChanged();
+        SyncSelectAllFromAreas();
     }
 
     partial void OnIsReceivingCheckedChanged(bool value)
     {
         SyncPreviewModuleSelection("Receiving", value);
         GenerateReportsCommand.NotifyCanExecuteChanged();
+        SyncSelectAllFromAreas();
     }
 
     partial void OnIsDunnageCheckedChanged(bool value)
     {
         SyncPreviewModuleSelection("Dunnage", value);
         GenerateReportsCommand.NotifyCanExecuteChanged();
+        SyncSelectAllFromAreas();
     }
 
     partial void OnIsVolvoCheckedChanged(bool value)
     {
         SyncPreviewModuleSelection("Volvo", value);
         GenerateReportsCommand.NotifyCanExecuteChanged();
+        SyncSelectAllFromAreas();
+    }
+
+    partial void OnReceivingCountChanged(int value) => NotifySelectionSummaryChanged();
+
+    partial void OnDunnageCountChanged(int value) => NotifySelectionSummaryChanged();
+
+    partial void OnVolvoCountChanged(int value) => NotifySelectionSummaryChanged();
+
+    partial void OnPreviewSectionsChanged(ObservableCollection<Model_ReportSection> value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(HeaderStepBarIndex));
+    }
+
+    partial void OnIncludedPreviewModuleCardsChanged(
+        ObservableCollection<Model_ReportingPreviewModuleCard> value
+    )
+    {
+        _ = value;
+        OnPropertyChanged(nameof(ReportAreaCount));
+        OnPropertyChanged(nameof(ReportSummaryBannerText));
+        OnPropertyChanged(nameof(IsReportSummaryBannerOpen));
+    }
+
+    /// <summary>Ticks or unticks every area that has records, from the toolbar toggle.</summary>
+    partial void OnIsAllSelectedChanged(bool value)
+    {
+        if (_isSyncingSelectAll)
+        {
+            return;
+        }
+
+        if (!IsReceivingEnabled && !IsDunnageEnabled && !IsVolvoEnabled)
+        {
+            _isSyncingSelectAll = true;
+            IsAllSelected = false;
+            _isSyncingSelectAll = false;
+            return;
+        }
+
+        _isSyncingSelectAll = true;
+
+        if (IsReceivingEnabled)
+        {
+            IsReceivingChecked = value;
+        }
+
+        if (IsDunnageEnabled)
+        {
+            IsDunnageChecked = value;
+        }
+
+        if (IsVolvoEnabled)
+        {
+            IsVolvoChecked = value;
+        }
+
+        _isSyncingSelectAll = false;
+        NotifySelectionSummaryChanged();
+    }
+
+    private void SyncSelectAllFromAreas()
+    {
+        if (!_isSyncingSelectAll)
+        {
+            var allSelected =
+                (!IsReceivingEnabled || IsReceivingChecked)
+                && (!IsDunnageEnabled || IsDunnageChecked)
+                && (!IsVolvoEnabled || IsVolvoChecked);
+
+            _isSyncingSelectAll = true;
+            IsAllSelected = allSelected;
+            _isSyncingSelectAll = false;
+        }
+
+        NotifySelectionSummaryChanged();
+    }
+
+    private void NotifySelectionSummaryChanged()
+    {
+        OnPropertyChanged(nameof(TotalSelectedRecords));
+        OnPropertyChanged(nameof(SelectedAreaCount));
+        OnPropertyChanged(nameof(TotalSelectedSummary));
     }
 
     partial void OnSelectedRowDisplayModeChanged(Enum_ReportingPreviewRowDisplayMode value)

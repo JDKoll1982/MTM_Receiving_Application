@@ -7,6 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Receiving_Application.Module_Volvo.Models"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     Loaded="OnPageLoaded"
     mc:Ignorable="d">
     <Grid Padding="24" RowSpacing="16">
@@ -43,9 +44,8 @@
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="8">
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -54,34 +54,28 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <CalendarDatePicker
+                <sharedControls:Control_Shared_DateRangeRow
                     Grid.Column="0"
-                    Width="200"
-                    Date="{x:Bind ViewModel.StartDate, Mode=TwoWay}"
-                    Header="Start Date" />
-
-                <CalendarDatePicker
-                    Grid.Column="1"
-                    Width="200"
-                    Date="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
-                    Header="End Date" />
+                    MinWidth="412"
+                    EndDate="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
+                    StartDate="{x:Bind ViewModel.StartDate, Mode=TwoWay}" />
 
                 <ComboBox
-                    Grid.Column="2"
+                    Grid.Column="1"
                     Width="190"
                     Header="Status"
                     ItemsSource="{x:Bind ViewModel.StatusOptions}"
                     SelectedItem="{x:Bind ViewModel.StatusFilter, Mode=TwoWay}" />
 
                 <Button
-                    Grid.Column="4"
+                    Grid.Column="3"
                     VerticalAlignment="Bottom"
                     Command="{x:Bind ViewModel.FilterCommand}"
                     Content="Filter"
                     Style="{StaticResource AccentButtonStyle}" />
 
                 <Rectangle
-                    Grid.Column="5"
+                    Grid.Column="4"
                     Width="1"
                     Height="24"
                     Margin="4,0"
@@ -89,7 +83,7 @@
                     Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
 
                 <Button
-                    Grid.Column="6"
+                    Grid.Column="5"
                     Width="34"
                     Height="34"
                     Padding="0"

@@ -168,7 +168,7 @@ public sealed class ViewModel_Reporting_MainTests
 
         viewModel
             .SelectedRowDisplayModeExplanation.Should()
-            .Be("Combines rows by part number and lot across the full selected date range.");
+            .Be("Adds the rows together for each part number and lot over all the dates you picked.");
     }
 
     [Fact]
@@ -460,6 +460,65 @@ public sealed class ViewModel_Reporting_MainTests
 
         method.Should().NotBeNull();
         method!.Invoke(viewModel, [previewModuleCard]);
+    }
+
+    [Fact]
+    public void IsAllSelected_ShouldTickEveryAreaWithRecords_WhenItIsTurnedOn()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.ReceivingCount = 40;
+        viewModel.DunnageCount = 16;
+        viewModel.VolvoCount = 2;
+        viewModel.IsReceivingEnabled = true;
+        viewModel.IsDunnageEnabled = true;
+        viewModel.IsVolvoEnabled = true;
+
+        viewModel.IsAllSelected = true;
+
+        viewModel.IsReceivingChecked.Should().BeTrue();
+        viewModel.IsDunnageChecked.Should().BeTrue();
+        viewModel.IsVolvoChecked.Should().BeTrue();
+    }
+
+    [Fact]
+    public void IsAllSelected_ShouldUntickEveryArea_WhenItIsTurnedOff()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.ReceivingCount = 40;
+        viewModel.DunnageCount = 16;
+        viewModel.VolvoCount = 2;
+        viewModel.IsReceivingEnabled = true;
+        viewModel.IsDunnageEnabled = true;
+        viewModel.IsVolvoEnabled = true;
+        viewModel.IsAllSelected = true;
+
+        viewModel.IsAllSelected = false;
+
+        viewModel.IsReceivingChecked.Should().BeFalse();
+        viewModel.IsDunnageChecked.Should().BeFalse();
+        viewModel.IsVolvoChecked.Should().BeFalse();
+    }
+
+    [Fact]
+    public void TotalSelectedSummary_ShouldCountOnlyTickedAreas_WhenOneAreaIsUnticked()
+    {
+        var viewModel = CreateViewModel();
+        viewModel.ReceivingCount = 40;
+        viewModel.DunnageCount = 16;
+        viewModel.VolvoCount = 2;
+        viewModel.IsReceivingEnabled = true;
+        viewModel.IsDunnageEnabled = true;
+        viewModel.IsVolvoEnabled = true;
+        viewModel.IsAllSelected = true;
+
+        viewModel.IsVolvoChecked = false;
+
+        viewModel.TotalSelectedRecords.Should().Be(56);
+        viewModel.SelectedAreaCount.Should().Be(2);
+        viewModel
+            .TotalSelectedSummary.Should()
+            .Be("Total Selected: 56 records across 2 areas");
+        viewModel.IsAllSelected.Should().BeFalse("one area is no longer ticked");
     }
 
     private static ViewModel_Reporting_Main CreateViewModel(

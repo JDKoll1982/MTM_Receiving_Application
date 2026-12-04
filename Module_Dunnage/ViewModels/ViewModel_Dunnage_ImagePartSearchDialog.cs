@@ -25,7 +25,9 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
     private readonly IService_DunnageSettings _dunnageSettings;
     private readonly IService_UserSessionManager _sessionManager;
     private const int MaxUdcSlots = 10;
+    private const int GridPageSize = 9;
     private List<Model_DunnagePart> _allParts = new();
+    private List<Model_DunnagePart> _filteredParts = new();
     private Dictionary<string, Model_InventoriedDunnage> _inventoryDetailsByPartId =
         new(StringComparer.OrdinalIgnoreCase);
     private bool _isRestoringShowPartsPreference;
@@ -67,6 +69,15 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
 
     [ObservableProperty]
     private bool _showPartsWithoutImages;
+
+    [ObservableProperty]
+    private int _currentPage = 1;
+
+    [ObservableProperty]
+    private int _selectedPageIndex;
+
+    [ObservableProperty]
+    private int _totalPages = 1;
 
     public bool HasNoResults => DisplayedParts.Count == 0;
 
@@ -323,6 +334,17 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
         }
     }
 
+    public void GoToPageIndex(int pageIndex)
+    {
+        var targetPage = pageIndex + 1;
+        if (targetPage >= 1 && targetPage <= TotalPages && targetPage != CurrentPage)
+        {
+            CurrentPage = targetPage;
+            SelectedPageIndex = CurrentPage - 1;
+            UpdateDisplayedPage();
+        }
+    }
+
     private void ApplyFilter()
     {
         IEnumerable<Model_DunnagePart> filteredParts = _allParts;
@@ -340,8 +362,21 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
             filteredParts = filteredParts.Where(part => MatchesFilter(part, filter));
         }
 
-        var filteredList = filteredParts.ToList();
-        DisplayedParts = new ObservableCollection<Model_DunnagePart>(filteredList);
+        _filteredParts = filteredParts.ToList();
+        TotalPages = Math.Max(1, (int)Math.Ceiling(_filteredParts.Count / (double)GridPageSize));
+        CurrentPage = 1;
+        SelectedPageIndex = 0;
+        UpdateDisplayedPage();
+    }
+
+    private void UpdateDisplayedPage()
+    {
+        var pageItems = _filteredParts
+            .Skip((CurrentPage - 1) * GridPageSize)
+            .Take(GridPageSize)
+            .ToList();
+
+        DisplayedParts = new ObservableCollection<Model_DunnagePart>(pageItems);
         EmptyStateMessage = BuildEmptyStateMessage();
         OnPropertyChanged(nameof(HasNoResults));
     }

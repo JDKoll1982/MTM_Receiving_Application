@@ -581,9 +581,24 @@ public class Service_Reporting : IService_Reporting
             Value = $"{Model_ReportSummaryCard.FormatNumber(totalValue)}{unit}",
             Detail =
                 $"{Model_ReportSummaryCard.FormatCount(rows.Count)} {(rows.Count == 1 ? "row" : "rows")}",
+            Glyph = GetCardGlyph(label),
             IsGrandTotal = isGrandTotal,
         };
     }
+
+    /// <summary>
+    /// One glyph per KPI category so the summary tiles read at a glance: coil, flat stock,
+    /// non-PO items, and the grand total.
+    /// </summary>
+    private static string GetCardGlyph(string label) =>
+        label switch
+        {
+            "Coil" => "\uE7B8",
+            "Flat Stock" => "\uE8F1",
+            "Non-PO" => "\uE8EC",
+            "Grand Total" => "\uE804",
+            _ => "\uE9D9",
+        };
 
     /// <summary>
     /// Weights are only used when every row has one. Receiving rows mix weighed coils with

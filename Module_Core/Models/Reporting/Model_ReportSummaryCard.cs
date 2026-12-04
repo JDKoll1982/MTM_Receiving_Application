@@ -14,6 +14,9 @@ public class Model_ReportSummaryCard
 
     public string Detail { get; set; } = string.Empty;
 
+    /// <summary>Segoe Fluent glyph shown on the tile, chosen from the category label.</summary>
+    public string Glyph { get; set; } = "\uE9D9";
+
     public bool IsGrandTotal { get; set; }
 
     public static string FormatNumber(decimal value) =>

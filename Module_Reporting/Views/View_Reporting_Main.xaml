@@ -3,7 +3,10 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dev="using:DevWinUI"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:reporting="using:MTM_Receiving_Application.Module_Reporting.Views.Controls"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     Background="Transparent"
     mc:Ignorable="d">
     <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
@@ -13,170 +16,161 @@
         </Grid.RowDefinitions>
 
         <ScrollViewer Grid.Row="0" Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
-            <StackPanel Margin="24,24,24,0" Spacing="24">
+            <StackPanel Margin="24" Spacing="{StaticResource SpacingRoomy}">
                 <TextBlock
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Select a date range, review live module availability, and generate a combined preview for the selected modules."
+                    Text="Pick the days you want, tick the areas to include, then check what was recorded."
                     TextWrapping="WrapWholeWords" />
+
                 <Border
                     Padding="24"
-                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
-                    CornerRadius="8">
-                    <StackPanel Spacing="24">
-                        <!--  Date range section  -->
-                        <StackPanel Spacing="16">
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Spacing="4">
-                                    <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Date range" />
-                                    <TextBlock
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{StaticResource BodyTextBlockStyle}"
-                                        Text="Choose a quick range or set start and end dates, then check which modules have data available."
-                                        TextWrapping="WrapWholeWords" />
-                                </StackPanel>
+                    CornerRadius="12">
+                    <StackPanel Spacing="{StaticResource SpacingSection}">
+                        <!--  Heading row: what the card is for, and the three controls that set it up  -->
+                        <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="What to include" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="Tick each area you want in the report, then check what was recorded."
+                                    TextWrapping="WrapWholeWords" />
+                            </StackPanel>
+
+                            <StackPanel
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="{StaticResource SpacingSnug}">
+                                <!--  Dates: one button opens the shared date range flyout  -->
                                 <Button
-                                    Grid.Column="1"
+                                    x:Name="DateRangeButton"
+                                    Height="36"
+                                    Padding="12,0"
+                                    VerticalAlignment="Center"
+                                    ToolTipService.ToolTip="Pick the days to include">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
+                                        <TextBlock Text="{x:Bind ViewModel.DateRangeButtonText, Mode=OneWay}" />
+                                    </StackPanel>
+                                    <Button.Flyout>
+                                        <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
+                                            <sharedControls:Control_Shared_DateRangeFlyout
+                                                Applied="DateRangeFlyout_Applied"
+                                                ApplyButtonText="Check these dates"
+                                                ApplyCommand="{x:Bind ViewModel.CheckAvailabilityCommand}"
+                                                EndDate="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
+                                                StartDate="{x:Bind ViewModel.StartDate, Mode=TwoWay}">
+                                                <sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
+                                                    <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <Button
+                                                            Grid.Column="0"
+                                                            Click="QuickRangePreset_Click"
+                                                            Content="Yesterday"
+                                                            Tag="Yesterday" />
+                                                        <Button
+                                                            Grid.Column="2"
+                                                            Click="QuickRangePreset_Click"
+                                                            Content="Today"
+                                                            Tag="Today" />
+                                                        <Button
+                                                            Grid.Column="4"
+                                                            Click="QuickRangePreset_Click"
+                                                            Content="This week"
+                                                            Tag="This Week" />
+                                                    </Grid>
+                                                </sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
+                                            </sharedControls:Control_Shared_DateRangeFlyout>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+
+                                <Button
                                     Width="36"
                                     Height="36"
                                     Padding="0"
                                     VerticalAlignment="Center"
-                                    AutomationProperties.Name="Help"
+                                    AutomationProperties.Name="Help for this page"
                                     Background="{ThemeResource LayerFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
                                     Click="OnHelpClick"
                                     CornerRadius="4"
-                                    ToolTipService.ToolTip="Help">
+                                    ToolTipService.ToolTip="What each report area includes">
                                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
                                 </Button>
-                            </Grid>
 
-                            <!--  One-row date controls: quick range (flyout), start, end, check availability  -->
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <!--  Quick range flyout  -->
-                                <Button
-                                    x:Name="QuickRangeButton"
-                                    Grid.Column="0"
-                                    MinWidth="118"
-                                    Height="32"
-                                    ToolTipService.ToolTip="Choose a quick date range">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
-                                        <TextBlock Text="{x:Bind ViewModel.SelectedDateRangePreset, Mode=OneWay}" />
-                                    </StackPanel>
-                                    <Button.Flyout>
-                                        <MenuFlyout>
-                                            <MenuFlyoutItem Click="QuickRangePreset_Click" Tag="Custom" Text="Custom" />
-                                            <MenuFlyoutItem Click="QuickRangePreset_Click" Tag="Yesterday" Text="Yesterday" />
-                                            <MenuFlyoutItem Click="QuickRangePreset_Click" Tag="Today" Text="Today" />
-                                            <MenuFlyoutItem Click="QuickRangePreset_Click" Tag="This Week" Text="This Week" />
-                                        </MenuFlyout>
-                                    </Button.Flyout>
-                                </Button>
-
-                                <CalendarDatePicker
-                                    Grid.Column="1"
-                                    Width="150"
-                                    Date="{x:Bind ViewModel.StartDate, Mode=TwoWay}"
-                                    PlaceholderText="Start date" />
-
-                                <CalendarDatePicker
-                                    Grid.Column="2"
-                                    Width="150"
-                                    Date="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
-                                    PlaceholderText="End date" />
-
-                                <Button
-                                    Grid.Column="4"
-                                    Width="36"
-                                    Height="36"
-                                    Padding="0"
+                                <ToggleButton
                                     VerticalAlignment="Center"
-                                    Command="{x:Bind ViewModel.CheckAvailabilityCommand}"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    ToolTipService.ToolTip="Check availability">
-                                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE73A;" />
-                                </Button>
-                            </Grid>
-                        </StackPanel>
-
-                        <!--  Section divider  -->
-                        <Rectangle
-                            Height="1"
-                            Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
-
-                        <!--  Select modules section  -->
-                        <StackPanel Spacing="16">
-                            <StackPanel Spacing="4">
-                                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Select modules" />
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="Choose which modules to combine into the generated report." />
+                                    IsChecked="{x:Bind ViewModel.IsAllSelected, Mode=TwoWay}"
+                                    ToolTipService.ToolTip="Tick or untick every area">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE73E;" />
+                                        <TextBlock Text="Select All" />
+                                    </StackPanel>
+                                </ToggleButton>
                             </StackPanel>
+                        </Grid>
 
-                            <Grid ColumnSpacing="24">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
+                        <!--  Area cards: the whole tile is the tick target  -->
+                        <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                                <StackPanel Grid.Column="0" Spacing="4">
-                                    <CheckBox
-                                        Content="Receiving"
-                                        IsChecked="{x:Bind ViewModel.IsReceivingChecked, Mode=TwoWay}"
-                                        IsEnabled="{x:Bind ViewModel.IsReceivingEnabled, Mode=OneWay}" />
-                                    <TextBlock
-                                        Margin="32,0,0,0"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="{x:Bind ViewModel.ReceivingCount, Mode=OneWay}" />
-                                </StackPanel>
+                            <reporting:Control_Reporting_AreaCard
+                                Grid.Column="0"
+                                Count="{x:Bind ViewModel.ReceivingCount, Mode=OneWay}"
+                                Glyph="&#xE7B8;"
+                                IsEnabled="{x:Bind ViewModel.IsReceivingEnabled, Mode=OneWay}"
+                                IsSelected="{x:Bind ViewModel.IsReceivingChecked, Mode=TwoWay}"
+                                Title="Receiving" />
 
-                                <StackPanel Grid.Column="1" Spacing="4">
-                                    <CheckBox
-                                        Content="Non-Inventoried Labels"
-                                        IsChecked="{x:Bind ViewModel.IsDunnageChecked, Mode=TwoWay}"
-                                        IsEnabled="{x:Bind ViewModel.IsDunnageEnabled, Mode=OneWay}" />
-                                    <TextBlock
-                                        Margin="32,0,0,0"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="{x:Bind ViewModel.DunnageCount, Mode=OneWay}" />
-                                </StackPanel>
+                            <reporting:Control_Reporting_AreaCard
+                                Grid.Column="1"
+                                Count="{x:Bind ViewModel.DunnageCount, Mode=OneWay}"
+                                Glyph="&#xE8EC;"
+                                IsEnabled="{x:Bind ViewModel.IsDunnageEnabled, Mode=OneWay}"
+                                IsSelected="{x:Bind ViewModel.IsDunnageChecked, Mode=TwoWay}"
+                                Title="Non-Inventoried Labels" />
 
-                                <StackPanel Grid.Column="2" Spacing="4">
-                                    <CheckBox
-                                        Content="Volvo"
-                                        IsChecked="{x:Bind ViewModel.IsVolvoChecked, Mode=TwoWay}"
-                                        IsEnabled="{x:Bind ViewModel.IsVolvoEnabled, Mode=OneWay}" />
-                                    <TextBlock
-                                        Margin="32,0,0,0"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="{x:Bind ViewModel.VolvoCount, Mode=OneWay}" />
-                                </StackPanel>
-                            </Grid>
+                            <reporting:Control_Reporting_AreaCard
+                                Grid.Column="2"
+                                Count="{x:Bind ViewModel.VolvoCount, Mode=OneWay}"
+                                Glyph="&#xE804;"
+                                IsEnabled="{x:Bind ViewModel.IsVolvoEnabled, Mode=OneWay}"
+                                IsSelected="{x:Bind ViewModel.IsVolvoChecked, Mode=TwoWay}"
+                                Title="Volvo" />
+                        </Grid>
+
+                        <dev:Divider Margin="0,0,0,16" LineStrokeThickness="1" />
+
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE946;" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Text="{x:Bind ViewModel.TotalSelectedSummary, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
-
             </StackPanel>
         </ScrollViewer>
 
@@ -189,8 +183,12 @@
             <Button
                 HorizontalAlignment="Right"
                 Command="{x:Bind ViewModel.GenerateReportsCommand}"
-                Content="Generate report"
-                Style="{StaticResource AccentButtonStyle}" />
+                Style="{StaticResource AccentButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xEDE1;" />
+                    <TextBlock Text="Create the report" />
+                </StackPanel>
+            </Button>
         </Border>
     </Grid>
 </Page>

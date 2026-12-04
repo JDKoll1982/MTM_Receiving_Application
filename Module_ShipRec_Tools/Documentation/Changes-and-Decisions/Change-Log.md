@@ -2,13 +2,19 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-04
 - Quick TOC:
-  - Line 7-9: ## 2026-12-01 - Private field naming
+  - Line 13-18: ## 2026-12-04 - Date range flyouts on the shared control
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-04 - Date range flyouts on the shared control
+
+- `View_Tool_DeliverySchedule`, `View_Tool_ReceivingAnalytics`, `View_Tool_ReceivingAnalyticsApp`, and `View_Tool_MaterialAvailabilityBoard` now host `Control_Shared_DateRangeFlyout` instead of each carrying its own picker row.
+- Their quick-range drop-downs moved into `PresetContent`; the material-availability window keeps its heading, note, and `Use Today` action through the control's `Title`, `FooterText`, and secondary-action settings.
+- The start and end boxes stretch to the popup width and line up with the apply button, with `to` centred between them. Commands, labels, and placeholders are unchanged.
 
 ## 2026-12-01 - Private field naming
 

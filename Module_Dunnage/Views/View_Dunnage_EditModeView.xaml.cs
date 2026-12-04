@@ -85,6 +85,11 @@ public sealed partial class View_Dunnage_EditModeView : UserControl
         DateRangeFlyout?.Hide();
     }
 
+    private void DateRangeFilter_Applied(object? sender, EventArgs e)
+    {
+        DateRangeFlyout?.Hide();
+    }
+
     private void EditModeDataGrid_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (sender is not DataGrid grid)

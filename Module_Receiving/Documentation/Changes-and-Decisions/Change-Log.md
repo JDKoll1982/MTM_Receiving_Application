@@ -2,13 +2,20 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-04
 - Quick TOC:
-  - Line 7-9: ## 2026-12-01 - Private field naming
+  - Line 13-19: ## 2026-12-04 - Date range flyout on the shared control
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-04 - Date range flyout on the shared control
+
+- The filter-date flyout in `View_Receiving_EditMode` now hosts `Control_Shared_DateRangeFlyout` instead of its own copy of the pickers.
+- The five preset buttons moved into `PresetContent` and sit in an `Auto`/`*` grid, so the row spans the popup edge to edge while each button keeps its natural width.
+- The start and end boxes now stretch to the popup width and line up with the preset row and the `Apply Date Range` button; `to` stays centred between them.
+- Behaviour unchanged: the same commands, labels, active-button backgrounds, and placeholders are bound, and the flyout still closes when a range is applied.
 
 ## 2026-12-01 - Private field naming
 

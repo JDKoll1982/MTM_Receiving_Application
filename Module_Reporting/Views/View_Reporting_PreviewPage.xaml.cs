@@ -29,8 +29,7 @@ public sealed partial class View_Reporting_PreviewPage : Page
     }
 
     private async void OnSaveReportPdfClick(object sender, RoutedEventArgs e)
-    {
-        try
+    {        try
         {
             // The destination folder comes from Settings > Reporting, so one click saves the
             // report and opens the folder that contains it.
@@ -40,6 +39,13 @@ public sealed partial class View_Reporting_PreviewPage : Page
         {
             await ViewModel.ReportPdfSaveFailureAsync(ex);
         }
+    }
+
+    private async void OnBackToSelectionClick(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        await NavigateBackToReportingAsync();
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)

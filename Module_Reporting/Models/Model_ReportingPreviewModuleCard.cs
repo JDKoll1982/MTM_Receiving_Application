@@ -73,6 +73,15 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
 
     public bool HasIncludedColumns => IncludedColumns.Count > 0;
 
+    /// <summary>Rows behind this area, shown as the count badge on its tab.</summary>
+    public int RecordCount => Rows.Count;
+
+    /// <summary>KPI tiles that stand in for the dense totals table when the module has them.</summary>
+    public bool ShowsSummaryCards => SummaryTable.Cards.Count > 0;
+
+    public Visibility SummaryCardsVisibility =>
+        ShowsSummaryCards ? Visibility.Visible : Visibility.Collapsed;
+
     public string DetailSectionTitle => GetDetailSectionTitle();
 
     public string DetailSectionNote => GetDetailSectionNote();
@@ -102,6 +111,28 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
                 SelectedSortDirection = Enum_ReportingPreviewSortDirection.Descending;
             }
         }
+    }
+
+    /// <summary>True when every column the operator may change is switched on.</summary>
+    public bool HasAllColumnsIncluded =>
+        AvailableColumns.Where(column => column.CanChangeInOptions)
+            .All(column => column.IsIncluded);
+
+    /// <summary>Switches every changeable column on or off from the dialog's single button.</summary>
+    public void SetAllColumnsIncluded(bool isIncluded)
+    {
+        foreach (var column in AvailableColumns.Where(column => column.CanChangeInOptions))
+        {
+            column.IsIncluded = isIncluded;
+        }
+    }
+
+    /// <summary>Restores the original row order and switches every changeable column back on.</summary>
+    public void ResetOptionsToDefaults()
+    {
+        SelectedSortOptionKey = SourceOrderSortKey;
+        SelectedSortDirection = Enum_ReportingPreviewSortDirection.Ascending;
+        SetAllColumnsIncluded(true);
     }
 
     public void InitializeColumns(IEnumerable<Model_ReportingPreviewColumnOption> availableColumns)
@@ -138,9 +169,13 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
         }
 
         PreviewRows.Clear();
+        var rowIndex = 0;
         foreach (var previewRowSource in BuildPreviewRowSources())
         {
-            PreviewRows.Add(CreatePreviewRow(previewRowSource, IncludedColumns.ToList()));
+            var previewRow = CreatePreviewRow(previewRowSource, IncludedColumns.ToList());
+            previewRow.IsAlternating = rowIndex % 2 == 1;
+            PreviewRows.Add(previewRow);
+            rowIndex++;
         }
 
         DetailTableWidth = IncludedColumns.Sum(column => column.Width);
@@ -149,6 +184,7 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
         OnPropertyChanged(nameof(DetailSectionTitle));
         OnPropertyChanged(nameof(DetailSectionNote));
         OnPropertyChanged(nameof(HasDetailSectionNote));
+        OnPropertyChanged(nameof(RecordCount));
     }
 
     /// <summary>

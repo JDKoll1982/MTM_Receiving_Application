@@ -144,23 +144,13 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         SearchBox.DispatcherQueue?.TryEnqueue(() => SearchBox.Focus(FocusState.Programmatic));
     }
 
-    private void ApplyReceiptDateRangeButton_Click(object sender, RoutedEventArgs e)
+    private void ReceiptDateRange_Applied(object? sender, EventArgs e)
     {
-        if (ViewModel.ApplyReceiptDateRangeCommand.CanExecute(null))
-        {
-            ViewModel.ApplyReceiptDateRangeCommand.Execute(null);
-        }
-
         ReceiptDateRangeFlyout?.Hide();
     }
 
-    private void ClearReceiptDateRangeButton_Click(object sender, RoutedEventArgs e)
+    private void ReceiptDateRange_SecondaryClicked(object? sender, EventArgs e)
     {
-        if (ViewModel.ClearReceiptDateRangeCommand.CanExecute(null))
-        {
-            ViewModel.ClearReceiptDateRangeCommand.Execute(null);
-        }
-
         ReceiptDateRangeFlyout?.Hide();
     }
 

@@ -132,6 +132,11 @@ Loads → Details → Review). Both report `-1` outside their walk (mode selecti
 manual entry, edit mode, image search, saving, finished) so the bar hides rather
 than keeping a stale highlight.
 
+`ViewModel_Reporting_Main` is the one non-walk provider: it always reports the
+three report-setup steps (`Select Date` → `Choose Areas` → `Generate Report`) and
+sits on index 1 until a preview exists, when it moves to 2. The page itself draws
+no step bar; the bar still comes from the header.
+
 Mechanics:
 
 - `MainWindow` renders a DevWinUI `StepBar` named `HeaderStepBar` inside
@@ -181,7 +186,8 @@ fixed highlight):
 - `Module_Receiving.*` / `Module_Settings.Receiving.*` → `ReceivingAccentBrush` (`#0B6157`).
 - `Module_Dunnage.*` / `Module_Settings.Dunnage.*` → `DunnageAccentBrush` (`#8A5E00`).
 - `Module_Volvo.*` / `Module_Settings.Volvo.*` → `VolvoAccentBrush` (`#1E4F7A`).
-- `Module_Reporting.*` / `Module_Settings.Reporting.*` → `ReportingAccentBrush` (`#6A1B9A`).
+- `Module_Reporting.*` → the banner path below (gradient), not the flat accent fill.
+- `Module_Settings.Reporting.*` → `ReportingAccentBrush` (`#6A1B9A`).
 - `Module_ShipRec_Tools.*` → `ShipRecAccentBrush` (`#37474F`).
 - `Module_Reprint.*` → `ReprintAccentBrush` (`#2E7D32`).
 - `Module_Scanner.*` → `ScannerAccentBrush` (`#B71C1C`).
@@ -194,6 +200,14 @@ to that module's own color.
 
 Rules:
 
+- Reports banner path: `IsReportingPage` sends the reports module to
+  `ApplyReportingHeaderAccent`, which paints `HeaderBarBorder` with
+  `ReportingHeaderGradientBrush` (a translucent purple-to-indigo
+  `LinearGradientBrush` over the Mica Alt backdrop), keeps the title and back
+  icon white, and uses `CardStrokeColorDefaultBrush` at 1px instead of the
+  highlight fill at 2px. The user card keeps the theme-aware
+  `ReportingAccentBorderBrush`. This is the one module whose header is a banner
+  rather than a solid block; every other module stays on the accent path.
 - Accent path: `HeaderBarBorder.Background` = accent brush and `PageTitleTextBlock`
   + `HeaderBackButtonIcon` turn white. The header card border becomes the fixed
   `*AccentHighlightBrush` (a lighter tint of the module color, visible on the

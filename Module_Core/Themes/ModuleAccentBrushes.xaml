@@ -21,6 +21,20 @@
     <SolidColorBrush x:Key="OnAccentForegroundBrush" Color="#FFFFFF" />
 
     <!--
+        The reports header banner. A translucent purple-to-indigo wash over the Mica Alt
+        backdrop, so the header reads as a soft card instead of a solid block. Alpha is high
+        enough that the white title keeps its contrast in both themes.
+    -->
+    <LinearGradientBrush
+        x:Key="ReportingHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D93B2358" />
+        <GradientStop Offset="0.55" Color="#D92A2358" />
+        <GradientStop Offset="1" Color="#D9232B5C" />
+    </LinearGradientBrush>
+
+    <!--
         Fixed lighter highlights used for the header card border on top of the
         accent fill. The header fill is constant across themes, so these stay
         fixed and remain visible against the fill in both light and dark mode.

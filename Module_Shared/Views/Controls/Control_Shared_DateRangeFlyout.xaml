@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MTM_Receiving_Application.Module_Shared.Views.Controls.Control_Shared_DateRangeFlyout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
+    x:Name="Root"
+    MinWidth="360">
+
+    <StackPanel Padding="8" Spacing="{StaticResource SpacingDefault}">
+        <TextBlock
+            x:Name="TitleTextBlock"
+            Style="{StaticResource BodyStrongTextBlockStyle}"
+            Text="{x:Bind Title, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="Collapsed" />
+
+        <local:Control_Shared_DateRangeRow
+            ConnectorText="{x:Bind ConnectorText, Mode=OneWay}"
+            EndDate="{x:Bind EndDate, Mode=TwoWay}"
+            EndHeader="{x:Bind EndHeader, Mode=OneWay}"
+            EndPlaceholder="{x:Bind EndPlaceholder, Mode=OneWay}"
+            StartDate="{x:Bind StartDate, Mode=TwoWay}"
+            StartHeader="{x:Bind StartHeader, Mode=OneWay}"
+            StartPlaceholder="{x:Bind StartPlaceholder, Mode=OneWay}" />
+
+        <ContentPresenter
+            x:Name="PresetContentPresenter"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Stretch"
+            Content="{x:Bind PresetContent, Mode=OneWay}"
+            Visibility="Collapsed" />
+
+        <TextBlock
+            x:Name="FooterTextBlock"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="{x:Bind FooterText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="Collapsed" />
+
+        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button
+                x:Name="ApplyButton"
+                Grid.Column="0"
+                HorizontalAlignment="Stretch"
+                Click="ApplyButton_Click"
+                Content="{x:Bind ApplyButtonText, Mode=OneWay}"
+                Style="{StaticResource AccentButtonStyle}" />
+
+            <Button
+                x:Name="SecondaryButton"
+                Grid.Column="1"
+                Click="SecondaryButton_Click"
+                Content="{x:Bind SecondaryButtonText, Mode=OneWay}"
+                Visibility="Collapsed" />
+        </Grid>
+    </StackPanel>
+</UserControl>

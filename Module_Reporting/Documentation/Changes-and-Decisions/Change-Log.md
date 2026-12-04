@@ -2,17 +2,47 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-03
+- Last Updated: 2026-12-04
 - Quick TOC:
-  - Line 16-22: ## 2026-12-03 - PDF is portrait with the first-round layout defects fixed
-  - Line 24-30: ## 2026-12-03 - PDF redesign: KPI cards, clearer tables, intact image cards
-  - Line 32-36: ## 2026-12-03 - Dunnage image cards in the saved PDF
-  - Line 38-42: ## 2026-12-03 - PDF now carries the full row-by-row breakdown
-  - Line 44-48: ## 2026-12-01 - Removed the superseded preview dialog
+  - Line 18-23: ## 2026-12-04 - Date range row uses the shared control
+  - Line 22-28: ## 2026-12-03 - PDF is portrait with the first-round layout defects fixed
+  - Line 30-36: ## 2026-12-03 - PDF redesign: KPI cards, clearer tables, intact image cards
+  - Line 38-42: ## 2026-12-03 - Dunnage image cards in the saved PDF
+  - Line 44-48: ## 2026-12-03 - PDF now carries the full row-by-row breakdown
+  - Line 50-54: ## 2026-12-01 - Removed the superseded preview dialog
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-04 - Options dialog rebuilt as flush cards
+
+- The options overlay is one 680-wide card: gear and title header with a close button, four full-width section cards on a `12`-spaced stack, and a footer with `Reset to defaults` and `Done`.
+- `How rows are listed` is a DevWinUI `SettingsCard` with the grouping `ComboBox` right-aligned; the area switcher, row order, and column picker are structured cards, so every left and right edge lines up.
+- The area tabs became a segmented switch (`SelectedOptionsModuleName` + `IsOptions*Selected`), which now drives which area's include switch, sort, and columns are shown.
+- Column choices are 4-per-row `ToggleButton` pills with a check glyph and accent tint when on; `Select All / None` and `Reset to defaults` are view-model commands (`ToggleAllOptionsColumnsCommand`, `ResetOptionsToDefaultsCommand`) backed by `SetAllColumnsIncluded` / `ResetOptionsToDefaults` on the card model.
+
+## 2026-12-04 - Report view toolbar, tab badges and KPI tiles
+
+- The report view is one toolbar plus one workspace: title, `Back to Selection`, and a pill per included area on the left; `Options`, the three copy buttons, and `Save as PDF` on the right. The separate "Areas in this report" card is gone.
+- Tabs carry a count badge, and each tab keeps the area's accent banner (`Receiving Report for …`).
+- The Receiving totals table is replaced by KPI tiles built from the summary cards the service already produced (`Coil`, `Flat Stock`, `Non-PO`, `Other`, `Grand Total`), each now carrying a category glyph. A `dev:Divider` separates them from the detail rows.
+- Detail rows shade every other line, and the table now fills the card width (`MinWidth` instead of a fixed `Width`).
+- The report banner is a page-level `InfoBar` (`Severity=Success`, `CornerRadius=8`) bound to `ReportSummaryBannerText`, because the shell status bar auto-dismisses success messages after five seconds.
+
+## 2026-12-04 - Fluent card layout with selectable area cards
+
+- The report setup page is one elevated card: heading row (title, caption, date button, help, `Select All` toggle), a `*,*,*` row of selectable area cards, a `dev:Divider`, and a live `Total Selected: … records across … areas` line.
+- `Control_Reporting_AreaCard` replaces the three checkboxes. The whole tile is the toggle, so a card is ticked anywhere, and the selected tile alone gets the accent tint, the `1.5px` accent border, and the filled check badge.
+- View model gained `IsAllSelected` (keeps the toggle and the three cards in sync, ignoring areas with no records) and `TotalSelectedRecords` / `SelectedAreaCount` / `TotalSelectedSummary`.
+- The reports header is now a translucent purple-to-indigo banner over the Mica Alt backdrop, and the page supplies the shell's DevWinUI `StepBar` with `Select Date → Choose Areas → Generate Report` instead of drawing its own.
+
+## 2026-12-04 - Date flyout in the heading row, plainer wording
+
+- The separate date range section is gone. The report setup card now has one section: its heading row carries the date button, the help button, and the check button, with the area checkboxes directly below.
+- The date button opens `Control_Shared_DateRangeFlyout` instead of a quick-range menu plus two inline boxes. Its quick ranges are now buttons inside the flyout, and its apply button runs the same availability check.
+- Plain wording across the module's interface: `What to include`, `Create the report`, `Totals`, `Columns to show`, `How rows are listed`, `Copy report text`, `Save as PDF`, and status lines such as `Nothing was recorded on these dates`.
+- Untouched on purpose: area names (Receiving, Non-Inventoried Labels, Volvo), data column headings, the copied report text, and the saved PDF.
 
 ## 2026-12-03 - PDF is portrait with the first-round layout defects fixed
 

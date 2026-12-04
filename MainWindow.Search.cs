@@ -943,49 +943,23 @@ public sealed partial class MainWindow
         return int.MaxValue;
     }
 
-    private void TitleBarSearchBox_TextChanged(
-        AutoSuggestBox sender,
-        AutoSuggestBoxTextChangedEventArgs args
-    )
+    private void TitleBarSearchBox_QueryChanged(object sender, DevWinUI.SearchEventArgs e)
     {
-        if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
-        {
-            return;
-        }
-
-        var queryText = sender.Text?.Trim();
-        if (string.IsNullOrWhiteSpace(queryText))
-        {
-            sender.ItemsSource = null;
-            return;
-        }
-
-        sender.ItemsSource = GetOfferedSearchMatches(queryText).Take(24).ToList();
+        PopulateTitleBarSearchResults(e.Query);
     }
 
-    private void TitleBarSearchBox_SuggestionChosen(
-        AutoSuggestBox sender,
-        AutoSuggestBoxSuggestionChosenEventArgs args
+    private async void TitleBarSearchBox_ResultInvoked(
+        object sender,
+        DevWinUI.SearchResultEventArgs e
     )
     {
-        if (args.SelectedItem is SearchDestination destination)
-        {
-            sender.Text = destination.Label;
-        }
-    }
-
-    private async void TitleBarSearchBox_QuerySubmitted(
-        AutoSuggestBox sender,
-        AutoSuggestBoxQuerySubmittedEventArgs args
-    )
-    {
-        if (args.ChosenSuggestion is SearchDestination chosenDestination)
+        if (e.Item?.Payload is SearchDestination chosenDestination)
         {
             await NavigateToSearchDestinationAsync(chosenDestination);
             return;
         }
 
-        var queryText = args.QueryText?.Trim();
+        var queryText = e.Query?.Trim();
         if (string.IsNullOrWhiteSpace(queryText))
         {
             return;
@@ -1038,6 +1012,54 @@ public sealed partial class MainWindow
         await ShowSearchDisambiguationAsync(queryText, matches);
     }
 
+    private void PopulateTitleBarSearchResults(string? queryText)
+    {
+        if (TitleBarSearchBox is null)
+        {
+            return;
+        }
+
+        var trimmedQuery = queryText?.Trim();
+        var matches = string.IsNullOrWhiteSpace(trimmedQuery)
+            ? GetOfferedSearchMatches("/apps").Take(24).ToList()
+            : GetOfferedSearchMatches(trimmedQuery).Take(24).ToList();
+
+        TitleBarSearchBox.Results.Clear();
+        foreach (var destination in matches)
+        {
+            TitleBarSearchBox.Results.Add(CreateSearchResultItem(destination));
+        }
+    }
+
+    private static DevWinUI.SearchResultItem CreateSearchResultItem(SearchDestination destination)
+    {
+        var categoryLabel = destination.Kind switch
+        {
+            SearchDestinationKind.FrameRoute => "App Page",
+            SearchDestinationKind.SettingsPage => "Settings",
+            SearchDestinationKind.Command => "Command",
+            _ => "Page",
+        };
+
+        var glyph = destination.Kind switch
+        {
+            SearchDestinationKind.FrameRoute => "\uE80F",
+            SearchDestinationKind.SettingsPage => "\uE713",
+            SearchDestinationKind.Command => "\uE756",
+            _ => "\uE8A5",
+        };
+
+        return new DevWinUI.SearchResultItem
+        {
+            Title = destination.Label,
+            Subtitle = string.IsNullOrWhiteSpace(destination.Detail)
+                ? categoryLabel
+                : $"{categoryLabel} • {destination.Detail}",
+            IconSource = new FontIconSource { Glyph = glyph },
+            Payload = destination,
+        };
+    }
+
     private async Task ShowSearchDisambiguationAsync(
         string queryText,
         IReadOnlyList<SearchDestination> matches
@@ -1084,10 +1106,9 @@ public sealed partial class MainWindow
         if (destination.Kind == SearchDestinationKind.Command)
         {
             var commandText = destination.CommandText ?? destination.Label;
-            TitleBarSearchBox.Text = commandText;
-            TitleBarSearchBox.ItemsSource = GetOfferedSearchMatches(commandText)
-                .Take(24)
-                .ToList();
+            TitleBarSearchBox.QueryText = commandText;
+            PopulateTitleBarSearchResults(commandText);
+            TitleBarSearchBox.Show();
             return;
         }
 
@@ -1110,8 +1131,7 @@ public sealed partial class MainWindow
             return;
         }
 
-        TitleBarSearchBox.ItemsSource = null;
-        TitleBarSearchBox.Text = destination.Label;
+        TitleBarSearchBox.Hide();
     }
 
     /// <summary>
