@@ -2,6 +2,40 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "build-app-debug",
+      "detail": "Builds MTM_Receiving_Application (x64 Debug) into the folder launch.json debugs.",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/MTM_Receiving_Application.csproj",
+        "-c",
+        "Debug",
+        "--nologo",
+        "-v:minimal"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "build-deployer-debug",
+      "detail": "Builds MTM_Database_Deployment (x64 Debug) into the folder launch.json debugs.",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/MTM_Database_Deployment/MTM_Database_Deployment.csproj",
+        "-c",
+        "Debug",
+        "--nologo",
+        "-v:minimal"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
       "label": "Serena: ensure MCP server is running",
       "detail": "Starts the shared Serena MCP server on port 24300 only if it is not already running.",
       "type": "shell",

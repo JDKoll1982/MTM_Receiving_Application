@@ -7,7 +7,7 @@ description: "Registry and maintenance rules for non-Markdown config/settings fi
 [DOC-META-START]
 - File Name: non-markdown-config-files.instructions.md
 - Description: Registry and maintenance rules for non-Markdown config/settings files that cannot hold the DOC-META header.
-- Last Updated: 2026-11-12
+- Last Updated: 2026-12-04
 - Quick TOC:
   - Line 20-21: # Non-Markdown Config & Settings Files
   - Line 22-25: ## Purpose
@@ -32,7 +32,11 @@ JSON, XAML, YAML, XML, and MSBuild files cannot contain the HTML comment header 
 - `app.manifest`, `appxmanifest.xml`, `Package.appxmanifest` — app identity/capabilities
 - `.vscode/launch.json`, `mcp.json`, `settings.json`, `tasks.json` — editor/MCP/task config;
   `mcp.json` points at the shared Serena HTTP server (`http://127.0.0.1:24300/mcp`) and
-  `tasks.json` runs the folder-open task that starts it only when it is not already running
+  `tasks.json` runs the folder-open task that starts it only when it is not already running.
+  `launch.json` launches the apphost EXE of each WinUI app — never the DLL, which exits with
+  `0xc000027b` because the manifest-held `activatableClass` entries live in the EXE (see
+  `docs/development/Debugging-Desktop-Apps.md`); `tasks.json` also holds the `build-app-debug` and
+  `build-deployer-debug` tasks those configurations run first
 - `.serena/project.yml` — Serena project configuration
 - `.serena/start-serena-http.ps1`, `.serena/stop-serena-http.ps1` — idempotent launcher/stopper
   for that shared server (port must stay in sync with `.vscode/mcp.json`; logs in `.serena/logs/`)
