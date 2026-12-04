@@ -4,8 +4,8 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-04
 - Quick TOC:
-  - Line 18-23: ## 2026-12-04 - Date range row uses the shared control
-  - Line 22-28: ## 2026-12-03 - PDF is portrait with the first-round layout defects fixed
+  - Line 18-23: ## 2026-12-04 - Quick date presets keep the flyout open
+  - Line 24-30: ## 2026-12-04 - Options dialog rebuilt as flush cards
   - Line 30-36: ## 2026-12-03 - PDF redesign: KPI cards, clearer tables, intact image cards
   - Line 38-42: ## 2026-12-03 - Dunnage image cards in the saved PDF
   - Line 44-48: ## 2026-12-03 - PDF now carries the full row-by-row breakdown
@@ -14,6 +14,11 @@
 -->
 
 # Change Log
+
+## 2026-12-04 - Quick date presets keep the flyout open
+
+- `Yesterday`, `Today`, and `This week` in the date flyout now only set the dates; the flyout stays open so `Check these dates` can be pressed before the area totals are read.
+- The status line still explains the change with `Dates changed. Check these dates again to refresh the totals.`, which now appears while the flyout is still on screen.
 
 ## 2026-12-04 - Options dialog rebuilt as flush cards
 

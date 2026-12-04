@@ -33,15 +33,16 @@ public sealed partial class View_Reporting_Main : Page
         await System.Threading.Tasks.Task.CompletedTask;
     }
 
-    /// <summary>Applies the selected quick range preset and closes the date flyout.</summary>
+    /// <summary>
+    /// Applies the selected quick range preset and leaves the flyout open, so the dates can be
+    /// checked with "Check these dates" before the areas are read.
+    /// </summary>
     private void QuickRangePreset_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
         if (sender is Microsoft.UI.Xaml.FrameworkElement { Tag: string preset })
         {
             ViewModel.SelectedDateRangePreset = preset;
         }
-
-        DateRangeFlyout?.Hide();
     }
 
     private void DateRangeFlyout_Applied(object? sender, EventArgs e)
