@@ -7,10 +7,11 @@ The words that make a generated image land in this application's visual language
 
 ## The target look
 
+This is the constraint set handed to the model, not a per-region instruction list. State it once in
+the *Stay inside* paragraph and let the model decide how to apply it.
+
 - Windows 11 Fluent, dark theme, Mica Alt backdrop on the window shell.
 - Flat, straight-on desktop screen. No device frames, no perspective, no marketing composition.
-- One elevated card surface per content region: `CardBackgroundFillColorDefaultBrush` fill, a 1 px
-  `CardStrokeColorDefaultBrush` hairline, 12 px corner radius, 24 px inner padding.
 - One accent colour per screen, taken from the module accents below. Accent appears on the primary
   button, the selected tab or segment indicator, small status pills, and selection tints - never as a
   large fill behind body text.
@@ -18,6 +19,11 @@ The words that make a generated image land in this application's visual language
   `BodyStrongTextBlockStyle` card titles, secondary text in `TextFillColorSecondaryBrush`.
 - Spacing rhythm on a 4 / 8 / 12 / 16 / 24 / 32 ladder. Nothing at 20 or 28.
 - Iconography from the Segoe Fluent glyph set, single weight, 16-20 px, in accent or secondary fill.
+
+The implementation values that carry this look - `CardBackgroundFillColorDefaultBrush`
+fill, a 1 px `CardStrokeColorDefaultBrush` hairline, 12 px corner radius, 24 px inner padding - are
+what the XAML uses once a design is chosen. They belong in the document and in the follow-up edits,
+not as a clause the model must repeat back per region.
 
 ## Module accents
 
@@ -41,6 +47,10 @@ Status colours: success `#6CCB5F`, danger `#FF99A4` on dark. Use them for status
 ## Regions to describe by name
 
 Name the region and its job, so the model treats it as structure rather than decoration.
+
+These five names are also the contract for the change table: the prompt names them, and the model's
+reply gets exactly one row per name. Use the same words in both places, and add a name here for a
+region this list does not cover rather than letting the model invent one.
 
 | Region | How to describe it |
 | --- | --- |

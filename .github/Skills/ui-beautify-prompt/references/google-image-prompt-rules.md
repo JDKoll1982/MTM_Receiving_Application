@@ -16,23 +16,87 @@ the prompt for a page beautification pass; it is the reference behind Step 4 of 
 - **Use semantic negatives.** Instead of "no clutter", describe the desired state: "evenly spaced
   regions with generous empty margin and no decorative imagery".
 
-## The five-part editing prompt
+## The six-part editing prompt
 
 Every prompt for a screenshot refresh has these parts, in this order.
 
-1. **Framing.** `Using the attached screenshot of <page>, produce an updated version of the same
-   screen.` Name the input first so the model treats the task as an edit, not a new picture.
-2. **Intent.** One sentence on the audience and purpose.
-3. **Region by region.** Walk the page top to bottom. For each region state both what it is and how
-   its surface changes - fill, border, radius, padding, elevation, icon style, alignment.
-4. **Preservation.** The contract with the original: same layout grid and region order, same aspect
+1. **Framing.** `Using the attached screenshot of <page>, produce a refreshed version of the same
+   screen ... You decide how to beautify it.` Name the input, then hand over the design decision in
+   the same breath.
+2. **Context.** What the page is, who uses it, and what they do on it. Include the region inventory
+   and the real strings, so the model designs a work surface rather than a poster.
+3. **Free to change.** Name the qualities the model owns: surfaces, elevation, corner radii, spacing
+   rhythm, separators, header treatments, alignment, icon weight, type scale, accent quantity. This
+   paragraph is the grant of authority; without it the model will copy the screenshot back.
+4. **Stay inside.** The pinned design-system constraints: Fluent, dark Mica Alt, the module accent as
+   the only accent, the spacing ladder, glyph weight, and the flat-UI exclusions.
+5. **Preserve.** The contract with the original: same layout grid and region order, same aspect
    ratio, every label, number, date, and unit reproduced exactly as shown, no sections added,
    renamed, reordered, or removed.
-5. **Technique.** The visual language: theme, backdrop, corner radii, spacing rhythm, accent count,
-   type hierarchy, table treatment, icon weight.
+6. **Change report.** Ask for a written table as the reply's **first** output - `Reply in this
+   order: first a markdown table headed "Region | What changed | App anchor" with one row per
+   region, "unchanged" where nothing moved; then one line naming anything you could not reproduce
+   exactly; then the image` - and ban the substitutes (a summary, a follow-up question).
 
-Keep the whole prompt around 200-300 words. Long prompts dilute the preservation constraints, which
-are the ones that matter most for a UI edit.
+Keep parts 1-5 around 200-300 words; the change-report clause adds roughly 80 and earns them.
+
+## Delegating the design
+
+The model should decide the beautification. Two reasons: it has seen far more interface screens than
+can be described in 300 words, and a prompt that specifies each region gets transcribed rather than
+designed - you receive your own taste back, with none of its judgement.
+
+- **Delegate taste:** surfaces, elevation, radii, spacing rhythm, separators, header treatments,
+  alignment, icon weight, type scale, and how much accent to spend.
+- **Pin identity and compliance:** the text, the layout grid, the region inventory, the module accent,
+  the product's Fluent vocabulary, the flat-UI exclusions, and the aspect ratio. These are not style
+  choices; getting them wrong makes the image useless as a reference.
+- **Never pin a per-region look.** "Card, 12 px, hairline border" belongs in the design system line
+  once, not repeated as an instruction for each region.
+
+Review the returned table rather than the picture first. It should cover every region, distinguish
+"unchanged" from silence, and introduce no region the page does not have. If one region reads badly,
+fix that region in a single follow-up and leave the rest alone.
+
+## Asking for a written change report
+
+Gemini image models return text together with the image, so the reply can carry a change list at no
+extra cost. Ask for it in the same prompt, in a fixed shape, or every result comes back with prose
+you have to interpret.
+
+- **Ask for the report first, and say the order out loud.** `Reply in this order: first the table,
+  then the unpreserved line, then the image.` A clause appended after the styling brief ("After the
+  image, reply with a table...") is dropped often enough that it should not be written that way: the
+  common failure is a picture plus an offer to run follow-up edits, with no table at all.
+- Name the exact columns: `Region | What changed | App anchor`. A named table beats "describe your
+  changes", which produces a paragraph of narration.
+- Fix the region vocabulary and repeat it in the clause, so each row maps to a stable place on the
+  page instead of a model-invented label.
+- Ask for one row per region, including regions that did not change, with an explicit word:
+  `include every region and write "unchanged" where you changed nothing`. Omission and "no change"
+  must be distinguishable.
+- Ban the substitutes by name: `Do not summarise instead of the table and do not ask me a follow-up
+  question.` Narration and a helpful "would you like me to..." are the two shapes a swallowed
+  report takes.
+- Always close with the unpreserved line. Small type is the known weak spot, so make the model
+  declare drift rather than leaving a developer to diff digits by eye.
+- Treat the table as documentation of intent, not proof. Cross-check it against the image before
+  acting on it.
+
+### When the report does not arrive
+
+A picture with no table is a failed turn, not a partial success. Recover it in the same conversation
+with the image attached, rather than reversing the styling from the pixels:
+
+```text
+Do not change the image. Reply only with the table I asked for: columns "Region | What changed | App
+anchor", one row for each region, including rows that did not change. Then one line naming anything
+you could not reproduce exactly.
+```
+
+`Do not change the image` matters - without it the model edits the picture again and answers with a
+new image. If the second ask still returns prose, narrow to one region at a time, or restart on
+`gemini-3-pro-image` with the full prompt.
 
 ## Text handling
 
@@ -76,13 +140,16 @@ adopts the ratio of the last one.
 
 ## Known limitations to plan for
 
-- Small type drifts or garbles on dense tables; keep the promised text short and legible.
+- Small type drifts or garbles on dense tables; keep the promised text short and legible, and let the
+  change-report table declare the drift instead of hiding it.
 - Letter-perfect reproduction of long strings is not guaranteed; treat the output as a concept
   image, never as a pixel-accurate spec.
 - Icons and glyph fonts may be reinterpreted; describe their role ("a calendar glyph beside the
   date field") rather than naming a codepoint.
 - Layout can subtly reflow. If region order shifts, repeat the preservation paragraph verbatim in a
   follow-up rather than rewriting it.
+- The change table is itself a text output, so it can under-report. A row saying "unchanged" is the
+  model's claim, not a measurement.
 
 ## Sources
 
