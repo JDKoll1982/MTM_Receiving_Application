@@ -6,12 +6,12 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Receiving_Application.Module_Dunnage.Models"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:views="using:MTM_Receiving_Application.Module_Dunnage.Views"
     Loaded="OnLoaded"
     mc:Ignorable="d">
     <UserControl.Resources>
         <converters:Converter_EmptyStringToVisibility x:Key="EmptyStringToVisibilityConverter" />
-        <converters:Converter_DecimalToDouble x:Key="DecimalToDoubleConverter" />
     </UserControl.Resources>
 
     <Grid Padding="16">
@@ -37,20 +37,13 @@
                     CornerRadius="8">
                     <StackPanel Spacing="8">
                         <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Number of Loads" />
-                        <NumberBox
-                            x:Name="NumberOfLoadsNumberBox"
+                        <sharedControls:Control_Shared_MathQuantityTextBox
+                            x:Name="NumberOfLoadsBox"
                             HorizontalAlignment="Stretch"
-                            AcceptsExpression="False"
-                            LargeChange="10"
-                            Loaded="NumberOfLoadsNumberBox_Loaded"
-                            Maximum="99"
-                            Minimum="1"
+                            InputAutomationId="DunnageNumberOfLoadsBox"
+                            NavigationRequested="QuantityBox_NavigationRequested"
                             PlaceholderText="1-99"
-                            SmallChange="1"
-                            SpinButtonPlacementMode="Inline"
-                            Unloaded="IntegerNumberBox_Unloaded"
-                            ValidationMode="InvalidInputOverwritten"
-                            Value="{x:Bind ViewModel.NumberOfLoads, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            ValueCommitted="NumberOfLoadsBox_ValueCommitted" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"
@@ -86,17 +79,14 @@
                                             </TextBlock>
                                         </StackPanel>
 
-                                        <NumberBox
+                                        <sharedControls:Control_Shared_MathQuantityTextBox
                                             Grid.Column="1"
-                                            AcceptsExpression="False"
                                             Header="{x:Bind QuantityType, Mode=OneWay}"
-                                            Loaded="LoadQuantityNumberBox_Loaded"
-                                            Minimum="0"
+                                            InputAutomationId="DunnageLoadQuantityBox"
+                                            NavigationRequested="QuantityBox_NavigationRequested"
                                             PlaceholderText="Enter quantity"
-                                            SpinButtonPlacementMode="Inline"
-                                            Unloaded="IntegerNumberBox_Unloaded"
-                                            ValidationMode="InvalidInputOverwritten"
-                                            Value="{x:Bind Quantity, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
+                                            Text="{x:Bind QuantityDisplay, Mode=OneWay}"
+                                            ValueCommitted="LoadQuantityBox_ValueCommitted" />
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>

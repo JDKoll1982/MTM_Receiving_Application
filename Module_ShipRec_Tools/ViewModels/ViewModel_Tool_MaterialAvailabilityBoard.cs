@@ -136,7 +136,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
 
     public bool IsSearchByPart => !IsSearchByLocationMode;
 
-    public string SearchLabel => IsSearchByLocationMode ? "Warehouse Location:" : "Part Number:";
+    public string SearchLabel => IsSearchByLocationMode ? "Location:" : "Part Number:";
 
     public string SearchPlaceholder => IsSearchByLocationMode ? "e.g. RECV" : "e.g. MMC0000658";
 
@@ -238,7 +238,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     {
         SetLocalStatus(
             IsSearchByLocationMode
-                ? "Enter a warehouse location and click Search."
+                ? "Enter a location and click Search."
                 : "Enter a part number and click Search."
         );
     }
@@ -249,7 +249,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         IsSearchByLocationMode = true;
         SearchTerm = string.Empty;
         ReplaceCards(Array.Empty<Model_Tool_MaterialAvailabilityCard>());
-        SetLocalStatus("Enter a warehouse location and click Search.");
+        SetLocalStatus("Enter a location and click Search.");
     }
 
     [RelayCommand]
@@ -257,7 +257,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     {
         IsSearchByLocationMode = false;
 
-        // The range only applies to warehouse locations, so Part Number mode always returns
+        // The range only applies to locations, so Part Number mode always returns
         // to the single search box.
         IsLocationRangeEnabled = false;
 
@@ -272,7 +272,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         if (string.IsNullOrWhiteSpace(SearchTerm))
         {
             await _errorHandler.ShowUserErrorAsync(
-                $"Please enter a {(IsSearchByLocationMode ? "warehouse location" : "part number")} to search.",
+                $"Please enter a {(IsSearchByLocationMode ? "location" : "part number")} to search.",
                 "Input Required",
                 nameof(SearchAsync)
             );
@@ -333,7 +333,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         ReplaceCards(Array.Empty<Model_Tool_MaterialAvailabilityCard>());
         SetLocalStatus(
             IsSearchByLocationMode
-                ? "Enter a warehouse location and click Search."
+                ? "Enter a location and click Search."
                 : "Enter a part number and click Search."
         );
     }
@@ -394,7 +394,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
             {
                 ReplaceCards(Array.Empty<Model_Tool_MaterialAvailabilityCard>());
                 SetLocalStatus(
-                    $"No warehouse locations exist between {range.StartLocation} and {range.StopLocation}.",
+                    $"No locations exist between {range.StartLocation} and {range.StopLocation}.",
                     InfoBarSeverity.Warning
                 );
                 return;
@@ -556,9 +556,16 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
 
             SetLocalStatus(
                 useTransactionSheet
-                    ? "Preparing printable Material Availability transaction sheet…"
-                    : "Preparing printable Material Availability Board…"
+                    ? "Preparing printable Stock & Supply transaction sheet…"
+                    : "Preparing printable Stock & Supply report…"
             );
+
+            if (IsSearchByLocationMode && HasReceiptDateRange is false)
+            {
+                var today = new DateTimeOffset(DateTime.Today);
+                ReceiptsFromDate = today;
+                ReceiptsToDate = today;
+            }
 
             var (receiptStart, receiptEnd) = ResolveReceiptDateRange();
 
@@ -588,8 +595,8 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
 
             SetLocalStatus(
                 useTransactionSheet
-                    ? "Opened a print-ready Material Availability transaction sheet in your browser."
-                    : "Opened a print-ready Material Availability Board in your browser.",
+                    ? "Opened a print-ready Stock & Supply transaction sheet in your browser."
+                    : "Opened a print-ready Stock & Supply report in your browser.",
                 InfoBarSeverity.Success
             );
         }
@@ -644,13 +651,13 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         if (fuzzySearchResult.Data.Count == 0)
         {
             SetLocalStatus(
-                $"No warehouse locations found matching '{normalizedInput}'.",
+                $"No locations found matching '{normalizedInput}'.",
                 InfoBarSeverity.Warning
             );
             return null;
         }
 
-        return await ConfirmCandidateAsync(fuzzySearchResult.Data, "Select Warehouse Location");
+        return await ConfirmCandidateAsync(fuzzySearchResult.Data, "Select Location");
     }
 
     private async Task<Model_FuzzySearchResult?> ResolvePartAsync(string rawInput)

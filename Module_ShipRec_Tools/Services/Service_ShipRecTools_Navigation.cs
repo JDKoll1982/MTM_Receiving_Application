@@ -84,9 +84,9 @@ public class Service_ShipRecTools_Navigation : IService_ShipRecTools_Navigation
             new Model_ToolDefinition
             {
                 ToolKey = "MaterialAvailabilityBoard",
-                Title = "Material Availability Board",
+                Title = "Stock & Supply",
                 Description =
-                    "Search by warehouse location or part number to review stock position and incoming material.",
+                    "Search by location or part number to review stock position and incoming material.",
                 IconGlyph = "\uE81C",
                 Category = Enum_ToolCategory.Analysis,
                 IsAvailable = true,

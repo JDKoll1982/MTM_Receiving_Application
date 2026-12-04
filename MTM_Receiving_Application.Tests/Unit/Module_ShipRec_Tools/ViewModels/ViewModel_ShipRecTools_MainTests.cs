@@ -48,7 +48,7 @@ public sealed class ViewModel_ShipRecTools_MainTests
                 new Model_ToolDefinition
                 {
                     ToolKey = "MaterialAvailabilityBoard",
-                    Title = "Material Availability Board",
+                    Title = "Stock & Supply",
                 }
             );
 
@@ -73,7 +73,7 @@ public sealed class ViewModel_ShipRecTools_MainTests
                 new Model_ToolDefinition
                 {
                     ToolKey = "MaterialAvailabilityBoard",
-                    Title = "Material Availability Board",
+                    Title = "Stock & Supply",
                 }
             );
 
@@ -83,7 +83,7 @@ public sealed class ViewModel_ShipRecTools_MainTests
 
         viewModel.IsMaterialAvailabilityBoardVisible.Should().BeTrue();
         viewModel.IsOutsideServiceHistoryVisible.Should().BeFalse();
-        viewModel.CurrentHeaderTitle.Should().Be("Material Availability Board");
+        viewModel.CurrentHeaderTitle.Should().Be("Stock & Supply");
     }
 
     [Fact]

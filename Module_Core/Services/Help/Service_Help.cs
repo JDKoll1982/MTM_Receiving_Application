@@ -808,7 +808,7 @@ public class Service_Help : IService_Help
                 Content =
                     "Utilities for shipping and receiving operations.\n\n"
                     + "• Choose a tool from the selection screen\n"
-                    + "• Tools include Outside Service History, Material Availability Board, PO Line Spec Search, Non-Inventoried Book, Welded Coils, Receiving Analytics, and Delivery Schedule",
+                    + "• Tools include Outside Service History, Stock & Supply, PO Line Spec Search, Non-Inventoried Book, Welded Coils, Receiving Analytics, and Delivery Schedule",
                 Category = "ShipRec Tools",
                 HelpType = Enum_HelpType.Tutorial,
                 Icon = "Tools",
@@ -881,7 +881,7 @@ public class Service_Help : IService_Help
                 Content =
                     "Choose a utility from the tool cards.\n\n"
                     + "• Outside Service History\n"
-                    + "• Material Availability Board\n"
+                    + "• Stock & Supply\n"
                     + "• PO Line Spec Search\n"
                     + "• Non-Inventoried Book\n"
                     + "• Welded Coils\n"
@@ -917,9 +917,9 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "ShipRecTools.MaterialAvailabilityBoard",
-                Title = "Material Availability Board",
+                Title = "Stock & Supply",
                 Content =
-                    "Read-only card view of material availability by location.\n\n"
+                    "Read-only card view of stock position and incoming supply by location or part.\n\n"
                     + "• Search by location or part\n"
                     + "• Cards show on-hand availability and details\n"
                     + "• Open work-order or incoming detail dialogs from a card\n"

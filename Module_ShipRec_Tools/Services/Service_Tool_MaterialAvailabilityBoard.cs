@@ -170,7 +170,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
                 return Model_Dao_Result_Factory.Success(
                     new Model_FormattedReportDocument
                     {
-                        DocumentTitle = "Material Availability Board",
+                        DocumentTitle = "Stock & Supply",
                         HtmlFragment = "<p>No material cards to print.</p>",
                         PlainText = "No material cards to print.",
                         PageCss = GetSummaryPrintCss(),
@@ -201,7 +201,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
 
             html.AppendLine("<div class='summary-print'>");
 
-            plainText.AppendLine("Material Availability Board");
+            plainText.AppendLine("Stock & Supply");
             plainText.AppendLine($"{safeSearchLabel}: {safeSearchTerm}");
 
             foreach (var card in cards)
@@ -242,7 +242,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
             return Model_Dao_Result_Factory.Success(
                 new Model_FormattedReportDocument
                 {
-                    DocumentTitle = "Material Availability Board",
+                    DocumentTitle = "Stock & Supply",
                     HtmlFragment = html.ToString(),
                     PlainText = plainText.ToString(),
                     PageCss = GetSummaryPrintCss(),
@@ -1839,7 +1839,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
         html.AppendLine("<div class='transaction-sheet-wrapper'>");
 
         plainText.AppendLine("Material Availability Transaction Sheet");
-        plainText.AppendLine($"Warehouse Location: {locationId}");
+        plainText.AppendLine($"Location: {locationId}");
         plainText.AppendLine($"Receipt date range: {receiptDateRangeLabel}");
         plainText.AppendLine();
 
@@ -1854,7 +1854,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
                     "<div class='transaction-sheet-title'>Material Availability Transaction Sheet</div>"
                 );
                 html.AppendLine(
-                    $"<div class='transaction-sheet-subtitle'><strong>Warehouse Location:</strong> {HtmlEncode(locationGroup.Location)} &nbsp;|&nbsp; <strong>Receipt Date Range:</strong> {HtmlEncode(receiptDateRangeLabel)}</div>"
+                    $"<div class='transaction-sheet-subtitle'><strong>Location:</strong> {HtmlEncode(locationGroup.Location)} &nbsp;|&nbsp; <strong>Receipt Date Range:</strong> {HtmlEncode(receiptDateRangeLabel)}</div>"
                 );
                 html.AppendLine("<table class='transaction-sheet'>");
                 html.AppendLine(

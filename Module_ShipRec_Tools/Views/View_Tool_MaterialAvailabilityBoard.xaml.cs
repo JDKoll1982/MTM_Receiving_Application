@@ -49,9 +49,9 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
-            Title = "Print Material Availability Board",
+            Title = "Print Stock & Supply",
             Content =
-                "Choose Full Summary to print the existing board, or Transaction Sheet to print a handwritten move sheet for the current warehouse location.",
+                "Choose Full Summary to print the board, or Transaction Sheet to print a handwritten move sheet for the current location.",
             PrimaryButtonText = "Full Summary",
             SecondaryButtonText = "Transaction Sheet",
             CloseButtonText = "Cancel",
@@ -289,7 +289,7 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         catch (Exception ex)
         {
             return Model_Dao_Result_Factory.Failure<bool>(
-                $"Failed to open a print-ready Material Availability Board: {ex.Message}",
+                $"Failed to open a print-ready Stock & Supply report: {ex.Message}",
                 ex
             );
         }
@@ -298,7 +298,7 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
     private static string BuildPrintablePage(Model_FormattedReportDocument document)
     {
         var documentTitle = string.IsNullOrWhiteSpace(document.DocumentTitle)
-            ? "Material Availability Board"
+            ? "Stock & Supply"
             : System.Net.WebUtility.HtmlEncode(document.DocumentTitle);
         var pageCss = string.IsNullOrWhiteSpace(document.PageCss)
             ? "@page { margin: 0.5in; }"

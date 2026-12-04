@@ -1764,7 +1764,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
 
         var result = await service.FormatBoardForPrintAsync(
             cards,
-            "Warehouse Location",
+            "Location",
             "RECV",
             "002",
             "30",
@@ -1773,11 +1773,11 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
 
         result.IsSuccess.Should().BeTrue();
         result.Data.Should().NotBeNull();
-        result.Data!.DocumentTitle.Should().Be("Material Availability Board");
+        result.Data!.DocumentTitle.Should().Be("Stock & Supply");
         result.Data.HtmlFragment.Should().Contain("class='summary-print'");
         result.Data.HtmlFragment.Should().NotContain("class='summary-print main-border'");
-        result.Data!.HtmlFragment.Should().NotContain("Material Availability Board");
-        result.Data.HtmlFragment.Should().NotContain("<strong>Warehouse Location:</strong> RECV");
+        result.Data!.HtmlFragment.Should().NotContain("Stock & Supply");
+        result.Data.HtmlFragment.Should().NotContain("<strong>Location:</strong> RECV");
         result.Data.HtmlFragment.Should().NotContain("Warehouse scope:");
         result.Data.HtmlFragment.Should().NotContain("Look Ahead:");
         result.Data.HtmlFragment.Should().Contain("23-11669-100 - Stud, Weld 5/16-18 x 1.000");
@@ -1800,7 +1800,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
         result.Data.PageCss.Should().NotContain(".main-border {");
         result.Data.PageCss.Should().NotContain(".report-title {");
         result.Data.PageCss.Should().NotContain(".report-subtitle {");
-        result.Data.PlainText.Should().Contain("Material Availability Board");
+        result.Data.PlainText.Should().Contain("Stock & Supply");
         result.Data.PlainText.Should().Contain("A66-17608-000");
     }
 
@@ -1957,7 +1957,7 @@ public sealed class Service_Tool_MaterialAvailabilityBoardTests
         result.Data!.DocumentTitle.Should().Be("Material Availability Transaction Sheet");
         result.Data.HtmlFragment.Should().Contain("Material Availability Transaction Sheet");
         result.Data.HtmlFragment.Should().Contain("Part Number / Description / Quantity");
-        result.Data.HtmlFragment.Should().Contain("<strong>Warehouse Location:</strong> RECV");
+        result.Data.HtmlFragment.Should().Contain("<strong>Location:</strong> RECV");
         result.Data.HtmlFragment.Should().Contain("Page 1 of 1");
         result.Data.HtmlFragment.Should().NotContain("Taken From");
         result.Data.HtmlFragment.Should().NotContain("Warehouse scope:");

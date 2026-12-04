@@ -323,6 +323,65 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
         );
     }
 
+    [Fact]
+    public async Task PrintAsync_ShouldDefaultReceiptDateRangeToToday_WhenInLocationModeWithoutDateRange()
+    {
+        var service = new Mock<IService_Tool_MaterialAvailabilityBoard>();
+        service
+            .Setup(boards => boards.LocationExistsAsync("RECV", WarehouseCode))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(true));
+        service
+            .Setup(boards => boards.GetBoardByLocationAsync("RECV", WarehouseCode, 30))
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_Tool_MaterialAvailabilityCard> { CreateCard("PART-1") }
+                )
+            );
+        service
+            .Setup(boards =>
+                boards.FormatBoardForPrintAsync(
+                    It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    WarehouseCode,
+                    "30",
+                    true,
+                    It.IsAny<DateTime?>(),
+                    It.IsAny<DateTime?>()
+                )
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(new Model_FormattedReportDocument()));
+
+        var viewModel = CreateViewModel(service.Object, CreateLocationRangeMock().Object);
+        viewModel.RequestPrintAsync = _ => Task.FromResult(Model_Dao_Result_Factory.Success(true));
+        viewModel.SelectLocationPrintModeAsync = () => Task.FromResult<bool?>(true);
+        viewModel.SearchTerm = "RECV";
+        await viewModel.SearchCommand.ExecuteAsync(null);
+
+        viewModel.ReceiptsFromDate.Should().BeNull();
+        viewModel.ReceiptsToDate.Should().BeNull();
+
+        await viewModel.PrintCommand.ExecuteAsync(null);
+
+        var expectedToday = new DateTimeOffset(DateTime.Today);
+        viewModel.ReceiptsFromDate.Should().Be(expectedToday);
+        viewModel.ReceiptsToDate.Should().Be(expectedToday);
+        service.Verify(
+            boards =>
+                boards.FormatBoardForPrintAsync(
+                    It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
+                    "Location",
+                    "RECV",
+                    WarehouseCode,
+                    "30",
+                    true,
+                    DateTime.Today,
+                    DateTime.Today
+                ),
+            Times.Once
+        );
+    }
+
     [Theory]
     [InlineData("va001", "V-A0-01")]
     [InlineData("V-A001", "V-A0-01")]

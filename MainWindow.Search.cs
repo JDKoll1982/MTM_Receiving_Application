@@ -403,8 +403,10 @@ public sealed partial class MainWindow
             ),
             CreateSettingsDestination(
                 typeof(Module_Settings.Core.Views.View_Settings_MaterialAvailabilityBoardFields),
-                "Material Availability Fields",
-                "Control which work-order details are shown in the Material Availability dialog and print output",
+                "Stock & Supply Fields",
+                "Control which work-order details are shown in the Stock & Supply dialog and print output",
+                "stock & supply",
+                "stock and supply",
                 "material availability",
                 "material availability board",
                 "material availability fields",

@@ -93,7 +93,7 @@ public sealed class ViewModel_ShipRecTools_ToolSelectionTests
                     new()
                     {
                         ToolKey = "MaterialAvailabilityBoard",
-                        Title = "Material Availability Board",
+                        Title = "Stock & Supply",
                     },
                 }
             );

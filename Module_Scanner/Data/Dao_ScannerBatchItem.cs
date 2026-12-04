@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Scanner.Models;
+using MTM_Receiving_Application.Module_Shared.Helpers;
 
 namespace MTM_Receiving_Application.Module_Scanner.Data;
 
@@ -133,7 +134,9 @@ public sealed class Dao_ScannerBatchItem
 			PayloadFromLocation = reader["from_location_id"]?.ToString() ?? string.Empty,
 			PayloadToWarehouse = reader["to_warehouse_id"]?.ToString() ?? string.Empty,
 			PayloadToLocation = reader["to_location_id"]?.ToString() ?? string.Empty,
-			PayloadQuantity = Convert.ToDecimal(reader["quantity"], CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture),
+			PayloadQuantity = Helper_SharedMathExpression.ToInputText(
+				Convert.ToDecimal(reader["quantity"], CultureInfo.InvariantCulture)
+			),
 			ValidationState = ParseValidationState(reader["validation_state"]?.ToString()),
 			ValidationNotes = reader["validation_notes"]?.ToString() ?? string.Empty,
 			ExecutionState = ParseExecutionState(reader["status"]?.ToString()),

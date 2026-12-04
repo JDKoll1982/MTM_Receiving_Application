@@ -464,7 +464,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="0">
                             <ToggleButton
                                 Command="{x:Bind ViewModel.SetSearchByLocationCommand}"
-                                Content="Warehouse Location"
+                                Content="Location"
                                 CornerRadius="4,0,0,4"
                                 IsChecked="{x:Bind ViewModel.IsSearchByLocation, Mode=OneWay}"
                                 IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
@@ -679,7 +679,7 @@
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource BodyTextBlockStyle}"
-                        Text="Search by warehouse location to build one card per part in that location, or search directly by part number to review all positive-quantity locations and near-term inbound supply." />
+                        Text="Search by location to build one card per part in that location, or search directly by part number to review all positive-quantity locations and near-term inbound supply." />
                 </StackPanel>
             </Border>
 

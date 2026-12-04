@@ -154,14 +154,28 @@ public sealed class Service_ScannerWorkflow : IService_ScannerWorkflow
 		}
 
 		// Only mutate the in-memory session after the database write succeeded so a failed
-		// save cannot leave a "ghost" row in the current list.
-		if (isNew)
+		// save cannot leave a "ghost" row in the current list. Re-check the index after the
+		// await because concurrent session refreshes or clears can shift or empty Items.
+		var currentIndex = -1;
+		for (var index = 0; index < session.Items.Count; index++)
+		{
+			if (session.Items[index].ItemId == item.ItemId)
+			{
+				currentIndex = index;
+				break;
+			}
+		}
+
+		if (currentIndex >= 0)
+		{
+			if (!ReferenceEquals(session.Items[currentIndex], item))
+			{
+				session.Items[currentIndex] = item;
+			}
+		}
+		else if (isNew)
 		{
 			session.Items.Add(item);
-		}
-		else
-		{
-			session.Items[existingIndex] = item;
 		}
 
 		session.RecalculateItemCounters();
