@@ -1,14 +1,17 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Reconciliation.ViewModels;
 
 namespace MTM_Receiving_Application.Module_Reconciliation.Views;
 
 /// <summary>
 /// The working page. The code-behind carries view-only work: it loads the opening
-/// day and forwards the date picker's change. No business rule lives here
-/// (R-MVVM-02).
+/// day, forwards the date picker's change, and opens the attention window. No
+/// business rule lives here (R-MVVM-02).
 /// </summary>
 public sealed partial class View_ReconciliationMain : Page
 {
@@ -23,23 +26,55 @@ public sealed partial class View_ReconciliationMain : Page
         InitializeComponent();
 
         DataContext = ViewModel;
-        ViewModel.NeedsAttentionRequested += OnNeedsAttentionRequested;
     }
 
+    /// <summary>
+    /// Subscribes while the page is on screen. A page that is navigated away from is
+    /// unloaded first, so a stale page can never open a second attention window.
+    /// </summary>
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+
+        ViewModel.NeedsAttentionRequested -= OnNeedsAttentionRequested;
+    }
+
+    /// <summary>
+    /// Opens the attention window. A window that cannot be created is reported and
+    /// logged instead of escaping the click handler: an unhandled exception there
+    /// terminates the application.
+    /// </summary>
     private void OnNeedsAttentionRequested(object? sender, EventArgs e)
     {
         _ = sender;
         _ = e;
 
-        var window = App.GetService<View_ReconciliationNeedsAttentionWindow>();
-        window.Initialize(ViewModel.UnresolvedFindings);
-        window.Activate();
+        try
+        {
+            var window = new View_ReconciliationNeedsAttentionWindow(App.MainWindow);
+            window.Initialize(ViewModel.UnresolvedFindings);
+            window.Activate();
+        }
+        catch (Exception ex)
+        {
+            App.GetService<IService_ErrorHandler>()
+                .HandleException(
+                    ex,
+                    Enum_ErrorSeverity.Error,
+                    nameof(OnNeedsAttentionRequested),
+                    nameof(View_ReconciliationMain)
+                );
+        }
     }
 
-    private async void OnLoaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private async void OnLoaded(object sender, RoutedEventArgs e)
     {
         _ = sender;
         _ = e;
+
+        ViewModel.NeedsAttentionRequested -= OnNeedsAttentionRequested;
+        ViewModel.NeedsAttentionRequested += OnNeedsAttentionRequested;
 
         await ViewModel.LoadSelectedDateAsync();
     }

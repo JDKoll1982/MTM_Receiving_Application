@@ -11,6 +11,7 @@
     Background="Transparent"
     KeyDown="OnPageKeyDown"
     Loaded="OnLoaded"
+    Unloaded="OnUnloaded"
     mc:Ignorable="d">
 
     <Page.Resources>
