@@ -17,6 +17,16 @@ namespace MTM_Receiving_Application.Module_Core.Helpers.UI;
 /// </remarks>
 public static class Helper_ShellBrush
 {
+    private static Brush? s_modeAccent;
+
+    /// <summary>
+    /// Records the active module's accent so the mode chips can mark the current mode in the
+    /// module's own colour instead of a fixed green. The shell sets this from
+    /// <c>MainWindow.ApplyHeaderAccent</c>; null restores the default "this mode is on" hue.
+    /// </summary>
+    /// <param name="accent">The module's highlight brush, or null when the page has no module accent.</param>
+    public static void SetModeAccent(Brush? accent) => s_modeAccent = accent;
+
     /// <summary>
     /// Gets the brush for an action position: green for a save, red for a way out, and the
     /// ordinary text colour otherwise.
@@ -32,19 +42,33 @@ public static class Helper_ShellBrush
         };
 
     /// <summary>
-    /// Gets the text brush for an entry-mode control, green while that mode is the active one.
+    /// Gets the text brush for an entry-mode control, in the module accent while that mode is the
+    /// active one.
     /// </summary>
     /// <param name="isActive">True when the operator is working in this mode.</param>
     /// <returns>The brush to draw the mode's label with.</returns>
-    public static Brush ModeText(bool isActive) => isActive ? Success() : PrimaryText();
+    public static Brush ModeText(bool isActive) => isActive ? ModeAccent() : PrimaryText();
 
     /// <summary>
-    /// Gets the border brush for an entry-mode control, drawn only while that mode is active.
+    /// Gets the border brush for an entry-mode control: the module accent while the mode is active,
+    /// otherwise the theme card stroke, so every chip reads as the same pill.
     /// </summary>
     /// <param name="isActive">True when the operator is working in this mode.</param>
-    /// <returns>The border brush, transparent when the mode is not active.</returns>
+    /// <returns>The brush to draw the chip's outline with.</returns>
     public static Brush ModeBorder(bool isActive) =>
-        isActive ? Success() : new SolidColorBrush(Colors.Transparent);
+        isActive
+            ? ModeAccent()
+            : Resolve("CardStrokeColorDefaultBrush", Color.FromArgb(255, 0x3A, 0x3A, 0x3A));
+
+    /// <summary>
+    /// Gets the brush for the active-mode mark that sits along the top edge of a chip.
+    /// </summary>
+    /// <param name="isActive">True when the operator is working in this mode.</param>
+    /// <returns>The accent brush while active, transparent otherwise.</returns>
+    public static Brush ModeIndicator(bool isActive) =>
+        isActive ? ModeAccent() : new SolidColorBrush(Colors.Transparent);
+
+    private static Brush ModeAccent() => s_modeAccent ?? Success();
 
     private static Brush Success() =>
         Resolve("ShellSuccessBrush", Color.FromArgb(255, 0x0F, 0x7B, 0x0F));

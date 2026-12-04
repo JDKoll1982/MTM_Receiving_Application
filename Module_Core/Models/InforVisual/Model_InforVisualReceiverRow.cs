@@ -100,4 +100,10 @@ public sealed class Model_InforVisualReceiverRow
     /// Quantity remaining as the list shows it: up to two decimal places, trailing zeros trimmed.
     /// </summary>
     public string QtyRemainingDisplay => QtyRemaining.ToString("0.##");
+
+    /// <summary>
+    /// True while the PO line still has quantity outstanding, so the list can call that value
+    /// out and leave the closed lines quiet.
+    /// </summary>
+    public bool HasQtyRemaining => QtyRemaining > 0;
 }

@@ -12,6 +12,7 @@
     mc:Ignorable="d">
     <UserControl.Resources>
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
+        <converters:Converter_InverseBooleanToVisibility x:Key="InverseBooleanToVisibilityConverter" />
     </UserControl.Resources>
 
     <Grid
@@ -40,9 +41,7 @@
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
@@ -58,22 +57,39 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBox
-                x:Name="ReceiverSearchTextBox"
-                Grid.Column="0"
-                MinWidth="260"
-                HorizontalAlignment="Stretch"
-                AutomationProperties.Name="{x:Bind ViewModel.SearchAccessibilityName, Mode=OneWay}"
-                PlaceholderText="{x:Bind ViewModel.SearchPlaceholderText, Mode=OneWay}"
-                Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <Grid Grid.Column="0">
+                <TextBox
+                    x:Name="ReceiverSearchTextBox"
+                    MinWidth="260"
+                    Padding="32,0,8,0"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    AutomationProperties.Name="{x:Bind ViewModel.SearchAccessibilityName, Mode=OneWay}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    CornerRadius="6"
+                    PlaceholderText="{x:Bind ViewModel.SearchPlaceholderText, Mode=OneWay}"
+                    Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <FontIcon
+                    Margin="12,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    FontSize="{StaticResource FontSizeBody}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE721;"
+                    IsHitTestVisible="False" />
+            </Grid>
 
             <StackPanel
                 Grid.Column="1"
                 Orientation="Horizontal"
                 Spacing="8">
                 <ComboBox
-                    MinWidth="90"
+                    MinWidth="80"
+                    VerticalAlignment="Center"
                     AutomationProperties.Name="{x:Bind ViewModel.RowsPerPageAccessibilityName, Mode=OneWay}"
+                    CornerRadius="6"
                     ItemsSource="{x:Bind ViewModel.PageSizes}"
                     SelectedItem="{x:Bind ViewModel.PageSize, Mode=TwoWay}"
                     ToolTipService.ToolTip="{x:Bind ViewModel.RowsPerPageText, Mode=OneWay}" />
@@ -86,8 +102,10 @@
 
             <Button
                 Grid.Column="2"
+                VerticalAlignment="Center"
                 AutomationProperties.Name="{x:Bind ViewModel.RefreshText, Mode=OneWay}"
                 Command="{x:Bind ViewModel.RefreshCommand}"
+                CornerRadius="6"
                 ToolTipService.ToolTip="{x:Bind ViewModel.RefreshText, Mode=OneWay}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72C;" />
@@ -104,103 +122,28 @@
             IsIndeterminate="True"
             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
-        <!--  Column headers, in the order the contract pins  -->
-        <Grid
+        <!--  The table is one card: column headers, the page of rows, and the pager  -->
+        <Border
             Grid.Row="1"
-            Padding="12,8"
-            Background="{ThemeResource LayerFillColorDefaultBrush}"
-            ColumnSpacing="8"
-            CornerRadius="4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.4*" />
-                <ColumnDefinition Width="1.2*" />
-                <ColumnDefinition Width="0.6*" />
-                <ColumnDefinition Width="1.2*" />
-                <ColumnDefinition Width="1.4*" />
-                <ColumnDefinition Width="1.4*" />
-                <ColumnDefinition Width="0.9*" />
-                <ColumnDefinition Width="0.9*" />
-                <ColumnDefinition Width="1.1*" />
-            </Grid.ColumnDefinitions>
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-            <TextBlock
-                x:Name="HeaderReceiverNumber"
-                Grid.Column="0"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnReceiverNumberText, Mode=OneWay}" />
-            <TextBlock
-                x:Name="HeaderPoNumber"
-                Grid.Column="1"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnPoNumberText, Mode=OneWay}" />
-            <TextBlock
-                x:Name="HeaderLineNumber"
-                Grid.Column="2"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnLineNumberText, Mode=OneWay}" />
-            <TextBlock
-                x:Name="HeaderPartNumber"
-                Grid.Column="3"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnPartNumberText, Mode=OneWay}" />
-            <TextBlock
-                x:Name="HeaderVendor"
-                Grid.Column="4"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnVendorText, Mode=OneWay}"
-                TextTrimming="CharacterEllipsis" />
-            <TextBlock
-                x:Name="HeaderLocationReceivedTo"
-                Grid.Column="5"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnLocationReceivedToText, Mode=OneWay}" />
-            <TextBlock
-                x:Name="HeaderQtyReceived"
-                Grid.Column="6"
-                HorizontalAlignment="Right"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnQtyReceivedText, Mode=OneWay}"
-                TextAlignment="Right" />
-            <TextBlock
-                x:Name="HeaderQtyOrdered"
-                Grid.Column="7"
-                HorizontalAlignment="Right"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnQtyOrderedText, Mode=OneWay}"
-                TextAlignment="Right" />
-            <TextBlock
-                x:Name="HeaderQtyRemaining"
-                Grid.Column="8"
-                HorizontalAlignment="Right"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.ColumnQtyRemainingText, Mode=OneWay}"
-                TextAlignment="Right" />
-        </Grid>
-
-        <!--  The page of rows  -->
-        <ListView
-            x:Name="ReceiverList"
-            Grid.Row="2"
-            HorizontalAlignment="Stretch"
-            VerticalAlignment="Stretch"
-            AutomationProperties.Name="{x:Bind ViewModel.ListAccessibilityName, Mode=OneWay}"
-            IsItemClickEnabled="True"
-            ItemClick="ReceiverList_ItemClick"
-            ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
-            SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}"
-            SelectionMode="Single">
-            <ListView.ItemContainerStyle>
-                <Style TargetType="ListViewItem">
-                    <Setter Property="Padding" Value="0" />
-                    <Setter Property="MinHeight" Value="36" />
-                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                </Style>
-            </ListView.ItemContainerStyle>
-            <ListView.ItemTemplate>
-                <DataTemplate x:DataType="models:Model_InforVisualReceiverRow">
-                    <Grid
-                        Padding="12,4"
-                        ColumnSpacing="8">
+                <!--  Column headers, in the order the contract pins  -->
+                <Border
+                    Grid.Row="0"
+                    Padding="12,8"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.4*" />
                             <ColumnDefinition Width="1.2*" />
@@ -214,97 +157,227 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock
+                            x:Name="HeaderReceiverNumber"
                             Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind ReceiverNumber}" />
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnReceiverNumberText, Mode=OneWay}" />
                         <TextBlock
+                            x:Name="HeaderPoNumber"
                             Grid.Column="1"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind PONumber}" />
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnPoNumberText, Mode=OneWay}" />
                         <TextBlock
+                            x:Name="HeaderLineNumber"
                             Grid.Column="2"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind POLineNumber}" />
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnLineNumberText, Mode=OneWay}" />
                         <TextBlock
+                            x:Name="HeaderPartNumber"
                             Grid.Column="3"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind PartNumber}" />
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnPartNumberText, Mode=OneWay}" />
                         <TextBlock
+                            x:Name="HeaderVendor"
                             Grid.Column="4"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind VendorName}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnVendorText, Mode=OneWay}"
                             TextTrimming="CharacterEllipsis" />
                         <TextBlock
+                            x:Name="HeaderLocationReceivedTo"
                             Grid.Column="5"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind LocationReceivedToDisplay}" />
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnLocationReceivedToText, Mode=OneWay}" />
                         <TextBlock
+                            x:Name="HeaderQtyReceived"
                             Grid.Column="6"
                             HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind QtyReceivedDisplay}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnQtyReceivedText, Mode=OneWay}"
                             TextAlignment="Right" />
                         <TextBlock
+                            x:Name="HeaderQtyOrdered"
                             Grid.Column="7"
                             HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind QtyOrderedDisplay}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnQtyOrderedText, Mode=OneWay}"
                             TextAlignment="Right" />
                         <TextBlock
+                            x:Name="HeaderQtyRemaining"
                             Grid.Column="8"
                             HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Text="{x:Bind QtyRemainingDisplay}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnQtyRemainingText, Mode=OneWay}"
                             TextAlignment="Right" />
                     </Grid>
-                </DataTemplate>
-            </ListView.ItemTemplate>
-        </ListView>
+                </Border>
 
-        <!--  Pager: present whenever the list is, inactive when everything fits on one page  -->
-        <Grid
-            Grid.Row="3"
-            Margin="0,8,0,0"
-            ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+                <!--  The page of rows  -->
+                <ListView
+                    x:Name="ReceiverList"
+                    Grid.Row="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind ViewModel.ListAccessibilityName, Mode=OneWay}"
+                    IsItemClickEnabled="True"
+                    ItemClick="ReceiverList_ItemClick"
+                    ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}"
+                    SelectionMode="Single">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="MinHeight" Value="36" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Model_InforVisualReceiverRow">
+                            <Border
+                                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                BorderThickness="0,0,0,1">
+                                <Grid
+                                    Padding="12,8"
+                                    ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.4*" />
+                                        <ColumnDefinition Width="1.2*" />
+                                        <ColumnDefinition Width="0.6*" />
+                                        <ColumnDefinition Width="1.2*" />
+                                        <ColumnDefinition Width="1.4*" />
+                                        <ColumnDefinition Width="1.4*" />
+                                        <ColumnDefinition Width="0.9*" />
+                                        <ColumnDefinition Width="0.9*" />
+                                        <ColumnDefinition Width="1.1*" />
+                                    </Grid.ColumnDefinitions>
 
-            <Button
-                x:Name="ReceiverPreviousPageButton"
-                Grid.Column="0"
-                AutomationProperties.Name="{x:Bind ViewModel.PreviousPageText, Mode=OneWay}"
-                Command="{x:Bind ViewModel.GoToPreviousPageCommand}"
-                IsEnabled="{x:Bind ViewModel.CanGoPreviousPage, Mode=OneWay}"
-                ToolTipService.ToolTip="{x:Bind ViewModel.PreviousPageText, Mode=OneWay}">
-                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76B;" />
-            </Button>
+                                    <TextBlock
+                                        Grid.Column="0"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind ReceiverNumber}" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind PONumber}" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind POLineNumber}" />
+                                    <TextBlock
+                                        Grid.Column="3"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind PartNumber}" />
+                                    <TextBlock
+                                        Grid.Column="4"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind VendorName}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Grid.Column="5"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind LocationReceivedToDisplay}" />
+                                    <TextBlock
+                                        Grid.Column="6"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind QtyReceivedDisplay}"
+                                        TextAlignment="Right" />
+                                    <TextBlock
+                                        Grid.Column="7"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind QtyOrderedDisplay}"
+                                        TextAlignment="Right" />
+                                    <TextBlock
+                                        Grid.Column="8"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Foreground="{StaticResource ReceivingAccentHighlightBrush}"
+                                        Text="{x:Bind QtyRemainingDisplay}"
+                                        TextAlignment="Right"
+                                        Visibility="{x:Bind HasQtyRemaining, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    <TextBlock
+                                        Grid.Column="8"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                        Text="{x:Bind QtyRemainingDisplay}"
+                                        TextAlignment="Right"
+                                        Visibility="{x:Bind HasQtyRemaining, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
 
-            <TextBlock
-                x:Name="ReceiverPageIndicator"
-                Grid.Column="1"
-                VerticalAlignment="Center"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
-                Text="{x:Bind ViewModel.PageIndicator, Mode=OneWay}" />
+                <!--  Pager: present whenever the list is, inactive when everything fits on one page  -->
+                <Grid
+                    Grid.Row="2"
+                    Margin="0,12,0,0"
+                    ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-            <Button
-                x:Name="ReceiverNextPageButton"
-                Grid.Column="2"
-                AutomationProperties.Name="{x:Bind ViewModel.NextPageText, Mode=OneWay}"
-                Command="{x:Bind ViewModel.GoToNextPageCommand}"
-                IsEnabled="{x:Bind ViewModel.CanGoNextPage, Mode=OneWay}"
-                ToolTipService.ToolTip="{x:Bind ViewModel.NextPageText, Mode=OneWay}">
-                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76C;" />
-            </Button>
-        </Grid>
+                    <Button
+                        x:Name="ReceiverPreviousPageButton"
+                        Grid.Column="0"
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        AutomationProperties.Name="{x:Bind ViewModel.PreviousPageText, Mode=OneWay}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        Command="{x:Bind ViewModel.GoToPreviousPageCommand}"
+                        CornerRadius="6"
+                        IsEnabled="{x:Bind ViewModel.CanGoPreviousPage, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.PreviousPageText, Mode=OneWay}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76B;" />
+                    </Button>
+
+                    <TextBlock
+                        x:Name="ReceiverPageIndicator"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="{x:Bind ViewModel.PageIndicator, Mode=OneWay}" />
+
+                    <Button
+                        x:Name="ReceiverNextPageButton"
+                        Grid.Column="2"
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        AutomationProperties.Name="{x:Bind ViewModel.NextPageText, Mode=OneWay}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        Command="{x:Bind ViewModel.GoToNextPageCommand}"
+                        CornerRadius="6"
+                        IsEnabled="{x:Bind ViewModel.CanGoNextPage, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.NextPageText, Mode=OneWay}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76C;" />
+                    </Button>
+                </Grid>
+            </Grid>
+        </Border>
 
         <!--  Empty state: the search matched nothing, which is not an error  -->
         <TextBlock
             x:Name="ReceiverEmptyMessage"
-            Grid.Row="4"
+            Grid.Row="2"
             Margin="0,8,0,0"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Style="{StaticResource BodyTextBlockStyle}"
@@ -314,7 +387,7 @@
         <!--  Failure state: a readable message beside a Retry that reads again  -->
         <StackPanel
             x:Name="ReceiverFailurePanel"
-            Grid.Row="5"
+            Grid.Row="3"
             Margin="0,8,0,0"
             Orientation="Horizontal"
             Spacing="12"

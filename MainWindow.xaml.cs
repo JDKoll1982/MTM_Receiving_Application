@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
@@ -1295,13 +1295,11 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     );
 
     /// <summary>
-    /// Colors the shell header with the active module's accent. The header
-    /// card background becomes the module fill (title and back icon turn
-    /// white), the header card border becomes a fixed accent highlight, and
-    /// the user card and initials circle receive a theme-aware accent border
-    /// so they stay visible in light and dark mode. Pages outside the
-    /// branded modules keep the neutral theme header. Driven by the page
-    /// type so settings pages for a module match their module too.
+    /// Colors the shell header for the active module. The card itself stays on the neutral
+    /// theme surface with a hairline stroke; the module accent appears only in the narrow edge
+    /// strip, on the user card's border, and in the action bar's active chip. Pages outside the
+    /// branded modules keep the neutral header with no accent at all. Driven by the page type
+    /// so settings pages for a module match their module too.
     /// </summary>
     private void ApplyHeaderAccent(Type? pageType)
     {
@@ -1309,6 +1307,8 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         {
             return;
         }
+
+        ApplyNeutralHeaderCard();
 
         if (IsReportingPage(pageType))
         {
@@ -1319,39 +1319,40 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         var accent = GetModuleAccent(pageType);
         if (accent?.Fill is not null)
         {
-            HeaderBarBorder.Background = accent.Fill;
-            HeaderBarBorder.BorderBrush =
-                ResolveAppBrush(accent.HighlightKey) ?? accent.Fill;
-            HeaderBarBorder.BorderThickness = new Thickness(2);
-
-            PageTitleTextBlock.Foreground = new SolidColorBrush(Colors.White);
-            HeaderBackButton.BorderBrush = new SolidColorBrush(
-                ColorHelper.FromArgb(64, 255, 255, 255)
-            );
-            if (HeaderBackButtonIcon is not null)
+            if (HeaderAccentEdge is not null)
             {
-                HeaderBackButtonIcon.Foreground = new SolidColorBrush(Colors.White);
+                HeaderAccentEdge.Background = accent.Fill;
             }
 
             ApplyUserCardAccentBorder(ResolveThemeAwareBrush(accent.BorderKey));
-
-            // Blend the user card into the accent fill and render the user
-            // name in white so the whole header reads consistently on the
-            // accent in both light and dark themes.
-            UserMenuButton.Background = new SolidColorBrush(Colors.Transparent);
-            UserDisplayTextBlock.Foreground = new SolidColorBrush(Colors.White);
+            Helper_ShellBrush.SetModeAccent(ResolveAppBrush(accent.HighlightKey));
             return;
         }
 
-        HeaderBarBorder.Background = ResolveAppBrush("LayerFillColorDefaultBrush");
+        ApplyUserCardNeutralBorder();
+        Helper_ShellBrush.SetModeAccent(null);
+    }
+
+    /// <summary>
+    /// Restores the neutral header card: the theme card surface behind every label, a hairline
+    /// card stroke, the theme title colour, and no accent on the edge strip.
+    /// </summary>
+    private void ApplyNeutralHeaderCard()
+    {
+        HeaderBarBorder.Background = ResolveAppBrush("CardBackgroundFillColorDefaultBrush");
         HeaderBarBorder.BorderBrush = ResolveAppBrush("CardStrokeColorDefaultBrush");
         HeaderBarBorder.BorderThickness = new Thickness(1);
+
+        if (HeaderAccentEdge is not null)
+        {
+            HeaderAccentEdge.Background = ResolveAppBrush("DividerStrokeColorDefaultBrush");
+        }
+
         PageTitleTextBlock.ClearValue(TextBlock.ForegroundProperty);
         HeaderBackButton.BorderBrush = ResolveAppBrush("CardStrokeColorDefaultBrush");
         HeaderBackButtonIcon?.ClearValue(IconElement.ForegroundProperty);
         UserMenuButton.ClearValue(Button.BackgroundProperty);
         UserDisplayTextBlock.ClearValue(TextBlock.ForegroundProperty);
-        ApplyUserCardNeutralBorder();
     }
 
     /// <summary>
@@ -1423,6 +1424,11 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         HeaderBarBorder.BorderBrush = ResolveAppBrush("CardStrokeColorDefaultBrush");
         HeaderBarBorder.BorderThickness = new Thickness(1);
 
+        if (HeaderAccentEdge is not null)
+        {
+            HeaderAccentEdge.Background = ResolveAppBrush("ReportingAccentBrush");
+        }
+
         PageTitleTextBlock.Foreground = new SolidColorBrush(Colors.White);
         HeaderBackButton.BorderBrush = new SolidColorBrush(
             ColorHelper.FromArgb(64, 255, 255, 255)
@@ -1435,6 +1441,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         ApplyUserCardAccentBorder(ResolveThemeAwareBrush("ReportingAccentBorderBrush"));
         UserMenuButton.Background = new SolidColorBrush(Colors.Transparent);
         UserDisplayTextBlock.Foreground = new SolidColorBrush(Colors.White);
+        Helper_ShellBrush.SetModeAccent(ResolveAppBrush("ReportingAccentBrush"));
     }
 
     private static Brush? ResolveAppBrushAsBrush(string key) =>

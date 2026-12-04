@@ -231,116 +231,134 @@
                     <Border
                         x:Name="HeaderBarBorder"
                         Grid.Row="0"
-                        Padding="12,12"
-                        Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
-                        CornerRadius="10">
+                        CornerRadius="12">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="4" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel
-                                Grid.Column="0"
-                                HorizontalAlignment="Left"
-                                Orientation="Horizontal"
-                                Spacing="{StaticResource SpacingSnug}">
-                                <Button
-                                    x:Name="HeaderBackButton"
-                                    Width="32"
-                                    Height="32"
-                                    Padding="0"
-                                    VerticalAlignment="Center"
-                                    Background="Transparent"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    Click="HeaderBackButton_Click"
-                                    CornerRadius="8"
-                                    Visibility="Collapsed">
-                                    <FontIcon x:Name="HeaderBackButtonIcon" FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72B;" />
-                                </Button>
-
-                                <TextBlock
-                                    x:Name="PageTitleTextBlock"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Center"
-                                    MaxLines="1"
-                                    Style="{StaticResource SubtitleTextBlockStyle}"
-                                    Text="Dashboard"
-                                    TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-
                             <!--
-                                Guided-walk step bar. MainWindow owns it so the walk is described once,
-                                in the title bar, instead of by a copy on every workflow page. The card
-                                chrome is stripped so the steps sit directly on the header, and the
-                                labels are white because the bar only appears on the fixed dark accent
-                                fill of the module header.
+                                The module accent as an edge strip. ApplyHeaderAccent paints it and
+                                leaves the card itself neutral, so one narrow run of colour carries
+                                the module's identity and every label sits on the theme surface.
                             -->
-                            <dev:StepBar
-                                x:Name="HeaderStepBar"
+                            <Border
+                                x:Name="HeaderAccentEdge"
+                                Grid.Column="0"
+                                Background="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                CornerRadius="11,0,0,11" />
+
+                            <Grid
                                 Grid.Column="1"
-                                Margin="16,0"
-                                Padding="0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                AutomationProperties.Name="Workflow steps"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                Orientation="Horizontal"
-                                ShowStepIndex="True"
-                                Visibility="Collapsed">
-                                <dev:StepBar.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock
-                                            MaxLines="1"
-                                            FontSize="{StaticResource FontSizeCaptionSmall}"
-                                            Foreground="White"
-                                            Text="{Binding}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </DataTemplate>
-                                </dev:StepBar.ItemTemplate>
-                            </dev:StepBar>
+                                Padding="12,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
 
-                            <Button
-                                x:Name="UserMenuButton"
-                                Grid.Column="2"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource HeaderUserMenuButtonStyle}">
-                                <Button.Flyout>
-                                    <MenuFlyout>
-                                        <MenuFlyoutItem Click="UserLogOutMenuItem_Click" Text="Log Out" />
-                                    </MenuFlyout>
-                                </Button.Flyout>
-
-                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
-                                    <Border
-                                        x:Name="UserPictureBorder"
+                                <StackPanel
+                                    Grid.Column="0"
+                                    HorizontalAlignment="Left"
+                                    Orientation="Horizontal"
+                                    Spacing="{StaticResource SpacingSnug}">
+                                    <Button
+                                        x:Name="HeaderBackButton"
                                         Width="32"
                                         Height="32"
-                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                        BorderThickness="2"
-                                        CornerRadius="16">
-                                        <PersonPicture
-                                            x:Name="UserPicture"
-                                            Width="28"
-                                            Height="28"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center" />
-                                    </Border>
-                                    <TextBlock
-                                        x:Name="UserDisplayTextBlock"
+                                        Padding="0"
                                         VerticalAlignment="Center"
-                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                                        Text="Not Logged In"
+                                        Background="Transparent"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        Click="HeaderBackButton_Click"
+                                        CornerRadius="8"
+                                        Visibility="Collapsed">
+                                        <FontIcon x:Name="HeaderBackButtonIcon" FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72B;" />
+                                    </Button>
+
+                                    <TextBlock
+                                        x:Name="PageTitleTextBlock"
+                                        HorizontalAlignment="Left"
+                                        VerticalAlignment="Center"
+                                        MaxLines="1"
+                                        Style="{StaticResource SubtitleTextBlockStyle}"
+                                        Text="Dashboard"
                                         TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                            </Button>
+
+                                <!--
+                                    Guided-walk step bar. MainWindow owns it so the walk is described once,
+                                    in the title bar, instead of by a copy on every workflow page. The card
+                                    chrome is stripped so the steps sit directly on the header, and the
+                                    labels take the theme text colour because the header card is a
+                                    neutral surface in every module.
+                                -->
+                                <dev:StepBar
+                                    x:Name="HeaderStepBar"
+                                    Grid.Column="1"
+                                    Margin="16,0"
+                                    Padding="0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Workflow steps"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Orientation="Horizontal"
+                                    ShowStepIndex="True"
+                                    Visibility="Collapsed">
+                                    <dev:StepBar.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock
+                                                MaxLines="1"
+                                                FontSize="{StaticResource FontSizeCaptionSmall}"
+                                                Text="{Binding}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </dev:StepBar.ItemTemplate>
+                                </dev:StepBar>
+
+                                <Button
+                                    x:Name="UserMenuButton"
+                                    Grid.Column="2"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource HeaderUserMenuButtonStyle}">
+                                    <Button.Flyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem Click="UserLogOutMenuItem_Click" Text="Log Out" />
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
+                                        <Border
+                                            x:Name="UserPictureBorder"
+                                            Width="32"
+                                            Height="32"
+                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                            BorderThickness="2"
+                                            CornerRadius="16">
+                                            <PersonPicture
+                                                x:Name="UserPicture"
+                                                Width="28"
+                                                Height="28"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock
+                                            x:Name="UserDisplayTextBlock"
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                            Text="Not Logged In"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
                         </Grid>
                     </Border>
 
@@ -601,15 +619,22 @@
                                         x:Name="ShellGuidedButton"
                                         Grid.Row="0"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.Guided.AccessibilityName, Mode=OneWay}"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.Guided.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
+                                        CornerRadius="6"
                                         Tag="guided"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.Guided.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Guided.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Guided.Label, Mode=OneWay}" />
                                     </Button>
+                                    <Border
+                                        Height="2"
+                                        VerticalAlignment="Top"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.Guided.IsActive), Mode=OneWay}"
+                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -640,15 +665,22 @@
                                         x:Name="ShellByReceiverButton"
                                         Grid.Row="0"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.ByReceiver.AccessibilityName, Mode=OneWay}"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.ByReceiver.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
+                                        CornerRadius="6"
                                         Tag="by-receiver"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.ByReceiver.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.ByReceiver.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.ByReceiver.Label, Mode=OneWay}" />
                                     </Button>
+                                    <Border
+                                        Height="2"
+                                        VerticalAlignment="Top"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.ByReceiver.IsActive), Mode=OneWay}"
+                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -679,15 +711,22 @@
                                         x:Name="ShellManualButton"
                                         Grid.Row="0"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.Manual.AccessibilityName, Mode=OneWay}"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.Manual.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
+                                        CornerRadius="6"
                                         Tag="manual"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.Manual.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Manual.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Manual.Label, Mode=OneWay}" />
                                     </Button>
+                                    <Border
+                                        Height="2"
+                                        VerticalAlignment="Top"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.Manual.IsActive), Mode=OneWay}"
+                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -718,15 +757,22 @@
                                         x:Name="ShellEditButton"
                                         Grid.Row="0"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.Edit.AccessibilityName, Mode=OneWay}"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.Edit.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
+                                        CornerRadius="6"
                                         Tag="edit"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.Edit.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Edit.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Edit.Label, Mode=OneWay}" />
                                     </Button>
+                                    <Border
+                                        Height="2"
+                                        VerticalAlignment="Top"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.Edit.IsActive), Mode=OneWay}"
+                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -757,15 +803,22 @@
                                         x:Name="ShellImageSearchButton"
                                         Grid.Row="0"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.ImageSearch.AccessibilityName, Mode=OneWay}"
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.ImageSearch.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
+                                        CornerRadius="6"
                                         Tag="image-search"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.ImageSearch.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.ImageSearch.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.ImageSearch.Label, Mode=OneWay}" />
                                     </Button>
+                                    <Border
+                                        Height="2"
+                                        VerticalAlignment="Top"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.ImageSearch.IsActive), Mode=OneWay}"
+                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"

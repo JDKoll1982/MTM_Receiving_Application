@@ -7,7 +7,7 @@ applyTo: 'MainWindow.xaml,MainWindow.xaml.cs,Module_Core/Contracts/ViewModels/IV
 [DOC-META-START]
 - File Name: winui3-header-workflow.instructions.md
 - Description: MTM main-window header workflow covering the shell header anatomy, title resolution (IViewModel_HeaderTitleProvider + fallback titles), the shared back action (IService_HeaderBackNavigation), per-module accent coloring, settings drill-down back state, and the sync rules.
-- Last Updated: 2026-11-16
+- Last Updated: 2026-12-04
 - Quick TOC:
   - Line 6: # WinUI 3 Main-Window Header Workflow
   - Line 14: ## Header Anatomy (MainWindow.xaml)
@@ -35,7 +35,9 @@ viewmodels, and modules stay consistent.
 
 Inside `NavigationView.Header` there is a two-row Grid:
 
-- Row 0: `HeaderBarBorder` (rounded `Border`) containing:
+- Row 0: `HeaderBarBorder` (rounded `Border` on the neutral theme card surface) containing:
+  - `HeaderAccentEdge` (a 4 px strip inside the left edge) — the one run of module
+    colour the header owns.
   - `HeaderBackButton` + `HeaderBackButtonIcon` (shared back button, Collapsed by default).
   - `PageTitleTextBlock` (the page title, uses `SubtitleTextBlockStyle`).
   - `UserMenuButton` with `UserPictureBorder` (circular border around the
@@ -158,9 +160,9 @@ Mechanics:
   "Weight/Qty" and "Package".
 - Strip the control's own chrome (`Background="Transparent"`,
   `BorderThickness="0"`, `Padding="0"`) so the steps sit directly on the header
-  instead of inside a lighter card. Labels are `White` because the bar only
-  appears on the fixed dark accent fill; the item template's visual states cannot
-  recolour a `TextBlock` supplied here, so the color must be explicit.
+  instead of inside a lighter card. Labels take the theme text colour because the
+  header card is a neutral surface in every module; do not set an explicit
+  `Foreground`, which would break the light theme.
 
 DevWinUI's `StepBar` reads its templates and styles out of
 `Application.Current.Resources` in its constructor, so `App.xaml` must merge
@@ -200,38 +202,42 @@ to that module's own color.
 
 Rules:
 
+- Every path starts from `ApplyNeutralHeaderCard()`: `HeaderBarBorder` keeps
+  `CardBackgroundFillColorDefaultBrush` and a 1 px `CardStrokeColorDefaultBrush`,
+  `HeaderAccentEdge` falls back to `DividerStrokeColorDefaultBrush`, and the
+  title, back icon, and user text are cleared back to their theme foregrounds.
+  The card is never painted with a module fill, so the title is never white.
+- Accent path: the module accent appears in exactly three places —
+  `HeaderAccentEdge.Background` = the module fill, the user card
+  (`UserMenuButton`) and initials circle (`UserPictureBorder`) borders =
+  the theme-aware `*AccentBorderBrush` at 2 px, and the action bar's active mode
+  chip through `Helper_ShellBrush.SetModeAccent(*AccentHighlightBrush)`. Nothing
+  else in the header takes colour.
 - Reports banner path: `IsReportingPage` sends the reports module to
-  `ApplyReportingHeaderAccent`, which paints `HeaderBarBorder` with
-  `ReportingHeaderGradientBrush` (a translucent purple-to-indigo
-  `LinearGradientBrush` over the Mica Alt backdrop), keeps the title and back
-  icon white, and uses `CardStrokeColorDefaultBrush` at 1px instead of the
-  highlight fill at 2px. The user card keeps the theme-aware
-  `ReportingAccentBorderBrush`. This is the one module whose header is a banner
-  rather than a solid block; every other module stays on the accent path.
-- Accent path: `HeaderBarBorder.Background` = accent brush and `PageTitleTextBlock`
-  + `HeaderBackButtonIcon` turn white. The header card border becomes the fixed
-  `*AccentHighlightBrush` (a lighter tint of the module color, visible on the
-  accent fill in both themes) at 2px. The user card (`UserMenuButton`) and the
-  initials circle (`UserPictureBorder`) receive the theme-aware
-  `*AccentBorderBrush` at 2px. The accent brushes are fixed brand colors —
-  reference them with `StaticResource` in XAML, never redefine them.
+  `ApplyReportingHeaderAccent` after the neutral reset. It paints
+  `HeaderBarBorder` with `ReportingHeaderGradientBrush` (a translucent
+  purple-to-indigo `LinearGradientBrush`), keeps the title and back icon white
+  because that banner is dark, sets `HeaderAccentEdge` to `ReportingAccentBrush`,
+  and gives the user card the theme-aware `ReportingAccentBorderBrush`. This is
+  the one module whose header is a filled banner rather than a neutral card;
+  every other module stays on the accent path.
 - Theme-aware borders: `*AccentBorderBrush` resolves to the dark brand accent in
   Light theme and a lighter tint in Dark theme, so the user card and initials
   circle borders stay visible on their neutral fill in both modes. Resolved in
   code via the app `ThemeDictionaries`; re-applied on `ActualThemeChanged`.
-- Reset path (all other pages): restore `LayerFillColorDefaultBrush` and
-  `CardStrokeColorDefaultBrush`, reset border thickness to 1px, and clear the
-  title/icon foregrounds with `ClearValue`.
+- Reset path (all other pages): after the neutral reset, call
+  `ApplyUserCardNeutralBorder()` and `Helper_ShellBrush.SetModeAccent(null)` so
+  the chips fall back to the default "this mode is on" hue.
 - **Never set `PageTitleTextBlock.Foreground = null`.** A null local value
   overrides the style's theme foreground and renders the title invisible.
   Use `PageTitleTextBlock.ClearValue(TextBlock.ForegroundProperty)` to restore
   the `SubtitleTextBlockStyle` foreground (and `IconElement.ForegroundProperty`
   for the back icon).
-- The grey neutral bar is expected for non-module pages; the title must remain
-  readable on it.
-- All header text stays readable in both themes: white on the accent fill
-  (title/back icon) and the theme `TextFillColorPrimaryBrush` on the neutral
-  user-card fill (user name).
+- The neutral card is the expected header for every page, branded or not; the
+  module is read from the edge strip, not from a coloured block behind the text.
+- All header text stays readable in both themes: the theme
+  `TextFillColorPrimaryBrush` on the neutral card, and white only on the reports
+  gradient.
 
 ## Shared Back Action
 
@@ -295,9 +301,9 @@ application and settings items and restore the return route on exit
   `UserPictureBorder.BorderBrush` from a view or viewmodel.
 - Keep the header borders theme-aware: the user card and initials circle sit on
   a neutral fill, so they must use the `*AccentBorderBrush` theme dictionaries
-  (not a fixed brush) or they will disappear in dark mode. The header card
-  border stays fixed (`*AccentHighlightBrush`) because the accent fill behind it
-  does not change with theme.
+  (not a fixed brush) or they will disappear in dark mode. Paint the accent
+  through `HeaderAccentEdge` and `Helper_ShellBrush.SetModeAccent`, never by
+  filling the card behind the title.
 - Re-apply the accent on theme changes: `ActualThemeChanged` already re-runs
   `ApplyHeaderAccent` so live light/dark toggles keep the borders correct.
 - Never assign a null `Foreground` to header text elements; use `ClearValue` or a
@@ -312,12 +318,15 @@ application and settings items and restore the return route on exit
 
 - `dotnet build MTM_Receiving_Application.csproj -c Debug -p:Platform=x64`
 - Manually verify each module page (Receiving, Dunnage, Volvo, Reporting,
-  Ship/Rec Tools, Reprint, Scanner + their settings) shows the accent header
-  with white text and the accent borders on the header card, user card, and
-  initials circle, and that Dashboard / Documentation show the neutral bar with
-  readable title text.
+  Ship/Rec Tools, Reprint, Scanner + their settings) shows the neutral card with
+  the module accent edge strip, the accent border on the user card and initials
+  circle, and theme-coloured title and step labels; Reporting keeps its
+  gradient banner; Dashboard / Documentation show the neutral card with no
+  accent strip.
+- Confirm the action bar's active mode chip takes the module's accent and the
+  inactive chips keep the neutral hairline.
 - Toggle light/dark theme (Settings → Theme) on a module page and confirm the
-  user-card and initials-circle borders stay visible and the title/user text
+  user-card and initials-circle borders stay visible and every header label
   stays readable in both modes.
 
 ## See Also
