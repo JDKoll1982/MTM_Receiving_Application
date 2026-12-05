@@ -1,12 +1,3 @@
----
-applyTo: "docs/LabelView/**/*.lbl, docs/LabelView/**/*.md"
-description: >
-  Step-by-step guide for reading and extracting all meaningful data from a
-  TEKLYNX LabelView 2022 .lbl file without launching LabelView. Covers the
-  OLE2 container, every named stream, binary object layout, variable/SQL
-  definitions, printer binding, and the AIAG MH10.8.2 barcode formula.
-  Derived from binary analysis of docs/LabelView/ReverseEngThis.lbl.
----
 
 <!-- 
 [DOC-META-START]

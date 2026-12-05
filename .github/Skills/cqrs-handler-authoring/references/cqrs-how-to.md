@@ -1,21 +1,4 @@
-<!-- 
-[DOC-META-START]
-- File Name: cqrs.instructions.md
-- Description: Module_Core CQRS infrastructure overview — MediatR, FluentValidation, Serilog, global pipeline behaviors, and how to use CQRS in feature modules.
-- Last Updated: 2026-08-28
-- Quick TOC:
-  - Line 1: # Module_Core - CQRS Infrastructure Added
-  - Line 3: ## ✅ What Was Added
-  - Line 40: ## 📁 New Files Created
-  - Line 55: ## 🎯 How to Use CQRS in Your Feature Modules
-  - Line 264: ## 🔄 Global Pipeline Behaviors (Automatic for ALL Handlers)
-  - Line 293: ## 📊 Logging Output Examples
-  - Line 319: ## ✅ Next Steps
-  - Line 358: ## 🎓 Learning Resources
-  - Line 374: ## 🚀 You're Ready
-- Critical Notes: Logging, validation, and audit pipeline behaviors apply automatically to all handlers.
-[DOC-META-END]
--->
+Last Updated: 2026-12-04
 
 # Module_Core - CQRS Infrastructure Added
 
@@ -25,19 +8,19 @@ Your existing Module_Core now includes complete CQRS (Command Query Responsibili
 
 ### 1. **MediatR** - CQRS Pattern Framework
 
-- **Version:** 14.0.0
+- **Version:** 14.1.0
 - **Purpose:** Enables CQRS pattern with handlers for commands and queries
 - **Configuration:** Registered through dependency-injection extension methods wired from `App.xaml.cs`
 
 ### 2. **FluentValidation** - Declarative Validation
 
-- **Version:** 12.1.1
+- **Version:** 12.2.0
 - **Purpose:** Automatic validation of commands before handlers execute
 - **Configuration:** Auto-discovery enabled through the CQRS/dependency-injection setup
 
 ### 3. **Serilog** - Structured Logging
 
-- **Version:** 4.3.0
+- **Version:** 4.4.0
 - **Purpose:** Replaces basic logging with structured, searchable logs
 - **Configuration:** Configured during host setup in `App.xaml.cs`. Daily rolling logs in `logs/app-.txt` with 30-day retention
 - **Note:** Serilog is configured BEFORE the host builder to capture early startup errors
