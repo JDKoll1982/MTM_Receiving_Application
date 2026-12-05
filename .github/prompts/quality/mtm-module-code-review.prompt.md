@@ -361,7 +361,7 @@ Agent remembers across sessions:
 - Hardcoded values discovered
 - Last action taken
 
-Located: `_bmad/_memory/code-reviewer-sidecar/memories.md`
+Located: `.serena/memories/` (project memories)
 
 ---
 
@@ -471,7 +471,7 @@ Generates instruction files for ALL services in module
 
 ## Related Documentation
 
-- [Code Reviewer Agent](_bmad/agents/code-reviewer/code-reviewer.agent.yaml)
+- Code review agent: `.github/agents/mtm-module-improvement-auditor.agent.md`
 - [MVVM Pattern Instructions](.github/instructions/architecture/mvvm-pattern.instructions.md)
 - [DAO Pattern Instructions](.github/instructions/architecture/dao-pattern.instructions.md)
 - [Constitution](.specify/memory/constitution.md)

@@ -773,7 +773,7 @@ Generate comprehensive tests for Module_Core - focus on Behaviors
 
 - Primary: `.github/copilot-instructions.md` (MTM architecture patterns)
 - Testing: `.github/instructions/testing/testing-strategy.instructions.md`
-- Serena Memories: `.github/instructions/tooling/serena/serena-07-memories.instructions.md`
+- Serena Memories: `.github/Skills/serena/references/serena-07-memories.instructions.md`
 - Testing Patterns: Read Serena memory `testing_patterns` for MediatR 14.0 specifics
 
 ## Example Request

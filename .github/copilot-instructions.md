@@ -22,7 +22,7 @@
   - Line 168-172: ## Build/Test Commands
   - Line 173-177: ## Environment Notes
   - Line 178-181: ## Azure Notes
-- Critical Notes: Non-negotiable rules apply to all modules; nine convention rules are guarded by ConventionGuardTests; ignore .github/archive/ for active work.
+- Critical Notes: Non-negotiable rules apply to all modules; nine convention rules are guarded by ConventionGuardTests.
 [DOC-META-END]
 -->
 
@@ -34,6 +34,15 @@ Repository-wide source of truth for coding agents.
 
 - Default to code-only or bullets unless the user asks for explanation.
 - Keep replies short and direct.
+- Be sparing with comments in code. Comment WHY, not WHAT; add XML docs only to public service
+  interfaces and DAOs.
+
+## Directive Priority
+
+1. An explicit instruction from the user wins over any rule below.
+2. When a fact is version-dependent, time-sensitive, or about external library behaviour, check it
+   with a tool rather than answering from memory.
+3. Everything else in this file is subordinate to those two.
 
 ## Read Order
 
@@ -41,8 +50,6 @@ Repository-wide source of truth for coding agents.
 2. .github/README.md
 3. This file
 4. Only the smallest matching file under .github/instructions/
-
-Ignore .github/archive/ for active work.
 
 ## Non-Negotiables
 
@@ -76,8 +83,8 @@ test, follow these:
 - **Task-returning methods end with `Async`**, except MediatR's `Handle`.
 - **A view model method is never `async void`.**
 
-Do not "fix" a rule listed as a false finding in `csharp-xaml-graph.false-findings.md`, and do not
-remove an accepted deviation recorded in `docs/development/Application-Conventions.md`. Full detail
+Do not "fix" a rule recorded as an accepted deviation in
+`docs/development/Application-Conventions.md`, and do not remove one of those entries. Full detail
 per rule: `docs/development/Application-Conventions.md`.
 
 ## Major Assumptions
@@ -147,6 +154,9 @@ Pause and ask via chat approval flow when a major assumption is needed, includin
 - Module_Reconciliation: Receiving Validator — one-day location reconciliation against Infor Visual transfers.
 - Module_Dunnage: dunnage workflow.
 - Module_Reporting: reporting.
+- Module_Reprint: label reprint.
+- Module_Scanner: barcode scanning.
+- Module_ShipRec_Tools: shipping/receiving utilities.
 - Module_Settings.*: settings UI + settings core.
 - Module_Volvo: Volvo features.
 
@@ -167,8 +177,12 @@ If code changes invalidate source-of-truth docs, update matching files under .gi
 
 ## Build/Test Commands
 
-- dotnet build MTM_Receiving_Application.slnx
+- dotnet build MTM_Receiving_Application.slnx — app + MTM_Database_Deployment only
+- dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj
 - dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj
+
+The solution does not include the test project, so building or testing the `.slnx` proves nothing
+about tests. Use the test project path whenever the change can affect tests.
 
 ## Environment Notes
 

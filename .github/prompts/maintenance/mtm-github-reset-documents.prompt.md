@@ -37,7 +37,7 @@ current focused files.
 - Use this prompt for `.github` cleanup, prompt and instruction restructuring, or agent-documentation
   resets.
 - Keep the active set short and authoritative.
-- Preserve historical material under `.github/archive/` before deleting or replacing active files.
+- Review `git log` for the previous version before deleting an active file; this repository keeps no archive folder.
 
 ## Inputs
 

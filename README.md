@@ -146,7 +146,6 @@ Reference mockup set:
 - `.github/instructions/README.md` — categorized instruction map
 - `.github/prompts/README.md` — categorized prompt map
 - `AGENTS.md` — repository agent contract
-- `.github/archive/003-ai-documentation-update/` — pre-rewrite snapshot and archive manifest
 
 ## Documentation Maintenance
 

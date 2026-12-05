@@ -19,7 +19,6 @@ Instruction files are grouped by topic so agents can load only the guidance that
 ## Categories
 
 - `architecture/` — MVVM, DAO, CQRS, dialogs, settings, converters
-- `copilotforms/` — CopilotForms export interpretation rules
 - `database/` — stored procedures, Infor Visual query authoring, schema guidance
 - `documentation/` — markdown, spec slices, and doc maintenance
 - `languages/` — C#, PowerShell, Python, shell
@@ -36,9 +35,7 @@ Instruction files are grouped by topic so agents can load only the guidance that
 - `database/sql-sp-generation.instructions.md`
 - `testing/testing-strategy.instructions.md`
 - `tooling/mcp-tooling.instructions.md`
-- `tooling/microsoft-learn-mcp-token-friendly.instructions.md`
-- `tooling/context7-mcp-token-friendly.instructions.md`
-- `tooling/serena/serena-token-friendly.instructions.md`
+- `tooling/serena/serena.instructions.md`
 
 ## Maintenance Rules
 
