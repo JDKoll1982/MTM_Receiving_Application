@@ -130,8 +130,10 @@ records of how those runs happened, not setup faults. New runs record verificati
 - `specify integration status` always lists `.github/agents/speckit.constitution.agent.md` and its
   prompt as *modified*. That is the `constitution-sync` preset overriding the stock command on
   purpose. Any other modified file is real drift.
-- `.github/prompts/speckit/speckit.module-specify.prompt.md` is a local command with no spec-kit
-  counterpart; it stays in its own folder so upgrades never touch it.
+- `speckit.module-specify` is a local command with no spec-kit counterpart. Its prompt selector was
+  removed on 2026-12-04; the command is reached through
+  `.github/Skills/speckit-module-specify`, which delegates to
+  `.github/agents/speckit.module-specify.agent.md`.
 - `.github/agents/speckit.companion.append.agent.md` is a local agent — the installed Companion
   0.28.0 does not provide an `append` command, so it has a skill wrapper but no prompt selector.
 - `.github/copilot-agents.json` was removed on 2026-12-04: every entry pointed at `_bmad/module-agents/**`

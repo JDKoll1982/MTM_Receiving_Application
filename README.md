@@ -144,7 +144,7 @@ Reference mockup set:
 
 - `.github/copilot-instructions.md` — global repository rules
 - `.github/instructions/README.md` — categorized instruction map
-- `.github/prompts/README.md` — categorized prompt map
+- `.github/prompts/README.md` — generated prompt selector map
 - `AGENTS.md` — repository agent contract
 
 ## Documentation Maintenance
