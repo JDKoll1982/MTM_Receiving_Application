@@ -1,29 +1,23 @@
 ---
 applyTo: "**/*.cs"
+description: "C# conventions for this WinUI 3 solution: language level, async rules, field and command naming, formatting, nullability, and how much to comment."
 ---
 
 <!-- 
 [DOC-META-START]
 - File Name: csharp.instructions.md
-- Description: C# development instructions covering latest language features, naming, formatting, nullable types, and ASP.NET Core patterns.
-- Last Updated: 2026-12-01
+- Description: C# conventions for this WinUI 3 solution — language level, async rules, field and command naming, formatting, nullability, and comment policy.
+- Last Updated: 2026-12-04
 - Quick TOC:
-  - Line 30: # C# Development
-  - Line 32: ## C# Instructions
-  - Line 36: ## General Instructions (async void is for event handlers only, discard explicitly)
-  - Line 50: ## Naming Conventions (field prefixes `_`/`s_`/`t_`, `[ObservableProperty]`, rename ripple)
-  - Line 68: ## Formatting (file-scoped namespace rule, `.editorconfig` style)
-  - Line 81: ## Project Setup and Structure
-  - Line 89: ## Nullable Reference Types
-  - Line 95: ## Data Access Patterns
-  - Line 103: ## Authentication and Authorization
-  - Line 111: ## Validation and Error Handling
-  - Line 119: ## API Versioning and Documentation
-  - Line 127: ## Logging and Monitoring
-  - Line 135: ## Testing
-  - Line 146: ## Performance Optimization
-  - Line 154: ## Deployment and DevOps
-- Critical Notes: Always use the latest C# (currently C# 14) and add XML doc comments to all public APIs.
+  - Line 25: # C# Development
+  - Line 27: ## C# Instructions
+  - Line 32: ## General Instructions (async void is for event handlers only, discard explicitly)
+  - Line 46: ## Naming Conventions (field prefixes `_`/`s_`/`t_`, `[ObservableProperty]`, rename ripple)
+  - Line 64: ## Formatting (file-scoped namespace rule, `.editorconfig` style)
+  - Line 77: ## Nullable Reference Types
+  - Line 83: ## Data Access
+  - Line 89: ## Related Files
+- Critical Notes: C# 14 on .NET 10. Be sparing with comments — the repo standard is self-explanatory code, with XML docs only on public service and DAO contracts.
 [DOC-META-END]
 -->
 
@@ -31,7 +25,10 @@ applyTo: "**/*.cs"
 
 ## C# Instructions
 - Always use the latest version C#, currently C# 14 features.
-- Write clear and concise comments for each function.
+- Be sparing with comments. Follow
+  `.github/instructions/quality/self-explanatory-code-commenting.instructions.md`: comment WHY, not
+  WHAT, and never restate the code. Add XML doc comments only to public service interfaces and DAOs,
+  where an external caller needs the contract.
 
 ## General Instructions
 - Make only high confidence suggestions when reviewing code changes.
@@ -76,15 +73,8 @@ applyTo: "**/*.cs"
 - Ensure that the final return statement of a method is on its own line.
 - Use pattern matching and switch expressions wherever possible.
 - Use `nameof` instead of string literals when referring to member names.
-- Ensure that XML doc comments are created for any public APIs. When applicable, include `<example>` and `<code>` documentation in the comments.
-
-## Project Setup and Structure
-
-- Guide users through creating a new .NET project with the appropriate templates.
-- Explain the purpose of each generated file and folder to build understanding of the project structure.
-- Demonstrate how to organize code using feature folders or domain-driven design principles.
-- Show proper separation of concerns with models, services, and data access layers.
-- Explain the Program.cs and configuration system in ASP.NET Core 10 including environment-specific settings.
+- Add XML doc comments to public service interfaces and DAOs, where an external caller needs the
+  contract. Internal helpers do not need them.
 
 ## Nullable Reference Types
 
@@ -92,70 +82,17 @@ applyTo: "**/*.cs"
 - Always use `is null` or `is not null` instead of `== null` or `!= null`.
 - Trust the C# null annotations and don't add null checks when the type system says a value cannot be null.
 
-## Data Access Patterns
+## Data Access
 
-- Guide the implementation of a data access layer using Entity Framework Core.
-- Explain different options (SQL Server, SQLite, In-Memory) for development and production.
-- Demonstrate repository pattern implementation and when it's beneficial.
-- Show how to implement database migrations and data seeding.
-- Explain efficient query patterns to avoid common performance issues.
+- DAO rules live in `architecture/dao-pattern.instructions.md`.
+- MySQL writes go through stored procedures only; never build raw MySQL SQL strings in C#.
+- Infor Visual SQL Server is read only.
+- Return `Model_Dao_Result` / `Model_Dao_Result<T>` for expected failures instead of throwing.
 
-## Authentication and Authorization
+## Related Files
 
-- Guide users through implementing authentication using JWT Bearer tokens.
-- Explain OAuth 2.0 and OpenID Connect concepts as they relate to ASP.NET Core.
-- Show how to implement role-based and policy-based authorization.
-- Demonstrate integration with Microsoft Entra ID (formerly Azure AD).
-- Explain how to secure both controller-based and Minimal APIs consistently.
-
-## Validation and Error Handling
-
-- Guide the implementation of model validation using data annotations and FluentValidation.
-- Explain the validation pipeline and how to customize validation responses.
-- Demonstrate a global exception handling strategy using middleware.
-- Show how to create consistent error responses across the API.
-- Explain problem details (RFC 7807) implementation for standardized error responses.
-
-## API Versioning and Documentation
-
-- Guide users through implementing and explaining API versioning strategies.
-- Demonstrate Swagger/OpenAPI implementation with proper documentation.
-- Show how to document endpoints, parameters, responses, and authentication.
-- Explain versioning in both controller-based and Minimal APIs.
-- Guide users on creating meaningful API documentation that helps consumers.
-
-## Logging and Monitoring
-
-- Guide the implementation of structured logging using Serilog or other providers.
-- Explain the logging levels and when to use each.
-- Demonstrate integration with Application Insights for telemetry collection.
-- Show how to implement custom telemetry and correlation IDs for request tracking.
-- Explain how to monitor API performance, errors, and usage patterns.
-
-## Testing
-
-- Always include test cases for critical paths of the application.
-- Guide users through creating unit tests.
-- Do not emit "Act", "Arrange" or "Assert" comments.
-- Copy existing style in nearby files for test method names and capitalization.
-- Explain integration testing approaches for API endpoints.
-- Demonstrate how to mock dependencies for effective testing.
-- Show how to test authentication and authorization logic.
-- Explain test-driven development principles as applied to API development.
-
-## Performance Optimization
-
-- Guide users on implementing caching strategies (in-memory, distributed, response caching).
-- Explain asynchronous programming patterns and why they matter for API performance.
-- Demonstrate pagination, filtering, and sorting for large data sets.
-- Show how to implement compression and other performance optimizations.
-- Explain how to measure and benchmark API performance.
-
-## Deployment and DevOps
-
-- Guide users through containerizing their API using .NET's built-in container support (`dotnet publish --os linux --arch x64 -p:PublishProfile=DefaultContainer`).
-- Explain the differences between manual Dockerfile creation and .NET's container publishing features.
-- Explain CI/CD pipelines for NET applications.
-- Demonstrate deployment to Azure App Service, Azure Container Apps, or other hosting options.
-- Show how to implement health checks and readiness probes.
-- Explain environment-specific configurations for different deployment stages.
+- MVVM layering and code-behind boundaries: `architecture/mvvm-pattern.instructions.md`
+- DAO contract: `architecture/dao-pattern.instructions.md`
+- Error flow: `architecture/error-handling.instructions.md`
+- Comment policy: `quality/self-explanatory-code-commenting.instructions.md`
+- Test naming and fixtures: `testing/testing-strategy.instructions.md`
