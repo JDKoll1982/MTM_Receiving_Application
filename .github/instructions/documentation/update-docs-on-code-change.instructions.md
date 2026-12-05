@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.{md,js,mjs,cjs,ts,tsx,jsx,py,java,cs,go,rb,php,rs,cpp,c,h,hpp}"
+description: "Keeps documentation synchronized with code changes by detecting when README, API documentation, configuration guides, and other documentation files need updates, with configurable instruction sections."
 ---
 
 <!-- 

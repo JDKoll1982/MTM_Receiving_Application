@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.ps1,**/*.psm1"
+description: "PowerShell cmdlet development guidelines for generating idiomatic, safe, and maintainable scripts aligned with Microsoft cmdlet conventions."
 ---
 
 <!-- 

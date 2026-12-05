@@ -1,5 +1,6 @@
 ---
-applyTo: "Database/Schemas/**/*.sql"
+applyTo: "Database/**/Schemas/**/*.sql,Database/**/Views/**/*.sql,Database/**/Triggers/**/*.sql"
+description: "Rules for authoring table, index, constraint, trigger, and view schema files under Database/Schemas/, including naming, structure, and migration safety."
 ---
 
 <!-- 

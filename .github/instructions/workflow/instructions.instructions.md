@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.instructions.md"
+description: "Guidelines for creating effective and maintainable custom instruction files that guide GitHub Copilot in generating domain-specific code and following project conventions."
 ---
 
 <!-- 

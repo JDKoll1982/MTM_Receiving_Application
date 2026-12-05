@@ -1,5 +1,6 @@
 ---
 applyTo: "**"
+description: "Ensures every module has a consistent Documentation/ subfolder with required documents, fresh Last Updated stamps, and plain-language content."
 ---
 
 <!-- 
@@ -38,21 +39,25 @@ applyTo: "**"
 - `Documentation/Templates/`
 
 ## Mandatory Files (per module)
-- `Overview/About-This-Module.md`
+- `Documentation/Overview/About-This-Module.md`
+- `Documentation/Changes-and-Decisions/Change-Log.md`
+- `Documentation/How-To-Guides/Daily-Tasks.md`
+
+Those three are the floor. Add the remaining files below when the module actually needs them; a
+module with two-line placeholder copies of all fifteen is worse than one with three real documents.
+
 - `Overview/How-It-Works-at-a-Glance.md`
-- `How-To-Guides/Daily-Tasks.md`
 - `How-To-Guides/Unusual-Situations.md`
 - `Support-and-Fixes/Common-Issues.md`
 - `Support-and-Fixes/Checks-and-Health.md`
-- `Changes-and-Decisions/Change-Log.md`
 - `Changes-and-Decisions/Decisions.md`
-- `Big-Changes/Refactor-Plan.md`
-- `Big-Changes/Impact-Map.md`
+- `Big-Changes/Refactor-Plan.md` (only when a refactor is planned)
+- `Big-Changes/Impact-Map.md` (only when a refactor is planned)
 - `AI-Handoff/Editing-Brief.md`
 - `AI-Handoff/Guardrails.md`
 - `End-User-Help/Quick-Start.md`
 - `End-User-Help/FAQ.md`
-- `Templates/README.md` (placeholder template copy)
+- `Templates/README.md`
 
 ## Content Expectations (plain language)
 - Keep documents short, non-technical where possible, and task-focused.

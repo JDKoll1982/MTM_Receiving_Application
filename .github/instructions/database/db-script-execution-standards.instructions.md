@@ -31,7 +31,7 @@ description: >
 Define the non-negotiable conventions every database-related script or tool in this repository must
 follow, including data-sync utilities, migrations, seed refreshes, schema comparisons, and
 maintenance tooling. The working spec that applies these rules to the test-to-core sync is
-`Prompt.md` at the repository root.
+`Database/SyncTool/` (see `docs/development/` for the current write-up).
 
 ## Connections And Secrets
 

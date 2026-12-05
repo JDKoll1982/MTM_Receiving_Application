@@ -1,5 +1,5 @@
 ---
-applyTo: "**"
+applyTo: "Database/InforVisualScripts/**/*.sql,Module_*/Data/**/*Visual*.cs,Module_*/Data/**/*InforVisual*.cs,Module_*/Data/**/*SqlServer*.cs,docs/development/InforVisual/**/*.md"
 description: >
   Infor Visual (MTMFG) SQL Server database reference files — what each CSV file contains,
   how to use them when generating SQL queries or C# models, and the complete verified file
@@ -24,7 +24,7 @@ description: >
 
 # Infor Visual Database Reference Files
 
-The `docs/InforVisual/DatabaseCSVFiles/` folder contains CSV exports of the MTMFG SQL
+The `docs/development/InforVisual/DatabaseCSVFiles/` folder contains CSV exports of the MTMFG SQL
 Server schema used by the Infor Visual ERP. **This database is READ ONLY** — the application
 never issues INSERT, UPDATE, or DELETE against it. All write operations go to MySQL via stored
 procedures.

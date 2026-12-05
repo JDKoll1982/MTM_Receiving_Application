@@ -1,5 +1,6 @@
 ---
 applyTo: "**"
+description: "Self-explanatory code commenting instructions — write code that speaks for itself and comment only when necessary to explain WHY."
 ---
 
 <!-- 

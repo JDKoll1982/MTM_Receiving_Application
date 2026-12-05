@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.{cs,ts,java}"
+description: "Object Calisthenics rules enforcing clean, maintainable, robust code primarily for business domain code."
 ---
 
 <!-- 

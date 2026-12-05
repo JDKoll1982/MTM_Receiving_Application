@@ -1,5 +1,6 @@
 ---
-applyTo: "Database/StoredProcedures/**/*.sql,Database/Scripts/**/*.sql,Database/Deploy/**/*.sql"
+applyTo: "Database/**/StoredProcedures/**/*.sql,Database/Scripts/**/*.sql,Database/**/SeedData/**/*.sql"
+description: "Rules for authoring MySQL stored procedures and SQL scripts under Database/, covering coding style, query structure, naming, parameters, and toggleable test blocks."
 ---
 
 <!-- 

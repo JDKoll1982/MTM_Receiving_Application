@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.Tests.ps1"
+description: "PowerShell Pester v5 testing guidelines for creating automated tests using the Pester v5 module."
 ---
 
 <!-- 

@@ -1,5 +1,6 @@
 ---
 applyTo: "**/.github/skills/**/SKILL.md, **/.github/skills/**/scripts/*, **/.github/skills/**/references/*, **/.github/skills/**/templates/*"
+description: "Repo standard for creating and maintaining Agent Skills, covering scope rules, frontmatter, progressive loading, resource folders, and repo-specific guardrails."
 ---
 
 <!-- 

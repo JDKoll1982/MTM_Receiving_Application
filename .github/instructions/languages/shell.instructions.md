@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.sh"
+description: "Shell scripting guidelines for writing clean, safe, and maintainable bash/sh/zsh scripts."
 ---
 
 <!-- 

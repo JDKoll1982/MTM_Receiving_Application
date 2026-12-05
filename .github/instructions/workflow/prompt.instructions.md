@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.prompt.md"
+description: "Guidelines for creating effective and maintainable prompt files that guide GitHub Copilot in delivering consistent, high-quality outcomes across any repository."
 ---
 
 <!-- 

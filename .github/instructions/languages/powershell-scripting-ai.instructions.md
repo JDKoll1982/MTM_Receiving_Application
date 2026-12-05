@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.ps1,**/*.psm1"
+description: "PowerShell script creation (AI-assisted) guidelines covering core structure, safe defaults, AI integration, error handling, output quality, security, and naming."
 ---
 
 <!-- 

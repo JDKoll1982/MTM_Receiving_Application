@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.py"
+description: "Python coding conventions covering type hints, docstrings, PEP 8 formatting, edge cases, and testing."
 ---
 
 <!-- 

@@ -1,6 +1,7 @@
 ---
 applyTo: "**"
 excludeAgent: ["coding-agent"]
+description: "Generic code review instructions adaptable to any project covering priorities, principles, quality, security, testing, performance, and architecture."
 ---
 
 <!-- 

@@ -1,5 +1,5 @@
 ---
-applyTo: "specs/**/*.md,Module_*/docs/**/*.md"
+applyTo: "specs/**/*.md,Module_*/Documentation/**/*.md"
 description: >
   Formatting rules for spec slice files under specs/ and module FeatureUpdates docs under
   Module_*/docs/. Enforces Google Markdown Style Guide conventions — ATX headings, bullet lists,
@@ -28,7 +28,7 @@ Spec slice files and module FeatureUpdates documents are implementation-handoff 
 must be readable as plain text, renderable by any Markdown previewer, and copyable into a Copilot
 prompt without XML parser errors.
 
-> **Conflict resolution:** The `prompt-engineer-every-message` instruction recommends XML tags for
+> **Conflict resolution:** Generic prompt-engineering guidance often recommends XML tags for
 > structured AI prompts. That guidance does NOT apply to files covered by this instruction. Even
 > though spec slice files contain a `## Copy/Paste Prompt` section, all structure inside the file
 > must use `##` Markdown headings, not XML tags. XML tags break Markdown preview and printing.

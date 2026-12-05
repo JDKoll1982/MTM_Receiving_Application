@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.md, **/*.mmd"
+description: "Guidelines for creating clear, maintainable, and correctly-rendered Mermaid diagrams for workflow visualization, system architecture, and technical documentation."
 ---
 
 <!-- 

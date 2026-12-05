@@ -1,5 +1,6 @@
 ---
 applyTo: "**"
+description: "Secure coding and OWASP guidelines ensuring all generated, reviewed, or refactored code is secure by default."
 ---
 
 <!-- 

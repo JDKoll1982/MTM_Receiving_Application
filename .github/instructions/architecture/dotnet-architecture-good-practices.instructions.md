@@ -1,5 +1,6 @@
 ---
 applyTo: "**/*.cs,**/*.csproj,**/Program.cs,**/*.razor"
+description: "DDD, SOLID, and .NET good-practice guidelines for building robust, maintainable systems, including the before-you-delete-a-type check."
 ---
 
 <!-- 
