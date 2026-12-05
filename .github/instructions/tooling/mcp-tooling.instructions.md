@@ -9,12 +9,13 @@ applyTo: '**'
 - Description: Tool-selection guidance for MCP and workspace tools (Serena, Context7, Microsoft Learn MCP, WinApp, terminal).
 - Last Updated: 2026-08-28
 - Quick TOC:
-  - Line 22-23: # MCP Tooling Guidance
-  - Line 24-34: ## Preferred Tool Order
-  - Line 35-48: ## MCP Deep-Research Pattern
-  - Line 49-63: ## High-Leverage MCP Features
-  - Line 64-73: ## Rules
-  - Line 74-81: ## Documentation Work
+  - Line 23-24: # MCP Tooling Guidance
+  - Line 25-35: ## Preferred Tool Order
+  - Line 36-49: ## MCP Deep-Research Pattern
+  - Line 50-64: ## High-Leverage MCP Features
+  - Line 65-73: ## Rules
+  - Line 74-82: ## Documentation Work
+  - Line 83-88: ## Server Specifics
 - Critical Notes: Preserve SQL files under Database/ as source of truth.
 [DOC-META-END]
 -->
@@ -81,7 +82,8 @@ applyTo: '**'
 
 ## Server Specifics
 
-All three external servers are configured in `.vscode/mcp.json` alongside Serena. Use them for
+All three external servers are configured in `.mcp.json` alongside Serena. Copilot CLI and the
+Agent Host read that file; `.vscode/mcp.json` is no longer populated. Use them for
 current external documentation, then apply the result locally with file or Serena tools.
 
 ### Microsoft Learn (Docs, Samples)

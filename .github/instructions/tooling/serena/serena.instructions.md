@@ -30,7 +30,7 @@ Full documentation, including installation, contexts, memories and configuration
 
 ## Is It Available
 
-Check before relying on it. `.vscode/mcp.json` points at a shared HTTP server:
+Check before relying on it. `.mcp.json` points at a shared HTTP server:
 
 - `http://127.0.0.1:24300/mcp`
 - started by `.serena/start-serena-http.ps1` from the folder-open task

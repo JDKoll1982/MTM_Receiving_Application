@@ -3,7 +3,7 @@
     Ensures exactly one shared Serena MCP server is running for this workspace.
 
 .DESCRIPTION
-    Idempotent launcher used by the ".vscode/mcp.json" HTTP transport and the
+    Idempotent launcher used by the ".mcp.json" HTTP transport and the
     "Serena: ensure MCP server is running" folder-open task.
 
     If the configured port is already served by a Serena process, the existing
@@ -12,7 +12,7 @@
     process instead of spawning a new one.
 
 .PARAMETER Port
-    MCP listen port. Must match the URL in .vscode/mcp.json.
+    MCP listen port. Must match the URL in .mcp.json.
 
 .PARAMETER ForceRestart
     Stop the process currently listening on the port, then start a fresh server.

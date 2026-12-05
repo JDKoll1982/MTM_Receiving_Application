@@ -3,7 +3,7 @@
     Stops the shared Serena MCP server started by start-serena-http.ps1.
 
 .PARAMETER Port
-    MCP listen port. Must match the URL in .vscode/mcp.json.
+    MCP listen port. Must match the URL in .mcp.json.
 #>
 [CmdletBinding()]
 param(
