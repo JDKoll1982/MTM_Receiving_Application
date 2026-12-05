@@ -40,7 +40,6 @@ JSON, XAML, YAML, XML, and MSBuild files cannot contain the HTML comment header 
 - `.serena/project.yml` — Serena project configuration
 - `.serena/start-serena-http.ps1`, `.serena/stop-serena-http.ps1` — idempotent launcher/stopper
   for that shared server (port must stay in sync with `.vscode/mcp.json`; logs in `.serena/logs/`)
-- `.github/copilot-agents.json` — Copilot agent registration metadata (legacy BMAD agents only; the `speckit.companion.*` agents are discovered from `.github/agents/`)
 - `.specify/extensions/companion/extension.yml` — Companion extension manifest; registers the `speckit.companion.*` commands and the spec-kit lifecycle hooks
 - `.specify/extensions/companion/commands/.manifest.json` — Companion command-to-artifact map, read by the doctor's "closed without the file it promised" check
 

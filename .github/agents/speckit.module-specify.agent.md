@@ -133,11 +133,9 @@ Examples:
 ### Phase 2: Run Module-Agent Workflow
 
 1. **Invoke Module Agent**:
-   - For `module-rebuilder`: Follow workflow from `_bmad/module-agents/agents/module-rebuilder.md`
      - Run Phase 0: Analysis & Workflow Extraction
      - Run Phase 0.5: Task Generation (STRICT mode)
      - Generate tasks.md in FEATURE_DIR (temporary for spec generation)
-   - For `module-creator`: Follow workflow from `_bmad/module-agents/agents/module-creator.md`
      - Run analysis of similar modules
      - Generate canonical structure
      - Generate tasks.md based on structure

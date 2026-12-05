@@ -134,5 +134,5 @@ records of how those runs happened, not setup faults. New runs record verificati
   counterpart; it stays in its own folder so upgrades never touch it.
 - `.github/agents/speckit.companion.append.agent.md` is a local agent — the installed Companion
   0.28.0 does not provide an `append` command, so it has a skill wrapper but no prompt selector.
-- `.github/copilot-agents.json` still points at `_bmad/module-agents/**` files that are not in the
-  repository. That predates this work and is unrelated to spec-kit.
+- `.github/copilot-agents.json` was removed on 2026-12-04: every entry pointed at `_bmad/module-agents/**`
+  files that were not in the repository. `.github/agents/*.agent.md` is the only agent registry.
