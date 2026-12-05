@@ -65,8 +65,7 @@ applyTo: '**'
 
 - Keep tool usage scoped to the smallest surface that answers the question.
 - Prefer targeted searches over broad repo scans.
-- Do not treat `.github/archive/` as an active search target unless historical comparison is the
-  task.
+- Do not treat a non-existent archive folder as a search target; this repository keeps none.
 - Validate file moves and bulk rewrites after they run.
 - Preserve SQL files under `Database/` as source of truth; extension-side SQL is for immediate, safe validation and should be reconciled back into repo scripts when finalized.
 - Use non-destructive extension testing habits: explicit test schema selection and cleanup of temporary data/objects.
@@ -77,6 +76,34 @@ applyTo: '**'
 - Use official docs before adding or changing VS Code Copilot settings.
 - For non-Markdown config files (JSON/XAML/YAML/MSBuild), see `tooling/non-markdown-config-files.instructions.md`.
 - For quick MCP usage guidance, prefer token-friendly files:
-  - `tooling/context7-mcp-token-friendly.instructions.md`
-  - `tooling/microsoft-learn-mcp-token-friendly.instructions.md`
-  - `tooling/serena/serena-token-friendly.instructions.md`
+  - `tooling/serena/serena.instructions.md`
+  - `tooling/mcp-tooling.instructions.md`
+
+## Server Specifics
+
+All three external servers are configured in `.vscode/mcp.json` alongside Serena. Use them for
+current external documentation, then apply the result locally with file or Serena tools.
+
+### Microsoft Learn (Docs, Samples)
+
+- Endpoint: `https://learn.microsoft.com/api/mcp` (streamable HTTP).
+- Workflow: `microsoft_docs_search` for breadth, `microsoft_code_sample_search` before writing
+  Microsoft/Azure code, `microsoft_docs_fetch` for full-page depth.
+- Treat the tool surface as dynamic; do not hardcode schemas. Refresh on stale 400/404.
+- Append `?maxTokenBudget=` to the endpoint URL to shrink search payloads.
+
+### Context7 (Third-Party Libraries)
+
+- Call `resolve-library-id` before `get-library-docs`, unless the prompt already gives an id such as
+  `/org/project`.
+- `mode=code` for API references and snippets; `mode=info` for concepts.
+- One topic per call, and page (`page=1..n`) only when the previous page was insufficient.
+
+### WinApp (Desktop UI Automation)
+
+- Use for launching, inspecting, or driving a running Windows desktop app; never for source-only work.
+- Discover before acting: `launch_app` or `attach_to_app`, `wait_for_input_idle`, `get_snapshot`.
+- Prefer `AutomationId`, then `name`, then `controlType`.
+- For `ContentDialog` and secondary windows use the `*_hwnd` variants.
+- This controls the live desktop. Warn the user not to touch mouse or keyboard during a run, and use
+  one automation session at a time.
