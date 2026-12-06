@@ -6,6 +6,18 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildThisFileDirectory)MTM Receiving Manager\**\*;$(MSBuildThisFileDirectory)obj_verify\**\*;**\obj_verify\**\*</DefaultItemExcludes>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!--
+      DevWinUI 11.2.0 and DevWinUI.Base 11.1.0 are compiled against WinRT.Runtime 2.3.1, but the
+      projection this target framework picks by default (Microsoft.Windows.SDK.NET.Ref 10.0.22621.57)
+      ships 2.2.0. The mismatch fails the build twice over: CS1705 from the C# compiler, then WMC9999
+      from the XAML compiler. 10.0.28000.87 is the projection that carries WinRT.Runtime 2.3.1; pinning
+      it here keeps the IDE build, the command line and CI on the same resolution instead of requiring
+      -p:WindowsSdkPackageVersion on every invocation. Raise this in step with DevWinUI.
+    -->
+    <WindowsSdkPackageVersion>10.0.28000.87</WindowsSdkPackageVersion>
+  </PropertyGroup>
+
   <!--
     Both advisories are about System.Security.Cryptography.Pkcs, which Microsoft.Data.SqlClient declares
     and .NET 10 prunes for these target frameworks: the package never reaches the output (it is absent
