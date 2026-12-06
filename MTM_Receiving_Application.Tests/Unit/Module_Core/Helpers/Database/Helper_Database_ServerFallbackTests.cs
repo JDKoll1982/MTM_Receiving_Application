@@ -161,6 +161,79 @@ public sealed class Helper_Database_ServerFallbackTests
         builder.UserID.Should().NotBeNullOrWhiteSpace();
     }
 
+    [Fact]
+    public void Resolve_ShouldReportTheConfiguredServer_WhenItAnswers()
+    {
+        var resolution = Helper_Database_ServerFallback.Resolve(
+            BuildConnectionString(ShopServer),
+            canReach: (server, _) => server == ShopServer);
+
+        resolution.Succeeded.Should().BeTrue();
+        resolution.SelectedServer.Should().Be(ShopServer);
+        resolution.UsedFallback.Should().BeFalse("nothing was retargeted");
+        resolution.Attempts.Should().ContainSingle();
+        resolution.Attempts[0].Answered.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Resolve_ShouldReportTheSpareServer_WhenOnlyTheSpareAnswers()
+    {
+        var resolution = Helper_Database_ServerFallback.Resolve(
+            BuildConnectionString(ShopServer),
+            canReach: (server, _) => server == Helper_Database_ServerFallback.DefaultFallbackServer);
+
+        resolution.Succeeded.Should().BeTrue();
+        resolution.SelectedServer.Should().Be(Helper_Database_ServerFallback.DefaultFallbackServer);
+        resolution.UsedFallback.Should().BeTrue();
+        resolution.Attempts.Should().HaveCount(2, "the shop server is asked first, then the spare");
+        resolution.Attempts[0].Answered.Should().BeFalse();
+        resolution.Attempts[1].Answered.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Resolve_ShouldReportFailure_WhenNeitherServerAnswers()
+    {
+        var resolution = Helper_Database_ServerFallback.Resolve(
+            BuildConnectionString(ShopServer),
+            canReach: (_, _) => false);
+
+        resolution.Succeeded.Should().BeFalse(
+            "nothing answered, so startup must refuse to continue rather than keep a dead host");
+        resolution.SelectedServer.Should().BeNull();
+        resolution.ConnectionString.Should().BeNull();
+        resolution.Attempts.Should().HaveCount(2, "both hosts are named in the failure message");
+        resolution.Attempts.Should().OnlyContain(attempt => attempt.Answered == false);
+    }
+
+    [Fact]
+    public void Resolve_ShouldNameEveryHostItAsked_WhenNothingAnswers()
+    {
+        var resolution = Helper_Database_ServerFallback.Resolve(
+            BuildConnectionString(ShopServer),
+            canReach: (_, _) => false);
+
+        var described = resolution.Describe();
+
+        described.Should().Contain(ShopServer);
+        described.Should().Contain(Helper_Database_ServerFallback.DefaultFallbackServer);
+        described.Should().Contain("did not answer");
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("this is not a connection string")]
+    public void Resolve_ShouldReportFailure_WhenTheConnectionStringIsUnusable(string? connectionString)
+    {
+        var resolution = Helper_Database_ServerFallback.Resolve(
+            connectionString,
+            canReach: (_, _) => true);
+
+        resolution.Succeeded.Should().BeFalse();
+        resolution.Attempts.Should().ContainSingle();
+        resolution.Describe().Should().NotBeNullOrWhiteSpace();
+    }
+
     private static string ResolveAppSettingsPath()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);

@@ -1,7 +1,10 @@
 using System;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
+using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Helpers.UI;
 using MTM_Receiving_Application.Module_Core.Models.Systems;
 using MTM_Receiving_Application.Module_Dunnage.Contracts;
@@ -10,6 +13,7 @@ using MTM_Receiving_Application.Module_Settings.Core.Data;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Views;
+using MySql.Data.MySqlClient;
 
 namespace MTM_Receiving_Application.Module_Core.Services.Startup;
 public class Service_OnStartup_AppLifecycle : IService_OnStartup_AppLifecycle
@@ -104,6 +108,18 @@ public class Service_OnStartup_AppLifecycle : IService_OnStartup_AppLifecycle
             App.MainWindow = mainWindow;
             UpdateSplashStep(100, "Application shell ready.");
             MarkStartupSection("Main window shell");
+
+            // 2a. Prove the database chosen at configuration time actually answers. Configuration
+            // already asked the shop server and then the spare; this is the point where a launch
+            // with no reachable database stops and says so, instead of continuing until the first
+            // data call throws "Unable to connect to any of the specified MySQL hosts".
+            UpdateSplash(18, "Checking the database...");
+            if (!await ConfirmDatabaseReachableAsync())
+            {
+                return;
+            }
+
+            MarkStartupSection("Database check");
 
             // Give UI thread time to initialize
             await Task.Delay(100);
@@ -466,6 +482,153 @@ public class Service_OnStartup_AppLifecycle : IService_OnStartup_AppLifecycle
     private bool ShouldAbortStartup()
     {
         return _applicationShutdown.IsShutdownRequested;
+    }
+
+    /// <summary>
+    /// How long the startup database check may spend proving the chosen server answers. Short
+    /// enough that a dead server is reported quickly, long enough for a slow shop network.
+    /// </summary>
+    private const int DatabaseCheckTimeoutSeconds = 6;
+
+    /// <summary>
+    /// Confirms the database server startup chose actually answers, and refuses to let the
+    /// application continue when none of them did.
+    /// </summary>
+    /// <returns>True when the application may continue starting.</returns>
+    /// <remarks>
+    /// Configuration already produced the ordered attempt log (the configured server, then the
+    /// spare). This opens one real connection against the chosen server, because a reachable port
+    /// is not the same thing as a usable database, and writes the outcome to the log either way.
+    /// </remarks>
+    private async Task<bool> ConfirmDatabaseReachableAsync()
+    {
+        var configuration = _serviceProvider.GetService<IConfiguration>();
+        var selectedServer = configuration?[
+            Helper_Database_ServerFallback.SelectedServerConfigurationKey
+        ];
+        var summary =
+            configuration?[Helper_Database_ServerFallback.SummaryConfigurationKey]
+            ?? "No database server was checked.";
+        var connectionString = configuration?.GetConnectionString("MySql");
+
+        if (string.IsNullOrWhiteSpace(selectedServer))
+        {
+            await ReportDatabaseFailureAsync(
+                "No database server could be reached."
+                    + Environment.NewLine
+                    + Environment.NewLine
+                    + summary
+                    + Environment.NewLine
+                    + Environment.NewLine
+                    + "Check that this PC is on the shop network, or that MySQL is running on "
+                    + "this PC. The application cannot start without the database.",
+                null
+            );
+            return false;
+        }
+
+        try
+        {
+            var builder = new MySqlConnectionStringBuilder(connectionString)
+            {
+                ConnectionTimeout = DatabaseCheckTimeoutSeconds,
+                DefaultCommandTimeout = DatabaseCheckTimeoutSeconds,
+            };
+
+            await using var connection = new MySqlConnection(builder.ConnectionString);
+            await connection.OpenAsync();
+
+            var usedFallback = string.Equals(
+                configuration?[Helper_Database_ServerFallback.UsedFallbackConfigurationKey],
+                bool.TrueString,
+                StringComparison.OrdinalIgnoreCase
+            );
+
+            if (usedFallback)
+            {
+                Serilog.Log.Warning(
+                    "The configured MySQL server did not answer, so the application is using "
+                        + "{Server}. {Summary}",
+                    selectedServer,
+                    summary
+                );
+            }
+            else
+            {
+                Serilog.Log.Information(
+                    "MySQL server {Server} answered. {Summary}",
+                    selectedServer,
+                    summary
+                );
+            }
+
+            return true;
+        }
+        catch (Exception exception)
+        {
+            await ReportDatabaseFailureAsync(
+                $"The database server {selectedServer} did not accept a connection."
+                    + Environment.NewLine
+                    + Environment.NewLine
+                    + summary
+                    + Environment.NewLine
+                    + Environment.NewLine
+                    + "The application cannot start without the database.",
+                exception
+            );
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Records a startup database failure where it cannot be missed: the log, the debug output, and
+    /// a dialog on the splash screen when one can be shown.
+    /// </summary>
+    /// <param name="message">What to show the operator.</param>
+    /// <param name="exception">The underlying failure, when there is one.</param>
+    private async Task ReportDatabaseFailureAsync(string message, Exception? exception)
+    {
+        await _errorHandler.HandleErrorAsync(
+            message,
+            Models.Enums.Enum_ErrorSeverity.Critical,
+            exception,
+            showDialog: false
+        );
+
+        // The static logger is already configured by the time startup runs, so the failure is
+        // guaranteed to reach logs/app-*.txt even when the error handler cannot pass it on.
+        Serilog.Log.Error(exception, "Startup database check failed: {Message}", message);
+        System.Diagnostics.Debug.WriteLine($"[DB] {message}");
+
+        var xamlRoot = (_splashScreen?.Content as Microsoft.UI.Xaml.UIElement)?.XamlRoot;
+        if (xamlRoot is not null)
+        {
+            try
+            {
+                var dialog = new Microsoft.UI.Xaml.Controls.ContentDialog
+                {
+                    Title = "Database not reachable",
+                    Content = message,
+                    CloseButtonText = "Close",
+                    DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Close,
+                    XamlRoot = xamlRoot,
+                };
+
+                Helper_UI_ContentDialogTheme.ApplyTheme(dialog, xamlRoot);
+                await dialog.ShowAsync();
+            }
+            catch (Exception dialogException)
+            {
+                // The log entry above is the durable record; a dialog that cannot open must not
+                // turn a clear failure into an unclear one.
+                System.Diagnostics.Debug.WriteLine(
+                    $"[DB] The failure dialog could not be shown: {dialogException.Message}"
+                );
+            }
+        }
+
+        _sessionManager.StopTimeoutMonitoring();
+        RequestShutdown("database_unreachable", 1);
     }
 
     private void RequestShutdown(string reason, int exitCode = 0)
