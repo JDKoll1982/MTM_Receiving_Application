@@ -2,7 +2,9 @@
 -- Description: Retrieves receiving history rows for the Reprint Labels page together with an
 --              `already_queued` flag (1 when an is_reprint = 1 row already exists in the
 --              active receiving_label_data queue for the same history record). Supports the
---              date range and the Search By / text filters used by the Reprint page.
+--              date range and the Search By / text filters used by the Reprint page, and returns
+--              the skid's location, the time the history record was written, and who queued the
+--              row and when, so the page can offer a recency filter and name an already-queued row.
 --              All parameters are optional; pass NULL / '' to skip a filter.
 
 DROP PROCEDURE IF EXISTS `sp_Receiving_History_GetForReprint`;
@@ -24,6 +26,10 @@ BEGIN
         rh.po_number                                       AS po_number,
         COALESCE(rh.vendor_name, rh.po_vendor)             AS vendor_name,
         rh.heat                                            AS heat,
+        rh.initial_location                                AS location,
+        rh.created_at                                      AS created_at,
+        rld.user_id                                        AS queued_by,
+        rld.created_at                                     AS queued_at,
         rh.heat_shape_code                                 AS heat_shape_code,
         rh.heat_color_code                                 AS heat_color_code,
         rh.load_number                                     AS load_number,
@@ -46,6 +52,7 @@ BEGIN
             OR (p_search_by = 'description' AND rh.part_description LIKE CONCAT('%', p_search_text, '%'))
             OR (p_search_by = 'vendor'      AND COALESCE(rh.vendor_name, rh.po_vendor) LIKE CONCAT('%', p_search_text, '%'))
             OR (p_search_by = 'heat'        AND rh.heat LIKE CONCAT('%', p_search_text, '%'))
+            OR (p_search_by = 'location'    AND rh.initial_location LIKE CONCAT('%', p_search_text, '%'))
         )
     ORDER BY COALESCE(rh.transaction_date, DATE(rh.received_date)) DESC, rh.id DESC;
 END $$

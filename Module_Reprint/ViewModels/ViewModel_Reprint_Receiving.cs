@@ -4,6 +4,7 @@ using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Reprint.Models;
 using MTM_Receiving_Application.Module_Reprint.Settings;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
@@ -25,15 +26,30 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
 
     protected override string ModuleDisplayName => "Receiving";
 
+    /// <summary>Receiving history carries a location and a heat or lot, so both are offered.</summary>
+    protected override bool OffersLocationAndHeatColumns => true;
+
     public ViewModel_Reprint_Receiving(
         IService_Reprint_Receiving reprintService,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
         IService_SettingsCoreFacade settingsCore,
-        IService_UserSessionManager sessionManager
+        IService_UserSessionManager sessionManager,
+        IService_ReprintBatchHandoff batchHandoff,
+        IService_LabelViewLauncher labelViewLauncher,
+        IService_ReceivingSettings receivingSettings
     )
-        : base(errorHandler, logger, notificationService, settingsCore, sessionManager)
+        : base(
+            errorHandler,
+            logger,
+            notificationService,
+            settingsCore,
+            sessionManager,
+            batchHandoff,
+            labelViewLauncher,
+            receivingSettings
+        )
     {
         _reprintService = reprintService;
     }
@@ -45,6 +61,7 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
         new() { Key = "description", Label = "Part Description" },
         new() { Key = "vendor", Label = "Vendor" },
         new() { Key = "heat", Label = "Heat / Lot" },
+        new() { Key = "location", Label = "Location" },
     ];
 
     protected override Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>> LoadHistoryAsync(
