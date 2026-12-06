@@ -477,7 +477,7 @@
                                                         <Grid>
                                                             <Border
                                                                 Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                                                Visibility="{x:Bind IsAlternating, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                                                Visibility="{x:Bind IsAlternating, Mode=OneTime, Converter={StaticResource BooleanToVisibilityConverter}}" />
                                                             <ItemsControl ItemsSource="{x:Bind Cells}">
                                                                 <ItemsControl.ItemsPanel>
                                                                     <ItemsPanelTemplate>
