@@ -2,13 +2,35 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-04
+- Last Updated: 2026-12-05
 - Quick TOC:
-  - Line 13-19: ## 2026-12-04 - Date range flyout on the shared control
+  - Line 13-17: ## 2026-12-05 - Reconciliation acknowledgement gate and the batch window below 900 pixels
+  - Line 18-30: ## 2026-12-04 - Batch skid edit and batch report
+  - Line 31-37: ## 2026-12-04 - Date range flyout on the shared control
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-05 - Reconciliation acknowledgement gate and the batch window below 900 pixels
+
+- FR-018: Save and Finish now refuses to reach storage while the selection sits outside tolerance and the acknowledgement is unticked. The check runs before any write, so no source mode (memory, label queue or history) can persist an unacknowledged out-of-tolerance batch.
+- FR-017: the acknowledgement is dropped when the set of ticked skids changes, even if the totals happen to land on the same value, and it survives a refresh that leaves the comparison untouched. Select-all-matching and Clear Selection now recompute the comparison, which they never did because those rows raise no row-level change.
+- FR-035: the batch window's preview lists every field, and `Only the fields that change` (on by default) trims it to the ones that move.
+- FR-036: every finding shows the skids it affects, not only the sentence.
+- FR-037: Apply is disabled while a blocking finding stands, and stays enabled behind the acknowledgement for a confirmation finding.
+- FR-065: the batch window's field row reflows below a 900 pixel window width, stacking the toggle, the current value, the operation and the new value instead of squeezing them into fixed columns.
+- The batch report and the Reprint banner name the operator, and the remaining operator-facing messages in the batch window and the hand-off come from settings keys.
+- `CoreWebView2.PrintToPdfAsync` exists in the pinned Windows SDK projection and compiles with `Environment.CreatePrintSettings()`; the solution builds against it. Its runtime behaviour was not exercised in this environment, and a failed save falls back to a message that points at the print page's own Save as PDF.
+
+## 2026-12-04 - Batch skid edit and batch report
+
+- Edit Mode gained a selection bar (count, combined total, distinct parts and locations), a reconciliation strip with the configurable `BatchEdit.ReconciliationTolerance`, and a `Batch Edit` window that previews and applies field changes across the selection in memory only.
+- A successful save publishes a session-only batch handoff to Reprint Labels: id `B-YYYYMMDD-NNN`, source and target part, skids and load identifiers, locations, selected and expected totals, variance, operator, and source mode. A failed save publishes nothing; a short save reports how many rows did not save and leaves those rows marked.
+- The batch report reuses `Model_FormattedReportDocument` through the new `Service_ReceivingBatchReport` and is shown in `Dialog_Receiving_BatchReport` with print and Save as PDF.
+- `Helper_PrintDocumentHtml` moved from `Module_ShipRec_Tools/Helpers` to `Module_Core/Helpers`, so one copy of the page CSS and print script serves every report; its five call sites were re-pointed.
+- Save log lines now carry the batch id, so one batch's sequence can be followed in the log.
+- Both open decisions were approved by the receiving owner on 2026-12-05: OD-002 (one change to `sp_Receiving_History_GetForReprint`, no schema change) and OD-003 (tolerance of 25, absolute, in the selected skids' unit, configurable).
 
 ## 2026-12-04 - Date range flyout on the shared control
 

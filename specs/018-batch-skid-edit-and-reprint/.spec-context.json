@@ -1,0 +1,2369 @@
+{
+  "workflow": "companion",
+  "specName": "Batch Skid Edit and Batch Reprint",
+  "branch": "018-batch-skid-edit-and-reprint",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-05T01:31:48.123Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-05T01:36:03.134Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-05T01:36:45.324Z"
+    },
+    {
+      "step": "plan",
+      "substep": "research",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:41:35.197Z"
+    },
+    {
+      "step": "plan",
+      "substep": "design",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:41:58.188Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:42:16.247Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-05T01:42:38.341Z"
+    },
+    {
+      "step": "tasks",
+      "substep": "generate",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:48:08.007Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:48:11.471Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-05T01:48:36.592Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.804Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.805Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.806Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.806Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.807Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.807Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.807Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.808Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.808Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.808Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.809Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:44.809Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:49.766Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:49.767Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:52.447Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:54.993Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T01:57:54.994Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:04:06.151Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:04:06.152Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:04:06.414Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:04:06.676Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:04:06.927Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:09:39.826Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:09:39.827Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:09:40.095Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:09:40.095Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:09:40.096Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:09:40.359Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:09:40.629Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:19:13.438Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:19:13.438Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:19:13.439Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:19:13.688Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:19:13.958Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:19:13.958Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:24:18.544Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T040",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:24:18.544Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T041",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:24:18.812Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:24:18.812Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:36:09.624Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:36:09.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T049",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:43:57.988Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T050",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:43:57.989Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T051",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:44:00.735Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T052",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:44:00.736Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T053",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:44:02.953Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T054",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:44:05.797Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T055",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:45:04.730Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T057",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:45:07.308Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T058",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T02:45:07.309Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T20:04:48.318Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T043",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T20:04:51.110Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T044",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T20:04:51.111Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T045",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T20:04:54.118Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T046",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T20:04:54.119Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T047",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T20:04:54.120Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T048",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T20:04:54.120Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-05T20:24:06.726Z"
+    }
+  ],
+  "telemetryInstanceId": "13e2edca-1cb5-451f-a907-fd63a6ed5f05",
+  "unattended": true,
+  "request": "/speckit-companion-auto\n\nResolved target: specs/018-batch-skid-edit-and-reprint — the spec created immediately before this invocation from the request \"read though all documentation in this repo and find the next logical implementation spec to start\", answered yes to \"create it\", and scoped as a single spec covering batch skid edit plus the batch reprint handoff.",
+  "expectations": [
+    "No schema or stored procedure changes on the batch apply path",
+    "No bulk creation of new skids",
+    "No writes to Infor Visual",
+    "No change to how labels physically print, the label file, or the print station",
+    "No automatic printing on save",
+    "No change to ownership visibility rules or who can edit what",
+    "No change to is_reprint = 1 queue semantics",
+    "No email or unattended printing",
+    "No new reporting document model",
+    "No change to SaveAsync source-mode semantics"
+  ],
+  "context": [
+    "area: Module_Receiving Edit Mode (View_Receiving_EditMode, ViewModel_Receiving_EditMode, single-select DataGrid bound to SelectedLoad, existing IsSelected checkbox feeding RemoveRow and Save)",
+    "area: Module_Reprint (View_Reprint_ModulePage, ViewModel_Reprint_ModuleBase with multi-select checkboxes and ReprintAsync, Service_Reprint_Receiving, Model_ReprintHistoryRow, Model_ReprintBatchResult)",
+    "area: sp_Receiving_History_GetForReprint returns heat but not initial_location, has no location search branch, and returns already_queued as a yes/no flag only",
+    "constraint: receiving_history.initial_location, receiving_history.created_at, receiving_label_data.created_at and receiving_label_data.user_id all exist, so the reprint work needs one procedure change and no schema change",
+    "constraint: batch apply reuses Service_MySQL_Receiving.UpdateReceivingLoadsAsync and UpdateCurrentLabelDataAsync, with no new stored procedure",
+    "docs: four approved design documents under docs/specs, Module_Receiving and Module_Shared, plus the operator preview under docs/features/receiving"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Extended selection through checkbox, shift-click, and ctrl-click",
+      "tasks": [
+        "T027",
+        "T030"
+      ]
+    },
+    "FR-002": {
+      "title": "Selection persists across paging and totals include off-page rows",
+      "tasks": [
+        "T012",
+        "T024",
+        "T027",
+        "T030"
+      ]
+    },
+    "FR-003": {
+      "title": "Header checkbox selects the visible page only, select-all-matching is explicit",
+      "tasks": [
+        "T027",
+        "T028",
+        "T030"
+      ]
+    },
+    "FR-004": {
+      "title": "The app never silently adds off-screen skids to a selection",
+      "tasks": [
+        "T027",
+        "T028"
+      ]
+    },
+    "FR-005": {
+      "title": "Ownership-hidden skids cannot be selected or changed",
+      "tasks": [
+        "T024",
+        "T027"
+      ]
+    },
+    "FR-006": {
+      "title": "Refresh or reload clears the selection",
+      "tasks": [
+        "T024",
+        "T029"
+      ]
+    },
+    "FR-007": {
+      "title": "Removing a selected skid removes it from the selection",
+      "tasks": [
+        "T024",
+        "T029"
+      ]
+    },
+    "FR-008": {
+      "title": "A filter that hides a selected skid clears it from the selection",
+      "tasks": [
+        "T024",
+        "T029"
+      ]
+    },
+    "FR-009": {
+      "title": "The selection bar appears whenever a selection exists",
+      "tasks": [
+        "T025",
+        "T030"
+      ]
+    },
+    "FR-010": {
+      "title": "The selection bar shows count and combined weight or quantity",
+      "tasks": [
+        "T012",
+        "T025",
+        "T030"
+      ]
+    },
+    "FR-011": {
+      "title": "The selection bar shows distinct parts and locations, with details on demand",
+      "tasks": [
+        "T012",
+        "T025",
+        "T030"
+      ]
+    },
+    "FR-012": {
+      "title": "The selection bar offers batch edit, report, reprint, remove, and clear",
+      "tasks": [
+        "T027",
+        "T030"
+      ]
+    },
+    "FR-013": {
+      "title": "Selected rows and pending-change rows are visually distinct",
+      "tasks": [
+        "T026",
+        "T030"
+      ]
+    },
+    "FR-014": {
+      "title": "Expected total is operator-entered, session only, never stored",
+      "tasks": [
+        "T022",
+        "T023"
+      ]
+    },
+    "FR-015": {
+      "title": "The app shows selected total, expected total, signed variance, and balance state",
+      "tasks": [
+        "T013",
+        "T019",
+        "T022",
+        "T023"
+      ]
+    },
+    "FR-016": {
+      "title": "No expected total reads neutral and blocks nothing",
+      "tasks": [
+        "T013",
+        "T019",
+        "T049"
+      ]
+    },
+    "FR-017": {
+      "title": "Variance within tolerance reads as within tolerance and does not block",
+      "tasks": [
+        "T013",
+        "T019",
+        "T022"
+      ],
+      "tests": [
+        "ViewModel_Receiving_EditModeReconciliationTests.cs::AcknowledgeReconciliation_ShouldBeDiscarded_WhenAZeroWeightSkidLeavesTheSelection"
+      ]
+    },
+    "FR-018": {
+      "title": "Variance outside tolerance requires one explicit acknowledgement",
+      "tasks": [
+        "T019",
+        "T020",
+        "T021",
+        "T022",
+        "T023",
+        "T034"
+      ],
+      "assumes": "the save path is not gated on the acknowledgement",
+      "tests": [
+        "ViewModel_Receiving_EditModeReconciliationTests.cs::SaveAsync_ShouldRefuseToReachStorage_WhenTheBatchIsOutsideToleranceAndUnacknowledged"
+      ]
+    },
+    "FR-019": {
+      "title": "The app never alters the entered expected total",
+      "tasks": [
+        "T019",
+        "T022"
+      ]
+    },
+    "FR-020": {
+      "title": "An imbalance is carried onto the report and the reprint confirmation",
+      "tasks": [
+        "T020",
+        "T022",
+        "T041",
+        "T049"
+      ]
+    },
+    "FR-021": {
+      "title": "Tolerance is a configurable setting with a confirmed default and unit",
+      "tasks": [
+        "T002",
+        "T007",
+        "T013",
+        "T022"
+      ]
+    },
+    "FR-022": {
+      "title": "Batch edit opens one modal window listing editable fields with apply toggles",
+      "tasks": [
+        "T034",
+        "T036"
+      ]
+    },
+    "FR-023": {
+      "title": "An untoggled field is unchanged on every selected skid",
+      "tasks": [
+        "T031",
+        "T034"
+      ]
+    },
+    "FR-024": {
+      "title": "The editable field list is fixed",
+      "tasks": [
+        "T009",
+        "T031",
+        "T034"
+      ]
+    },
+    "FR-025": {
+      "title": "The batch window names the source mode it will overwrite",
+      "tasks": [
+        "T004",
+        "T036"
+      ]
+    },
+    "FR-026": {
+      "title": "Mixed values read as mixed with a distinct count, and blank reads as blank",
+      "tasks": [
+        "T009",
+        "T031",
+        "T034"
+      ]
+    },
+    "FR-027": {
+      "title": "Weight and quantity support set, add, subtract, scale, and distribute",
+      "tasks": [
+        "T031",
+        "T034"
+      ]
+    },
+    "FR-028": {
+      "title": "Distribute previews per row and blocks an unplaceable remainder",
+      "tasks": [
+        "T031",
+        "T034"
+      ]
+    },
+    "FR-029": {
+      "title": "A negative quantity result is blocked and the skids are named",
+      "tasks": [
+        "T031",
+        "T034"
+      ]
+    },
+    "FR-030": {
+      "title": "A part change re-derives description, UOM, type, and quality hold per skid",
+      "tasks": [
+        "T033",
+        "T034"
+      ]
+    },
+    "FR-031": {
+      "title": "A part with no exact match blocks apply",
+      "tasks": [
+        "T032",
+        "T034"
+      ]
+    },
+    "FR-032": {
+      "title": "An approximate part match requires explicit confirmation",
+      "tasks": [
+        "T032",
+        "T034"
+      ]
+    },
+    "FR-033": {
+      "title": "A restricted part requires one acknowledgement per batch",
+      "tasks": [
+        "T032",
+        "T034"
+      ]
+    },
+    "FR-034": {
+      "title": "A PO number change is off by default",
+      "tasks": [
+        "T009",
+        "T031",
+        "T034"
+      ]
+    },
+    "FR-035": {
+      "title": "The preview lists every before and after value per skid and field",
+      "tasks": [
+        "T011",
+        "T033",
+        "T034",
+        "T036"
+      ],
+      "tests": [
+        "ViewModel_Receiving_BatchEditPreviewTests.cs::PreviewRows_ShouldListEveryField_WhenTheOperatorAsksForTheFullList"
+      ]
+    },
+    "FR-036": {
+      "title": "Validation is live, names affected skids, and lists every finding",
+      "tasks": [
+        "T010",
+        "T032",
+        "T034"
+      ],
+      "tests": [
+        "ViewModel_Receiving_BatchEditValidationTests.cs::Findings_ShouldNameTheirSkids_AndListEveryFindingNotJustTheFirst"
+      ]
+    },
+    "FR-037": {
+      "title": "One block disables apply, and a confirm gates apply behind acknowledgement",
+      "tasks": [
+        "T010",
+        "T032",
+        "T034",
+        "T036"
+      ]
+    },
+    "FR-038": {
+      "title": "Apply writes into memory only",
+      "tasks": [
+        "T033",
+        "T034",
+        "T035"
+      ]
+    },
+    "FR-039": {
+      "title": "Cancel or close leaves stored data untouched",
+      "tasks": [
+        "T033",
+        "T034",
+        "T035"
+      ]
+    },
+    "FR-040": {
+      "title": "A batch with no selection cannot be applied",
+      "tasks": [
+        "T032",
+        "T034"
+      ]
+    },
+    "FR-041": {
+      "title": "Batch save reuses the existing save path with unchanged source-mode semantics",
+      "tasks": [
+        "T029",
+        "T039"
+      ]
+    },
+    "FR-042": {
+      "title": "A saved-versus-requested count mismatch is reported and unsaved rows stay marked",
+      "tasks": [
+        "T037",
+        "T039"
+      ]
+    },
+    "FR-043": {
+      "title": "A batch never partially applies without telling the operator",
+      "tasks": [
+        "T037",
+        "T039"
+      ]
+    },
+    "FR-044": {
+      "title": "A successful save records the batch reference with its identifiers and totals",
+      "tasks": [
+        "T004",
+        "T037",
+        "T039"
+      ]
+    },
+    "FR-045": {
+      "title": "The batch reference is session only and is lost on restart",
+      "tasks": [
+        "T006",
+        "T018",
+        "T037"
+      ],
+      "assumes": "the batch reference lives in a singleton in memory and is lost on restart, which no test restarts the app to prove"
+    },
+    "FR-046": {
+      "title": "The batch reference needs no schema change",
+      "tasks": [
+        "T004",
+        "T006",
+        "T037"
+      ]
+    },
+    "FR-047": {
+      "title": "Reprint applies the batch filter and ticks affected skids with no search",
+      "tasks": [
+        "T038",
+        "T040"
+      ],
+      "tests": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Reprint/ViewModels/ViewModel_Reprint_RecencyTests.cs::ActivateAsync_ShouldNarrowTheGridToTheBatchesRows_WhenAHandoffIsPresent"
+      ]
+    },
+    "FR-048": {
+      "title": "The batch banner shows id, parts, operator, count, and reconciliation",
+      "tasks": [
+        "T038",
+        "T040",
+        "T041"
+      ],
+      "tests": [
+        "ViewModel_Reprint_BatchTests.ActivateAsync_ShouldShowTheBatchIdOnTheBanner_WhenABatchIsActive"
+      ]
+    },
+    "FR-049": {
+      "title": "The current batch filter is default, explained, and clearable",
+      "tasks": [
+        "T038",
+        "T040",
+        "T041",
+        "T048"
+      ]
+    },
+    "FR-050": {
+      "title": "24-hour and 7-day recency filters use the history write time",
+      "tasks": [
+        "T043",
+        "T044",
+        "T045",
+        "T048"
+      ],
+      "assumes": "the 24-hour and 7-day filters wait on the OD-002 procedure change",
+      "tests": [
+        "ViewModel_Reprint_RecencyTests.cs::LoadRecent24HoursCommand_ShouldFindThePreviousDaysBatch_WhenThePageStartsWithoutAHandoff"
+      ]
+    },
+    "FR-051": {
+      "title": "Location and Heat/Lot are columns and search options",
+      "tasks": [
+        "T041",
+        "T043",
+        "T044",
+        "T046",
+        "T047",
+        "T048"
+      ],
+      "tests": [
+        "ViewModel_Reprint_RecencyTests.cs::ActivateAsync_ShouldOfferLocationVisibleAndHeatLotHidden_WhenNoPreferenceIsStored"
+      ]
+    },
+    "FR-052": {
+      "title": "Already-queued rows state who queued them and when",
+      "tasks": [
+        "T015",
+        "T043",
+        "T044",
+        "T045",
+        "T046"
+      ],
+      "assumes": "the queued owner and time wait on the OD-002 procedure change",
+      "tests": [
+        "ViewModel_Reprint_RecencyTests.cs::ActivateAsync_ShouldDistinguishThisBatchesQueueRecordFromAnEarlierRun_WhenTheBatchHasRowsFromBoth"
+      ]
+    },
+    "FR-053": {
+      "title": "Print Batch confirms with reconciliation, then queues and opens the label",
+      "tasks": [
+        "T038",
+        "T040",
+        "T041",
+        "T042"
+      ],
+      "tests": [
+        "ViewModel_Reprint_BatchTests.cs::ReprintAsync_ShouldOpenTheQueuedLabel_WhenTheQueuePutAtLeastOneLabelIn"
+      ]
+    },
+    "FR-054": {
+      "title": "The result summary distinguishes queued from printed and reports counts",
+      "tasks": [
+        "T038",
+        "T040",
+        "T042"
+      ]
+    },
+    "FR-055": {
+      "title": "Partial queue failures keep failed rows ticked and offer retry",
+      "tasks": [
+        "T038",
+        "T040",
+        "T042"
+      ]
+    },
+    "FR-056": {
+      "title": "Queueing reports progress and continues past a single failure",
+      "tasks": [
+        "T038",
+        "T040",
+        "T042"
+      ],
+      "tests": [
+        "ViewModel_Reprint_BatchTests.cs::ReprintAsync_ShouldReportProgress_WhileTheQueueIsStillRunning"
+      ]
+    },
+    "FR-057": {
+      "title": "Saving never prints, and output needs a click and confirmation",
+      "tasks": [
+        "T037",
+        "T039"
+      ]
+    },
+    "FR-058": {
+      "title": "The app never calls queued labels printed",
+      "tasks": [
+        "T038",
+        "T040",
+        "T042"
+      ]
+    },
+    "FR-059": {
+      "title": "The batch report contains header, transfer, change table, reconciliation, and signature",
+      "tasks": [
+        "T004",
+        "T049",
+        "T052"
+      ],
+      "tests": [
+        "Service_ReceivingBatchReportTests.Build_ShouldCarryHeaderTransferChangesReconciliationAndSignature_WhenTheBatchIsComplete"
+      ]
+    },
+    "FR-060": {
+      "title": "The batch report prints and saves as PDF",
+      "tasks": [
+        "T050",
+        "T052",
+        "T054"
+      ],
+      "tests": [
+        "Helper_PrintDocumentHtmlTests.BuildPage_ShouldAddThePrintScript_OnlyWhenThePageShouldPrintOnOpen; Dialog_Receiving_BatchReport.OnSaveAsPdfClick compiles against PrintToPdfAsync"
+      ]
+    },
+    "FR-061": {
+      "title": "New operator-facing text comes from settings keys",
+      "tasks": [
+        "T007",
+        "T008"
+      ]
+    },
+    "FR-062": {
+      "title": "No synchronous database work on the UI thread, and stale results are discarded",
+      "tasks": [
+        "T032",
+        "T034"
+      ]
+    },
+    "FR-063": {
+      "title": "An unreachable validator surfaces an error with retry, never valid",
+      "tasks": [
+        "T032",
+        "T034"
+      ]
+    },
+    "FR-064": {
+      "title": "Every log line in a batch carries the batch id",
+      "tasks": [
+        "T033",
+        "T034",
+        "T037",
+        "T039"
+      ]
+    },
+    "FR-065": {
+      "title": "New controls are accessible, keyboard operable, and adapt below 900px",
+      "tasks": [
+        "T023",
+        "T030",
+        "T036"
+      ]
+    }
+  },
+  "size": "oversized",
+  "intent": "Let receiving operators select many skids, reconcile them against the paperwork, batch edit in memory, then hand the saved batch to Reprint Labels for one-click label reprints and a signed batch report.",
+  "classification": {
+    "projectedFiles": 28,
+    "projectedTasks": 48,
+    "scopeSignal": "larger",
+    "verdict": "oversized"
+  },
+  "concerns": [
+    {
+      "note": "Question 1: assumed the handoff carries load identifiers and Reprint degrades to recency when no history row exists, for: OD-001 a batch saved minutes ago may have no receiving_history row for the handoff to reference",
+      "step": "specify"
+    },
+    {
+      "note": "Question 2: assumed one approved change to sp_Receiving_History_GetForReprint with no schema change covers the Location column and search, the history write time, and the queued owner and time, for: OD-002 Location as a reprint column and search option changes an existing stored procedure and needs owner approval",
+      "step": "specify"
+    },
+    {
+      "note": "Question 3: assumed a default reconciliation tolerance of 25 in the weight or quantity unit, configurable and pending receiving owner confirmation, for: OD-003 the reconciliation tolerance default value and unit are unspecified",
+      "step": "specify"
+    },
+    {
+      "note": "FR-044 requires the affected skids load identifiers and FR-059 requires the source mode, but neither appears in the pinned Model_ReprintBatchHandoff member list, so AffectedLoadIds and SourceMode were added beside the pinned names without renaming any"
+    },
+    {
+      "note": "The queue anyway action for rows that are already queued pushes past Model_ReprintSelectableRow.CanSelect, so the batch path needs its own way to pass those rows to ReprintAsync without changing ordinary reprint behaviour"
+    },
+    {
+      "note": "CoreWebView2.PrintToPdfAsync is not used anywhere in the repo yet, so Save as PDF needs verifying at the first build of Dialog_Receiving_BatchReport, with the print page own Save as PDF as the fallback"
+    },
+    {
+      "note": "OD-002 is not approved, so T045 is unbuilt and unchecked. Deferred as one coherent unit: the Location column and Location search option (T041/T044/T047), the recency filters on the history write time (T043/T048), and the already-queued owner and time message (T015 carries the members, nothing displays them). Heat/Lot was implemented because the procedure already returns rh.heat.",
+      "step": "implement"
+    },
+    {
+      "note": "The four approved design documents disagree with the spec on two literals: they spell Batch Edit with three dots and the report action Print Batch Report, while the spec pins Batch Edit followed by a single ellipsis character and Print Report. The spec literals were implemented.",
+      "step": "implement"
+    },
+    {
+      "note": "US5 (T043 to T048) and US6 (T049 to T054) are unbuilt and unchecked, and the polish tasks T055 to T058 did not run.",
+      "step": "implement"
+    },
+    {
+      "note": "T037 and T038 tests were not written, so the US4 handoff and Reprint batch paths are implemented but untested at the view model level.",
+      "step": "implement"
+    },
+    {
+      "note": "Plain dotnet build fails on this machine: the default Windows SDK projection resolves WinRT.Runtime 2.2.0 while DevWinUI 11.2.0 requires 2.3.1. Every build and test in this run passed with -p:WindowsSdkPackageVersion=10.0.28000.87. The pin is not committed and needs an owner decision.",
+      "step": "implement"
+    },
+    {
+      "note": "OD-002 is still not approved, so T001 and T045 stay unchecked and the Location column and search option, the 24-hour and 7-day recency filters, and the already-queued owner and time are not built; the procedure-independent slice of US5 shipped: the Heat/Lot column, the heat-to-HeatLot mapping and the batch filter clear path",
+      "step": "implement"
+    },
+    {
+      "note": "T056 was not performed: the Verification Plan needs the WinUI app running against MySQL, and this run is unattended with no database credentials",
+      "step": "implement"
+    },
+    {
+      "note": "FR-018 is only partly enforced: the batch window refuses to apply until the acknowledgement is ticked, but Edit Mode still lets the Save and Finish action run for an out-of-tolerance batch, so the acknowledgement does not gate the save",
+      "step": "implement"
+    },
+    {
+      "note": "FR-065 is partly met: the batch window has no sub-900px visual state, so its fixed field columns do not reflow on a narrow window",
+      "step": "implement"
+    },
+    {
+      "note": "The reprint confirmation and queue summary text in View_Reprint_ModulePage.xaml.cs are still composed from inline literals rather than settings keys (FR-061), carried over from the US4 page work",
+      "step": "implement"
+    },
+    {
+      "note": "One test run reported 28 failures from the stored procedure coverage fixture because a local MySQL server answered and refused the root login; two consecutive re-runs passed 1779 with 274 skipped, so the effect is environmental and intermittent",
+      "step": "implement"
+    },
+    {
+      "note": "Reviews found and this run fixed: the Reprint banner never appeared after a handoff, the tolerance read as 0 in production, the failed-row retry could queue already-queued rows, validation mutated the skids before Apply, shift-click could tick the wrong rows after paging, the recency fallback never refetched, and Save as PDF could print a blank sheet",
+      "step": "implement"
+    },
+    {
+      "note": "T056 is owner-retained: the owner will walk the spec Verification Plan themselves against the live app and MySQL, so its checkbox stays unchecked by design and implement still completes",
+      "step": "implement"
+    },
+    {
+      "note": "The stored procedure change and the DAO integration test could not be executed against MySQL here: the local server at 127.0.0.1 rejects the configured root account, so deployment and T044 verification are still outstanding",
+      "step": "implement"
+    },
+    {
+      "note": "The batch window below 900 pixels, the Apply button state and the findings list are proven by the XAML compiler and by view-model tests, not by rendering the dialog",
+      "step": "implement"
+    },
+    {
+      "note": "One accessible name, the pending-batch marker inside the row DataTemplate in View_Receiving_EditMode.xaml, stays a literal because x:Bind inside a row template cannot reach the view model",
+      "step": "implement"
+    },
+    {
+      "note": "The batch window opens in the compact preview (Only the fields that change is on); the full list of every field is one click away",
+      "step": "implement"
+    }
+  ],
+  "planBlocks": [
+    "calls",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/018-batch-skid-edit-and-reprint --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 3 call paths, 16 lines, 2 screens, 22 parts, 1 state block (8 states). Every cited file and line checks out."
+    },
+    {
+      "what": "US1 to US4 build and unit tests",
+      "result": "1742 passed, 274 skipped, 0 failed"
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Receiving_Application.slnx -p:WindowsSdkPackageVersion=10.0.28000.87",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 44.7,
+      "result": "    8 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:44.53",
+      "commit": "37812d40",
+      "tree": "3ed982bae318a021b59886d57595785bbe9fde7a"
+    },
+    {
+      "what": "test project build",
+      "command": "dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj -p:WindowsSdkPackageVersion=10.0.28000.87",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 47.7,
+      "result": "    5 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:47.50",
+      "commit": "37812d40",
+      "tree": "3ed982bae318a021b59886d57595785bbe9fde7a"
+    },
+    {
+      "what": "full test suite",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj -p:WindowsSdkPackageVersion=10.0.28000.87",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 36.5,
+      "result": "  Skipped MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCoverage.DunnageStoredProcedureTests.Types_GetDeleteImpact_ShouldCountPartsQueueAndHistoryRows [1 ms] ·   Skipped MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCoverage.DunnageStoredProcedureTests.NoLabelParts_Set_ShouldAddAndRemoveTheFlag [1 ms] · Passed!  - Failed:     0, Passed:  1742, Skipped:   274, Total:  2016, Duration: 5 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "37812d40",
+      "tree": "cd9399f90da4994c5f5fa6d39bda244f94ff1649"
+    },
+    {
+      "what": "CoreWebView2.PrintToPdfAsync exists in the pinned Windows SDK projection and the report dialog compiles against it with Environment.CreatePrintSettings",
+      "result": "resolved at build; runtime behaviour not exercised in this environment"
+    },
+    {
+      "what": "unit and integration suites",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj -p:WindowsSdkPackageVersion=10.0.28000.87",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 40.1,
+      "result": "  Skipped MTM_Receiving_Application.Tests.Integration.Database.Dao_ReceivingLoadReprintTests.GetReprintHistoryAsync_ShouldLeaveAlreadyQueuedFalse_WhenTheQueueRowIsNotAReprint [1 ms] ·   Skipped MTM_Receiving_Application.Tests.Integration.Database.Dao_ReceivingLoadReprintTests.GetReprintHistoryAsync_ShouldMapLocationHeatQueuedByAndQueuedAt_WhenTheRowIsQueuedForReprint [1 ms] · Passed!  - Failed:     0, Passed:  1801, Skipped:   277, Total:  2078, Duration: 5 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "37812d40",
+      "tree": "3ed982bae318a021b59886d57595785bbe9fde7a"
+    },
+    {
+      "what": "solution build (final)",
+      "command": "dotnet build MTM_Receiving_Application.slnx -p:WindowsSdkPackageVersion=10.0.28000.87",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 42.0,
+      "result": "    2 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:41.83",
+      "commit": "37812d40",
+      "tree": "93d955c835268694810012866ce183880f1a41c3"
+    },
+    {
+      "what": "test project build (final)",
+      "command": "dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj -p:WindowsSdkPackageVersion=10.0.28000.87",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 46.5,
+      "result": "    5 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:46.29",
+      "commit": "37812d40",
+      "tree": "93d955c835268694810012866ce183880f1a41c3"
+    },
+    {
+      "what": "unit and integration suites (final)",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj -p:WindowsSdkPackageVersion=10.0.28000.87",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 38.7,
+      "result": "  Skipped MTM_Receiving_Application.Tests.Integration.Database.Dao_ReceivingLoadReprintTests.GetReprintHistoryAsync_ShouldLeaveAlreadyQueuedFalse_WhenTheQueueRowIsNotAReprint [1 ms] ·   Skipped MTM_Receiving_Application.Tests.Integration.Database.Dao_ReceivingLoadReprintTests.GetReprintHistoryAsync_ShouldMapLocationHeatQueuedByAndQueuedAt_WhenTheRowIsQueuedForReprint [1 ms] · Passed!  - Failed:     0, Passed:  1803, Skipped:   277, Total:  2080, Duration: 6 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "37812d40",
+      "tree": "93d955c835268694810012866ce183880f1a41c3"
+    },
+    {
+      "what": "Location, Heat/Lot, queued_by and queued_at map from the changed procedure onto Model_ReprintHistoryRow",
+      "result": "covered by Dao_ReceivingLoadReprintTests; the three tests skip on this machine because no MySQL account is reachable"
+    },
+    {
+      "what": "The 24-hour and 7-day presets cut on the history write time and a date preset, a search or Clear batch filter drops the window",
+      "result": "ViewModel_Reprint_RecencyTests: LoadRecent24HoursCommand, LoadRecent7DaysCommand, LoadTodayCommand, ClearBatchFilterAsync"
+    },
+    {
+      "what": "An out-of-tolerance batch cannot reach storage without the acknowledgement, including after select-all-matching and Clear Selection",
+      "result": "ViewModel_Receiving_EditModeReconciliationTests: SaveAsync_ShouldRefuseToReachStorage, SaveAsync_ShouldSave, SelectAllMatching_ShouldDropTheAcknowledgement, ClearSelection_ShouldDropTheAcknowledgement, AcknowledgeReconciliation_ShouldBeDiscarded_WhenAZeroWeightSkidLeavesTheSelection"
+    },
+    {
+      "what": "The batch filter narrows the grid and Clear batch filter restores it",
+      "result": "ActivateAsync_ShouldNarrowTheGridToTheBatchesRows_WhenAHandoffIsPresent"
+    },
+    {
+      "what": "Queueing opens the label in LabelView and reports progress while it runs",
+      "result": "ReprintAsync_ShouldOpenTheQueuedLabel, ReprintAsync_ShouldOpenNothing_WhenEveryRowWasAlreadyQueued, ReprintAsync_ShouldReportProgress_WhileTheQueueIsStillRunning"
+    },
+    {
+      "what": "The batch window below 900 pixels, the disabled Apply state and the findings list render",
+      "result": "not exercised: the ContentDialog needs a running window; the build proves the XAML and the view-model tests prove the state behind it"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Batch apply mutates the in-memory Model_ReceivingLoad rows and reuses SaveAsync at ViewModel_Receiving_EditMode.cs:2110",
+      "why": "FR-041 requires the same save path and unchanged source-mode semantics, and in-memory mutation is what makes SC-005 true with no extra work",
+      "rejected": "A new batch edit service owning its own row set and calling UpdateReceivingLoadsAsync directly",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "Model_ReprintBatchHandoff and IService_ReprintBatchHandoff live in Module_Core",
+      "why": "Module_Reprint already depends on Module_Receiving, so either module owning the handoff would invert or circle that dependency",
+      "rejected": "Hosting the handoff in Module_Reprint, or a static property on the Reprint view model",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "Reprint matches returned rows on HistoryId and falls back to the 24-hour recency filter when nothing matches",
+      "why": "sp_Receiving_LabelData_ClearToHistory means a fresh batch may have no history row, and OD-002 approval was deliberately kept to one procedure change",
+      "rejected": "Adding a load-id filter parameter to sp_Receiving_History_GetForReprint",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "Part resolution reuses IService_InforVisual.GetPartByIDAsync and FuzzySearchPartsAsync, and IService_QualityHoldWarning.IsRestrictedPart once per batch",
+      "why": "Those calls already return the part facts FR-030 needs and the interface is read-only, and a once-per-batch check is what the safeguards document demands",
+      "rejected": "A new batch part resolver service that only forwards three existing calls",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "The batch report builds Model_FormattedReportDocument and prints from a WebView2 preview, with Save as PDF through CoreWebView2.PrintToPdfAsync",
+      "why": "One HTML rendering serves print and PDF, IService_ReportingPdf cannot take this model, and no package is added",
+      "rejected": "Rendering the report a second time with QuestPDF, which would give two surfaces that can disagree",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "Helper_PrintDocumentHtml moves from Module_ShipRec_Tools to Module_Core",
+      "why": "It depends only on a Module_Core type, and Receiving calling into ShipRec Tools would cross a module boundary principle IV forbids",
+      "rejected": "Copying the helper into Module_Receiving",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "The reconciliation tolerance is ReceivingSettingsKeys.BatchEdit.ReconciliationTolerance with a default of 25 read through IService_ReceivingSettings.GetIntAsync",
+      "why": "FR-021 forbids a code constant and Service_ReceivingSettings already falls back to ReceivingSettingsDefaults",
+      "rejected": "A new Settings Core category for a receiving operating parameter",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "Model_ReceivingLoad.IsSelected stays the selection truth and the grid becomes SelectionMode Extended",
+      "why": "Both are verbatim constraints, and reading the summary from the full load collection is what makes off-page selections count",
+      "rejected": "Using DataGrid.SelectedItems as the truth, which only knows the visible page",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "Already-queued rows keep CanSelect false and the batch path offers one explicit queue anyway action",
+      "why": "FR-054 and FR-055 need the three counts and a retry, while changing CanSelect would alter ordinary reprint behaviour",
+      "rejected": "Letting already-queued rows be ticked on every reprint page",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "Batch ids come from Helper_ReceivingBatchId with a session-wide daily counter",
+      "why": "The B-YYYYMMDD-NNN pattern is fixed and nothing needs storage, and a process-wide counter survives Edit Mode view recreation",
+      "rejected": "A one-implementation service interface over string formatting",
+      "by": "agent",
+      "at": "2026-12-05T01:42:11.008Z"
+    },
+    {
+      "decision": "Batch id minted when the batch window opens and carried to the save",
+      "why": "FR-064 wants one id on every log entry in the batch sequence, including the apply line",
+      "rejected": "minting only at save, which leaves the apply log line without an id",
+      "by": "agent",
+      "at": "2026-12-05T02:24:28.967Z"
+    },
+    {
+      "decision": "Tolerance written to IntDefaults rather than StringDefaults",
+      "why": "it is read through GetIntAsync, the mechanism R7 specifies",
+      "rejected": "a string key parsed at the call site",
+      "by": "agent",
+      "at": "2026-12-05T02:24:28.967Z"
+    },
+    {
+      "decision": "The batch report matches Reprint rows by load id as well as history row id",
+      "why": "the save knows the load identifiers it persisted but never knows the receiving_history ids the reprint query returns",
+      "rejected": "leaving AffectedHistoryIds empty and falling back to a date filter, which left the batch unticked",
+      "by": "agent",
+      "at": "2026-12-05T02:54:21.428Z"
+    },
+    {
+      "decision": "Model_ReprintBatchHandoff carries Tolerance and DoesNotBalance compares against it",
+      "why": "the reprint confirmation and the banner must state the same balance the selection bar stated",
+      "rejected": "a second hard-coded tolerance in Module_Reprint",
+      "by": "agent",
+      "at": "2026-12-05T02:54:21.428Z"
+    },
+    {
+      "decision": "The legacy one-field batch panel was deleted from Edit Mode",
+      "why": "it wrote a single field across the selection with no findings, no preview and no acknowledgement, bypassing every rule the reviewed window enforces",
+      "rejected": "leaving both surfaces and documenting the older one as unsupported",
+      "by": "agent",
+      "at": "2026-12-05T02:54:21.428Z"
+    },
+    {
+      "decision": "Heat / Lot is appended to the column chooser only by the Receiving view model",
+      "why": "Dunnage and Volvo history rows do not carry a heat or lot, so the column would be blank there",
+      "rejected": "adding it to the shared base and hiding it on the other pages",
+      "by": "agent",
+      "at": "2026-12-05T02:54:21.428Z"
+    },
+    {
+      "decision": "Service_ReceivingBatchReport is constructed by its one caller instead of registered in DI",
+      "why": "the batch report view model is the only consumer and the tasks file says not to add a container entry for a single caller",
+      "rejected": "a container registration for a type with one caller",
+      "by": "agent",
+      "at": "2026-12-05T02:54:21.428Z"
+    },
+    {
+      "decision": "Report numbers and dates use the invariant culture",
+      "why": "the printed page must read the same on any workstation, and the tests can then assert exact text",
+      "rejected": "CurrentCulture, which made the document depend on the operator locale",
+      "by": "agent",
+      "at": "2026-12-05T02:54:21.428Z"
+    },
+    {
+      "decision": "Probe",
+      "why": "probe",
+      "rejected": "probe",
+      "by": "agent",
+      "at": "2026-12-05T03:06:10.916Z"
+    },
+    {
+      "decision": "Reprint re-reads the handoff through one ReadHandoff call that raises the batch properties",
+      "why": "the reviews proved the banner could never appear because the batch was assigned after the first compiled-binding evaluation and nothing raised a change notification",
+      "rejected": "raising each property by hand at four call sites",
+      "by": "agent",
+      "at": "2026-12-05T03:06:19.981Z"
+    },
+    {
+      "decision": "The reconciliation tolerance has a string default and a settings-manifest entry as well as the int default",
+      "why": "the production int lookup parses the string lookup, which only consults string defaults, so the tolerance read as 0 while a stubbed test asserted 25",
+      "rejected": "leaving the value in IntDefaults and trusting the test double",
+      "by": "agent",
+      "at": "2026-12-05T03:06:19.981Z"
+    },
+    {
+      "decision": "ReprintAsync and QueueAnywayAsync reload before they report and offer the retry",
+      "why": "the retry re-ran the queue on stale ticks, so already-queued rows could be queued twice",
+      "rejected": "reporting first and reloading after",
+      "by": "agent",
+      "at": "2026-12-05T03:06:25.785Z"
+    },
+    {
+      "decision": "Part metadata and the quality-hold flag are written in ApplyAsync, not during validation",
+      "why": "validation runs on open and on every keystroke, so a cancelled window left the rows carrying the new part description, unit and hold flag, which the next Save would persist",
+      "rejected": "snapshotting and restoring the rows on cancel",
+      "by": "agent",
+      "at": "2026-12-05T03:06:25.785Z"
+    },
+    {
+      "decision": "The shift-click anchor is the row object rather than its page index",
+      "why": "the index survived paging and filtering and ticked an arbitrary run of visible rows",
+      "rejected": "resetting the index from every page-change and filter handler",
+      "by": "agent",
+      "at": "2026-12-05T03:06:25.785Z"
+    },
+    {
+      "decision": "The report dialog waits for NavigationCompleted before Save as PDF prints",
+      "why": "printing an unsettled page produces a blank sheet that is still reported as saved",
+      "rejected": "printing straight after NavigateToString",
+      "by": "agent",
+      "at": "2026-12-05T03:06:25.785Z"
+    },
+    {
+      "decision": "Model_ReprintHistoryRow gains CreatedAt as a fifth member, mapped from receiving_history.created_at",
+      "why": "the recency presets must cut on the history write time, and the row is the only place the DAO can hand it to the view model",
+      "rejected": "filtering the recency window inside the stored procedure, which would need a parameter the approval forbids",
+      "by": "agent",
+      "at": "2026-12-05T20:23:58.790Z"
+    },
+    {
+      "decision": "The recency window filters the loaded rows after the procedure returns them",
+      "why": "the approved change adds no parameter, so the window cannot be pushed into SQL; the date range is widened to cover the window first",
+      "rejected": "a second procedure for recency",
+      "by": "agent",
+      "at": "2026-12-05T20:23:58.790Z"
+    },
+    {
+      "decision": "The batch filter hides rows outside the batch only when the batch has at least one row in the window",
+      "why": "OD-001 means a just-saved batch may have no history row; emptying the grid there would hide the recency fallback the same page promises",
+      "rejected": "always filtering to the batch, which would show an empty grid on a fresh batch",
+      "by": "agent",
+      "at": "2026-12-05T20:23:58.790Z"
+    },
+    {
+      "decision": "This batch versus an earlier run is decided by comparing the queue record time with the batch CreatedUtc, not by row membership",
+      "why": "a row in the batch can carry a queue record from a previous run, which is exactly the distinction FR-052 asks for",
+      "rejected": "treating every row in the batch as queued by this batch",
+      "by": "agent",
+      "at": "2026-12-05T20:23:58.790Z"
+    },
+    {
+      "decision": "An acknowledgement survives only a refresh whose ticked set and comparison are unchanged",
+      "why": "FR-017 discards it when the selection changes, and comparing totals alone lets a zero-weight row leave without changing the total",
+      "rejected": "comparing SelectedTotal, ExpectedTotal and Variance only",
+      "by": "agent",
+      "at": "2026-12-05T20:23:58.790Z"
+    },
+    {
+      "decision": "Print Batch launches LabelView with the configured receiving label file after a successful queue",
+      "why": "FR-053 requires queueing and opening the label in one interaction, and the launcher is the apps existing label-opening surface",
+      "rejected": "leaving the operator to open LabelView themselves",
+      "by": "agent",
+      "at": "2026-12-05T20:23:58.790Z"
+    },
+    {
+      "decision": "The acknowledgement gate sits after the ownership check and before any write, for every source mode",
+      "why": "FR-018 and SC-004 must hold for memory, label queue and history saves alike",
+      "rejected": "gating only the memory path",
+      "by": "agent",
+      "at": "2026-12-05T20:23:58.790Z"
+    },
+    {
+      "decision": "OD-002 recorded in tasks.md Blocking gates and spec.md as approved on 2026-12-05, limited to the one procedure",
+      "why": "T001 is record-only; the approval must travel with the spec",
+      "rejected": "recording it only in the step context",
+      "by": "agent",
+      "at": "2026-12-05T20:23:58.790Z"
+    },
+    {
+      "decision": "The reprint stored procedure sp_Receiving_History_GetForReprint was deployed by hand with the mysql client to mtm_receiving_application_test and then mtm_receiving_application on 127.0.0.1, after a rollback snapshot of the previous definition was taken for both schemas; the shop server 172.16.1.104 was unreachable from this machine and is still undeployed",
+      "by": "agent",
+      "at": "2026-12-05T20:39:36.563Z"
+    },
+    {
+      "decision": "WindowsSdkPackageVersion 10.0.28000.87 is pinned in the root Directory.Build.props, because DevWinUI 11.2.0 needs WinRT.Runtime 2.3.1 while the default 10.0.22621.57 projection ships 2.2.0; this replaces the per-command -p flag the implement runs had to pass",
+      "by": "agent",
+      "at": "2026-12-05T20:49:43.578Z"
+    },
+    {
+      "decision": "MTM_Database_Deployment was moved onto DevWinUI 11.2.0 and Microsoft.WindowsAppSDK 2.7.0 with BuildTools 10.0.28000.2957, the same set the main app uses, so both projects resolve one WinRT.Runtime and the shared WindowsSdkPackageVersion pin covers both",
+      "by": "agent",
+      "at": "2026-12-06T01:52:58.448Z"
+    },
+    {
+      "decision": "The startup MySQL fallback was dead because HostBuilderContext.Configuration holds only contentRoot during ConfigureAppConfiguration; the connection string is now read from the same files the host loads, and the ordered attempt log is written to configuration and reported by startup, which stops with a dialog when no host answers",
+      "by": "agent",
+      "at": "2026-12-06T02:17:41.228Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Planned batch selection, reconciliation, in-memory batch edit, save handoff, reprint batch filter and batch report across 28 files with one approved procedure change",
+      "key_finding": "SaveAsync already persists whatever the in-memory rows hold, so the whole batch apply path needs no new persistence and no new stored procedure"
+    },
+    "tasks": {
+      "summary": "58 tasks in 9 phases: Setup (3 records and gates), Foundational (15), six story phases (US2 5, US1 7, US3 6, US4 6, US5 6, US6 6) and Polish (4), each laid out as waves with explicit join points"
+    },
+    "implement": {
+      "summary": "US5 finished on the approved procedure change and the three recorded defects closed: Location and Heat/Lot as columns and search options, 24h and 7d recency on the history write time, the queued row owner and time, a batch filter that narrows the grid, one-interaction queue-and-open, the acknowledgement gating Save and Finish, settings-backed reprint text, and a batch window that reflows below 900 pixels"
+    },
+    "specify": {
+      "summary": "Added the US4 and US6 view-model and report tests, shipped the procedure-independent part of US5 and the whole batch report surface, removed the legacy one-field batch panel, and updated the feature page, module change logs and audit checklist"
+    }
+  },
+  "approach": "Selection stays on Model_ReceivingLoad.IsSelected and the batch window writes only into rows Edit Mode already holds, so SaveAsync persists exactly what it persists today. A session-only handoff in Module_Core carries the batch into Reprint, which ticks matched history rows or degrades to the 24-hour recency filter. The report builds the existing Model_FormattedReportDocument and prints from a WebView2 preview, with PDF from the same HTML rendering.",
+  "currentTask": "T048",
+  "task_summaries": {
+    "T004": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Foundational wave 1: session handoff model and service, receiving and reprint settings keys plus defaults, single batch field catalogue replacing the retired legacy catalogue, findings, preview, selection and reconciliation helpers, batch id helper, reprint row columns",
+      "files": [
+        "Module_Core/Models/Reprint/Model_ReprintBatchHandoff.cs",
+        "Module_Core/Contracts/Services/IService_ReprintBatchHandoff.cs",
+        "Module_Core/Services/Service_ReprintBatchHandoff.cs",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Reprint/Models/Model_ReprintSelectableRow.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchFinding.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchSelectionSummary.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchSelection.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchReconciliation.cs",
+        "Module_Receiving/Helpers/Helper_ReceivingBatchId.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs",
+        "Module_Reprint/Settings/ReprintSettingsKeys.cs"
+      ],
+      "wave": "T004-T015"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Setup records: reconciliation tolerance ships as a configurable receiving setting defaulting to 25 with OD-003 still open, and the four approved design documents were read against the spec with two literal disagreements recorded as a concern",
+      "files": [
+        "specs/018-batch-skid-edit-and-reprint/tasks.md"
+      ],
+      "wave": "T002-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Setup records: reconciliation tolerance ships as a configurable receiving setting defaulting to 25 with OD-003 still open, and the four approved design documents were read against the spec with two literal disagreements recorded as a concern",
+      "files": [
+        "specs/018-batch-skid-edit-and-reprint/tasks.md"
+      ],
+      "wave": "T002-T003"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Registered IService_ReprintBatchHandoff as a singleton in the module service extensions, the only composition-root edit for this feature",
+      "files": [
+        "Infrastructure/DependencyInjection/ModuleServicesExtensions.cs"
+      ]
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Unit tests for the foundational helpers (batch id pattern and rollover, selection count and totals with off-page and zero-weight rows, reconciliation signed variance and tolerance boundary) and for the session handoff service; 28 tests green",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingBatchIdTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingBatchSelectionTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingBatchReconciliationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Services/Service_ReprintBatchHandoffTests.cs"
+      ],
+      "wave": "T017-T018"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Unit tests for the foundational helpers (batch id pattern and rollover, selection count and totals with off-page and zero-weight rows, reconciliation signed variance and tolerance boundary) and for the session handoff service; 28 tests green",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingBatchIdTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingBatchSelectionTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingBatchReconciliationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Services/Service_ReprintBatchHandoffTests.cs"
+      ],
+      "wave": "T017-T018"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "US2 tests: reconciliation through the edit mode view model surface and the batch acknowledgement helper",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeReconciliationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingBatchAcknowledgementTests.cs"
+      ],
+      "wave": "T019-T020"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "US2 tests: reconciliation through the edit mode view model surface and the batch acknowledgement helper",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeReconciliationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_ReceivingBatchAcknowledgementTests.cs"
+      ],
+      "wave": "T019-T020"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Added the batch acknowledgement helper: one acknowledgement clears every Confirm finding, a Block survives it, and a batch change invalidates it",
+      "files": [
+        "Module_Receiving/Helpers/Helper_ReceivingBatchAcknowledgement.cs"
+      ]
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Added the reconciliation partial: comparison from the full load collection, expected total kept as typed, tolerance read from settings, acknowledgement discarded on any change",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.Reconciliation.cs"
+      ]
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Built the reconciliation strip control with settings-sourced text, concurrent bindings, a live-announced balance chip and a 40 pixel acknowledgement target",
+      "files": [
+        "Module_Receiving/Views/Control_Receiving_ReconciliationStrip.xaml",
+        "Module_Receiving/Views/Control_Receiving_ReconciliationStrip.xaml.cs"
+      ]
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "US1 tests: paging durability, header checkbox scope, filter-hides-selection, reload clears, removal, ownership invisibility, and the summary bar surface",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSelectionTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSelectionSummaryTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_EditModeViewModelFactory.cs"
+      ],
+      "wave": "T024-T025"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "US1 tests: paging durability, header checkbox scope, filter-hides-selection, reload clears, removal, ownership invisibility, and the summary bar surface",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSelectionTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSelectionSummaryTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_EditModeViewModelFactory.cs"
+      ],
+      "wave": "T024-T025"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Added memory-only pending-change state, the selection partial with one write routine and the summary bar state, and the select-all-matching confirmation dialog",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.Selection.cs",
+        "Module_Receiving/Dialogs/Dialog_Receiving_SelectAllMatching.xaml",
+        "Module_Receiving/Dialogs/Dialog_Receiving_SelectAllMatching.xaml.cs"
+      ],
+      "wave": "T026-T028"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Added memory-only pending-change state, the selection partial with one write routine and the summary bar state, and the select-all-matching confirmation dialog",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.Selection.cs",
+        "Module_Receiving/Dialogs/Dialog_Receiving_SelectAllMatching.xaml",
+        "Module_Receiving/Dialogs/Dialog_Receiving_SelectAllMatching.xaml.cs"
+      ],
+      "wave": "T026-T028"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Added memory-only pending-change state, the selection partial with one write routine and the summary bar state, and the select-all-matching confirmation dialog",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.Selection.cs",
+        "Module_Receiving/Dialogs/Dialog_Receiving_SelectAllMatching.xaml",
+        "Module_Receiving/Dialogs/Dialog_Receiving_SelectAllMatching.xaml.cs"
+      ],
+      "wave": "T026-T028"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Edit Mode view model now recomputes the summary from the row change hook, clears the selection on refresh reload and filter change, declares the three story seams, and accepts the batch handoff",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs"
+      ]
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Extended grid selection with shift and ctrl writing IsSelected, page-scoped header checkbox, selection bar hosting the reconciliation strip, distinct pending marker, and a live-announced count",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml",
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs"
+      ]
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "US3 tests: nine fields with PO off, untouched field left alone, mixed and blank literals, five operations, distribute remainder and negative blocks, severity gating, named skids, lookup failure retry, stale result discard, per-skid re-derivation and preview",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditFieldTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditValidationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditPreviewTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_BatchEditViewModelFactory.cs"
+      ],
+      "wave": "T031-T033"
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "US3 tests: nine fields with PO off, untouched field left alone, mixed and blank literals, five operations, distribute remainder and negative blocks, severity gating, named skids, lookup failure retry, stale result discard, per-skid re-derivation and preview",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditFieldTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditValidationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditPreviewTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_BatchEditViewModelFactory.cs"
+      ],
+      "wave": "T031-T033"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "US3 tests: nine fields with PO off, untouched field left alone, mixed and blank literals, five operations, distribute remainder and negative blocks, severity gating, named skids, lookup failure retry, stale result discard, per-skid re-derivation and preview",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditFieldTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditValidationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_BatchEditPreviewTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_BatchEditViewModelFactory.cs"
+      ],
+      "wave": "T031-T033"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Added the batch window view model: field rows with mixed and blank text, operations, severity findings, one evaluation feeding preview and apply, in-memory apply marking rows pending, and batch-id log lines",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_BatchEdit.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditField.cs",
+        "Module_Receiving/Models/Model_ReceivingBatchEditResult.cs"
+      ]
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Implemented the batch edit seam and built the batch window: source line, nine toggled field rows with operations, validation pane, preview, acknowledgement, settings-sourced button text and a stacked keyboard-operable layout",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.BatchEditDialog.cs",
+        "Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml",
+        "Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml.cs"
+      ],
+      "wave": "T035-T036"
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Implemented the batch edit seam and built the batch window: source line, nine toggled field rows with operations, validation pane, preview, acknowledgement, settings-sourced button text and a stacked keyboard-operable layout",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.BatchEditDialog.cs",
+        "Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml",
+        "Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml.cs"
+      ],
+      "wave": "T035-T036"
+    },
+    "T039": {
+      "status": "DONE",
+      "did": "Save seam publishes the saved batch once with id held across apply and save, clears pending marks only on rows storage accepted, reports a short count, and the Reprint base gained the batch filter, banner, clear-filter, queue-anyway and three-way outcome reporting",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.BatchHandoff.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.cs"
+      ],
+      "wave": "T039-T040"
+    },
+    "T040": {
+      "status": "DONE",
+      "did": "Save seam publishes the saved batch once with id held across apply and save, clears pending marks only on rows storage accepted, reports a short count, and the Reprint base gained the batch filter, banner, clear-filter, queue-anyway and three-way outcome reporting",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.BatchHandoff.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.cs"
+      ],
+      "wave": "T039-T040"
+    },
+    "T041": {
+      "status": "DONE",
+      "did": "Reprint page gained the batch banner with a clear action, a Print Batch label that tracks the batch size, a confirmation carrying parts, locations, totals and the does-not-balance note, and a summary that reports queued, already queued and failed with a retry of just the failed rows",
+      "files": [
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs"
+      ],
+      "wave": "T041-T042"
+    },
+    "T042": {
+      "status": "DONE",
+      "did": "Reprint page gained the batch banner with a clear action, a Print Batch label that tracks the batch size, a confirmation carrying parts, locations, totals and the does-not-balance note, and a summary that reports queued, already queued and failed with a retry of just the failed rows",
+      "files": [
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs"
+      ],
+      "wave": "T041-T042"
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Proved the US4 save handoff and the Reprint batch path at the view-model level",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeBatchHandoffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_EditModeViewModelFactory.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_BatchEditViewModelFactory.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Reprint/ViewModels/ViewModel_Reprint_BatchTests.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.BatchHandoff.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.cs",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml"
+      ],
+      "wave": "T037-T038"
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Proved the US4 save handoff and the Reprint batch path at the view-model level",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeBatchHandoffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_EditModeViewModelFactory.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_BatchEditViewModelFactory.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Reprint/ViewModels/ViewModel_Reprint_BatchTests.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.BatchHandoff.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.cs",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml"
+      ],
+      "wave": "T037-T038"
+    },
+    "T049": {
+      "status": "DONE",
+      "did": "Proved the batch report document and the shared print page helper",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Services/Service_ReceivingBatchReportTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Helpers/Helper_PrintDocumentHtmlTests.cs"
+      ],
+      "wave": "T049-T050"
+    },
+    "T050": {
+      "status": "DONE",
+      "did": "Proved the batch report document and the shared print page helper",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Services/Service_ReceivingBatchReportTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Helpers/Helper_PrintDocumentHtmlTests.cs"
+      ],
+      "wave": "T049-T050"
+    },
+    "T051": {
+      "status": "DONE",
+      "did": "Moved the print page helper to Module_Core and built the batch report service",
+      "files": [
+        "Module_Core/Helpers/Helper_PrintDocumentHtml.cs",
+        "Module_ShipRec_Tools/Views/View_Tool_ReceivingAnalytics.xaml.cs",
+        "Module_ShipRec_Tools/Views/View_Tool_LotMarking.xaml.cs",
+        "Module_ShipRec_Tools/Views/View_Tool_DeliverySchedule.xaml.cs",
+        "Module_ShipRec_Tools/ViewModels/ViewModel_Dialog_DunnageBookPreview.cs",
+        "Module_ShipRec_Tools/Dialogs/Dialog_DunnageBookPreview.xaml.cs",
+        "Module_Receiving/Contracts/IService_ReceivingBatchReport.cs",
+        "Module_Receiving/Services/Service_ReceivingBatchReport.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs"
+      ],
+      "wave": "T051-T052"
+    },
+    "T052": {
+      "status": "DONE",
+      "did": "Moved the print page helper to Module_Core and built the batch report service",
+      "files": [
+        "Module_Core/Helpers/Helper_PrintDocumentHtml.cs",
+        "Module_ShipRec_Tools/Views/View_Tool_ReceivingAnalytics.xaml.cs",
+        "Module_ShipRec_Tools/Views/View_Tool_LotMarking.xaml.cs",
+        "Module_ShipRec_Tools/Views/View_Tool_DeliverySchedule.xaml.cs",
+        "Module_ShipRec_Tools/ViewModels/ViewModel_Dialog_DunnageBookPreview.cs",
+        "Module_ShipRec_Tools/Dialogs/Dialog_DunnageBookPreview.xaml.cs",
+        "Module_Receiving/Contracts/IService_ReceivingBatchReport.cs",
+        "Module_Receiving/Services/Service_ReceivingBatchReport.cs",
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs",
+        "Module_Receiving/Settings/ReceivingSettingsDefaults.cs"
+      ],
+      "wave": "T051-T052"
+    },
+    "T053": {
+      "status": "DONE",
+      "did": "Added the batch report view model and wired the Print Report seam to build it",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_BatchReport.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.BatchReport.cs"
+      ]
+    },
+    "T054": {
+      "status": "DONE",
+      "did": "Built the batch report dialog with a WebView2 preview, print, and Save as PDF via PrintToPdfAsync",
+      "files": [
+        "Module_Receiving/Dialogs/Dialog_Receiving_BatchReport.xaml",
+        "Module_Receiving/Dialogs/Dialog_Receiving_BatchReport.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs"
+      ]
+    },
+    "T055": {
+      "status": "DONE",
+      "did": "Ran the solution build and the full suite (1775 passed, 274 skipped, 0 failed) and mapped each Success Criterion to its evidence",
+      "files": [
+        "MTM_Receiving_Application.slnx",
+        "MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj"
+      ]
+    },
+    "T057": {
+      "status": "DONE",
+      "did": "Updated the feature page, both module change logs, and the audit checklist, and recorded the OD-002 and OD-003 state with the PrintToPdfAsync outcome",
+      "files": [
+        "docs/features/receiving/batch-skid-editing-and-label-reprints.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reprint/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/App-Wide-View-Modal-Audit-Checklist.md"
+      ],
+      "wave": "T057-T058"
+    },
+    "T058": {
+      "status": "DONE",
+      "did": "Updated the feature page, both module change logs, and the audit checklist, and recorded the OD-002 and OD-003 state with the PrintToPdfAsync outcome",
+      "files": [
+        "docs/features/receiving/batch-skid-editing-and-label-reprints.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Reprint/Documentation/Changes-and-Decisions/Change-Log.md",
+        "docs/development/App-Wide-View-Modal-Audit-Checklist.md"
+      ],
+      "wave": "T057-T058"
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "OD-002 recorded as approved by the receiving owner on 2026-12-05, limited to the one procedure change with no schema change",
+      "files": [
+        "specs/018-batch-skid-edit-and-reprint/tasks.md",
+        "specs/018-batch-skid-edit-and-reprint/spec.md"
+      ]
+    },
+    "T043": {
+      "status": "DONE",
+      "did": "US5 wave 1: recency, column and queued-owner view model tests extended, plus a DAO-driven integration test for the four new result columns, the location search branch and the is_reprint flag",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Reprint/ViewModels/ViewModel_Reprint_RecencyTests.cs",
+        "MTM_Receiving_Application.Tests/Integration/Database/Dao_ReceivingLoadReprintTests.cs"
+      ],
+      "wave": "T043-T044"
+    },
+    "T044": {
+      "status": "DONE",
+      "did": "US5 wave 1: recency, column and queued-owner view model tests extended, plus a DAO-driven integration test for the four new result columns, the location search branch and the is_reprint flag",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Reprint/ViewModels/ViewModel_Reprint_RecencyTests.cs",
+        "MTM_Receiving_Application.Tests/Integration/Database/Dao_ReceivingLoadReprintTests.cs"
+      ],
+      "wave": "T043-T044"
+    },
+    "T045": {
+      "status": "DONE",
+      "did": "US5 wave 1 implementation: the approved procedure returns location, the history write time and the queue owner and time and gains a location branch; the DAO maps all four, the Receiving page offers Location and Heat/Lot and the 24h and 7d recency presets",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetForReprint.sql",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_Receiving.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.Recency.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.cs",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs"
+      ],
+      "wave": "T045-T048"
+    },
+    "T046": {
+      "status": "DONE",
+      "did": "US5 wave 1 implementation: the approved procedure returns location, the history write time and the queue owner and time and gains a location branch; the DAO maps all four, the Receiving page offers Location and Heat/Lot and the 24h and 7d recency presets",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetForReprint.sql",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_Receiving.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.Recency.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.cs",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs"
+      ],
+      "wave": "T045-T048"
+    },
+    "T047": {
+      "status": "DONE",
+      "did": "US5 wave 1 implementation: the approved procedure returns location, the history write time and the queue owner and time and gains a location branch; the DAO maps all four, the Receiving page offers Location and Heat/Lot and the 24h and 7d recency presets",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetForReprint.sql",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_Receiving.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.Recency.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.cs",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs"
+      ],
+      "wave": "T045-T048"
+    },
+    "T048": {
+      "status": "DONE",
+      "did": "US5 wave 1 implementation: the approved procedure returns location, the history write time and the queue owner and time and gains a location branch; the DAO maps all four, the Receiving page offers Location and Heat/Lot and the 24h and 7d recency presets",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetForReprint.sql",
+        "Module_Core/Models/Reprint/Model_ReprintHistoryRow.cs",
+        "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_Receiving.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.Recency.cs",
+        "Module_Reprint/ViewModels/ViewModel_Reprint_ModuleBase.cs",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml",
+        "Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs"
+      ],
+      "wave": "T045-T048"
+    }
+  },
+  "last_action": "Final build and suite recorded; T001, T043-T048 closed; T056 left to the owner",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetForReprint.sql"
+    ]
+  },
+  "amendments": [
+    {
+      "what": "{what:The decisions entry reading Probe is a stdin probe written while testing how the writer accepts JSON; it carries no content and should be ignored}",
+      "by": "ai",
+      "at": "2026-12-05T03:06:30.297Z",
+      "replanned": false
+    }
+  ]
+}

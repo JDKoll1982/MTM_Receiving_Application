@@ -1,10 +1,24 @@
 # Batch Skid Editing and Label Reprints
 
-Last Updated: 2026-10-02
+Last Updated: 2026-12-05
 
-This is a preview of a proposed change. None of it is in the app yet, so do not plan today's work
-around it. It is written for receiving operators, warehouse staff, and anyone who retags skids, so
-that the intended behaviour can be reviewed before it is built.
+This describes behaviour that is now in the app, written for receiving operators, warehouse staff, and
+anyone who retags skids. Everything described here is shipped; the one stored procedure change this
+work needed was approved by the receiving owner on 2026-12-05.
+
+## Status
+
+| Part of the feature | State |
+| --- | --- |
+| Select many skids, read the selection summary | Shipped |
+| Reconciliation against the paperwork, with tolerance and acknowledgement | Shipped |
+| Batch Edit across the selection, preview, findings, apply in memory | Shipped |
+| Save and Finish, then Reprint filtered and ticked on the new batch | Shipped |
+| Batch report with print and Save as PDF | Shipped |
+| Heat / Lot as a reprint column and a search option | Shipped |
+| Location as a reprint column and a search option | Shipped |
+| 24-hour and 7-day recency filters | Shipped |
+| Who queued an already-queued row, and when | Shipped |
 
 ## Why This Is Being Proposed
 
@@ -168,13 +182,16 @@ Reprinting already exists, and this work extends it rather than replacing it.
 
 - After you save a batch, the Reprint Labels module already knows which skids you just changed, and
   opens on them, already selected. You do not go looking for them again.
-- New filters let you narrow to the current batch, or to rows modified in the last day or week. That
-  second option matters: a batch retagged yesterday currently disappears from the default view.
-- Location and Heat / Lot become available as columns and as search options, because "which skid was
-  in V-F0-07" is the natural question afterwards.
+- A batch filter narrows the page to the current batch, and `Clear batch filter` puts it back to
+  ordinary date search.
+- Heat / Lot and Location are available as columns and as search options. Location is shown, and
+  Heat / Lot starts hidden until you add it from the column chooser.
+- `Recently modified · 24h` and `Recently modified · 7d` narrow the grid to rows written in the last
+  day or week, which is how you find a batch after the app has restarted.
 - One button, **Print Batch**, does the whole run: it confirms what is about to be printed, queues
   the labels, and opens them. If some were already queued or some fail, you are told which, and can
-  retry just those.
+  retry just those. An already-queued row names who queued it and when, and says whether that was
+  this batch or an earlier run.
 
 ## Worked Example
 
