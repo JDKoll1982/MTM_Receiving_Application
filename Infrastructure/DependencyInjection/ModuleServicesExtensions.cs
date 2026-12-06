@@ -135,6 +135,12 @@ public static class ModuleServicesExtensions
     /// </summary>
     private static IServiceCollection AddReprintModule(this IServiceCollection services)
     {
+        // The batch handoff is a session-wide holder, so it is a singleton: a second save replaces
+        // the first, and the app restart empties it.
+        services.AddSingleton<
+            MTM_Receiving_Application.Module_Core.Contracts.Services.IService_ReprintBatchHandoff,
+            MTM_Receiving_Application.Module_Core.Services.Service_ReprintBatchHandoff
+        >();
         services.AddSingleton<
             MTM_Receiving_Application.Module_Receiving.Contracts.IService_Reprint_Receiving,
             MTM_Receiving_Application.Module_Receiving.Services.Service_Reprint_Receiving

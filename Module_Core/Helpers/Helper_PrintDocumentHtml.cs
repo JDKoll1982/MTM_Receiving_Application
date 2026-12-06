@@ -1,11 +1,15 @@
 using System.Net;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
 
-namespace MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
+namespace MTM_Receiving_Application.Module_Core.Helpers;
 
 /// <summary>
 /// Wraps a formatted report document in a complete HTML page for preview or printing.
 /// </summary>
+/// <remarks>
+/// One copy of the page CSS and print script serves every report, so a printed page and a page saved
+/// as a PDF from the same surface are the same document.
+/// </remarks>
 public static class Helper_PrintDocumentHtml
 {
     /// <summary>
