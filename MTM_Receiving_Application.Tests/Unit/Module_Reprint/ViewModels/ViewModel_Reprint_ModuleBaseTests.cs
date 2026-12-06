@@ -6,6 +6,7 @@ using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
+using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Reprint.Models;
 using MTM_Receiving_Application.Module_Reprint.ViewModels;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
@@ -171,6 +172,7 @@ public sealed class ViewModel_Reprint_ModuleBaseTests
             new Mock<IService_Notification>().Object,
             settingsCore.Object,
             new Mock<IService_UserSessionManager>().Object,
+            new Mock<IService_ReprintBatchHandoff>().Object,
             load
                 ?? (_ =>
                     Task.FromResult(
@@ -218,10 +220,20 @@ public sealed class ViewModel_Reprint_ModuleBaseTests
             IService_Notification notificationService,
             IService_SettingsCoreFacade settingsCore,
             IService_UserSessionManager sessionManager,
+            IService_ReprintBatchHandoff batchHandoff,
             Func<Model_ReprintHistoryFilter, Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>>> load,
             Func<IReadOnlyList<string>, Task<Model_Dao_Result<Model_ReprintBatchResult>>> reprint
         )
-            : base(errorHandler, logger, notificationService, settingsCore, sessionManager)
+            : base(
+                errorHandler,
+                logger,
+                notificationService,
+                settingsCore,
+                sessionManager,
+                batchHandoff,
+                new Mock<IService_LabelViewLauncher>().Object,
+                new Mock<IService_ReceivingSettings>().Object
+            )
         {
             _load = load;
             _reprint = reprint;
