@@ -10,6 +10,7 @@
     xmlns:models="using:MTM_Receiving_Application.Module_Receiving.Models"
     xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:viewmodels="using:MTM_Receiving_Application.Module_Receiving.ViewModels"
+    xmlns:views="using:MTM_Receiving_Application.Module_Receiving.Views"
     x:Name="Root"
     mc:Ignorable="d">
     <UserControl.Resources>
@@ -28,11 +29,13 @@
             <RowDefinition Height="Auto" />
             <!--  Row 0: toolbar (load data, date filter, search)  -->
             <RowDefinition Height="Auto" />
-            <!--  Row 1: batch edit panel, only when opened  -->
-            <RowDefinition Height="*" />
-            <!--  Row 2: data grid  -->
+            <!--  Row 1: selection bar, only when something is ticked  -->
             <RowDefinition Height="Auto" />
-            <!--  Row 3: footer (pagination and filters only; saving happens in the shell action bar)  -->
+            <!--  Row 2: batch edit panel, only when opened  -->
+            <RowDefinition Height="*" />
+            <!--  Row 3: data grid  -->
+            <RowDefinition Height="Auto" />
+            <!--  Row 4: footer (pagination and filters only; saving happens in the shell action bar)  -->
         </Grid.RowDefinitions>
 
         <!--  ============================================================ Row 0: Ribbon toolbar  -->
@@ -132,16 +135,6 @@
                             ToolTipService.ToolTip="Choose visible columns">
                             <FontIcon Glyph="&#xE71D;" />
                         </Button>
-                        <ToggleButton
-                            x:Name="BatchEditButton"
-                            Width="34"
-                            Height="34"
-                            Padding="0"
-                            AutomationProperties.Name="Batch edit the ticked rows"
-                            IsChecked="{x:Bind ViewModel.IsBatchPanelOpen, Mode=TwoWay}"
-                            ToolTipService.ToolTip="Change one field on every ticked row">
-                            <FontIcon Glyph="&#xE8C8;" />
-                        </ToggleButton>
                     </StackPanel>
                     <TextBlock
                         HorizontalAlignment="Center"
@@ -327,63 +320,98 @@
             </Grid>
         </Border>
 
-        <!--  Batch edit: one value onto every ticked row  -->
+        <!--  Selection bar: what the ticked skids hold, and what can be done with them  -->
         <Border
             Grid.Row="1"
             Margin="0,0,0,8"
-            Padding="12,12"
+            Padding="{StaticResource PaddingSection}"
             Background="{ThemeResource LayerFillColorDefaultBrush}"
-            BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
             CornerRadius="6"
-            Visibility="{x:Bind ViewModel.IsBatchPanelOpen, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <StackPanel Spacing="{StaticResource SpacingSnug}">
+                <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="{StaticResource SpacingHairline}">
-                    <TextBlock Style="{ThemeResource BodyStrongTextBlockStyle}" Text="Change the ticked rows" />
+                    <!--  The count is announced whenever it changes.  -->
                     <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{ThemeResource CaptionTextBlockStyle}"
-                        Text="{x:Bind ViewModel.BatchEditSelectionText, Mode=OneWay}" />
-                </StackPanel>
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.LiveSetting="Assertive"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="{x:Bind ViewModel.SelectionCountText, Mode=OneWay}" />
 
-                <ComboBox
-                    Grid.Column="1"
-                    MinWidth="190"
-                    VerticalAlignment="Center"
-                    AutomationProperties.Name="Field to change"
-                    ItemsSource="{x:Bind ViewModel.BatchFields}"
-                    PlaceholderText="Choose a field"
-                    SelectedItem="{x:Bind ViewModel.SelectedBatchField, Mode=TwoWay}" />
+                    <TextBlock
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.SelectionPartsText, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.SelectionPartsDetail, Mode=OneWay}" />
 
-                <TextBox
-                    Grid.Column="2"
-                    VerticalAlignment="Center"
-                    AutomationProperties.Name="Value to write onto every ticked row"
-                    PlaceholderText="{x:Bind ViewModel.SelectedBatchField.Hint, Mode=OneWay}"
-                    Text="{x:Bind ViewModel.BatchValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.SelectionLocationsText, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.SelectionLocationsDetail, Mode=OneWay}" />
 
-                <Button
-                    Grid.Column="3"
-                    MinWidth="110"
-                    VerticalAlignment="Center"
-                    AutomationProperties.Name="Apply the value to every ticked row"
-                    Command="{x:Bind ViewModel.ApplyBatchCommand}"
-                    Content="Apply"
-                    Style="{StaticResource AccentButtonStyle}" />
-            </Grid>
+                    <HyperlinkButton
+                        Grid.Column="3"
+                        MinHeight="40"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Bind ViewModel.SelectAllMatchingDescription, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.SelectAllMatchingRowsCommand}"
+                        Content="{x:Bind ViewModel.SelectAllMatchingDescription, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.HasSelectAllMatchingRows, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                    <StackPanel
+                        Grid.Column="4"
+                        Orientation="Horizontal"
+                        Spacing="{StaticResource SpacingSnug}">
+                        <Button
+                            MinHeight="40"
+                            AutomationProperties.Name="{x:Bind ViewModel.BatchEditButtonText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.BatchEditCommand}"
+                            Content="{x:Bind ViewModel.BatchEditButtonText, Mode=OneWay}"
+                            Style="{StaticResource AccentButtonStyle}" />
+                        <Button
+                            MinHeight="40"
+                            AutomationProperties.Name="{x:Bind ViewModel.PrintReportButtonText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.PrintReportCommand}"
+                            Content="{x:Bind ViewModel.PrintReportButtonText, Mode=OneWay}" />
+                        <Button
+                            MinHeight="40"
+                            AutomationProperties.Name="{x:Bind ViewModel.ReprintLabelsButtonText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ReprintLabelsCommand}"
+                            Content="{x:Bind ViewModel.ReprintLabelsButtonText, Mode=OneWay}" />
+                        <Button
+                            MinHeight="40"
+                            Command="{x:Bind ViewModel.RemoveRowCommand}"
+                            Content="{x:Bind ViewModel.EditModeRemoveRowText, Mode=OneWay}" />
+                        <Button
+                            MinHeight="40"
+                            AutomationProperties.Name="{x:Bind ViewModel.ClearSelectionButtonText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ClearSelectionCommand}"
+                            Content="{x:Bind ViewModel.ClearSelectionButtonText, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
+
+                <views:Control_Receiving_ReconciliationStrip ViewModel="{x:Bind ViewModel}" />
+            </StackPanel>
         </Border>
 
-        <!--  ============================================================ Row 2: Data Grid  -->
+        <!--  ============================================================ Row 3: Data Grid  -->
         <controls:DataGrid
             x:Name="EditModeDataGrid"
-            Grid.Row="2"
+            Grid.Row="3"
             AutoGenerateColumns="False"
             CanUserSortColumns="True"
             CurrentCellChanged="EditModeDataGrid_CurrentCellChanged"
@@ -395,24 +423,51 @@
             KeyDown="EditModeDataGrid_KeyDown"
             LoadingRow="EditModeDataGrid_LoadingRow"
             SelectedItem="{x:Bind ViewModel.SelectedLoad, Mode=TwoWay}"
-            SelectionMode="Single"
+            SelectionMode="Extended"
             Sorting="EditModeDataGrid_Sorting"
             Tapped="EditModeDataGrid_Tapped">
             <controls:DataGrid.Columns>
-                <!--  Checkbox column — always visible  -->
+                <!--  Checkbox column — always visible; the header ticks the visible page only  -->
                 <controls:DataGridTemplateColumn
                     Width="50"
                     CanUserResize="False"
-                    Header=""
                     Tag="Checkbox">
+                    <controls:DataGridTemplateColumn.Header>
+                        <CheckBox
+                            MinWidth="0"
+                            Margin="0"
+                            HorizontalAlignment="Center"
+                            AutomationProperties.Name="{x:Bind ViewModel.SelectPageAccessibleText, Mode=OneWay}"
+                            IsChecked="{x:Bind ViewModel.IsPageSelectionChecked, Mode=TwoWay}"
+                            IsThreeState="True" />
+                    </controls:DataGridTemplateColumn.Header>
                     <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <CheckBox
-                                MinWidth="0"
-                                Margin="0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                        <DataTemplate x:DataType="models:Model_ReceivingLoad">
+                            <Grid ColumnSpacing="{StaticResource SpacingHairline}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!--  A pending batch change is marked here, so it is never mistaken for a tick.  -->
+                                <FontIcon
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="This skid has a pending batch change"
+                                    FontSize="{StaticResource FontSizeCaption}"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Glyph="&#xE73E;"
+                                    Visibility="{x:Bind HasPendingBatchChange, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                                <CheckBox
+                                    Grid.Column="1"
+                                    MinWidth="0"
+                                    Margin="0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="{x:Bind LoadDisplayText, Mode=OneWay}"
+                                    IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
+                            </Grid>
                         </DataTemplate>
                     </controls:DataGridTemplateColumn.CellTemplate>
                 </controls:DataGridTemplateColumn>
@@ -698,9 +753,9 @@
             </controls:DataGrid.Columns>
         </controls:DataGrid>
 
-        <!--  ============================================================ Empty state overlay (Row 2)  -->
+        <!--  ============================================================ Empty state overlay (Row 3)  -->
         <Grid
-            Grid.Row="2"
+            Grid.Row="3"
             Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay}">
             <Image
                 MaxWidth="520"
@@ -711,8 +766,8 @@
                 Stretch="UniformToFill" />
         </Grid>
 
-        <!--  ============================================================ Row 3: Footer (Pagination)  -->
-        <Grid Grid.Row="3" Margin="0,12,0,0">
+        <!--  ============================================================ Row 4: Footer (Pagination)  -->
+        <Grid Grid.Row="4" Margin="0,12,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />

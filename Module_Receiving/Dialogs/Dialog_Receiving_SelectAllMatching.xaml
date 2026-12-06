@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+    x:Class="MTM_Receiving_Application.Module_Receiving.Dialogs.Dialog_Receiving_SelectAllMatching"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    DefaultButton="Primary"
+    mc:Ignorable="d">
+
+    <StackPanel Spacing="{StaticResource SpacingDefault}">
+        <TextBlock
+            x:Name="SelectAllMessage"
+            AutomationProperties.Name="Rows this action will add"
+            Style="{StaticResource BodyTextBlockStyle}"
+            TextWrapping="WrapWholeWords" />
+        <TextBlock
+            x:Name="SelectAllFilterText"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            TextWrapping="WrapWholeWords" />
+    </StackPanel>
+</ContentDialog>

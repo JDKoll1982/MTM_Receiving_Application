@@ -2896,6 +2896,17 @@
       "validationRules": "String"
     },
     {
+      "category": "Receiving",
+      "key": "Receiving.BatchEdit.ReconciliationTolerance",
+      "displayName": "Batch Edit - Reconciliation Tolerance",
+      "defaultValue": "25",
+      "dataType": "Int",
+      "scope": "User",
+      "permissionLevel": "Admin",
+      "isSensitive": false,
+      "validationRules": "Range: 0-1000"
+    },
+    {
       "category": "Reporting",
       "key": "Reporting.Preview.RowDisplayMode",
       "displayName": "Reporting Preview - Row Display Mode",

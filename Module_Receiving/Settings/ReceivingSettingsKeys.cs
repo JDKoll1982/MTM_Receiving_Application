@@ -236,6 +236,168 @@ public static class ReceivingSettingsKeys
             "Receiving.UiText.ReceiverSelection.Column.QtyRemaining";
     }
 
+    /// <summary>
+    /// The batch surfaces: the Edit Mode selection bar, the reconciliation strip, the batch window,
+    /// the Print Batch confirmation and the batch report.
+    /// </summary>
+    public static class BatchEdit
+    {
+        /// <summary>
+        /// How far the selection may sit from the expected total before the operator has to
+        /// acknowledge it, in the selected skids' weight or quantity unit.
+        /// </summary>
+        public const string ReconciliationTolerance =
+            "Receiving.BatchEdit.ReconciliationTolerance";
+
+        public static class UiText
+        {
+            // Selection bar
+            public const string Button = "Receiving.UiText.BatchEdit.Button";
+            public const string PrintReport = "Receiving.UiText.BatchEdit.PrintReport";
+            public const string ReprintLabels = "Receiving.UiText.BatchEdit.ReprintLabels";
+            public const string Remove = "Receiving.UiText.BatchEdit.Remove";
+            public const string Clear = "Receiving.UiText.BatchEdit.Clear";
+            public const string SelectionSummary = "Receiving.UiText.BatchEdit.SelectionSummary";
+            public const string SelectionPartsCount =
+                "Receiving.UiText.BatchEdit.SelectionPartsCount";
+            public const string SelectionLocationsCount =
+                "Receiving.UiText.BatchEdit.SelectionLocationsCount";
+
+            // Select all matching
+            public const string SelectAllMatchingTitle =
+                "Receiving.UiText.BatchEdit.SelectAllMatchingTitle";
+            public const string SelectAllMatching = "Receiving.UiText.BatchEdit.SelectAllMatching";
+            public const string SelectAllMatchingNothing =
+                "Receiving.UiText.BatchEdit.SelectAllMatchingNothing";
+
+            // Reconciliation strip
+            public const string ExpectedTotal = "Receiving.UiText.BatchEdit.ExpectedTotal";
+            public const string SelectedTotal = "Receiving.UiText.BatchEdit.SelectedTotal";
+            public const string Variance = "Receiving.UiText.BatchEdit.Variance";
+            public const string Balanced = "Receiving.UiText.BatchEdit.Balanced";
+            public const string WithinTolerance = "Receiving.UiText.BatchEdit.WithinTolerance";
+            public const string Over = "Receiving.UiText.BatchEdit.Over";
+            public const string Short = "Receiving.UiText.BatchEdit.Short";
+            public const string NotChecked = "Receiving.UiText.BatchEdit.NotChecked";
+            public const string DoesNotBalance = "Receiving.UiText.BatchEdit.DoesNotBalance";
+            public const string OutsideToleranceWarning =
+                "Receiving.UiText.BatchEdit.OutsideToleranceWarning";
+            public const string Acknowledgement =
+                "Receiving.UiText.BatchEdit.Acknowledgement";
+
+            // Batch window
+            public const string Title = "Receiving.UiText.BatchEdit.Title";
+            public const string SourceLine = "Receiving.UiText.BatchEdit.SourceLine";
+            public const string MixedValues = "Receiving.UiText.BatchEdit.MixedValues";
+            public const string BlankValue = "Receiving.UiText.BatchEdit.BlankValue";
+            public const string NothingEntered = "Receiving.UiText.BatchEdit.NothingEntered";
+            public const string ApplyToSkids = "Receiving.UiText.BatchEdit.ApplyToSkids";
+            public const string Retry = "Receiving.UiText.BatchEdit.Retry";
+            public const string Cancel = "Receiving.UiText.BatchEdit.Cancel";
+            public const string Preview = "Receiving.UiText.BatchEdit.Preview";
+            public const string ChangedOnly = "Receiving.UiText.BatchEdit.ChangedOnly";
+            public const string FindingsPane = "Receiving.UiText.BatchEdit.FindingsPane";
+            public const string NoFindings = "Receiving.UiText.BatchEdit.NoFindings";
+            public const string FieldPartId = "Receiving.UiText.BatchEdit.Field.PartId";
+            public const string FieldHeatLot = "Receiving.UiText.BatchEdit.Field.HeatLot";
+            public const string FieldLocation = "Receiving.UiText.BatchEdit.Field.Location";
+            public const string FieldWeightQuantity =
+                "Receiving.UiText.BatchEdit.Field.WeightQuantity";
+            public const string FieldPackagesPerLoad =
+                "Receiving.UiText.BatchEdit.Field.PackagesPerLoad";
+            public const string FieldPackageType = "Receiving.UiText.BatchEdit.Field.PackageType";
+            public const string FieldPoNumber = "Receiving.UiText.BatchEdit.Field.PoNumber";
+            public const string FieldUserSetVariable =
+                "Receiving.UiText.BatchEdit.Field.UserSetVariable";
+            public const string FieldCustomerVariable =
+                "Receiving.UiText.BatchEdit.Field.CustomerVariable";
+            public const string OperationSet = "Receiving.UiText.BatchEdit.Operation.Set";
+            public const string OperationAdd = "Receiving.UiText.BatchEdit.Operation.Add";
+            public const string OperationSubtract = "Receiving.UiText.BatchEdit.Operation.Subtract";
+            public const string OperationScaleBy = "Receiving.UiText.BatchEdit.Operation.ScaleBy";
+            public const string OperationDistribute =
+                "Receiving.UiText.BatchEdit.Operation.Distribute";
+
+            // Source modes
+            public const string SourceModeMemory = "Receiving.UiText.BatchEdit.SourceMode.Memory";
+            public const string SourceModeCurrentLabels =
+                "Receiving.UiText.BatchEdit.SourceMode.CurrentLabels";
+            public const string SourceModeHistory =
+                "Receiving.UiText.BatchEdit.SourceMode.History";
+
+            // Findings
+            public const string FindingPartNoExactMatch =
+                "Receiving.UiText.BatchEdit.Finding.PartNoExactMatch";
+            public const string FindingPartApproximate =
+                "Receiving.UiText.BatchEdit.Finding.PartApproximate";
+            public const string FindingPartRestricted =
+                "Receiving.UiText.BatchEdit.Finding.PartRestricted";
+            public const string FindingLocationNoExactMatch =
+                "Receiving.UiText.BatchEdit.Finding.LocationNoExactMatch";
+            public const string FindingNegativeQuantity =
+                "Receiving.UiText.BatchEdit.Finding.NegativeQuantity";
+            public const string FindingDistributeRemainder =
+                "Receiving.UiText.BatchEdit.Finding.DistributeRemainder";
+            public const string FindingHeatLotBlank =
+                "Receiving.UiText.BatchEdit.Finding.HeatLotBlank";
+            public const string FindingNoSelectedSkid =
+                "Receiving.UiText.BatchEdit.Finding.NoSelectedSkid";
+            public const string FindingLookupUnavailable =
+                "Receiving.UiText.BatchEdit.Finding.LookupUnavailable";
+            public const string FindingOwnedByAnotherUser =
+                "Receiving.UiText.BatchEdit.Finding.OwnedByAnotherUser";
+            public const string FindingAffectedSkids =
+                "Receiving.UiText.BatchEdit.Finding.AffectedSkids";
+            public const string FindingNumberRequired =
+                "Receiving.UiText.BatchEdit.Finding.NumberRequired";
+            public const string ShortSaveStatus = "Receiving.UiText.BatchEdit.ShortSaveStatus";
+            public const string AppliedInMemory = "Receiving.UiText.BatchEdit.AppliedInMemory";
+            public const string SelectPageAccessible =
+                "Receiving.UiText.BatchEdit.Accessibility.SelectPage";
+            public const string FieldsToChangeAccessible =
+                "Receiving.UiText.BatchEdit.Accessibility.FieldsToChange";
+
+            // Batch report
+            public const string ReportTitle = "Receiving.UiText.BatchEdit.Report.Title";
+            public const string ReportHeaderSection =
+                "Receiving.UiText.BatchEdit.Report.HeaderSection";
+            public const string ReportTransferSection =
+                "Receiving.UiText.BatchEdit.Report.TransferSection";
+            public const string ReportChangesSection =
+                "Receiving.UiText.BatchEdit.Report.ChangesSection";
+            public const string ReportReconciliationSection =
+                "Receiving.UiText.BatchEdit.Report.ReconciliationSection";
+            public const string ReportSignatureLine =
+                "Receiving.UiText.BatchEdit.Report.SignatureLine";
+            public const string ReportNotChecked =
+                "Receiving.UiText.BatchEdit.Report.NotChecked";
+            public const string ReportPrint = "Receiving.UiText.BatchEdit.Report.Print";
+            public const string ReportSaveAsPdf = "Receiving.UiText.BatchEdit.Report.SaveAsPdf";
+            public const string ReportRetry = "Receiving.UiText.BatchEdit.Report.Retry";
+            public const string ReportClose = "Receiving.UiText.BatchEdit.Report.Close";
+            public const string ReportBuildFailed =
+                "Receiving.UiText.BatchEdit.Report.BuildFailed";
+            public const string ReportSavedAsPdf = "Receiving.UiText.BatchEdit.Report.SavedAsPdf";
+            public const string ReportNoSkids = "Receiving.UiText.BatchEdit.Report.NoSkids";
+            public const string ReportPrintFailed =
+                "Receiving.UiText.BatchEdit.Report.PrintFailed";
+            public const string ReportPdfFailed = "Receiving.UiText.BatchEdit.Report.PdfFailed";
+            public const string ReportColumnBatch =
+                "Receiving.UiText.BatchEdit.Report.Column.Batch";
+            public const string ReportColumnTime = "Receiving.UiText.BatchEdit.Report.Column.Time";
+            public const string ReportColumnOperator =
+                "Receiving.UiText.BatchEdit.Report.Column.Operator";
+            public const string ReportColumnSource =
+                "Receiving.UiText.BatchEdit.Report.Column.Source";
+            public const string ReportColumnQty = "Receiving.UiText.BatchEdit.Report.Column.Qty";
+            public const string ReportRowFromPart =
+                "Receiving.UiText.BatchEdit.Report.Row.FromPart";
+            public const string ReportRowToPart = "Receiving.UiText.BatchEdit.Report.Row.ToPart";
+            public const string ReportRowPurchaseOrders =
+                "Receiving.UiText.BatchEdit.Report.Row.PurchaseOrders";
+        }
+    }
+
     public static class Workflow
     {
         public const string StepTitleManualEntry = "Receiving.Workflow.StepTitle.ManualEntry";
