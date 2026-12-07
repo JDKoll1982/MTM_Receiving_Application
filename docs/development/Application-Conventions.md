@@ -103,20 +103,23 @@ The `PaneDisplayMode` decision is in
 Rules that are wrong for this codebase. Do not "fix" them. Full justification per rule is in
 `csharp-xaml-graph.false-findings.md`.
 
+Counts below were re-measured on 2026-12-07 with extension 0.8.2. A rule that produced no
+rows in that run keeps its earlier count.
+
 | Rule | False rows | Why the rule is wrong here |
 | --- | --- | --- |
-| `data.no-credentials` | 90 | Test fixtures and mock factory helpers, not committed secrets |
-| `naming.async-suffix` | 67 | Interface implementations and test method names, neither a naming choice |
-| `mvvm.thin-codebehind` | 65 | Control-tree construction, named-control reads, layout measurement — not movable without breaking MVVM |
-| `naming.acronym-casing` | 18 | Infor Visual and MySQL column names that must match the database exactly |
-| `async.no-async-void` | 10 | Real event handlers in views and the shell |
+| `data.no-credentials` | 12 | Test fixtures and mock factory helpers plus one connection-string builder, not committed secrets |
+| `naming.async-suffix` | 70 | MediatR `Handle` implementations and test method names, neither a naming choice |
+| `mvvm.thin-codebehind` | 94 | Control-tree construction, named-control reads, layout measurement — not movable without breaking MVVM |
+| `naming.acronym-casing` | 18 | MySQL type names and Win32 interop struct names that must match the database and Windows headers exactly |
+| `async.no-async-void` | 16 | Real event handlers in views and the shell |
 | `naming.banned-abbreviation` | 3 | Domain terms (`PO`, `Qty`) that appear in the ERP |
-| `di.centralised-registration` | 1 | A registration that must be module-local |
+| `di.centralised-registration` | 1 | A test helper assembling a throw-away `ServiceCollection` to assert registrations |
 | `workflow.fire-and-forget` | 630 | Moq `ReturnsAsync` setups in tests, not unawaited calls |
 | `workflow.catch-all` | 45 | Deliberate non-fatal fallbacks, each carrying a comment stating why |
 | `workflow.uncovered-throw` | 30 | The enclosing `catch (Exception)` covers them; the rest are guards meant to escape |
 | `workflow.placeholder` | 16 | `ConvertBack` → `NotImplementedException` is the one-way converter idiom; the last is a tracking TODO |
-| `workflow.swallowed-catch` | 12 | Narrow typed catches over fallback paths, each with a defined recovery |
+| `workflow.swallowed-catch` | 2 | Narrow typed catches over fallback paths, each with a defined recovery |
 
 ## Running the guards
 
