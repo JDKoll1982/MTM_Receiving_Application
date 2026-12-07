@@ -11,6 +11,12 @@
 
 # Change Log
 
+## 2026-12-07 - Print Master Label and Print Label
+
+- The shipment entry action row gains `Print Master Label` (the shared dialog over the operator's generated label rows) and `Print Label` bound to the existing `OpenVolvoLabelCommand`. There is no `Print Mini Label` and no mini-label command; Volvo has no mini label.
+- `ClearLabelDataCommandHandler` now clears that operator's Volvo master labels after the generated label clear succeeds, or every operator's when `ClearAllRows` is set. The existing authorization gate is unchanged.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-04 - Date range row uses the shared control
 
 - The history filter bar now hosts `Control_Shared_DateRangeRow` instead of two fixed-width pickers of its own.

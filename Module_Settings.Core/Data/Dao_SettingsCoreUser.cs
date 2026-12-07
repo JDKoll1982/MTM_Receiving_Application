@@ -18,7 +18,7 @@ public class Dao_SettingsCoreUser
         _connectionString = connectionString;
     }
 
-    public Task<Model_Dao_Result<Model_UserSetting>> GetByKeyAsync(
+    public virtual Task<Model_Dao_Result<Model_UserSetting>> GetByKeyAsync(
         int userId,
         string category,
         string key

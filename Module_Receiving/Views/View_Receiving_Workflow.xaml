@@ -257,6 +257,14 @@
                     </InfoBar>
                 </dev:GlowingBorder>
 
+                <!--  Print a combined master label for this receipt's queued rows.  -->
+                <Button
+                    HorizontalAlignment="Left"
+                    AutomationProperties.Name="Print Master Label"
+                    Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}"
+                    Content="Print Master Label"
+                    Style="{StaticResource AccentButtonStyle}" />
+
                 <!--  Failure Reason Display  -->
                 <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.LastSaveResult.Success, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}">
                     <TextBlock

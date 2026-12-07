@@ -41,6 +41,11 @@ public class Service_ReceivingUserLabelSettings : IService_ReceivingUserLabelSet
         );
     }
 
+    public async Task<string> GetMasterLabelPathAsync()
+    {
+        return await GetUserLabelPathAsync(ReceivingSettingsKeys.UserLabels.MasterLabelPath);
+    }
+
     public async Task SaveReceivingLabelPathAsync(string path)
     {
         await SaveUserLabelPathAsync(
@@ -55,6 +60,11 @@ public class Service_ReceivingUserLabelSettings : IService_ReceivingUserLabelSet
             ReceivingSettingsKeys.UserLabels.MiniReceivingLabelPath,
             path
         );
+    }
+
+    public async Task SaveMasterLabelPathAsync(string path)
+    {
+        await SaveUserLabelPathAsync(ReceivingSettingsKeys.UserLabels.MasterLabelPath, path);
     }
 
     private async Task<string> GetUserLabelPathAsync(string settingKey)

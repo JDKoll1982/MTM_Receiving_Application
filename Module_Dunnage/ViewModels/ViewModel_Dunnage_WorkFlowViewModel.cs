@@ -11,13 +11,17 @@ using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Dunnage.Contracts;
 using MTM_Receiving_Application.Module_Dunnage.Enums;
 using MTM_Receiving_Application.Module_Dunnage.Helpers;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
+using MTM_Receiving_Application.Module_Shared.Views;
+using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_Receiving_Application.Module_Settings.Core.Models;
 
 namespace MTM_Receiving_Application.Module_Dunnage.ViewModels;
 
@@ -37,6 +41,9 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly IService_UserPreferences _userPreferencesService;
     private readonly IService_Help _shellHelpService;
     private readonly IService_UserSessionManager _sessionManager;
+    private readonly IService_MySQL_Dunnage? _dunnageService;
+    private readonly IService_SettingsLabelPathResolver? _labelPathResolver;
+    private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
 
     public ViewModel_Dunnage_WorkFlowViewModel(
         IService_DunnageWorkflow workflowService,
@@ -49,7 +56,10 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         IService_Dispatcher dispatcherService,
         IService_UserPreferences userPreferencesService,
         IService_Help helpService,
-        IService_UserSessionManager sessionManager
+        IService_UserSessionManager sessionManager,
+        IService_MySQL_Dunnage? dunnageService = null,
+        IService_SettingsLabelPathResolver? labelPathResolver = null,
+        View_Shared_MasterLabelDialog? masterLabelDialog = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -61,6 +71,9 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _userPreferencesService = userPreferencesService;
         _shellHelpService = helpService;
         _sessionManager = sessionManager;
+        _dunnageService = dunnageService;
+        _labelPathResolver = labelPathResolver;
+        _masterLabelDialog = masterLabelDialog;
         _workflowService.StepChanged += OnWorkflowStepChanged;
         _workflowService.NavigationLockChanged += OnNavigationLockChanged;
         _workflowService.CurrentSession.PropertyChanged += OnCurrentSessionPropertyChanged;
@@ -416,6 +429,79 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private async Task OpenDunnageLabelAsync()
     {
         await OpenLabelAsync(DunnageSettingsKeys.Labels.DunnageLabelPath, "Non-Inventoried Label");
+    }
+
+    [RelayCommand]
+    private async Task OpenMasterLabelDialogAsync()
+    {
+        if (_masterLabelDialog is null || _dunnageService is null || _labelPathResolver is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var operatorEmployeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
+            if (operatorEmployeeNumber <= 0)
+            {
+                StatusMessage = "No signed-in operator. Sign in before printing a master label.";
+                return;
+            }
+
+            var operatorName =
+                _sessionManager.CurrentSession?.User?.WindowsUsername ?? Environment.UserName;
+
+            var rowsResult = await _dunnageService.GetActiveLabelDataAsync();
+            if (!rowsResult.IsSuccess)
+            {
+                StatusMessage = $"Could not load label rows: {rowsResult.ErrorMessage}";
+                return;
+            }
+
+            var rows = (rowsResult.Data ?? new List<Model_DunnageLoad>())
+                .Where(load => (load.EmployeeNumber ?? 0) == operatorEmployeeNumber)
+                .Select(
+                    load =>
+                        new Model_MasterLabelSourceRow
+                        {
+                            Module = "Dunnage",
+                            SourceRowId = load.LoadUuid.ToString(),
+                            LoadNumber = load.LabelNumber ?? string.Empty,
+                            WeightQuantity = load.Quantity,
+                            HeatLotNumber = string.Empty,
+                            InitialLocation = load.Location ?? string.Empty,
+                            PoNumber = load.PoNumber,
+                            PartId = load.PartId,
+                            Location = load.Location ?? string.Empty,
+                            WorkDate = DateOnly.FromDateTime(load.ReceivedDate),
+                            OperatorEmployeeNumber = load.EmployeeNumber ?? 0,
+                        }
+                )
+                .ToList();
+
+            var pathResult = await _labelPathResolver.ResolveAsync(
+                Helper_MasterLabelPathRequest.ForDunnage()
+            );
+
+            var masterLabelPath = pathResult.IsSuccess ? pathResult.Data ?? string.Empty : string.Empty;
+
+            await _masterLabelDialog.ShowAsync(
+                "Dunnage",
+                operatorEmployeeNumber,
+                operatorName,
+                rows,
+                masterLabelPath
+            );
+        }
+        catch (Exception ex)
+        {
+            _errorHandler.HandleException(
+                ex,
+                Enum_ErrorSeverity.Medium,
+                nameof(OpenMasterLabelDialogAsync),
+                nameof(ViewModel_Dunnage_WorkFlowViewModel)
+            );
+        }
     }
 
     private async Task OpenLabelAsync(string settingsKey, string labelName)

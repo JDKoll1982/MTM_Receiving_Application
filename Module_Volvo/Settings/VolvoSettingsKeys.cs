@@ -5,11 +5,13 @@ public static class VolvoSettingsKeys
     public static class Labels
     {
         public const string VolvoLabelPath = "Volvo.Labels.VolvoLabelPath";
+        public const string MasterVolvoLabelPath = "Volvo.Labels.MasterVolvoLabelPath";
     }
 
     public static class UserLabels
     {
         public const string Category = "Volvo.UserLabels";
         public const string VolvoLabelPath = "VolvoLabelPath";
+        public const string MasterLabelPath = "MasterLabelPath";
     }
 }

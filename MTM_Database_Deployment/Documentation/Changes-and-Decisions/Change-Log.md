@@ -10,6 +10,19 @@
 
 # Change Log
 
+## 2026-12-07 - Master label persistence
+
+- New table `master_label_data` (`Schemas/53_Table_master_label_data.sql`). One row per saved master label, read directly by LabelView 2022 over ODBC, so the columns are a published contract: no JSON or blob columns, no foreign key, no history table, and no unique key on module, operator and label index.
+- New procedures in `StoredProcedures/Master/`:
+  - `sp_MasterLabelData_Insert` writes one row and returns `p_new_id`, `p_status` and `p_error_message`. It rejects a module outside Receiving, Dunnage and Volvo, a piece quantity of zero or less, a source row count below one, and a label index below one.
+  - `sp_MasterLabelData_GetByOperator` returns one operator's rows for one module, ordered by `label_index, id`.
+  - `sp_MasterLabelData_ClearByOperator` deletes one module's rows, either the caller's own or every operator's when `p_clear_all = 1`, and fails an own-clear with no employee number.
+- Two payload separators, both fixed because LabelView splits on them:
+  - `lot_numbers`: the rows' lot numbers in selection order, joined with `|`, one entry per row including empty entries.
+  - `row_data`: one record per row in selection order joined with a newline, each record `LoadNumber|WeightQuantity|HeatLotNumber|InitialLocation`, no trailing newline.
+  - A literal `|`, carriage return or line feed inside a value is replaced with a single space before joining, so no value can split a record or a field. Commas are left unchanged.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-01 - Private field naming
 
 - Renamed 36 private fields to the repo naming rule: `_camelCase` for an instance field, `s_camelCase` for a static field.

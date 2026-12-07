@@ -10,6 +10,14 @@
 
 # Change Log
 
+## 2026-12-07 - Master label path resolution
+
+- New `Service_SettingsLabelPathResolver` and `Model_SettingsLabelPathRequest`. The master label path resolves in the pinned order: settings-page footer button, then the user-scoped key, then the system-scoped fallback; an empty string means nothing is configured.
+- New `Helper_MasterLabelPathRequest` builds the request for each module. Its footer button ids are master-specific (`receiving-master`, `dunnage-master`, `volvo-master`) on purpose: the ordinary footer buttons hold the normal Print Label file, so resolving one of those first would open the wrong label from the master dialog. No master footer button exists yet, so that tier stays empty.
+- `Dao_SettingsCoreUser.GetByKeyAsync` is now `virtual` so the resolver can be tested without a database. Signature and behaviour unchanged.
+- System fallbacks added to the settings manifest: `Receiving.Labels.MasterReceivingLabelPath`, `Dunnage.Labels.MasterDunnageLabelPath`, `Volvo.Labels.MasterVolvoLabelPath`.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-01 - Private field naming
 
 - Renamed 8 private fields to the repo naming rule: `_camelCase` for an instance field, `s_camelCase` for a static field.

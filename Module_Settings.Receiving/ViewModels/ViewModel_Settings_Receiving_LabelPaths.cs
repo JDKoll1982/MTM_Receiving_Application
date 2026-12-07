@@ -23,6 +23,9 @@ public partial class ViewModel_Settings_Receiving_LabelPaths : ViewModel_Shared_
     [ObservableProperty]
     private string _miniReceivingLabelPath = string.Empty;
 
+    [ObservableProperty]
+    private string _masterLabelPath = string.Empty;
+
     public ViewModel_Settings_Receiving_LabelPaths(
         IService_ReceivingUserLabelSettings userLabelSettings,
         IService_LabelViewLauncher labelViewLauncher,
@@ -71,6 +74,11 @@ public partial class ViewModel_Settings_Receiving_LabelPaths : ViewModel_Shared_
             return;
         }
 
+        if (!ValidateLabelPath(MasterLabelPath, "Master Label"))
+        {
+            return;
+        }
+
         try
         {
             IsBusy = true;
@@ -79,6 +87,9 @@ public partial class ViewModel_Settings_Receiving_LabelPaths : ViewModel_Shared_
             );
             await _userLabelSettings.SaveMiniReceivingLabelPathAsync(
                 MiniReceivingLabelPath ?? string.Empty
+            );
+            await _userLabelSettings.SaveMasterLabelPathAsync(
+                MasterLabelPath ?? string.Empty
             );
 
             StatusMessage = "Receiving label paths saved.";
@@ -106,6 +117,7 @@ public partial class ViewModel_Settings_Receiving_LabelPaths : ViewModel_Shared_
             IsBusy = true;
             ReceivingLabelPath = await _userLabelSettings.GetReceivingLabelPathAsync();
             MiniReceivingLabelPath = await _userLabelSettings.GetMiniReceivingLabelPathAsync();
+            MasterLabelPath = await _userLabelSettings.GetMasterLabelPathAsync();
             StatusMessage = "Receiving label paths loaded.";
         }
         catch (Exception ex)

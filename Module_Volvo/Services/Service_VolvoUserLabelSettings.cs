@@ -31,6 +31,26 @@ public class Service_VolvoUserLabelSettings : IService_VolvoUserLabelSettings
 
     public async Task<string> GetVolvoLabelPathAsync()
     {
+        return await GetUserLabelPathAsync(VolvoSettingsKeys.UserLabels.VolvoLabelPath);
+    }
+
+    public async Task<string> GetMasterLabelPathAsync()
+    {
+        return await GetUserLabelPathAsync(VolvoSettingsKeys.UserLabels.MasterLabelPath);
+    }
+
+    public async Task SaveVolvoLabelPathAsync(string path)
+    {
+        await SaveUserLabelPathAsync(VolvoSettingsKeys.UserLabels.VolvoLabelPath, path);
+    }
+
+    public async Task SaveMasterLabelPathAsync(string path)
+    {
+        await SaveUserLabelPathAsync(VolvoSettingsKeys.UserLabels.MasterLabelPath, path);
+    }
+
+    private async Task<string> GetUserLabelPathAsync(string settingKey)
+    {
         try
         {
             var userId = GetCurrentUserId();
@@ -46,7 +66,7 @@ public class Service_VolvoUserLabelSettings : IService_VolvoUserLabelSettings
             var result = await _userSettingsDao.GetByKeyAsync(
                 userId,
                 VolvoSettingsKeys.UserLabels.Category,
-                VolvoSettingsKeys.UserLabels.VolvoLabelPath
+                settingKey
             );
 
             if (result.IsSuccess && result.Data != null)
@@ -59,7 +79,7 @@ public class Service_VolvoUserLabelSettings : IService_VolvoUserLabelSettings
         catch (Exception ex)
         {
             _logger.LogError(
-                $"Error retrieving user Volvo label path: {ex.Message}",
+                $"Error retrieving user Volvo label path for key '{settingKey}': {ex.Message}",
                 ex,
                 nameof(Service_VolvoUserLabelSettings)
             );
@@ -67,7 +87,7 @@ public class Service_VolvoUserLabelSettings : IService_VolvoUserLabelSettings
         }
     }
 
-    public async Task SaveVolvoLabelPathAsync(string path)
+    private async Task SaveUserLabelPathAsync(string settingKey, string path)
     {
         try
         {
@@ -86,21 +106,21 @@ public class Service_VolvoUserLabelSettings : IService_VolvoUserLabelSettings
             await _userSettingsDao.UpsertAsync(
                 userId,
                 VolvoSettingsKeys.UserLabels.Category,
-                VolvoSettingsKeys.UserLabels.VolvoLabelPath,
+                settingKey,
                 path ?? string.Empty,
                 "string",
                 username
             );
 
             _logger.LogInfo(
-                $"Saved user Volvo label path for user {userId}",
+                $"Saved user Volvo label path for key '{settingKey}' for user {userId}",
                 nameof(Service_VolvoUserLabelSettings)
             );
         }
         catch (Exception ex)
         {
             _logger.LogError(
-                $"Error saving user Volvo label path: {ex.Message}",
+                $"Error saving user Volvo label path for key '{settingKey}': {ex.Message}",
                 ex,
                 nameof(Service_VolvoUserLabelSettings)
             );

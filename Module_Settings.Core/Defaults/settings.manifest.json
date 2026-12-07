@@ -322,9 +322,31 @@
       "validationRules": "Path to .lbl file"
     },
     {
+      "category": "Dunnage",
+      "key": "Dunnage.Labels.MasterDunnageLabelPath",
+      "displayName": "Master Dunnage Label Path",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "System",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "Path to .lbl file"
+    },
+    {
       "category": "Volvo",
       "key": "Volvo.Labels.VolvoLabelPath",
       "displayName": "Volvo Label Path",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "System",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "Path to .lbl file"
+    },
+    {
+      "category": "Volvo",
+      "key": "Volvo.Labels.MasterVolvoLabelPath",
+      "displayName": "Master Volvo Label Path",
       "defaultValue": "",
       "dataType": "String",
       "scope": "System",
@@ -369,6 +391,17 @@
       "category": "Receiving",
       "key": "Receiving.Labels.MiniReceivingLabelPath",
       "displayName": "Mini Receiving Label Path",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "System",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "Path to .lbl file"
+    },
+    {
+      "category": "Receiving",
+      "key": "Receiving.Labels.MasterReceivingLabelPath",
+      "displayName": "Master Receiving Label Path",
       "defaultValue": "",
       "dataType": "String",
       "scope": "System",

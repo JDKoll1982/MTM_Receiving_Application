@@ -26,6 +26,7 @@ public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
     private readonly IService_ReceivingValidation _receivingValidation;
     private readonly IService_UserPrivileges _userPrivileges;
     private readonly IService_UserPreferences _userPreferences;
+    private readonly IService_MasterLabelData? _masterLabelData;
     private readonly List<Model_DunnageLoad> _currentEntryLoads = new();
     private readonly WeakEventSource _stepChanged = new();
     private readonly WeakEventSource<string> _statusMessageRaised = new();
@@ -75,7 +76,8 @@ public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
         IService_SettingsCoreFacade settingsCore,
         IService_ReceivingValidation receivingValidation,
         IService_UserPrivileges userPrivileges,
-        IService_UserPreferences userPreferences
+        IService_UserPreferences userPreferences,
+        IService_MasterLabelData? masterLabelData = null
     )
     {
         _dunnageService = dunnageService;
@@ -87,6 +89,7 @@ public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
         _receivingValidation = receivingValidation;
         _userPrivileges = userPrivileges;
         _userPreferences = userPreferences;
+        _masterLabelData = masterLabelData;
 
         _sessionManager.SessionTimedOut += OnSessionTimedOut;
     }
@@ -440,6 +443,24 @@ public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
                 employeeNumber,
                 clearAllRows
             );
+            if (result.IsSuccess && _masterLabelData is not null)
+            {
+                var masterResult = await _masterLabelData.ClearAsync(
+                    "Dunnage",
+                    employeeNumber,
+                    clearAllRows
+                );
+                if (!masterResult.IsSuccess)
+                {
+                    _logger.LogWarning(
+                        $"Label rows were cleared, but master labels were not: {masterResult.ErrorMessage}"
+                    );
+                    return Model_Dao_Result_Factory.Failure<int>(
+                        $"Label rows were cleared, but master labels were not: {masterResult.ErrorMessage}"
+                    );
+                }
+            }
+
             if (result.IsSuccess)
             {
                 _statusMessageRaised.Raise(

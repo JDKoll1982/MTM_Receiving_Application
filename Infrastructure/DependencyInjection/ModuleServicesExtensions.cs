@@ -665,7 +665,17 @@ public static class ModuleServicesExtensions
         IConfiguration configuration
     )
     {
-        _ = configuration; // Currently unused, preserved for future configuration needs
+        var mySqlConnectionString =
+            configuration.GetConnectionString("MySql")
+            ?? throw new InvalidOperationException("MySql connection string not found");
+
+        // Shared master label persistence, shared by Receiving, Dunnage and Volvo.
+        services.AddSingleton<IDao_MasterLabelData>(_ => new Module_Core.Data.Dao_MasterLabelData(
+            mySqlConnectionString
+        ));
+        services.AddSingleton<IService_MasterLabelData, Service_MasterLabelData>();
+        services.AddSingleton<IService_SettingsLabelPathResolver, Service_SettingsLabelPathResolver>();
+
         // Startup Service (Transient - Per-startup execution)
         services.AddTransient<IService_OnStartup_AppLifecycle, Service_OnStartup_AppLifecycle>();
 
@@ -684,6 +694,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Shared_NewUserSetup>();
         services.AddTransient<ViewModel_Shared_HelpDialog>();
         services.AddTransient<ViewModel_Shared_ShellActionBar>();
+        services.AddTransient<ViewModel_Shared_MasterLabelDialog>();
 
         // Shared Views
         // MainWindow (Singleton - Only one main window instance)
@@ -697,6 +708,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Shared.Views.View_Shared_SharedTerminalLoginDialog>();
         services.AddTransient<Module_Shared.Views.View_Shared_NewUserSetupDialog>();
         services.AddTransient<Module_Shared.Views.View_Shared_IconSelectorWindow>();
+        services.AddTransient<Module_Shared.Views.View_Shared_MasterLabelDialog>();
 
         return services;
     }

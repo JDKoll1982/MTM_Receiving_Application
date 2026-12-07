@@ -10,6 +10,12 @@
 
 # Change Log
 
+## 2026-12-07 - Master Label field
+
+- The Dunnage label paths page gains a `Master Label` field with `Browse...`, stored at user scope under `Dunnage.UserLabels` / `MasterLabelPath`, with the system fallback `Dunnage.Labels.MasterDunnageLabelPath`.
+- An empty value saves; a non-empty value must be an existing `.lbl` file.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-01 - Removed one orphaned step handler
 
 - Deleted `OnStepClicked` from `View_Settings_Dunnage_WorkflowHub`. The markup wires `OnStep0Clicked` through `OnStep5Clicked`, so only the generic fallback was orphaned.

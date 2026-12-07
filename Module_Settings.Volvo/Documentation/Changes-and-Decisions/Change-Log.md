@@ -10,6 +10,12 @@
 
 # Change Log
 
+## 2026-12-07 - Master Label field
+
+- The Volvo label paths page gains a `Master Label` field with `Browse...`, stored at user scope under `Volvo.UserLabels` / `MasterLabelPath`, with the system fallback `Volvo.Labels.MasterVolvoLabelPath`.
+- An empty value saves; a non-empty value must be an existing `.lbl` file.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-01 - Removed six orphaned step handlers
 
 - Deleted `OnStep2Clicked` through `OnStep6Clicked` and `OnStepClicked` from `View_Settings_Volvo_WorkflowHub`. The markup wires only `OnStep0Clicked` and `OnStep1Clicked`.

@@ -1,0 +1,1726 @@
+{
+  "workflow": "companion",
+  "specName": "Print Master Label",
+  "branch": "019-master-label-print",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-07T15:36:52.752Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-07T15:44:42.653Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-07T15:46:16.197Z"
+    },
+    {
+      "step": "plan",
+      "substep": "research",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T15:53:25.662Z"
+    },
+    {
+      "step": "plan",
+      "substep": "design",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T15:53:26.061Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T15:53:38.585Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-07T15:54:19.927Z"
+    },
+    {
+      "step": "tasks",
+      "substep": "generate",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T15:59:22.087Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T15:59:35.019Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-07T16:00:10.182Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:02:17.032Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:02:46.060Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:02:46.061Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:02:46.061Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:02:46.062Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:06:03.659Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:06:03.698Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:07:42.317Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:07:42.356Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:07:59.416Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:08:04.462Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:08:56.369Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:08:56.369Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:09:39.000Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:09:39.001Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:09:39.001Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:13:28.811Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:18:08.551Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:23.563Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:23.834Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:24.134Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:24.411Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:24.698Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:24.974Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:25.245Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:25.520Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T040",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:25.803Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T041",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:26.074Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:26.349Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T043",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:26.636Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T044",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:23:26.908Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:34:53.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:35:00.916Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:35:01.192Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:35:01.463Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:35:01.727Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:35:01.995Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:35:02.256Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:35:02.529Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:04.471Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:04.880Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:05.290Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:05.292Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:05.292Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T045",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:05.719Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T046",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:06.107Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T047",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:55.931Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T048",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:55.932Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T049",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:55.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T050",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:42:55.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T051",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:53:36.900Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T16:53:36.991Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-07T17:08:04.478Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-07T17:15:12.224Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T052",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-07T17:17:59.297Z"
+    }
+  ],
+  "telemetryInstanceId": "54b56579-eadc-4621-b5d7-bd5464eec94e",
+  "request": "# FEATURE: shared \"Print Master Label\" action for every module that prints labels\n\n## What the operator sees\n- A `Print Master Label` button in each printing module's end-of-workflow action area, next to the existing `Print Label` action:\n  - Receiving: the finish page (`Module_Receiving/Views/View_Receiving_Workflow.xaml`, where `Print Label` and `Print Mini Label` already sit).\n  - Dunnage: the Review & Save step (`Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml`, the row holding `Print Label` and `Print Mini Label`).\n  - Volvo: the shipment entry action row (`Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml`, beside `Complete Shipment` and `Print Label`). Volvo has NO mini label: remove the `Print Mini Label` button and its `OpenMiniVolvoLabelCommand` usage there, keeping `Print Label`.\n- Pressing it opens one shared dialog (implemented once, used by all three modules) that lists rows read from the module's current label data table OR its saved/history table for the current operator/filter, and lets the operator combine rows into master labels.\n\n## Combining rule (confirmed by the user)\nA master label is one row per combination of **PO Number + Part Number + Location + User + Date**. For each combination the master record stores:\n- the PO number, part number, location, operator (user), and date;\n- the quantity of source rows that made the master label (row count);\n- the lot numbers of those rows combined into a single delimited string that LabelView 2022's formula creator can split apart (document the delimiter you choose and use it consistently);\n- each individual source row's data, formatted the same way (same delimiter scheme), so a formula can split the rows and then the fields.\nThe dialog groups the source rows by that key, lets the operator tick/untick groups and rows, shows the combined lots and row count before saving, and on confirm writes the master rows and launches LabelView with the module's Master Label .lbl file.\n\n## Persistence (confirmed)\n- A NEW table in the existing `mtm_receiving_application` schema that houses the master data (one row per master label, module-scoped). Add it under `Database/Database_Deployment/Sql_Files/Schemas/` using the next free numeric prefix, and add its stored procedures under `Database/Database_Deployment/Sql_Files/StoredProcedures/` in a sensible existing/new folder, following `.github/instructions/database/sql-schema-generation.instructions.md` and `sql-sp-generation.instructions.md`.\n- MySQL writes go through stored procedures only (repo rule). Provide insert/save, read, and clear procedures.\n- The master data is cleared when the module's `Clear Label Data` action runs (Receiving `Service_ReceivingWorkflow`/`ClearLabelDataAsync`, Dunnage equivalent, Volvo `ClearLabelDataCommandHandler`): clearing label data must also clear that operator's master label rows for that module.\n- No file/saved-data-folder persistence: nothing is written to CSV/JSON/disk.\n\n## Settings\n- Add a per-module user-scoped `MasterLabelPath` setting (Receiving.UserLabels, Dunnage.UserLabels, Volvo.UserLabels) plus a matching system-scoped fallback key in the settings manifest, and a `Master Label` field with Browse on each module's label path settings page (`Module_Settings.Receiving`, `Module_Settings.Dunnage`, `Module_Settings.Volvo`), mirroring how the mini paths were just added.\n- Resolve the master label path through the existing shared `IService_SettingsLabelPathResolver` (`Module_Settings.Core`): footer button (if one exists) -> user key -> system key.\n\n## Architecture requirements\n- Shared code lives in `Module_Core` (service/DAO/contracts/models) and `Module_Shared` (dialog view/view model), so all three modules use one implementation; modules must not duplicate the dialog.\n- MVVM: View -> ViewModel -> Service -> DAO -> Database; no DAO calls from view models; x:Bind only; no business logic in `.xaml.cs`.\n- Register new services in `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs` (never in App.xaml.cs).\n- Follow the convention guardrails enforced by `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs`: type-ramp font sizes, spacing ladder, theme resources only, file-scoped namespaces, `_camelCase`/`s_camelCase`, three-part test names, `Async` suffixes, no `async void` in view models.\n- DAOs are instance based and return `Model_Dao_Result` / `Model_Dao_Result<T>`.\n- No writes to the Infor Visual SQL Server database.\n\n## Testing\n- Unit tests for the combining logic (grouping key, delimited lot/row formatting, row count), the master label service (via mocked DAO), and the dialog view model decisions.\n- DAO/SP behavior belongs in integration tests only where the existing patterns already do that.\n- Prefix test data with `TEST-`; use xUnit + FluentAssertions; names `MethodName_ShouldResult_WhenCondition`.\n\n## Finish criteria\n- `dotnet build MTM_Receiving_Application.slnx` and `dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` are clean, and `dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` passes (run the full unit suite at minimum).\n- Update the affected `Documentation/Changes-and-Decisions/Change-Log.md` files and `.github/instructions/architecture/labelview-mainwindow-user-label-buttons.instructions.md`.\n- Do not commit or push; leave the work on the working tree of `019-master-label-print` and report what was built, the delimiter scheme chosen for lots/rows, the new table name, and the verification commands and results.",
+  "unattended": true,
+  "context": [
+    "request-refined: the stored request is superseded by a refined brief confirmed with the user; the authoritative source is the module's current label-data table only (no history tables), rows are explicitly selected into pending master labels (no auto-grouping), and the per-row field order is LoadNumber|WeightQuantity|HeatLotNumber|InitialLocation",
+    "area: Database/Database_Deployment/Sql_Files/Schemas (next free numeric prefix is 53, 52 is highest in use)",
+    "area: Database/Database_Deployment/Sql_Files/StoredProcedures (Auth, Authentication, Dunnage, Receiving, Reconciliation, Reporting, Scanner, Settings, Volvo)",
+    "area: Module_Settings.Core/Defaults/settings.manifest.json label path keys (Receiving.Labels.ReceivingLabelPath, Receiving.Labels.MiniReceivingLabelPath, Dunnage.Labels.DunnageLabelPath, Volvo.Labels.VolvoLabelPath)",
+    "area: Module_Settings.Core/Services/Service_SettingsUserLabelButtons.cs module to setting key mapping",
+    "area: Module_Receiving/Views/View_Receiving_Workflow.xaml, Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml, Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml",
+    "area: receiving_label_data, dunnage_label_data, volvo_label_data and volvo_generated_label_data table shapes",
+    "area: Module_Settings.Receiving, Module_Settings.Dunnage, Module_Settings.Volvo label path pages and view models",
+    "area: Module_Volvo ClearLabelDataCommandHandler and ClearLabelDataCommand ClearAllRows flag",
+    "constraint: no writes to the Infor Visual SQL Server database",
+    "constraint: MySQL writes go through stored procedures only",
+    "constraint: shared dialog in Module_Shared, shared service/DAO/contracts/models in Module_Core",
+    "constraint: services registered in Infrastructure/DependencyInjection/ModuleServicesExtensions.cs",
+    "brief: the refined feature brief supplied at specify dispatch is authoritative over the stored request text"
+  ],
+  "expectations": [
+    "Reprinting or browsing saved master labels after the session",
+    "Editing or deleting an individual saved master label",
+    "Automatic grouping of rows into master labels",
+    "Building master labels from history or saved label tables",
+    "Change to existing Print Label and Print Mini Label output",
+    "Writes to the Infor Visual SQL Server database",
+    "A new third-party dependency",
+    "File, CSV, or JSON persistence of master label data"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Each of Receiving, Dunnage and Volvo shows a Print Master Label action beside Print Label",
+      "tasks": [
+        "T024",
+        "T025",
+        "T046"
+      ]
+    },
+    "FR-002": {
+      "title": "All three modules use one shared master label dialog with no per-module copy",
+      "tasks": [
+        "T021",
+        "T022"
+      ],
+      "tests": [
+        "Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogTests.cs"
+      ]
+    },
+    "FR-003": {
+      "title": "The dialog lists only the signed-in operator own rows from the module current label data",
+      "tasks": [
+        "T007",
+        "T024",
+        "T025",
+        "T046"
+      ]
+    },
+    "FR-004": {
+      "title": "Add Master Label turns the current selection into exactly one pending master label",
+      "tasks": [
+        "T018",
+        "T021"
+      ],
+      "tests": [
+        "Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogTests.cs::AddMasterLabel_ShouldCreateOnePendingLabelWithExactSumAndIndex_WhenRowsAreSelected"
+      ]
+    },
+    "FR-005": {
+      "title": "The operator can repeat selection and add within one session to produce several pending labels",
+      "tasks": [
+        "T026"
+      ]
+    },
+    "FR-006": {
+      "title": "A source row belongs to at most one pending label, with unassigned and pending counts shown",
+      "tasks": [
+        "T018",
+        "T019",
+        "T021",
+        "T026"
+      ],
+      "tests": [
+        "Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogMultiLabelTests.cs::AddMasterLabel_ShouldNotTakeARowTwice_WhenTheRowIsAlreadyAssigned"
+      ]
+    },
+    "FR-007": {
+      "title": "Each master label records PO number, part number, location, operator and work date",
+      "tasks": [
+        "T006",
+        "T007"
+      ]
+    },
+    "FR-008": {
+      "title": "Piece quantity is exactly the sum of WeightQuantity, shown as a computed total that cannot be changed",
+      "tasks": [
+        "T018",
+        "T020",
+        "T021",
+        "T026"
+      ]
+    },
+    "FR-009": {
+      "title": "A master label records how many source rows it was built from",
+      "tasks": [
+        "T006",
+        "T018",
+        "T020"
+      ]
+    },
+    "FR-010": {
+      "title": "Lot numbers are combined into one pipe-separated string with one entry per row",
+      "tasks": [
+        "T006",
+        "T012",
+        "T013"
+      ],
+      "tests": [
+        "Unit/Module_Core/Helpers/Master/Helper_MasterLabelPayloadTests.cs::BuildLotNumbers_ShouldLeaveAnEmptyEntry_WhenOneRowHasNoLot"
+      ]
+    },
+    "FR-011": {
+      "title": "Each row is one newline-separated record with fields in LoadNumber|WeightQuantity|HeatLotNumber|InitialLocation order",
+      "tasks": [
+        "T006",
+        "T012",
+        "T013"
+      ],
+      "tests": [
+        "Unit/Module_Core/Helpers/Master/Helper_MasterLabelPayloadTests.cs::BuildRowData_ShouldKeepThePinnedFieldOrder_WhenAValueWouldMove"
+      ]
+    },
+    "FR-012": {
+      "title": "Each master label carries a label index counting up from 1 within the session",
+      "tasks": [
+        "T006",
+        "T020",
+        "T021",
+        "T026"
+      ],
+      "tests": [
+        "Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogMultiLabelTests.cs::AddMasterLabel_ShouldCountUpAndNotRenumber_WhenACardIsRemoved"
+      ]
+    },
+    "FR-013": {
+      "title": "Confirming writes one stored row per pending label then opens the module master label file",
+      "tasks": [
+        "T015",
+        "T018",
+        "T021"
+      ]
+    },
+    "FR-014": {
+      "title": "Master labels store one row each in master_label_data with plain queryable columns",
+      "tasks": [
+        "T001",
+        "T002"
+      ]
+    },
+    "FR-015": {
+      "title": "The table has no JSON or opaque blob columns because LabelView reads it directly over ODBC",
+      "tasks": [
+        "T001"
+      ]
+    },
+    "FR-016": {
+      "title": "Save, read and clear exist as stored procedures and every write goes through one",
+      "tasks": [
+        "T002",
+        "T003",
+        "T004",
+        "T008",
+        "T009",
+        "T014",
+        "T015"
+      ]
+    },
+    "FR-017": {
+      "title": "Clear Label Data clears that operator master rows, and its clear-everything form clears all operators for that module only",
+      "tasks": [
+        "T004",
+        "T027",
+        "T028",
+        "T029",
+        "T030"
+      ]
+    },
+    "FR-018": {
+      "title": "Each module gets a user-scoped master path, a system fallback and a Master Label field with Browse",
+      "tasks": [
+        "T035",
+        "T036",
+        "T037",
+        "T038",
+        "T039",
+        "T040",
+        "T041",
+        "T042",
+        "T043",
+        "T044"
+      ]
+    },
+    "FR-019": {
+      "title": "The master path resolves footer button, then user setting, then system setting",
+      "tasks": [
+        "T010",
+        "T011",
+        "T017",
+        "T031"
+      ],
+      "tests": [
+        "Unit/Module_Settings.Core/Services/Service_SettingsLabelPathResolverTests.cs"
+      ]
+    },
+    "FR-020": {
+      "title": "Volvo drops Print Mini Label, keeps Print Label and gains Print Master Label",
+      "tasks": [
+        "T046"
+      ],
+      "tests": [
+        "Unit/Module_Volvo/Views/View_Volvo_ShipmentEntryContractTests.cs"
+      ]
+    },
+    "FR-021": {
+      "title": "No label data is persisted to a file, CSV or JSON on disk",
+      "tasks": [
+        "T051"
+      ]
+    },
+    "FR-022": {
+      "title": "An empty selection creates no pending label and zero pending labels writes nothing",
+      "tasks": [
+        "T018",
+        "T026"
+      ],
+      "tests": [
+        "Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogTests.cs::AddMasterLabel_ShouldCreateNothingAndReportSelectionRequired_WhenNoRowsAreSelected"
+      ]
+    },
+    "FR-023": {
+      "title": "A master label whose summed piece quantity is zero or less is not saved",
+      "tasks": [
+        "T002",
+        "T021"
+      ],
+      "assumes": "The positive-sum rejection is implemented in the add command and again in sp_MasterLabelData_Insert; no test drives the stored procedure"
+    },
+    "FR-024": {
+      "title": "Reading master labels returns only that operator rows for the requested module",
+      "tasks": [
+        "T003",
+        "T014",
+        "T027"
+      ]
+    },
+    "FR-025": {
+      "title": "Every row in one label shares PO, part, location, operator and date, and a mixed selection is rejected naming what differs",
+      "tasks": [
+        "T007",
+        "T018",
+        "T021"
+      ],
+      "tests": [
+        "Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogTests.cs::AddMasterLabel_ShouldRejectSelectionNamingDifferingFields_WhenRowsMixIdentity"
+      ]
+    },
+    "FR-026": {
+      "title": "The dialog is a windowed, resizable DevWinUI.WindowedContentDialog",
+      "tasks": [
+        "T022"
+      ]
+    },
+    "FR-027": {
+      "title": "Source rows are one tickable CheckBoxWithDescriptionControl each, with no DataGrid",
+      "tasks": [
+        "T019",
+        "T022"
+      ]
+    },
+    "FR-028": {
+      "title": "Each pending label is a DevWinUI.Card with row count, piece total, lots and a remove action",
+      "tasks": [
+        "T020",
+        "T022",
+        "T026"
+      ]
+    },
+    "FR-029": {
+      "title": "The dialog never displays the pipe lot string or newline per-row text",
+      "tasks": [
+        "T018",
+        "T020",
+        "T022"
+      ]
+    },
+    "FR-030": {
+      "title": "Save & Print is one ProgressButton with LoadingIndicator and Growl feedback",
+      "tasks": [
+        "T018",
+        "T022"
+      ],
+      "tests": [
+        "Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogTests.cs::SaveAndPrint_ShouldSaveAndReportNotConfigured_WhenPathIsEmpty"
+      ]
+    },
+    "FR-031": {
+      "title": "The dialog uses x:Bind only, keeps business logic out of xaml.cs, and adds no new dependency",
+      "tasks": [
+        "T022",
+        "T051"
+      ]
+    },
+    "SC-001": {
+      "title": "Five 192-piece labels from twenty 48-piece rows in one session",
+      "tasks": [
+        "T026"
+      ],
+      "tests": [
+        "Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogMultiLabelTests.cs::AddMasterLabel_ShouldBuildFiveLabelsOf192_WhenTwentyRowsOf48AreSplit"
+      ]
+    },
+    "SC-002": {
+      "title": "Every saved label piece quantity equals the sum of its rows",
+      "tasks": [
+        "T026"
+      ]
+    },
+    "SC-003": {
+      "title": "No source row appears in more than one label",
+      "tasks": [
+        "T026"
+      ]
+    },
+    "SC-004": {
+      "title": "Ordinary clear removes that operator module rows and keeps other operators rows",
+      "tasks": [
+        "T027"
+      ]
+    },
+    "SC-005": {
+      "title": "Clear-everything removes all operators rows for that module and touches no other module",
+      "tasks": [
+        "T004",
+        "T027"
+      ]
+    },
+    "SC-006": {
+      "title": "A master path saved on each settings page reads back identically after reopening",
+      "tasks": [
+        "T032",
+        "T033",
+        "T034"
+      ]
+    },
+    "SC-007": {
+      "title": "Creating one label takes at most three operator actions",
+      "tasks": [
+        "T018"
+      ]
+    },
+    "SC-008": {
+      "title": "Exactly one master label dialog exists and all three modules open it",
+      "tasks": [
+        "T022",
+        "T051"
+      ]
+    },
+    "SC-009": {
+      "title": "Confirming opens the configured master file or reports it is not configured",
+      "tasks": [
+        "T018"
+      ]
+    },
+    "SC-010": {
+      "title": "All master label unit tests pass in the unit test run",
+      "tasks": [
+        "T051"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 34,
+    "projectedTasks": 42,
+    "scopeSignal": "larger",
+    "verdict": "oversized"
+  },
+  "intent": "Give every label-printing module one shared Print Master Label dialog that turns operator-selected label rows into saved master labels and prints them from LabelView",
+  "size": "oversized",
+  "concerns": [
+    {
+      "note": "Question 1: assumed the Volvo source table must supply the four per-row fields, and that volvo_generated_label_data is used when volvo_label_data (a shipment header table) cannot. Confirm the intended Volvo table before plan builds the DAO.",
+      "step": "specify"
+    },
+    {
+      "note": "Question 2: assumed IService_SettingsLabelPathResolver is created or adapted in Module_Settings.Core, because no such type was found. The footer-then-user-then-system order is the requirement.",
+      "step": "specify"
+    },
+    {
+      "note": "Question 3: assumed the system-scoped fallback keys are Receiving.Labels.MasterReceivingLabelPath, Dunnage.Labels.MasterDunnageLabelPath and Volvo.Labels.MasterVolvoLabelPath, following the existing mini label naming.",
+      "step": "specify"
+    },
+    {
+      "note": "dispatch-briefs --docs reported 'skip contracts' because the spec names no API, but the spec pins stored procedure names, a new table read directly by LabelView over ODBC, and dialog identifiers, so contracts/ was written anyway per the dispatch instruction."
+    },
+    {
+      "note": "FR-001 says the action sits beside the existing Print Label. That is literal only for Volvo: Receiving and Dunnage have no in-view Print Label because their print action is the MainWindow footer button, so Print Master Label is the only action their pages carry. Pinned by MasterLabelActionRowContractTests.",
+      "step": "implement"
+    },
+    {
+      "note": "The GrowlHost needs its DevWinUI theme style merged at runtime; the build proves the type and bindings, not that the toast card renders.",
+      "step": "implement"
+    },
+    {
+      "note": "Volvo master rows store an empty load number, lot and location because Model_VolvoGeneratedLabelData has no such fields; the row_data leading and trailing fields are therefore empty for Volvo.",
+      "step": "implement"
+    },
+    {
+      "note": "The loading indicator sits beside the ProgressButton rather than inside it, because ProgressButton exposes an indeterminate ring rather than the LoadingIndicator control.",
+      "step": "implement"
+    },
+    {
+      "note": "The dialog and path resolver are optional constructor parameters on the module view models, so a missing DI registration would make the command a silent no-op instead of failing loudly.",
+      "step": "implement"
+    },
+    {
+      "note": "The insert procedure's atomicity and the clear path's failure reporting were fixed after two independent high-risk reviews; both reviews' remaining findings were style or spec-scoped, not defects.",
+      "step": "implement"
+    },
+    {
+      "note": "The shared dialog stays open after Save & Print; a successful save now clears the pending cards so the same labels cannot be written twice, but the operator closes the window themselves."
+    },
+    {
+      "note": "Growl feedback depends on DevWinUI registering the GrowlHost placed inside the dialog ContentTemplate at runtime; the build proves the types, not the toast."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ui-surface",
+      "decision": "The master label dialog is a DevWinUI.WindowedContentDialog (resizable, window-styled), not a ContentDialog; rows are ticked via dev:CheckBoxWithDescriptionControl (no DataGrid); pending labels are dev:Card items with a remove action; saving is one dev:ProgressButton Save & Print with dev:LoadingIndicator and dev:Growl feedback. Verified on the installed DevWinUI 11.2.0 / WASDK 2.7.0; no new package.",
+      "why": "User-supplied UI design decisions that override the previously planned dialog.",
+      "by": "user",
+      "at": "2026-12-07T15:45:44.349Z"
+    },
+    {
+      "id": "quantity-computed",
+      "decision": "Piece quantity is never editable: it is exactly the sum of the selected rows WeightQuantity, shown as a fixed total that the UI states cannot be changed. This supersedes the earlier editable-quantity requirement.",
+      "why": "User-supplied UI design decisions.",
+      "by": "user",
+      "at": "2026-12-07T15:45:44.349Z"
+    },
+    {
+      "id": "no-payload-preview",
+      "decision": "The dialog shows totals only and never renders the pipe-separated lot string or the newline-separated per-row text; those stored strings exist solely for LabelView.",
+      "why": "User-supplied UI design decisions.",
+      "by": "user",
+      "at": "2026-12-07T15:45:44.349Z"
+    },
+    {
+      "id": "label-identity",
+      "decision": "PO number + part number + location + operator + date is the master label identity: all rows in one master label share those values and a mixed selection is rejected with a message naming what differs. Selection remains manual; there is no automatic grouping.",
+      "why": "Reconciles the brief selection rule with the confirmed identity key.",
+      "by": "agent",
+      "at": "2026-12-07T15:45:44.349Z"
+    },
+    {
+      "decision": "Volvo master labels are built from volvo_generated_label_data",
+      "why": "volvo_label_data is a shipment header with no part or quantity per row; the generated-label queue is what the Volvo print path already reads",
+      "rejected": "Reading volvo_label_data and inventing per-row values, or joining volvo_shipment_line which the print path does not use",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "Per-row mapping keeps the fixed order LoadNumber|WeightQuantity|HeatLotNumber|InitialLocation with empty values where a module lacks a field",
+      "why": "Only Receiving has all four columns; Dunnage has label_number and quantity, Volvo has quantity alone",
+      "rejected": "Sentinel zeros that would make a missing heat lot look real",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "IService_SettingsLabelPathResolver is created in Module_Settings.Core over a small request model",
+      "why": "The footer button list, the user-scoped DAO and the system-scoped facade all live in that assembly, and every module already references it",
+      "rejected": "Putting it in Module_Core, which would make shared code depend on settings, or copying a resolver into three modules",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "The resolver consults configured footer buttons by id but no master button is added to the footer defaults",
+      "why": "FR-019 says footer if one exists; adding defaults would change every user's footer and its four-per-page paging",
+      "rejected": "Adding master-receiving, master-dunnage and master-volvo default buttons",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "A literal pipe, carriage return or line feed inside a value is replaced with one space before joining",
+      "why": "The spec assumption of passing values through unchanged contradicts its edge case forbidding silently merged records; the edge case protects data integrity and the rule is documented and tested",
+      "rejected": "Passing values through, backslash escaping that LabelView formulas cannot undo, or rejecting the row",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "The dialog is a XAML-rooted DevWinUI.WindowedContentDialog registered transient and injected into each module view model",
+      "why": "It is shown with ShowAsync and hosts its own window; View_Volvo_GeneratedLabelDataDialog is the existing precedent for injecting a dialog into a view model",
+      "rejected": "A ContentDialog, a code-built dialog, or a separate Window",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "Print Master Label is added to each named view, and Volvo also gains Print Label bound to the existing OpenVolvoLabelCommand",
+      "why": "No Print Label or Print Mini Label button exists in those views; printing is the MainWindow footer strip, but FR-020 requires Print Label present in the Volvo action row",
+      "rejected": "Adding duplicate Print Label and Print Mini Label buttons to all three views",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "Volvo mini-label removal is satisfied by absence; nothing is deleted",
+      "why": "Repo-wide search finds no Print Mini Label button and no OpenMiniVolvoLabelCommand, and the Volvo view has only View Label Data and Complete Shipment",
+      "rejected": "Removing the footer mini-receiving button, which belongs to Receiving",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "Each module calls IService_MasterLabelData.ClearAsync after its existing label clear succeeds, reusing its existing clear-all flag and role gate",
+      "why": "The clear procedures own their own transaction and archive to a history table, while master rows are a plain delete",
+      "rejected": "Adding the master delete inside three module-specific clear procedures",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "Piece quantity is computed and read-only, exactly the sum of the selected rows' WeightQuantity",
+      "why": "The user's quantity-computed decision supersedes the earlier editable wording and FR-023 needs one authoritative number",
+      "rejected": "An editable quantity with a mismatch warning",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "Modules read and filter their own rows and pass Model_MasterLabelSourceRow into the dialog",
+      "why": "Each module already has the reader, and a shared source reader would put three table shapes into Module_Core",
+      "rejected": "One sp_MasterLabelData_GetSourceRows procedure branching on module name",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "weight_quantity is written with invariant culture and format 0.##",
+      "why": "The stored text is parsed by a LabelView formula, so a locale comma would break the field split, and trailing zeros add nothing",
+      "rejected": "Fixed two decimals or current-culture formatting",
+      "by": "agent",
+      "at": "2026-12-07T15:53:33.182Z"
+    },
+    {
+      "decision": "The dialog root is DevWinUI.WindowedContentDialog and its surface is a ContentTemplate over the view model",
+      "why": "The dialog root is not a FrameworkElement, so page-root x:Bind is rejected by the XAML compiler (WMC1125)",
+      "rejected": "A ContentDialog or a UserControl host",
+      "by": "agent",
+      "at": "2026-12-07T16:51:38.731Z"
+    },
+    {
+      "decision": "One DevWinUI.GrowlHost is placed in the dialog and toasts go through the static DevWinUI.Growl, guarded by Growl.HasHost()",
+      "why": "In DevWinUI 11.2.0 Growl is a static class; the tree element is GrowlHost, and the guard keeps unit tests without a host from throwing",
+      "rejected": "A new toast interface with one implementation",
+      "by": "agent",
+      "at": "2026-12-07T16:51:38.731Z"
+    },
+    {
+      "decision": "Label indices come from a monotonic counter that only moves forward",
+      "why": "Counting the cards instead would reuse an index after a card is removed (FR-012)",
+      "rejected": "PendingLabels.Count + 1",
+      "by": "agent",
+      "at": "2026-12-07T16:51:38.731Z"
+    },
+    {
+      "decision": "Dao_SettingsCoreUser.GetByKeyAsync became virtual",
+      "why": "The resolver test needs to mock the user setting read without a database",
+      "rejected": "A new interface for one DAO",
+      "by": "agent",
+      "at": "2026-12-07T16:51:38.731Z"
+    },
+    {
+      "decision": "Volvo resolves the PO number through GetShipmentDetailQuery per shipment id",
+      "why": "The generated label table has no PO column, and the master label must record it",
+      "rejected": "Leaving the PO empty",
+      "by": "agent",
+      "at": "2026-12-07T16:51:38.731Z"
+    },
+    {
+      "decision": "Existing service constructors gained optional master label and resolver parameters",
+      "why": "Keeps existing call sites and tests compiling while wiring the clear hook",
+      "rejected": "Forcing every caller to supply the new service",
+      "by": "agent",
+      "at": "2026-12-07T16:51:38.731Z"
+    },
+    {
+      "decision": "sp_MasterLabelData_Insert opens no transaction of its own",
+      "why": "An inner START TRANSACTION implicitly commits the DAO's outer transaction, so a mid-batch failure would leave earlier labels committed; the DAO now owns the only transaction",
+      "rejected": "Transaction control inside the procedure",
+      "by": "agent",
+      "at": "2026-12-07T17:01:08.749Z"
+    },
+    {
+      "decision": "A failed master-label clear marks the whole Receiving clear result as failed",
+      "why": "The view model's success branch ignored the archive error, so a stale master row would have looked like a clean clear",
+      "rejected": "Reporting the queue as cleared and dropping the master-label error",
+      "by": "agent",
+      "at": "2026-12-07T17:01:08.749Z"
+    }
+  ],
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/019-master-label-print --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 2 call paths, 13 lines, 1 screen, 9 parts, 1 code block, 1 state block (5 states). Every cited file and line checks out."
+    },
+    {
+      "what": "Exactly one master label dialog exists and all three modules open it",
+      "result": "One View_Shared_MasterLabelDialog.xaml plus its view model; Receiving, Dunnage and Volvo each inject the same view"
+    },
+    {
+      "what": "No master label data is persisted to a file, CSV or JSON",
+      "result": "The only writes are the three stored procedures through Dao_MasterLabelData"
+    },
+    {
+      "what": "No write reaches the Infor Visual SQL Server database",
+      "result": "The new DAO and service reference no InforVisual type"
+    },
+    {
+      "what": "The 960-into-five-192s scenario and the ConventionGuardTests pass",
+      "result": "Full unit suite passed, 1523 tests"
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Receiving_Application.slnx",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 33.0,
+      "result": "    1 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:32.77",
+      "commit": "37812d40",
+      "tree": "ce877ba49770e423821b00281f25f9bd33274ffb"
+    },
+    {
+      "what": "test project build",
+      "command": "dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 36.4,
+      "result": "    4 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:36.18",
+      "commit": "37812d40",
+      "tree": "ce877ba49770e423821b00281f25f9bd33274ffb"
+    },
+    {
+      "what": "unit suite",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --filter FullyQualifiedName~Tests.Unit.",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 29.8,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1526, Skipped:     0, Total:  1526, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "37812d40",
+      "tree": "ce877ba49770e423821b00281f25f9bd33274ffb"
+    },
+    {
+      "what": "unit suite (post-fix)",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --no-build --filter \"FullyQualifiedName~Tests.Unit.\" --nologo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.1,
+      "result": "Test run for C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\MTM_Receiving_Application.Tests\\bin\\x64\\Debug\\net10.0-windows10.0.22621.0\\MTM_Receiving_Application.Tests.dll (.NETCoreApp,Version=v10.0) · A total of 1 test files matched the specified pattern. · Passed!  - Failed:     0, Passed:  1527, Skipped:     0, Total:  1527, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "37812d40",
+      "tree": "be794aa1e72d9902bd9d532a394e7136ac109125"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan, research, data model and two contracts written for the shared Print Master Label feature, right-sized oversized",
+      "key_finding": "The three views the spec names contain no Print Label or Print Mini Label buttons and Volvo has no mini command, so the plan adds Print Master Label to each view, adds Print Label to Volvo, and records the mini removal as satisfied by absence"
+    },
+    "tasks": {
+      "summary": "51 tasks in 7 phases: 17 foundational tasks over 6 waves (SQL, models/contracts, builder, DAO/service, resolver), then US1 shared dialog plus Receiving/Dunnage wiring, US2 multi-label tests, US3 clear hooks, US4 per-module settings, US5 Volvo row, and Polish docs plus validation"
+    },
+    "specify": {
+      "summary": "Shipped master label printing: one shared windowed dialog, a stored master_label_data table behind three procedures, per-module master paths, and clear hooks in Receiving, Dunnage and Volvo"
+    },
+    "converge": {
+      "summary": "Converged spec 019-master-label-print against spec.md, plan.md, data-model.md and the contracts: 31 functional requirements, 10 success criteria, 5 Dialog Design items, 17 edge cases, 7 constitution principles and the plan/data-model/contract decisions all verified satisfied. Exactly one actionable gap was found and appended as T052 under a new Phase 9: Convergence section; all 51 existing tasks remain checked and untouched, so the spec stays implemented pending that task.",
+      "checks": {
+        "functionalRequirements": 31,
+        "successCriteria": 10,
+        "dialogDesign": 5,
+        "edgeCases": 17,
+        "constitutionPrinciples": 7,
+        "planDataModelContractDecisions": "verified"
+      },
+      "findings": {
+        "contradicts": 1,
+        "missing": 0,
+        "partial": 0,
+        "unrequested": 0,
+        "severity": "CRITICAL"
+      },
+      "key_finding": "The three module view models pass the ordinary footer label button id (receiving, dunnage, volvo) to IService_SettingsLabelPathResolver, so a configured ordinary Print Label path outranks the user-scoped and system-scoped master label paths (FR-019, US4/AC2, research D4); tracked as T052.",
+      "risks": "T052 is still open, so the converge pass appended work rather than completing the spec; the spec remains at implemented until T052 is built and verified."
+    }
+  },
+  "approach": "One shared DevWinUI WindowedContentDialog in Module_Shared drives pending master labels built from the module's own current queue rows; Module_Core owns the payload rules, service and DAO against a new master_label_data table with three stored procedures; each module only reads its rows, resolves its master path through a new Module_Settings.Core resolver and hooks the shared clear into its existing clear-label-data path.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added master_label_data table with 15 contract columns and both indexes",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/Schemas/53_Table_master_label_data.sql"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added the three master label procedures and recorded the table, separators and field order in the deployment change log",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_Insert.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_GetByOperator.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_ClearByOperator.sql",
+        "MTM_Database_Deployment/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T002-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added the three master label procedures and recorded the table, separators and field order in the deployment change log",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_Insert.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_GetByOperator.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_ClearByOperator.sql",
+        "MTM_Database_Deployment/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T002-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added the three master label procedures and recorded the table, separators and field order in the deployment change log",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_Insert.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_GetByOperator.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_ClearByOperator.sql",
+        "MTM_Database_Deployment/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T002-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added the three master label procedures and recorded the table, separators and field order in the deployment change log",
+      "files": [
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_Insert.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_GetByOperator.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_ClearByOperator.sql",
+        "MTM_Database_Deployment/Documentation/Changes-and-Decisions/Change-Log.md"
+      ],
+      "wave": "T002-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Add Model_MasterLabel with the thirteen master-label columns from data-model.md",
+      "files": [
+        "Module_Core/Models/Master/Model_MasterLabel.cs"
+      ]
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Add IService_MasterLabelData with SaveAsync, GetByOperatorAsync and ClearAsync contracts",
+      "files": [
+        "Module_Core/Contracts/Services/IService_MasterLabelData.cs"
+      ]
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added Model_MasterLabelSourceRow with the 11 source-row properties per data-model",
+      "files": [
+        "Module_Core/Models/Master/Model_MasterLabelSourceRow.cs"
+      ]
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Added Model_SettingsLabelPathRequest with the five request properties",
+      "files": [
+        "Module_Settings.Core/Models/Model_SettingsLabelPathRequest.cs"
+      ]
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Added IDao_MasterLabelData with InsertAsync, transactional InsertManyAsync, GetByOperatorAsync and ClearByOperatorAsync returning Model_Dao_Result/Model_Dao_Result<T>",
+      "files": [
+        "Module_Core/Contracts/Services/IDao_MasterLabelData.cs"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Added IService_SettingsLabelPathResolver.ResolveAsync(request) returning Model_Dao_Result<string> (resolved path or empty string, never throws)",
+      "files": [
+        "Module_Settings.Core/Interfaces/IService_SettingsLabelPathResolver.cs"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Added the payload builder and its pure tests for both separators, field order and invariant formatting",
+      "files": [
+        "Module_Core/Helpers/Master/Helper_MasterLabelPayload.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Helpers/Master/Helper_MasterLabelPayloadTests.cs"
+      ],
+      "wave": "T012-T013"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Added the payload builder and its pure tests for both separators, field order and invariant formatting",
+      "files": [
+        "Module_Core/Helpers/Master/Helper_MasterLabelPayload.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Helpers/Master/Helper_MasterLabelPayloadTests.cs"
+      ],
+      "wave": "T012-T013"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Added the transactional master label DAO, the shared service and its mocked-DAO tests",
+      "files": [
+        "Module_Core/Data/Dao_MasterLabelData.cs",
+        "Module_Core/Services/Service_MasterLabelData.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Services/Master/Service_MasterLabelDataTests.cs"
+      ],
+      "wave": "T014-T016"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Added the transactional master label DAO, the shared service and its mocked-DAO tests",
+      "files": [
+        "Module_Core/Data/Dao_MasterLabelData.cs",
+        "Module_Core/Services/Service_MasterLabelData.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Services/Master/Service_MasterLabelDataTests.cs"
+      ],
+      "wave": "T014-T016"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Added the transactional master label DAO, the shared service and its mocked-DAO tests",
+      "files": [
+        "Module_Core/Data/Dao_MasterLabelData.cs",
+        "Module_Core/Services/Service_MasterLabelData.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Services/Master/Service_MasterLabelDataTests.cs"
+      ],
+      "wave": "T014-T016"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Added the footer-then-user-then-system label path resolver",
+      "files": [
+        "Module_Settings.Core/Services/Service_SettingsLabelPathResolver.cs"
+      ]
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Added resolver unit tests for footer/user/system precedence and made GetByKeyAsync virtual",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/Service_SettingsLabelPathResolverTests.cs",
+        "Module_Settings.Core/Data/Dao_SettingsCoreUser.cs"
+      ]
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Added Receiving settings master path round-trip tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings/Receiving/ViewModels/ViewModel_Settings_Receiving_LabelPathsTests.cs"
+      ]
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Added Dunnage settings master path round-trip tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Dunnage/ViewModels/ViewModel_Settings_Dunnage_LabelPathsTests.cs"
+      ]
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Added Volvo settings master path round-trip tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Volvo/ViewModels/ViewModel_Settings_Volvo_LabelPathsTests.cs"
+      ]
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Added three system-scoped master label path manifest entries",
+      "files": [
+        "Module_Settings.Core/Defaults/settings.manifest.json"
+      ]
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Added Receiving master label path key constants",
+      "files": [
+        "Module_Receiving/Settings/ReceivingSettingsKeys.cs"
+      ]
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Added Dunnage master label path key constants",
+      "files": [
+        "Module_Dunnage/Settings/DunnageSettingsKeys.cs"
+      ]
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Added Volvo master label path key constants",
+      "files": [
+        "Module_Volvo/Settings/VolvoSettingsKeys.cs"
+      ]
+    },
+    "T039": {
+      "status": "DONE",
+      "did": "Added Receiving master label path get/save pair",
+      "files": [
+        "Module_Receiving/Contracts/IService_ReceivingUserLabelSettings.cs",
+        "Module_Receiving/Services/Service_ReceivingUserLabelSettings.cs"
+      ]
+    },
+    "T040": {
+      "status": "DONE",
+      "did": "Added Dunnage master label path get/save pair",
+      "files": [
+        "Module_Dunnage/Contracts/IService_DunnageUserLabelSettings.cs",
+        "Module_Dunnage/Services/Service_DunnageUserLabelSettings.cs"
+      ]
+    },
+    "T041": {
+      "status": "DONE",
+      "did": "Added Volvo master label path get/save pair",
+      "files": [
+        "Module_Volvo/Contracts/IService_VolvoUserLabelSettings.cs",
+        "Module_Volvo/Services/Service_VolvoUserLabelSettings.cs"
+      ]
+    },
+    "T042": {
+      "status": "DONE",
+      "did": "Added Master Label field to Receiving label paths page",
+      "files": [
+        "Module_Settings.Receiving/ViewModels/ViewModel_Settings_Receiving_LabelPaths.cs",
+        "Module_Settings.Receiving/Views/View_Settings_Receiving_LabelPaths.xaml",
+        "Module_Settings.Receiving/Views/View_Settings_Receiving_LabelPaths.xaml.cs"
+      ]
+    },
+    "T043": {
+      "status": "DONE",
+      "did": "Added Master Label field to Dunnage label paths page",
+      "files": [
+        "Module_Settings.Dunnage/ViewModels/ViewModel_Settings_Dunnage_LabelPaths.cs",
+        "Module_Settings.Dunnage/Views/View_Settings_Dunnage_LabelPaths.xaml",
+        "Module_Settings.Dunnage/Views/View_Settings_Dunnage_LabelPaths.xaml.cs"
+      ]
+    },
+    "T044": {
+      "status": "DONE",
+      "did": "Added Master Label field to Volvo label paths page",
+      "files": [
+        "Module_Settings.Volvo/ViewModels/ViewModel_Settings_Volvo_LabelPaths.cs",
+        "Module_Settings.Volvo/Views/View_Settings_Volvo_LabelPaths.xaml",
+        "Module_Settings.Volvo/Views/View_Settings_Volvo_LabelPaths.xaml.cs"
+      ]
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Add shared master label dialog view model tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogTests.cs"
+      ]
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Add master label source row view model",
+      "files": [
+        "Module_Shared/Models/Master/Model_MasterLabelSourceRowViewModel.cs"
+      ]
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Add master label pending view model",
+      "files": [
+        "Module_Shared/Models/Master/Model_MasterLabelPendingViewModel.cs"
+      ]
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Add shared master label dialog view model",
+      "files": [
+        "Module_Shared/ViewModels/ViewModel_Shared_MasterLabelDialog.cs"
+      ]
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Add shared master label dialog view and host code-behind",
+      "files": [
+        "Module_Shared/Views/View_Shared_MasterLabelDialog.xaml",
+        "Module_Shared/Views/View_Shared_MasterLabelDialog.xaml.cs"
+      ]
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Register master label DAO, services and shared dialog",
+      "files": [
+        "Infrastructure/DependencyInjection/ModuleServicesExtensions.cs"
+      ]
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Wire Receiving master label dialog command and button",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml"
+      ]
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Wire Dunnage master label dialog command and overlay button",
+      "files": [
+        "Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs",
+        "Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml"
+      ]
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Proved multi-label sessions: five 192-piece labels from twenty 48-piece rows, unique indices, no row twice",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Shared/ViewModels/Master/ViewModel_Shared_MasterLabelDialogMultiLabelTests.cs"
+      ]
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Added clear tests for own-clear, clear-everything and DAO failure",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Core/Services/Master/Service_MasterLabelDataClearTests.cs"
+      ]
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Hooked master label clearing into Receiving, Dunnage and Volvo clear paths after the existing label clear succeeds",
+      "files": [
+        "Module_Receiving/Services/Service_ReceivingWorkflow.cs",
+        "Module_Dunnage/Services/Service_DunnageWorkflow.cs",
+        "Module_Volvo/Handlers/Commands/ClearLabelDataCommandHandler.cs"
+      ],
+      "wave": "T028-T030"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Hooked master label clearing into Receiving, Dunnage and Volvo clear paths after the existing label clear succeeds",
+      "files": [
+        "Module_Receiving/Services/Service_ReceivingWorkflow.cs",
+        "Module_Dunnage/Services/Service_DunnageWorkflow.cs",
+        "Module_Volvo/Handlers/Commands/ClearLabelDataCommandHandler.cs"
+      ],
+      "wave": "T028-T030"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Hooked master label clearing into Receiving, Dunnage and Volvo clear paths after the existing label clear succeeds",
+      "files": [
+        "Module_Receiving/Services/Service_ReceivingWorkflow.cs",
+        "Module_Dunnage/Services/Service_DunnageWorkflow.cs",
+        "Module_Volvo/Handlers/Commands/ClearLabelDataCommandHandler.cs"
+      ],
+      "wave": "T028-T030"
+    },
+    "T045": {
+      "status": "DONE",
+      "did": "Added the Volvo action-row contract tests for master, label and absent mini label",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Volvo/Views/View_Volvo_ShipmentEntryContractTests.cs"
+      ]
+    },
+    "T046": {
+      "status": "DONE",
+      "did": "Added Volvo OpenMasterLabelDialogCommand and the Print Master Label and Print Label action row",
+      "files": [
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml",
+        "MTM_Receiving_Application.Tests/Unit/Module_Volvo/Handlers/ClearLabelDataCommandHandlerTests.cs"
+      ]
+    },
+    "T047": {
+      "status": "DONE",
+      "did": "Recorded the master label work in ten module change logs and documented the table, separators, substitution rule, computed quantity and path order",
+      "files": [
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "MTM_Receiving_Application.Tests/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        ".github/instructions/architecture/labelview-mainwindow-user-label-buttons.instructions.md"
+      ],
+      "wave": "T047-T050"
+    },
+    "T048": {
+      "status": "DONE",
+      "did": "Recorded the master label work in ten module change logs and documented the table, separators, substitution rule, computed quantity and path order",
+      "files": [
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "MTM_Receiving_Application.Tests/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        ".github/instructions/architecture/labelview-mainwindow-user-label-buttons.instructions.md"
+      ],
+      "wave": "T047-T050"
+    },
+    "T049": {
+      "status": "DONE",
+      "did": "Recorded the master label work in ten module change logs and documented the table, separators, substitution rule, computed quantity and path order",
+      "files": [
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "MTM_Receiving_Application.Tests/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        ".github/instructions/architecture/labelview-mainwindow-user-label-buttons.instructions.md"
+      ],
+      "wave": "T047-T050"
+    },
+    "T050": {
+      "status": "DONE",
+      "did": "Recorded the master label work in ten module change logs and documented the table, separators, substitution rule, computed quantity and path order",
+      "files": [
+        "Module_Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Core/Documentation/Changes-and-Decisions/Change-Log.md",
+        "MTM_Receiving_Application.Tests/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Receiving/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Dunnage/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Settings.Volvo/Documentation/Changes-and-Decisions/Change-Log.md",
+        ".github/instructions/architecture/labelview-mainwindow-user-label-buttons.instructions.md"
+      ],
+      "wave": "T047-T050"
+    },
+    "T051": {
+      "status": "DONE",
+      "did": "Validation: solution and test builds clean, 1526 unit tests pass, one dialog only, no file persistence, no Infor Visual write",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Shared/Views/MasterLabelActionRowContractTests.cs"
+      ]
+    },
+    "T052": {
+      "status": "DONE",
+      "did": "Master path resolution now uses master-specific footer button ids through a shared Helper_MasterLabelPathRequest, with a resolver regression test and factory tests",
+      "files": [
+        "Module_Settings.Core/Helpers/Helper_MasterLabelPathRequest.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs",
+        "Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Helpers/Helper_MasterLabelPathRequestTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/Service_SettingsLabelPathResolverTests.cs"
+      ]
+    }
+  },
+  "last_action": "High-risk reviews applied; re-running the checks",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches Database/Database_Deployment/Sql_Files/Schemas/53_Table_master_label_data.sql, Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_ClearByOperator.sql, Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_GetByOperator.sql and 1 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-07T17:18:40.895Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-07T17:08:04.727Z",
+      "by": "extension",
+      "finishedAt": "2026-12-07T17:15:12.319Z",
+      "added": [
+        "T052"
+      ]
+    },
+    {
+      "startedAt": "2026-12-07T17:18:02.420Z",
+      "by": "extension",
+      "finishedAt": "2026-12-07T17:21:25.345Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

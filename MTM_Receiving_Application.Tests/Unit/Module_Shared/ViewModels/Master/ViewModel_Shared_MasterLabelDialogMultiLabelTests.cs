@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.Master;
+using MTM_Receiving_Application.Module_Shared.ViewModels;
+using Xunit;
+
+namespace MTM_Receiving_Application.Tests.Unit.Module_Shared.ViewModels.Master;
+
+public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
+{
+    private const string Module = "Receiving";
+    private const int OperatorEmployeeNumber = 12345;
+    private const string OperatorName = "TEST-OPERATOR";
+
+    [Fact]
+    public async Task AddMasterLabel_ShouldNotTakeARowTwice_WhenTheRowIsAlreadyAssigned()
+    {
+        var viewModel = CreateViewModel(rows: new[] { CreateRow("1"), CreateRow("2") });
+        viewModel.SourceRows[0].IsSelected = true;
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+
+        var assignedRow = viewModel.SourceRows[0];
+        assignedRow.IsAssigned.Should().BeTrue();
+        assignedRow.CanSelect.Should().BeFalse("a row already in a card cannot be selected again");
+
+        assignedRow.IsSelected = true;
+        viewModel.SourceRows[1].IsSelected = true;
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+
+        viewModel.PendingLabels.Should().HaveCount(2);
+        viewModel.PendingLabels[0].Rows.Should().ContainSingle();
+        viewModel.PendingLabels[1].Rows.Should().ContainSingle();
+        viewModel
+            .PendingLabels[1]
+            .Rows.Should()
+            .NotContain(row => row.SourceRowId == assignedRow.SourceRow.SourceRowId);
+    }
+
+    [Fact]
+    public async Task AddMasterLabel_ShouldCountUpAndNotRenumber_WhenACardIsRemoved()
+    {
+        var viewModel = CreateViewModel(rows: Enumerable.Range(1, 5).Select(i => CreateRow($"{i}")).ToList());
+
+        for (var index = 0; index < 5; index++)
+        {
+            viewModel.SourceRows[index].IsSelected = true;
+            await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+        }
+
+        viewModel.PendingLabels.Select(label => label.LabelIndex).Should().Equal(1, 2, 3, 4, 5);
+
+        var middle = viewModel.PendingLabels[2];
+        viewModel.RemovePendingLabelCommand.Execute(middle);
+
+        viewModel.PendingLabels.Select(label => label.LabelIndex).Should().Equal(1, 2, 4, 5);
+
+        viewModel.SourceRows[2].IsAssigned.Should().BeFalse();
+        viewModel.SourceRows[2].IsSelected = true;
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+
+        viewModel
+            .PendingLabels.Select(label => label.LabelIndex)
+            .Should()
+            .Equal(new[] { 1, 2, 4, 5, 6 }, "a later add must take the next unused index");
+    }
+
+    [Fact]
+    public async Task AddMasterLabel_ShouldBuildFiveLabelsOf192_WhenTwentyRowsOf48AreSplit()
+    {
+        var rows = Enumerable.Range(1, 20).Select(i => CreateRow($"{i}", weight: 48m)).ToList();
+        var viewModel = CreateViewModel(rows: rows);
+
+        for (var label = 0; label < 5; label++)
+        {
+            for (var row = label * 4; row < label * 4 + 4; row++)
+            {
+                viewModel.SourceRows[row].IsSelected = true;
+            }
+
+            await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+        }
+
+        viewModel.PendingLabels.Should().HaveCount(5, "twenty rows at four rows per label");
+        viewModel.PendingLabels.Should().OnlyContain(label => label.PieceQuantity == 192m);
+        viewModel.PendingLabels.Should().OnlyContain(label => label.SourceRowCount == 4);
+        viewModel
+            .PendingLabels.SelectMany(label => label.Rows)
+            .Select(row => row.SourceRowId)
+            .Should()
+            .OnlyHaveUniqueItems("no source row may appear in more than one master label");
+        viewModel.PendingLabels.SelectMany(label => label.Rows).Should().HaveCount(20);
+    }
+
+    [Fact]
+    public async Task Counts_ShouldTrackTheSplit_WhenRowsMoveIntoPendingLabels()
+    {
+        var viewModel = CreateViewModel(rows: Enumerable.Range(1, 6).Select(i => CreateRow($"{i}")).ToList());
+        viewModel.UnassignedCount.Should().Be(6);
+        viewModel.PendingCount.Should().Be(0);
+
+        viewModel.SourceRows[0].IsSelected = true;
+        viewModel.SourceRows[1].IsSelected = true;
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+
+        viewModel.UnassignedCount.Should().Be(4);
+        viewModel.PendingCount.Should().Be(1);
+
+        viewModel.RemovePendingLabelCommand.Execute(viewModel.PendingLabels[0]);
+
+        viewModel.UnassignedCount.Should().Be(6);
+        viewModel.PendingCount.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task SaveAndPrint_ShouldCallNeitherServiceNorLauncher_WhenNoCardsExist()
+    {
+        var masterLabelData = new Mock<IService_MasterLabelData>();
+        var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
+        var viewModel = CreateViewModel(
+            masterLabelData: masterLabelData,
+            labelViewLauncher: labelViewLauncher,
+            rows: new[] { CreateRow("1") }
+        );
+
+        await viewModel.SaveAndPrintCommand.ExecuteAsync(null);
+
+        masterLabelData.Verify(
+            service =>
+                service.SaveAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Model_MasterLabel>>()),
+            Times.Never
+        );
+        labelViewLauncher.Verify(
+            service => service.LaunchLabelAsync(It.IsAny<string>()),
+            Times.Never
+        );
+        viewModel.PendingLabels.Should().BeEmpty();
+    }
+
+    private static Model_MasterLabelSourceRow CreateRow(string loadNumber, decimal weight = 48m) =>
+        new()
+        {
+            Module = Module,
+            SourceRowId = $"TEST-{loadNumber}",
+            LoadNumber = loadNumber,
+            WeightQuantity = weight,
+            HeatLotNumber = $"TEST-LOT-{loadNumber}",
+            InitialLocation = "TEST-LOC",
+            PoNumber = "TEST-PO",
+            PartId = "TEST-PART",
+            Location = "TEST-LOC",
+            WorkDate = new DateOnly(2026, 12, 7),
+            OperatorEmployeeNumber = OperatorEmployeeNumber,
+        };
+
+    private static ViewModel_Shared_MasterLabelDialog CreateViewModel(
+        Mock<IService_MasterLabelData>? masterLabelData = null,
+        Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
+        IReadOnlyList<Model_MasterLabelSourceRow>? rows = null
+    )
+    {
+        var viewModel = new ViewModel_Shared_MasterLabelDialog(
+            (masterLabelData ?? new Mock<IService_MasterLabelData>()).Object,
+            (labelViewLauncher ?? new Mock<IService_LabelViewLauncher>()).Object
+        );
+        viewModel
+            .InitializeAsync(
+                Module,
+                OperatorEmployeeNumber,
+                OperatorName,
+                rows ?? Array.Empty<Model_MasterLabelSourceRow>(),
+                "C:\\labels\\master.lbl"
+            )
+            .GetAwaiter()
+            .GetResult();
+        return viewModel;
+    }
+}

@@ -1,5 +1,11 @@
 # Change Log
 
+## 2026-12-07 - Master Label field
+
+- The Receiving label paths page gains a `Master Label` field with `Browse...`, stored at user scope under `Receiving.UserLabels` / `MasterLabelPath`, with the system fallback `Receiving.Labels.MasterReceivingLabelPath`.
+- An empty value saves; a non-empty value must be an existing `.lbl` file.
+- Feature: `specs/019-master-label-print`.
+
 Last Updated: 2026-12-01
 
 ## 2026-12-01 - Convention remediation (specs 012, 014, 015)

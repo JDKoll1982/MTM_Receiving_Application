@@ -11,14 +11,18 @@ using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
 using MTM_Receiving_Application.Module_Core.Helpers.UI;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Core.Models.UI;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Receiving.Views;
+using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
+using MTM_Receiving_Application.Module_Shared.Views;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using InfoBarSeverity = MTM_Receiving_Application.Module_Core.Models.Enums.InfoBarSeverity;
 
@@ -37,6 +41,9 @@ public partial class ViewModel_Receiving_Workflow
     private readonly IService_Tool_LotMarking _lotMarking;
     private readonly IService_UserPreferences _userPreferencesService;
     private readonly IService_UserSessionManager _sessionManager;
+    private readonly IService_MySQL_Receiving? _mysqlService;
+    private readonly IService_SettingsLabelPathResolver? _labelPathResolver;
+    private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
@@ -370,7 +377,10 @@ public partial class ViewModel_Receiving_Workflow
         IService_Tool_LotMarking lotMarking,
         IService_UserPreferences userPreferencesService,
         IService_UserSessionManager sessionManager,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_MySQL_Receiving? mysqlService = null,
+        IService_SettingsLabelPathResolver? labelPathResolver = null,
+        View_Shared_MasterLabelDialog? masterLabelDialog = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -386,6 +396,9 @@ public partial class ViewModel_Receiving_Workflow
             userPreferencesService
             ?? throw new ArgumentNullException(nameof(userPreferencesService));
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
+        _mysqlService = mysqlService;
+        _labelPathResolver = labelPathResolver;
+        _masterLabelDialog = masterLabelDialog;
         _viewModelRegistry.Register(this);
         _workflowService.StepChanged += OnWorkflowStepChanged;
         _workflowService.StatusMessageRaised += (_, message) => ShowStatus(message);
@@ -958,6 +971,85 @@ public partial class ViewModel_Receiving_Workflow
             ReceivingSettingsKeys.Labels.MiniReceivingLabelPath,
             "Mini-Receiving Label"
         );
+    }
+
+    [RelayCommand]
+    private async Task OpenMasterLabelDialogAsync()
+    {
+        if (_masterLabelDialog is null || _mysqlService is null || _labelPathResolver is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var operatorEmployeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
+            if (operatorEmployeeNumber <= 0)
+            {
+                ShowStatus(
+                    "No signed-in operator. Sign in before printing a master label.",
+                    InfoBarSeverity.Warning
+                );
+                return;
+            }
+
+            var operatorName =
+                _sessionManager.CurrentSession?.User?.WindowsUsername ?? Environment.UserName;
+
+            var rowsResult = await _mysqlService.GetCurrentLabelDataAsync();
+            if (!rowsResult.IsSuccess)
+            {
+                ShowStatus(
+                    $"Could not load label rows: {rowsResult.ErrorMessage}",
+                    InfoBarSeverity.Error
+                );
+                return;
+            }
+
+            var rows = (rowsResult.Data ?? new List<Model_ReceivingLoad>())
+                .Where(load => load.EmployeeNumber == operatorEmployeeNumber)
+                .Select(
+                    load =>
+                        new Model_MasterLabelSourceRow
+                        {
+                            Module = "Receiving",
+                            SourceRowId = load.LoadID.ToString(),
+                            LoadNumber = load.LoadNumber.ToString(),
+                            WeightQuantity = load.WeightQuantity,
+                            HeatLotNumber = load.HeatLotNumber,
+                            InitialLocation = load.InitialLocation,
+                            PoNumber = load.PoNumber ?? string.Empty,
+                            PartId = load.PartID,
+                            Location = load.InitialLocation,
+                            WorkDate = DateOnly.FromDateTime(load.ReceivedDate),
+                            OperatorEmployeeNumber = load.EmployeeNumber,
+                        }
+                )
+                .ToList();
+
+            var pathResult = await _labelPathResolver.ResolveAsync(
+                Helper_MasterLabelPathRequest.ForReceiving()
+            );
+
+            var masterLabelPath = pathResult.IsSuccess ? pathResult.Data ?? string.Empty : string.Empty;
+
+            await _masterLabelDialog.ShowAsync(
+                "Receiving",
+                operatorEmployeeNumber,
+                operatorName,
+                rows,
+                masterLabelPath
+            );
+        }
+        catch (Exception ex)
+        {
+            _errorHandler.HandleException(
+                ex,
+                Enum_ErrorSeverity.Medium,
+                nameof(OpenMasterLabelDialogAsync),
+                nameof(ViewModel_Receiving_Workflow)
+            );
+        }
     }
 
     [RelayCommand]

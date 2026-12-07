@@ -38,6 +38,7 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
     private readonly IService_UserSessionManager _userSessionManager;
     private readonly IService_UserPrivileges _userPrivileges;
     private readonly IService_UserPreferences _userPreferences;
+    private readonly IService_MasterLabelData? _masterLabelData;
     private readonly List<Model_ReceivingLoad> _currentBatchLoads = new();
     private readonly WeakEventSource _stepChanged = new();
     private readonly WeakEventSource<string> _statusMessageRaised = new();
@@ -135,7 +136,8 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
         IService_ViewModelRegistry viewModelRegistry,
         IService_UserSessionManager userSessionManager,
         IService_UserPrivileges userPrivileges,
-        IService_UserPreferences userPreferences
+        IService_UserPreferences userPreferences,
+        IService_MasterLabelData? masterLabelData = null
     )
     {
         _sessionManager =
@@ -161,6 +163,7 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
             userPrivileges ?? throw new ArgumentNullException(nameof(userPrivileges));
         _userPreferences =
             userPreferences ?? throw new ArgumentNullException(nameof(userPreferences));
+        _masterLabelData = masterLabelData;
     }
 
     public async Task<bool> StartWorkflowAsync()
@@ -934,6 +937,29 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
         if (clearResult.IsSuccess)
         {
             _logger.LogInfo($"Clear Label Data succeeded. Rows moved: {clearResult.Data}");
+
+            if (_masterLabelData is not null)
+            {
+                var masterResult = await _masterLabelData.ClearAsync(
+                    "Receiving",
+                    employeeNumber,
+                    clearAllRows
+                );
+                if (!masterResult.IsSuccess)
+                {
+                    _logger.LogWarning(
+                        $"Label rows were cleared, but master labels were not: {masterResult.ErrorMessage}"
+                    );
+                    return new Model_LabelDataClearResult
+                    {
+                        LabelQueueCleared = false,
+                        ArchiveQueueCleared = false,
+                        ArchiveQueueError =
+                            $"Label rows were cleared, but master labels were not: {masterResult.ErrorMessage}",
+                    };
+                }
+            }
+
             return new Model_LabelDataClearResult
             {
                 LabelQueueCleared = true,

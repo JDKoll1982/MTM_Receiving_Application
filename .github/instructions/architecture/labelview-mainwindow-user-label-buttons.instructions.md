@@ -7,18 +7,19 @@ description: "MainWindow footer label-button behavior: user-scoped label path pe
 [DOC-META-START]
 - File Name: labelview-mainwindow-user-label-buttons.instructions.md
 - Description: MainWindow footer label-button behavior: user-scoped label path persistence, launch flow, edge cases, and extension rules.
-- Last Updated: 2026-08-28
+- Last Updated: 2026-12-07
 - Quick TOC:
   - Line 6: # MainWindow Label Buttons
-  - Line 8: ## Purpose
-  - Line 12: ## Current Buttons
-  - Line 17: ## Persistence Model
-  - Line 27: ## User Label Keys
-  - Line 39: ## Launch Workflow
-  - Line 47: ## Edge Cases
-  - Line 61: ## Important Behavior Split
-  - Line 67: ## Rules For Adding Dynamic Buttons
-  - Line 77: ## File Anchors
+  - Line 28: ## Purpose
+  - Line 32: ## Current Buttons
+  - Line 38: ## Persistence Model
+  - Line 48: ## User Label Keys
+  - Line 60: ## Launch Workflow
+  - Line 68: ## Edge Cases
+  - Line 82: ## Important Behavior Split
+  - Line 88: ## Rules For Adding Dynamic Buttons
+  - Line 98: ## Master Labels
+  - Line 112: ## File Anchors
 - Critical Notes: MainWindow footer buttons use user-scoped settings_personal keys; do not assume the same storage keys as system-scoped workflow commands.
 [DOC-META-END]
 -->
@@ -33,6 +34,7 @@ Keep the footer label-button feature consistent while adding future user-defined
 
 - MainWindow footer has 4 fixed buttons: Receiving, Mini-Receiving, Dunnage, Volvo.
 - Click handlers are in MainWindow.xaml.cs and all route through OpenLabelAsync.
+- Each action module also shows `Print Master Label` in its end-of-workflow area, and Volvo's row also carries `Print Label` bound to `OpenVolvoLabelCommand`. Volvo has no mini label.
 
 ## Persistence Model
 
@@ -48,13 +50,13 @@ Keep the footer label-button feature consistent while adding future user-defined
 
 - Receiving:
   - category: Receiving.UserLabels
-  - keys: ReceivingLabelPath, MiniReceivingLabelPath
+  - keys: ReceivingLabelPath, MiniReceivingLabelPath, MasterLabelPath
 - Dunnage:
   - category: Dunnage.UserLabels
-  - key: DunnageLabelPath
+  - keys: DunnageLabelPath, MasterLabelPath
 - Volvo:
   - category: Volvo.UserLabels
-  - key: VolvoLabelPath
+  - keys: VolvoLabelPath, MasterLabelPath
 
 ## Launch Workflow
 
@@ -94,6 +96,21 @@ Keep the footer label-button feature consistent while adding future user-defined
 - Never bypass services from UI; keep View -> service -> DAO flow.
 - Use stored procedures only for MySQL settings writes.
 
+## Master Labels
+
+- A master label combines several of an operator's current label rows into one printed label. It is built in the shared `View_Shared_MasterLabelDialog` and stored in `master_label_data`, which LabelView 2022 reads directly over ODBC.
+- The table has plain queryable columns only: no JSON, no blob, no foreign key, and no history table. Its column names and meanings are a published contract, so a rename is a breaking change to a printed label.
+- Two payload separators are fixed because LabelView splits on them:
+  - `lot_numbers`: one entry per row in selection order, joined with `|`. An empty lot leaves an empty entry.
+  - `row_data`: one record per row in selection order, joined with a newline and no trailing newline. Each record is `LoadNumber|WeightQuantity|HeatLotNumber|InitialLocation`.
+- Separator substitution: before joining, each value is trimmed and any literal `|`, carriage return or line feed inside it becomes one space, so a value can never split a record or a field. Commas are left alone because they are not separators.
+- Quantity text is written with invariant culture and `0.##`, so `48` stays `48` and `48.5` stays `48.5`. A locale decimal comma would break the field split.
+- Piece quantity is never operator-entered. It is exactly the sum of the selected rows' `WeightQuantity`, shown as a computed total on the pending card, and the dialog never renders the pipe lot string or the newline row text.
+- Writes go through `sp_MasterLabelData_Insert`; reads through `sp_MasterLabelData_GetByOperator`; clearing through `sp_MasterLabelData_ClearByOperator`. A multi-label save is one connection and one transaction.
+- Path order for the master label file: settings-page footer button, then the user-scoped `MasterLabelPath`, then the system-scoped fallback (`Receiving.Labels.MasterReceivingLabelPath`, `Dunnage.Labels.MasterDunnageLabelPath`, `Volvo.Labels.MasterVolvoLabelPath`). An empty result still saves the rows and reports that the file is not configured.
+- The footer tier must be a master-specific button id (`receiving-master`, `dunnage-master`, `volvo-master`), never the ordinary `receiving` / `dunnage` / `volvo` id: those footer buttons hold the normal Print Label file, so reusing them would print the wrong label. `Helper_MasterLabelPathRequest` in `Module_Settings.Core` builds the request so the three modules cannot drift.
+- Clearing a module's label data also clears that module's master labels: the operator's own rows for the ordinary clear, and every operator's for the clear-everything form. Each module's existing authorization gate runs first and is unchanged.
+
 ## File Anchors
 
 - MainWindow launch handlers: MainWindow.xaml.cs
@@ -105,3 +122,10 @@ Keep the footer label-button feature consistent while adding future user-defined
 - DAO + SQL procedures:
   - Module_Settings.Core/Data/Dao_SettingsCoreUser.cs
   - Database/Database_Deployment/Sql_Files/StoredProcedures/Settings/sp_SettingsCore.sql
+- Master label:
+  - Module_Core/Data/Dao_MasterLabelData.cs
+  - Module_Core/Helpers/Master/Helper_MasterLabelPayload.cs
+  - Module_Shared/Views/View_Shared_MasterLabelDialog.xaml
+  - Module_Settings.Core/Services/Service_SettingsLabelPathResolver.cs
+  - Database/Database_Deployment/Sql_Files/Schemas/53_Table_master_label_data.sql
+  - Database/Database_Deployment/Sql_Files/StoredProcedures/Master/

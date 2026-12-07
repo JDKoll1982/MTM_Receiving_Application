@@ -38,11 +38,17 @@ public sealed class ClearLabelDataCommandHandlerTests
 
         var userPrivilegesMock = new Mock<IService_UserPrivileges>();
 
+        var masterLabelDataMock = new Mock<IService_MasterLabelData>();
+        masterLabelDataMock
+            .Setup(service => service.ClearAsync("Volvo", 6229, false))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
         var handler = new ClearLabelDataCommandHandler(
             daoMock.Object,
             authMock.Object,
             sessionManagerMock.Object,
-            userPrivilegesMock.Object
+            userPrivilegesMock.Object,
+            masterLabelDataMock.Object
         );
 
         var result = await handler.Handle(
@@ -67,7 +73,8 @@ public sealed class ClearLabelDataCommandHandlerTests
             daoMock.Object,
             authMock.Object,
             new Mock<IService_UserSessionManager>().Object,
-            new Mock<IService_UserPrivileges>().Object
+            new Mock<IService_UserPrivileges>().Object,
+            new Mock<IService_MasterLabelData>().Object
         );
 
         var result = await handler.Handle(new ClearLabelDataCommand(), CancellationToken.None);
@@ -111,7 +118,8 @@ public sealed class ClearLabelDataCommandHandlerTests
             daoMock.Object,
             authMock.Object,
             sessionManagerMock.Object,
-            userPrivilegesMock.Object
+            userPrivilegesMock.Object,
+            new Mock<IService_MasterLabelData>().Object
         );
 
         var result = await handler.Handle(

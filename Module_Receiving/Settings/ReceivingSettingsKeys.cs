@@ -9,6 +9,7 @@ public static class ReceivingSettingsKeys
     {
         public const string ReceivingLabelPath = "Receiving.Labels.ReceivingLabelPath";
         public const string MiniReceivingLabelPath = "Receiving.Labels.MiniReceivingLabelPath";
+        public const string MasterReceivingLabelPath = "Receiving.Labels.MasterReceivingLabelPath";
     }
 
     public static class UserLabels
@@ -16,6 +17,7 @@ public static class ReceivingSettingsKeys
         public const string Category = "Receiving.UserLabels";
         public const string ReceivingLabelPath = "ReceivingLabelPath";
         public const string MiniReceivingLabelPath = "MiniReceivingLabelPath";
+        public const string MasterLabelPath = "MasterLabelPath";
     }
 
     public static class UiText

@@ -73,5 +73,16 @@
             HorizontalContentAlignment="Stretch"
             VerticalContentAlignment="Stretch"
             Visibility="{x:Bind ViewModel.IsEditModeVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        <!--  Overlay action on the Review step: the shell draws the page's other actions.  -->
+        <Button
+            Margin="0,0,16,16"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            AutomationProperties.Name="Print Master Label"
+            Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}"
+            Content="Print Master Label"
+            Style="{StaticResource AccentButtonStyle}"
+            Visibility="{x:Bind ViewModel.IsReviewVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
     </Grid>
 </Page>

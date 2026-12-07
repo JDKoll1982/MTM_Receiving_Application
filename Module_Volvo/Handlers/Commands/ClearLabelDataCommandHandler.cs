@@ -21,12 +21,14 @@ public class ClearLabelDataCommandHandler
     private readonly IService_VolvoAuthorization _authService;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_UserPrivileges _userPrivileges;
+    private readonly IService_MasterLabelData _masterLabelData;
 
     public ClearLabelDataCommandHandler(
         IDao_VolvoGeneratedLabelData generatedLabelDataDao,
         IService_VolvoAuthorization authService,
         IService_UserSessionManager sessionManager,
-        IService_UserPrivileges userPrivileges
+        IService_UserPrivileges userPrivileges,
+        IService_MasterLabelData masterLabelData
     )
     {
         _generatedLabelDataDao =
@@ -34,6 +36,8 @@ public class ClearLabelDataCommandHandler
         _authService = authService ?? throw new ArgumentNullException(nameof(authService));
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         _userPrivileges = userPrivileges ?? throw new ArgumentNullException(nameof(userPrivileges));
+        _masterLabelData =
+            masterLabelData ?? throw new ArgumentNullException(nameof(masterLabelData));
     }
 
     public async Task<Model_Dao_Result<int>> Handle(
@@ -105,6 +109,18 @@ public class ClearLabelDataCommandHandler
             {
                 return Model_Dao_Result_Factory.Failure<int>(
                     result.ErrorMessage ?? "Clear label data failed"
+                );
+            }
+
+            var masterResult = await _masterLabelData.ClearAsync(
+                "Volvo",
+                employeeNumber,
+                request.ClearAllRows
+            );
+            if (!masterResult.IsSuccess)
+            {
+                return Model_Dao_Result_Factory.Failure<int>(
+                    $"Label rows were cleared, but master labels were not: {masterResult.ErrorMessage}"
                 );
             }
 

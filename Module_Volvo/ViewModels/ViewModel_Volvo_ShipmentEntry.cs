@@ -14,9 +14,12 @@ using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Reporting.Contracts;
+using MTM_Receiving_Application.Module_Settings.Core.Helpers;
+using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Volvo.Contracts;
 using MTM_Receiving_Application.Module_Volvo.Models;
@@ -44,6 +47,8 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     private readonly Views.View_Volvo_GeneratedLabelDataDialog? _generatedLabelDataDialog;
     private readonly IService_Window _windowService;
     private readonly IService_UserSessionManager _sessionManager;
+    private readonly Module_Settings.Core.Interfaces.IService_SettingsLabelPathResolver? _labelPathResolver;
+    private readonly Module_Shared.Views.View_Shared_MasterLabelDialog? _masterLabelDialog;
 
     // Public accessors for code-behind dialog
     public IService_ErrorHandler ErrorHandler => _errorHandler;
@@ -64,7 +69,9 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         IService_Window windowService,
         IService_UserSessionManager sessionManager,
         IService_Notification notificationService,
-        Views.View_Volvo_GeneratedLabelDataDialog? generatedLabelDataDialog = null
+        Views.View_Volvo_GeneratedLabelDataDialog? generatedLabelDataDialog = null,
+        Module_Settings.Core.Interfaces.IService_SettingsLabelPathResolver? labelPathResolver = null,
+        Module_Shared.Views.View_Shared_MasterLabelDialog? masterLabelDialog = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -81,6 +88,8 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             recipientSettings ?? throw new ArgumentNullException(nameof(recipientSettings));
         _volvoSettings = volvoSettings ?? throw new ArgumentNullException(nameof(volvoSettings));
         _generatedLabelDataDialog = generatedLabelDataDialog;
+        _labelPathResolver = labelPathResolver;
+        _masterLabelDialog = masterLabelDialog;
         _windowService = windowService;
         _sessionManager = sessionManager;
 
@@ -940,6 +949,85 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             }
 
             RefreshCommandStates();
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenMasterLabelDialogAsync()
+    {
+        if (_masterLabelDialog is null || _labelPathResolver is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var operatorEmployeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
+            if (operatorEmployeeNumber <= 0)
+            {
+                StatusMessage = "No signed-in operator. Sign in before printing a master label.";
+                return;
+            }
+
+            var operatorName =
+                _sessionManager.CurrentSession?.User?.WindowsUsername ?? Environment.UserName;
+
+            var rowsResult = await _mediator.Send(new GetVolvoGeneratedLabelDataQuery());
+            if (!rowsResult.IsSuccess)
+            {
+                StatusMessage = $"Could not load generated label rows: {rowsResult.ErrorMessage}";
+                return;
+            }
+
+            var ownRows = (rowsResult.Data ?? new List<Model_VolvoGeneratedLabelData>())
+                .Where(row => row.EmployeeNumber == operatorEmployeeNumber)
+                .ToList();
+
+            var poNumberByShipment = new Dictionary<int, string>();
+            foreach (var shipmentId in ownRows.Select(row => row.ShipmentId).Distinct())
+            {
+                var detail = await _mediator.Send(new GetShipmentDetailQuery { ShipmentId = shipmentId });
+                poNumberByShipment[shipmentId] = detail.IsSuccess
+                    ? detail.Data?.Shipment.PONumber ?? string.Empty
+                    : string.Empty;
+            }
+
+            var rows = ownRows.ConvertAll(row => new Model_MasterLabelSourceRow
+                {
+                    Module = "Volvo",
+                    SourceRowId = row.Id.ToString(),
+                    LoadNumber = string.Empty,
+                    WeightQuantity = row.Quantity,
+                    HeatLotNumber = string.Empty,
+                    InitialLocation = string.Empty,
+                    PoNumber = poNumberByShipment.TryGetValue(row.ShipmentId, out var poNumber)
+                        ? poNumber
+                        : string.Empty,
+                    PartId = row.PartNumber,
+                    Location = string.Empty,
+                    WorkDate = DateOnly.FromDateTime(row.ShipmentDate),
+                    OperatorEmployeeNumber = operatorEmployeeNumber,
+                });
+
+            var pathResult = await _labelPathResolver.ResolveAsync(
+                Helper_MasterLabelPathRequest.ForVolvo()
+            );
+
+            await _masterLabelDialog.ShowAsync(
+                "Volvo",
+                operatorEmployeeNumber,
+                operatorName,
+                rows,
+                pathResult.IsSuccess ? pathResult.Data ?? string.Empty : string.Empty
+            );
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogErrorAsync(
+                $"Error opening the master label dialog: {ex.Message}",
+                ex
+            );
+            StatusMessage = "The master label dialog could not be opened.";
         }
     }
 

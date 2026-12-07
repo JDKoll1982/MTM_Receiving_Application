@@ -10,6 +10,12 @@
 
 # Change Log
 
+## 2026-12-07 - Print Master Label
+
+- New `Print Master Label` action on the Review step. It opens the shared master label dialog with the signed-in operator's active Dunnage rows.
+- `ClearLabelDataAsync` now clears that operator's Dunnage master labels after the label clear succeeds, and every operator's when the clear-everything form runs. The existing gate is unchanged.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-04 - Date range flyout on the shared control
 
 - The filter-date flyout in `View_Dunnage_EditModeView` now hosts `Control_Shared_DateRangeFlyout` instead of its own copy of the pickers.

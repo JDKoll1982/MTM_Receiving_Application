@@ -10,6 +10,12 @@
 
 # Change Log
 
+## 2026-12-07 - Print Master Label
+
+- New `Print Master Label` action on the completion label panel. It opens the shared master label dialog with the signed-in operator's current Receiving rows, after resolving the master label path (footer button, user key, system fallback).
+- `ResetLabelDataAsync` now clears that operator's Receiving master labels after the label queue clear succeeds; its clear-everything form clears every operator's Receiving master rows. The existing Admin/Developer gate is unchanged.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-04 - Date range flyout on the shared control
 
 - The filter-date flyout in `View_Receiving_EditMode` now hosts `Control_Shared_DateRangeFlyout` instead of its own copy of the pickers.

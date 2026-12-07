@@ -10,6 +10,14 @@
 
 # Change Log
 
+## 2026-12-07 - Shared master label dialog
+
+- One `View_Shared_MasterLabelDialog` serves Receiving, Dunnage and Volvo. It is a `DevWinUI.WindowedContentDialog` whose surface is a `ContentTemplate` over `ViewModel_Shared_MasterLabelDialog`, because the dialog root is not a `FrameworkElement` and page-root `x:Bind` is rejected there.
+- Row selection uses one `DevWinUI.CheckBoxWithDescriptionControl` per source row, each pending label is a `DevWinUI.Card` with a remove action, `Save & Print` is a `DevWinUI.ProgressButton` with a `DevWinUI.LoadingIndicator`, and results surface through `DevWinUI.GrowlHost`.
+- Piece quantity is a read-only total of the rows' `WeightQuantity`. There is no quantity input, and the pipe lot string and the newline row text never reach the visual tree; they exist for LabelView only.
+- Label indices count up from 1 per session and never renumber. Removing a card releases its rows.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-04 - Shared date range controls
 
 - Added `Views/Controls/Control_Shared_DateRangeRow`, the one date range row in the app: an optional caption above each box, two boxes that stretch to the width they are given, and a `to` connector centred in the auto middle column with equal gaps either side.

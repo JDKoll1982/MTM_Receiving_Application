@@ -10,6 +10,14 @@
 
 # Change Log
 
+## 2026-12-07 - Master label persistence and payload
+
+- New `Model_MasterLabel` and `Model_MasterLabelSourceRow`, `IDao_MasterLabelData` and `IService_MasterLabelData`.
+- New instance DAO `Dao_MasterLabelData` over `sp_MasterLabelData_Insert`, `sp_MasterLabelData_GetByOperator` and `sp_MasterLabelData_ClearByOperator`. `InsertManyAsync` writes every pending label in one connection and transaction and rolls back on the first failure.
+- New `Service_MasterLabelData`. It never throws: a failure is logged and returned as a `Model_Dao_Result`.
+- New `Helper_MasterLabelPayload`, the LabelView contract: lot numbers joined with a pipe, one record per row joined with a newline and no trailing newline, fields in `LoadNumber|WeightQuantity|HeatLotNumber|InitialLocation` order, quantity written with invariant culture and `0.##`, and a pipe, carriage return or line feed inside a value replaced with one space. Commas are left alone.
+- Feature: `specs/019-master-label-print`.
+
 ## 2026-12-01 - Private field naming
 
 - Renamed 41 private fields to the repo naming rule: `_camelCase` for an instance field, `s_camelCase` for a static field.
