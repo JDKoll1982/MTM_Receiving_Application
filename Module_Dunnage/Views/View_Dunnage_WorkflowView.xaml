@@ -17,6 +17,10 @@
         by the shared shell action bar, so this page draws no navigation row of its own.
     -->
     <Grid Margin="16,12,16,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <views:View_Dunnage_Dialog_ImagePartSearch
             x:Name="ImagePartSearchView"
             HorizontalAlignment="Stretch"
@@ -73,5 +77,31 @@
             HorizontalContentAlignment="Stretch"
             VerticalContentAlignment="Stretch"
             Visibility="{x:Bind ViewModel.IsEditModeVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+        <!--  End of the walk: the operator can open either label file before saving.  -->
+        <StackPanel
+            Grid.Row="1"
+            Margin="0,12,0,0"
+            HorizontalAlignment="Center"
+            Orientation="Horizontal"
+            Spacing="8"
+            Visibility="{x:Bind ViewModel.IsReviewVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Button
+                AutomationProperties.Name="Print the non-inventoried label in LabelView"
+                Command="{x:Bind ViewModel.OpenDunnageLabelCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
+                    <TextBlock Text="Print Label" />
+                </StackPanel>
+            </Button>
+            <Button
+                AutomationProperties.Name="Print the mini non-inventoried label in LabelView"
+                Command="{x:Bind ViewModel.OpenMiniDunnageLabelCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
+                    <TextBlock Text="Print Mini Label" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
     </Grid>
 </Page>

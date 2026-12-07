@@ -18,6 +18,7 @@ using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_Receiving_Application.Module_Settings.Core.Models;
 
 namespace MTM_Receiving_Application.Module_Dunnage.ViewModels;
 
@@ -37,6 +38,26 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly IService_UserPreferences _userPreferencesService;
     private readonly IService_Help _shellHelpService;
     private readonly IService_UserSessionManager _sessionManager;
+    private readonly IService_SettingsLabelPathResolver _labelPathResolver;
+
+    private static readonly Model_LabelPathSource s_dunnageLabelSource = new()
+    {
+        ButtonId = "dunnage",
+        UserCategory = DunnageSettingsKeys.UserLabels.Category,
+        UserKey = DunnageSettingsKeys.UserLabels.DunnageLabelPath,
+        SystemCategory = "Dunnage",
+        SystemKey = DunnageSettingsKeys.Labels.DunnageLabelPath,
+    };
+
+    private static readonly Model_LabelPathSource s_miniDunnageLabelSource = new()
+    {
+        ButtonId = "mini-dunnage",
+        ButtonLabel = "Mini Dunnage Label",
+        UserCategory = DunnageSettingsKeys.UserLabels.Category,
+        UserKey = DunnageSettingsKeys.UserLabels.MiniDunnageLabelPath,
+        SystemCategory = "Dunnage",
+        SystemKey = DunnageSettingsKeys.Labels.MiniDunnageLabelPath,
+    };
 
     public ViewModel_Dunnage_WorkFlowViewModel(
         IService_DunnageWorkflow workflowService,
@@ -49,7 +70,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         IService_Dispatcher dispatcherService,
         IService_UserPreferences userPreferencesService,
         IService_Help helpService,
-        IService_UserSessionManager sessionManager
+        IService_UserSessionManager sessionManager,
+        IService_SettingsLabelPathResolver labelPathResolver
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -61,6 +83,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _userPreferencesService = userPreferencesService;
         _shellHelpService = helpService;
         _sessionManager = sessionManager;
+        _labelPathResolver = labelPathResolver;
         _workflowService.StepChanged += OnWorkflowStepChanged;
         _workflowService.NavigationLockChanged += OnNavigationLockChanged;
         _workflowService.CurrentSession.PropertyChanged += OnCurrentSessionPropertyChanged;
@@ -413,12 +436,13 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     #region Commands
 
     [RelayCommand]
-    private async Task OpenDunnageLabelAsync()
-    {
-        await OpenLabelAsync(DunnageSettingsKeys.Labels.DunnageLabelPath, "Non-Inventoried Label");
-    }
+    private Task OpenDunnageLabelAsync() => OpenLabelAsync(s_dunnageLabelSource, "Dunnage Label");
 
-    private async Task OpenLabelAsync(string settingsKey, string labelName)
+    [RelayCommand]
+    private Task OpenMiniDunnageLabelAsync() =>
+        OpenLabelAsync(s_miniDunnageLabelSource, "Mini Dunnage Label");
+
+    private async Task OpenLabelAsync(Model_LabelPathSource source, string labelName)
     {
         var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
         if (string.IsNullOrWhiteSpace(executablePath))
@@ -430,7 +454,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
             return;
         }
 
-        var labelPath = await _dunnageSettings.GetStringAsync(settingsKey);
+        var labelPath = await _labelPathResolver.ResolveAsync(source);
         if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
         {
             await RedirectToSettingsPageAsync(

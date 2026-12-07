@@ -124,7 +124,8 @@ public sealed class ViewModel_Dunnage_ShellDefaultModeTests
             CreateDispatcherMock().Object,
             preferences.Object,
             new Mock<IService_Help>().Object,
-            sessionManager.Object
+            sessionManager.Object,
+            new Mock<IService_SettingsLabelPathResolver>().Object
         );
 
         await Task.Delay(25);

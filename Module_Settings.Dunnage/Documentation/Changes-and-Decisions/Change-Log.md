@@ -2,13 +2,18 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 8-10: ## 2026-12-01 - Removed one orphaned step handler
+  - Line 14-17: ## 2026-12-07 - Mini non-inventoried label path field
+  - Line 18-23: ## 2026-12-01 - Removed one orphaned step handler
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-07 - Mini non-inventoried label path field
+
+- The label path page gained a `Mini Non-Inventoried Label` field with its own Browse button, loaded and saved with the main path. It writes `Dunnage.UserLabels/MiniDunnageLabelPath`, which the Dunnage `Print Mini Label` action reads.
 
 ## 2026-12-01 - Removed one orphaned step handler
 

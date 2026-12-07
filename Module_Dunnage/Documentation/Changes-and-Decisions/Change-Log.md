@@ -2,13 +2,27 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-04
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 13-18: ## 2026-12-04 - Date range flyout on the shared control
+  - Line 14-19: ## 2026-12-07 - Print Label and Print Mini Label at the review step
+  - Line 20-25: ## 2026-12-07 - Image part search: 3 x 5 card grid and faster thumbnails
+  - Line 19-25: ## 2026-12-04 - Date range flyout on the shared control
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-07 - Print Label and Print Mini Label at the review step
+
+- The end of the guided walk (Review & Save) now shows `Print Label` and `Print Mini Label`, always visible rather than gated on a save.
+- Both resolve through `IService_SettingsLabelPathResolver`: the operator's footer button (Dunnage / Mini Dunnage Label), then `Dunnage.UserLabels/*`, then `Dunnage.Labels/*`. The old command read only the system key, which no screen writes.
+- New user-scoped key `MiniDunnageLabelPath` and system key `Dunnage.Labels.MiniDunnageLabelPath`, with a `Mini Non-Inventoried Label` field on the Dunnage label-path settings page.
+
+## 2026-12-07 - Image part search: 3 x 5 card grid and faster thumbnails
+
+- The Search Parts by Image page now lays out three columns by five rows instead of two rows of up to eight. Each card takes a third of the page width, the grid keeps its 3:5 shape, and a page taller than the viewport scrolls vertically.
+- The card image area no longer caps at 88 px, so the picture fills the larger card, and changing page or filter returns the grid to the top.
+- Card images now decode straight to a 512 px thumbnail and are cached on the part once built. Previously every binding evaluation decoded the full-resolution photo again, which is why the cards stayed blank until the page was left and re-opened.
 
 ## 2026-12-04 - Date range flyout on the shared control
 

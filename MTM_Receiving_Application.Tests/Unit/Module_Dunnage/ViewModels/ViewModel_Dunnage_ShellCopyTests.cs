@@ -114,7 +114,8 @@ public sealed class ViewModel_Dunnage_ShellCopyTests
             dispatcher.Object,
             new Mock<IService_UserPreferences>().Object,
             new Mock<IService_Help>().Object,
-            new Mock<IService_UserSessionManager>().Object
+            new Mock<IService_UserSessionManager>().Object,
+            new Mock<IService_SettingsLabelPathResolver>().Object
         );
 
         viewModel.AttachShellActionHosts(

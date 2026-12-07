@@ -31,6 +31,26 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
 
     public async Task<string> GetDunnageLabelPathAsync()
     {
+        return await GetUserLabelPathAsync(DunnageSettingsKeys.UserLabels.DunnageLabelPath);
+    }
+
+    public async Task<string> GetMiniDunnageLabelPathAsync()
+    {
+        return await GetUserLabelPathAsync(DunnageSettingsKeys.UserLabels.MiniDunnageLabelPath);
+    }
+
+    public async Task SaveDunnageLabelPathAsync(string path)
+    {
+        await SaveUserLabelPathAsync(DunnageSettingsKeys.UserLabels.DunnageLabelPath, path);
+    }
+
+    public async Task SaveMiniDunnageLabelPathAsync(string path)
+    {
+        await SaveUserLabelPathAsync(DunnageSettingsKeys.UserLabels.MiniDunnageLabelPath, path);
+    }
+
+    private async Task<string> GetUserLabelPathAsync(string settingKey)
+    {
         try
         {
             var userId = GetCurrentUserId();
@@ -46,7 +66,7 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
             var result = await _userSettingsDao.GetByKeyAsync(
                 userId,
                 DunnageSettingsKeys.UserLabels.Category,
-                DunnageSettingsKeys.UserLabels.DunnageLabelPath
+                settingKey
             );
 
             if (result.IsSuccess && result.Data != null)
@@ -59,7 +79,7 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
         catch (Exception ex)
         {
             _logger.LogError(
-                $"Error retrieving user Dunnage label path: {ex.Message}",
+                $"Error retrieving user Dunnage label path '{settingKey}': {ex.Message}",
                 ex,
                 nameof(Service_DunnageUserLabelSettings)
             );
@@ -67,7 +87,7 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
         }
     }
 
-    public async Task SaveDunnageLabelPathAsync(string path)
+    private async Task SaveUserLabelPathAsync(string settingKey, string path)
     {
         try
         {
@@ -86,21 +106,21 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
             await _userSettingsDao.UpsertAsync(
                 userId,
                 DunnageSettingsKeys.UserLabels.Category,
-                DunnageSettingsKeys.UserLabels.DunnageLabelPath,
+                settingKey,
                 path ?? string.Empty,
                 "string",
                 username
             );
 
             _logger.LogInfo(
-                $"Saved user Dunnage label path for user {userId}",
+                $"Saved user Dunnage label path '{settingKey}' for user {userId}",
                 nameof(Service_DunnageUserLabelSettings)
             );
         }
         catch (Exception ex)
         {
             _logger.LogError(
-                $"Error saving user Dunnage label path: {ex.Message}",
+                $"Error saving user Dunnage label path '{settingKey}': {ex.Message}",
                 ex,
                 nameof(Service_DunnageUserLabelSettings)
             );
