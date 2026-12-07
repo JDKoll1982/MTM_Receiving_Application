@@ -1,269 +1,169 @@
 # C#/XAML Dependency Graph — False Findings Report (MTM_Receiving_Application)
 
-Last Updated: 2026-12-07
+Last Updated: 2026-12-07 (re-validated after the extension was rebuilt at 06:16)
 
 Validation of the extension's three features (Dependency, Conventions, Workflow Logic) against
 the actual `MTM_Receiving_Application` working tree. Root-cause investigation of the extension
 was deliberately not carried out; this report records **where** a claim does not match the code.
 
 - Repository: `C:\Users\johnk\Source\repos\MTM_Receiving_Application`
-- Extension: `mtm-local.csharp-xaml-graph-0.8.2`
-- Snapshot: `1430` files analysed (`1274` `.cs`, `156` `.xaml`), generated `2026-12-07T11:23:26Z`
+- Extension: `mtm-local.csharp-xaml-graph-0.8.2`, rebuilt and reinstalled 2026-12-07 06:16
+- First run: `1430` files (`1274` `.cs`, `156` `.xaml`), generated `2026-12-07T11:23:26Z`
+- Re-run: same file set, generated `2026-12-07T12:19:22Z`
 - Scope: this is the Receiving report. `MTM_Waitlist` and `MTM_WIP` produced their own
-  false-findings reports, so the `-RECEIVING` suffix keeps the three apart. The same bytes are
-  kept in the extension repo root and at this workspace root.
-
-## Scope and Commands
-
-| Purpose | Command |
-| --- | --- |
-| All three features in one payload | `node out/query.js . --validate-all` |
-| Dependency findings (full list) | `node out/query.js . --findings --limit 500` |
-| Convention violations (full list) | `node out/query.js . --conventions --limit 500` |
-| Workflow entry points (capped at 300) | `node out/query.js . --workflows --start-kind UI` / `Command` / `Lifecycle` |
-| Workflow trace | `node out/query.js . --sequence <id>` |
-| Risk spots | `node out/query.js . --risks` |
-
-Extension summary for this run: 1430 files analysed (1274 `.cs`, 156 `.xaml`),
-210 dependency findings, 219 convention violations, 707 workflow entry points,
-2 risk spots.
+  false-findings reports, so the `-RECEIVING` suffix keeps the three apart.
 
 ## Summary
 
-| Feature | Findings checked | False findings | Notes |
-| --- | --- | --- | --- |
-| Dependency | 210 of 210 | 200 | 199 of 206 `unused-type` rows are xUnit test classes; 1 more is a MediatR handler resolved by assembly scan |
-| Conventions | 219 of 219 | 217 | Every rule that fired produced at least one false row; 2 further rows are documented accepted deviations |
-| Workflow Logic | 707 entry points + 2 risk spots | 8 | 4 entry points are not commands; 2 risk spots are deliberate best-effort catches; 2 sampled traces contain non-call steps or omit real calls |
+| Feature | First run | Reported false then | Re-run | False now | Fixed |
+| --- | --- | --- | --- | --- | --- |
+| Dependency | 210 findings | 200 | 10 findings | **0** | 200 |
+| Conventions | 219 violations | 217 | 55 violations | **46** (plus 1 deliberate) | 164 |
+| Workflow entry points | 707 | 4 | 743 | **0** | 4 |
+| Workflow risk spots | 2 | 2 | 0 | **0** | 2 |
+| Workflow trace steps | 3 sampled traces wrong | 2 traces | sampled 133 traces | **58 traces still carry a wrong step** | 1 of 3 sampled traces fully fixed |
 
-Each false row below was checked against the referenced file and line in the repository.
-No attempt was made to explain why the extension behaved this way.
+All 10 dependency findings that remain were verified in the first run as true, and were
+re-checked in this run. The 46 convention rows that remain false are one rule
+(`mvvm.thin-codebehind` view mechanics) plus the two documented `PaneDisplayMode` deviations.
+The remaining workflow defect is confined to trace steps: duplicate steps and BCL members.
 
 ## Dependency
 
-### Category 1 — `unused-type` on xUnit test classes (199 rows)
+### Fixed in this build
 
-199 of the 206 `unused-type` findings point at classes inside
-`MTM_Receiving_Application.Tests`. All 199 were checked: 198 carry `[Fact]`/`[Theory]`
-attributes and 1 is a `[ModuleInitializer]`. None is dead code, and the extension's own
-detail text contradicts itself — it says "Test projects are excluded from the analysis"
-while the run analysed 1274 C# files, which is exactly the 1038 application files plus
-236 test files.
+All 200 rows the first report listed are gone. Spot-checked against the re-run payload:
 
-| Field | Value |
-| --- | --- |
-| Feature | Dependency |
-| Rule / Kind | `unused-type` |
-| Target / Symbol | e.g. `MTM_Receiving_Application.Tests.Unit.Conventions.ConventionGuardTests`, `...Tests.Unit.Module_Receiving.Data.Dao_ReceivingLoadTests`, `...Tests.LiveChartsTestInitializer` |
-| Location | e.g. `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs:18`, `MTM_Receiving_Application.Tests/LiveChartsTestInitializer.cs:12` |
-| Extension Claimed | "…is never referenced. Nothing in the analysed files refers to it, by type name or by edge." |
-| Actual Codebase | xUnit discovers test classes by reflection; there is intentionally no reference to them. `LiveChartsTestInitializer` runs through `[ModuleInitializer]` at assembly load. |
+| Former false category | Rows | Now |
+| --- | --- | --- |
+| `unused-type` on xUnit test classes | 199 | Not reported. `summary.dependency.csharpFiles` still counts 1274 files, but test projects are analysed and excluded from findings. |
+| `unused-type` on `RemovePartFromShipmentCommandHandler` | 1 | Not reported. MediatR handlers resolved by `RegisterServicesFromAssembly` are treated as used. |
 
-Representative rows (all 199 share the same shape):
+### Remaining 10 findings — all verified true
 
-| File:line | Class |
-| --- | --- |
-| `MTM_Receiving_Application.Tests/Unit/Module_Core/Behaviors/Behavior_TextBoxCharacterCasingTests.cs:7` | `Behavior_TextBoxCharacterCasingTests` |
-| `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs:18` | `ConventionGuardTests` |
-| `MTM_Receiving_Application.Tests/Integration/Database/DunnageSeedIdempotencyIntegrationTests.cs:23` | `DunnageSeedIdempotencyIntegrationTests` |
-| `MTM_Receiving_Application.Tests/Unit/Module_Volvo/Handlers/ClearLabelDataCommandHandlerTests.cs:12` | `ClearLabelDataCommandHandlerTests` |
-| `MTM_Receiving_Application.Tests/LiveChartsTestInitializer.cs:12` | `LiveChartsTestInitializer` (`[ModuleInitializer]`) |
-
-Distribution of the 199 rows (each row verified to be a test class):
-
-| Test folder | Rows |
-| --- | --- |
-| `Unit/Module_Receiving` | 52 |
-| `Unit/Module_Dunnage` | 26 |
-| `Unit/Module_ShipRec_Tools` | 23 |
-| `Unit/Module_Core` | 14 |
-| `Integration/Database` | 10 |
-| Other `Unit/*` and `Integration/*` folders | 74 |
-
-### Category 2 — `unused-type` on a MediatR handler (1 row)
-
-| Field | Value |
-| --- | --- |
-| Feature | Dependency |
-| Rule / Kind | `unused-type` |
-| Target / Symbol | `MTM_Receiving_Application.Module_Volvo.Handlers.Commands.RemovePartFromShipmentCommandHandler` |
-| Location | `Module_Volvo/Handlers/Commands/RemovePartFromShipmentCommandHandler.cs:13` |
-| Extension Claimed | "…is never referenced. Nothing in the analysed files refers to it, by type name or by edge." |
-| Actual Codebase | `Infrastructure/DependencyInjection/CqrsInfrastructureExtensions.cs:26` calls `cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly())`, so MediatR binds the handler to `IRequestHandler<RemovePartFromShipmentCommand, Model_Dao_Result>`. `ViewModel_Volvo_ShipmentEntry.cs:664` creates `new RemovePartFromShipmentCommand` and sends it through `IMediator`. The handler type name never needs to appear as a reference. |
-
-### Verified as true (not reported as false)
-
-- `cycle` f1 — `Model_Tool_DunnageBook_Entry.Group` and
-  `Model_Tool_DunnageBook_TypeGroup.Entries` do reference each other
-  (`Module_ShipRec_Tools/Models/Model_Tool_DunnageBook_Entry.cs:22`,
-  `Module_ShipRec_Tools/Models/Model_Tool_DunnageBook_TypeGroup.cs:24`).
-- `cycle` f2 — `Model_ReconciliationProofContext.ToGroup()` builds a
-  `Model_ReconciliationGroup`, `Model_ReconciliationGroup.Findings` holds
-  `Model_ReconciliationFinding`, and `Model_ReconciliationFinding.ProofContext` points back
-  (`Module_Reconciliation/Models/Model_ReconciliationFinding.cs:129`).
-- `unused-member` f210 — `GetCommonDateTextValue`
-  (`Module_Reporting/Models/Model_ReportingPreviewModuleCard.cs:827`) has no caller anywhere
-  in the repository.
-- `unused-type` — the remaining 6 application rows have no reference in any `.cs`, `.xaml`
-  or `.json` file: `Model_Application_Variables`, `Model_AppSettings`,
-  `Model_InforVisualConnection`, `Model_ReportSummaryRow`, `Enum_LabelType`, `Enum_LotColor`.
-- `cycle` f3 (104-type tangle) — not reproducible as a *false* finding. A reference search
-  from the listed nodes confirms real mutual references around `App`, `MainWindow`,
-  `Dialog_FuzzySearchPicker` and `Helper_UI_ContentDialogTheme` (for example
-  `Helper_UI_ContentDialogTheme.cs:23` reads `App.MainWindow`). It is reported as low
-  severity and describes the tangle accurately, so it is left out of the false list.
+| Kind | Target | Location | What the code shows |
+| --- | --- | --- | --- |
+| `cycle` | `Model_Tool_DunnageBook_Entry` ↔ `Model_Tool_DunnageBook_TypeGroup` | `Module_ShipRec_Tools/Models/Model_Tool_DunnageBook_Entry.cs:10` | `Entry.Group` (`:22`) and `TypeGroup.Entries` (`:24`) type each other. |
+| `cycle` | `Model_ReconciliationFinding` ↔ `Model_ReconciliationGroup` ↔ `Model_ReconciliationProofContext` | `Module_Reconciliation/Models/Model_ReconciliationProofContext.cs:10` | `ProofContext.ToGroup()`, `Group.Findings`, `Finding.ProofContext` (`:129`) form the loop. |
+| `cycle` | 104 types around `App`, `MainWindow` | `App.xaml.cs:27` | Real tangle; the detail now states 26 declared and 215 low-confidence references instead of claiming all edges are weak. |
+| `unused-type` | `Model_Application_Variables` | `Module_Receiving/Models/Model_Application_Variables.cs:9` | One textual hit in the repository: its own declaration. |
+| `unused-type` | `Model_AppSettings` | `Module_Core/Models/Systems/Model_AppSettings.cs:6` | One hit. `Service_AppSettings` reads `IConfiguration` directly, never this model. |
+| `unused-type` | `Model_InforVisualConnection` | `Module_Core/Models/InforVisual/Model_InforVisualConnection.cs:9` | One hit. |
+| `unused-type` | `Model_ReportSummaryRow` | `Module_Core/Models/Reporting/Model_ReportSummaryRow.cs:5` | One hit. |
+| `unused-type` | `Enum_LabelType` | `Module_Core/Models/Enums/Enum_LabelType.cs:6` | One hit. |
+| `unused-type` | `Enum_LotColor` | `Module_ShipRec_Tools/Enums/Enum_LotColor.cs:7` | One hit outside `docs/` and `specs/`. |
+| `unused-member` | `Model_ReportingPreviewModuleCard.GetCommonDateTextValue` | `Module_Reporting/Models/Model_ReportingPreviewModuleCard.cs:827` | One hit: the declaration. |
 
 ## Conventions
 
-### `async.no-async-void` — 16 of 16 false
+55 violations remain, across three rules: `mvvm.thin-codebehind` 50, `naming.constant-pascal` 3,
+`xaml.pane-display-auto` 2. Each of the 55 was opened at its reported line.
 
-Every flagged method is an event handler or a delegate target, which is the one shape the
-rule title allows ("`async void` is for event handlers only"). The repository rule is
-narrower still: *a view model method is never `async void`*
-(`docs/development/Application-Conventions.md`, rule 8, guard
-`ViewModelMethods_ShouldNotBeAsyncVoid_OutsideAnEventHandler`). None of the 16 is a view
-model method.
+### Fixed in this build (164 of 219 rows)
 
-| Field | Value |
-| --- | --- |
-| Feature | Conventions |
-| Rule / Kind | `async.no-async-void` |
-| Location | 16 rows, listed below |
-| Extension Claimed | "`X` is `async void`; only an event handler takes that shape." |
-| Actual Codebase | Each method is wired as an event handler by XAML or by `+=` |
+| Former rule | Rows | Status |
+| --- | --- | --- |
+| `async.no-async-void` | 16 | Gone. XAML-wired and `+=`-wired handlers and `ContentDialog` overrides are recognised. |
+| `naming.async-suffix` | 70 | Gone. MediatR `Handle` and test code are exempt. |
+| `naming.acronym-casing` | 18 | Gone. `MySQL` and all-caps interop structs are exempt. |
+| `data.no-credentials` | 12 | Gone. Only literal secrets are flagged. |
+| `di.centralised-registration` | 1 | Gone. Test projects are skipped. |
+| `xaml.spacing-scale` | 6 | Gone. A multiple of 4 (80, 220, 260) passes. |
+| `mvvm.thin-codebehind` | 44 of 94 | Gone. Event-handler bodies and guard clauses are no longer counted. |
 
-| Location | Handler wiring |
-| --- | --- |
-| `MainWindow.Search.cs:154` `NavView_SelectionChanged` | `MainWindow.xaml:219` `SelectionChanged="NavView_SelectionChanged"` |
-| `Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs:92` `OnMonitoringTimerTick` | `_monitoringTimer.Tick += OnMonitoringTimerTick` (line 71) |
-| `Module_Dunnage/Views/View_Dunnage_ChangeTypeDialog.xaml.cs:296` `OnPrimaryButtonClick` | `ContentDialog` primary-button handler |
-| `Module_Dunnage/Views/View_Dunnage_Dialog_NonPOEntry.xaml.cs:113` `OnConfirmClick` | `ContentDialog` primary-button handler |
-| `Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml.cs:64` `OnOpened` | `ContentDialog` opened handler |
-| `Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml.cs:69` `OnPrimaryButtonClick` | `ContentDialog` primary-button handler |
-| `Module_Receiving/Dialogs/Dialog_Receiving_BatchReport.xaml.cs:36` `OnDialogOpened` | `ContentDialog` opened handler |
-| `Module_Receiving/Dialogs/Dialog_Receiving_BatchReport.xaml.cs:98` `OnPrintClick` | `ContentDialog` button handler |
-| `Module_Receiving/Dialogs/Dialog_Receiving_BatchReport.xaml.cs:126` `OnSaveAsPdfClick` | `ContentDialog` button handler |
-| `Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs:107` `OnConfirmClick` | `ContentDialog` primary-button handler |
-| `Module_Receiving/Views/View_Receiving_EditMode.xaml.cs:268` `OnBatchEditDialogRequested` | `ViewModel.BatchEditDialogRequested += …` (line 55) |
-| `Module_Receiving/Views/View_Receiving_EditMode.xaml.cs:282` `OnBatchReportRequested` | `ViewModel.BatchReportRequested += …` (line 56) |
-| `Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs:53` `OnReprintCompleted` | `ViewModel.ReprintCompleted += OnReprintCompleted` (line 32) |
-| `Module_Shared/Views/View_Shared_SharedTerminalLoginDialog.xaml.cs:43` `OnPrimaryButtonClick` | `ContentDialog` primary-button handler |
-| `Module_ShipRec_Tools/Dialogs/Dialog_DunnageBookPreview.xaml.cs:34` `OnDialogOpened` | `ContentDialog` opened handler |
-| `Module_Volvo/Views/View_Volvo_EmailPreviewDialog.xaml.cs:47` `OnDialogOpened` | `ContentDialog` opened handler |
-
-### `naming.async-suffix` — 70 of 70 false
-
-| Field | Value |
-| --- | --- |
-| Feature | Conventions |
-| Rule / Kind | `naming.async-suffix` |
-| Target / Symbol | 32 `IRequestHandler<T>.Handle` methods and 38 test methods/helpers |
-| Location | `Module_*/*Handler*.cs` and `MTM_Receiving_Application.Tests/**` |
-| Extension Claimed | "`X` awaits asynchronous work but does not end with `Async`." |
-| Actual Codebase | The repository documents two exemptions the rule ignores. Rule 7 in `docs/development/Application-Conventions.md` states the exemption for MediatR's `IRequestHandler<T>.Handle`; test method names follow `Method_ShouldResult_WhenCondition` and are not in the rule's scope (`Services`, `Data`, `Helpers`, `ViewModels`). |
-
-- 32 rows are `Handle` implementations: `Module_Core/Behaviors/AuditBehavior.cs:25`,
-  `Module_Core/Behaviors/LoggingBehavior.cs:25`,
-  `Module_Core/Behaviors/ValidationBehavior.cs:26`,
-  `Module_Settings.Core/Services/{GetSettingQueryHandler.cs:58, ResetSettingCommandHandler.cs:46, SetSettingCommandHandler.cs:50}`,
-  and 27 handlers under `Module_Volvo/Handlers/Commands/` and `Module_Volvo/Handlers/Queries/`.
-  Renaming `Handle` breaks the MediatR interface.
-- 38 rows are test methods (e.g. `Dao_ReceivingLoadReprintTests.cs:68`,
-  `DunnageStoredProcedureTests.cs:62-258`, `SettingsCoreStoredProcedureTests.cs:52-189`)
-  and two private test helpers: `Service_ReconciliationQuantityProofTests.cs:123` (`Verify`)
-  and `ViewModel_ReconciliationMainReviewTests.cs:235` (`Loaded`). Test names in this
-  repository are required to be `Method_ShouldResult_WhenCondition`; the convention guard
-  tests themselves carry names without an `Async` suffix.
-
-### `mvvm.thin-codebehind` — 94 of 94 false
+### `mvvm.thin-codebehind` — 44 of 50 still false
 
 | Field | Value |
 | --- | --- |
 | Feature | Conventions |
 | Rule / Kind | `mvvm.thin-codebehind` |
-| Target / Symbol | 94 `.xaml.cs` files across 15 modules |
-| Location | e.g. `Module_Dunnage/Views/View_Dunnage_QuickAddPartDialog.xaml.cs:102` |
+| Target / Symbol | 44 `.xaml.cs` files (one row each) |
+| Location | e.g. `Module_Core/Dialogs/Dialog_FuzzySearchPicker.xaml.cs:62`, `Module_Dunnage/Views/View_Dunnage_EditModeColumnChooserDialog.xaml.cs:137` |
 | Extension Claimed | "N statements of logic in the code-behind, first at line L." |
-| Actual Codebase | The flagged statements are view-layer work: control-tree construction, named-control reads, layout measurement, and direct `ViewModel` calls. The repository policy is that *business logic* stays out of code-behind, and these rows contain none. |
+| Actual Codebase | View mechanics: control-tree construction, `FindAncestor`/`FindDescendant` walks, layout measurement, focus and sort state, column-chooser building, dialog constructors. Two of these files also call `IService_DunnageImageStorage` for image preview paths; that is view asset plumbing, not domain logic. |
 
-Evidence:
+Sample (each opened at the reported line): `Dialog_FuzzySearchPicker` constructor wiring
+(`:62`), `CloseOpenFlyout`/`FindAncestor` (`View_Scanner_Workbench.xaml.cs:109`),
+`GetHostFrame` (6 settings hubs), `BuildGroupedColumnOptions` (2 column choosers),
+`SelectFirstEditableCell`, `SyncSortIndicator`, `TriggerCurrentTotalReminderAnimation`,
+`BuildChangeList`, `FindPartFromElement`.
 
-- 29 rows count 2 statements or fewer. `Module_Core/Dialogs/View_Shared_ImageLightbox.xaml.cs:32`
-  flags a null/`File.Exists` guard that sets `LightboxImage.Source`;
-  `Module_Dunnage/Views/View_Dunnage_Control_CurrentPartSummary.xaml.cs:135` flags a
-  `DependencyPropertyChanged` callback that assigns a bool;
-  `Module_Dunnage/Views/View_Dunnage_TypeSelectionView.xaml.cs:49` flags a `Math.Floor`
-  guard that sizes a `UniformGrid`.
-- 18 further rows count 3–5 statements.
-- The 12 rows above 20 statements are dialog builders that construct controls and measure
-  them: `Module_Scanner/Views/View_Scanner_Workbench.xaml.cs:76` (78),
-  `Module_Dunnage/Views/View_Dunnage_EditPartDialog.xaml.cs:106` (77),
-  `Module_Dunnage/Views/View_Dunnage_QuickAddPartDialog.xaml.cs:102` (72).
-  Their bodies call `ViewModel.*` methods and never touch a DAO or a stored procedure.
-- No flagged file contains a `Dao_*`, `Helper_Database_*`, `MySqlConnection` or
-  `SqlCommand` call; the only `Model_Dao_Result` mentions are result-type signatures for
-  print/export helpers (`Dialog_DunnageBookPreview.xaml.cs:55`,
-  `View_Tool_DeliverySchedule.xaml.cs:58`).
+All 44 rows, as reported in the re-run:
 
-`docs/development/Application-Conventions.md` already records this rule under
-"Known false findings" with the same rationale.
+| File:line | Statements | Flagged member (view mechanics) |
+| --- | --- | --- |
+| `Module_Core/Dialogs/Dialog_FuzzySearchPicker.xaml.cs:62` | 7 | `Dialog_FuzzySearchPicker` |
+| `Module_Dunnage/Views/View_Dunnage_EditModeColumnChooserDialog.xaml.cs:137` | 9 | `BuildGroupedColumnOptions` |
+| `Module_Dunnage/Views/View_Dunnage_EditModeView.xaml.cs:230` | 2 | `SelectFirstEditableCell` |
+| `Module_Dunnage/Views/View_Dunnage_EditPartDialog.xaml.cs:106` | 35 | `View_Dunnage_EditPartDialog` |
+| `Module_Dunnage/Views/View_Dunnage_PartSelectionView.xaml.cs:82` | 1 | `FindPartFromElement` |
+| `Module_Dunnage/Views/View_Dunnage_QuantityEntryView.xaml.cs:65` | 1 | `SyncNumberOfLoadsText` |
+| `Module_Dunnage/Views/View_Dunnage_QuickAddPartDialog.xaml.cs:102` | 34 | `View_Dunnage_QuickAddPartDialog` |
+| `Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml.cs:116` | 9 | `ApplyKeyboardShortcuts` |
+| `Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml.cs:41` | 1 | `Dialog_Receiving_BatchEdit` |
+| `Module_Receiving/Dialogs/Dialog_Receiving_BatchReport.xaml.cs:50` | 3 | `LoadPreviewAsync` |
+| `Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs:115` | 9 | `BuildGroupedColumnOptions` |
+| `Module_Receiving/Views/View_Receiving_EditMode.xaml.cs:339` | 13 | `FindLoadUnder` |
+| `Module_Receiving/Views/View_Receiving_HeatLot.xaml.cs:117` | 1 | `FindDescendant<T>` |
+| `Module_Receiving/Views/View_Receiving_PackageType.xaml.cs:108` | 1 | `FindDescendant<T>` |
+| `Module_Receiving/Views/View_Receiving_PartSelection.xaml.cs:74` | 2 | `SyncSortIndicator` |
+| `Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs:134` | 2 | `TriggerCurrentTotalReminderAnimation` |
+| `Module_Receiving/Views/View_Receiving_Workflow.xaml.cs:182` | 10 | `View_Receiving_Workflow_LayoutUpdated` |
+| `Module_Reprint/Dialogs/Dialog_Reprint_ColumnChooser.xaml.cs:70` | 6 | `BuildColumnOptions` |
+| `Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs:68` | 2 | `OnReprintCompleted` |
+| `Module_Scanner/Views/View_Scanner_ManageItemsDialog.xaml.cs:43` | 3 | `View_Scanner_ManageItemsDialog` |
+| `Module_Scanner/Views/View_Scanner_Workbench.xaml.cs:109` | 23 | `CloseOpenFlyout` |
+| `Module_Settings.Dunnage/Views/View_Settings_Dunnage_CategoryHub.xaml.cs:28` | 4 | `GetHostFrame` |
+| `Module_Settings.Dunnage/Views/View_Settings_Dunnage_WorkflowHub.xaml.cs:23` | 12 | `GetHostFrame` |
+| `Module_Settings.Receiving/Views/View_Settings_Receiving_CategoryHub.xaml.cs:28` | 4 | `GetHostFrame` |
+| `Module_Settings.Receiving/Views/View_Settings_Receiving_PartFormatting.xaml.cs:36` | 1 | `UpdateRuleEditor` |
+| `Module_Settings.Receiving/Views/View_Settings_Receiving_UserPreferences.xaml.cs:40` | 1 | `UpdateRuleEditor` |
+| `Module_Settings.Receiving/Views/View_Settings_Receiving_VendorVariables.xaml.cs:50` | 4 | `TriggerVendorSearchAsync` |
+| `Module_Settings.Receiving/Views/View_Settings_Receiving_WorkflowHub.xaml.cs:22` | 15 | `GetHostFrame` |
+| `Module_Settings.Reporting/Views/View_Settings_Reporting_WorkflowHub.xaml.cs:23` | 8 | `GetHostFrame` |
+| `Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs:23` | 8 | `GetHostFrame` |
+| `Module_Shared/Views/Controls/Control_Shared_MathQuantityTextBox.xaml.cs:398` | 9 | `Commit` |
+| `Module_Shared/Views/Controls/Control_Shared_TypedLookupTextBox.xaml.cs:254` | 12 | `ValidateAsync` |
+| `Module_Shared/Views/View_Shared_NewUserSetupDialog.xaml.cs:92` | 20 | `LoadDepartmentsAsync` |
+| `Module_ShipRec_Tools/Dialogs/Dialog_DunnageBookPreview.xaml.cs:41` | 4 | `LoadPreviewAsync` |
+| `Module_ShipRec_Tools/Dialogs/Dialog_LotMarkingRealignConfirm.xaml.cs:85` | 4 | `BuildChangeList` |
+| `Module_ShipRec_Tools/Dialogs/Dialog_POLineSpecSearchOptions.xaml.cs:80` | 2 | `Dialog_POLineSpecSearchOptions` |
+| `Module_ShipRec_Tools/Views/View_ShipRecTools_Main.xaml.cs:99` | 9 | `UpdateActiveViewStatus` |
+| `Module_ShipRec_Tools/Views/View_Tool_LotMarkingFilterDialog.xaml.cs:48` | 2 | `View_Tool_LotMarkingFilterDialog` |
+| `Module_ShipRec_Tools/Views/View_Tool_MaterialAvailabilityBoard.xaml.cs:199` | 3 | `ApplyRangeFormatting` |
+| `Module_ShipRec_Tools/Views/View_Tool_OutsideServiceHistory.xaml.cs:110` | 1 | `ResetAllColumnSortDirections` |
+| `Module_ShipRec_Tools/Views/View_Tool_POLineSpecSearch.xaml.cs:96` | 1 | `ApplyColumnVisibility` |
+| `Module_Volvo/Views/View_Volvo_EmailPreviewDialog.xaml.cs:54` | 2 | `LoadPreviewAsync` |
+| `Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml.cs:236` | 6 | `ShowPartNumberEditDialogAsync` |
+| `Module_Volvo/Views/VolvoShipmentEditDialog.xaml.cs:80` | 9 | `ConfigureMode` |
 
-### `naming.acronym-casing` — 18 of 18 false
+One row is false by the rule's own stated scope: `View_Reprint_ModulePage.xaml.cs:68` is the body
+of `OnReprintCompleted`, an event handler subscribed at `:32`, which the re-run elsewhere treats as
+an entry point rather than code-behind logic.
 
-| Field | Value |
-| --- | --- |
-| Feature | Conventions |
-| Rule / Kind | `naming.acronym-casing` |
-| Target / Symbol | 14 `MySQL` type names, 4 Win32 interop structs, 2 test class names |
-| Location | `Module_Receiving/Contracts/IService_MySQL_*.cs`, `Module_Receiving/Services/Service_MySQL_*.cs`, `Module_Dunnage/{Contracts,Services}/…MySQL…`, `Module_Scanner/Services/Service_ScannerInputEngine.cs:262-304` |
-| Extension Claimed | "`X` writes `SQL`/`INPUT` in full capitals; an acronym is capitalised as a word." |
-| Actual Codebase | `MySQL` is the product name and mirrors the MySQL identifiers the services wrap. `INPUT`, `KEYBDINPUT`, `MOUSEINPUT` and `HARDWAREINPUT` are the native Win32 structure names declared next to `[StructLayout]` and `[DllImport]`; they are intentionally 1:1 with the Windows headers. |
+### `mvvm.thin-codebehind` — 6 of 50 now genuine
 
-Rows: 6 `IService_MySQL_*`, 6 `Service_MySQL_*` (Module_Receiving), 1 each for
-`Module_Dunnage` (contract + service), 2 test classes, and 4 interop structs at
-`Service_ScannerInputEngine.cs:262, 282, 292, 303`.
+These are not view mechanics. A view holds a data or business service and uses it directly,
+skipping the view model:
 
-### `data.no-credentials` — 12 of 12 false
+| Location | Service held by the view | Work done in code-behind |
+| --- | --- | --- |
+| `Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs:40` | `IService_MySQL_Receiving` | `LoadSavedEntriesAsync` calls `GetNonPOEntriesAsync` and `GetNonPOPartDefaultAsync` |
+| `Module_Dunnage/Views/View_Dunnage_Dialog_NonPOEntry.xaml.cs:45` | `IService_MySQL_Dunnage` | Same shape |
+| `Module_Dunnage/Views/View_Dunnage_ChangeTypeDialog.xaml.cs:74` | `IService_MySQL_Dunnage` | `LoadFieldsHydratedAsync` calls `GetCustomFieldChoicesAsync` per field |
+| `Module_Receiving/Views/View_Receiving_ManualEntry.xaml.cs:187` | `IService_QualityHoldWarning` | Quality-hold rule check and warning flow |
+| `Module_Receiving/Views/View_Receiving_POEntry.xaml.cs:213` | `IService_ReceivingSettings` | `App.GetService<IService_ReceivingSettings>()` with an obsolete-warning suppression and a bare `catch` |
+| `Module_Settings.Core/Views/View_Settings_CoreNavigationHub.xaml.cs:41` | `IService_UserPrivileges` | `InitializeAccessAsync` performs the permission decision |
 
-| Field | Value |
-| --- | --- |
-| Feature | Conventions |
-| Rule / Kind | `data.no-credentials` |
-| Target / Symbol | 11 test fixtures and 1 connection-string builder |
-| Location | `Module_Core/Models/InforVisual/Model_InforVisualConnection.cs:22` and 11 test files |
-| Extension Claimed | "A connection string is written into source." |
-| Actual Codebase | No secret is committed. The 11 test rows build dummy connection strings (`Uid=test;Pwd=test`, `Password=p`) to construct DAOs or a `ServiceCollection`. `Model_InforVisualConnection.GetConnectionString()` interpolates `UserId`/`Password` properties whose defaults are `string.Empty`. |
+### `naming.constant-pascal` — 2 true, 1 deliberate
 
-Test rows: `WorkbenchInputLockoutTests.cs:27`,
-`Helper_Database_ServerFallbackTests.cs:256`, `Service_OutsideServiceTests.cs:229`,
-`Service_ReconciliationDayReaderTests.cs:22`, `Service_ReconciliationWriteServiceTests.cs:23`,
-`Service_ScannerContractsTests.cs:21`, `Service_ScannerExecutionDialogWatcherTests.cs:23`,
-`Service_ScannerExecutionInventoryWindowTests.cs:21`,
-`SearchDestinationCatalogTests.cs:242` and `:244`, `Service_DatabaseTargetManagerTests.cs:19`.
+| Location | Constant | Verdict |
+| --- | --- | --- |
+| `Module_Dunnage/ViewModels/ViewModel_Dunnage_EditModeViewModel.cs:68` | `PAGE_SIZE` | True. `.editorconfig` requires PascalCase constants (warning severity). |
+| `Module_Shared/Views/View_Shared_IconSelectorWindow.xaml.cs:22` | `ICONS_PER_PAGE` | True. Same rule. |
+| `Module_Dunnage/Views/View_Dunnage_Window_ImageCrop.xaml.cs:30` | `GWLP_HWNDPARENT` | Deliberate. It is the Win32 `GetWindowLongPtr` index name and must match the Windows header. |
 
-### `di.centralised-registration` — 1 of 1 false
-
-| Field | Value |
-| --- | --- |
-| Feature | Conventions |
-| Rule / Kind | `di.centralised-registration` |
-| Target / Symbol | `SearchDestinationCatalogTests.RegisteredServiceTypes()` |
-| Location | `MTM_Receiving_Application.Tests/Unit/Module_Settings.Core/Services/SearchDestinationCatalogTests.cs:250` |
-| Extension Claimed | "A service registration sits in …; registrations live in the dependency-injection files." |
-| Actual Codebase | The line is `services.AddSingleton<IConfiguration>(configuration);` inside a test helper that builds a throw-away `ServiceCollection` so it can assert which service types `AddCoreServices`/`AddCqrsInfrastructure`/`AddModuleServices` register. It is not the application composition root. |
-
-### `xaml.spacing-scale` — 6 of 6 false
-
-| Field | Value |
-| --- | --- |
-| Feature | Conventions |
-| Rule / Kind | `xaml.spacing-scale` |
-| Target / Symbol | `Margin="0,0,260,0"` ×3, `Margin="0,0,220,0"` ×2, `Margin="0,0,80,0"` ×1 |
-| Location | `Module_Dunnage/Views/View_Dunnage_EditModeColumnChooserDialog.xaml:27`, `Module_Dunnage/Views/View_Dunnage_EditPartDialog.xaml:34`, `Module_Dunnage/Views/View_Dunnage_QuickAddPartDialog.xaml:34`, `Module_Dunnage/Views/View_Dunnage_QuickAddTypeDialog.xaml:40`, `Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml:26`, `Module_Reprint/Dialogs/Dialog_Reprint_ColumnChooser.xaml:26` |
-| Extension Claimed | "`Margin="0,0,260,0"` uses 260, which is off the 4 epx scale." |
-| Actual Codebase | 80, 220 and 260 are all multiples of 4, so the stated reason is wrong on its own terms. The repository guard `PageMarkup_ShouldUseTheFourEpixelScale_ForEverySpacingValue` also exempts any value at or above the `GeometryFloor = 80` pane-gutter allowance, and these six values are recorded as accepted deviations in `docs/development/Application-Conventions.md`. |
-
-### `xaml.pane-display-auto` — 2 rows: accepted deviations, not false
+### `xaml.pane-display-auto` — 2 still false (documented deviations)
 
 | Field | Value |
 | --- | --- |
@@ -271,79 +171,58 @@ Test rows: `WorkbenchInputLockoutTests.cs:27`,
 | Rule / Kind | `xaml.pane-display-auto` |
 | Location | `MainWindow.xaml:218`, `Module_Settings.Core/Views/View_Settings_CoreWindow.xaml:43` |
 | Extension Claimed | "`PaneDisplayMode="Left"` pins the pane; the mode is `Auto`." |
-| Actual Codebase | The attribute really is `Left`, so the observation is correct, but the values are recorded accepted deviations (shell mode chips, mirrored settings window) in `docs/development/Application-Conventions.md`. Reported here only because the rule cannot read the deviation record. |
+| Actual Codebase | The attribute is `Left`, so the observation is correct, but both are recorded accepted deviations: the shell pane carries the mode chips (`Auto` collapses it to a top strip on a narrow window), and the settings window mirrors it so navigation does not shift. |
 
 ## Workflow Logic
 
-### Entry points named `Command` (4 of 707 false)
+### Fixed in this build
+
+- Entry points: 743 distinct ids, `totalMatches` 743, `truncated` false. The 4 false `Command`
+  entries from `Command="{x:Bind ShellActionBar.X.Command}"` are gone; no entry has the method
+  `Command`. Composition is 449 UI events, 286 commands, 8 lifecycle, with evidence
+  `xaml-handler` 328, `xaml-command` 286, `code-subscription` 121, `app-constructor` 4,
+  `lifecycle-override` 4.
+- Code-registered handlers are now entry points (`sessionManager.SessionTimedOut += OnSessionTimedOut`
+  at `App.xaml.cs:194`, `ContentFrame.NavigationFailed += …` at `MainWindow.xaml.cs:141`) — sampled
+  and confirmed against the wiring lines.
+- Risk spots: 0, and `--risks` and `--validate-all` now agree (both empty). The two
+  `workflow.swallowed-catch` spots in `Service_AuthenticationCredentialProtection.cs:242-243` are
+  gone.
+- `NavView_Loaded` trace: 2 steps (`UpdateSettingsToggleText`, `UpdateSettingsBackButtonState`);
+  the two expression fragments are gone.
+- `NavView_SelectionChanged` trace: step count 1 → 300 (truncated, which is reported). The body is
+  read from the `MainWindow.Search.cs` partial.
+- `UserLogOutMenuItem_Click` trace: `nameof`, `Thickness`, `SolidColorBrush`, `FromArgb` and
+  `ThrowIfNull` steps are gone.
+
+### Remaining trace defects (2 classes)
 
 | Field | Value |
 | --- | --- |
 | Feature | Workflow Logic |
-| Rule / Kind | entry point / `startKind: Command` |
-| Target / Symbol | `MTM_Receiving_Application.MainWindow` — label `Command` |
-| Location | `MainWindow.xaml:852`, `MainWindow.xaml:878`, `MainWindow.xaml:906`, `MainWindow.xaml:950` |
-| Extension Claimed | Four command entry points on `MainWindow`, each labelled `Command`, with no method. |
-| Actual Codebase | Each line is `Command="{x:Bind ShellActionBar.<Slot>.Command, Mode=OneWay}"`. `Command` is the last segment of a property path on `ShellActionBar`; there is no `MainWindow.Command` member and no command to start a workflow from. These are the only four `x:Bind … .Command` attributes in the repository. |
+| Rule / Kind | `--sequence` steps |
+| Target / Symbol | Sampled 133 sequences (all 121 `code-subscription` entries plus the first 12 UI events) |
+| Location | e.g. `MainWindow.xaml.cs:702`, `App.xaml.cs:371`, `MainWindow.xaml.cs:936` |
+| Extension Claimed | Each step is one call in the traced flow. |
+| Actual Codebase | Two defects, both sampled and confirmed against source. |
 
-Verification of the rest of the workflow inventory: all 300 UI-event entries were matched to
-a handler name in the corresponding XAML (299 direct files plus
-`NavView_SelectionChanged`, which is wired in `MainWindow.xaml:219` while the method lives
-in the `MainWindow.Search.cs` partial), all 8 lifecycle entries resolve to real
-constructors, `OnLaunched` overrides and `OnClosed` handlers, and the 100 command entries
-returned by the CLI all name members that exist in XAML.
+1. **One call site emitted several times.** `App.GetService<T>()` produces
+   `InvalidOperationException` at `App.xaml.cs:371` and `GetService` at `:374` three times each in
+   many traces. `ViewModel_Shared_MainWindow.LogOutAndPromptForLoginAsync` (one call at `:81`)
+   appears three times, as does `HandleErrorAsync` (one call at `:97`). `NavView_SelectionChanged`
+   repeats `Border` / `BuildLabelButtonContextFlyout` / the click lambda at
+   `MainWindow.xaml.cs:702-730` seven times each (one per configured label button).
+2. **BCL members listed as workflow steps.** `ToString` (`MainWindow.xaml.cs:936`, from
+   `item.Tag?.ToString()`), `Clear`, `OrderBy`, `Where`, `TryParse`, `ToList`. One trace
+   (`NavView_SelectionChanged`) carries 54 such steps.
 
-### `workflow.swallowed-catch` risk spots (2 of 2 false)
+Rate: **58 of the 133 sampled sequences (43.6%)** contain at least one duplicated step group or at
+least one BCL member presented as a step.
 
-| Field | Value |
-| --- | --- |
-| Feature | Workflow Logic |
-| Rule / Kind | `workflow.swallowed-catch` |
-| Target / Symbol | `Service_AuthenticationCredentialProtection` (secret persistence) |
-| Location | `Module_Core/Services/Authentication/Service_AuthenticationCredentialProtection.cs:242` and `:243` |
-| Extension Claimed | "This catch handles nothing, so the failure disappears here." (high severity) |
-| Actual Codebase | `catch (IOException) { }` and `catch (UnauthorizedAccessException) { }` close a best-effort persistence block that is introduced by an explicit comment: persistence is optional because the process-scope secret is already cached and refusing the write must not abort the caller (lines 229–230). Narrow typed catches over a documented fallback path. |
+## Profile additions
 
-### Traced sequences that do not match the code (2 sampled traces)
-
-| Field | Value |
-| --- | --- |
-| Feature | Workflow Logic |
-| Rule / Kind | `--sequence` steps / forks |
-| Target / Symbol | `MainWindow.NavView_Loaded`, `MainWindow.NavView_SelectionChanged`, `MainWindow.UserLogOutMenuItem_Click` |
-| Location | `MainWindow.xaml.cs:873`, `MainWindow.Search.cs:154`, `MainWindow.xaml.cs:1851` |
-| Extension Claimed | A traced call graph of the entry point. |
-| Actual Codebase | See the three defects below. |
-
-1. **Expression fragments reported as steps.** `NavView_Loaded` step-2 is
-   `_currentSettingsPageType ?? ContentFrame.Content?.GetType` at `MainWindow.xaml.cs:1155`
-   and step-3 is the multi-line boolean
-   `activePageType != null && activePageType != hubViewType && …` at line 1157. Both are a
-   local-variable initializer and an assignment, not calls. The same fragment shape appears
-   as steps `item.Tag?.ToString` (`MainWindow.xaml.cs:936`),
-   `content?.GetType` (`:1579`) and `viewModelProperty?.GetValue` (`:1651`).
-2. **Framework and language constructs reported as steps.** The
-   `UserLogOutMenuItem_Click` trace lists `nameof` (steps 19, 88, 89, 90, 110), `GetType`,
-   `Thickness`, `SolidColorBrush`, `FromArgb`, `FirstOrDefault`, `Clear`, `Add`, `Empty`,
-   `ThrowIfNull`, `IsNullOrEmpty`, `Clamp` and `Equals` as workflow steps. These are BCL
-   members and keywords, not application workflow.
-3. **Real calls omitted.** The `NavView_SelectionChanged` trace reports
-   `stepCount=1`, `boundary=true`, `forkCount=0`, as if the handler body were empty. The body
-   calls `ExitSettingsModeAsync`, `EnterSettingsModeAsync`, `SetNavigationSelectionByTag`,
-   `GetCurrentRouteTag`, `GetCurrentSettingsTag`, `NavigateToSettingsTag` and
-   `NavigateWithDI` (`MainWindow.Search.cs:159-205`). Related artefact: the
-   `UserLogOutMenuItem_Click` trace repeats the pair
-   `InvalidOperationException` (`App.xaml.cs:371`) / `GetService` (`App.xaml.cs:374`)
-   four times (steps 28–36) with `repeats=false` on every step.
-
-## Notes
-
-- `--validate-all` returns its `workflowRisks` as two `MainWindow` label-button sequences
-  with `truncated: true` and an empty `riskSpots` array, while `--risks` returns two
-  `workflow.swallowed-catch` spots elsewhere. The `workflowRisks` entries make no claim
-  about the code, so they are not counted as false findings, only noted.
-- `docs/development/Application-Conventions.md` already lists several of these rules under
-  "Known false findings"; the counts there were stale relative to this run
-  (`async.no-async-void` 10 → 16, `mvvm.thin-codebehind` 65 → 94,
-  `naming.async-suffix` 67 → 70, `data.no-credentials` 90 → 12). The table has been updated
-  to the counts in this report.
+The remaining false rows that are deliberate rather than defects can now be recorded in
+`csharp-xaml-graph.profile.json` through `findings.exemptions` (the key set the profile format
+names). That is the only addition proposed; it covers the two `PaneDisplayMode` deviations, the
+Win32 constant name, and the 44 `mvvm.thin-codebehind` view-mechanics rows. The 6 genuine
+`mvvm.thin-codebehind` rows and the 2 genuine constants are deliberately left unexempted.
