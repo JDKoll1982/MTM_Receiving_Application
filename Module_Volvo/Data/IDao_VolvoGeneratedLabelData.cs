@@ -33,6 +33,17 @@ public interface IDao_VolvoGeneratedLabelData
         string? partId
     );
 
+    /// <summary>
+    /// Lists the distinct part numbers held by the live queue and the archive for a date range.
+    /// </summary>
+    /// <param name="from">First day to include.</param>
+    /// <param name="to">Last day to include.</param>
+    /// <returns>The distinct part numbers, or the failure that stopped the read.</returns>
+    Task<Model_Dao_Result<List<string>>> GetMasterLabelPartSuggestionsAsync(
+        DateOnly from,
+        DateOnly to
+    );
+
     Task<Model_Dao_Result<int>> DeleteByShipmentAsync(int shipmentId);
 
     Task<Model_Dao_Result<int>> ClearToHistoryAsync(

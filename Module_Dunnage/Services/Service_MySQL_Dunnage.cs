@@ -2426,4 +2426,15 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
         DateOnly to,
         string? partId
     ) => _daoDunnageLoad.GetMasterLabelHistoryAsync(from, to, partId);
+
+    /// <summary>
+    /// Lists the distinct part numbers held by the live queue and the archive for a date range.
+    /// </summary>
+    /// <param name="from">First day to include.</param>
+    /// <param name="to">Last day to include.</param>
+    /// <returns>The distinct part numbers, or the failure that stopped the read.</returns>
+    public Task<Model_Dao_Result<List<string>>> GetMasterLabelPartSuggestionsAsync(
+        DateOnly from,
+        DateOnly to
+    ) => _daoDunnageLoad.GetMasterLabelPartSuggestionsAsync(from, to);
 }

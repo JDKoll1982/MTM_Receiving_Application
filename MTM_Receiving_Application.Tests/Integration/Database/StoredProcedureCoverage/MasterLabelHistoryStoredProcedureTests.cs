@@ -55,4 +55,33 @@ public sealed class MasterLabelHistoryStoredProcedureTests : StoredProcedureTest
                 .Contain("employee_number", $"{procedure} feeds the dialog's operator filter");
         }
     }
+
+    [SkippableFact]
+    public async Task MasterLabelPartSuggestionProcedures_ShouldReturnThePartIdColumn_WhenTheRangeIsEmpty()
+    {
+        SkipWhenUnavailable();
+
+        var procedures = new[]
+        {
+            "sp_Receiving_MasterLabelParts_GetRange",
+            "sp_Dunnage_MasterLabelParts_GetRange",
+            "sp_Volvo_MasterLabelParts_GetRange",
+        };
+
+        foreach (var procedure in procedures)
+        {
+            var table = await QueryAsync(
+                procedure,
+                Parameter("p_start_date", new DateTime(1900, 1, 1)),
+                Parameter("p_end_date", new DateTime(1900, 1, 2))
+            );
+
+            var columns = table
+                .Columns.Cast<System.Data.DataColumn>()
+                .Select(column => column.ColumnName)
+                .ToList();
+
+            columns.Should().Contain("part_id", $"{procedure} feeds the dialog's part suggestions");
+        }
+    }
 }

@@ -843,4 +843,46 @@ LIMIT 1;";
 
         return Model_Dao_Result_Factory.Success(rows);
     }
+
+    /// <summary>
+    /// Lists the distinct part numbers held by the live queue and the archive for a date range, so
+    /// the master label dialog can suggest a part as the operator types.
+    /// </summary>
+    /// <param name="from">First day to include.</param>
+    /// <param name="to">Last day to include.</param>
+    /// <returns>The distinct part numbers, or the failure that stopped the read.</returns>
+    public async Task<Model_Dao_Result<List<string>>> GetMasterLabelPartSuggestionsAsync(
+        DateOnly from,
+        DateOnly to
+    )
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "p_start_date", from.ToDateTime(TimeOnly.MinValue) },
+            { "p_end_date", to.ToDateTime(TimeOnly.MinValue) },
+        };
+
+        var result = await Helper_Database_StoredProcedure.ExecuteDataTableAsync(
+            _connectionString,
+            "sp_Receiving_MasterLabelParts_GetRange",
+            parameters
+        );
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            return Model_Dao_Result_Factory.Failure<List<string>>(result.ErrorMessage);
+        }
+
+        var parts = new List<string>();
+        foreach (DataRow row in result.Data.Rows)
+        {
+            var part = row[0] is null or DBNull ? string.Empty : row[0].ToString() ?? string.Empty;
+            if (part.Length > 0)
+            {
+                parts.Add(part);
+            }
+        }
+
+        return Model_Dao_Result_Factory.Success(parts);
+    }
 }
