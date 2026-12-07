@@ -2,13 +2,18 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 8-10: ## 2026-12-01 - Removed six orphaned step handlers
+  - Line 14-17: ## 2026-12-07 - Mini Volvo label path field
+  - Line 18-23: ## 2026-12-01 - Removed six orphaned step handlers
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-07 - Mini Volvo label path field
+
+- The label path page gained a `Mini Volvo Label` field with its own Browse button, loaded and saved with the main path. It writes `Volvo.UserLabels/MiniVolvoLabelPath`, which the Volvo `Print Mini Label` action reads.
 
 ## 2026-12-01 - Removed six orphaned step handlers
 

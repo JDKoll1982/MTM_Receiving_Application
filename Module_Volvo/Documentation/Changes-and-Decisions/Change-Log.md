@@ -2,14 +2,21 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-04
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 14-19: ## 2026-12-04 - Date range row uses the shared control
-  - Line 20-22: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
+  - Line 14-19: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
+  - Line 20-25: ## 2026-12-04 - Date range row uses the shared control
+  - Line 26-28: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
+
+- The shipment entry action row now offers `Print Label` and `Print Mini Label` beside `Complete Shipment`.
+- Both resolve through `IService_SettingsLabelPathResolver`: the operator's footer button (Volvo / Mini Volvo Label), then `Volvo.UserLabels/*`, then `Volvo.Labels/*`.
+- New user-scoped key `MiniVolvoLabelPath` and system key `Volvo.Labels.MiniVolvoLabelPath`, with a `Mini Volvo Label` field on the Volvo label-path settings page.
 
 ## 2026-12-04 - Date range row uses the shared control
 
