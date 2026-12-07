@@ -116,5 +116,15 @@ public sealed class ViewModel_Settings_Dunnage_LabelPathsTests
             MasterPath = path ?? string.Empty;
             return Task.CompletedTask;
         }
+
+        public Task<string> GetMiniDunnageLabelPathAsync()
+        {
+            return Task.FromResult(string.Empty);
+        }
+
+        public Task SaveMiniDunnageLabelPathAsync(string path)
+        {
+            return Task.CompletedTask;
+        }
     }
 }

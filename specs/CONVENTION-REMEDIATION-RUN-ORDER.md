@@ -86,7 +86,7 @@ changed by the series:
 | `.github/instructions/testing/testing-strategy.instructions.md` | 013 |
 | `.github/copilot-instructions.md` | 017 |
 | `docs/development/Application-Conventions.md` | 017 (new) |
-| `csharp-xaml-graph.false-findings.md` | 017 (new, workspace root) |
+| `csharp-xaml-graph.false-findings-RECEIVING.md` | 017 (new, workspace root) |
 | `Module_Core/Documentation/**` | 008, 010, 014, 015, 017 |
 | `Module_*/Documentation/Changes-and-Decisions/Change-Log.md` | every spec whose module it touches |
 | `Module_*/Documentation/AI-Handoff/Guardrails.md` | 012, 014, 015, 016, 017 |
@@ -117,8 +117,8 @@ Progress recorded 2026-12-01. Build and test evidence is in each spec's `.spec-c
 
 **Cumulative**: 1,656 of 1,940 convention rows fixed, 254 are documented false findings, 8 accepted
 deviations, 22 belonged to files deleted earlier in the series. The four numbers reconcile exactly to
-1,940 — see the per-rule table in `csharp-xaml-graph.false-findings.md`. 16 of 16 dependency rows
-triaged (14 fixed, 1 false, 1 cycle triaged).
+1,940 — see the per-rule table in `csharp-xaml-graph.false-findings-RECEIVING.md`. 16 of 16
+dependency rows triaged (14 fixed, 1 false, 1 cycle triaged).
 
 The earlier version of this line claimed 769 fixed and did not reconcile against 1,940. The true
 figure was measured rule by rule on 2026-12-01 after spec 016 landed; the gap was specs 013–016,

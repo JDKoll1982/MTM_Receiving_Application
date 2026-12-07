@@ -23,6 +23,7 @@ public partial class ViewModel_Settings_Volvo_LabelPaths : ViewModel_Shared_Base
     [ObservableProperty]
     private string _masterLabelPath = string.Empty;
 
+
     public ViewModel_Settings_Volvo_LabelPaths(
         IService_VolvoUserLabelSettings userLabelSettings,
         IService_LabelViewLauncher labelViewLauncher,
@@ -76,7 +77,7 @@ public partial class ViewModel_Settings_Volvo_LabelPaths : ViewModel_Shared_Base
             IsBusy = true;
             await _userLabelSettings.SaveVolvoLabelPathAsync(VolvoLabelPath ?? string.Empty);
             await _userLabelSettings.SaveMasterLabelPathAsync(MasterLabelPath ?? string.Empty);
-            StatusMessage = "Volvo label path saved.";
+            StatusMessage = "Volvo label paths saved.";
         }
         catch (Exception ex)
         {
@@ -102,6 +103,7 @@ public partial class ViewModel_Settings_Volvo_LabelPaths : ViewModel_Shared_Base
             VolvoLabelPath = await _userLabelSettings.GetVolvoLabelPathAsync();
             MasterLabelPath = await _userLabelSettings.GetMasterLabelPathAsync();
             StatusMessage = "Volvo label path loaded.";
+            StatusMessage = "Volvo label paths loaded.";
         }
         catch (Exception ex)
         {
@@ -135,3 +137,4 @@ public partial class ViewModel_Settings_Volvo_LabelPaths : ViewModel_Shared_Base
         return false;
     }
 }
+

@@ -24,6 +24,7 @@ using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Scanner.Contracts;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
+using MTM_Receiving_Application.Module_Settings.Core.Services;
 using MTM_Receiving_Application.Module_Settings.Core.Views;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using Windows.Graphics;
@@ -49,7 +50,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private readonly IService_SettingsUserLabelButtons _labelButtonSettings;
     private readonly IService_ErrorHandler _errorHandler;
     private readonly IService_HeaderBackNavigation _headerBackNavigation;
-    private const int LabelButtonsPerPage = 4;
+    private const int LabelButtonsPerRow = 4;
     private readonly List<Model_MainWindowLabelButton> _allLabelButtons = new();
     private readonly List<Model_MainWindowLabelButton> _configuredLabelButtons = new();
     private readonly List<object> _applicationMenuItems = new();
@@ -64,6 +65,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private bool _hasAttemptedScannerHotkeyRegistration;
     private bool _hasRefreshedScannerAccess;
     private int _labelButtonsPageIndex;
+    private int _labelButtonRowCount = 1;
     private System.ComponentModel.INotifyPropertyChanged? _currentWorkflowViewModel;
     private System.ComponentModel.PropertyChangedEventHandler? _currentPropertyChangedHandler;
     private IViewModel_HeaderStepBarProvider? _currentStepBarProvider;
@@ -594,6 +596,8 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
 
     private async Task LoadConfiguredLabelButtonsAsync()
     {
+        _labelButtonRowCount = await _labelButtonSettings.GetButtonRowCountAsync();
+
         var buttons = await _labelButtonSettings.GetButtonsAsync();
         _allLabelButtons.Clear();
         _allLabelButtons.AddRange(buttons.OrderBy(button => button.SortOrder));
@@ -613,13 +617,28 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     {
         PrimaryLabelButtonsPanel.Children.Clear();
 
-        foreach (var button in GetLabelButtonsForCurrentPage())
+        var buttons = GetLabelButtonsForCurrentPage();
+        for (var rowStart = 0; rowStart < buttons.Count; rowStart += LabelButtonsPerRow)
         {
-            PrimaryLabelButtonsPanel.Children.Add(CreateLabelButton(button));
+            var row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Spacing = PrimaryLabelButtonsPanel.Spacing,
+            };
+
+            foreach (var button in buttons.Skip(rowStart).Take(LabelButtonsPerRow))
+            {
+                row.Children.Add(CreateLabelButton(button));
+            }
+
+            PrimaryLabelButtonsPanel.Children.Add(row);
         }
 
         UpdateLabelButtonsPagingState();
     }
+
+    private int LabelButtonsPerPage => LabelButtonsPerRow * _labelButtonRowCount;
 
     private IReadOnlyList<Model_MainWindowLabelButton> GetLabelButtonsForCurrentPage()
     {
@@ -674,6 +693,11 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         if (contentRoot?.FindName("PrimaryLabelButtonsDownButton") is Button downButton)
         {
             downButton.IsEnabled = hasPaging && _labelButtonsPageIndex < GetLabelButtonsPageCount() - 1;
+        }
+
+        if (contentRoot?.FindName("PrimaryLabelButtonsPageIndicator") is TextBlock pageIndicator)
+        {
+            pageIndicator.Text = (_labelButtonsPageIndex + 1).ToString();
         }
     }
 
@@ -807,7 +831,12 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
 
         flyout.Items.Add(editItem);
         flyout.Items.Add(duplicateItem);
-        flyout.Items.Add(deleteItem);
+
+        if (!Service_SettingsUserLabelButtons.IsRequiredButton(configuredButton))
+        {
+            flyout.Items.Add(deleteItem);
+        }
+
         return flyout;
     }
 

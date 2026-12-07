@@ -45,12 +45,44 @@
 
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!--  Batch banner: the saved batch, its parts, operator, skid count and reconciliation  -->
+        <InfoBar
+            Grid.Row="0"
+            Margin="0,0,0,12"
+            IsClosable="False"
+            IsOpen="{x:Bind ViewModel.IsBatchFilterActive, Mode=OneWay}"
+            Severity="{x:Bind ViewModel.BatchBannerSeverity, Mode=OneWay}"
+            Title="{x:Bind ViewModel.BatchBannerTitle, Mode=OneWay}">
+            <InfoBar.Content>
+                <StackPanel Spacing="{StaticResource SpacingHairline}">
+                    <TextBlock Text="{x:Bind ViewModel.BatchBannerId, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                    <TextBlock Text="{x:Bind ViewModel.BatchBannerDetail, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                    <TextBlock Text="{x:Bind ViewModel.BatchBannerReconciliation, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                    <TextBlock Text="{x:Bind ViewModel.BatchNotice, Mode=OneWay}" TextWrapping="WrapWholeWords" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                        <Button
+                            MinHeight="40"
+                            AutomationProperties.Name="{x:Bind ViewModel.ClearBatchFilterText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ClearBatchFilterCommand}"
+                            Content="{x:Bind ViewModel.ClearBatchFilterText, Mode=OneWay}" />
+                        <Button
+                            MinHeight="40"
+                            AutomationProperties.Name="{x:Bind ViewModel.QueueAnywayText, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.QueueAnywayCommand}"
+                            Content="{x:Bind ViewModel.QueueAnywayText, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.HasAlreadyQueuedRows, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </StackPanel>
+                </StackPanel>
+            </InfoBar.Content>
+        </InfoBar>
+
         <!--  Filters Row  -->
-        <Grid Grid.Row="0" ColumnSpacing="12">
+        <Grid Grid.Row="1" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -100,6 +132,22 @@
                     <Button Content="Month" Command="{x:Bind ViewModel.LoadThisMonthCommand}" />
                     <Button Content="Quarter" Command="{x:Bind ViewModel.LoadThisQuarterCommand}" />
                 </StackPanel>
+
+                <!--  Recency presets cut on the time each history record was written (FR-050).  -->
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button
+                        MinHeight="40"
+                        AutomationProperties.Name="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.LoadRecent24HoursCommand}"
+                        Content="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}" />
+                    <Button
+                        MinHeight="40"
+                        AutomationProperties.Name="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.LoadRecent7DaysCommand}"
+                        Content="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}" />
+                </StackPanel>
             </StackPanel>
 
             <ComboBox
@@ -146,7 +194,7 @@
 
         <!--  History Grid  -->
         <Border
-            Grid.Row="1"
+            Grid.Row="2"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
@@ -173,13 +221,25 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="90" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="130" />
                     </Grid.ColumnDefinitions>
                     <TextBlock x:Name="DateHeader" Grid.Column="1" FontWeight="SemiBold" Text="Date" />
                     <TextBlock x:Name="PartHeader" Grid.Column="2" FontWeight="SemiBold" Text="Part" />
                     <TextBlock x:Name="QtyHeader" Grid.Column="3" HorizontalAlignment="Right" FontWeight="SemiBold" Text="Qty" />
                     <TextBlock x:Name="ReferenceHeader" Grid.Column="4" FontWeight="SemiBold" Text="Reference" />
-                    <TextBlock x:Name="MarkingHeader" Grid.Column="5" FontWeight="SemiBold" Text="Marking" />
+                    <TextBlock
+                        x:Name="LocationHeader"
+                        Grid.Column="5"
+                        FontWeight="SemiBold"
+                        Text="{x:Bind ViewModel.LocationColumnHeader, Mode=OneWay}" />
+                    <TextBlock
+                        x:Name="HeatLotHeader"
+                        Grid.Column="6"
+                        FontWeight="SemiBold"
+                        Text="{x:Bind ViewModel.HeatLotColumnHeader, Mode=OneWay}" />
+                    <TextBlock x:Name="MarkingHeader" Grid.Column="7" FontWeight="SemiBold" Text="Marking" />
                 </Grid>
 
                 <Grid Grid.Row="2">
@@ -193,7 +253,7 @@
                                 <Border Background="{x:Bind RowBackground}">
                                     <Grid
                                         Padding="8,4"
-                                        ColumnDefinitions="36,*,*,90,*,130"
+                                        ColumnDefinitions="36,*,*,90,*,*,*,130"
                                         ColumnSpacing="8">
                                         <CheckBox
                                             x:Phase="0"
@@ -209,12 +269,19 @@
                                             VerticalAlignment="Center"
                                             Text="{x:Bind RecordDate, Converter={StaticResource DateTimeToStringConverter}}"
                                             Visibility="{x:Bind ShowDateColumn, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                                        <TextBlock
-                                            x:Phase="0"
+                                        <StackPanel
                                             Grid.Column="2"
                                             VerticalAlignment="Center"
-                                            Text="{x:Bind Part}"
-                                            Visibility="{x:Bind ShowPartColumn, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                            Visibility="{x:Bind ShowPartColumn, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            <TextBlock Text="{x:Bind Part}" />
+                                            <!--  Who queued this row and when, and whether it was this batch (FR-052).  -->
+                                            <TextBlock
+                                                x:Phase="1"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind QueuedDetailText, Mode=OneWay}"
+                                                TextTrimming="CharacterEllipsis"
+                                                Visibility="{x:Bind AlreadyQueued, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        </StackPanel>
                                         <TextBlock
                                             x:Phase="1"
                                             Grid.Column="3"
@@ -229,9 +296,23 @@
                                             Text="{x:Bind Reference}"
                                             TextTrimming="CharacterEllipsis"
                                             Visibility="{x:Bind ShowReferenceColumn, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        <TextBlock
+                                            x:Phase="1"
+                                            Grid.Column="5"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind Location}"
+                                            TextTrimming="CharacterEllipsis"
+                                            Visibility="{x:Bind ShowLocationColumn, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        <TextBlock
+                                            x:Phase="1"
+                                            Grid.Column="6"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind HeatLot}"
+                                            TextTrimming="CharacterEllipsis"
+                                            Visibility="{x:Bind ShowHeatLotColumn, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
                                         <!--  Lot marking copied verbatim from the history record; blank cells show nothing.  -->
                                         <StackPanel
-                                            Grid.Column="5"
+                                            Grid.Column="7"
                                             Orientation="Horizontal"
                                             Spacing="8"
                                             VerticalAlignment="Center">
@@ -295,7 +376,7 @@
         </Border>
 
         <!--  Bottom Footer  -->
-        <Grid Grid.Row="2" ColumnSpacing="12">
+        <Grid Grid.Row="3" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -319,6 +400,24 @@
                 <Run Text=" selected" />
             </TextBlock>
 
+            <!--  Progress while the queue runs, so a slow batch does not look frozen (FR-056).  -->
+            <StackPanel
+                Grid.Column="2"
+                Orientation="Horizontal"
+                Spacing="{StaticResource SpacingSnug}"
+                VerticalAlignment="Center">
+                <ProgressRing
+                    Width="20"
+                    Height="20"
+                    IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind ViewModel.QueueProgressText, Mode=OneWay}"
+                    TextWrapping="WrapWholeWords" />
+            </StackPanel>
+
             <Button
                 Grid.Column="3"
                 VerticalAlignment="Center"
@@ -328,8 +427,9 @@
             <Button
                 Grid.Column="4"
                 VerticalAlignment="Center"
-                Command="{x:Bind ViewModel.ReprintCommand}"
+                Click="ReprintButton_Click"
                 Content="{x:Bind ViewModel.ReprintButtonLabel, Mode=OneWay}"
+                IsEnabled="{x:Bind ViewModel.CanReprint, Mode=OneWay}"
                 Style="{StaticResource AccentButtonStyle}" />
         </Grid>
     </Grid>

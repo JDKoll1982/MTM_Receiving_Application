@@ -9,6 +9,12 @@ namespace MTM_Receiving_Application.Module_Dunnage.Models;
 
 public class Model_DunnagePart : INotifyPropertyChanged
 {
+    /// <summary>
+    /// Card thumbnails decode straight to this width. Decoding the stored photo at full resolution
+    /// costs tens of megabytes per card, which is what made the image grid fill in slowly.
+    /// </summary>
+    private const int CardDecodePixelWidth = 512;
+
     private int _id;
     private string _partId = string.Empty;
     private int _typeId;
@@ -17,6 +23,8 @@ public class Model_DunnagePart : INotifyPropertyChanged
     private string _quantityType = "Quantity";
     private string? _imagePath;
     private string? _dunnageTypeImagePath;
+    private ImageSource? _imageSource;
+    private ImageSource? _dunnageTypeImageSource;
     private string _createdBy = string.Empty;
     private DateTime _createdDate = DateTime.Now;
     private string? _modifiedBy;
@@ -140,6 +148,7 @@ public class Model_DunnagePart : INotifyPropertyChanged
         {
             if (SetField(ref _imagePath, value))
             {
+                _imageSource = null;
                 OnPropertyChanged(nameof(HasImagePath));
                 OnPropertyChanged(nameof(ImageSource));
                 OnPropertyChanged(nameof(HasPreferredVisual));
@@ -155,6 +164,7 @@ public class Model_DunnagePart : INotifyPropertyChanged
         {
             if (SetField(ref _dunnageTypeImagePath, value))
             {
+                _dunnageTypeImageSource = null;
                 OnPropertyChanged(nameof(HasDunnageTypeImagePath));
                 OnPropertyChanged(nameof(DunnageTypeImageSource));
                 OnPropertyChanged(nameof(HasPreferredVisual));
@@ -191,10 +201,17 @@ public class Model_DunnagePart : INotifyPropertyChanged
 
     public bool HasDunnageTypeImagePath => string.IsNullOrWhiteSpace(DunnageTypeImagePath) is false;
 
-    public ImageSource? ImageSource => Helper_DunnageImagePaths.CreateImageSource(ImagePath);
+    public ImageSource? ImageSource =>
+        _imageSource ??= Helper_DunnageImagePaths.CreateImageSource(
+            ImagePath,
+            CardDecodePixelWidth
+        );
 
     public ImageSource? DunnageTypeImageSource =>
-        Helper_DunnageImagePaths.CreateImageSource(DunnageTypeImagePath);
+        _dunnageTypeImageSource ??= Helper_DunnageImagePaths.CreateImageSource(
+            DunnageTypeImagePath,
+            CardDecodePixelWidth
+        );
 
     public ImageSource? PreferredVisualSource => ImageSource ?? DunnageTypeImageSource;
 

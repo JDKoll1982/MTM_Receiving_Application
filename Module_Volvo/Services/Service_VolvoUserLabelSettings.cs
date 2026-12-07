@@ -79,7 +79,7 @@ public class Service_VolvoUserLabelSettings : IService_VolvoUserLabelSettings
         catch (Exception ex)
         {
             _logger.LogError(
-                $"Error retrieving user Volvo label path for key '{settingKey}': {ex.Message}",
+                $"Error retrieving user Volvo label path '{settingKey}': {ex.Message}",
                 ex,
                 nameof(Service_VolvoUserLabelSettings)
             );
@@ -113,14 +113,14 @@ public class Service_VolvoUserLabelSettings : IService_VolvoUserLabelSettings
             );
 
             _logger.LogInfo(
-                $"Saved user Volvo label path for key '{settingKey}' for user {userId}",
+                $"Saved user Volvo label path '{settingKey}' for user {userId}",
                 nameof(Service_VolvoUserLabelSettings)
             );
         }
         catch (Exception ex)
         {
             _logger.LogError(
-                $"Error saving user Volvo label path for key '{settingKey}': {ex.Message}",
+                $"Error saving user Volvo label path '{settingKey}': {ex.Message}",
                 ex,
                 nameof(Service_VolvoUserLabelSettings)
             );
@@ -132,3 +132,4 @@ public class Service_VolvoUserLabelSettings : IService_VolvoUserLabelSettings
         return _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
     }
 }
+

@@ -16,7 +16,7 @@ our body text" without a search.
 
 The remediation ran as ten specs (008–016) and closed 1,656 findings. The rest were false findings
 (254), accepted deviations (8), or rows whose file was deleted first (22). The full accounting is in
-`csharp-xaml-graph.false-findings.md`.
+`csharp-xaml-graph.false-findings-RECEIVING.md`.
 
 ## The guarded rules
 
@@ -101,22 +101,25 @@ The `PaneDisplayMode` decision is in
 ## Known false findings
 
 Rules that are wrong for this codebase. Do not "fix" them. Full justification per rule is in
-`csharp-xaml-graph.false-findings.md`.
+`csharp-xaml-graph.false-findings-RECEIVING.md`.
+
+Counts below are from the 0.8.2 build reinstalled on 2026-12-07 06:16. That build removed five
+of these rules altogether (`async.no-async-void`, `naming.async-suffix`, `naming.acronym-casing`,
+`data.no-credentials`, `di.centralised-registration`) and cut `mvvm.thin-codebehind` to the view
+mechanics below. The build also reports 0 workflow risk spots, so the `workflow.*` rows are gone.
 
 | Rule | False rows | Why the rule is wrong here |
 | --- | --- | --- |
-| `data.no-credentials` | 90 | Test fixtures and mock factory helpers, not committed secrets |
-| `naming.async-suffix` | 67 | Interface implementations and test method names, neither a naming choice |
-| `mvvm.thin-codebehind` | 65 | Control-tree construction, named-control reads, layout measurement — not movable without breaking MVVM |
-| `naming.acronym-casing` | 18 | Infor Visual and MySQL column names that must match the database exactly |
-| `async.no-async-void` | 10 | Real event handlers in views and the shell |
-| `naming.banned-abbreviation` | 3 | Domain terms (`PO`, `Qty`) that appear in the ERP |
-| `di.centralised-registration` | 1 | A registration that must be module-local |
-| `workflow.fire-and-forget` | 630 | Moq `ReturnsAsync` setups in tests, not unawaited calls |
-| `workflow.catch-all` | 45 | Deliberate non-fatal fallbacks, each carrying a comment stating why |
-| `workflow.uncovered-throw` | 30 | The enclosing `catch (Exception)` covers them; the rest are guards meant to escape |
-| `workflow.placeholder` | 16 | `ConvertBack` → `NotImplementedException` is the one-way converter idiom; the last is a tracking TODO |
-| `workflow.swallowed-catch` | 12 | Narrow typed catches over fallback paths, each with a defined recovery |
+| `mvvm.thin-codebehind` | 44 | Control-tree construction, layout measurement, focus and sort state, control population — the view model owns the workflow |
+| `xaml.pane-display-auto` | 2 | The two recorded `PaneDisplayMode` deviations above |
+| `naming.constant-pascal` | 1 | `GWLP_HWNDPARENT` is the Win32 `GetWindowLongPtr` index name and must match the Windows header |
+
+The 44 `mvvm.thin-codebehind` rows and the two `PaneDisplayMode` rows are now recorded in
+`csharp-xaml-graph.profile.json` under `findings.exemptions`, so the extension still lists them
+with their reason instead of dropping them. The remaining 6 `mvvm.thin-codebehind` rows are
+genuine: a view holds a MySQL, quality-hold, settings or privileges service and does the work
+in code-behind instead of the view model. The other 2 `naming.constant-pascal` rows
+(`PAGE_SIZE`, `ICONS_PER_PAGE`) are genuine too.
 
 ## Running the guards
 

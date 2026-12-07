@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -21,6 +21,8 @@ using MTM_Receiving_Application.Module_Reporting.Contracts;
 using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
+using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Volvo.Contracts;
 using MTM_Receiving_Application.Module_Volvo.Models;
 using MTM_Receiving_Application.Module_Volvo.Requests;
@@ -43,12 +45,20 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     private readonly IService_LabelViewLauncher _labelViewLauncher;
     private readonly IService_ReportingClipboard _reportingClipboard;
     private readonly IService_VolvoRecipientSettings _recipientSettings;
-    private readonly IService_VolvoSettings _volvoSettings;
     private readonly Views.View_Volvo_GeneratedLabelDataDialog? _generatedLabelDataDialog;
     private readonly IService_Window _windowService;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly Module_Settings.Core.Interfaces.IService_SettingsLabelPathResolver? _labelPathResolver;
     private readonly Module_Shared.Views.View_Shared_MasterLabelDialog? _masterLabelDialog;
+
+    private static readonly Model_LabelPathSource s_volvoLabelSource = new()
+    {
+        ButtonId = "volvo",
+        UserCategory = VolvoSettingsKeys.UserLabels.Category,
+        UserKey = VolvoSettingsKeys.UserLabels.VolvoLabelPath,
+        SystemCategory = "Volvo",
+        SystemKey = VolvoSettingsKeys.Labels.VolvoLabelPath,
+    };
 
     // Public accessors for code-behind dialog
     public IService_ErrorHandler ErrorHandler => _errorHandler;
@@ -63,7 +73,6 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         IService_LabelViewLauncher labelViewLauncher,
         IService_ReportingClipboard reportingClipboard,
         IService_VolvoRecipientSettings recipientSettings,
-        IService_VolvoSettings volvoSettings,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Window windowService,
@@ -86,7 +95,6 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             reportingClipboard ?? throw new ArgumentNullException(nameof(reportingClipboard));
         _recipientSettings =
             recipientSettings ?? throw new ArgumentNullException(nameof(recipientSettings));
-        _volvoSettings = volvoSettings ?? throw new ArgumentNullException(nameof(volvoSettings));
         _generatedLabelDataDialog = generatedLabelDataDialog;
         _labelPathResolver = labelPathResolver;
         _masterLabelDialog = masterLabelDialog;
@@ -1009,7 +1017,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
                     OperatorEmployeeNumber = operatorEmployeeNumber,
                 });
 
-            var pathResult = await _labelPathResolver.ResolveAsync(
+            var masterLabelPath = await _labelPathResolver.ResolveAsync(
                 Helper_MasterLabelPathRequest.ForVolvo()
             );
 
@@ -1018,7 +1026,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
                 operatorEmployeeNumber,
                 operatorName,
                 rows,
-                pathResult.IsSuccess ? pathResult.Data ?? string.Empty : string.Empty
+                masterLabelPath
             );
         }
         catch (Exception ex)
@@ -1032,7 +1040,9 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     }
 
     [RelayCommand]
-    private async Task OpenVolvoLabelAsync()
+    private Task OpenVolvoLabelAsync() => OpenLabelAsync(s_volvoLabelSource, "Volvo Label");
+
+    private async Task OpenLabelAsync(Model_LabelPathSource source, string labelName)
     {
         var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
         if (string.IsNullOrWhiteSpace(executablePath))
@@ -1044,14 +1054,12 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             return;
         }
 
-        var labelPath = await _volvoSettings.GetStringAsync(
-            VolvoSettingsKeys.Labels.VolvoLabelPath
-        );
+        var labelPath = await _labelPathResolver.ResolveAsync(source);
         if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
         {
             await RedirectToSettingsPageAsync(
                 typeof(Module_Settings.Core.Views.View_Settings_LabelViewExecutable),
-                "Volvo Label path is missing or invalid. Opening LabelView settings."
+                $"{labelName} path is missing or invalid. Opening LabelView settings."
             );
             return;
         }
@@ -1059,11 +1067,11 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         var launchResult = await _labelViewLauncher.LaunchLabelAsync(labelPath);
         if (!launchResult.IsSuccess)
         {
-            await _errorHandler.HandleDaoErrorAsync(launchResult, nameof(OpenVolvoLabelAsync));
+            await _errorHandler.HandleDaoErrorAsync(launchResult, nameof(OpenLabelAsync));
             return;
         }
 
-        StatusMessage = "Volvo Label opened in LabelView.";
+        StatusMessage = $"{labelName} opened in LabelView.";
     }
 
     private async Task ShowEmailPreviewDialogAsync(Model_VolvoEmailData emailData)

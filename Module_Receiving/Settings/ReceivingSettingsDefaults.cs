@@ -334,6 +334,128 @@ public static class ReceivingSettingsDefaults
                 "Receiver number search",
             [ReceivingSettingsKeys.Accessibility.ReceiverSelectionRowsPerPage] = "Rows per page",
             [ReceivingSettingsKeys.Accessibility.ReceiverSelectionList] = "Recent receivers",
+
+            // Batch edit and batch report
+            [ReceivingSettingsKeys.BatchEdit.UiText.Button] = "Batch Edit\u2026",
+            [ReceivingSettingsKeys.BatchEdit.UiText.PrintReport] = "Print Report",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReprintLabels] = "Reprint Labels",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Remove] = "Remove",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Clear] = "Clear",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SelectionSummary] =
+                "{0} skids selected \u00b7 {1}",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SelectionPartsCount] = "{0} parts",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SelectionLocationsCount] = "{0} locations",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatchingTitle] =
+                "Select all matching rows",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatching] =
+                "This adds {0} rows that match the current filter.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatchingNothing] =
+                "No hidden rows match the current filter.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ExpectedTotal] = "Expected total",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SelectedTotal] = "Selected total",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Variance] = "Variance",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Balanced] = "Balanced",
+            [ReceivingSettingsKeys.BatchEdit.UiText.WithinTolerance] = "Within tolerance",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Over] = "Over",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Short] = "Short",
+            [ReceivingSettingsKeys.BatchEdit.UiText.NotChecked] = "Not checked",
+            [ReceivingSettingsKeys.BatchEdit.UiText.DoesNotBalance] = "does not balance",
+            [ReceivingSettingsKeys.BatchEdit.UiText.OutsideToleranceWarning] =
+                "The selection does not balance against the expected total.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Acknowledgement] =
+                "I acknowledge the difference",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Title] = "Batch Edit",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SourceLine] = "Applying to {0}",
+            [ReceivingSettingsKeys.BatchEdit.UiText.MixedValues] = "(mixed \u2014 {0} values)",
+            [ReceivingSettingsKeys.BatchEdit.UiText.BlankValue] = "(blank)",
+            [ReceivingSettingsKeys.BatchEdit.UiText.NothingEntered] = "Nothing Entered",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ApplyToSkids] = "Apply to {0} skids",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Retry] = "Retry",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Cancel] = "Cancel",
+            [ReceivingSettingsKeys.BatchEdit.UiText.Preview] = "Preview",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ChangedOnly] = "Only the fields that change",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingsPane] = "Validation",
+            [ReceivingSettingsKeys.BatchEdit.UiText.NoFindings] = "No problems found.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldPartId] = "Part ID",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldHeatLot] = "Heat / Lot",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldLocation] = "Location",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldWeightQuantity] = "Weight / Quantity",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldPackagesPerLoad] = "Packages per load",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldPackageType] = "Package type",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldPoNumber] = "PO number",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldUserSetVariable] = "User-set variable",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldCustomerVariable] = "Customer variable",
+            [ReceivingSettingsKeys.BatchEdit.UiText.OperationSet] = "Set to",
+            [ReceivingSettingsKeys.BatchEdit.UiText.OperationAdd] = "Add",
+            [ReceivingSettingsKeys.BatchEdit.UiText.OperationSubtract] = "Subtract",
+            [ReceivingSettingsKeys.BatchEdit.UiText.OperationScaleBy] = "Scale by",
+            [ReceivingSettingsKeys.BatchEdit.UiText.OperationDistribute] = "Distribute",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SourceModeMemory] = "Memory",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SourceModeCurrentLabels] = "Current Labels",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SourceModeHistory] = "History",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingPartNoExactMatch] =
+                "Part {0} has no exact match. Correct it before applying.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingPartApproximate] =
+                "Part {0} matches only approximately. Confirm the match before applying.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingPartRestricted] =
+                "Part {0} is a restricted part. Acknowledge the quality hold before applying.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingLocationNoExactMatch] =
+                "Location {0} has no exact match. Correct it before applying.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingNegativeQuantity] =
+                "This change makes skid {0} negative. Apply is blocked.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingDistributeRemainder] =
+                "Distribute cannot place every unit evenly across {0} skids.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingHeatLotBlank] =
+                "Skid {0} has no heat or lot. It saves as Nothing Entered.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingNoSelectedSkid] =
+                "Select at least one skid before applying.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingLookupUnavailable] =
+                "The part lookup could not be reached. Retry before applying.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingOwnedByAnotherUser] =
+                "Skid {0} belongs to another user and cannot be changed.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingAffectedSkids] = "Skids: {0}",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FindingNumberRequired] =
+                "{0} needs a number.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ShortSaveStatus] =
+                "Batch {0}: {1} row{2} did not save. Those rows stay marked.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.AppliedInMemory] =
+                "Batch change applied to {0} skid{1} in memory. Press Save when the rows look right.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.SelectPageAccessible] =
+                "Select every skid on this page",
+            [ReceivingSettingsKeys.BatchEdit.UiText.FieldsToChangeAccessible] = "Fields to change",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportTitle] = "Batch Report",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportHeaderSection] = "Batch",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportTransferSection] = "Transfer",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportChangesSection] = "Skids changed",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportReconciliationSection] = "Reconciliation",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportSignatureLine] =
+                "Relabelled and verified by ______________________  Date ____________",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportNotChecked] =
+                "Not checked against paperwork.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportPrint] = "Print",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportSaveAsPdf] = "Save as PDF",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportRetry] = "Retry",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportClose] = "Close",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportBuildFailed] =
+                "The batch report could not be built. Retry, or close this window.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportSavedAsPdf] = "Saved as PDF: {0}",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportNoSkids] =
+                "Select at least one skid, or save a batch, before printing its report.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportPrintFailed] =
+                "The report could not be opened for printing. Try Save as PDF instead.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportPdfFailed] =
+                "The PDF could not be saved. Use Print, then Save as PDF from the print page.",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnBatch] = "Batch",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnTime] = "Time",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnOperator] = "Operator",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnSource] = "Source",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnQty] = "Qty",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportRowFromPart] = "From part",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportRowToPart] = "To part",
+            [ReceivingSettingsKeys.BatchEdit.UiText.ReportRowPurchaseOrders] = "Purchase orders",
+            // The int lookup goes through the string lookup, so an int setting needs its string
+            // default here too or it reads as 0.
+            [ReceivingSettingsKeys.BatchEdit.ReconciliationTolerance] = "25",
         };
 
     public static IReadOnlyDictionary<string, bool> BoolDefaults { get; } =
@@ -365,6 +487,7 @@ public static class ReceivingSettingsDefaults
 
             // Shortcuts
             [ReceivingSettingsKeys.Shortcuts.IsToggleSimpleNavigationEnabled] = true,
+
         };
 
     public static IReadOnlyDictionary<string, int> IntDefaults { get; } =
@@ -382,5 +505,9 @@ public static class ReceivingSettingsDefaults
 
             // Receiver selection
             [ReceivingSettingsKeys.ReceiverSelection.DefaultPageSize] = 50,
+
+            // Batch edit reconciliation tolerance, in the selected skids' weight or quantity unit.
+            // OD-003 stays open until the receiving owner confirms the value and the unit.
+            [ReceivingSettingsKeys.BatchEdit.ReconciliationTolerance] = 25,
         };
 }

@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
+using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Reprint.Models;
 using MTM_Receiving_Application.Module_Reprint.Settings;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
@@ -31,9 +32,21 @@ public partial class ViewModel_Reprint_Volvo : ViewModel_Reprint_ModuleBase
         IService_LoggingUtility logger,
         IService_Notification notificationService,
         IService_SettingsCoreFacade settingsCore,
-        IService_UserSessionManager sessionManager
+        IService_UserSessionManager sessionManager,
+        IService_ReprintBatchHandoff batchHandoff,
+        IService_LabelViewLauncher labelViewLauncher,
+        IService_ReceivingLabelPathResolver labelPathResolver
     )
-        : base(errorHandler, logger, notificationService, settingsCore, sessionManager)
+        : base(
+            errorHandler,
+            logger,
+            notificationService,
+            settingsCore,
+            sessionManager,
+            batchHandoff,
+            labelViewLauncher,
+            labelPathResolver
+        )
     {
         _reprintService = reprintService;
     }

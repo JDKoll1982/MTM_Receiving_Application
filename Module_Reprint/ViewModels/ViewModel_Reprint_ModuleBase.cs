@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,6 +11,7 @@ using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
+using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Reprint.Models;
 using MTM_Receiving_Application.Module_Reprint.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -27,8 +29,23 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
 {
     private readonly IService_SettingsCoreFacade _settingsCore;
     private readonly IService_UserSessionManager _sessionManager;
+    private readonly IService_ReprintBatchHandoff _batchHandoff;
+    private readonly IService_LabelViewLauncher _labelViewLauncher;
+    private readonly IService_ReceivingLabelPathResolver _labelPathResolver;
+    private Model_ReprintBatchHandoff? _batch;
+    private bool _batchFallbackApplied;
+    private bool _batchFallbackPending;
     private bool _isUpdatingSelectAll;
     private bool _suppressFilterReload;
+
+    /// <summary>
+    /// Filled after the shared four columns are added, so a module that carries more columns appends
+    /// them here instead of replacing the list.
+    /// </summary>
+    partial void OnColumnOptionsBuilt();
+
+    /// <summary>Filled when the page activates, before the first load, so captions are ready.</summary>
+    partial void OnUiTextBuilt();
 
     protected abstract string SearchBySettingsKey { get; }
 
@@ -87,24 +104,34 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
 
     public bool IsSelectAllEnabled => HistoryRows.Any(row => row.CanSelect);
 
-    public bool HasAlreadyQueuedRows => HistoryRows.Any(row => row.AlreadyQueued);
+    public bool HasAlreadyQueuedRows => HistoryRows.Any(row => row.AlreadyQueued && IsInBatch(row));
 
     public string SelectAllLabel => IsSelectAllChecked == true ? "Select None" : "Select All";
 
     public string ReprintButtonLabel =>
-        SelectedCount > 0 ? $"Reprint Selected ({SelectedCount})" : "Reprint Selected";
+        IsBatchFilterActive
+            ? PrintBatchLabel
+            : SelectedCount > 0
+                ? $"Reprint Selected ({SelectedCount})"
+                : "Reprint Selected";
 
     protected ViewModel_Reprint_ModuleBase(
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
         IService_SettingsCoreFacade settingsCore,
-        IService_UserSessionManager sessionManager
+        IService_UserSessionManager sessionManager,
+        IService_ReprintBatchHandoff batchHandoff,
+        IService_LabelViewLauncher labelViewLauncher,
+        IService_ReceivingLabelPathResolver labelPathResolver
     )
         : base(errorHandler, logger, notificationService)
     {
         _settingsCore = settingsCore;
         _sessionManager = sessionManager;
+        _batchHandoff = batchHandoff;
+        _labelViewLauncher = labelViewLauncher;
+        _labelPathResolver = labelPathResolver;
     }
 
     /// <summary>
@@ -124,12 +151,15 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             ?? SearchByOptions.FirstOrDefault();
 
         BuildColumnOptions();
+        OnUiTextBuilt();
         await LoadColumnVisibilityAsync();
 
         _suppressFilterReload = true;
         StartDate = DateTime.Today;
         EndDate = DateTime.Today;
         _suppressFilterReload = false;
+
+        ReadHandoff();
         await ReloadAsync();
     }
 
@@ -167,31 +197,70 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             }
 
             var sourceRows = result.Data ?? [];
+            if (_recencyWindow is { } window)
+            {
+                // FR-050: the presets cut on the time the history record was written, not on the
+                // transaction date the stored procedure filters by.
+                var cutoff = DateTime.Now.Subtract(window);
+                sourceRows = sourceRows.Where(row => row.CreatedAt >= cutoff).ToList();
+            }
+
             var rows = sourceRows.ConvertAll(row => new Model_ReprintSelectableRow(row));
             foreach (var row in rows)
             {
                 row.PropertyChanged += Row_PropertyChanged;
             }
 
-            HistoryRows = new ObservableCollection<Model_ReprintSelectableRow>(rows);
+            // FR-047/FR-049: the batch filter narrows the grid to the batch's own rows, so the page
+            // opens on the batch rather than on everything the date range happens to hold. It never
+            // empties the grid: a batch with no history row yet falls back to the recency window.
+            var batchRowCount = _batch is null ? 0 : rows.Count(IsInBatch);
+            var displayedRows =
+                batchRowCount > 0 ? rows.Where(IsInBatch).ToList() : rows;
+
+            HistoryRows = new ObservableCollection<Model_ReprintSelectableRow>(displayedRows);
             HasRows = HistoryRows.Count > 0;
             ApplyColumnVisibilityToRows();
+            ApplyBatchTicks();
+            ApplyQueuedDetail();
             UpdateSelectionState();
         }
         finally
         {
             IsBusy = false;
         }
+
+        // The batch had no row in the loaded window, so the range was widened to the last 24 hours.
+        // Load it again, now that the busy flag is clear, instead of leaving the earlier rows on
+        // screen under a notice that says otherwise.
+        if (_batchFallbackPending)
+        {
+            _batchFallbackPending = false;
+            await ReloadAsync();
+        }
+    }
+
+    /// <summary>
+    /// Reads the session handoff and tells the view that every batch-driven property changed, so the
+    /// banner appears the moment the page activates rather than after the next interaction.
+    /// </summary>
+    private void ReadHandoff()
+    {
+        _batch = _batchHandoff.Current;
+        NotifyBatchChanged();
     }
 
     /// <summary>Clears the date range so the full history is searched.</summary>
     [RelayCommand]
     private async Task LoadAllAsync()
     {
+        ClearRecencyWindow();
         _suppressFilterReload = true;
         StartDate = null;
         EndDate = null;
         _suppressFilterReload = false;
+
+        ReadHandoff();
         await ReloadAsync();
     }
 
@@ -230,11 +299,14 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     [RelayCommand]
     private async Task ResetAsync()
     {
+        ClearRecencyWindow();
         _suppressFilterReload = true;
         StartDate = DateTime.Today;
         EndDate = DateTime.Today;
         SearchText = string.Empty;
         _suppressFilterReload = false;
+
+        ReadHandoff();
         await ReloadAsync();
     }
 
@@ -255,6 +327,8 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
         }
 
         IsBusy = true;
+        QueueProgressText = FormatText(ReprintSettingsKeys.UiText.Queueing, selectedIds.Count);
+        Model_ReprintBatchResult? completed = null;
         try
         {
             var result = await ExecuteReprintAsync(selectedIds);
@@ -267,22 +341,36 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
                 return;
             }
 
-            ReprintCompleted?.Invoke(this, result.Data);
+            completed = result.Data;
         }
         finally
         {
             IsBusy = false;
+            QueueProgressText = string.Empty;
         }
 
+        // Reload first: the summary offers a retry of the failed rows, so the grid has to reflect
+        // what was queued before the operator can press it again.
         await ReloadAsync();
+
+        QueueSummary = DescribeQueueResult(completed);
+        LogBatchQueue(selectedIds.Count, completed);
+
+        // FR-053: queueing and opening the label are one interaction.
+        await OpenQueuedLabelAsync(completed);
+
+        ReprintCompleted?.Invoke(this, completed);
     }
 
     private async Task ApplyDateRangeAsync(DateTime start, DateTime end)
     {
+        ClearRecencyWindow();
         _suppressFilterReload = true;
         StartDate = start;
         EndDate = end;
         _suppressFilterReload = false;
+
+        ReadHandoff();
         await ReloadAsync();
     }
 
@@ -362,6 +450,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     {
         if (!_suppressFilterReload)
         {
+            ClearRecencyWindow();
             _ = ReloadAsync();
         }
     }
@@ -370,6 +459,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     {
         if (!_suppressFilterReload)
         {
+            ClearRecencyWindow();
             _ = ReloadAsync();
         }
     }
@@ -390,7 +480,11 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     [RelayCommand]
     private void ShowColumnChooser() => ShowColumnChooserRequested?.Invoke(this, EventArgs.Empty);
 
-    private void BuildColumnOptions()
+    /// <summary>
+    /// Fills the column chooser. A module that has more columns than the shared four appends them
+    /// here, so a column never appears on a page whose rows cannot fill it.
+    /// </summary>
+    protected virtual void BuildColumnOptions()
     {
         ColumnOptions.Clear();
         ColumnOptions.Add(
@@ -410,6 +504,8 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
                 IsVisible = true,
             }
         );
+
+        OnColumnOptionsBuilt();
     }
 
     private async Task LoadColumnVisibilityAsync()
@@ -460,8 +556,8 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     /// <summary>Applies the current <see cref="ColumnOptions"/> to the grid rows.</summary>
     public void ApplyColumnVisibilityToRows()
     {
-        bool IsVisible(string key) =>
-            ColumnOptions.FirstOrDefault(option => option.Key == key)?.IsVisible ?? true;
+        bool IsVisible(string key, bool whenMissing = true) =>
+            ColumnOptions.FirstOrDefault(option => option.Key == key)?.IsVisible ?? whenMissing;
 
         foreach (var row in HistoryRows)
         {
@@ -469,6 +565,8 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             row.ShowPartColumn = IsVisible("Part");
             row.ShowQtyColumn = IsVisible("Qty");
             row.ShowReferenceColumn = IsVisible("Reference");
+            row.ShowLocationColumn = IsVisible("Location", whenMissing: false);
+            row.ShowHeatLotColumn = IsVisible("HeatLot", whenMissing: false);
         }
     }
 
@@ -508,4 +606,432 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             userId
         );
     }
+
+    // ------------------------------------------------------------------ batch handoff
+    /// <summary>True when a saved batch is driving this page.</summary>
+    public bool IsBatchFilterActive => _batch is not null;
+
+    /// <summary>The saved batch, or null when the page is being used normally.</summary>
+    public Model_ReprintBatchHandoff? Batch => _batch;
+
+    public string BatchBannerTitle =>
+        _batch is null ? string.Empty : FormatText(ReprintSettingsKeys.UiText.CurrentBatch, _batch.SkidCount);
+
+    /// <summary>The batch id, so the banner names the batch it is showing.</summary>
+    public string BatchBannerId =>
+        _batch is null ? string.Empty : FormatText(ReprintSettingsKeys.UiText.BatchBannerId, _batch.BatchId);
+
+    public string BatchBannerDetail =>
+        _batch is null
+            ? string.Empty
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                TextOrDefault(ReprintSettingsKeys.UiText.BatchBannerDetail),
+                _batch.SourcePartId,
+                _batch.TargetPartId,
+                OperatorName(_batch),
+                _batch.SkidCount
+            );
+
+    /// <summary>The operator's name, or the stored id when the session carried no name.</summary>
+    private static string OperatorName(Model_ReprintBatchHandoff batch) =>
+        string.IsNullOrWhiteSpace(batch.CreatedByDisplayName)
+            ? batch.CreatedByUserId.ToString(CultureInfo.InvariantCulture)
+            : batch.CreatedByDisplayName;
+
+    public string BatchBannerReconciliation =>
+        _batch?.ExpectedTotal is null
+            ? string.Empty
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                TextOrDefault(ReprintSettingsKeys.UiText.BatchBannerReconciliation),
+                _batch.SelectedTotal.ToString("N0", CultureInfo.CurrentCulture),
+                _batch.ExpectedTotal.Value.ToString("N0", CultureInfo.CurrentCulture),
+                _batch.Variance?.ToString("+0;-0;0", CultureInfo.CurrentCulture) ?? string.Empty
+            );
+
+    /// <summary>True when the batch does not balance, which raises the banner to a warning.</summary>
+    public bool IsBatchOutOfBalance => _batch?.DoesNotBalance == true;
+
+    /// <summary>The banner's severity: a warning while the batch does not balance.</summary>
+    public Microsoft.UI.Xaml.Controls.InfoBarSeverity BatchBannerSeverity =>
+        IsBatchOutOfBalance
+            ? Microsoft.UI.Xaml.Controls.InfoBarSeverity.Warning
+            : Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational;
+
+    /// <summary>The clear-filter action's text, from settings.</summary>
+    public string ClearBatchFilterText => TextOrDefault(ReprintSettingsKeys.UiText.ClearBatchFilter);
+
+    /// <summary>The queue-anyway action's text, from settings.</summary>
+    public string QueueAnywayText => TextOrDefault(ReprintSettingsKeys.UiText.QueueAnyway);
+
+    /// <summary>The reprint confirmation's title, carrying the number of labels about to queue.</summary>
+    public string ConfirmationTitleText =>
+        FormatText(ReprintSettingsKeys.UiText.ConfirmationTitle, SelectedCount);
+
+    /// <summary>The reprint confirmation's primary action, from settings.</summary>
+    public string ConfirmationPrimaryText =>
+        TextOrDefault(ReprintSettingsKeys.UiText.ConfirmationQueueLabels);
+
+    /// <summary>The reprint confirmation's cancel action, from settings.</summary>
+    public string ConfirmationCancelText =>
+        TextOrDefault(ReprintSettingsKeys.UiText.ConfirmationCancel);
+
+    /// <summary>The result summary's title, from settings.</summary>
+    public string SummaryTitleText => TextOrDefault(ReprintSettingsKeys.UiText.SummaryTitle);
+
+    /// <summary>The result summary's close action, from settings.</summary>
+    public string SummaryCloseText => TextOrDefault(ReprintSettingsKeys.UiText.SummaryClose);
+
+    /// <summary>The result summary's start-over action, from settings.</summary>
+    public string SummaryStartOverText => TextOrDefault(ReprintSettingsKeys.UiText.SummaryStartOver);
+
+    /// <summary>
+    /// What the operator is about to queue: the count, and for a saved batch the transfer, the
+    /// locations, the totals and the variance, with a plain note when it does not balance (FR-053).
+    /// Every line comes from settings.
+    /// </summary>
+    public string BuildConfirmationContent()
+    {
+        var lines = new List<string>
+        {
+            FormatText(ReprintSettingsKeys.UiText.ConfirmationQueueCount, SelectedCount),
+        };
+
+        if (_batch is { } batch)
+        {
+            lines.Add(
+                string.Format(
+                    CultureInfo.CurrentCulture,
+                    TextOrDefault(ReprintSettingsKeys.UiText.ConfirmationTransfer),
+                    batch.SourcePartId,
+                    batch.TargetPartId
+                )
+            );
+            lines.Add(
+                FormatText(
+                    ReprintSettingsKeys.UiText.ConfirmationLocations,
+                    string.Join(", ", batch.AffectedLocations)
+                )
+            );
+            lines.Add(
+                FormatText(
+                    ReprintSettingsKeys.UiText.ConfirmationSelectedTotal,
+                    batch.SelectedTotal.ToString("N0", CultureInfo.CurrentCulture)
+                )
+            );
+
+            if (batch.ExpectedTotal is { } expected)
+            {
+                lines.Add(
+                    FormatText(
+                        ReprintSettingsKeys.UiText.ConfirmationExpectedTotal,
+                        expected.ToString("N0", CultureInfo.CurrentCulture)
+                    )
+                );
+                lines.Add(
+                    FormatText(
+                        ReprintSettingsKeys.UiText.ConfirmationVariance,
+                        (batch.Variance ?? 0m).ToString("+0;-0;0", CultureInfo.CurrentCulture)
+                    )
+                );
+            }
+
+            if (batch.DoesNotBalance)
+            {
+                lines.Add(TextOrDefault(ReprintSettingsKeys.UiText.ConfirmationDoesNotBalance));
+            }
+        }
+
+        return string.Join(Environment.NewLine, lines);
+    }
+
+    /// <summary>
+    /// The three outcomes, reported separately and never as printed (FR-054), every line from settings.
+    /// </summary>
+    public string BuildSummaryContent(Model_ReprintBatchResult result) =>
+        string.Join(
+            Environment.NewLine,
+            FormatText(ReprintSettingsKeys.UiText.SummaryDialogQueued, result.QueuedCount),
+            FormatText(
+                ReprintSettingsKeys.UiText.SummaryDialogAlreadyQueued,
+                result.AlreadyQueuedCount
+            ),
+            FormatText(ReprintSettingsKeys.UiText.SummaryDialogFailed, result.FailedCount)
+        );
+
+    /// <summary>
+    /// The summary's primary action: retry when anything failed, otherwise leave for the mode
+    /// selection (FR-055).
+    /// </summary>
+    public string SummaryPrimaryText(Model_ReprintBatchResult result) =>
+        result.FailedCount > 0
+            ? TextOrDefault(ReprintSettingsKeys.UiText.RetryFailed)
+            : TextOrDefault(ReprintSettingsKeys.UiText.SummaryModeSelection);
+
+    [ObservableProperty]
+    private string _batchNotice = string.Empty;
+
+    /// <summary>The footer label, carrying the number of skids in the batch.</summary>
+    public string PrintBatchLabel => FormatText(ReprintSettingsKeys.UiText.PrintBatch, _batch?.SkidCount ?? SelectedCount);
+
+    /// <summary>The three outcomes, reported separately and never as printed.</summary>
+    [ObservableProperty]
+    private string _queueSummary = string.Empty;
+
+    /// <summary>What is being queued while a queue runs, so the page reports progress (FR-056).</summary>
+    [ObservableProperty]
+    private string _queueProgressText = string.Empty;
+
+    [RelayCommand]
+    private async Task ClearBatchFilterAsync()
+    {
+        _batch = null;
+        _batchFallbackApplied = false;
+        BatchNotice = string.Empty;
+        ClearRecencyWindow();
+        NotifyBatchChanged();
+        await ReloadAsync();
+    }
+
+    /// <summary>
+    /// Queues the rows that were already queued, which is the one explicit way forward when every
+    /// row in the batch already has a label.
+    /// </summary>
+    [RelayCommand]
+    private async Task QueueAnywayAsync()
+    {
+        var alreadyQueued = HistoryRows
+            .Where(row => row.AlreadyQueued && IsInBatch(row))
+            .Select(row => row.HistoryId)
+            .ToList();
+
+        if (alreadyQueued.Count == 0)
+        {
+            return;
+        }
+
+        IsBusy = true;
+        QueueProgressText = FormatText(ReprintSettingsKeys.UiText.Queueing, alreadyQueued.Count);
+        Model_ReprintBatchResult? completed = null;
+        try
+        {
+            var result = await ExecuteReprintAsync(alreadyQueued);
+            if (result is { IsSuccess: true, Data: not null })
+            {
+                completed = result.Data;
+            }
+        }
+        finally
+        {
+            IsBusy = false;
+            QueueProgressText = string.Empty;
+        }
+
+        if (completed is null)
+        {
+            return;
+        }
+
+        await ReloadAsync();
+
+        QueueSummary = DescribeQueueResult(completed);
+        LogBatchQueue(alreadyQueued.Count, completed);
+        await OpenQueuedLabelAsync(completed);
+        ReprintCompleted?.Invoke(this, completed);
+    }
+
+    private void LogBatchQueue(int requestedCount, Model_ReprintBatchResult result)
+    {
+        if (_batch is not null)
+        {
+            _logger.LogInfo(
+                $"Batch {_batch.BatchId}: requested {requestedCount}, queued {result.QueuedCount}, "
+                    + $"already queued {result.AlreadyQueuedCount}, failed {result.FailedCount}"
+            );
+        }
+    }
+
+    /// <summary>
+    /// True when this row belongs to the batch driving the page, or when no batch is driving it and
+    /// the whole visible page is in scope. A saved batch is recognised by either identifier it
+    /// carries: the history row id when one was known, and the load id the save always knows.
+    /// </summary>
+    private bool IsInBatch(Model_ReprintSelectableRow row)
+    {
+        if (_batch is null)
+        {
+            return true;
+        }
+
+        return _batch.AffectedHistoryIds.Contains(row.HistoryId, StringComparer.Ordinal)
+            || (
+                _batch.AffectedLoadIds.Count > 0
+                && row.LoadId.Length > 0
+                && _batch.AffectedLoadIds.Contains(row.LoadId, StringComparer.OrdinalIgnoreCase)
+            );
+    }
+
+    private void ApplyBatchTicks()
+    {
+        if (_batch is null)
+        {
+            return;
+        }
+
+        var inBatch = HistoryRows.Where(IsInBatch).ToList();
+
+        foreach (var row in inBatch.Where(row => row.CanSelect))
+        {
+            row.IsSelected = true;
+        }
+
+        if (inBatch.Count == 0)
+        {
+            BatchNotice = TextOrDefault(ReprintSettingsKeys.UiText.NoHistoryRowYet);
+            FallBackToRecencyOnce();
+        }
+    }
+
+    private void FallBackToRecencyOnce()
+    {
+        if (_batchFallbackApplied)
+        {
+            return;
+        }
+
+        _batchFallbackApplied = true;
+        _suppressFilterReload = true;
+        StartDate = DateTime.Today.AddDays(-1);
+        EndDate = DateTime.Today;
+        _suppressFilterReload = false;
+        _batchFallbackPending = true;
+    }
+
+    /// <summary>
+    /// Names who queued an already-queued row and when, and says whether the queue record was written
+    /// by the batch driving the page or by an earlier run (FR-052). A row that is not queued says
+    /// nothing.
+    /// </summary>
+    private void ApplyQueuedDetail()
+    {
+        foreach (var row in HistoryRows)
+        {
+            // The queue record belongs to this batch only when it was written at or after the save
+            // that published the batch; anything older was queued by an earlier run.
+            row.IsQueuedByCurrentBatch =
+                row.AlreadyQueued
+                && _batch is not null
+                && IsInBatch(row)
+                && row.QueuedAt is { } queuedAt
+                && queuedAt >= _batch.CreatedUtc.ToLocalTime();
+
+            // A queue row with neither an owner nor a time says nothing rather than inventing one.
+            if (
+                !row.AlreadyQueued
+                || (string.IsNullOrWhiteSpace(row.QueuedBy) && row.QueuedAt is null)
+            )
+            {
+                row.QueuedDetailText = string.Empty;
+                row.IsQueuedByCurrentBatch = false;
+                continue;
+            }
+
+            var who = string.IsNullOrWhiteSpace(row.QueuedBy)
+                ? TextOrDefault(ReprintSettingsKeys.UiText.QueuedUnknown)
+                : row.QueuedBy;
+            var when = row.QueuedAt is { } writtenAt
+                ? writtenAt.ToString("g", CultureInfo.CurrentCulture)
+                : TextOrDefault(ReprintSettingsKeys.UiText.QueuedUnknown);
+            var key =
+                _batch is null
+                    ? ReprintSettingsKeys.UiText.QueuedDetail
+                    : row.IsQueuedByCurrentBatch
+                        ? ReprintSettingsKeys.UiText.QueuedDetailInThisBatch
+                        : ReprintSettingsKeys.UiText.QueuedDetailInEarlierRun;
+
+            row.QueuedDetailText = string.Format(
+                CultureInfo.CurrentCulture,
+                TextOrDefault(key),
+                who,
+                when
+            );
+        }
+    }
+
+    private string DescribeQueueResult(Model_ReprintBatchResult result) =>
+        string.Join(
+            " · ",
+            FormatText(ReprintSettingsKeys.UiText.SummaryQueued, result.QueuedCount),
+            FormatText(ReprintSettingsKeys.UiText.SummaryAlreadyQueued, result.AlreadyQueuedCount),
+            FormatText(ReprintSettingsKeys.UiText.SummaryFailed, result.FailedCount)
+        );
+
+    /// <summary>
+    /// Opens the queued labels' own label file in LabelView, the step that turns "queued" into a label
+    /// on the operator's screen (FR-053). A queue that queued nothing opens nothing, and a missing
+    /// configuration is reported without undoing the queue.
+    /// </summary>
+    private async Task OpenQueuedLabelAsync(Model_ReprintBatchResult result)
+    {
+        if (result.QueuedCount == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
+            if (string.IsNullOrWhiteSpace(executablePath))
+            {
+                await _errorHandler.HandleErrorAsync(
+                    TextOrDefault(ReprintSettingsKeys.UiText.LabelViewNotConfigured),
+                    Enum_ErrorSeverity.Warning
+                );
+                return;
+            }
+
+            var labelPath = await _labelPathResolver.ResolveAsync();
+            if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
+            {
+                await _errorHandler.HandleErrorAsync(
+                    TextOrDefault(ReprintSettingsKeys.UiText.LabelFileNotConfigured),
+                    Enum_ErrorSeverity.Warning
+                );
+                return;
+            }
+
+            var launch = await _labelViewLauncher.LaunchLabelAsync(labelPath);
+            if (!launch.IsSuccess)
+            {
+                await _errorHandler.HandleErrorAsync(
+                    launch.ErrorMessage ?? TextOrDefault(ReprintSettingsKeys.UiText.LabelOpenFailed),
+                    Enum_ErrorSeverity.Warning
+                );
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError($"Opening the queued label failed: {exception.Message}");
+        }
+    }
+
+    private void NotifyBatchChanged()
+    {
+        OnPropertyChanged(nameof(IsBatchFilterActive));
+        OnPropertyChanged(nameof(Batch));
+        OnPropertyChanged(nameof(BatchBannerTitle));
+        OnPropertyChanged(nameof(BatchBannerId));
+        OnPropertyChanged(nameof(BatchBannerDetail));
+        OnPropertyChanged(nameof(BatchBannerReconciliation));
+        OnPropertyChanged(nameof(IsBatchOutOfBalance));
+        OnPropertyChanged(nameof(BatchBannerSeverity));
+        OnPropertyChanged(nameof(PrintBatchLabel));
+    }
+
+    private static string FormatText(string key, object value) =>
+        string.Format(CultureInfo.CurrentCulture, TextOrDefault(key), value);
+
+    private static string TextOrDefault(string key) =>
+        ReprintSettingsKeys.StringDefaults.TryGetValue(key, out var value) ? value : string.Empty;
 }

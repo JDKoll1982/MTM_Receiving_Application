@@ -135,6 +135,12 @@ public static class ModuleServicesExtensions
     /// </summary>
     private static IServiceCollection AddReprintModule(this IServiceCollection services)
     {
+        // The batch handoff is a session-wide holder, so it is a singleton: a second save replaces
+        // the first, and the app restart empties it.
+        services.AddSingleton<
+            MTM_Receiving_Application.Module_Core.Contracts.Services.IService_ReprintBatchHandoff,
+            MTM_Receiving_Application.Module_Core.Services.Service_ReprintBatchHandoff
+        >();
         services.AddSingleton<
             MTM_Receiving_Application.Module_Receiving.Contracts.IService_Reprint_Receiving,
             MTM_Receiving_Application.Module_Receiving.Services.Service_Reprint_Receiving
@@ -259,6 +265,10 @@ public static class ModuleServicesExtensions
         services.AddSingleton<
             Module_Receiving.Contracts.IService_ReceivingSettings,
             Module_Receiving.Services.Service_ReceivingSettings
+        >();
+        services.AddSingleton<
+            Module_Receiving.Contracts.IService_ReceivingLabelPathResolver,
+            Module_Receiving.Services.Service_ReceivingLabelPathResolver
         >();
         services.AddSingleton<IService_ReceivingShortcuts, Service_ReceivingShortcuts>();
 
@@ -506,6 +516,11 @@ public static class ModuleServicesExtensions
         services.AddSingleton<IService_SettingsErrorHandler, Service_SettingsErrorHandler>();
         services.AddSingleton<IService_SettingsUserLabelButtons, Service_SettingsUserLabelButtons>();
         services.AddSingleton<IService_SettingsUserDirectory, Service_SettingsUserDirectory>();
+        services.AddSingleton<
+            IService_SettingsLabelPathResolver,
+            Service_SettingsLabelPathResolver
+        >();
+        services.AddSingleton<IService_SettingsUserValues, Service_SettingsUserValues>();
 
         // Per-user LabelView template paths, used by each module's Label Files settings page
         services.AddSingleton<

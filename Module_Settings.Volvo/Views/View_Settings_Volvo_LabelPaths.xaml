@@ -69,7 +69,7 @@
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="The saved path must point to an existing .lbl file."
+                            Text="Each saved path must point to an existing .lbl file."
                             TextWrapping="WrapWholeWords" />
                     </StackPanel>
                 </Border>
@@ -88,3 +88,4 @@
         </Grid>
     </ScrollViewer>
 </Page>
+

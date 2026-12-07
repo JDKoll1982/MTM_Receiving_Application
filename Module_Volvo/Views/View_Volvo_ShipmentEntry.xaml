@@ -371,6 +371,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <StackPanel
@@ -390,31 +391,35 @@
                 <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
             </StackPanel>
 
+            <!--  End of the shipment: print the label or a master label before completing.  -->
             <StackPanel
                 Grid.Column="1"
                 Orientation="Horizontal"
                 Spacing="8">
-                <Button Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}">
+                <Button
+                    AutomationProperties.Name="Print the Volvo label in LabelView"
+                    Command="{x:Bind ViewModel.OpenVolvoLabelCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <SymbolIcon Symbol="Print" />
-                        <TextBlock Text="Print Master Label" />
-                    </StackPanel>
-                </Button>
-
-                <Button Command="{x:Bind ViewModel.OpenVolvoLabelCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <SymbolIcon Symbol="Print" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
                         <TextBlock Text="Print Label" />
                     </StackPanel>
                 </Button>
-
-                <Button Command="{x:Bind ViewModel.CompleteShipmentCommand}">
+                <Button
+                    AutomationProperties.Name="Print Master Label"
+                    Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <SymbolIcon Symbol="Accept" />
-                        <TextBlock Text="Complete Shipment" />
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
+                        <TextBlock Text="Print Master Label" />
                     </StackPanel>
                 </Button>
             </StackPanel>
+
+            <Button Grid.Column="2" Command="{x:Bind ViewModel.CompleteShipmentCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <SymbolIcon Symbol="Accept" />
+                    <TextBlock Text="Complete Shipment" />
+                </StackPanel>
+            </Button>
         </Grid>
     </Grid>
 </Page>

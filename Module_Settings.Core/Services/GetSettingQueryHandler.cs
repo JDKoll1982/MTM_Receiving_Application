@@ -127,18 +127,13 @@ public class GetSettingQueryHandler
         string? decryptedValue = resolvedValue;
         if (definition.IsSensitive && !string.IsNullOrWhiteSpace(resolvedValue))
         {
-            try
+            decryptedValue = _encryptionService.Decrypt(resolvedValue);
+            if (decryptedValue is null)
             {
-                decryptedValue = _encryptionService.Decrypt(resolvedValue);
-            }
-            catch (Exception ex)
-            {
-                await HandleCorruptedValueAsync(
-                    definition,
-                    resolvedValue,
-                    userId,
-                    $"Sensitive value could not be decrypted: {ex.Message}"
-                );
+                // Written under a key this profile no longer has. The default is used for this read,
+                // but the stored row is left untouched: overwriting it would destroy the only copy a
+                // restored key ring could still read.
+                ReportUndecryptableValue(definition);
                 decryptedValue = definition.DefaultValue;
             }
         }
@@ -206,6 +201,14 @@ public class GetSettingQueryHandler
                 definition.IsSensitive,
                 actor
             );
+            _snapshot.StoreSystem(
+                definition.Category,
+                definition.Key,
+                valueToStore,
+                definition.DataType.ToString(),
+                definition.IsSensitive,
+                actor
+            );
         }
         else if (userId.HasValue)
         {
@@ -213,6 +216,14 @@ public class GetSettingQueryHandler
                 ? _encryptionService.Encrypt(defaultValue)
                 : defaultValue;
             await _userDao.UpsertAsync(
+                userId.Value,
+                definition.Category,
+                definition.Key,
+                valueToStore,
+                definition.DataType.ToString(),
+                actor
+            );
+            _snapshot.StoreUser(
                 userId.Value,
                 definition.Category,
                 definition.Key,
@@ -239,6 +250,19 @@ public class GetSettingQueryHandler
         );
     }
 
+    /// <summary>
+    /// Tells the operator a sensitive value cannot be read, without touching the stored row: the
+    /// ciphertext may become readable again if the key ring is restored, and a reset would erase it.
+    /// </summary>
+    private void ReportUndecryptableValue(Model_SettingsDefinition definition)
+    {
+        var message =
+            $"Setting '{definition.Category}:{definition.Key}' cannot be decrypted with this profile's settings key, so its default is in use. The stored value was left unchanged; enter the value again to save it under the current key.";
+
+        System.Diagnostics.Trace.TraceError(message);
+        _notification.ShowStatus(message, InfoBarSeverity.Warning);
+    }
+
     private async Task HandleCorruptedValueAsync(
         Model_SettingsDefinition definition,
         string currentValue,
@@ -247,8 +271,9 @@ public class GetSettingQueryHandler
     )
     {
         var actor = _sessionManager.CurrentSession?.User?.WindowsUsername ?? Environment.UserName;
+        var found = definition.IsSensitive ? "a value that cannot be used" : $"'{currentValue}'";
         var message =
-            $"Setting '{definition.Category}:{definition.Key}' expected {definition.DataType} but found '{currentValue}'. Reason: {reason}. Resetting to default.";
+            $"Setting '{definition.Category}:{definition.Key}' expected {definition.DataType} but held {found}. Reason: {reason}. Resetting to default.";
 
         await _errorHandler.ShowUserErrorAsync(
             message,

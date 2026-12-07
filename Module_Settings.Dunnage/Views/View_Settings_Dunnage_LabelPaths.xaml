@@ -47,6 +47,26 @@
                         </StackPanel>
 
                         <StackPanel Spacing="4">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Mini Non-Inventoried Label" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    Grid.Column="0"
+                                    IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"
+                                    PlaceholderText="Select the mini Non-Inventoried Labels .lbl file"
+                                    Text="{x:Bind ViewModel.MiniDunnageLabelPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button
+                                    Grid.Column="1"
+                                    Click="PickMiniDunnageLabelFileButton_Click"
+                                    Content="Browse..."
+                                    IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
                             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Master Label" />
                             <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
@@ -69,7 +89,7 @@
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="The saved path must point to an existing .lbl file."
+                            Text="Each saved path must point to an existing .lbl file."
                             TextWrapping="WrapWholeWords" />
                     </StackPanel>
                 </Border>

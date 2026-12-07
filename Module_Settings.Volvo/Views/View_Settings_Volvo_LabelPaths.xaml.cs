@@ -36,6 +36,7 @@ public sealed partial class View_Settings_Volvo_LabelPaths : Page
         ViewModel.VolvoLabelPath = file.Path;
     }
 
+
     private async void PickMasterLabelFileButton_Click(
         object sender,
         Microsoft.UI.Xaml.RoutedEventArgs e
@@ -56,3 +57,4 @@ public sealed partial class View_Settings_Volvo_LabelPaths : Page
         ViewModel.MasterLabelPath = file.Path;
     }
 }
+

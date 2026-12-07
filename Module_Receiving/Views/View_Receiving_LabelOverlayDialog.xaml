@@ -98,7 +98,7 @@
                                     Grid.Column="4"
                                     Command="{x:Bind ViewModel.ClearDateRangeCommand}"
                                     Content="All dates"
-                                    ToolTipService.ToolTip="Remove the date limit"
+                                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ClearDateLimit'), Mode=OneWay}"
                                     Visibility="{x:Bind ViewModel.HasActiveFilter, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                             </Grid>
 
@@ -397,7 +397,7 @@
                                     Grid.Column="4"
                                     Command="{x:Bind ViewModel.ClearDateRangeCommand}"
                                     Content="All dates"
-                                    ToolTipService.ToolTip="Remove the date limit"
+                                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ClearDateLimit'), Mode=OneWay}"
                                     Visibility="{x:Bind ViewModel.HasActiveFilter, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                             </Grid>
 
@@ -732,11 +732,11 @@
                                     <Button
                                         Command="{x:Bind ViewModel.OpenPrinterSetupCommand}"
                                         Content="Printer setup…"
-                                        ToolTipService.ToolTip="Open the printer's own dialog for tray, media and quality" />
+                                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.OpenPrinterSetup'), Mode=OneWay}" />
                                     <Button
                                         Command="{x:Bind ViewModel.ResetPrintSetupCommand}"
                                         Content="Reset this output"
-                                        ToolTipService.ToolTip="Back to Letter, landscape, default margins" />
+                                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ResetPrintSetup'), Mode=OneWay}" />
                                 </StackPanel>
 
                                 <TextBlock
@@ -772,7 +772,7 @@
                     Grid.Column="0"
                     AutomationProperties.Name="Advanced settings"
                     Click="OnAdvancedClick"
-                    ToolTipService.ToolTip="Where the marking lands on the tag">
+                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.AdvancedLabelGeometry'), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE713;" />
                         <TextBlock Text="Advanced" />
@@ -830,7 +830,7 @@
                     Progress="{x:Bind ViewModel.PrintProgress, Mode=OneWay}"
                     ProgressForeground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                     ProgressRingVisibility="Visible"
-                    ToolTipService.ToolTip="Open the print dialog, then send the markings to the printer" />
+                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.PrintLabels'), Mode=OneWay}" />
             </Grid>
         </Border>
 

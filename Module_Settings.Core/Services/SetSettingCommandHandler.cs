@@ -22,6 +22,7 @@ public class SetSettingCommandHandler : IRequestHandler<SetSettingCommand, Model
     private readonly Dao_SettingsCoreAudit _auditDao;
     private readonly ISettingsMetadataRegistry _registry;
     private readonly ISettingsCache _cache;
+    private readonly ISettingsRowSnapshot _snapshot;
     private readonly ISettingsEncryptionService _encryptionService;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_UserPrivileges _userPrivileges;
@@ -32,6 +33,7 @@ public class SetSettingCommandHandler : IRequestHandler<SetSettingCommand, Model
         Dao_SettingsCoreAudit auditDao,
         ISettingsMetadataRegistry registry,
         ISettingsCache cache,
+        ISettingsRowSnapshot snapshot,
         ISettingsEncryptionService encryptionService,
         IService_UserSessionManager sessionManager,
         IService_UserPrivileges userPrivileges
@@ -42,6 +44,7 @@ public class SetSettingCommandHandler : IRequestHandler<SetSettingCommand, Model
         _auditDao = auditDao;
         _registry = registry;
         _cache = cache;
+        _snapshot = snapshot;
         _encryptionService = encryptionService;
         _sessionManager = sessionManager;
         _userPrivileges = userPrivileges;
@@ -124,6 +127,32 @@ public class SetSettingCommandHandler : IRequestHandler<SetSettingCommand, Model
 
         if (result.Success)
         {
+            // The snapshot is authoritative on the next read, so it has to learn the value this write
+            // just saved; dropping the cache entry alone would only make the reader go back to stale
+            // rows and answer with the value the operator replaced.
+            if (scope == Enum_SettingsScope.System)
+            {
+                _snapshot.StoreSystem(
+                    request.Category,
+                    request.Key,
+                    storedValue,
+                    definition.DataType.ToString(),
+                    definition.IsSensitive,
+                    actor
+                );
+            }
+            else
+            {
+                _snapshot.StoreUser(
+                    userId!.Value,
+                    request.Category,
+                    request.Key,
+                    storedValue,
+                    definition.DataType.ToString(),
+                    actor
+                );
+            }
+
             await _auditDao.InsertAsync(
                 new Model_SettingsAuditEntry
                 {

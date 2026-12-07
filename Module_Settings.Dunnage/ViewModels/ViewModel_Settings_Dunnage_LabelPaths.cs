@@ -23,6 +23,9 @@ public partial class ViewModel_Settings_Dunnage_LabelPaths : ViewModel_Shared_Ba
     [ObservableProperty]
     private string _masterLabelPath = string.Empty;
 
+    [ObservableProperty]
+    private string _miniDunnageLabelPath = string.Empty;
+
     public ViewModel_Settings_Dunnage_LabelPaths(
         IService_DunnageUserLabelSettings userLabelSettings,
         IService_LabelViewLauncher labelViewLauncher,
@@ -71,12 +74,20 @@ public partial class ViewModel_Settings_Dunnage_LabelPaths : ViewModel_Shared_Ba
             return;
         }
 
+        if (!ValidateLabelPath(MiniDunnageLabelPath, "Mini Non-Inventoried Label"))
+        {
+            return;
+        }
+
         try
         {
             IsBusy = true;
             await _userLabelSettings.SaveDunnageLabelPathAsync(DunnageLabelPath ?? string.Empty);
             await _userLabelSettings.SaveMasterLabelPathAsync(MasterLabelPath ?? string.Empty);
-            StatusMessage = "non-inventoried label path saved.";
+            await _userLabelSettings.SaveMiniDunnageLabelPathAsync(
+                MiniDunnageLabelPath ?? string.Empty
+            );
+            StatusMessage = "non-inventoried label paths saved.";
         }
         catch (Exception ex)
         {
@@ -102,6 +113,8 @@ public partial class ViewModel_Settings_Dunnage_LabelPaths : ViewModel_Shared_Ba
             DunnageLabelPath = await _userLabelSettings.GetDunnageLabelPathAsync();
             MasterLabelPath = await _userLabelSettings.GetMasterLabelPathAsync();
             StatusMessage = "non-inventoried label path loaded.";
+            MiniDunnageLabelPath = await _userLabelSettings.GetMiniDunnageLabelPathAsync();
+            StatusMessage = "non-inventoried label paths loaded.";
         }
         catch (Exception ex)
         {

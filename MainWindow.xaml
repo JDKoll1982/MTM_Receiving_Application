@@ -491,7 +491,8 @@
                             x:Name="PrimaryLabelButtonsPanel"
                             Grid.Column="0"
                             HorizontalAlignment="Center"
-                            Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Orientation="Vertical"
                             Spacing="{StaticResource SpacingHairline}" />
 
                         <StackPanel
@@ -512,6 +513,12 @@
                                 Style="{StaticResource LabelFileButtonStyle}">
                                 <FontIcon FontSize="{StaticResource FontSizeCaptionSmall}" Glyph="&#xE70E;" />
                             </Button>
+                            <TextBlock
+                                x:Name="PrimaryLabelButtonsPageIndicator"
+                                HorizontalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="1" />
                             <Button
                                 x:Name="PrimaryLabelButtonsDownButton"
                                 Width="22"

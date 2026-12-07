@@ -52,23 +52,25 @@ public sealed partial class View_Reprint_ModulePage : Page
 
     private async void OnReprintCompleted(object? sender, Model_ReprintBatchResult result)
     {
-        var summary =
-            $"{result.QueuedCount} label(s) queued for reprint.\n"
-            + $"{result.AlreadyQueuedCount} already queued.\n"
-            + $"{result.FailedCount} failed.";
-
         var dialog = new ContentDialog
         {
-            Title = "Reprint Summary",
-            Content = summary,
-            PrimaryButtonText = "Mode Selection",
-            SecondaryButtonText = "Start Over",
-            CloseButtonText = "Close",
+            Title = ViewModel.SummaryTitleText,
+            Content = ViewModel.BuildSummaryContent(result),
+            PrimaryButtonText = ViewModel.SummaryPrimaryText(result),
+            SecondaryButtonText = ViewModel.SummaryStartOverText,
+            CloseButtonText = ViewModel.SummaryCloseText,
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = XamlRoot,
         };
 
         var choice = await dialog.ShowAsync();
+
+        if (result.FailedCount > 0 && choice == ContentDialogResult.Primary)
+        {
+            // The failed rows stay ticked, so running the command again retries just those rows.
+            await ViewModel.ReprintCommand.ExecuteAsync(null);
+            return;
+        }
 
         if (choice == ContentDialogResult.Primary)
         {
@@ -79,6 +81,30 @@ public sealed partial class View_Reprint_ModulePage : Page
             await ViewModel.ResetCommand.ExecuteAsync(null);
         }
     }
+
+    /// <summary>
+    /// Confirms what is about to be queued, including the reconciliation, before anything is queued.
+    /// </summary>
+    private async void ReprintButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = ViewModel.ConfirmationTitleText,
+            Content = ViewModel.BuildConfirmationContent(),
+            PrimaryButtonText = ViewModel.ConfirmationPrimaryText,
+            CloseButtonText = ViewModel.ConfirmationCancelText,
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = XamlRoot,
+        };
+
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        await ViewModel.ReprintCommand.ExecuteAsync(null);
+    }
+
 
     private void NavigateToLanding()
     {
@@ -168,9 +194,11 @@ public sealed partial class View_Reprint_ModulePage : Page
         SetHeaderVisibility(PartHeader, "Part");
         SetHeaderVisibility(QtyHeader, "Qty");
         SetHeaderVisibility(ReferenceHeader, "Reference");
+        SetHeaderVisibility(LocationHeader, "Location", whenMissing: false);
+        SetHeaderVisibility(HeatLotHeader, "HeatLot", whenMissing: false);
     }
 
-    private void SetHeaderVisibility(TextBlock header, string key)
+    private void SetHeaderVisibility(TextBlock header, string key, bool whenMissing = true)
     {
         if (header is null)
         {
@@ -179,6 +207,6 @@ public sealed partial class View_Reprint_ModulePage : Page
 
         var option = ViewModel.ColumnOptions.FirstOrDefault(column => column.Key == key);
         header.Visibility =
-            option?.IsVisible != false ? Visibility.Visible : Visibility.Collapsed;
+            (option?.IsVisible ?? whenMissing) ? Visibility.Visible : Visibility.Collapsed;
     }
 }

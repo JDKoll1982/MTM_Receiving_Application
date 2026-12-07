@@ -6,6 +6,7 @@ public static class DunnageSettingsKeys
     {
         public const string DunnageLabelPath = "Dunnage.Labels.DunnageLabelPath";
         public const string MasterDunnageLabelPath = "Dunnage.Labels.MasterDunnageLabelPath";
+        public const string MiniDunnageLabelPath = "Dunnage.Labels.MiniDunnageLabelPath";
     }
 
     public static class UserLabels
@@ -13,6 +14,7 @@ public static class DunnageSettingsKeys
         public const string Category = "Dunnage.UserLabels";
         public const string DunnageLabelPath = "DunnageLabelPath";
         public const string MasterLabelPath = "MasterLabelPath";
+        public const string MiniDunnageLabelPath = "MiniDunnageLabelPath";
     }
 
     public static class Application

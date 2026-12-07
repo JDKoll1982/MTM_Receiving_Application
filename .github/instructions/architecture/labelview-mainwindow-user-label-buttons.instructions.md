@@ -20,6 +20,16 @@ description: "MainWindow footer label-button behavior: user-scoped label path pe
   - Line 88: ## Rules For Adding Dynamic Buttons
   - Line 98: ## Master Labels
   - Line 112: ## File Anchors
+  - Line 26: # MainWindow Label Buttons
+  - Line 28: ## Purpose
+  - Line 32: ## Current Buttons
+  - Line 40: ## Persistence Model
+  - Line 50: ## User Label Keys
+  - Line 62: ## Launch Workflow
+  - Line 70: ## Edge Cases
+  - Line 84: ## Important Behavior Split
+  - Line 92: ## Rules For Adding Dynamic Buttons
+  - Line 102: ## File Anchors
 - Critical Notes: MainWindow footer buttons use user-scoped settings_personal keys; do not assume the same storage keys as system-scoped workflow commands.
 [DOC-META-END]
 -->
@@ -32,9 +42,15 @@ Keep the footer label-button feature consistent while adding future user-defined
 
 ## Current Buttons
 
-- MainWindow footer has 4 fixed buttons: Receiving, Mini-Receiving, Dunnage, Volvo.
+- MainWindow footer ships 5 buttons: Receiving, Mini Receiving, Dunnage, Mini Dunnage Label, Volvo.
+- Those five can be relabelled and pointed at a different `.lbl`, but they cannot be deleted:
+  `Service_SettingsUserLabelButtons.IsRequiredButton` matches them by id or by label, and both the
+  LabelView settings page and the footer context menu refuse the delete.
 - Click handlers are in MainWindow.xaml.cs and all route through OpenLabelAsync.
 - Each action module also shows `Print Master Label` in its end-of-workflow area, and Volvo's row also carries `Print Label` bound to `OpenVolvoLabelCommand`. Volvo has no mini label.
+- The footer renders the enabled buttons in rows of four; the row count comes from the
+  system-scoped setting `Core.LabelView.MainWindowButtonRows` (1-3, default 1).
+- When the paging arrows are visible, the current page number sits between them.
 
 ## Persistence Model
 
@@ -57,6 +73,22 @@ Keep the footer label-button feature consistent while adding future user-defined
 - Volvo:
   - category: Volvo.UserLabels
   - keys: VolvoLabelPath, MasterLabelPath
+  - keys: DunnageLabelPath, MiniDunnageLabelPath
+- Volvo:
+  - category: Volvo.UserLabels
+  - keys: VolvoLabelPath, MiniVolvoLabelPath
+
+## Workflow Print Actions
+
+Each workflow end offers two buttons, `Print Label` and `Print Mini Label`. Both resolve through
+`IService_SettingsLabelPathResolver.ResolveAsync(Model_LabelPathSource)`, in this order:
+
+1. the operator's footer button (matched by id, or by label when the button has a generated id),
+2. the user-scoped key above,
+3. the system-scoped fallback (`Receiving.Labels.*`, `Dunnage.Labels.*`, `Volvo.Labels.*`).
+
+A store whose value is not an existing `.lbl` file falls through to the next one. When nothing
+resolves, the command opens the LabelView settings page instead of failing silently.
 
 ## Launch Workflow
 
@@ -83,7 +115,9 @@ Keep the footer label-button feature consistent while adding future user-defined
 ## Important Behavior Split
 
 - MainWindow footer buttons use user-scoped keys (Receiving.UserLabels, Dunnage.UserLabels, Volvo.UserLabels).
-- Some workflow-level open-label commands still use system-scoped keys (Receiving.Labels.*, Dunnage.Labels.*, Volvo.Labels.*) through IService_*Settings.
+- Some workflow-level open-label commands still read system-scoped keys (Receiving.Labels.*, Dunnage.Labels.*, Volvo.Labels.*) through IService_*Settings. No UI writes those keys, so they resolve to the empty default.
+- `IService_ReceivingLabelPathResolver` is the one place that decides which receiving label file to open: the operator's `receiving` button path from `Core.LabelView.MainWindowButtons`, then `Receiving.UserLabels/ReceivingLabelPath`, then the system-scoped key as a legacy fallback. A path that is not an existing `.lbl` file falls through to the next store.
+- The Reprint Labels page and the Receiving finish page both call that resolver. The finish page's optional `Print Labels` button appears only once the save has queued labels.
 - Do not assume both surfaces read the same storage keys.
 
 ## Rules For Adding Dynamic Buttons
@@ -119,6 +153,7 @@ Keep the footer label-button feature consistent while adding future user-defined
   - Module_Receiving/Services/Service_ReceivingUserLabelSettings.cs
   - Module_Dunnage/Services/Service_DunnageUserLabelSettings.cs
   - Module_Volvo/Services/Service_VolvoUserLabelSettings.cs
+  - Shared receiving label path resolution: Module_Receiving/Services/Service_ReceivingLabelPathResolver.cs
 - DAO + SQL procedures:
   - Module_Settings.Core/Data/Dao_SettingsCoreUser.cs
   - Database/Database_Deployment/Sql_Files/StoredProcedures/Settings/sp_SettingsCore.sql

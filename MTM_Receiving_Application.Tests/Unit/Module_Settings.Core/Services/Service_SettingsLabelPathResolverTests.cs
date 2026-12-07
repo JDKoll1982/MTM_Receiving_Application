@@ -1,231 +1,148 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
-using MTM_Receiving_Application.Module_Core.Models.Systems;
-using MTM_Receiving_Application.Module_Settings.Core.Data;
-using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Settings.Core.Services;
+using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.Services;
 
+/// <summary>
+/// Covers the order every workflow's Print action relies on: the operator's footer button first,
+/// then the user-scoped path, then the application-wide fallback. A store holding something that is
+/// not an existing .lbl file must fall through instead of stopping the search.
+/// </summary>
 public sealed class Service_SettingsLabelPathResolverTests
 {
-    private const string TestFooterButtonId = "receiving-footer";
-    private const string TestUserCategory = "Receiving.UserLabels";
-    private const string TestUserKey = "MasterLabelPath";
-    private const string TestSystemKey = "Receiving.Labels.MasterReceivingLabelPath";
-    private const string TestModule = "Receiving";
+    private const string ButtonFile = @"\\server\labels\button.lbl";
+    private const string UserFile = @"\\server\labels\user.lbl";
+    private const string SystemFile = @"\\server\labels\system.lbl";
+
+    private static readonly Model_LabelPathSource s_source = new()
+    {
+        ButtonId = "dunnage",
+        ButtonLabel = "Mini Dunnage Label",
+        UserCategory = "Dunnage.UserLabels",
+        UserKey = "MiniDunnageLabelPath",
+        SystemCategory = "Dunnage",
+        SystemKey = "Dunnage.Labels.MiniDunnageLabelPath",
+    };
 
     [Fact]
-    public async Task ResolveAsync_ShouldUseFooterButtonPath_WhenFooterButtonIsConfigured()
+    public async Task ResolveAsync_ShouldReturnButtonPath_WhenTheButtonIdMatches()
     {
-        var footerPath = @"TEST-C:\Labels\footer-master.lbl";
-        var userPath = @"TEST-C:\Labels\user-master.lbl";
-        var systemPath = @"TEST-C:\Labels\system-master.lbl";
-
         var resolver = CreateResolver(
-            footerButtons: new List<Model_MainWindowLabelButton>
-            {
-                new() { Id = TestFooterButtonId, LabelPath = footerPath }
-            },
-            userSettingValue: userPath,
-            systemSettingValue: systemPath
+            buttons:
+            [
+                Button("dunnage", "Dunnage", ButtonFile),
+                Button("generated", "Mini Dunnage Label", UserFile),
+            ],
+            userValue: UserFile,
+            systemValue: SystemFile
         );
 
-        var result = await resolver.ResolveAsync(
-            new Model_SettingsLabelPathRequest
-            {
-                Module = TestModule,
-                FooterButtonId = TestFooterButtonId,
-                UserCategory = TestUserCategory,
-                UserKey = TestUserKey,
-                SystemKey = TestSystemKey,
-            }
-        );
+        var path = await resolver.ResolveAsync(s_source);
 
-        result.IsSuccess.Should().BeTrue();
-        result.Data.Should().Be(footerPath);
+        path.Should().Be(ButtonFile);
     }
 
     [Fact]
-    public async Task ResolveAsync_ShouldUseUserKey_WhenFooterAndSystemAreConfigured()
+    public async Task ResolveAsync_ShouldMatchButtonByLabel_WhenTheButtonHasAGeneratedId()
     {
-        var userPath = @"TEST-C:\Labels\user-master.lbl";
-        var systemPath = @"TEST-C:\Labels\system-master.lbl";
-
         var resolver = CreateResolver(
-            footerButtons: new List<Model_MainWindowLabelButton>(),
-            userSettingValue: userPath,
-            systemSettingValue: systemPath
+            buttons: [Button("generated", "Mini Dunnage Label", ButtonFile)],
+            userValue: string.Empty,
+            systemValue: string.Empty
         );
 
-        var result = await resolver.ResolveAsync(
-            new Model_SettingsLabelPathRequest
-            {
-                Module = TestModule,
-                FooterButtonId = TestFooterButtonId,
-                UserCategory = TestUserCategory,
-                UserKey = TestUserKey,
-                SystemKey = TestSystemKey,
-            }
-        );
+        var path = await resolver.ResolveAsync(s_source);
 
-        result.IsSuccess.Should().BeTrue();
-        result.Data.Should().Be(userPath);
+        path.Should().Be(ButtonFile);
     }
 
     [Fact]
-    public async Task ResolveAsync_ShouldUseSystemKey_WhenFooterAndUserAreEmpty()
+    public async Task ResolveAsync_ShouldReturnUserPath_WhenNoButtonHoldsAValidFile()
     {
-        var systemPath = @"TEST-C:\Labels\system-master.lbl";
-
         var resolver = CreateResolver(
-            footerButtons: new List<Model_MainWindowLabelButton>(),
-            userSettingValue: string.Empty,
-            systemSettingValue: systemPath
+            buttons: [Button("dunnage", "Dunnage", @"\\server\labels\not-a-label-file.txt")],
+            userValue: UserFile,
+            systemValue: SystemFile
         );
 
-        var result = await resolver.ResolveAsync(
-            new Model_SettingsLabelPathRequest
-            {
-                Module = TestModule,
-                FooterButtonId = TestFooterButtonId,
-                UserCategory = TestUserCategory,
-                UserKey = TestUserKey,
-                SystemKey = TestSystemKey,
-            }
-        );
+        var path = await resolver.ResolveAsync(s_source);
 
-        result.IsSuccess.Should().BeTrue();
-        result.Data.Should().Be(systemPath);
+        path.Should().Be(UserFile);
     }
 
     [Fact]
-    public async Task ResolveAsync_ShouldFallThroughToUserKey_WhenFooterButtonIdIsUnknown()
+    public async Task ResolveAsync_ShouldReturnSystemPath_WhenNeitherButtonNorUserHoldsAValidFile()
     {
-        var userPath = @"TEST-C:\Labels\user-master.lbl";
-
         var resolver = CreateResolver(
-            footerButtons: new List<Model_MainWindowLabelButton>
-            {
-                new() { Id = "some-other-button", LabelPath = @"TEST-C:\Labels\other.lbl" }
-            },
-            userSettingValue: userPath,
-            systemSettingValue: string.Empty
+            buttons: [],
+            userValue: string.Empty,
+            systemValue: SystemFile
         );
 
-        var result = await resolver.ResolveAsync(
-            new Model_SettingsLabelPathRequest
-            {
-                Module = TestModule,
-                FooterButtonId = "unknown-footer",
-                UserCategory = TestUserCategory,
-                UserKey = TestUserKey,
-                SystemKey = TestSystemKey,
-            }
-        );
+        var path = await resolver.ResolveAsync(s_source);
 
-        result.IsSuccess.Should().BeTrue();
-        result.Data.Should().Be(userPath);
+        path.Should().Be(SystemFile);
     }
 
     [Fact]
-    public async Task ResolveAsync_ShouldIgnoreTheOrdinaryFooterPath_WhenTheMasterRequestIsUsed()
+    public async Task ResolveAsync_ShouldReturnEmpty_WhenNoStoreHoldsAPath()
     {
-        var ordinaryPath = @"TEST-C:\Labels\receiving-label.lbl";
-        var masterPath = @"TEST-C:\Labels\receiving-master.lbl";
+        var resolver = CreateResolver(buttons: [], userValue: string.Empty, systemValue: string.Empty);
 
-        var resolver = CreateResolver(
-            footerButtons: new List<Model_MainWindowLabelButton>
-            {
-                new() { Id = "receiving", LabelPath = ordinaryPath }
-            },
-            userSettingValue: masterPath,
-            systemSettingValue: string.Empty
-        );
+        var path = await resolver.ResolveAsync(s_source);
 
-        var result = await resolver.ResolveAsync(Helper_MasterLabelPathRequest.ForReceiving());
-
-        result.IsSuccess.Should().BeTrue();
-        result.Data.Should().Be(masterPath);
+        path.Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task ResolveAsync_ShouldReturnEmpty_WhenNothingIsConfigured()
-    {
-        var resolver = CreateResolver(
-            footerButtons: new List<Model_MainWindowLabelButton>(),
-            userSettingValue: string.Empty,
-            systemSettingValue: string.Empty
-        );
-
-        var result = await resolver.ResolveAsync(
-            new Model_SettingsLabelPathRequest
-            {
-                Module = TestModule,
-                FooterButtonId = TestFooterButtonId,
-                UserCategory = TestUserCategory,
-                UserKey = TestUserKey,
-                SystemKey = TestSystemKey,
-            }
-        );
-
-        result.IsSuccess.Should().BeTrue();
-        result.Data.Should().BeEmpty();
-    }
+    private static Model_MainWindowLabelButton Button(string id, string label, string path) =>
+        new()
+        {
+            Id = id,
+            Label = label,
+            LabelPath = path,
+        };
 
     private static Service_SettingsLabelPathResolver CreateResolver(
-        List<Model_MainWindowLabelButton> footerButtons,
-        string userSettingValue,
-        string systemSettingValue
+        IReadOnlyList<Model_MainWindowLabelButton> buttons,
+        string userValue,
+        string systemValue
     )
     {
-        var footerButtonsMock = new Mock<IService_SettingsUserLabelButtons>();
-        footerButtonsMock
-            .Setup(service => service.GetButtonsAsync())
-            .ReturnsAsync(footerButtons);
+        var labelButtons = new Mock<IService_SettingsUserLabelButtons>();
+        labelButtons.Setup(service => service.GetButtonsAsync()).ReturnsAsync([.. buttons]);
 
-        var userDaoMock = new Mock<Dao_SettingsCoreUser>("TEST-connection");
-        userDaoMock
-            .Setup(dao =>
-                dao.GetByKeyAsync(
-                    It.IsAny<int>(),
-                    It.IsAny<string>(),
-                    It.IsAny<string>()
-                )
-            )
-            .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new Model_UserSetting { SettingValue = userSettingValue }
-                )
-            );
+        var userValues = new Mock<IService_SettingsUserValues>();
+        userValues
+            .Setup(service => service.GetAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .ReturnsAsync(userValue);
 
-        var settingsCoreMock = new Mock<IService_SettingsCoreFacade>();
-        settingsCoreMock
+        var facade = new Mock<IService_SettingsCoreFacade>();
+        facade
             .Setup(service =>
                 service.GetSettingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>())
             )
             .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new Model_SettingsValue { Value = systemSettingValue }
-                )
+                Model_Dao_Result_Factory.Success(new Model_SettingsValue { Value = systemValue })
             );
 
-        var sessionManagerMock = new Mock<IService_UserSessionManager>();
-        sessionManagerMock
-            .SetupGet(manager => manager.CurrentSession)
-            .Returns(
-                new Model_UserSession { User = new Model_User { EmployeeNumber = 4242 } }
-            );
+        var launcher = new Mock<IService_LabelViewLauncher>();
+        launcher
+            .Setup(service => service.IsLabelFilePathValid(It.IsAny<string>()))
+            .Returns<string>(path => path.EndsWith(".lbl", System.StringComparison.OrdinalIgnoreCase));
 
         return new Service_SettingsLabelPathResolver(
-            footerButtonsMock.Object,
-            userDaoMock.Object,
-            settingsCoreMock.Object,
-            sessionManagerMock.Object,
+            labelButtons.Object,
+            userValues.Object,
+            facade.Object,
+            launcher.Object,
             new Mock<IService_LoggingUtility>().Object
         );
     }

@@ -14,44 +14,44 @@ public static class Helper_MasterLabelPathRequest
     /// first would open the wrong label from the master dialog. No master footer button exists
     /// yet, so the first tier stays empty until one is added with this id.
     /// </summary>
-    public static Model_SettingsLabelPathRequest ForReceiving() =>
+    public static Model_LabelPathSource ForReceiving() =>
         Build(
-            module: "Receiving",
             footerButtonId: "receiving-master",
             userCategory: "Receiving.UserLabels",
+            systemCategory: "Receiving",
             systemKey: "Receiving.Labels.MasterReceivingLabelPath"
         );
 
-    public static Model_SettingsLabelPathRequest ForDunnage() =>
+    public static Model_LabelPathSource ForDunnage() =>
         Build(
-            module: "Dunnage",
             footerButtonId: "dunnage-master",
             userCategory: "Dunnage.UserLabels",
+            systemCategory: "Dunnage",
             systemKey: "Dunnage.Labels.MasterDunnageLabelPath"
         );
 
-    public static Model_SettingsLabelPathRequest ForVolvo() =>
+    public static Model_LabelPathSource ForVolvo() =>
         Build(
-            module: "Volvo",
             footerButtonId: "volvo-master",
             userCategory: "Volvo.UserLabels",
+            systemCategory: "Volvo",
             systemKey: "Volvo.Labels.MasterVolvoLabelPath"
         );
 
     private const string MasterUserKey = "MasterLabelPath";
 
-    private static Model_SettingsLabelPathRequest Build(
-        string module,
+    private static Model_LabelPathSource Build(
         string footerButtonId,
         string userCategory,
+        string systemCategory,
         string systemKey
     ) =>
         new()
         {
-            Module = module,
-            FooterButtonId = footerButtonId,
+            ButtonId = footerButtonId,
             UserCategory = userCategory,
             UserKey = MasterUserKey,
+            SystemCategory = systemCategory,
             SystemKey = systemKey,
         };
 }

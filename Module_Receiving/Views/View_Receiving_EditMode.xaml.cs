@@ -10,6 +10,7 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Dialogs;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
@@ -32,6 +33,7 @@ public sealed partial class View_Receiving_EditMode : UserControl
         Array.Empty<Model_SharedLookupPrefixPaddingRule>();
     private readonly Dictionary<Control_Shared_TypedLookupTextBox, string> _lookupStartValues =
         new();
+    private Model_ReceivingLoad? _lastTickedRow;
 
     public View_Receiving_EditMode(
         ViewModel_Receiving_EditMode viewModel,
@@ -48,6 +50,10 @@ public sealed partial class View_Receiving_EditMode : UserControl
 
         // Wire up the column-chooser event from the ViewModel
         ViewModel.ShowColumnChooserRequested += OnShowColumnChooserRequested;
+        ViewModel.SelectAllMatchingRequested += OnSelectAllMatchingRequested;
+        ViewModel.ReprintLabelsRequested += OnReprintLabelsRequested;
+        ViewModel.BatchEditDialogRequested += OnBatchEditDialogRequested;
+        ViewModel.BatchReportRequested += OnBatchReportRequested;
 
         // Apply saved column visibility once the control is loaded
         this.Loaded += async (_, _) => await ApplyColumnVisibilityAsync();
@@ -253,6 +259,94 @@ public sealed partial class View_Receiving_EditMode : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ViewModel.ResetToDefaults();
+    }
+
+    // ------------------------------------------------------------------ selection gestures
+    /// <summary>
+    /// Presents the batch window and reports back what the operator did with it.
+    /// </summary>
+    private async void OnBatchEditDialogRequested(
+        object? sender,
+        ViewModel_Receiving_BatchEdit batchEdit
+    )
+    {
+        var dialog = new Dialog_Receiving_BatchEdit(batchEdit) { XamlRoot = XamlRoot };
+        await dialog.ShowAsync();
+        ViewModel.CompleteBatchEdit(dialog.WasApplied);
+    }
+
+    /// <summary>
+    /// Presents the batch report window. The window builds its own document and reports a failed
+    /// build with a retry, so there is nothing to hand back here.
+    /// </summary>
+    private async void OnBatchReportRequested(
+        object? sender,
+        ViewModel_Receiving_BatchReport report
+    )
+    {
+        var dialog = new Dialog_Receiving_BatchReport(report) { XamlRoot = XamlRoot };
+        await dialog.ShowAsync();
+    }
+
+    /// <summary>
+    /// Confirms how many rows the select-all-matching action will add, then adds them.
+    /// </summary>
+    private async void OnSelectAllMatchingRequested(object? sender, EventArgs e)
+    {
+        var dialog = new Dialog_Receiving_SelectAllMatching(
+            ViewModel.SelectAllMatchingTitleText,
+            ViewModel.SelectAllMatchingDescription,
+            ViewModel.CurrentFilterSummary,
+            ViewModel.SelectAllMatchingTitleText,
+            ViewModel.CancelText
+        )
+        {
+            XamlRoot = XamlRoot,
+        };
+
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        ViewModel.SelectAllMatching();
+    }
+
+    /// <summary>
+    /// Opens Reprint Labels on the batch that was just saved.
+    /// </summary>
+    private void OnReprintLabelsRequested(object? sender, EventArgs e)
+    {
+        if (App.MainWindow is not MainWindow mainWindow)
+        {
+            return;
+        }
+
+        mainWindow.SetContentPage(
+            App.GetService<Module_Reprint.Views.View_Reprint_Main>(),
+            "Reprint Labels"
+        );
+    }
+
+    private static bool IsModifierDown(VirtualKey key) =>
+        (InputKeyboardSource.GetKeyStateForCurrentThread(key) & CoreVirtualKeyStates.Down)
+        == CoreVirtualKeyStates.Down;
+
+    private static Model_ReceivingLoad? FindLoadUnder(object? source)
+    {
+        var current = source as DependencyObject;
+
+        while (current is not null)
+        {
+            if (current is DataGridRow { DataContext: Model_ReceivingLoad load })
+            {
+                return load;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return null;
     }
 
     // ------------------------------------------------------------------ column visibility
@@ -465,6 +559,8 @@ public sealed partial class View_Receiving_EditMode : UserControl
             return;
         }
 
+        ApplySelectionGesture(e, grid);
+
         if (grid.SelectedItem == null)
         {
             if (grid.ItemsSource is IList list && list.Count > 0)
@@ -483,6 +579,43 @@ public sealed partial class View_Receiving_EditMode : UserControl
                 }
             });
         }
+    }
+
+    /// <summary>
+    /// Turns a shift-click into a run and a ctrl-click into a single toggle, both of which write
+    /// <see cref="Model_ReceivingLoad.IsSelected"/> through the view model. A plain click only moves
+    /// the current cell, so editing a value never changes the selection by accident.
+    /// </summary>
+    private void ApplySelectionGesture(TappedRoutedEventArgs e, DataGrid grid)
+    {
+        var load = FindLoadUnder(e.OriginalSource);
+        if (load is null)
+        {
+            return;
+        }
+
+        var index = ViewModel.Loads.IndexOf(load);
+        if (index < 0)
+        {
+            return;
+        }
+
+        if (IsModifierDown(VirtualKey.Shift) && _lastTickedRow is not null)
+        {
+            // The anchor is the row itself, not its position: a page change or a filter rebuild
+            // would otherwise turn an old index into a tick on a different skid.
+            var anchorIndex = ViewModel.Loads.IndexOf(_lastTickedRow);
+            if (anchorIndex >= 0)
+            {
+                ViewModel.SelectPageRange(anchorIndex, index);
+            }
+        }
+        else if (IsModifierDown(VirtualKey.Control))
+        {
+            ViewModel.ToggleRowSelection(load);
+        }
+
+        _lastTickedRow = load;
     }
 
     private static void SelectFirstEditableCell(DataGrid grid)

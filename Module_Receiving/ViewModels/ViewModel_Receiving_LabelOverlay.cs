@@ -31,6 +31,7 @@ public partial class ViewModel_Receiving_LabelOverlay : ViewModel_Shared_Base
 {
     private readonly IService_ReceivingLabelOverlay _overlayService;
     private readonly IService_ReceivingLabelOverlaySettings _settingsService;
+    private readonly IService_Help _helpService;
 
     /// <summary>
     /// True while saved settings are being put back into the screen. Their own change notifications must
@@ -50,6 +51,7 @@ public partial class ViewModel_Receiving_LabelOverlay : ViewModel_Shared_Base
     public ViewModel_Receiving_LabelOverlay(
         IService_ReceivingLabelOverlay overlayService,
         IService_ReceivingLabelOverlaySettings settingsService,
+        IService_Help helpService,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService
@@ -58,6 +60,7 @@ public partial class ViewModel_Receiving_LabelOverlay : ViewModel_Shared_Base
     {
         _overlayService = overlayService ?? throw new ArgumentNullException(nameof(overlayService));
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+        _helpService = helpService ?? throw new ArgumentNullException(nameof(helpService));
 
         _profiles[Enum_LabelOverlayPrintFormat.TagOverlay] = new()
         {
@@ -1891,4 +1894,6 @@ public partial class ViewModel_Receiving_LabelOverlay : ViewModel_Shared_Base
             (float)DiameterInches,
             HeadingText?.Trim() ?? string.Empty
         );
+
+    public string GetTooltip(string key) => _helpService.GetTooltip(key);
 }

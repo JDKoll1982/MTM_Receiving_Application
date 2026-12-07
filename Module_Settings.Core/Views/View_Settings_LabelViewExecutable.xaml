@@ -84,7 +84,7 @@
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="Configure up to 10 buttons. Footer buttons are now horizontally scrollable."
+                            Text="Configure up to 10 buttons. The number of footer button rows is set in Core Settings, System Settings."
                             TextWrapping="WrapWholeWords" />
 
                         <ListView
@@ -141,9 +141,15 @@
                             <Button
                                 Command="{x:Bind ViewModel.RemoveSelectedButtonCommand}"
                                 Content="Delete"
-                                IsEnabled="{x:Bind ViewModel.IsButtonSelected, Mode=OneWay}" />
+                                IsEnabled="{x:Bind ViewModel.CanRemoveSelectedButton, Mode=OneWay}" />
                             <Button Command="{x:Bind ViewModel.ResetButtonsCommand}" Content="Reset Buttons" />
                         </StackPanel>
+
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="The Receiving, Mini Receiving, Dunnage, Mini Dunnage and Volvo buttons cannot be deleted. Change their label file path instead."
+                            TextWrapping="WrapWholeWords" />
                     </StackPanel>
                 </Border>
 

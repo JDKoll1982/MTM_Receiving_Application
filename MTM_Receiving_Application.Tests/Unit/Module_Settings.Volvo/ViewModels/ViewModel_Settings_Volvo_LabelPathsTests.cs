@@ -116,5 +116,7 @@ public sealed class ViewModel_Settings_Volvo_LabelPathsTests
             MasterPath = path ?? string.Empty;
             return Task.CompletedTask;
         }
+
     }
 }
+

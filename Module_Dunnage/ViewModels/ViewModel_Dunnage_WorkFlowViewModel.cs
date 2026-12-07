@@ -45,6 +45,25 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly IService_SettingsLabelPathResolver? _labelPathResolver;
     private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
 
+    private static readonly Model_LabelPathSource s_dunnageLabelSource = new()
+    {
+        ButtonId = "dunnage",
+        UserCategory = DunnageSettingsKeys.UserLabels.Category,
+        UserKey = DunnageSettingsKeys.UserLabels.DunnageLabelPath,
+        SystemCategory = "Dunnage",
+        SystemKey = DunnageSettingsKeys.Labels.DunnageLabelPath,
+    };
+
+    private static readonly Model_LabelPathSource s_miniDunnageLabelSource = new()
+    {
+        ButtonId = "mini-dunnage",
+        ButtonLabel = "Mini Dunnage Label",
+        UserCategory = DunnageSettingsKeys.UserLabels.Category,
+        UserKey = DunnageSettingsKeys.UserLabels.MiniDunnageLabelPath,
+        SystemCategory = "Dunnage",
+        SystemKey = DunnageSettingsKeys.Labels.MiniDunnageLabelPath,
+    };
+
     public ViewModel_Dunnage_WorkFlowViewModel(
         IService_DunnageWorkflow workflowService,
         IService_DunnageSettings dunnageSettings,
@@ -426,10 +445,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     #region Commands
 
     [RelayCommand]
-    private async Task OpenDunnageLabelAsync()
-    {
-        await OpenLabelAsync(DunnageSettingsKeys.Labels.DunnageLabelPath, "Non-Inventoried Label");
-    }
+    private Task OpenDunnageLabelAsync() => OpenLabelAsync(s_dunnageLabelSource, "Dunnage Label");
 
     [RelayCommand]
     private async Task OpenMasterLabelDialogAsync()
@@ -479,11 +495,9 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 )
                 .ToList();
 
-            var pathResult = await _labelPathResolver.ResolveAsync(
+            var masterLabelPath = await _labelPathResolver.ResolveAsync(
                 Helper_MasterLabelPathRequest.ForDunnage()
             );
-
-            var masterLabelPath = pathResult.IsSuccess ? pathResult.Data ?? string.Empty : string.Empty;
 
             await _masterLabelDialog.ShowAsync(
                 "Dunnage",
@@ -504,7 +518,11 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         }
     }
 
-    private async Task OpenLabelAsync(string settingsKey, string labelName)
+    [RelayCommand]
+    private Task OpenMiniDunnageLabelAsync() =>
+        OpenLabelAsync(s_miniDunnageLabelSource, "Mini Dunnage Label");
+
+    private async Task OpenLabelAsync(Model_LabelPathSource source, string labelName)
     {
         var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
         if (string.IsNullOrWhiteSpace(executablePath))
@@ -516,7 +534,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
             return;
         }
 
-        var labelPath = await _dunnageSettings.GetStringAsync(settingsKey);
+        var labelPath = await _labelPathResolver.ResolveAsync(source);
         if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
         {
             await RedirectToSettingsPageAsync(

@@ -39,6 +39,11 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
         return await GetUserLabelPathAsync(DunnageSettingsKeys.UserLabels.MasterLabelPath);
     }
 
+    public async Task<string> GetMiniDunnageLabelPathAsync()
+    {
+        return await GetUserLabelPathAsync(DunnageSettingsKeys.UserLabels.MiniDunnageLabelPath);
+    }
+
     public async Task SaveDunnageLabelPathAsync(string path)
     {
         await SaveUserLabelPathAsync(DunnageSettingsKeys.UserLabels.DunnageLabelPath, path);
@@ -47,6 +52,11 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
     public async Task SaveMasterLabelPathAsync(string path)
     {
         await SaveUserLabelPathAsync(DunnageSettingsKeys.UserLabels.MasterLabelPath, path);
+    }
+
+    public async Task SaveMiniDunnageLabelPathAsync(string path)
+    {
+        await SaveUserLabelPathAsync(DunnageSettingsKeys.UserLabels.MiniDunnageLabelPath, path);
     }
 
     private async Task<string> GetUserLabelPathAsync(string settingKey)
@@ -79,7 +89,7 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
         catch (Exception ex)
         {
             _logger.LogError(
-                $"Error retrieving user Dunnage label path for key '{settingKey}': {ex.Message}",
+                $"Error retrieving user Dunnage label path '{settingKey}': {ex.Message}",
                 ex,
                 nameof(Service_DunnageUserLabelSettings)
             );
@@ -113,14 +123,14 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
             );
 
             _logger.LogInfo(
-                $"Saved user Dunnage label path for key '{settingKey}' for user {userId}",
+                $"Saved user Dunnage label path '{settingKey}' for user {userId}",
                 nameof(Service_DunnageUserLabelSettings)
             );
         }
         catch (Exception ex)
         {
             _logger.LogError(
-                $"Error saving user Dunnage label path for key '{settingKey}': {ex.Message}",
+                $"Error saving user Dunnage label path '{settingKey}': {ex.Message}",
                 ex,
                 nameof(Service_DunnageUserLabelSettings)
             );
@@ -132,3 +142,4 @@ public class Service_DunnageUserLabelSettings : IService_DunnageUserLabelSetting
         return _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
     }
 }
+

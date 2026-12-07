@@ -82,6 +82,7 @@ public sealed class ViewModel_Receiving_LabelOverlayPreselectionTests
         return new ViewModel_Receiving_LabelOverlay(
             overlay.Object,
             settings.Object,
+            new Mock<IService_Help>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object

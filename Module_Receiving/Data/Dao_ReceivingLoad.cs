@@ -468,12 +468,27 @@ LIMIT 1;";
         var labelNumber = reader.IsDBNull(reader.GetOrdinal("label_number"))
             ? (int?)null
             : reader.GetInt32(reader.GetOrdinal("label_number"));
+        var heat = reader.IsDBNull(reader.GetOrdinal("heat"))
+            ? string.Empty
+            : reader.GetString(reader.GetOrdinal("heat")).Trim();
         var heatShapeCode = reader.IsDBNull(reader.GetOrdinal("heat_shape_code"))
             ? string.Empty
             : reader.GetString(reader.GetOrdinal("heat_shape_code"));
         var heatColorCode = reader.IsDBNull(reader.GetOrdinal("heat_color_code"))
             ? string.Empty
             : reader.GetString(reader.GetOrdinal("heat_color_code"));
+        var location = reader.IsDBNull(reader.GetOrdinal("location"))
+            ? string.Empty
+            : reader.GetString(reader.GetOrdinal("location")).Trim();
+        var createdAt = reader.IsDBNull(reader.GetOrdinal("created_at"))
+            ? DateTime.MinValue
+            : reader.GetDateTime(reader.GetOrdinal("created_at"));
+        var queuedBy = reader.IsDBNull(reader.GetOrdinal("queued_by"))
+            ? string.Empty
+            : reader.GetString(reader.GetOrdinal("queued_by")).Trim();
+        var queuedAt = reader.IsDBNull(reader.GetOrdinal("queued_at"))
+            ? (DateTime?)null
+            : reader.GetDateTime(reader.GetOrdinal("queued_at"));
 
         return new Model_ReprintHistoryRow
         {
@@ -484,11 +499,37 @@ LIMIT 1;";
                 ? 0m
                 : Convert.ToDecimal(reader.GetValue(reader.GetOrdinal("quantity"))),
             Reference = BuildReceivingReference(poNumber, loadNumber, labelNumber),
+            LoadId = ReadLoadId(reader),
+            HeatLot = heat,
             HeatShapeCode = heatShapeCode,
             HeatColorCode = heatColorCode,
+            Location = location,
+            CreatedAt = createdAt,
+            QueuedBy = queuedBy,
+            QueuedAt = queuedAt,
             AlreadyQueued =
                 !reader.IsDBNull(reader.GetOrdinal("already_queued"))
                 && reader.GetInt32(reader.GetOrdinal("already_queued")) == 1,
+        };
+    }
+
+    /// <summary>
+    /// Reads <c>load_id</c>, which is a <c>CHAR(36)</c>. MySql.Data hands that column back as a
+    /// <see cref="Guid"/> rather than a string, so a plain <c>GetString</c> throws an invalid cast.
+    /// </summary>
+    private static string ReadLoadId(IDataReader reader)
+    {
+        var ordinal = reader.GetOrdinal("load_id");
+        if (reader.IsDBNull(ordinal))
+        {
+            return string.Empty;
+        }
+
+        return reader.GetValue(ordinal) switch
+        {
+            Guid guid => guid.ToString("D"),
+            string text => text.Trim(),
+            var other => Convert.ToString(other)?.Trim() ?? string.Empty,
         };
     }
 

@@ -276,8 +276,10 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
             new Mock<IService_Dispatcher>().Object,
             new Mock<IService_UserPreferences>().Object,
             new Mock<IService_Help>().Object,
-            new Mock<IService_UserSessionManager>().Object
+            new Mock<IService_UserSessionManager>().Object,
+            labelPathResolver: new Mock<IService_SettingsLabelPathResolver>().Object
         );
     }
 }
+
 

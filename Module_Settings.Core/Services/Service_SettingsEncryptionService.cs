@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
@@ -7,21 +10,38 @@ using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 namespace MTM_Receiving_Application.Module_Settings.Core.Services;
 
 /// <summary>
-/// Encrypts sensitive settings values using AES with a DPAPI-protected key.
+/// Encrypts sensitive settings values with AES-256 and a DPAPI-protected key ring.
+/// Each payload names the key version that produced it, so a rotated key keeps the values written
+/// before the rotation readable instead of turning every sensitive setting blank.
 /// </summary>
 public class Service_SettingsEncryptionService : ISettingsEncryptionService
 {
     private const int KeySize = 32; // 256-bit
-    private static readonly string s_keyPath = Path.Combine(
+    private const string CurrentKeyFileName = "settings-key.bin";
+    private const string ArchivedKeyFilePrefix = "settings-key.v";
+    private const string KeyFileExtension = ".bin";
+    private const char VersionSeparator = ':';
+    private const char VersionPrefix = 'v';
+
+    private static readonly string s_defaultKeyDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "MTM_Receiving_Application",
-        "Settings",
-        "settings-key.bin"
+        "Settings"
     );
+
+    private readonly string _keyDirectory;
+
+    public Service_SettingsEncryptionService()
+        : this(s_defaultKeyDirectory) { }
+
+    /// <summary>Lets a test point the key ring at a scratch folder.</summary>
+    public Service_SettingsEncryptionService(string keyDirectory) => _keyDirectory = keyDirectory;
 
     public string Encrypt(string plainText)
     {
-        var key = GetOrCreateKey();
+        var version = ReadCurrentKeyVersion();
+        var key = TryUnprotect(CurrentKeyPath) ?? PersistKey(CurrentKeyPath);
+
         using var aes = Aes.Create();
         aes.Key = key;
         aes.GenerateIV();
@@ -34,20 +54,73 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
         Buffer.BlockCopy(aes.IV, 0, payload, 0, aes.IV.Length);
         Buffer.BlockCopy(cipherBytes, 0, payload, aes.IV.Length, cipherBytes.Length);
 
-        return Convert.ToBase64String(payload);
+        return string.Concat(
+            VersionPrefix,
+            version.ToString(CultureInfo.InvariantCulture),
+            VersionSeparator,
+            Convert.ToBase64String(payload)
+        );
     }
 
-    public string Decrypt(string cipherText)
+    public string? Decrypt(string cipherText)
     {
         if (string.IsNullOrWhiteSpace(cipherText))
         {
             return string.Empty;
         }
 
+        var (version, body) = SplitEnvelope(cipherText);
+        if (version is null)
+        {
+            return DecryptWithAnyKnownKey(body);
+        }
+
+        var key = ReadKeyForVersion(version.Value);
+        return key is null
+            ? Fail($"key version {version.Value} is not in the key ring", version)
+            : DecryptPayload(key, body, version);
+    }
+
+    public void RotateKey()
+    {
+        var outgoingVersion = ReadCurrentKeyVersion();
+        var currentPath = CurrentKeyPath;
+
+        if (File.Exists(currentPath))
+        {
+            Directory.CreateDirectory(_keyDirectory);
+            File.Copy(currentPath, ArchivedKeyPath(outgoingVersion), overwrite: true);
+        }
+
+        PersistKey(currentPath);
+    }
+
+    /// <summary>Payloads written before keys were versioned carry no tag, so every known key is tried.</summary>
+    private string? DecryptWithAnyKnownKey(string body)
+    {
+        for (var version = ReadCurrentKeyVersion(); version >= 1; version--)
+        {
+            var key = ReadKeyForVersion(version);
+            if (key is null)
+            {
+                continue;
+            }
+
+            var plainText = DecryptPayload(key, body, version);
+            if (plainText is not null)
+            {
+                return plainText;
+            }
+        }
+
+        return null;
+    }
+
+    private string? DecryptPayload(byte[] key, string body, int? version)
+    {
         try
         {
-            var key = GetOrCreateKey();
-            var payload = Convert.FromBase64String(cipherText);
+            var payload = Convert.FromBase64String(body);
 
             using var aes = Aes.Create();
             aes.Key = key;
@@ -55,10 +128,7 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
             var ivLength = aes.BlockSize / 8;
             if (payload.Length <= ivLength)
             {
-                System.Diagnostics.Trace.TraceWarning(
-                    "Settings decrypt failed: payload was shorter than IV length."
-                );
-                return string.Empty;
+                return Fail("payload is shorter than the IV", version);
             }
 
             var iv = new byte[ivLength];
@@ -75,77 +145,131 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
         }
         catch (FormatException ex)
         {
-            System.Diagnostics.Trace.TraceError(
-                $"Settings decrypt failed: invalid base64 payload. {ex.Message}"
-            );
-            return string.Empty;
+            return Fail($"invalid base64 payload. {ex.Message}", version);
+        }
+        catch (CryptographicException ex)
+        {
+            return Fail($"crypto error. {ex.Message}", version);
+        }
+        catch (ArgumentException ex)
+        {
+            return Fail($"invalid payload. {ex.Message}", version);
+        }
+    }
+
+    private static string? Fail(string reason, int? version)
+    {
+        System.Diagnostics.Trace.TraceError(
+            "Settings decrypt failed (key version "
+                + (version?.ToString(CultureInfo.InvariantCulture) ?? "unversioned")
+                + $"): {reason}"
+        );
+        return null;
+    }
+
+    private static (int? Version, string Body) SplitEnvelope(string cipherText)
+    {
+        var separator = cipherText.IndexOf(VersionSeparator);
+        if (separator < 2 || cipherText[0] != VersionPrefix)
+        {
+            return (null, cipherText);
+        }
+
+        return int.TryParse(
+            cipherText.AsSpan(1, separator - 1),
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out var version
+        )
+            ? (version, cipherText[(separator + 1)..])
+            : (null, cipherText);
+    }
+
+    /// <summary>The current key is one past the newest archived key, so a rotation needs no pointer file.</summary>
+    private int ReadCurrentKeyVersion()
+    {
+        var highestArchived = ReadArchivedVersions().DefaultIfEmpty(0).Max();
+        return highestArchived + 1;
+    }
+
+    private IReadOnlyList<int> ReadArchivedVersions() =>
+        Directory.Exists(_keyDirectory)
+            ? Directory
+                .EnumerateFiles(_keyDirectory, ArchivedKeyFilePrefix + "*" + KeyFileExtension)
+                .Select(path => ParseArchivedVersion(Path.GetFileNameWithoutExtension(path)))
+                .Where(version => version is not null)
+                .Select(version => version!.Value)
+                .ToList()
+            : Array.Empty<int>();
+
+    private static int? ParseArchivedVersion(string fileNameWithoutExtension)
+    {
+        if (!fileNameWithoutExtension.StartsWith(ArchivedKeyFilePrefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return int.TryParse(
+            fileNameWithoutExtension.AsSpan(ArchivedKeyFilePrefix.Length),
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out var version
+        )
+            ? version
+            : null;
+    }
+
+    /// <summary>Returns null when that version has no key file; only the current version is ever regenerated.</summary>
+    private byte[]? ReadKeyForVersion(int version)
+    {
+        var isCurrent = version == ReadCurrentKeyVersion();
+        var key = TryUnprotect(isCurrent ? CurrentKeyPath : ArchivedKeyPath(version));
+
+        return key ?? (isCurrent ? PersistKey(CurrentKeyPath) : null);
+    }
+
+    private static byte[]? TryUnprotect(string path)
+    {
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            var protectedKey = File.ReadAllBytes(path);
+            return ProtectedData.Unprotect(protectedKey, null, DataProtectionScope.CurrentUser);
         }
         catch (CryptographicException ex)
         {
             System.Diagnostics.Trace.TraceError(
-                $"Settings decrypt failed: crypto error. {ex.Message}"
+                $"Settings key unprotect failed for '{Path.GetFileName(path)}'. Regenerating key. {ex.Message}"
             );
-            return string.Empty;
+            return null;
         }
-        catch (ArgumentException ex)
+        catch (IOException ex)
         {
             System.Diagnostics.Trace.TraceError(
-                $"Settings decrypt failed: invalid payload. {ex.Message}"
+                $"Settings key read failed for '{Path.GetFileName(path)}'. Regenerating key. {ex.Message}"
             );
-            return string.Empty;
+            return null;
         }
     }
 
-    public void RotateKey()
+    private byte[] PersistKey(string path)
     {
-        var directory = Path.GetDirectoryName(s_keyPath);
-        if (!string.IsNullOrWhiteSpace(directory))
-        {
-            Directory.CreateDirectory(directory);
-        }
-
-        var newKey = RandomNumberGenerator.GetBytes(KeySize);
-        var protectedKey = ProtectedData.Protect(newKey, null, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(s_keyPath, protectedKey);
-    }
-
-    private static byte[] GetOrCreateKey()
-    {
-        if (File.Exists(s_keyPath))
-        {
-            try
-            {
-                var protectedKey = File.ReadAllBytes(s_keyPath);
-                return ProtectedData.Unprotect(protectedKey, null, DataProtectionScope.CurrentUser);
-            }
-            catch (CryptographicException ex)
-            {
-                System.Diagnostics.Trace.TraceError(
-                    $"Settings key unprotect failed. Regenerating key. {ex.Message}"
-                );
-            }
-            catch (IOException ex)
-            {
-                System.Diagnostics.Trace.TraceError(
-                    $"Settings key read failed. Regenerating key. {ex.Message}"
-                );
-            }
-        }
-
-        return CreateAndPersistKey();
-    }
-
-    private static byte[] CreateAndPersistKey()
-    {
-        var directory = Path.GetDirectoryName(s_keyPath);
-        if (!string.IsNullOrWhiteSpace(directory))
-        {
-            Directory.CreateDirectory(directory);
-        }
+        Directory.CreateDirectory(_keyDirectory);
 
         var key = RandomNumberGenerator.GetBytes(KeySize);
-        var encrypted = ProtectedData.Protect(key, null, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(s_keyPath, encrypted);
+        File.WriteAllBytes(path, ProtectedData.Protect(key, null, DataProtectionScope.CurrentUser));
         return key;
     }
+
+    private string CurrentKeyPath => Path.Combine(_keyDirectory, CurrentKeyFileName);
+
+    private string ArchivedKeyPath(int version) =>
+        Path.Combine(
+            _keyDirectory,
+            ArchivedKeyFilePrefix + version.ToString(CultureInfo.InvariantCulture) + KeyFileExtension
+        );
 }

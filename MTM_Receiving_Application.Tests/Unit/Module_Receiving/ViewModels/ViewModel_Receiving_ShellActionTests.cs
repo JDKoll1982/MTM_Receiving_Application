@@ -465,6 +465,7 @@ public sealed class ViewModel_Receiving_ShellActionTests
             new Mock<IService_Help>().Object,
             new Mock<IService_LabelViewLauncher>().Object,
             receivingSettings.Object,
+            new Mock<IService_ReceivingLabelPathResolver>().Object,
             registry.Object,
             lotMarking.Object,
             new Mock<IService_UserPreferences>().Object,

@@ -1,16 +1,18 @@
 using System.Threading.Tasks;
-using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
 
 namespace MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 
 /// <summary>
-/// Resolves a module's master label output path across the footer button, user and system settings.
+/// Resolves the label file a workflow's Print action should open.
 /// </summary>
 public interface IService_SettingsLabelPathResolver
 {
     /// <summary>
-    /// Returns the first configured path, or an empty string with success when nothing is configured.
+    /// Resolves, in order: the operator's path on their MainWindow footer button, the user-scoped
+    /// setting the label-path page writes, then the system-scoped fallback. A store whose value is
+    /// not an existing .lbl file falls through to the next one, so one stale entry cannot hide a
+    /// path that does work.
     /// </summary>
-    Task<Model_Dao_Result<string>> ResolveAsync(Model_SettingsLabelPathRequest request);
+    Task<string> ResolveAsync(Model_LabelPathSource source);
 }

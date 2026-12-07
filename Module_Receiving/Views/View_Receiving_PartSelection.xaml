@@ -89,7 +89,7 @@
                         Padding="12,4"
                         VerticalAlignment="Stretch"
                         AutomationProperties.Name="Filter the parts list"
-                        ToolTipService.ToolTip="Filter the parts list">
+                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterParts'), Mode=OneWay}">
                         <Grid>
                             <FontIcon
                                 FontSize="{StaticResource FontSizeBodyLarge}"

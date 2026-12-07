@@ -21,6 +21,7 @@ public sealed partial class View_Receiving_Dialog_NonPOEntry : ContentDialog
     public ObservableCollection<Model_ReceivingNonPOEntry> SavedEntries { get; } = new();
 
     private readonly IService_MySQL_Receiving _receivingService;
+    private readonly IService_Help _helpService;
     private readonly string? _partId;
     private string? _savedPartDefaultValue;
 
@@ -29,6 +30,7 @@ public sealed partial class View_Receiving_Dialog_NonPOEntry : ContentDialog
         InitializeComponent();
         Helper_UI_ContentDialogTheme.ApplyTheme(this);
         _receivingService = App.GetService<IService_MySQL_Receiving>();
+        _helpService = App.GetService<IService_Help>();
         _partId = string.IsNullOrWhiteSpace(partId) ? null : partId.Trim();
         _ = LoadSavedEntriesAsync();
     }
@@ -87,6 +89,17 @@ public sealed partial class View_Receiving_Dialog_NonPOEntry : ContentDialog
         if (SavedEntriesList.SelectedItem is Model_ReceivingNonPOEntry entry)
         {
             ReferenceTextBox.Text = entry.Value;
+        }
+    }
+
+    private void OnDeleteEntryButtonLoaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button)
+        {
+            ToolTipService.SetToolTip(
+                button,
+                _helpService.GetTooltip("Button.RemoveSavedNonPOEntry")
+            );
         }
     }
 

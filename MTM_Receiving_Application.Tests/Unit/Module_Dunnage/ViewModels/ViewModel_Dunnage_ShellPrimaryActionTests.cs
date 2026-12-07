@@ -103,7 +103,8 @@ public sealed class ViewModel_Dunnage_ShellPrimaryActionTests
             dispatcher.Object,
             new Mock<IService_UserPreferences>().Object,
             new Mock<IService_Help>().Object,
-            new Mock<IService_UserSessionManager>().Object
+            new Mock<IService_UserSessionManager>().Object,
+            labelPathResolver: new Mock<IService_SettingsLabelPathResolver>().Object
         );
 
         viewModel.AttachShellActionHosts(
@@ -162,3 +163,4 @@ public sealed class ViewModel_Dunnage_ShellPrimaryActionTests
         return (viewModel, editMode);
     }
 }
+

@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using CommunityToolkit.WinUI.UI.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -12,10 +13,13 @@ namespace MTM_Receiving_Application.Module_Dunnage.Views;
 
 public sealed partial class View_Dunnage_Dialog_ImagePartSearch : UserControl
 {
-    private const int MinimumCardColumns = 3;
-    private const int MaximumCardColumns = 8;
-    private const int CardRows = 2;
-    private const double PreferredCardSide = 140;
+    private const int CardColumns = 3;
+    private const int CardRows = 5;
+    private const double MinimumCardSide = 96;
+
+    // The vertical scrollbar sits inside the host, so the cards have to leave room for it once a
+    // page is taller than the viewport.
+    private const double ScrollBarAllowance = 16;
 
     public ViewModel_Dunnage_ImagePartSearchDialog ViewModel { get; }
 
@@ -26,6 +30,7 @@ public sealed partial class View_Dunnage_Dialog_ImagePartSearch : UserControl
         DataContext = ViewModel;
         PartGridHost.SizeChanged += OnPartGridHostSizeChanged;
         PartGridView.Loaded += OnPartGridViewLoaded;
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     public View_Dunnage_Dialog_ImagePartSearch()
@@ -47,8 +52,20 @@ public sealed partial class View_Dunnage_Dialog_ImagePartSearch : UserControl
     }
 
     /// <summary>
-    /// Lays out square cards in two rows across the host area: columns grow with the window between
-    /// three and eight, and the page size follows the cell count so paging stays exact.
+    /// A new page of cards starts at the top: with five rows a page is usually taller than the
+    /// viewport, so keeping the old offset would hide the first row of the next page.
+    /// </summary>
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ViewModel_Dunnage_ImagePartSearchDialog.DisplayedParts))
+        {
+            PartGridScroller.ChangeView(null, 0, null, disableAnimation: true);
+        }
+    }
+
+    /// <summary>
+    /// Lays out square cards three across and five down: each card takes a third of the host width,
+    /// the grid keeps its 3:5 shape, and a page taller than the viewport scrolls vertically.
     /// </summary>
     private void UpdateCardGridLayout()
     {
@@ -64,22 +81,39 @@ public sealed partial class View_Dunnage_Dialog_ImagePartSearch : UserControl
             return;
         }
 
-        var columns = Math.Clamp(
-            (int)(availableWidth / PreferredCardSide),
-            MinimumCardColumns,
-            MaximumCardColumns
-        );
-        var cardSide = Math.Min(
-            availableWidth / columns,
-            availableHeight / CardRows
-        );
+        var cardSide = Math.Max(availableWidth / CardColumns, MinimumCardSide);
+        if (CardRows * cardSide > availableHeight)
+        {
+            cardSide = Math.Max(
+                (availableWidth - ScrollBarAllowance) / CardColumns,
+                MinimumCardSide
+            );
+        }
 
-        panel.Columns = columns;
-        panel.Rows = CardRows;
-        PartGridView.Width = columns * cardSide;
-        PartGridView.Height = CardRows * cardSide;
+        var gridWidth = CardColumns * cardSide;
+        var gridHeight = CardRows * cardSide;
 
-        ViewModel.SetGridPageSize(columns * CardRows);
+        if (panel.Columns != CardColumns)
+        {
+            panel.Columns = CardColumns;
+        }
+
+        if (panel.Rows != CardRows)
+        {
+            panel.Rows = CardRows;
+        }
+
+        if (PartGridView.Width != gridWidth)
+        {
+            PartGridView.Width = gridWidth;
+        }
+
+        if (PartGridView.Height != gridHeight)
+        {
+            PartGridView.Height = gridHeight;
+        }
+
+        ViewModel.SetGridPageSize(CardColumns * CardRows);
     }
 
     private void PartPagerControl_SelectedIndexChanged(

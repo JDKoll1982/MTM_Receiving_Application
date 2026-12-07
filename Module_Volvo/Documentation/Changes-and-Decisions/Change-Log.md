@@ -2,10 +2,11 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-04
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 14-19: ## 2026-12-04 - Date range row uses the shared control
-  - Line 20-22: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
+  - Line 14-19: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
+  - Line 20-25: ## 2026-12-04 - Date range row uses the shared control
+  - Line 26-28: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
 [DOC-META-END]
 -->
 
@@ -16,6 +17,11 @@
 - The shipment entry action row gains `Print Master Label` (the shared dialog over the operator's generated label rows) and `Print Label` bound to the existing `OpenVolvoLabelCommand`. There is no `Print Mini Label` and no mini-label command; Volvo has no mini label.
 - `ClearLabelDataCommandHandler` now clears that operator's Volvo master labels after the generated label clear succeeds, or every operator's when `ClearAllRows` is set. The existing authorization gate is unchanged.
 - Feature: `specs/019-master-label-print`.
+## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
+
+- The shipment entry action row now offers `Print Label` and `Print Mini Label` beside `Complete Shipment`.
+- Both resolve through `IService_SettingsLabelPathResolver`: the operator's footer button (Volvo / Mini Volvo Label), then `Volvo.UserLabels/*`, then `Volvo.Labels/*`.
+- New user-scoped key `MiniVolvoLabelPath` and system key `Volvo.Labels.MiniVolvoLabelPath`, with a `Mini Volvo Label` field on the Volvo label-path settings page.
 
 ## 2026-12-04 - Date range row uses the shared control
 
@@ -35,7 +41,8 @@
 
 - Converted `ViewModel_Volvo_ShipmentEntry.UpdatePartSuggestions`, `AddPart` and `RemovePart` to `Task`. The suggestion refresh is discarded from the generated `partial void` change handler, which already catches; the two commands keep the generated `AddPartCommand` because CommunityToolkit strips a trailing `Async` from the method name.
 - Source: `convention-violations.json` rule `async.no-async-void`, applied by spec `011-convention-async-void`.
-
+
+
 ## 2026-12-01 - Convention remediation (specs 011, 012, 014, 015, 016)
 
 - `xaml.spacing-scale`: 16 finding(s) resolved.

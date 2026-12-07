@@ -2,13 +2,44 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 7-9: ## 2026-12-01 - Private field naming
+  - Line 14: # Change Log
+  - Line 16-22: ## 2026-12-07 - The queued label opens the operator's own label file
+  - Line 23-33: ## 2026-12-05 - Location, recency filters and the queued row's owner
+  - Line 34-42: ## 2026-12-04 - Batch handoff and batch-queue flow
+  - Line 43-49: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-07 - The queued label opens the operator's own label file
+
+- Fixed: on the live database, Print Batch queued the labels and then warned that the receiving label file was missing. The page read the application-wide `Receiving.Labels.ReceivingLabelPath` system setting, which no screen ever writes, so it was always the seeded empty string.
+- `ViewModel_Reprint_ModuleBase.OpenQueuedLabelAsync` now asks `IService_ReceivingLabelPathResolver` for the label file. That resolver reads the operator's `receiving` button path from `Core.LabelView.MainWindowButtons` (the only reachable editor, on the LabelView settings page), then `Receiving.UserLabels/ReceivingLabelPath`, and the application-wide key only as a legacy fallback. The first path that points to an existing `.lbl` file wins, so a stale entry self-heals to the next source. The Receiving finish page uses the same resolver.
+- Nothing about the queue changed: a missing path still reports a warning after the labels are queued and never undoes the queue.
+- Tests: two focused cases cover the operator button path winning over an empty application-wide key, and the user-scoped path winning when the button carries no path.
+
+## 2026-12-05 - Location, recency filters and the queued row's owner
+
+- Approved by the receiving owner: one change to `sp_Receiving_History_GetForReprint` with no schema change. It now returns `location`, the history write time, and the queue row's `queued_by` and `queued_at`, and it gains a `location` search branch.
+- `Dao_ReceivingLoad.MapReprintHistoryRow` maps the four new columns onto `Model_ReprintHistoryRow` (`Location`, `CreatedAt`, `QueuedBy`, `QueuedAt`).
+- Location is a reprint column, visible by default and remembered per user, and a Search By option. Heat / Lot keeps its column and its search option.
+- `Recently modified · 24h` and `Recently modified · 7d` filter on the history write time, so a batch saved minutes before a restart is still found. Choosing a date preset, searching, or clearing the batch filter returns the page to ordinary date search.
+- An already-queued row names who queued it and when, and says whether that queue record was written by this batch or by an earlier run.
+- The batch filter narrows the grid to the batch's own rows and `Clear batch filter` puts it back, and the page reports progress while the queue runs.
+- Print Batch queues and then opens the label in LabelView in one interaction; when nothing was queued nothing opens, and a missing LabelView or label file is reported without undoing the queue.
+- The reprint confirmation and the queue summary are built from `ReprintSettingsKeys.UiText` keys instead of inline literals, and the Location and Heat/Lot headers come from the same keys as the column chooser.
+
+## 2026-12-04 - Batch handoff and batch-queue flow
+
+- Reprint Labels reads the saved batch on activation, applies the batch filter, ticks the affected rows with no search, and shows the batch banner with the id, both parts, the operator, the skid count and the reconciliation. The banner escalates to a warning when the batch does not balance.
+- `Clear batch filter` returns the page to ordinary date search. `Queue anyway` queues the already-queued rows of the current batch without changing `CanSelect`, so a batch whose labels all already exist still has one explicit way forward.
+- The queue summary reports queued, already queued and failed separately; failed rows stay ticked after a partial queue so the same button retries just those rows; nothing is ever labelled printed.
+- Heat / Lot is now a column, hidden by default and remembered per user, and receives `receiving_history.heat` through `Dao_ReceivingLoad.MapReprintHistoryRow`.
+- Fixed: the banner detail and reconciliation text threw `FormatException` on first render, because the multi-placeholder template was formatted with one argument before the real values were supplied.
+- Open decisions: Location as a column and search option, the 24-hour and 7-day recency filters, and the who-and-when on an already-queued row all need OD-002 approval of one change to `sp_Receiving_History_GetForReprint`, so none of them is built yet.
 
 ## 2026-12-01 - Private field naming
 

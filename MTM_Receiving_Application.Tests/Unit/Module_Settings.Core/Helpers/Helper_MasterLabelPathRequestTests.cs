@@ -18,7 +18,7 @@ public sealed class Helper_MasterLabelPathRequestTests
             Helper_MasterLabelPathRequest.ForVolvo(),
         };
 
-        requests.Should().OnlyContain(request => request.FooterButtonId != ordinaryFooterId);
+        requests.Should().OnlyContain(request => request.ButtonId != ordinaryFooterId);
     }
 
     [Fact]
@@ -26,8 +26,8 @@ public sealed class Helper_MasterLabelPathRequestTests
     {
         var request = Helper_MasterLabelPathRequest.ForReceiving();
 
-        request.Module.Should().Be("Receiving");
-        request.FooterButtonId.Should().Be("receiving-master");
+        request.SystemCategory.Should().Be("Receiving");
+        request.ButtonId.Should().Be("receiving-master");
         request.UserCategory.Should().Be("Receiving.UserLabels");
         request.UserKey.Should().Be("MasterLabelPath");
         request.SystemKey.Should().Be("Receiving.Labels.MasterReceivingLabelPath");
@@ -38,8 +38,8 @@ public sealed class Helper_MasterLabelPathRequestTests
     {
         var request = Helper_MasterLabelPathRequest.ForDunnage();
 
-        request.Module.Should().Be("Dunnage");
-        request.FooterButtonId.Should().Be("dunnage-master");
+        request.SystemCategory.Should().Be("Dunnage");
+        request.ButtonId.Should().Be("dunnage-master");
         request.UserCategory.Should().Be("Dunnage.UserLabels");
         request.UserKey.Should().Be("MasterLabelPath");
         request.SystemKey.Should().Be("Dunnage.Labels.MasterDunnageLabelPath");
@@ -50,10 +50,11 @@ public sealed class Helper_MasterLabelPathRequestTests
     {
         var request = Helper_MasterLabelPathRequest.ForVolvo();
 
-        request.Module.Should().Be("Volvo");
-        request.FooterButtonId.Should().Be("volvo-master");
+        request.SystemCategory.Should().Be("Volvo");
+        request.ButtonId.Should().Be("volvo-master");
         request.UserCategory.Should().Be("Volvo.UserLabels");
         request.UserKey.Should().Be("MasterLabelPath");
         request.SystemKey.Should().Be("Volvo.Labels.MasterVolvoLabelPath");
     }
 }
+

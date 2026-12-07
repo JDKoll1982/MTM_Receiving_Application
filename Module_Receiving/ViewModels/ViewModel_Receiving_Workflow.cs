@@ -37,12 +37,13 @@ public partial class ViewModel_Receiving_Workflow
     private readonly IService_Help _helpService;
     private readonly IService_LabelViewLauncher _labelViewLauncher;
     private readonly IService_ReceivingSettings _receivingSettings;
+    private readonly IService_ReceivingLabelPathResolver _labelPathResolver;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
     private readonly IService_Tool_LotMarking _lotMarking;
     private readonly IService_UserPreferences _userPreferencesService;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_MySQL_Receiving? _mysqlService;
-    private readonly IService_SettingsLabelPathResolver? _labelPathResolver;
+    private readonly IService_SettingsLabelPathResolver? _masterLabelPathResolver;
     private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
 
     [ObservableProperty]
@@ -155,6 +156,18 @@ public partial class ViewModel_Receiving_Workflow
 
     [ObservableProperty]
     private Model_SaveResult? _lastSaveResult;
+
+    /// <summary>
+    /// True on the finish page once the save queued the labels, so the optional Print Labels action
+    /// appears only when LabelView has something to print.
+    /// </summary>
+    public bool CanPrintLabels => IsCompleteVisible && LastSaveResult?.LabelQueueSuccess == true;
+
+    partial void OnLastSaveResultChanged(Model_SaveResult? value) =>
+        OnPropertyChanged(nameof(CanPrintLabels));
+
+    partial void OnIsCompleteVisibleChanged(bool value) =>
+        OnPropertyChanged(nameof(CanPrintLabels));
 
     /// <summary>
     /// The labels from the receipt that was just saved whose part number is on the list of parts that
@@ -373,13 +386,14 @@ public partial class ViewModel_Receiving_Workflow
         IService_Help helpService,
         IService_LabelViewLauncher labelViewLauncher,
         IService_ReceivingSettings receivingSettings,
+        IService_ReceivingLabelPathResolver labelPathResolver,
         IService_ViewModelRegistry viewModelRegistry,
         IService_Tool_LotMarking lotMarking,
         IService_UserPreferences userPreferencesService,
         IService_UserSessionManager sessionManager,
         IService_Notification notificationService,
         IService_MySQL_Receiving? mysqlService = null,
-        IService_SettingsLabelPathResolver? labelPathResolver = null,
+        IService_SettingsLabelPathResolver? masterLabelPathResolver = null,
         View_Shared_MasterLabelDialog? masterLabelDialog = null
     )
         : base(errorHandler, logger, notificationService)
@@ -390,6 +404,7 @@ public partial class ViewModel_Receiving_Workflow
         _helpService = helpService;
         _labelViewLauncher = labelViewLauncher;
         _receivingSettings = receivingSettings;
+        _labelPathResolver = labelPathResolver;
         _viewModelRegistry = viewModelRegistry;
         _lotMarking = lotMarking ?? throw new ArgumentNullException(nameof(lotMarking));
         _userPreferencesService =
@@ -397,7 +412,7 @@ public partial class ViewModel_Receiving_Workflow
             ?? throw new ArgumentNullException(nameof(userPreferencesService));
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         _mysqlService = mysqlService;
-        _labelPathResolver = labelPathResolver;
+        _masterLabelPathResolver = masterLabelPathResolver;
         _masterLabelDialog = masterLabelDialog;
         _viewModelRegistry.Register(this);
         _workflowService.StepChanged += OnWorkflowStepChanged;
@@ -956,22 +971,17 @@ public partial class ViewModel_Receiving_Workflow
         }
     }
 
+    /// <summary>
+    /// Optional finish-page action: opens the receiving label file the operator configured, so the
+    /// labels queued by the save can be printed without leaving the workflow.
+    /// </summary>
     [RelayCommand]
-    private async Task OpenReceivingLabelAsync()        {
-        await OpenLabelAsync(
-            ReceivingSettingsKeys.Labels.ReceivingLabelPath,
-            "Receiving Label"
-        );
-    }
+    private Task PrintLabelsAsync() =>
+        OpenLabelAsync(_labelPathResolver.ResolveAsync, "Receiving Label");
 
     [RelayCommand]
-    private async Task OpenMiniReceivingLabelAsync()
-    {
-        await OpenLabelAsync(
-            ReceivingSettingsKeys.Labels.MiniReceivingLabelPath,
-            "Mini-Receiving Label"
-        );
-    }
+    private Task OpenMiniReceivingLabelAsync() =>
+        OpenLabelAsync(_labelPathResolver.ResolveMiniAsync, "Mini-Receiving Label");
 
     [RelayCommand]
     private async Task OpenMasterLabelDialogAsync()
@@ -1027,11 +1037,9 @@ public partial class ViewModel_Receiving_Workflow
                 )
                 .ToList();
 
-            var pathResult = await _labelPathResolver.ResolveAsync(
+            var masterLabelPath = await _masterLabelPathResolver!.ResolveAsync(
                 Helper_MasterLabelPathRequest.ForReceiving()
             );
-
-            var masterLabelPath = pathResult.IsSuccess ? pathResult.Data ?? string.Empty : string.Empty;
 
             await _masterLabelDialog.ShowAsync(
                 "Receiving",
@@ -1155,7 +1163,7 @@ public partial class ViewModel_Receiving_Workflow
         var result = _workflowService.GoToPreviousStep();
     }
 
-    private async Task OpenLabelAsync(string settingsKey, string labelName)
+    private async Task OpenLabelAsync(Func<Task<string>> resolveLabelPath, string labelName)
     {
         var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
         if (string.IsNullOrWhiteSpace(executablePath))
@@ -1167,7 +1175,7 @@ public partial class ViewModel_Receiving_Workflow
             return;
         }
 
-        var labelPath = await _receivingSettings.GetStringAsync(settingsKey);
+        var labelPath = await resolveLabelPath();
         if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
         {
             await RedirectToSettingsPageAsync(

@@ -16,6 +16,21 @@ namespace MTM_Receiving_Application.Module_Settings.Core.Services;
 public class Service_SettingsUserLabelButtons : IService_SettingsUserLabelButtons
 {
     private const int MaxButtons = 10;
+    private const int DefaultButtonRows = 1;
+    private const int MaxButtonRows = 3;
+
+    /// <summary>
+    /// The buttons the workflows depend on. Their label file may be changed, but the button itself
+    /// has to stay, so every Print action has somewhere to read its path from.
+    /// </summary>
+    private static readonly (string Id, string Label)[] s_requiredButtons =
+    [
+        ("receiving", "Receiving"),
+        ("mini-receiving", "Mini Receiving"),
+        ("dunnage", "Dunnage"),
+        ("mini-dunnage", "Mini Dunnage Label"),
+        ("volvo", "Volvo"),
+    ];
 
     private static readonly JsonSerializerOptions s_jsonOptions = new()
     {
@@ -66,6 +81,21 @@ public class Service_SettingsUserLabelButtons : IService_SettingsUserLabelButton
         }
     }
 
+    public async Task<int> GetButtonRowCountAsync()
+    {
+        var result = await _settingsCore.GetSettingAsync(
+            CoreSettingsKeys.SystemCategory,
+            CoreSettingsKeys.LabelView.MainWindowButtonRows
+        );
+
+        if (!result.IsSuccess || !int.TryParse(result.Data?.Value, out var rows))
+        {
+            return DefaultButtonRows;
+        }
+
+        return Math.Clamp(rows, DefaultButtonRows, MaxButtonRows);
+    }
+
     public async Task<Model_Dao_Result> SaveButtonsAsync(List<Model_MainWindowLabelButton> buttons)
     {
         var sanitized = Sanitize(buttons?.ToList());
@@ -81,6 +111,28 @@ public class Service_SettingsUserLabelButtons : IService_SettingsUserLabelButton
     public async Task<Model_Dao_Result> ResetToDefaultsAsync()
     {
         return await SaveButtonsAsync(BuildDefaultButtons());
+    }
+
+    /// <summary>
+    /// True when the button must stay: a required button is matched by id, so a renamed button is
+    /// still protected, and by label, so a button the operator created by hand (a generated id)
+    /// is protected too.
+    /// </summary>
+    public static bool IsRequiredButton(Model_MainWindowLabelButton? button)
+    {
+        if (button is null)
+        {
+            return false;
+        }
+
+        return s_requiredButtons.Any(required =>
+            string.Equals(button.Id, required.Id, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(
+                button.Label?.Trim(),
+                required.Label,
+                StringComparison.OrdinalIgnoreCase
+            )
+        );
     }
 
     private static List<Model_MainWindowLabelButton> Sanitize(
@@ -161,12 +213,21 @@ public class Service_SettingsUserLabelButtons : IService_SettingsUserLabelButton
             },
             new()
             {
+                Id = "mini-dunnage",
+                Label = "Mini Dunnage Label",
+                IconKey = "PackageVariantClosed",
+                Accent = Enum_MainWindowLabelButtonAccent.Red,
+                IsEnabled = true,
+                SortOrder = 3,
+            },
+            new()
+            {
                 Id = "volvo",
                 Label = "Volvo",
                 IconKey = "Car",
                 Accent = Enum_MainWindowLabelButtonAccent.Black,
                 IsEnabled = true,
-                SortOrder = 3,
+                SortOrder = 4,
             },
         };
     }

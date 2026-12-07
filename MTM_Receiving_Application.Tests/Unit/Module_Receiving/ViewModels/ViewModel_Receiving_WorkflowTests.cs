@@ -292,6 +292,89 @@ public sealed class ViewModel_Receiving_WorkflowTests
             .BeFalse("a guided walk has no receiver quantity to compare against");
     }
 
+    [Fact]
+    public async Task PrintLabelsAsync_ShouldOpenTheResolvedLabel_WhenTheReceivingLabelFileExists()
+    {
+        const string labelPath = @"C:\labels\TEST-receiving.lbl";
+        var launcher = new Mock<IService_LabelViewLauncher>();
+        launcher
+            .Setup(service => service.ResolveExecutablePathAsync())
+            .ReturnsAsync(@"C:\LabelView\LabelView.exe");
+        launcher.Setup(service => service.IsLabelFilePathValid(labelPath)).Returns(true);
+        launcher
+            .Setup(service => service.LaunchLabelAsync(labelPath))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var labelPathResolver = new Mock<IService_ReceivingLabelPathResolver>();
+        labelPathResolver.Setup(service => service.ResolveAsync()).ReturnsAsync(labelPath);
+
+        var viewModel = CreateViewModel(
+            CreateWorkflowMock(),
+            labelViewLauncher: launcher,
+            labelPathResolver: labelPathResolver
+        );
+
+        await viewModel.PrintLabelsCommand.ExecuteAsync(null);
+
+        launcher.Verify(service => service.LaunchLabelAsync(labelPath), Times.Once);
+    }
+
+    [Fact]
+    public async Task PrintLabelsAsync_ShouldOpenLabelViewSettings_WhenNoReceivingLabelPathResolves()
+    {
+        var launcher = new Mock<IService_LabelViewLauncher>();
+        launcher
+            .Setup(service => service.ResolveExecutablePathAsync())
+            .ReturnsAsync(@"C:\LabelView\LabelView.exe");
+
+        var labelPathResolver = new Mock<IService_ReceivingLabelPathResolver>();
+        labelPathResolver.Setup(service => service.ResolveAsync()).ReturnsAsync(string.Empty);
+
+        var windowService = new Mock<IService_Window>();
+        windowService
+            .Setup(service => service.NavigateToSettingsPageAsync(It.IsAny<Type>()))
+            .ReturnsAsync(true);
+
+        var viewModel = CreateViewModel(
+            CreateWorkflowMock(),
+            labelViewLauncher: launcher,
+            labelPathResolver: labelPathResolver,
+            windowService: windowService
+        );
+
+        await viewModel.PrintLabelsCommand.ExecuteAsync(null);
+
+        windowService.Verify(
+            service => service.NavigateToSettingsPageAsync(It.IsAny<Type>()),
+            Times.Once
+        );
+        launcher.Verify(service => service.LaunchLabelAsync(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CanPrintLabels_ShouldBeTrue_WhenTheFinishPageQueuedLabels()
+    {
+        var viewModel = CreateViewModel(CreateWorkflowMock());
+        await Task.Delay(25);
+
+        viewModel.LastSaveResult = new Model_SaveResult { LabelQueueSuccess = true };
+        viewModel.IsCompleteVisible = true;
+
+        viewModel.CanPrintLabels.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task CanPrintLabels_ShouldBeFalse_WhenTheLabelQueueFailed()
+    {
+        var viewModel = CreateViewModel(CreateWorkflowMock());
+        await Task.Delay(25);
+
+        viewModel.LastSaveResult = new Model_SaveResult { LabelQueueSuccess = false };
+        viewModel.IsCompleteVisible = true;
+
+        viewModel.CanPrintLabels.Should().BeFalse();
+    }
+
     private static void RaiseStepChanged(Mock<IService_ReceivingWorkflow> workflow)
     {
         workflow.Raise(service => service.StepChanged += null, workflow.Object, EventArgs.Empty);
@@ -310,7 +393,10 @@ public sealed class ViewModel_Receiving_WorkflowTests
     }
 
     private static ViewModel_Receiving_Workflow CreateViewModel(
-        Mock<IService_ReceivingWorkflow> workflow
+        Mock<IService_ReceivingWorkflow> workflow,
+        Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
+        Mock<IService_ReceivingLabelPathResolver>? labelPathResolver = null,
+        Mock<IService_Window>? windowService = null
     )
     {
         var dispatcher = new Mock<IService_Dispatcher>();
@@ -363,10 +449,11 @@ public sealed class ViewModel_Receiving_WorkflowTests
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             dispatcher.Object,
-            new Mock<IService_Window>().Object,
+            (windowService ?? new Mock<IService_Window>()).Object,
             new Mock<IService_Help>().Object,
-            new Mock<IService_LabelViewLauncher>().Object,
+            (labelViewLauncher ?? new Mock<IService_LabelViewLauncher>()).Object,
             receivingSettings.Object,
+            (labelPathResolver ?? new Mock<IService_ReceivingLabelPathResolver>()).Object,
             registry.Object,
             lotMarking.Object,
             new Mock<IService_UserPreferences>().Object,

@@ -2013,6 +2013,129 @@ public class Service_Help : IService_Help
             }
         );
 
+        // Receiving workflow controls
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.ClearSearch",
+                Content = "Clear search",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.ChooseColumns",
+                Content = "Choose visible columns",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.FilterParts",
+                Content = "Filter the parts list",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.FilterByDateRange",
+                Content = "Filter by date range",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.FilterYesterday",
+                Content = "Filter to yesterday",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Field.BatchFilter",
+                Content = "Show only the skids that were entered together in one workflow step",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Field.FindColumn",
+                Content =
+                    "Which column the Find box searches; All Fields covers every column read from the database",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.ApplyHeatLotPreset",
+                Content = "Overwrite all heat/lot values with the selected preset",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.RemoveSavedNonPOEntry",
+                Content = "Remove saved entry",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.ClearDateLimit",
+                Content = "Remove the date limit",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.OpenPrinterSetup",
+                Content = "Open the printer's own dialog for tray, media and quality",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.ResetPrintSetup",
+                Content = "Back to Letter, landscape, default margins",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.AdvancedLabelGeometry",
+                Content = "Where the marking lands on the tag",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.PrintLabels",
+                Content = "Open the print dialog, then send the markings to the printer",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Tooltip.Button.ResetLabelGeometry",
+                Content = "Put the measured position and size back",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+
         // Heat / Lot Management
         AddHelpContent(
             new Model_HelpContent

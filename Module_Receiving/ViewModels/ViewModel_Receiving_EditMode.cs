@@ -39,6 +39,10 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_UserPrivileges _userPrivileges;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
+    private readonly IService_ReprintBatchHandoff _reprintBatchHandoff;
+    private readonly IService_InforVisual _inforVisual;
+    private readonly IService_QualityHoldWarning _qualityHoldWarning;
+    private readonly IService_Notification _notificationService;
     private bool _isLoadingEditModePreferences;
 
     private enum DateFilterPreset
@@ -57,6 +61,12 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private readonly List<Model_ReceivingLoad> _allLoads = new();
     private List<Model_ReceivingLoad> _filteredLoads = new();
     private readonly List<Model_ReceivingLoad> _deletedLoads = new();
+
+    /// <summary>
+    /// Each row as storage last returned it, keyed by load id. A save compares against these so
+    /// only the rows the operator actually touched reach the database.
+    /// </summary>
+    private readonly Dictionary<Guid, string> _persistedRowSnapshots = new();
 
     // ------------------------------------------------------------------ bindable collections
     [ObservableProperty]
@@ -364,7 +374,10 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         IService_ReceivingValidation validationService,
         IService_UserSessionManager sessionManager,
         IService_UserPrivileges userPrivileges,
-        IService_ViewModelRegistry viewModelRegistry
+        IService_ViewModelRegistry viewModelRegistry,
+        IService_ReprintBatchHandoff reprintBatchHandoff,
+        IService_InforVisual inforVisual,
+        IService_QualityHoldWarning qualityHoldWarning
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -379,6 +392,10 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         _sessionManager = sessionManager;
         _userPrivileges = userPrivileges;
         _viewModelRegistry = viewModelRegistry;
+        _reprintBatchHandoff = reprintBatchHandoff;
+        _inforVisual = inforVisual;
+        _qualityHoldWarning = qualityHoldWarning;
+        _notificationService = notificationService;
 
         _loads = new ObservableCollection<Model_ReceivingLoad>();
         _loads.CollectionChanged += Loads_CollectionChanged;
@@ -398,7 +415,10 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
     public void ResetToDefaults()
     {
+        ClearSelection();
+        DiscardPendingBatch();
         _allLoads.Clear();
+        _persistedRowSnapshots.Clear();
         _filteredLoads = new List<Model_ReceivingLoad>();
         _deletedLoads.Clear();
         ReplaceLoads(Array.Empty<Model_ReceivingLoad>());
@@ -597,6 +617,77 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 ReceivingSettingsKeys.UiText.EditModeColumnWtPerPkg
             );
 
+            SelectionSummaryText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.SelectionSummary
+            );
+            SelectionPartsCountText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.SelectionPartsCount
+            );
+            SelectionLocationsCountText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.SelectionLocationsCount
+            );
+            SelectAllMatchingText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatching
+            );
+            BatchEditButtonText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.Button
+            );
+            PrintReportButtonText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.PrintReport
+            );
+            ReprintLabelsButtonText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.ReprintLabels
+            );
+            ClearSelectionButtonText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.Clear
+            );
+            SelectAllMatchingTitleText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatchingTitle
+            );
+            CancelText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.Cancel
+            );
+
+            _shortSaveStatusText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.ShortSaveStatus
+            );
+            SelectPageAccessibleText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.SelectPageAccessible
+            );
+
+            ReconciliationExpectedTotalLabel = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.ExpectedTotal
+            );
+            ReconciliationSelectedTotalLabel = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.SelectedTotal
+            );
+            ReconciliationVarianceLabel = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.Variance
+            );
+            ReconciliationAcknowledgementLabel = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.Acknowledgement
+            );
+            ReconciliationWarningText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.OutsideToleranceWarning
+            );
+            ReconciliationBalancedText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.Balanced
+            );
+            ReconciliationWithinToleranceText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.WithinTolerance
+            );
+            ReconciliationOverText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.Over
+            );
+            ReconciliationShortText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.Short
+            );
+            ReconciliationNotCheckedText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.BatchEdit.UiText.NotChecked
+            );
+
+            await LoadReconciliationToleranceAsync();
+
             _logger.LogInfo("Edit Mode UI text loaded from settings successfully");
         }
         catch (Exception ex)
@@ -753,177 +844,6 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     [RelayCommand]
     private void ShowColumnChooser() =>
         ShowColumnChooserRequested?.Invoke(this, EventArgs.Empty);
-
-    // ------------------------------------------------------------------ batch edit
-    /// <summary>
-    /// The fields a clerk can set across every ticked row. Identifiers and receipt amounts are
-    /// deliberately absent: a bulk edit is for corrections, not for rewriting a receipt.
-    /// </summary>
-    public IReadOnlyList<Model_EditModeBatchField> BatchFields { get; } =
-    [
-        new()
-        {
-            Key = "HeatLotNumber",
-            Label = "Heat/Lot number",
-            Kind = Enum_EditModeBatchFieldKind.Text,
-            Hint = "e.g. 25-1043",
-        },
-        new()
-        {
-            Key = "InitialLocation",
-            Label = "Location",
-            Kind = Enum_EditModeBatchFieldKind.Text,
-            Hint = "e.g. RECV",
-        },
-        new()
-        {
-            Key = "PackageTypeName",
-            Label = "Package type",
-            Kind = Enum_EditModeBatchFieldKind.PackageType,
-            Hint = "Skid, Box, Crate, Bundle, Roll, Piece, Pallet, Coil or Sheet",
-        },
-        new()
-        {
-            Key = "PackagesPerLoad",
-            Label = "Packages per load",
-            Kind = Enum_EditModeBatchFieldKind.Integer,
-            Hint = "whole number",
-        },
-        new()
-        {
-            Key = "WeightPerPackage",
-            Label = "Weight per package",
-            Kind = Enum_EditModeBatchFieldKind.Decimal,
-            Hint = "e.g. 1250.5",
-        },
-    ];
-
-    [ObservableProperty]
-    private Model_EditModeBatchField? _selectedBatchField;
-
-    [ObservableProperty]
-    private string _batchValue = string.Empty;
-
-    [ObservableProperty]
-    private bool _isBatchPanelOpen;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BatchEditSelectionText))]
-    private int _selectedLoadCount;
-
-    /// <summary>How many rows the batch edit would touch, in words.</summary>
-    public string BatchEditSelectionText =>
-        SelectedLoadCount switch
-        {
-            0 => "Tick the rows you want to change",
-            1 => "1 row ticked",
-            _ => $"{SelectedLoadCount} rows ticked",
-        };
-
-    /// <summary>True when a batch edit can run: a field, a value, and at least one ticked row.</summary>
-    public bool CanApplyBatch =>
-        !IsBusy
-        && SelectedBatchField is not null
-        && !string.IsNullOrWhiteSpace(BatchValue)
-        && SelectedLoadCount > 0;
-
-    [RelayCommand]
-    private void ToggleBatchPanel()
-    {
-        IsBatchPanelOpen = !IsBatchPanelOpen;
-        RefreshSelectedLoadCount();
-    }
-
-    /// <summary>
-    /// Writes the typed value onto every ticked row. Nothing is saved here - the clerk still has
-    /// to press Save - so a mistake is one Back away from being abandoned.
-    /// </summary>
-    [RelayCommand(CanExecute = nameof(CanApplyBatch))]
-    private void ApplyBatch()
-    {
-        if (SelectedBatchField is not { } field)
-        {
-            return;
-        }
-
-        if (!Helper_ReceivingEditModeBatchValue.TryRead(field, BatchValue, out var value, out var error))
-        {
-            _ = ShowBatchValueErrorAsync(error);
-            return;
-        }
-
-        var targets = _allLoads
-            .Where(load => load.IsSelected && !_deletedLoads.Contains(load))
-            .ToList();
-
-        if (targets.Count == 0)
-        {
-            return;
-        }
-
-        foreach (var load in targets)
-        {
-            ApplyBatchValue(load, field.Key, value);
-        }
-
-        _logger.LogInfo(
-            $"Batch edit set {field.Key} on {targets.Count} load(s) from edit mode"
-        );
-        StatusMessage =
-            $"{field.Label} set on {targets.Count} row{(targets.Count == 1 ? string.Empty : "s")}. Press Save when the rows look right.";
-        BatchValue = string.Empty;
-        RefreshBatchFilters();
-        FilterAndPaginate();
-        PersistEditModePreferencesIfReady();
-    }
-
-    private async Task ShowBatchValueErrorAsync(string message)
-    {
-        await _errorHandler.HandleErrorAsync(message, Enum_ErrorSeverity.Warning);
-    }
-
-
-    private static void ApplyBatchValue(Model_ReceivingLoad load, string key, object? value)
-    {
-        switch (key)
-        {
-            case "HeatLotNumber":
-                load.HeatLotNumber = value as string ?? string.Empty;
-                break;
-            case "InitialLocation":
-                load.InitialLocation = value as string ?? string.Empty;
-                break;
-            case "PackageTypeName":
-                load.PackageTypeName = value as string ?? load.PackageTypeName;
-                break;
-            case "PackagesPerLoad":
-                load.PackagesPerLoad = value is int packages ? packages : load.PackagesPerLoad;
-                break;
-            case "WeightPerPackage":
-                load.WeightPerPackage =
-                    value is decimal weight ? weight : load.WeightPerPackage;
-                break;
-        }
-    }
-
-    private void RefreshSelectedLoadCount()
-    {
-        SelectedLoadCount = _allLoads.Count(load => load.IsSelected);
-        OnPropertyChanged(nameof(CanApplyBatch));
-        ApplyBatchCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnSelectedBatchFieldChanged(Model_EditModeBatchField? value)
-    {
-        OnPropertyChanged(nameof(CanApplyBatch));
-        ApplyBatchCommand.NotifyCanExecuteChanged();
-    }
-
-    partial void OnBatchValueChanged(string value)
-    {
-        OnPropertyChanged(nameof(CanApplyBatch));
-        ApplyBatchCommand.NotifyCanExecuteChanged();
-    }
 
     // ------------------------------------------------------------------ column definitions
     private static IEnumerable<Model_EditModeColumn> BuildAllColumns() =>
@@ -1248,7 +1168,21 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         if (e.PropertyName == nameof(Model_ReceivingLoad.IsSelected))
         {
             RemoveRowCommand.NotifyCanExecuteChanged();
-            RefreshSelectedLoadCount();
+            RecomputeSelectionSummary();
+            RefreshReconciliation();
+            return;
+        }
+
+        // A batch apply rewrites a row's part or location in memory, so the bar's distinct values
+        // have to follow the row rather than wait for the next tick.
+        if (
+            e.PropertyName
+                is nameof(Model_ReceivingLoad.PartID)
+                    or nameof(Model_ReceivingLoad.InitialLocation)
+            && HasSelection
+        )
+        {
+            RecomputeSelectionSummary();
         }
     }
 
@@ -1279,11 +1213,13 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
         _deletedLoads.Clear();
         _allLoads.Clear();
+        _persistedRowSnapshots.Clear();
         _filteredLoads = new List<Model_ReceivingLoad>();
         ReplaceLoads(Array.Empty<Model_ReceivingLoad>());
         ResetEmptyState();
         SelectedLoad = null;
         ResultSummary = "0 records";
+        ClearSelection();
         StatusMessage = "Current label queue cleared.";
         SelectAllButtonText = "Select All";
 
@@ -1515,6 +1451,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         }
 
         _filteredLoads = result;
+        ClearSelectionOutside(_filteredLoads);
         _paginationService.SetSource(_filteredLoads);
 
         var batchSuffix =
@@ -1537,6 +1474,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 ? "No records found in the selected batch."
                 : "No records found.";
         OnPropertyChanged(nameof(ShowEmptyState));
+        NotifySelectionChanged();
     }
 
     /// <summary>
@@ -1788,6 +1726,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             IsBusy = true;
             StatusMessage = "Loading from current session...";
             _deletedLoads.Clear();
+            ClearSelection();
 
             var currentLoads = _workflowService.CurrentSession.Loads;
             if (currentLoads.Count == 0)
@@ -1815,6 +1754,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             {
                 _allLoads.Add(load);
             }
+            CaptureRowSnapshots();
 
             StatusMessage =
                 visibleLoads.Count == currentLoads.Count
@@ -1857,6 +1797,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             IsBusy = true;
             StatusMessage = "Loading current label queue from database...";
             ResetEmptyState();
+            ClearSelection();
 
             var result = await _mysqlService.GetCurrentLabelDataAsync();
 
@@ -1898,6 +1839,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             {
                 _allLoads.Add(load);
             }
+            CaptureRowSnapshots();
             StatusMessage =
                 visibleLoads.Count == loadedData.Count
                     ? $"Loaded {_allLoads.Count} loads from current label queue"
@@ -1940,6 +1882,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             IsBusy = true;
             StatusMessage = "Loading from history...";
             ResetEmptyState();
+            ClearSelection();
 
             var startDate = FilterStartDate.Date;
             var endDate = FilterEndDate.Date;
@@ -1984,6 +1927,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 _allLoads.Add(load);
                 _workflowService.CurrentSession.Loads.Add(load);
             }
+            CaptureRowSnapshots();
 
             StatusMessage =
                 visibleLoads.Count == result.Data.Count
@@ -2095,6 +2039,9 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         {
             _logger.LogWarning("RemoveRow called with no selected load(s)");
         }
+
+        // A removed row is also a row that leaves the selection, and the count has to say so.
+        RecomputeSelectionSummary();
         SaveCommand.NotifyCanExecuteChanged();
     }
 
@@ -2109,10 +2056,12 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
     {
+        var batchId = EnsureBatchId();
+
         try
         {
             _logger.LogInfo(
-                $"Validating and saving {_filteredLoads.Count} loads from edit mode"
+                $"Batch {batchId}: validating and saving {_filteredLoads.Count} loads from edit mode"
             );
             IsBusy = true;
             StatusMessage = "Validating loads...";
@@ -2124,6 +2073,21 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 )
             )
             {
+                return;
+            }
+
+            // FR-018 and SC-004: a selection outside tolerance never reaches storage without the
+            // operator's single acknowledgement. The comparison is recomputed here so a change made
+            // since the strip last drew cannot slip through on a stale acknowledgement.
+            if (IsAcknowledgementRequired)
+            {
+                _logger.LogWarning(
+                    $"Batch {batchId}: save blocked because the selection is outside tolerance and was not acknowledged"
+                );
+                await _errorHandler.HandleErrorAsync(
+                    ReconciliationWarningText,
+                    Enum_ErrorSeverity.Warning
+                );
                 return;
             }
 
@@ -2162,7 +2126,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 );
                 if (!acknowledged)
                 {
-                    _logger.LogInfo("User cancelled save due to unacknowledged quality holds");
+                    _logger.LogInfo($"Batch {batchId}: user cancelled save due to unacknowledged quality holds");
                     return; // Block save if user doesn't acknowledge
                 }
 
@@ -2178,7 +2142,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             {
                 var errorMessage = string.Join("\n", validationErrors);
                 _logger.LogWarning(
-                    $"Edit mode validation failed: {validationErrors.Count} errors"
+                    $"Batch {batchId}: edit mode validation failed: {validationErrors.Count} errors"
                 );
                 await _errorHandler.HandleErrorAsync(
                     $"Validation failed:\n{errorMessage}",
@@ -2189,6 +2153,30 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
             StatusMessage = "Saving data...";
 
+            // Only the rows whose persisted fields moved are sent: an untouched row must not be
+            // rewritten just because it happens to be on screen. A batch apply that has not been
+            // saved yet counts as changed even before its fields are compared.
+            var changedLoads = GetChangedLoads();
+            var saveScopeRows =
+                CurrentDataSource == Enum_DataSourceType.Memory
+                    ? _filteredLoads
+                    : changedLoads;
+            _lastSavedRows = saveScopeRows;
+
+            if (
+                CurrentDataSource != Enum_DataSourceType.Memory
+                && changedLoads.Count == 0
+                && _deletedLoads.Count == 0
+            )
+            {
+                _logger.LogInfo($"Batch {batchId}: nothing changed since the rows were loaded");
+                StatusMessage = "No changes to save.";
+                return;
+            }
+
+            var requestedRowCount = saveScopeRows.Count;
+            var persistedRowCount = requestedRowCount;
+
             switch (CurrentDataSource)
             {
                 case Enum_DataSourceType.Memory:
@@ -2198,16 +2186,16 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 case Enum_DataSourceType.CurrentLabels:
                 {
                     // Current Labels are loaded from the DB queue (receiving_label_data).
-                    // Removed rows are deleted and remaining rows are updated.
-                    int requestedLabelUpdates = _filteredLoads.Count;
+                    // Removed rows are deleted and the rows that changed are updated.
+                    int requestedLabelUpdates = changedLoads.Count;
                     int requestedLabelDeletes = _deletedLoads.Count;
 
-                    _logger.LogInfo("Updating current label queue records");
+                    _logger.LogInfo($"Batch {batchId}: updating current label queue records");
                     int labelDeleted = 0;
                     if (_deletedLoads.Count > 0)
                     {
                         _logger.LogInfo(
-                            $"Deleting {_deletedLoads.Count} removed label queue records"
+                            $"Batch {batchId}: deleting {_deletedLoads.Count} removed label queue records"
                         );
                         labelDeleted = await _mysqlService.DeleteCurrentLabelDataAsync(
                             _deletedLoads
@@ -2215,15 +2203,17 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                     }
 
                     int labelUpdated = 0;
-                    if (_filteredLoads.Count > 0)
+                    if (changedLoads.Count > 0)
                     {
                         labelUpdated = await _mysqlService.UpdateCurrentLabelDataAsync(
-                            _filteredLoads
+                            changedLoads
                         );
+                        MarkRowsPersisted(changedLoads);
                     }
 
                     var displayedLabelUpdated = Math.Max(labelUpdated, requestedLabelUpdates);
                     var displayedLabelDeleted = Math.Max(labelDeleted, requestedLabelDeletes);
+                    persistedRowCount = labelUpdated;
 
                     StatusMessage =
                         $"Label queue updated ({displayedLabelUpdated} updated, {displayedLabelDeleted} deleted)";
@@ -2236,21 +2226,23 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 }
 
                 case Enum_DataSourceType.History:
-                    _logger.LogInfo("Updating history records");
+                    _logger.LogInfo($"Batch {batchId}: updating history records");
                     int deleted = 0;
                     if (_deletedLoads.Count > 0)
                     {
-                        _logger.LogInfo($"Deleting {_deletedLoads.Count} removed records");
+                        _logger.LogInfo($"Batch {batchId}: deleting {_deletedLoads.Count} removed records");
                         deleted = await _mysqlService.DeleteReceivingLoadsAsync(_deletedLoads);
                     }
 
                     int updated = 0;
-                    if (_filteredLoads.Count > 0)
+                    if (changedLoads.Count > 0)
                     {
-                        updated = await _mysqlService.UpdateReceivingLoadsAsync(_filteredLoads);
+                        updated = await _mysqlService.UpdateReceivingLoadsAsync(changedLoads);
+                        MarkRowsPersisted(changedLoads);
                     }
 
                     StatusMessage = $"History updated ({updated} updated, {deleted} deleted)";
+                    persistedRowCount = updated;
                     await _errorHandler.ShowErrorDialogAsync(
                         "Success",
                         $"History updated successfully.\n{updated} records updated.\n{deleted} records deleted.",
@@ -2260,13 +2252,21 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             }
 
             _logger.LogInfo(
-                $"Edit mode save completed successfully for source: {CurrentDataSource}"
+                $"Batch {batchId}: edit mode save completed successfully for source: {CurrentDataSource}"
             );
+            OnBatchSaveCompleted(requestedRowCount, persistedRowCount);
+
+            foreach (var removed in _deletedLoads)
+            {
+                _persistedRowSnapshots.Remove(removed.LoadID);
+            }
+
             _deletedLoads.Clear();
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Failed to save edit mode data: {ex.Message}");
+            DiscardPendingBatch();
+            _logger.LogError($"Batch {batchId}: failed to save edit mode data: {ex.Message}");
             await _errorHandler.HandleErrorAsync(
                 "Failed to save receiving data",
                 Enum_ErrorSeverity.Critical,
@@ -2276,6 +2276,74 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Records every loaded row as storage returned it. The compared fields are exactly the ones the
+    /// update procedures write, so a display-only change cannot mark a row for saving.
+    /// </summary>
+    private void CaptureRowSnapshots()
+    {
+        _persistedRowSnapshots.Clear();
+        foreach (var load in _allLoads)
+        {
+            _persistedRowSnapshots[load.LoadID] = BuildRowSnapshot(load);
+        }
+    }
+
+    private static string BuildRowSnapshot(Model_ReceivingLoad load) =>
+        string.Join(
+            '\u001f',
+            load.PartID,
+            load.PartType,
+            load.PoNumber,
+            load.PoLineNumber,
+            load.LoadNumber,
+            load.WeightQuantity,
+            load.HeatLotNumber,
+            load.InitialLocation,
+            load.PackagesPerLoad,
+            load.PackageTypeName,
+            load.WeightPerPackage,
+            load.IsNonPOItem,
+            load.ReceivedDate,
+            load.RemainingQuantity,
+            load.PartDescription,
+            load.PoVendor,
+            load.PoStatus,
+            load.PoDueDate,
+            load.QtyOrdered,
+            load.UnitOfMeasure,
+            load.EmployeeNumber,
+            load.UserId,
+            load.UserSetCustomerName,
+            load.UserSetVariable,
+            load.IsQualityHoldRequired,
+            load.IsQualityHoldAcknowledged,
+            load.QualityHoldRestrictionType
+        );
+
+    /// <summary>
+    /// The rows storage must write: their persisted fields differ from what was loaded, a batch
+    /// apply has marked them, or they are new to the grid and therefore have no snapshot.
+    /// </summary>
+    private List<Model_ReceivingLoad> GetChangedLoads()
+    {
+        return _filteredLoads
+            .Where(load =>
+                load.HasPendingBatchChange
+                || !_persistedRowSnapshots.TryGetValue(load.LoadID, out var snapshot)
+                || !string.Equals(snapshot, BuildRowSnapshot(load), StringComparison.Ordinal)
+            )
+            .ToList();
+    }
+
+    private void MarkRowsPersisted(IEnumerable<Model_ReceivingLoad> loads)
+    {
+        foreach (var load in loads)
+        {
+            _persistedRowSnapshots[load.LoadID] = BuildRowSnapshot(load);
         }
     }
 

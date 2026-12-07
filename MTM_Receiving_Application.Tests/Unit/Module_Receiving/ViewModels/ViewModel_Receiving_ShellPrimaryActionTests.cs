@@ -183,7 +183,7 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
 
             viewModel.ShellActions.Next.Command.Should().BeSameAs(editMode.SaveCommand);
             viewModel.ShellActions.Next.Command.Should().NotBeSameAs(editMode.RemoveRowCommand);
-            viewModel.ShellActions.Next.Command.Should().NotBeSameAs(editMode.ApplyBatchCommand);
+            viewModel.ShellActions.Next.Command.Should().NotBeSameAs(editMode.BatchEditCommand);
         }
     }
 
@@ -228,6 +228,7 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             new Mock<IService_Help>().Object,
             new Mock<IService_LabelViewLauncher>().Object,
             CreateReceivingSettingsMock().Object,
+            new Mock<IService_ReceivingLabelPathResolver>().Object,
             registry.Object,
             CreateLotMarkingMock().Object,
             new Mock<IService_UserPreferences>().Object,
@@ -278,7 +279,10 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             new Mock<IService_ReceivingValidation>().Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_UserPrivileges>().Object,
-            new Mock<IService_ViewModelRegistry>().Object
+            new Mock<IService_ViewModelRegistry>().Object,
+            new Mock<IService_ReprintBatchHandoff>().Object,
+            new Mock<IService_InforVisual>().Object,
+            new Mock<IService_QualityHoldWarning>().Object
         );
     }
 

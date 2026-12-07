@@ -6,6 +6,7 @@ using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Reporting.Contracts;
+using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Volvo.Contracts;
 using MTM_Receiving_Application.Module_Volvo.Models;
 using MTM_Receiving_Application.Module_Volvo.Requests.Commands;
@@ -124,12 +125,13 @@ public sealed class ViewModel_Volvo_ShipmentEntryInforDescriptionTests
             new Mock<IService_LabelViewLauncher>().Object,
             new Mock<IService_ReportingClipboard>().Object,
             new Mock<IService_VolvoRecipientSettings>().Object,
-            new Mock<IService_VolvoSettings>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Window>().Object,
             new Mock<IService_UserSessionManager>().Object,
-            new Mock<IService_Notification>().Object
+            new Mock<IService_Notification>().Object,
+            labelPathResolver: new Mock<IService_SettingsLabelPathResolver>().Object
         );
     }
 }
+

@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
@@ -72,32 +74,58 @@ public partial class App : Application
                 }
             )
             // Same server rule the deployment tool uses: keep the configured MySQL server when it
-            // answers, otherwise aim at the spare (172.16.1.104 by default) so a PC that cannot see the
-            // shop server still starts instead of burning the connect timeout on every call.
+            // answers, otherwise fall back to the spare (127.0.0.1 by default), so a PC that cannot
+            // see the shop server still starts instead of burning the connect timeout on every call.
+            //
+            // The connection string is read from the same files the host is about to load, because
+            // HostBuilderContext.Configuration holds only 'contentRoot' while these callbacks run.
+            // Reading it from there returned null on every launch, which meant this fallback never
+            // fired and a PC off the shop network kept aiming at the unreachable server. The chosen
+            // values are added to the real chain below, which is what the rest of the app reads.
             .ConfigureAppConfiguration(
                 (context, config) =>
                 {
-                    var configuredServer = Helper_Database_ServerFallback.DescribeTargetServer(
-                        context.Configuration.GetConnectionString("MySql")
+                    var contentRoot =
+                        context.Configuration["contentRoot"] ?? Directory.GetCurrentDirectory();
+
+                    var bootstrap = new ConfigurationBuilder()
+                        .SetBasePath(contentRoot)
+                        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: false)
+                        .AddJsonFile(
+                            $"appsettings.{context.HostingEnvironment.EnvironmentName}.json",
+                            optional: true,
+                            reloadOnChange: false
+                        )
+                        .AddJsonFile(
+                            Path.Combine(AppContext.BaseDirectory, "appsettings.local.json"),
+                            optional: true,
+                            reloadOnChange: false
+                        )
+                        .AddEnvironmentVariables()
+                        .Build();
+
+                    var resolution = Helper_Database_ServerFallback.Resolve(
+                        bootstrap.GetConnectionString("MySql"),
+                        bootstrap[Helper_Database_ServerFallback.FallbackServerConfigurationKey]
                     );
 
-                    var serverOverride =
-                        Helper_Database_ServerFallback.BuildConfigurationOverride(
-                            context.Configuration
-                        );
-
-                    if (serverOverride.Count == 0)
+                    var outcome = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
                     {
-                        return;
+                        [Helper_Database_ServerFallback.SelectedServerConfigurationKey] =
+                            resolution.SelectedServer ?? string.Empty,
+                        [Helper_Database_ServerFallback.SummaryConfigurationKey] = resolution.Describe(),
+                        [Helper_Database_ServerFallback.UsedFallbackConfigurationKey] =
+                            resolution.UsedFallback ? bool.TrueString : bool.FalseString,
+                    };
+
+                    if (resolution.UsedFallback && resolution.ConnectionString is not null)
+                    {
+                        outcome["ConnectionStrings:MySql"] = resolution.ConnectionString;
                     }
 
-                    config.AddInMemoryCollection(serverOverride);
-                    System.Diagnostics.Debug.WriteLine(
-                        $"[DB] MySQL server {configuredServer} did not answer; using "
-                        + Helper_Database_ServerFallback.DescribeTargetServer(
-                            serverOverride["ConnectionStrings:MySql"]
-                        )
-                    );
+                    config.AddInMemoryCollection(outcome);
+
+                    System.Diagnostics.Debug.WriteLine($"[DB] {resolution.Describe()}");
                 }
             )
             .UseSerilog(

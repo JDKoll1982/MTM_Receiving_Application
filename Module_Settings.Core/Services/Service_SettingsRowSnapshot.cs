@@ -134,5 +134,78 @@ public class Service_SettingsRowSnapshot : ISettingsRowSnapshot
         return _userRows.TryGetValue(BuildKey(category, key), out var row) ? row : null;
     }
 
+    public void StoreSystem(
+        string category,
+        string key,
+        string value,
+        string dataType,
+        bool isSensitive,
+        string updatedBy
+    )
+    {
+        var rowKey = BuildKey(category, key);
+        _systemRows.AddOrUpdate(
+            rowKey,
+            _ => new Model_CoreSetting
+            {
+                Category = category,
+                SettingKey = key,
+                SettingValue = value,
+                DataType = dataType,
+                IsSensitive = isSensitive,
+                UpdatedBy = updatedBy,
+                UpdatedAt = DateTime.Now,
+            },
+            (_, existing) =>
+            {
+                existing.SettingValue = value;
+                existing.DataType = dataType;
+                existing.IsSensitive = isSensitive;
+                existing.UpdatedBy = updatedBy;
+                existing.UpdatedAt = DateTime.Now;
+                return existing;
+            }
+        );
+    }
+
+    public void StoreUser(
+        int userId,
+        string category,
+        string key,
+        string value,
+        string dataType,
+        string updatedBy
+    )
+    {
+        // A row for another user's session is never served, so there is nothing to keep.
+        if (_primedUserId != userId)
+        {
+            return;
+        }
+
+        var rowKey = BuildKey(category, key);
+        _userRows.AddOrUpdate(
+            rowKey,
+            _ => new Model_UserSetting
+            {
+                UserId = userId,
+                Category = category,
+                SettingKey = key,
+                SettingValue = value,
+                DataType = dataType,
+                UpdatedBy = updatedBy,
+                UpdatedAt = DateTime.Now,
+            },
+            (_, existing) =>
+            {
+                existing.SettingValue = value;
+                existing.DataType = dataType;
+                existing.UpdatedBy = updatedBy;
+                existing.UpdatedAt = DateTime.Now;
+                return existing;
+            }
+        );
+    }
+
     private static string BuildKey(string category, string key) => $"{category}:{key}";
 }
