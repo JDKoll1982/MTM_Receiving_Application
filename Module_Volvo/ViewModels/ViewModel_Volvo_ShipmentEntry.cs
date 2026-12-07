@@ -1026,7 +1026,8 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
                 operatorEmployeeNumber,
                 operatorName,
                 rows,
-                masterLabelPath
+                masterLabelPath,
+                LoadMasterLabelHistoryAsync
             );
         }
         catch (Exception ex)
@@ -1037,6 +1038,23 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             );
             StatusMessage = "The master label dialog could not be opened.";
         }
+    }
+
+    /// <summary>
+    /// Supplies archived Volvo rows to the master label dialog. A failed read throws, so the dialog
+    /// reports why instead of presenting an empty range as "no rows matched".
+    /// </summary>
+    private async Task<IReadOnlyList<Model_MasterLabelSourceRow>> LoadMasterLabelHistoryAsync(
+        DateOnly from,
+        DateOnly to,
+        string? partId
+    )
+    {
+        var result = await _mediator.Send(new GetVolvoMasterLabelHistoryQuery(from, to, partId));
+
+        return result.IsSuccess
+            ? result.Data ?? new List<Model_MasterLabelSourceRow>()
+            : throw new InvalidOperationException(result.ErrorMessage);
     }
 
     [RelayCommand]

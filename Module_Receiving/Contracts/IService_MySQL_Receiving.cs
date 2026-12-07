@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Models;
 
@@ -153,5 +154,18 @@ public interface IService_MySQL_Receiving
         string partId,
         string value,
         string updatedBy
+    );
+
+    /// <summary>
+    /// Reads receiving history for the shared master label dialog.
+    /// </summary>
+    /// <param name="from">First day to include.</param>
+    /// <param name="to">Last day to include.</param>
+    /// <param name="partId">Part number to narrow to, or null for every part.</param>
+    /// <returns>The matching rows, or the failure that stopped the read.</returns>
+    public Task<Model_Dao_Result<List<Model_MasterLabelSourceRow>>> GetMasterLabelHistoryAsync(
+        DateOnly from,
+        DateOnly to,
+        string? partId
     );
 }

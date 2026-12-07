@@ -504,7 +504,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 operatorEmployeeNumber,
                 operatorName,
                 rows,
-                masterLabelPath
+                masterLabelPath,
+                LoadMasterLabelHistoryAsync
             );
         }
         catch (Exception ex)
@@ -516,6 +517,23 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 nameof(ViewModel_Dunnage_WorkFlowViewModel)
             );
         }
+    }
+
+    /// <summary>
+    /// Supplies archived dunnage rows to the master label dialog. A failed read throws, so the
+    /// dialog reports why instead of presenting an empty range as "no rows matched".
+    /// </summary>
+    private async Task<IReadOnlyList<Model_MasterLabelSourceRow>> LoadMasterLabelHistoryAsync(
+        DateOnly from,
+        DateOnly to,
+        string? partId
+    )
+    {
+        var result = await _dunnageService!.GetMasterLabelHistoryAsync(from, to, partId);
+
+        return result.IsSuccess
+            ? result.Data ?? new List<Model_MasterLabelSourceRow>()
+            : throw new InvalidOperationException(result.ErrorMessage);
     }
 
     [RelayCommand]

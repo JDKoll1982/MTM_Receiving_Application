@@ -4,7 +4,9 @@ using System.Data;
 using System.Text.Json;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
+using MTM_Receiving_Application.Module_Core.Helpers.Master;
 using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MySql.Data.MySqlClient;
 
@@ -234,5 +236,48 @@ public class Dao_DunnageLoad
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Reads this module's history for the shared master label dialog: one row per bundle in the
+    /// date range, optionally narrowed to one part number.
+    /// </summary>
+    /// <param name="from">First day to include.</param>
+    /// <param name="to">Last day to include.</param>
+    /// <param name="partId">Part number to narrow to, or null for every part.</param>
+    /// <returns>The matching rows, or the failure that stopped the read.</returns>
+    public async Task<Model_Dao_Result<List<Model_MasterLabelSourceRow>>> GetMasterLabelHistoryAsync(
+        DateOnly from,
+        DateOnly to,
+        string? partId
+    )
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "p_start_date", from.ToDateTime(TimeOnly.MinValue) },
+            { "p_end_date", to.ToDateTime(TimeOnly.MinValue) },
+            { "p_part_id", string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId.Trim() },
+        };
+
+        var result = await Helper_Database_StoredProcedure.ExecuteDataTableAsync(
+            _connectionString,
+            "sp_Dunnage_History_GetForMasterLabel",
+            parameters
+        );
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            return Model_Dao_Result_Factory.Failure<List<Model_MasterLabelSourceRow>>(
+                result.ErrorMessage
+            );
+        }
+
+        var rows = new List<Model_MasterLabelSourceRow>();
+        foreach (DataRow row in result.Data.Rows)
+        {
+            rows.Add(Helper_MasterLabelHistoryRow.Map(row, "Dunnage"));
+        }
+
+        return Model_Dao_Result_Factory.Success(rows);
     }
 }

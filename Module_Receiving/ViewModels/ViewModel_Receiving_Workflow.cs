@@ -1046,7 +1046,8 @@ public partial class ViewModel_Receiving_Workflow
                 operatorEmployeeNumber,
                 operatorName,
                 rows,
-                masterLabelPath
+                masterLabelPath,
+                LoadMasterLabelHistoryAsync
             );
         }
         catch (Exception ex)
@@ -1058,6 +1059,23 @@ public partial class ViewModel_Receiving_Workflow
                 nameof(ViewModel_Receiving_Workflow)
             );
         }
+    }
+
+    /// <summary>
+    /// Supplies archived receiving rows to the master label dialog. A failed read throws, so the
+    /// dialog reports why instead of presenting an empty range as "no rows matched".
+    /// </summary>
+    private async Task<IReadOnlyList<Model_MasterLabelSourceRow>> LoadMasterLabelHistoryAsync(
+        DateOnly from,
+        DateOnly to,
+        string? partId
+    )
+    {
+        var result = await _mysqlService!.GetMasterLabelHistoryAsync(from, to, partId);
+
+        return result.IsSuccess
+            ? result.Data ?? new List<Model_MasterLabelSourceRow>()
+            : throw new InvalidOperationException(result.ErrorMessage);
     }
 
     [RelayCommand]
@@ -1438,6 +1456,13 @@ public partial class ViewModel_Receiving_Workflow
                 WorkflowResetLabelDataText,
                 ResetLabelDataCommand,
                 shiftCommand: ResetLabelDataAllCommand
+            ),
+            MasterLabel = CreateSlot(
+                showsActions,
+                CanClearLabelData,
+                "Print Master Label",
+                "Print Master Label",
+                OpenMasterLabelDialogCommand
             ),
             Help = CreateSlot(
                 showsActions,
