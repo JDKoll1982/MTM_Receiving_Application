@@ -47,6 +47,10 @@ public sealed partial class ViewModel_Settings_Receiving_CategoryHub
             new Model_SettingsNavigationStep(
                 "Welded Part Numbers",
                 typeof(Views.View_Settings_Receiving_WeldedParts)
+            ),
+            new Model_SettingsNavigationStep(
+                "Label Files",
+                typeof(Views.View_Settings_Receiving_LabelPaths)
             )
         );
     }

@@ -144,6 +144,8 @@ public sealed partial class View_Settings_Volvo_NavigationHub : Page
 
     private void OnStep1Clicked(object sender, RoutedEventArgs e) => NavigateToStepIndex(1);
 
+    private void OnStep2Clicked(object sender, RoutedEventArgs e) => NavigateToStepIndex(2);
+
     private void TrySyncNavStateFromFrame()
     {
         var content = NavigationFrameControl?.Content;
