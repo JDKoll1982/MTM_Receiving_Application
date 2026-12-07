@@ -1,9 +1,17 @@
-# C#/XAML Dependency Graph — False Findings Report
+# C#/XAML Dependency Graph — False Findings Report (MTM_Receiving_Application)
 
 Last Updated: 2026-12-07
 
-Validation of the C#/XAML Dependency Graph extension findings (extension version 0.8.2,
-headless CLI `out/query.js`) against the `MTM_Receiving_Application` workspace.
+Validation of the extension's three features (Dependency, Conventions, Workflow Logic) against
+the actual `MTM_Receiving_Application` working tree. Root-cause investigation of the extension
+was deliberately not carried out; this report records **where** a claim does not match the code.
+
+- Repository: `C:\Users\johnk\Source\repos\MTM_Receiving_Application`
+- Extension: `mtm-local.csharp-xaml-graph-0.8.2`
+- Snapshot: `1430` files analysed (`1274` `.cs`, `156` `.xaml`), generated `2026-12-07T11:23:26Z`
+- Scope: this is the Receiving report. `MTM_Waitlist` and `MTM_WIP` produced their own
+  false-findings reports, so the `-RECEIVING` suffix keeps the three apart. The same bytes are
+  kept in the extension repo root and at this workspace root.
 
 ## Scope and Commands
 
