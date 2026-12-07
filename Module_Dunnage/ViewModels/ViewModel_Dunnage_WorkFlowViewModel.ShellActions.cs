@@ -583,7 +583,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
             ),
             MasterLabel = CreateSlot(
                 isVisible: true,
-                isEnabled: CanClearLabelData,
+                isEnabled: true,
                 "Print Master Label",
                 "Print Master Label",
                 OpenMasterLabelDialogCommand

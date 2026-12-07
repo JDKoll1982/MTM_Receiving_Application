@@ -412,8 +412,12 @@
                     </StackPanel>
                 </Grid>
 
-                <!--  Toast host: one instance, read by Growl.ShowSuccess/ShowError/ShowWarning.  -->
-                <dev:GrowlHost Grid.RowSpan="4" IsHitTestVisible="False" />
+                <!--
+                    Toast host: one instance, read by Growl.ShowSuccess/ShowError/ShowWarning.
+                    It must stay hit-testable, otherwise the card's close button falls through to
+                    the buttons underneath.
+                -->
+                <dev:GrowlHost Grid.RowSpan="4" />
             </Grid>
         </DataTemplate>
     </dev:WindowedContentDialog.ContentTemplate>

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DevWinUI;
+using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Helpers.Master;
 using MTM_Receiving_Application.Module_Core.Models.Core;
@@ -203,6 +204,13 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
 
         RefreshCounts();
         await RefreshSuggestionsAsync();
+
+        if (_allRows.Count == 0 && _historyLoader is not null)
+        {
+            // The label data was just cleared, so the archive is the only place left to read from.
+            await LoadRowsAsync();
+        }
+
         return;
     }
 
@@ -366,10 +374,8 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             {
                 StatusMessage = $"Saved {labels.Count} master label(s). The master label file is not configured.";
                 StatusTone = Enum_MasterLabelStatus.Warning;
-                if (Growl.HasHost())
-                {
-                    Growl.ShowWarning(StatusMessage);
-                }
+                CloseButtonText = "Close";
+                ShowLabelPathPrompt();
                 return;
             }
 
@@ -398,6 +404,50 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         {
             IsSaving = false;
         }
+    }
+
+    /// <summary>
+    /// True once the operator asked, from the warning toast, to set the master label file up. The
+    /// calling module reads it after the dialog closes and opens its own label path settings page,
+    /// because that page belongs to the module, not to this shared dialog.
+    /// </summary>
+    [ObservableProperty]
+    private bool _wantsLabelPathSettings;
+
+    /// <summary>
+    /// Shows the warning toast for a missing master label file with a button that asks for the
+    /// settings page. The card's own close button stays available.
+    /// </summary>
+    private void ShowLabelPathPrompt()
+    {
+        if (!Growl.HasHost())
+        {
+            return;
+        }
+
+        var configureButton = new Button
+        {
+            Content = "Set up the master label file",
+            Command = RequestLabelPathSettingsCommand,
+        };
+
+        Growl.Show(
+            new GrowlOptions
+            {
+                Severity = GrowlCardSeverity.Warning,
+                Title = "Master label file is not configured",
+                Message = StatusMessage,
+                ActionContent = configureButton,
+            }
+        );
+    }
+
+    [RelayCommand]
+    private void RequestLabelPathSettings()
+    {
+        WantsLabelPathSettings = true;
+        StatusMessage = "Close this window and the label path settings will open.";
+        StatusTone = Enum_MasterLabelStatus.Guidance;
     }
 
     private Model_MasterLabel BuildLabel(Model_MasterLabelPendingViewModel pending)
@@ -466,15 +516,17 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     }
 
     /// <summary>
-    /// Starts on the span the dialog was handed, so nothing the caller pre-filled is hidden, while
-    /// the pickers can still widen it to another day.
+    /// Starts on the span the dialog was handed, so nothing the caller pre-filled is hidden. With no
+    /// rows handed over — the usual case just after the label data was cleared — it starts on today
+    /// so the archive is one press away instead of unreachable.
     /// </summary>
     private void ApplyDefaultDateRange()
     {
         if (_allRows.Count == 0)
         {
-            FilterFrom = null;
-            FilterTo = null;
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            FilterFrom = new DateTimeOffset(today.ToDateTime(TimeOnly.MinValue));
+            FilterTo = FilterFrom;
             return;
         }
 

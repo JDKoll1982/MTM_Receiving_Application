@@ -508,6 +508,14 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 LoadMasterLabelHistoryAsync,
                 LoadMasterLabelPartSuggestionsAsync
             );
+
+            if (_masterLabelDialog.ViewModel.WantsLabelPathSettings)
+            {
+                await RedirectToSettingsPageAsync(
+                    typeof(Module_Settings.Dunnage.Views.View_Settings_Dunnage_LabelPaths),
+                    "Opening the label path settings so the master label file can be set."
+                );
+            }
         }
         catch (Exception ex)
         {

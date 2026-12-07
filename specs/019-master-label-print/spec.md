@@ -148,7 +148,7 @@ Confirmed with the user, and verified against the installed DevWinUI 11.2.0 on W
 - **Selection**: one `dev:CheckBoxWithDescriptionControl` per source row, tinted while ticked. The heading names the load number and part; the description line carries quantity, lot, and location. `Add Master Label` consumes the ticked rows and clears their ticks.
 - **Pending labels**: one card per pending master label, with an accent rule, the label title, the computed total in large type, the source row count, the lots, and a remove action. The amount is shown read-only: it is never an input and there is no control that can change it.
 - **No payload preview**: totals only. The `|` and newline strings are written to storage for LabelView and are not surfaced in the dialog.
-- **Save & Print**: `dev:ProgressButton` with `dev:LoadingIndicator` while writing rows and launching LabelView, and `dev:Growl` for the success or failure toast.
+- **Save & Print**: `dev:ProgressButton` with `dev:LoadingIndicator` while writing rows and launching LabelView, and `dev:Growl` for the success or failure toast. When no master label file is configured, the toast carries a button that asks for the module's own label path settings page, which is where the master label file sits beside the other label files; the module opens that page once the dialog closes.
 
 ## Key Entities
 

@@ -118,6 +118,23 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
     }
 
     [Fact]
+    public void Initialize_ShouldPullArchivedRows_WhenTheLabelDataWasJustCleared()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var viewModel = CreateViewModel(
+            rows: Array.Empty<Model_MasterLabelSourceRow>(),
+            historyLoader: (from, to, partId) =>
+                Task.FromResult<IReadOnlyList<Model_MasterLabelSourceRow>>(
+                    new[] { CreateRow("HIST-1", workDate: today), CreateRow("HIST-2", workDate: today) }
+                )
+        );
+
+        viewModel.SourceRows.Should().HaveCount(2, "the archive is the only source left");
+        viewModel.CanLoadHistory.Should().BeTrue();
+        viewModel.StatusMessage.Should().Contain("Loaded 2 earlier row(s)");
+    }
+
+    [Fact]
     public void FilterPart_ShouldSuggestPartsFromTheRange_WhenTheLoaderSuppliesThem()
     {
         var viewModel = CreateViewModel(
@@ -213,7 +230,9 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
     private static Model_MasterLabelSourceRow CreateRow(
         string loadNumber,
         decimal weight = 48m,
-        string partId = "TEST-PART"
+        string partId = "TEST-PART",
+        DateOnly? workDate = null,
+        int operatorEmployeeNumber = OperatorEmployeeNumber
     ) =>
         new()
         {
@@ -226,15 +245,21 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             PoNumber = "TEST-PO",
             PartId = partId,
             Location = "TEST-LOC",
-            WorkDate = new DateOnly(2026, 12, 7),
-            OperatorEmployeeNumber = OperatorEmployeeNumber,
+            WorkDate = workDate ?? new DateOnly(2026, 12, 7),
+            OperatorEmployeeNumber = operatorEmployeeNumber,
         };
 
     private static ViewModel_Shared_MasterLabelDialog CreateViewModel(
         Mock<IService_MasterLabelData>? masterLabelData = null,
         Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
         IReadOnlyList<Model_MasterLabelSourceRow>? rows = null,
-        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null
+        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null,
+        Func<
+            DateOnly,
+            DateOnly,
+            string?,
+            Task<IReadOnlyList<Model_MasterLabelSourceRow>>
+        >? historyLoader = null
     )
     {
         var viewModel = new ViewModel_Shared_MasterLabelDialog(
@@ -248,8 +273,8 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
                 OperatorName,
                 rows ?? Array.Empty<Model_MasterLabelSourceRow>(),
                 "C:\\labels\\master.lbl",
-                historyLoader: null,
-                partSuggestionLoader: partSuggestionLoader
+                historyLoader,
+                partSuggestionLoader
             )
             .GetAwaiter()
             .GetResult();

@@ -180,6 +180,13 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
         );
         viewModel.StatusMessage.Should().Contain("Saved 1 master label(s)");
         viewModel.StatusMessage.Should().Contain("not configured");
+        viewModel.WantsLabelPathSettings.Should().BeFalse("nothing was asked for yet");
+
+        viewModel.RequestLabelPathSettingsCommand.Execute(null);
+
+        viewModel
+            .WantsLabelPathSettings.Should()
+            .BeTrue("the calling module opens its label path settings after the dialog closes");
     }
 
     [Fact]

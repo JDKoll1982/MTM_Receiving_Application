@@ -1030,6 +1030,14 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
                 LoadMasterLabelHistoryAsync,
                 LoadMasterLabelPartSuggestionsAsync
             );
+
+            if (_masterLabelDialog.ViewModel.WantsLabelPathSettings)
+            {
+                await RedirectToSettingsPageAsync(
+                    typeof(Module_Settings.Volvo.Views.View_Settings_Volvo_LabelPaths),
+                    "Opening the label path settings so the master label file can be set."
+                );
+            }
         }
         catch (Exception ex)
         {

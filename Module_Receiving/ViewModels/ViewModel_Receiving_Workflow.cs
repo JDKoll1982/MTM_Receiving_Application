@@ -1050,6 +1050,14 @@ public partial class ViewModel_Receiving_Workflow
                 LoadMasterLabelHistoryAsync,
                 LoadMasterLabelPartSuggestionsAsync
             );
+
+            if (_masterLabelDialog.ViewModel.WantsLabelPathSettings)
+            {
+                await RedirectToSettingsPageAsync(
+                    typeof(Module_Settings.Receiving.Views.View_Settings_Receiving_LabelPaths),
+                    "Opening the label path settings so the master label file can be set."
+                );
+            }
         }
         catch (Exception ex)
         {
@@ -1474,7 +1482,7 @@ public partial class ViewModel_Receiving_Workflow
             ),
             MasterLabel = CreateSlot(
                 showsActions,
-                CanClearLabelData,
+                true,
                 "Print Master Label",
                 "Print Master Label",
                 OpenMasterLabelDialogCommand
