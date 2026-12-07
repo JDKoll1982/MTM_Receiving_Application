@@ -40,7 +40,7 @@ as the same mistake rather than a new one.
 - Do not add a numeric `FontSize`, an off-scale spacing value, or a colour literal to this module.
 - Do not copy a theme dictionary into this module. Reference the one in `Module_Core/Themes/`.
 - Do not invent a `_When…` suffix on a test name. Read the arrange block, or use a scope form.
-- Do not "fix" a rule listed as a false finding in `csharp-xaml-graph.false-findings.md`.
+- Do not "fix" a rule listed as a false finding in `csharp-xaml-graph.false-findings-RECEIVING.md`.
 
 ## Validation
 

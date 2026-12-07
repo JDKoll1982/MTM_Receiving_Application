@@ -16,7 +16,7 @@ our body text" without a search.
 
 The remediation ran as ten specs (008–016) and closed 1,656 findings. The rest were false findings
 (254), accepted deviations (8), or rows whose file was deleted first (22). The full accounting is in
-`csharp-xaml-graph.false-findings.md`.
+`csharp-xaml-graph.false-findings-RECEIVING.md`.
 
 ## The guarded rules
 
@@ -101,7 +101,7 @@ The `PaneDisplayMode` decision is in
 ## Known false findings
 
 Rules that are wrong for this codebase. Do not "fix" them. Full justification per rule is in
-`csharp-xaml-graph.false-findings.md`.
+`csharp-xaml-graph.false-findings-RECEIVING.md`.
 
 Counts below were re-measured on 2026-12-07 with extension 0.8.2. A rule that produced no
 rows in that run keeps its earlier count.
