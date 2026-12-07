@@ -258,12 +258,24 @@
                 </dev:GlowingBorder>
 
                 <!--  Optional: the labels are queued, so the operator may print them now.  -->
-                <StackPanel
+                <Grid
                     HorizontalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="8"
+                    ColumnSpacing="8"
+                    RowSpacing="8"
                     Visibility="{x:Bind ViewModel.CanPrintLabels, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <Button
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
                         AutomationProperties.Name="Print the receiving labels in LabelView"
                         Command="{x:Bind ViewModel.PrintLabelsCommand}"
                         Style="{StaticResource AccentButtonStyle}">
@@ -273,6 +285,10 @@
                         </StackPanel>
                     </Button>
                     <Button
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
                         AutomationProperties.Name="Print the mini receiving labels in LabelView"
                         Command="{x:Bind ViewModel.OpenMiniReceivingLabelCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -281,6 +297,11 @@
                         </StackPanel>
                     </Button>
                     <Button
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
                         AutomationProperties.Name="Print Master Label"
                         Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -288,7 +309,7 @@
                             <TextBlock Text="Print Master Label" />
                         </StackPanel>
                     </Button>
-                </StackPanel>
+                </Grid>
 
                 <!--  Failure Reason Display  -->
                 <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.LastSaveResult.Success, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}">

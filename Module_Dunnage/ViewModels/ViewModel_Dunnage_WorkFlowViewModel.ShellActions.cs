@@ -581,6 +581,13 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
                 ClearAllLabelsCommand,
                 shiftCommand: ClearAllLabelsAndQueuedRowsCommand
             ),
+            MasterLabel = CreateSlot(
+                isVisible: true,
+                isEnabled: CanClearLabelData,
+                "Print Master Label",
+                "Print Master Label",
+                OpenMasterLabelDialogCommand
+            ),
             Help = CreateSlot(
                 isVisible: true,
                 isEnabled: true,

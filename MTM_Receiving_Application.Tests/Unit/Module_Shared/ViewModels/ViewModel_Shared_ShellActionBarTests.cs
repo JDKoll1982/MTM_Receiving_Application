@@ -24,6 +24,7 @@ public sealed class ViewModel_Shared_ShellActionBarTests
         bar.Back.IsVisible.Should().BeFalse();
         bar.Next.IsVisible.Should().BeFalse();
         bar.ClearLabelData.IsVisible.Should().BeFalse();
+        bar.MasterLabel.IsVisible.Should().BeFalse();
         bar.Help.IsVisible.Should().BeFalse();
         bar.IsGuidedDefault.Should().BeFalse();
         bar.IsManualDefault.Should().BeFalse();
@@ -136,6 +137,32 @@ public sealed class ViewModel_Shared_ShellActionBarTests
         bar.IsImageSearchDefault.Should().BeFalse();
     }
 
+    [Fact]
+    public void Attach_ShouldKeepTheBarOpen_WhenOnlyTheMasterLabelSlotIsOffered()
+    {
+        var bar = new ViewModel_Shared_ShellActionBar();
+
+        bar.Attach(
+            new ProviderStub(
+                new Model_ShellActionBarState
+                {
+                    IsVisible = true,
+                    MasterLabel = new Model_ShellActionSlot
+                    {
+                        IsVisible = true,
+                        IsEnabled = true,
+                        Label = "Print Master Label",
+                    },
+                }
+            )
+        );
+
+        bar.IsVisible.Should().BeTrue();
+        bar.MasterLabel.Label.Should().Be("Print Master Label");
+        bar.MasterLabel.IsEnabled.Should().BeTrue();
+        bar.ClearLabelData.IsVisible.Should().BeFalse();
+    }
+
     private static Model_ShellActionBarState CreateReceivingSnapshot() =>
         new()
         {
@@ -185,6 +212,12 @@ public sealed class ViewModel_Shared_ShellActionBarTests
                 IsVisible = true,
                 IsEnabled = true,
                 Label = "Clear Label Data",
+            },
+            MasterLabel = new Model_ShellActionSlot
+            {
+                IsVisible = true,
+                IsEnabled = true,
+                Label = "Print Master Label",
             },
             Help = new Model_ShellActionSlot
             {

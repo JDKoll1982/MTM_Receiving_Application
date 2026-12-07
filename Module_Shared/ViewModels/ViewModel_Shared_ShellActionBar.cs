@@ -53,6 +53,9 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
     private Model_ShellActionSlot _next = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
+    private Model_ShellActionSlot _masterLabel = Model_ShellActionSlot.Hidden;
+
+    [ObservableProperty]
     private Model_ShellActionSlot _clearLabelData = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
@@ -161,6 +164,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
             Back = Model_ShellActionSlot.Hidden;
             Next = Model_ShellActionSlot.Hidden;
             ClearLabelData = Model_ShellActionSlot.Hidden;
+            MasterLabel = Model_ShellActionSlot.Hidden;
             Help = Model_ShellActionSlot.Hidden;
             IsGuidedDefault = false;
             IsByReceiverDefault = false;
@@ -225,6 +229,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
             Back = state.Back;
             Next = state.Next;
             ClearLabelData = state.ClearLabelData;
+            MasterLabel = state.MasterLabel;
             Help = state.Help;
             IsGuidedDefault = state.IsGuidedDefault;
             IsByReceiverDefault = state.IsByReceiverDefault;
@@ -245,5 +250,6 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
         || state.Back.IsVisible
         || state.Next.IsVisible
         || state.ClearLabelData.IsVisible
+        || state.MasterLabel.IsVisible
         || state.Help.IsVisible;
 }
