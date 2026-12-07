@@ -445,6 +445,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
         return new ViewModel_Receiving_PartSelection(
             workflow.Object,
             registry.Object,
+            new Mock<IService_Help>().Object,
             settings.Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,

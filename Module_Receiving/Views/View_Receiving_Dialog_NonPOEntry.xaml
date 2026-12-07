@@ -77,8 +77,8 @@
                                 Padding="0"
                                 VerticalAlignment="Center"
                                 Click="OnDeleteEntryClick"
-                                Tag="{x:Bind}"
-                                ToolTipService.ToolTip="Remove saved entry">
+                                Loaded="OnDeleteEntryButtonLoaded"
+                                Tag="{x:Bind}">
                                 <FontIcon FontSize="{StaticResource FontSizeCaptionLarge}" Glyph="&#xE74D;" />
                             </Button>
                         </Grid>

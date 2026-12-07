@@ -43,6 +43,7 @@ public partial class ViewModel_Receiving_PartSelection
 
     private readonly IService_ReceivingWorkflow _workflowService;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
+    private readonly IService_Help _helpService;
     private readonly IService_ReceivingSettings? _receivingSettings;
 
     /// <summary>
@@ -114,6 +115,7 @@ public partial class ViewModel_Receiving_PartSelection
     public ViewModel_Receiving_PartSelection(
         IService_ReceivingWorkflow workflowService,
         IService_ViewModelRegistry viewModelRegistry,
+        IService_Help helpService,
         IService_ReceivingSettings receivingSettings,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
@@ -123,6 +125,7 @@ public partial class ViewModel_Receiving_PartSelection
     {
         _workflowService = workflowService;
         _viewModelRegistry = viewModelRegistry;
+        _helpService = helpService;
         _receivingSettings = receivingSettings;
 
         // Resolve the PO page now so its parts arrive here from the start, and resolve it again if
@@ -727,6 +730,8 @@ public partial class ViewModel_Receiving_PartSelection
             workflowViewModel.RefreshNextButtonEnabled();
         }
     }
+
+    public string GetTooltip(string key) => _helpService.GetTooltip(key);
 }
 
 /// <summary>

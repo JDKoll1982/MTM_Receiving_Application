@@ -24,7 +24,7 @@ new package enters the build.
 
 ```text
 Module_Receiving/
-  Views/View_Receiving_EditMode.xaml            selection bar, header checkbox, Extended grid
+  Views/View_Receiving_EditMode.xaml            selection bar, page checkbox in the footer, Extended grid
   Views/View_Receiving_EditMode.xaml.cs         hosts the batch edit and report dialogs
   ViewModels/ViewModel_Receiving_EditMode.cs    selection truth, reconciliation, handoff on save
   ViewModels/ViewModel_Receiving_BatchEdit.cs   dialog state, field toggles, findings, apply

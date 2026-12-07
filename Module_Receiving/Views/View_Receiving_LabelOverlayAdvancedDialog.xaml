@@ -86,7 +86,7 @@
                 Grid.Column="1"
                 Command="{x:Bind ViewModel.ResetGeometryCommand}"
                 Content="Reset to tag default"
-                ToolTipService.ToolTip="Put the measured position and size back" />
+                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ResetLabelGeometry'), Mode=OneWay}" />
 
             <Button
                 Grid.Column="2"

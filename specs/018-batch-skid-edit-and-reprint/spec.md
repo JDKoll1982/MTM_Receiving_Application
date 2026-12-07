@@ -20,7 +20,7 @@ An operator working a transfer gathers the skids they mean to change. They tick 
 
 1. **Given** the list shows several skids, **When** the operator ticks two, **Then** the selection bar appears showing a count of two and the combined weight.
 2. **Given** a selection made on one page, **When** the operator pages forward and back, **Then** the same skids remain ticked and the count is unchanged.
-3. **Given** a filtered list, **When** the operator presses the header checkbox, **Then** only the skids on the visible page are selected, and selecting every skid matching the filter needs a separate explicit action that names how many rows it will add.
+3. **Given** a filtered list, **When** the operator presses the page checkbox, **Then** only the skids on the visible page are selected, and selecting every skid matching the filter needs a separate explicit action that names how many rows it will add.
 4. **Given** a skid belongs to another user, **When** the list loads, **Then** the skid is neither visible nor selectable.
 5. **Given** skids are selected, **When** the operator refreshes or reloads, **Then** the selection is cleared.
 6. **Given** a selected row and a row carrying a pending change, **Then** the two are visually distinct at a glance.
@@ -120,7 +120,7 @@ The operator prints a batch report for the transfer package. It names the batch,
 ## Edge Cases
 
 - A filter change hides a selected skid. The skid is cleared from the selection rather than changed while invisible.
-- The header checkbox is pressed on a filtered result. It selects the visible page only; selecting all matching rows is a separate action that states the count.
+- The page checkbox is pressed on a filtered result. It selects the visible page only; selecting all matching rows is a separate action that states the count.
 - Two rows attempt to select the same skid. Selection is keyed on the skid, so a duplicate cannot exist.
 - A selected skid is removed. It leaves the selection and the list exactly as removal works today.
 - A selected skid disappears because ownership visibility changed on reload. The reload clears the selection first.
@@ -154,7 +154,7 @@ The operator prints a batch report for the transfer package. It names the batch,
 
 - **FR-001**: The Edit Mode skid list MUST allow more than one skid to be selected at a time, through the row checkbox, a shift-click run of rows, and ctrl-click to add or remove one row.
 - **FR-002**: A selected skid MUST remain selected when the operator pages forward and back, and the selection count and totals MUST include off-page selections.
-- **FR-003**: The column header checkbox MUST select or clear only the skids on the visible page, and selecting every skid that matches the current filter MUST be a separate explicit action that states how many rows it will add.
+- **FR-003**: The page checkbox beside the pagination controls MUST select or clear only the skids on the visible page, and selecting every skid that matches the current filter MUST be a separate explicit action that states how many rows it will add.
 - **FR-004**: The app MUST NOT add skids the operator cannot see to the selection except through that explicit action.
 - **FR-005**: A skid hidden by ownership visibility rules MUST NOT be selectable and MUST NOT be modified by any batch action.
 - **FR-006**: A refresh or reload MUST clear the selection.

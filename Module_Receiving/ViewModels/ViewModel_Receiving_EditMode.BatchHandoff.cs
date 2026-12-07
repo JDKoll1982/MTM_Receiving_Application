@@ -22,6 +22,9 @@ public partial class ViewModel_Receiving_EditMode
     private string _pendingTargetPartId = string.Empty;
     private IReadOnlyList<Model_ReceivingLoad> _pendingBatchRows = [];
 
+    /// <summary>The rows the last save actually wrote, so the handoff names those and no others.</summary>
+    private IReadOnlyList<Model_ReceivingLoad> _lastSavedRows = [];
+
     /// <summary>The short-save status, in the operator's words, loaded from settings on activation.</summary>
     private string _shortSaveStatusText = DefaultUiText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiText.ShortSaveStatus
@@ -106,7 +109,7 @@ public partial class ViewModel_Receiving_EditMode
             return;
         }
 
-        var rows = _pendingBatchRows.Count > 0 ? _pendingBatchRows : _filteredLoads;
+        var rows = _pendingBatchRows.Count > 0 ? _pendingBatchRows : _lastSavedRows;
         var batchId = _pendingBatchId ?? Helper_ReceivingBatchId.Next(DateTime.Now);
         var shortCount = Math.Max(0, requestedRowCount - persistedRowCount);
 

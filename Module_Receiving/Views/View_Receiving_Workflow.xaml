@@ -257,6 +257,31 @@
                     </InfoBar>
                 </dev:GlowingBorder>
 
+                <!--  Optional: the labels are queued, so the operator may print them now.  -->
+                <StackPanel
+                    HorizontalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    Visibility="{x:Bind ViewModel.CanPrintLabels, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <Button
+                        AutomationProperties.Name="Print the receiving labels in LabelView"
+                        Command="{x:Bind ViewModel.PrintLabelsCommand}"
+                        Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
+                            <TextBlock Text="Print Label" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        AutomationProperties.Name="Print the mini receiving labels in LabelView"
+                        Command="{x:Bind ViewModel.OpenMiniReceivingLabelCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
+                            <TextBlock Text="Print Mini Label" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
                 <!--  Failure Reason Display  -->
                 <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.LastSaveResult.Success, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}">
                     <TextBlock

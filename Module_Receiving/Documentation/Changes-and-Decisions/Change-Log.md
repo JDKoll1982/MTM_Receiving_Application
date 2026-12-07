@@ -2,15 +2,47 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-05
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 13-17: ## 2026-12-05 - Reconciliation acknowledgement gate and the batch window below 900 pixels
-  - Line 18-30: ## 2026-12-04 - Batch skid edit and batch report
-  - Line 31-37: ## 2026-12-04 - Date range flyout on the shared control
+  - Line 18-25: ## 2026-12-07 - Edit Mode saves only the rows that changed
+  - Line 26-31: ## 2026-12-07 - Print Label and Print Mini Label at the end of the workflow
+  - Line 32-37: ## 2026-12-07 - Edit Mode crash fixed: the page checkbox left the grid header
+  - Line 38-44: ## 2026-12-07 - Optional Print Labels button on the finish page
+  - Line 36-46: ## 2026-12-05 - Reconciliation acknowledgement gate and the batch window below 900 pixels
+  - Line 41-49: ## 2026-12-04 - Batch skid edit and batch report
+  - Line 50-56: ## 2026-12-04 - Date range flyout on the shared control
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-07 - Edit Mode saves only the rows that changed
+
+- Opening Edit Mode and pressing Save used to send every row on screen to `sp_Receiving_LabelData_Update` / `sp_Receiving_Load_Update`, so an untouched page rewrote the whole table.
+- Each loaded row is now snapshotted from the fields the update procedures write. A save sends only rows whose snapshot moved, rows a batch apply marked pending, and new rows; deletes still send only the rows removed.
+- A save with nothing changed reports `No changes to save.` and writes nothing. A value changed and then changed back counts as unchanged.
+- The Reprint handoff now names the rows that were actually written instead of the whole filtered list.
+- Tests: one edited row out of three is the only one sent, an untouched page writes nothing, and a reverted edit writes nothing.
+
+## 2026-12-07 - Print Label and Print Mini Label at the end of the workflow
+
+- The finish page now offers `Print Label` and `Print Mini Label` side by side, both gated on `CanPrintLabels` so they appear once the save has queued labels.
+- `Print Mini Label` resolves through the same three stores as the main label: the operator's Mini Receiving footer button, `Receiving.UserLabels/MiniReceivingLabelPath`, then `Receiving.Labels.MiniReceivingLabelPath`. It previously read the system key alone, which no screen writes, so it always redirected to settings.
+- `IService_ReceivingLabelPathResolver` gained `ResolveMiniAsync()`.
+
+## 2026-12-07 - Edit Mode crash fixed: the page checkbox left the grid header
+
+- Opening Edit Mode crashed the app with `System.NotSupportedException: Content does not support UIElement; use ContentTemplate instead.` The toolkit `DataGrid` (`CommunityToolkit.WinUI.UI.Controls` 7.1.2) assigns every column header to a `ContentControl.Content`, and WinUI 3 refuses a `UIElement` there, so the header `CheckBox` threw the first time the grid applied its template.
+- The page-level tick now sits in the footer beside the pagination controls and still selects only the visible page. The checkbox column keeps an empty, unsortable header.
+- No view model or test change was needed: the same `IsPageSelectionChecked` and `SelectPageAccessibleText` members serve the new position.
+
+## 2026-12-07 - Optional Print Labels button on the finish page
+
+- The Receiving finish page now offers a `Print Labels` button. It is optional: the labels are already queued by the time it appears, and pressing it only opens the receiving label file in LabelView so the operator can print.
+- The button appears when the finish page has queued labels (`CanPrintLabels` is the complete page plus `LabelQueueSuccess`). A save whose label queue failed leaves it hidden.
+- Path resolution now lives in one shared service, `Service_ReceivingLabelPathResolver`: the operator's Receiving button path, then `Receiving.UserLabels/ReceivingLabelPath`, then `Receiving.Labels.ReceivingLabelPath`. Reprint Labels and the finish page both use it, so the two cannot disagree about which file to print.
+- A missing LabelView executable or label file opens the LabelView settings page instead of failing silently.
+- Tests: four resolver cases, the finish-page command's open and redirect paths, and two visibility cases; the full suite is green.
 
 ## 2026-12-05 - Reconciliation acknowledgement gate and the batch window below 900 pixels
 

@@ -78,7 +78,7 @@ public partial class ViewModel_Receiving_EditMode
         Settings.ReceivingSettingsKeys.BatchEdit.UiText.Cancel
     );
 
-    /// <summary>The accessible name for the select-page header checkbox, from settings.</summary>
+    /// <summary>The accessible name for the select-page checkbox, from settings.</summary>
     [ObservableProperty]
     private string _selectPageAccessibleText = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiText.SelectPageAccessible
@@ -211,8 +211,8 @@ public partial class ViewModel_Receiving_EditMode
     partial void OnBatchSaveCompleted(int requestedRowCount, int persistedRowCount);
 
     /// <summary>
-    /// True when every row on the visible page is ticked. Null when only some are, so the header
-    /// checkbox shows an indeterminate state instead of lying.
+    /// True when every row on the visible page is ticked. Null when only some are, so the
+    /// page checkbox shows an indeterminate state instead of lying.
     /// </summary>
     public bool? IsPageSelectionChecked
     {
@@ -242,7 +242,7 @@ public partial class ViewModel_Receiving_EditMode
 
     /// <summary>
     /// Ticks or clears every row on the visible page. Selecting every row that matches the filter is
-    /// a separate action, so a header press can never add a row the operator cannot see.
+    /// a separate action, so the page checkbox can never add a row the operator cannot see.
     /// </summary>
     public void SetVisiblePageSelection(bool selected)
     {

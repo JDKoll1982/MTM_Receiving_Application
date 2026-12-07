@@ -62,6 +62,12 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private List<Model_ReceivingLoad> _filteredLoads = new();
     private readonly List<Model_ReceivingLoad> _deletedLoads = new();
 
+    /// <summary>
+    /// Each row as storage last returned it, keyed by load id. A save compares against these so
+    /// only the rows the operator actually touched reach the database.
+    /// </summary>
+    private readonly Dictionary<Guid, string> _persistedRowSnapshots = new();
+
     // ------------------------------------------------------------------ bindable collections
     [ObservableProperty]
     private ObservableCollection<Model_ReceivingLoad> _loads;
@@ -412,6 +418,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         ClearSelection();
         DiscardPendingBatch();
         _allLoads.Clear();
+        _persistedRowSnapshots.Clear();
         _filteredLoads = new List<Model_ReceivingLoad>();
         _deletedLoads.Clear();
         ReplaceLoads(Array.Empty<Model_ReceivingLoad>());
@@ -1206,6 +1213,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
         _deletedLoads.Clear();
         _allLoads.Clear();
+        _persistedRowSnapshots.Clear();
         _filteredLoads = new List<Model_ReceivingLoad>();
         ReplaceLoads(Array.Empty<Model_ReceivingLoad>());
         ResetEmptyState();
@@ -1746,6 +1754,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             {
                 _allLoads.Add(load);
             }
+            CaptureRowSnapshots();
 
             StatusMessage =
                 visibleLoads.Count == currentLoads.Count
@@ -1830,6 +1839,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             {
                 _allLoads.Add(load);
             }
+            CaptureRowSnapshots();
             StatusMessage =
                 visibleLoads.Count == loadedData.Count
                     ? $"Loaded {_allLoads.Count} loads from current label queue"
@@ -1917,6 +1927,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 _allLoads.Add(load);
                 _workflowService.CurrentSession.Loads.Add(load);
             }
+            CaptureRowSnapshots();
 
             StatusMessage =
                 visibleLoads.Count == result.Data.Count
@@ -2142,7 +2153,28 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
             StatusMessage = "Saving data...";
 
-            var requestedRowCount = _filteredLoads.Count;
+            // Only the rows whose persisted fields moved are sent: an untouched row must not be
+            // rewritten just because it happens to be on screen. A batch apply that has not been
+            // saved yet counts as changed even before its fields are compared.
+            var changedLoads = GetChangedLoads();
+            var saveScopeRows =
+                CurrentDataSource == Enum_DataSourceType.Memory
+                    ? _filteredLoads
+                    : changedLoads;
+            _lastSavedRows = saveScopeRows;
+
+            if (
+                CurrentDataSource != Enum_DataSourceType.Memory
+                && changedLoads.Count == 0
+                && _deletedLoads.Count == 0
+            )
+            {
+                _logger.LogInfo($"Batch {batchId}: nothing changed since the rows were loaded");
+                StatusMessage = "No changes to save.";
+                return;
+            }
+
+            var requestedRowCount = saveScopeRows.Count;
             var persistedRowCount = requestedRowCount;
 
             switch (CurrentDataSource)
@@ -2154,8 +2186,8 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 case Enum_DataSourceType.CurrentLabels:
                 {
                     // Current Labels are loaded from the DB queue (receiving_label_data).
-                    // Removed rows are deleted and remaining rows are updated.
-                    int requestedLabelUpdates = _filteredLoads.Count;
+                    // Removed rows are deleted and the rows that changed are updated.
+                    int requestedLabelUpdates = changedLoads.Count;
                     int requestedLabelDeletes = _deletedLoads.Count;
 
                     _logger.LogInfo($"Batch {batchId}: updating current label queue records");
@@ -2171,11 +2203,12 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                     }
 
                     int labelUpdated = 0;
-                    if (_filteredLoads.Count > 0)
+                    if (changedLoads.Count > 0)
                     {
                         labelUpdated = await _mysqlService.UpdateCurrentLabelDataAsync(
-                            _filteredLoads
+                            changedLoads
                         );
+                        MarkRowsPersisted(changedLoads);
                     }
 
                     var displayedLabelUpdated = Math.Max(labelUpdated, requestedLabelUpdates);
@@ -2202,9 +2235,10 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                     }
 
                     int updated = 0;
-                    if (_filteredLoads.Count > 0)
+                    if (changedLoads.Count > 0)
                     {
-                        updated = await _mysqlService.UpdateReceivingLoadsAsync(_filteredLoads);
+                        updated = await _mysqlService.UpdateReceivingLoadsAsync(changedLoads);
+                        MarkRowsPersisted(changedLoads);
                     }
 
                     StatusMessage = $"History updated ({updated} updated, {deleted} deleted)";
@@ -2221,6 +2255,12 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 $"Batch {batchId}: edit mode save completed successfully for source: {CurrentDataSource}"
             );
             OnBatchSaveCompleted(requestedRowCount, persistedRowCount);
+
+            foreach (var removed in _deletedLoads)
+            {
+                _persistedRowSnapshots.Remove(removed.LoadID);
+            }
+
             _deletedLoads.Clear();
         }
         catch (Exception ex)
@@ -2236,6 +2276,74 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    /// <summary>
+    /// Records every loaded row as storage returned it. The compared fields are exactly the ones the
+    /// update procedures write, so a display-only change cannot mark a row for saving.
+    /// </summary>
+    private void CaptureRowSnapshots()
+    {
+        _persistedRowSnapshots.Clear();
+        foreach (var load in _allLoads)
+        {
+            _persistedRowSnapshots[load.LoadID] = BuildRowSnapshot(load);
+        }
+    }
+
+    private static string BuildRowSnapshot(Model_ReceivingLoad load) =>
+        string.Join(
+            '\u001f',
+            load.PartID,
+            load.PartType,
+            load.PoNumber,
+            load.PoLineNumber,
+            load.LoadNumber,
+            load.WeightQuantity,
+            load.HeatLotNumber,
+            load.InitialLocation,
+            load.PackagesPerLoad,
+            load.PackageTypeName,
+            load.WeightPerPackage,
+            load.IsNonPOItem,
+            load.ReceivedDate,
+            load.RemainingQuantity,
+            load.PartDescription,
+            load.PoVendor,
+            load.PoStatus,
+            load.PoDueDate,
+            load.QtyOrdered,
+            load.UnitOfMeasure,
+            load.EmployeeNumber,
+            load.UserId,
+            load.UserSetCustomerName,
+            load.UserSetVariable,
+            load.IsQualityHoldRequired,
+            load.IsQualityHoldAcknowledged,
+            load.QualityHoldRestrictionType
+        );
+
+    /// <summary>
+    /// The rows storage must write: their persisted fields differ from what was loaded, a batch
+    /// apply has marked them, or they are new to the grid and therefore have no snapshot.
+    /// </summary>
+    private List<Model_ReceivingLoad> GetChangedLoads()
+    {
+        return _filteredLoads
+            .Where(load =>
+                load.HasPendingBatchChange
+                || !_persistedRowSnapshots.TryGetValue(load.LoadID, out var snapshot)
+                || !string.Equals(snapshot, BuildRowSnapshot(load), StringComparison.Ordinal)
+            )
+            .ToList();
+    }
+
+    private void MarkRowsPersisted(IEnumerable<Model_ReceivingLoad> loads)
+    {
+        foreach (var load in loads)
+        {
+            _persistedRowSnapshots[load.LoadID] = BuildRowSnapshot(load);
         }
     }
 
