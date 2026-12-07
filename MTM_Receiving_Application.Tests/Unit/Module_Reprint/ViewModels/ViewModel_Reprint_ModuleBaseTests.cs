@@ -232,7 +232,7 @@ public sealed class ViewModel_Reprint_ModuleBaseTests
                 sessionManager,
                 batchHandoff,
                 new Mock<IService_LabelViewLauncher>().Object,
-                new Mock<IService_ReceivingSettings>().Object
+                new Mock<IService_ReceivingLabelPathResolver>().Object
             )
         {
             _load = load;

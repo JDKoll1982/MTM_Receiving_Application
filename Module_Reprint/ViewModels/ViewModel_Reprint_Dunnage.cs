@@ -35,7 +35,7 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
         IService_UserSessionManager sessionManager,
         IService_ReprintBatchHandoff batchHandoff,
         IService_LabelViewLauncher labelViewLauncher,
-        IService_ReceivingSettings receivingSettings
+        IService_ReceivingLabelPathResolver labelPathResolver
     )
         : base(
             errorHandler,
@@ -45,7 +45,7 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
             sessionManager,
             batchHandoff,
             labelViewLauncher,
-            receivingSettings
+            labelPathResolver
         )
     {
         _reprintService = reprintService;

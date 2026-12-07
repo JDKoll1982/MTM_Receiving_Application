@@ -2,15 +2,24 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-05
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 12-20: ## 2026-12-05 - Location, recency filters and the queued row's owner
-  - Line 21-33: ## 2026-12-04 - Batch handoff and batch-queue flow
-  - Line 34-36: ## 2026-12-01 - Private field naming
+  - Line 14: # Change Log
+  - Line 16-22: ## 2026-12-07 - The queued label opens the operator's own label file
+  - Line 23-33: ## 2026-12-05 - Location, recency filters and the queued row's owner
+  - Line 34-42: ## 2026-12-04 - Batch handoff and batch-queue flow
+  - Line 43-49: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-07 - The queued label opens the operator's own label file
+
+- Fixed: on the live database, Print Batch queued the labels and then warned that the receiving label file was missing. The page read the application-wide `Receiving.Labels.ReceivingLabelPath` system setting, which no screen ever writes, so it was always the seeded empty string.
+- `ViewModel_Reprint_ModuleBase.OpenQueuedLabelAsync` now asks `IService_ReceivingLabelPathResolver` for the label file. That resolver reads the operator's `receiving` button path from `Core.LabelView.MainWindowButtons` (the only reachable editor, on the LabelView settings page), then `Receiving.UserLabels/ReceivingLabelPath`, and the application-wide key only as a legacy fallback. The first path that points to an existing `.lbl` file wins, so a stale entry self-heals to the next source. The Receiving finish page uses the same resolver.
+- Nothing about the queue changed: a missing path still reports a warning after the labels are queued and never undoes the queue.
+- Tests: two focused cases cover the operator button path winning over an empty application-wide key, and the user-scoped path winning when the button carries no path.
 
 ## 2026-12-05 - Location, recency filters and the queued row's owner
 

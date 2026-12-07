@@ -12,7 +12,6 @@ using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
-using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Reprint.Models;
 using MTM_Receiving_Application.Module_Reprint.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -32,7 +31,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_ReprintBatchHandoff _batchHandoff;
     private readonly IService_LabelViewLauncher _labelViewLauncher;
-    private readonly IService_ReceivingSettings _receivingSettings;
+    private readonly IService_ReceivingLabelPathResolver _labelPathResolver;
     private Model_ReprintBatchHandoff? _batch;
     private bool _batchFallbackApplied;
     private bool _batchFallbackPending;
@@ -124,7 +123,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
         IService_UserSessionManager sessionManager,
         IService_ReprintBatchHandoff batchHandoff,
         IService_LabelViewLauncher labelViewLauncher,
-        IService_ReceivingSettings receivingSettings
+        IService_ReceivingLabelPathResolver labelPathResolver
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -132,7 +131,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
         _sessionManager = sessionManager;
         _batchHandoff = batchHandoff;
         _labelViewLauncher = labelViewLauncher;
-        _receivingSettings = receivingSettings;
+        _labelPathResolver = labelPathResolver;
     }
 
     /// <summary>
@@ -992,9 +991,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
                 return;
             }
 
-            var labelPath = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.Labels.ReceivingLabelPath
-            );
+            var labelPath = await _labelPathResolver.ResolveAsync();
             if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
             {
                 await _errorHandler.HandleErrorAsync(

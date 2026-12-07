@@ -4,7 +4,6 @@ using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
-using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Reprint.Models;
 using MTM_Receiving_Application.Module_Reprint.Settings;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
@@ -38,7 +37,7 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
         IService_UserSessionManager sessionManager,
         IService_ReprintBatchHandoff batchHandoff,
         IService_LabelViewLauncher labelViewLauncher,
-        IService_ReceivingSettings receivingSettings
+        IService_ReceivingLabelPathResolver labelPathResolver
     )
         : base(
             errorHandler,
@@ -48,7 +47,7 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
             sessionManager,
             batchHandoff,
             labelViewLauncher,
-            receivingSettings
+            labelPathResolver
         )
     {
         _reprintService = reprintService;

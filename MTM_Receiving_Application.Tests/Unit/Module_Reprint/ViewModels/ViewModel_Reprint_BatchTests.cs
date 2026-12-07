@@ -414,10 +414,8 @@ public sealed class ViewModel_Reprint_BatchTests
             .Setup(service => service.LaunchLabelAsync(labelPath))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
-        var receivingSettings = new Mock<IService_ReceivingSettings>();
-        receivingSettings
-            .Setup(service => service.GetStringAsync(It.IsAny<string>(), It.IsAny<int?>()))
-            .ReturnsAsync(labelPath);
+        var labelPathResolver = new Mock<IService_ReceivingLabelPathResolver>();
+        labelPathResolver.Setup(service => service.ResolveAsync()).ReturnsAsync(labelPath);
 
         var result = new Model_ReprintBatchResult();
         result.Queued.Add("1");
@@ -427,7 +425,7 @@ public sealed class ViewModel_Reprint_BatchTests
             _ => LoadResult(Rows()),
             _ => Task.FromResult(Model_Dao_Result_Factory.Success(result)),
             labelViewLauncher: launcher,
-            receivingSettings: receivingSettings
+            labelPathResolver: labelPathResolver
         );
 
         await viewModel.ActivateAsync();
@@ -457,6 +455,34 @@ public sealed class ViewModel_Reprint_BatchTests
             service => service.LaunchLabelAsync(It.IsAny<string>()),
             Times.Never
         );
+    }
+
+    [Fact]
+    public async Task ReprintAsync_ShouldOpenNothing_WhenNoReceivingLabelPathResolves()
+    {
+        var launcher = new Mock<IService_LabelViewLauncher>();
+        launcher
+            .Setup(service => service.ResolveExecutablePathAsync())
+            .ReturnsAsync(@"C:\LabelView\LabelView.exe");
+
+        var labelPathResolver = new Mock<IService_ReceivingLabelPathResolver>();
+        labelPathResolver.Setup(service => service.ResolveAsync()).ReturnsAsync(string.Empty);
+
+        var result = new Model_ReprintBatchResult();
+        result.Queued.Add("1");
+
+        var viewModel = CreateViewModel(
+            Handoff(),
+            _ => LoadResult(Rows()),
+            _ => Task.FromResult(Model_Dao_Result_Factory.Success(result)),
+            labelViewLauncher: launcher,
+            labelPathResolver: labelPathResolver
+        );
+
+        await viewModel.ActivateAsync();
+        await viewModel.ReprintCommand.ExecuteAsync(null);
+
+        launcher.Verify(service => service.LaunchLabelAsync(It.IsAny<string>()), Times.Never);
     }
 
     [Fact]
@@ -551,7 +577,7 @@ public sealed class ViewModel_Reprint_BatchTests
         Func<IReadOnlyList<string>, Task<Model_Dao_Result<Model_ReprintBatchResult>>>? reprint = null,
         IService_LoggingUtility? logger = null,
         Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
-        Mock<IService_ReceivingSettings>? receivingSettings = null
+        Mock<IService_ReceivingLabelPathResolver>? labelPathResolver = null
     )
     {
         var handoffService = new Service_ReprintBatchHandoff();
@@ -589,7 +615,7 @@ public sealed class ViewModel_Reprint_BatchTests
                     Task.FromResult(Model_Dao_Result_Factory.Success(new Model_ReprintBatchResult()))
                 ),
             labelViewLauncher,
-            receivingSettings
+            labelPathResolver
         );
     }
 
@@ -634,7 +660,7 @@ public sealed class ViewModel_Reprint_BatchTests
             Func<Model_ReprintHistoryFilter, Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>>> load,
             Func<IReadOnlyList<string>, Task<Model_Dao_Result<Model_ReprintBatchResult>>> reprint,
             Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
-            Mock<IService_ReceivingSettings>? receivingSettings = null
+            Mock<IService_ReceivingLabelPathResolver>? labelPathResolver = null
         )
             : base(
                 errorHandler,
@@ -644,7 +670,7 @@ public sealed class ViewModel_Reprint_BatchTests
                 sessionManager,
                 batchHandoff,
                 (labelViewLauncher ?? new Mock<IService_LabelViewLauncher>()).Object,
-                (receivingSettings ?? new Mock<IService_ReceivingSettings>()).Object
+                (labelPathResolver ?? new Mock<IService_ReceivingLabelPathResolver>()).Object
             )
         {
             _load = load;
