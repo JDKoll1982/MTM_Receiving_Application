@@ -34,6 +34,14 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     private Func<DateOnly, DateOnly, string?, Task<IReadOnlyList<Model_MasterLabelSourceRow>>>?
         _historyLoader;
 
+    /// <summary>
+    /// Reads the distinct part numbers the live queue and the archive hold for a date range. Null
+    /// when the calling module cannot offer them, which leaves the suggestions on the loaded rows.
+    /// </summary>
+    private Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? _partSuggestionLoader;
+
+    private IReadOnlyList<string> _rangePartSuggestions = Array.Empty<string>();
+
     [ObservableProperty]
     private string _module = string.Empty;
 
@@ -146,7 +154,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             labelViewLauncher ?? throw new ArgumentNullException(nameof(labelViewLauncher));
     }
 
-    public Task InitializeAsync(
+    public async Task InitializeAsync(
         string module,
         int operatorEmployeeNumber,
         string operatorName,
@@ -157,10 +165,12 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             DateOnly,
             string?,
             Task<IReadOnlyList<Model_MasterLabelSourceRow>>
-        >? historyLoader = null
+        >? historyLoader = null,
+        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null
     )
     {
         _historyLoader = historyLoader;
+        _partSuggestionLoader = partSuggestionLoader;
         CanLoadHistory = historyLoader is not null;
         Module = module;
         OperatorEmployeeNumber = operatorEmployeeNumber;
@@ -192,7 +202,42 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         _nextLabelIndex = 1;
 
         RefreshCounts();
-        return Task.CompletedTask;
+        await RefreshSuggestionsAsync();
+        return;
+    }
+
+    /// <summary>
+    /// Reloads the part suggestions for the selected range. Both the live queue and the archive
+    /// contribute, so a part the operator finished earlier still suggests. A failed read is
+    /// ignored: suggestions are a convenience and must never block typing.
+    /// </summary>
+    public async Task RefreshSuggestionsAsync()
+    {
+        if (_partSuggestionLoader is null || FilterFrom is not { } from || FilterTo is not { } to)
+        {
+            return;
+        }
+
+        if (to.Date < from.Date)
+        {
+            return;
+        }
+
+        try
+        {
+            var parts = await _partSuggestionLoader(
+                DateOnly.FromDateTime(from.Date),
+                DateOnly.FromDateTime(to.Date)
+            );
+
+            _rangePartSuggestions = parts ?? Array.Empty<string>();
+        }
+        catch (Exception)
+        {
+            _rangePartSuggestions = Array.Empty<string>();
+        }
+
+        ApplyFilter();
     }
 
     [RelayCommand]
@@ -480,6 +525,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     {
         var matches = _allRows
             .Select(row => row.SourceRow.PartId)
+            .Concat(_rangePartSuggestions)
             .Where(partId => !string.IsNullOrWhiteSpace(partId))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(partId =>

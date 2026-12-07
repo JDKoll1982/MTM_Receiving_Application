@@ -1047,7 +1047,8 @@ public partial class ViewModel_Receiving_Workflow
                 operatorName,
                 rows,
                 masterLabelPath,
-                LoadMasterLabelHistoryAsync
+                LoadMasterLabelHistoryAsync,
+                LoadMasterLabelPartSuggestionsAsync
             );
         }
         catch (Exception ex)
@@ -1076,6 +1077,20 @@ public partial class ViewModel_Receiving_Workflow
         return result.IsSuccess
             ? result.Data ?? new List<Model_MasterLabelSourceRow>()
             : throw new InvalidOperationException(result.ErrorMessage);
+    }
+
+    /// <summary>
+    /// Supplies the part numbers the live queue and the archive hold for a range, which is what the
+    /// dialog suggests while the operator types. An empty list is enough for a failed read.
+    /// </summary>
+    private async Task<IReadOnlyList<string>> LoadMasterLabelPartSuggestionsAsync(
+        DateOnly from,
+        DateOnly to
+    )
+    {
+        var result = await _mysqlService!.GetMasterLabelPartSuggestionsAsync(from, to);
+
+        return result.IsSuccess ? result.Data ?? new List<string>() : new List<string>();
     }
 
     [RelayCommand]

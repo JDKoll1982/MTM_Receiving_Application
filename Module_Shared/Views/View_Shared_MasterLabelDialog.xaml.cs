@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
+using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 
@@ -40,7 +41,8 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             DateOnly,
             string?,
             Task<IReadOnlyList<Model_MasterLabelSourceRow>>
-        >? historyLoader = null
+        >? historyLoader = null,
+        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null
     )
     {
         await ViewModel.InitializeAsync(
@@ -49,7 +51,8 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             operatorName,
             rows,
             masterLabelPath,
-            historyLoader
+            historyLoader,
+            partSuggestionLoader
         );
     }
 
@@ -64,7 +67,8 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             DateOnly,
             string?,
             Task<IReadOnlyList<Model_MasterLabelSourceRow>>
-        >? historyLoader = null
+        >? historyLoader = null,
+        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null
     )
     {
         await InitializeAsync(
@@ -73,9 +77,22 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             operatorName,
             rows,
             masterLabelPath,
-            historyLoader
+            historyLoader,
+            partSuggestionLoader
         );
         await base.ShowAsync();
+    }
+
+    /// <summary>
+    /// Keeps the search suggestions in step with the date range. Changing either picker is a user
+    /// action, so this awaits the reload without touching a command.
+    /// </summary>
+    private async void DateRange_DateChanged(
+        CalendarDatePicker sender,
+        CalendarDatePickerDateChangedEventArgs args
+    )
+    {
+        await ViewModel.RefreshSuggestionsAsync();
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

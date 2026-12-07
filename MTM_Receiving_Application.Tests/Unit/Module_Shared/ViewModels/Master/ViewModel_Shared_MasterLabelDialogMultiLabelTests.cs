@@ -118,6 +118,23 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
     }
 
     [Fact]
+    public void FilterPart_ShouldSuggestPartsFromTheRange_WhenTheLoaderSuppliesThem()
+    {
+        var viewModel = CreateViewModel(
+            rows: new[] { CreateRow("1", partId: "QUEUED-PART") },
+            partSuggestionLoader: static (from, to) =>
+                Task.FromResult<IReadOnlyList<string>>(new[] { "HISTORY-PART" })
+        );
+
+        viewModel.PartSuggestions.Should().BeEquivalentTo("QUEUED-PART", "HISTORY-PART");
+
+        viewModel.FilterPart = "history";
+
+        viewModel.PartSuggestions.Should().Equal("HISTORY-PART");
+        viewModel.SourceRows.Should().BeEmpty("no loaded row carries that part");
+    }
+
+    [Fact]
     public void FilterPart_ShouldNarrowTheRowList_WhenTheOperatorTypesAPartNumber()
     {
         var viewModel = CreateViewModel(
@@ -216,7 +233,8 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
     private static ViewModel_Shared_MasterLabelDialog CreateViewModel(
         Mock<IService_MasterLabelData>? masterLabelData = null,
         Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
-        IReadOnlyList<Model_MasterLabelSourceRow>? rows = null
+        IReadOnlyList<Model_MasterLabelSourceRow>? rows = null,
+        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null
     )
     {
         var viewModel = new ViewModel_Shared_MasterLabelDialog(
@@ -229,7 +247,9 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
                 OperatorEmployeeNumber,
                 OperatorName,
                 rows ?? Array.Empty<Model_MasterLabelSourceRow>(),
-                "C:\\labels\\master.lbl"
+                "C:\\labels\\master.lbl",
+                historyLoader: null,
+                partSuggestionLoader: partSuggestionLoader
             )
             .GetAwaiter()
             .GetResult();

@@ -120,11 +120,13 @@
                         Grid.Column="1"
                         AutomationProperties.Name="Show rows from this date"
                         Date="{x:Bind FilterFrom, Mode=TwoWay}"
+                        DateChanged="DateRange_DateChanged"
                         PlaceholderText="From" />
                     <CalendarDatePicker
                         Grid.Column="2"
                         AutomationProperties.Name="Show rows up to this date"
                         Date="{x:Bind FilterTo, Mode=TwoWay}"
+                        DateChanged="DateRange_DateChanged"
                         PlaceholderText="To" />
                     <Button
                         Grid.Column="3"
