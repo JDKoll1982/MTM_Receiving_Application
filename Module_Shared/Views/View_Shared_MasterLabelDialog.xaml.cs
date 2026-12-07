@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -21,6 +22,11 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
         Content = viewModel;
+
+        // The dialog owns its close button, so its label follows the view model: Cancel while
+        // there is something to discard, Close once the labels are written.
+        CloseButtonContent = ViewModel.CloseButtonText;
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
     public async Task InitializeAsync(
@@ -28,7 +34,13 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
         int operatorEmployeeNumber,
         string operatorName,
         IReadOnlyList<Model_MasterLabelSourceRow> rows,
-        string masterLabelPath
+        string masterLabelPath,
+        Func<
+            DateOnly,
+            DateOnly,
+            string?,
+            Task<IReadOnlyList<Model_MasterLabelSourceRow>>
+        >? historyLoader = null
     )
     {
         await ViewModel.InitializeAsync(
@@ -36,7 +48,8 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             operatorEmployeeNumber,
             operatorName,
             rows,
-            masterLabelPath
+            masterLabelPath,
+            historyLoader
         );
     }
 
@@ -45,10 +58,31 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
         int operatorEmployeeNumber,
         string operatorName,
         IReadOnlyList<Model_MasterLabelSourceRow> rows,
-        string masterLabelPath
+        string masterLabelPath,
+        Func<
+            DateOnly,
+            DateOnly,
+            string?,
+            Task<IReadOnlyList<Model_MasterLabelSourceRow>>
+        >? historyLoader = null
     )
     {
-        await InitializeAsync(module, operatorEmployeeNumber, operatorName, rows, masterLabelPath);
+        await InitializeAsync(
+            module,
+            operatorEmployeeNumber,
+            operatorName,
+            rows,
+            masterLabelPath,
+            historyLoader
+        );
         await base.ShowAsync();
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ViewModel_Shared_MasterLabelDialog.CloseButtonText))
+        {
+            CloseButtonContent = ViewModel.CloseButtonText;
+        }
     }
 }

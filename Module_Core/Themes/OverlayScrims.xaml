@@ -22,6 +22,13 @@
             <SolidColorBrush x:Key="OverlayStrokeBrush" Color="#33000000" />
             <SolidColorBrush x:Key="HeaderChromeRestBrush" Color="#26FFFFFF" />
             <SolidColorBrush x:Key="HeaderChromeHoverBrush" Color="#3DFFFFFF" />
+
+            <!--
+                Master label dialog: the two panel header bars and the tint behind a ticked row.
+                The bars stay dark in both themes because their text is white in both.
+            -->
+            <SolidColorBrush x:Key="MasterLabelPanelHeaderBrush" Color="#23395B" />
+            <SolidColorBrush x:Key="MasterLabelRowSelectedBrush" Color="#E8F0FA" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -33,6 +40,10 @@
             <SolidColorBrush x:Key="OverlayStrokeBrush" Color="#33000000" />
             <SolidColorBrush x:Key="HeaderChromeRestBrush" Color="#26FFFFFF" />
             <SolidColorBrush x:Key="HeaderChromeHoverBrush" Color="#3DFFFFFF" />
+
+            <!--  Master label dialog: deeper panel bars so the white text keeps its contrast.  -->
+            <SolidColorBrush x:Key="MasterLabelPanelHeaderBrush" Color="#16283D" />
+            <SolidColorBrush x:Key="MasterLabelRowSelectedBrush" Color="#24364B" />
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

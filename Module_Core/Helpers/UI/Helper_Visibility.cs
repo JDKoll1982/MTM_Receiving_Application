@@ -26,4 +26,13 @@ public static class Helper_Visibility
     /// <returns>Visible when the flag is true, otherwise collapsed.</returns>
     public static Visibility FromBool(bool? isVisible) =>
         isVisible == true ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>
+    /// Converts a flag into the opposite visibility, for an element that shows only while the flag
+    /// is false.
+    /// </summary>
+    /// <param name="isHidden">True to collapse the element.</param>
+    /// <returns>Collapsed when the flag is true, otherwise visible.</returns>
+    public static Visibility FromBoolInverse(bool isHidden) =>
+        isHidden ? Visibility.Collapsed : Visibility.Visible;
 }

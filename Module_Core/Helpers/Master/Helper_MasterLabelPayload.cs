@@ -43,6 +43,16 @@ public static class Helper_MasterLabelPayload
         quantity.ToString("0.##", CultureInfo.InvariantCulture);
 
     /// <summary>
+    /// Writes a quantity for a human to read: grouped thousands and no trailing zeros.
+    /// </summary>
+    /// <remarks>
+    /// Display only. The printed payload keeps <see cref="FormatQuantity"/>, whose ungrouped
+    /// invariant form is what LabelView parses.
+    /// </remarks>
+    public static string FormatQuantityForDisplay(decimal quantity) =>
+        quantity.ToString("#,##0.##", CultureInfo.CurrentCulture);
+
+    /// <summary>
     /// One entry per row, in selection order, joined with a pipe. An empty lot leaves an empty
     /// entry so the entry count always equals the row count.
     /// </summary>

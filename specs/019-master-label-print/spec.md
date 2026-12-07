@@ -142,9 +142,11 @@ Volvo has no mini label. The `Print Mini Label` button and the command behind it
 
 Confirmed with the user, and verified against the installed DevWinUI 11.2.0 on Windows App SDK 2.7.0 (`net10.0-windows10.0.22621.0`):
 
-- **Surface**: `dev:WindowedContentDialog`, resizable and window-styled, wide enough for the tick list beside the pending label column.
-- **Selection**: one `dev:CheckBoxWithDescriptionControl` per source row. The description line spells out load number, part id, quantity, and lot. `Add Master Label` consumes the ticked rows and clears their ticks.
-- **Pending labels**: one `dev:Card` per pending master label showing rows, pieces, and lots. The piece quantity is a fixed computed total and the card says so; it is never an input. Each card carries a remove action.
+- **Surface**: `dev:WindowedContentDialog`, resizable and window-styled, wide enough for the tick list beside the pending label column. Its own close button reads `Cancel` while rows are unsaved and `Close` once the labels are written.
+- **Counts and state**: a header line showing how many rows are still available, how many master labels are pending, and one state line — a tone glyph plus the last outcome, replaced by `dev:LoadingIndicator` while a save runs.
+- **Filters**: a part-number search box and a From/To date range above the two panels. They narrow the row list in memory, start on the span the caller supplied, and the `Clear filter` button restores it. `Load rows` asks the calling module for archived rows for the selected range and part, then merges them in without duplicating a row already listed. The dialog never says which table the rows came from.
+- **Selection**: one `dev:CheckBoxWithDescriptionControl` per source row, tinted while ticked. The heading names the load number and part; the description line carries quantity, lot, and location. `Add Master Label` consumes the ticked rows and clears their ticks.
+- **Pending labels**: one card per pending master label, with an accent rule, the label title, the computed total in large type, the source row count, the lots, and a remove action. The amount is shown read-only: it is never an input and there is no control that can change it.
 - **No payload preview**: totals only. The `|` and newline strings are written to storage for LabelView and are not surfaced in the dialog.
 - **Save & Print**: `dev:ProgressButton` with `dev:LoadingIndicator` while writing rows and launching LabelView, and `dev:Growl` for the success or failure toast.
 

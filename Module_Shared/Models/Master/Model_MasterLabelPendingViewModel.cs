@@ -72,10 +72,10 @@ public class Model_MasterLabelPendingViewModel
 
     public IRelayCommand<Model_MasterLabelPendingViewModel> RemoveCommand { get; }
 
-    public string LabelTitle => $"Master Label #{LabelIndex}";
+    public string LabelTitle => $"Master Label {LabelIndex}";
 
-    public string RowCountDisplay => $"{SourceRowCount} row(s)";
+    public string RowCountDisplay => SourceRowCount == 1 ? "1 row" : $"{SourceRowCount} rows";
 
     public string PieceQuantityDisplay =>
-        $"{Helper_MasterLabelPayload.FormatQuantity(PieceQuantity)} pieces";
+        $"{Helper_MasterLabelPayload.FormatQuantityForDisplay(PieceQuantity)} pcs";
 }

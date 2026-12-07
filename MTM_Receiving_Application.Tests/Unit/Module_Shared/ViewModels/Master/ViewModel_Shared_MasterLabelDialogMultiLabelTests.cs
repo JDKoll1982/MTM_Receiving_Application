@@ -118,6 +118,57 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
     }
 
     [Fact]
+    public void FilterPart_ShouldNarrowTheRowList_WhenTheOperatorTypesAPartNumber()
+    {
+        var viewModel = CreateViewModel(
+            rows: new[]
+            {
+                CreateRow("1", partId: "MMC0000853"),
+                CreateRow("2", partId: "C420-1-GM"),
+                CreateRow("3", partId: "MMC0000853"),
+            }
+        );
+
+        viewModel.SourceRows.Should().HaveCount(3);
+
+        viewModel.FilterPart = "mmc";
+
+        viewModel.SourceRows.Should().HaveCount(2);
+        viewModel.UnassignedCount.Should().Be(2);
+        viewModel.PartSuggestions.Should().Equal("MMC0000853");
+
+        viewModel.ClearFilterCommand.Execute(null);
+
+        viewModel.SourceRows.Should().HaveCount(3);
+        viewModel.FilterPart.Should().BeEmpty();
+        viewModel.PartSuggestions.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task SelectedCount_ShouldFollowTheTicksAndClear_WhenRowsAreConsumedIntoALabel()
+    {
+        var viewModel = CreateViewModel(
+            rows: Enumerable.Range(1, 3).Select(i => CreateRow($"{i}")).ToList()
+        );
+
+        viewModel.SelectedCount.Should().Be(0);
+        viewModel.CanAddMasterLabel.Should().BeFalse("nothing is ticked yet");
+
+        viewModel.SourceRows[0].IsSelected = true;
+        viewModel.SourceRows[1].IsSelected = true;
+
+        viewModel.SelectedCount.Should().Be(2);
+        viewModel.CanAddMasterLabel.Should().BeTrue();
+
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+
+        viewModel.SelectedCount.Should().Be(0, "the consumed rows lose their ticks");
+        viewModel.CanAddMasterLabel.Should().BeFalse();
+        viewModel.HasPendingLabels.Should().BeTrue();
+        viewModel.HasNoPendingLabels.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task SaveAndPrint_ShouldCallNeitherServiceNorLauncher_WhenNoCardsExist()
     {
         var masterLabelData = new Mock<IService_MasterLabelData>();
@@ -142,7 +193,11 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
         viewModel.PendingLabels.Should().BeEmpty();
     }
 
-    private static Model_MasterLabelSourceRow CreateRow(string loadNumber, decimal weight = 48m) =>
+    private static Model_MasterLabelSourceRow CreateRow(
+        string loadNumber,
+        decimal weight = 48m,
+        string partId = "TEST-PART"
+    ) =>
         new()
         {
             Module = Module,
@@ -152,7 +207,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             HeatLotNumber = $"TEST-LOT-{loadNumber}",
             InitialLocation = "TEST-LOC",
             PoNumber = "TEST-PO",
-            PartId = "TEST-PART",
+            PartId = partId,
             Location = "TEST-LOC",
             WorkDate = new DateOnly(2026, 12, 7),
             OperatorEmployeeNumber = OperatorEmployeeNumber,

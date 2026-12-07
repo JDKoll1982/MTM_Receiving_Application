@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,6 +10,7 @@ using DevWinUI;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Helpers.Master;
 using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Shared.Models.Master;
 
@@ -20,8 +22,17 @@ namespace MTM_Receiving_Application.Module_Shared.ViewModels;
 /// </summary>
 public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
 {
+    private const string GuidanceText = "Select one or more rows to create a master label.";
+
     private readonly IService_MasterLabelData _masterLabelData;
     private readonly IService_LabelViewLauncher _labelViewLauncher;
+
+    /// <summary>
+    /// Reads archived rows for a date range. Null when the calling module has no history to offer,
+    /// which hides the load action.
+    /// </summary>
+    private Func<DateOnly, DateOnly, string?, Task<IReadOnlyList<Model_MasterLabelSourceRow>>>?
+        _historyLoader;
 
     [ObservableProperty]
     private string _module = string.Empty;
@@ -38,6 +49,28 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     [ObservableProperty]
     private ObservableCollection<Model_MasterLabelSourceRowViewModel> _sourceRows = new();
 
+    /// <summary>
+    /// Every row the dialog was given. <see cref="SourceRows"/> is the filtered view of this, so a
+    /// filter change never has to go back to the database.
+    /// </summary>
+    private readonly List<Model_MasterLabelSourceRowViewModel> _allRows = new();
+
+    [ObservableProperty]
+    private string _filterPart = string.Empty;
+
+    /// <summary>
+    /// Part numbers the search box offers while the operator types, drawn from the rows already
+    /// loaded so the suggestion list can never name a part with nothing behind it.
+    /// </summary>
+    [ObservableProperty]
+    private ObservableCollection<string> _partSuggestions = new();
+
+    [ObservableProperty]
+    private DateTimeOffset? _filterFrom;
+
+    [ObservableProperty]
+    private DateTimeOffset? _filterTo;
+
     [ObservableProperty]
     private ObservableCollection<Model_MasterLabelPendingViewModel> _pendingLabels = new();
 
@@ -45,17 +78,56 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     private int _unassignedCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPendingLabels))]
+    [NotifyPropertyChangedFor(nameof(HasNoPendingLabels))]
+    [NotifyPropertyChangedFor(nameof(CanSaveAndPrint))]
     private int _pendingCount;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanSaveAndPrint))]
-    private bool _isSaving;
-
-    /// <summary>False while a save is in flight, so the button cannot start a second one.</summary>
-    public bool CanSaveAndPrint => !IsSaving;
+    [NotifyPropertyChangedFor(nameof(CanAddMasterLabel))]
+    private int _selectedCount;
 
     [ObservableProperty]
-    private string _statusMessage = string.Empty;
+    [NotifyPropertyChangedFor(nameof(CanSaveAndPrint))]
+    [NotifyPropertyChangedFor(nameof(CanAddMasterLabel))]
+    private bool _isSaving;
+
+    /// <summary>True while no save is in flight and at least one label is waiting to be printed.</summary>
+    public bool CanSaveAndPrint => !IsSaving && PendingCount > 0;
+
+    /// <summary>True while at least one row is ticked, so Add Master Label can build a label.</summary>
+    public bool CanAddMasterLabel => !IsSaving && SelectedCount > 0;
+
+    /// <summary>Shows the pending-label list; the empty state takes its place when nothing is built.</summary>
+    public bool HasPendingLabels => PendingCount > 0;
+
+    /// <summary>Shows the empty state that explains how the first label is built.</summary>
+    public bool HasNoPendingLabels => PendingCount == 0;
+
+    /// <summary>Shows the row list, which the no-match note replaces when a filter hides everything.</summary>
+    [ObservableProperty]
+    private bool _hasVisibleRows;
+
+    /// <summary>Shows the note that says the filter matched nothing.</summary>
+    [ObservableProperty]
+    private bool _hasNoVisibleRows;
+
+    /// <summary>True when the calling module can supply archived rows, which shows the load action.</summary>
+    [ObservableProperty]
+    private bool _canLoadHistory;
+
+    [ObservableProperty]
+    private string _statusMessage = GuidanceText;
+
+    [ObservableProperty]
+    private Enum_MasterLabelStatus _statusTone = Enum_MasterLabelStatus.Guidance;
+
+    /// <summary>
+    /// The footer's dismiss label. It reads Cancel until something is saved, then Close, because
+    /// there is nothing left to discard.
+    /// </summary>
+    [ObservableProperty]
+    private string _closeButtonText = "Cancel";
 
     /// <summary>
     /// The next label index for this session. It only ever moves forward, so removing a card
@@ -79,21 +151,43 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         int operatorEmployeeNumber,
         string operatorName,
         IReadOnlyList<Model_MasterLabelSourceRow> rows,
-        string masterLabelPath
+        string masterLabelPath,
+        Func<
+            DateOnly,
+            DateOnly,
+            string?,
+            Task<IReadOnlyList<Model_MasterLabelSourceRow>>
+        >? historyLoader = null
     )
     {
+        _historyLoader = historyLoader;
+        CanLoadHistory = historyLoader is not null;
         Module = module;
         OperatorEmployeeNumber = operatorEmployeeNumber;
         OperatorName = operatorName;
         MasterLabelPath = masterLabelPath ?? string.Empty;
-        StatusMessage = string.Empty;
+        StatusMessage = GuidanceText;
+        StatusTone = Enum_MasterLabelStatus.Guidance;
+        CloseButtonText = "Cancel";
         IsSaving = false;
 
-        SourceRows = new ObservableCollection<Model_MasterLabelSourceRowViewModel>(
+        DetachSourceRows();
+        _allRows.Clear();
+        _allRows.AddRange(
             (rows ?? Array.Empty<Model_MasterLabelSourceRow>()).Select(
                 row => new Model_MasterLabelSourceRowViewModel(row)
             )
         );
+
+        foreach (var row in _allRows)
+        {
+            row.PropertyChanged += OnSourceRowPropertyChanged;
+        }
+
+        FilterPart = string.Empty;
+        ApplyDefaultDateRange();
+        ApplyFilter();
+
         PendingLabels = new ObservableCollection<Model_MasterLabelPendingViewModel>();
         _nextLabelIndex = 1;
 
@@ -109,6 +203,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         if (selected.Count == 0)
         {
             StatusMessage = "Select at least one row to add a master label.";
+            StatusTone = Enum_MasterLabelStatus.Warning;
             return;
         }
 
@@ -118,6 +213,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             StatusMessage =
                 "Selected rows must share the same PO number, part number, location, work date and operator. "
                 + $"Differing fields: {string.Join(", ", differingFields)}.";
+            StatusTone = Enum_MasterLabelStatus.Warning;
             return;
         }
 
@@ -126,6 +222,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         if (pieceQuantity <= 0)
         {
             StatusMessage = "The selected rows have no positive quantity to print.";
+            StatusTone = Enum_MasterLabelStatus.Warning;
             return;
         }
 
@@ -153,6 +250,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         }
 
         StatusMessage = $"Master label {pending.LabelIndex} added.";
+        StatusTone = Enum_MasterLabelStatus.Guidance;
         RefreshCounts();
 
         await Task.CompletedTask;
@@ -183,6 +281,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         }
 
         StatusMessage = "Master label removed. Its rows are available again.";
+        StatusTone = Enum_MasterLabelStatus.Guidance;
         RefreshCounts();
     }
 
@@ -195,6 +294,8 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         }
 
         IsSaving = true;
+        StatusMessage = "Saving master labels...";
+        StatusTone = Enum_MasterLabelStatus.Working;
         try
         {
             var labels = PendingLabels.Select(BuildLabel).ToList();
@@ -203,6 +304,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             if (!saveResult.IsSuccess)
             {
                 StatusMessage = $"Saving master labels failed: {saveResult.ErrorMessage}";
+                StatusTone = Enum_MasterLabelStatus.Failure;
                 if (Growl.HasHost())
                 {
                     Growl.ShowError(StatusMessage);
@@ -218,6 +320,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             if (string.IsNullOrWhiteSpace(MasterLabelPath))
             {
                 StatusMessage = $"Saved {labels.Count} master label(s). The master label file is not configured.";
+                StatusTone = Enum_MasterLabelStatus.Warning;
                 if (Growl.HasHost())
                 {
                     Growl.ShowWarning(StatusMessage);
@@ -230,6 +333,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             {
                 StatusMessage =
                     $"Master labels saved, but opening the label file failed: {launchResult.ErrorMessage}";
+                StatusTone = Enum_MasterLabelStatus.Warning;
                 if (Growl.HasHost())
                 {
                     Growl.ShowError(StatusMessage);
@@ -238,6 +342,8 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             }
 
             StatusMessage = $"Saved {labels.Count} master label(s) and opened the label file.";
+            StatusTone = Enum_MasterLabelStatus.Success;
+            CloseButtonText = "Close";
             if (Growl.HasHost())
             {
                 Growl.ShowSuccess(StatusMessage);
@@ -308,6 +414,193 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     private void RefreshCounts()
     {
         UnassignedCount = SourceRows.Count(row => !row.IsAssigned);
+        SelectedCount = SourceRows.Count(row => row.IsSelected && !row.IsAssigned);
         PendingCount = PendingLabels.Count;
+        HasNoVisibleRows = SourceRows.Count == 0;
+        HasVisibleRows = !HasNoVisibleRows;
+    }
+
+    /// <summary>
+    /// Starts on the span the dialog was handed, so nothing the caller pre-filled is hidden, while
+    /// the pickers can still widen it to another day.
+    /// </summary>
+    private void ApplyDefaultDateRange()
+    {
+        if (_allRows.Count == 0)
+        {
+            FilterFrom = null;
+            FilterTo = null;
+            return;
+        }
+
+        var oldest = _allRows.Min(row => row.SourceRow.WorkDate);
+        var newest = _allRows.Max(row => row.SourceRow.WorkDate);
+        FilterFrom = new DateTimeOffset(oldest.ToDateTime(TimeOnly.MinValue));
+        FilterTo = new DateTimeOffset(newest.ToDateTime(TimeOnly.MinValue));
+    }
+
+    private void ApplyFilter()
+    {
+        var part = (FilterPart ?? string.Empty).Trim();
+        var from = FilterFrom is { } start ? DateOnly.FromDateTime(start.Date) : (DateOnly?)null;
+        var to = FilterTo is { } end ? DateOnly.FromDateTime(end.Date) : (DateOnly?)null;
+
+        RefreshPartSuggestions(part);
+
+        var matching = _allRows.Where(row =>
+        {
+            var source = row.SourceRow;
+
+            if (
+                part.Length > 0
+                && !source.PartId.Contains(part, StringComparison.OrdinalIgnoreCase)
+            )
+            {
+                return false;
+            }
+
+            if (from is { } lower && source.WorkDate < lower)
+            {
+                return false;
+            }
+
+            return to is not { } upper || source.WorkDate <= upper;
+        });
+
+        // A rebuild replaces the collection instance: the list stays small and the grid redraws once.
+        SourceRows = new ObservableCollection<Model_MasterLabelSourceRowViewModel>(matching);
+        RefreshCounts();
+    }
+
+    /// <summary>
+    /// Rebuilds the suggestion list for what has been typed so far, newest rows first because the
+    /// rows are already ordered that way.
+    /// </summary>
+    private void RefreshPartSuggestions(string typedPart)
+    {
+        var matches = _allRows
+            .Select(row => row.SourceRow.PartId)
+            .Where(partId => !string.IsNullOrWhiteSpace(partId))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Where(partId =>
+                typedPart.Length == 0
+                || partId.Contains(typedPart, StringComparison.OrdinalIgnoreCase)
+            )
+            .Take(20);
+
+        PartSuggestions = new ObservableCollection<string>(matches);
+    }
+
+    [RelayCommand]
+    private void ClearFilter()
+    {
+        FilterPart = string.Empty;
+        ApplyDefaultDateRange();
+        ApplyFilter();
+    }
+
+    /// <summary>
+    /// Pulls archived rows for the selected range and narrows by the part box, so a label can be
+    /// built from earlier work without leaving the dialog. Rows already listed are kept once.
+    /// </summary>
+    [RelayCommand]
+    private async Task LoadRowsAsync()
+    {
+        if (_historyLoader is null)
+        {
+            return;
+        }
+
+        if (FilterFrom is not { } from || FilterTo is not { } to)
+        {
+            StatusMessage = "Choose both dates before loading earlier rows.";
+            StatusTone = Enum_MasterLabelStatus.Warning;
+            return;
+        }
+
+        if (to.Date < from.Date)
+        {
+            StatusMessage = "The end date must be on or after the start date.";
+            StatusTone = Enum_MasterLabelStatus.Warning;
+            return;
+        }
+
+        try
+        {
+            var loaded = await _historyLoader(
+                DateOnly.FromDateTime(from.Date),
+                DateOnly.FromDateTime(to.Date),
+                string.IsNullOrWhiteSpace(FilterPart) ? null : FilterPart.Trim()
+            );
+
+            var added = MergeRows(loaded);
+            ApplyFilter();
+
+            StatusMessage =
+                added == 0
+                    ? "No earlier rows matched that range and part."
+                    : $"Loaded {added} earlier row(s).";
+            StatusTone =
+                added == 0 ? Enum_MasterLabelStatus.Warning : Enum_MasterLabelStatus.Guidance;
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not load earlier rows: {ex.Message}";
+            StatusTone = Enum_MasterLabelStatus.Failure;
+        }
+    }
+
+    private int MergeRows(IReadOnlyList<Model_MasterLabelSourceRow>? rows)
+    {
+        if (rows is null || rows.Count == 0)
+        {
+            return 0;
+        }
+
+        var known = _allRows
+            .Select(row => row.SourceRow.SourceRowId)
+            .ToHashSet(StringComparer.Ordinal);
+        var added = 0;
+
+        foreach (var row in rows)
+        {
+            if (string.IsNullOrWhiteSpace(row.SourceRowId) || !known.Add(row.SourceRowId))
+            {
+                continue;
+            }
+
+            var viewModel = new Model_MasterLabelSourceRowViewModel(row);
+            viewModel.PropertyChanged += OnSourceRowPropertyChanged;
+            _allRows.Add(viewModel);
+            added++;
+        }
+
+        return added;
+    }
+
+    partial void OnFilterPartChanged(string value) => ApplyFilter();
+
+    partial void OnFilterFromChanged(DateTimeOffset? value) => ApplyFilter();
+
+    partial void OnFilterToChanged(DateTimeOffset? value) => ApplyFilter();
+
+    private void OnSourceRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (
+            e.PropertyName
+            is nameof(Model_MasterLabelSourceRowViewModel.IsSelected)
+                or nameof(Model_MasterLabelSourceRowViewModel.IsAssigned)
+        )
+        {
+            RefreshCounts();
+        }
+    }
+
+    private void DetachSourceRows()
+    {
+        foreach (var row in _allRows)
+        {
+            row.PropertyChanged -= OnSourceRowPropertyChanged;
+        }
     }
 }
