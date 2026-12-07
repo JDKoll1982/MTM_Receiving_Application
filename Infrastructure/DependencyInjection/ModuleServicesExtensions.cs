@@ -266,6 +266,10 @@ public static class ModuleServicesExtensions
             Module_Receiving.Contracts.IService_ReceivingSettings,
             Module_Receiving.Services.Service_ReceivingSettings
         >();
+        services.AddSingleton<
+            Module_Receiving.Contracts.IService_ReceivingLabelPathResolver,
+            Module_Receiving.Services.Service_ReceivingLabelPathResolver
+        >();
         services.AddSingleton<IService_ReceivingShortcuts, Service_ReceivingShortcuts>();
 
         // ViewModels (Transient - Per-view instances with state)
@@ -512,6 +516,11 @@ public static class ModuleServicesExtensions
         services.AddSingleton<IService_SettingsErrorHandler, Service_SettingsErrorHandler>();
         services.AddSingleton<IService_SettingsUserLabelButtons, Service_SettingsUserLabelButtons>();
         services.AddSingleton<IService_SettingsUserDirectory, Service_SettingsUserDirectory>();
+        services.AddSingleton<
+            IService_SettingsLabelPathResolver,
+            Service_SettingsLabelPathResolver
+        >();
+        services.AddSingleton<IService_SettingsUserValues, Service_SettingsUserValues>();
 
         // Per-user LabelView template paths, used by each module's Label Files settings page
         services.AddSingleton<

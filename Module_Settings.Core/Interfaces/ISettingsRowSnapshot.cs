@@ -35,4 +35,30 @@ public interface ISettingsRowSnapshot
 
     /// <summary>The row for a key belonging to this user, or null when the snapshot holds none.</summary>
     Model_UserSetting? FindUser(int userId, string category, string key);
+
+    /// <summary>
+    /// Records a system row that was just written, so the next read answers with the new value instead
+    /// of the one the snapshot was primed with.
+    /// </summary>
+    void StoreSystem(
+        string category,
+        string key,
+        string value,
+        string dataType,
+        bool isSensitive,
+        string updatedBy
+    );
+
+    /// <summary>
+    /// Records a user row that was just written, so the next read answers with the new value instead of
+    /// the one the snapshot was primed with.
+    /// </summary>
+    void StoreUser(
+        int userId,
+        string category,
+        string key,
+        string value,
+        string dataType,
+        string updatedBy
+    );
 }

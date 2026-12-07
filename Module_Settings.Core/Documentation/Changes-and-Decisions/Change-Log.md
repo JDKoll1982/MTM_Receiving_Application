@@ -2,13 +2,38 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-07
 - Quick TOC:
-  - Line 7-9: ## 2026-12-01 - Private field naming
+  - Line 15-21: ## 2026-12-07 - Required label buttons and one label path resolver
+  - Line 22-29: ## 2026-12-07 - Sensitive settings: versioned key ring and an honest decrypt failure
+  - Line 30-36: ## 2026-12-07 - Footer label button rows setting
+  - Line 37-42: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-07 - Required label buttons and one label path resolver
+
+- The Receiving, Mini Receiving, Dunnage, Mini Dunnage and Volvo footer buttons can no longer be deleted. `Service_SettingsUserLabelButtons.IsRequiredButton` matches by id or label, the LabelView settings page disables Delete with an explanation, and the footer context menu omits it.
+- `Core.LabelView.MainWindowButtons` now defaults to five buttons, adding `Mini Dunnage Label`.
+- New `IService_SettingsLabelPathResolver` / `Service_SettingsLabelPathResolver` resolves a label file as button, then user key, then system key, falling through a store that does not hold an existing .lbl file. `IService_SettingsUserValues` wraps the user-scoped DAO read so the resolver can be unit tested.
+- Manifest gains `Dunnage.Labels.MiniDunnageLabelPath` and `Volvo.Labels.MiniVolvoLabelPath`.
+
+## 2026-12-07 - Sensitive settings: versioned key ring and an honest decrypt failure
+
+- `Service_SettingsEncryptionService` now keeps a key ring: the current key is `settings-key.bin`, every rotation archives the outgoing key as `settings-key.v{N}.bin`, and the current version is always one past the newest archive. No pointer file, and rotating no longer makes the values written before it unreadable.
+- Each payload carries the key version that produced it (`v2:<base64>`). Untagged payloads from before this change are still read: every key in the ring is tried.
+- `ISettingsEncryptionService.Decrypt` returns `null` instead of `string.Empty` when no key can read the payload. `GetSettingQueryHandler` treats that as a corrupt value: it warns the operator, resets the setting to its default and rewrites the row. The ciphertext is never shown in the message.
+- Consequence to know about: a sensitive setting whose key is genuinely lost now visibly returns its default instead of silently reading blank.
+- Tests: round trip, version tagging, rotation keeping earlier values, a lost key returning null, an untagged payload, and malformed input.
+
+## 2026-12-07 - Footer label button rows setting
+
+- Added system setting `Core.LabelView.MainWindowButtonRows` (default 1, range 1-3) to the settings manifest and to Core Settings > System Settings.
+- The main window footer now renders the label buttons in that many rows of four, and the paging arrows show the current page number between them.
+- `Service_SettingsUserLabelButtons.GetButtonRowCountAsync` reads the value and clamps anything out of range.
+- Fixed a stale read after saving: the settings row snapshot is now updated by every successful write, so a saved value (not the pre-save one) is read back by the main window and the label-button service.
 
 ## 2026-12-01 - Private field naming
 

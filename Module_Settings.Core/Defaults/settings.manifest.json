@@ -91,10 +91,21 @@
       "validationRules": "Path to LV.exe"
     },
     {
+      "category": "System",
+      "key": "Core.LabelView.MainWindowButtonRows",
+      "displayName": "MainWindow Label Button Rows",
+      "defaultValue": "1",
+      "dataType": "Int",
+      "scope": "System",
+      "permissionLevel": "Admin",
+      "isSensitive": false,
+      "validationRules": "Range: 1-3"
+    },
+    {
       "category": "User",
       "key": "Core.LabelView.MainWindowButtons",
       "displayName": "MainWindow Label Buttons",
-      "defaultValue": "[{\"id\":\"receiving\",\"label\":\"Receiving\",\"labelPath\":\"\",\"iconKey\":\"LabelVariant\",\"accent\":1,\"isEnabled\":true,\"sortOrder\":0},{\"id\":\"mini-receiving\",\"label\":\"Mini Receiving\",\"labelPath\":\"\",\"iconKey\":\"Label\",\"accent\":2,\"isEnabled\":true,\"sortOrder\":1},{\"id\":\"dunnage\",\"label\":\"Dunnage\",\"labelPath\":\"\",\"iconKey\":\"PackageVariantClosed\",\"accent\":3,\"isEnabled\":true,\"sortOrder\":2},{\"id\":\"volvo\",\"label\":\"Volvo\",\"labelPath\":\"\",\"iconKey\":\"Car\",\"accent\":4,\"isEnabled\":true,\"sortOrder\":3}]",
+      "defaultValue": "[{\"id\":\"receiving\",\"label\":\"Receiving\",\"labelPath\":\"\",\"iconKey\":\"LabelVariant\",\"accent\":1,\"isEnabled\":true,\"sortOrder\":0},{\"id\":\"mini-receiving\",\"label\":\"Mini Receiving\",\"labelPath\":\"\",\"iconKey\":\"Label\",\"accent\":2,\"isEnabled\":true,\"sortOrder\":1},{\"id\":\"dunnage\",\"label\":\"Dunnage\",\"labelPath\":\"\",\"iconKey\":\"PackageVariantClosed\",\"accent\":3,\"isEnabled\":true,\"sortOrder\":2},{\"id\":\"mini-dunnage\",\"label\":\"Mini Dunnage Label\",\"labelPath\":\"\",\"iconKey\":\"PackageVariantClosed\",\"accent\":2,\"isEnabled\":true,\"sortOrder\":3},{\"id\":\"volvo\",\"label\":\"Volvo\",\"labelPath\":\"\",\"iconKey\":\"Car\",\"accent\":4,\"isEnabled\":true,\"sortOrder\":4}]",
       "dataType": "Json",
       "scope": "User",
       "permissionLevel": "User",
@@ -322,9 +333,31 @@
       "validationRules": "Path to .lbl file"
     },
     {
+      "category": "Dunnage",
+      "key": "Dunnage.Labels.MiniDunnageLabelPath",
+      "displayName": "Mini Dunnage Label Path",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "System",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "Path to .lbl file"
+    },
+    {
       "category": "Volvo",
       "key": "Volvo.Labels.VolvoLabelPath",
       "displayName": "Volvo Label Path",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "System",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "Path to .lbl file"
+    },
+    {
+      "category": "Volvo",
+      "key": "Volvo.Labels.MiniVolvoLabelPath",
+      "displayName": "Mini Volvo Label Path",
       "defaultValue": "",
       "dataType": "String",
       "scope": "System",

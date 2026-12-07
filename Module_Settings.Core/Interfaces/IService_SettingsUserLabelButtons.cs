@@ -9,6 +9,8 @@ public interface IService_SettingsUserLabelButtons
 {
     Task<List<Model_MainWindowLabelButton>> GetButtonsAsync();
 
+    Task<int> GetButtonRowCountAsync();
+
     Task<Model_Dao_Result> SaveButtonsAsync(List<Model_MainWindowLabelButton> buttons);
 
     Task<Model_Dao_Result> ResetToDefaultsAsync();

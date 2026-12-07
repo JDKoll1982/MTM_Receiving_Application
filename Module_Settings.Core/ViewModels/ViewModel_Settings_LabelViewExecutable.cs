@@ -12,6 +12,7 @@ using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Settings.Core.Enums;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
+using MTM_Receiving_Application.Module_Settings.Core.Services;
 using MTM_Receiving_Application.Module_Settings.Core.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 
@@ -60,6 +61,14 @@ public partial class ViewModel_Settings_LabelViewExecutable : ViewModel_Shared_B
         .ToList();
 
     public bool IsButtonSelected => SelectedLabelButton is not null;
+
+    /// <summary>
+    /// False for the buttons the workflows read their label path from. Those may be relabelled and
+    /// repointed, but never removed.
+    /// </summary>
+    public bool CanRemoveSelectedButton =>
+        SelectedLabelButton is not null
+        && !Service_SettingsUserLabelButtons.IsRequiredButton(SelectedLabelButton);
 
     public string DefaultExecutablePath => _labelViewLauncher.DefaultExecutablePath;
 
@@ -235,6 +244,13 @@ public partial class ViewModel_Settings_LabelViewExecutable : ViewModel_Shared_B
             return;
         }
 
+        if (Service_SettingsUserLabelButtons.IsRequiredButton(SelectedLabelButton))
+        {
+            StatusMessage =
+                "The Receiving, Mini Receiving, Dunnage, Mini Dunnage and Volvo buttons cannot be deleted. Change their label file path instead.";
+            return;
+        }
+
         var updated = LabelButtons.Where(button => button.Id != SelectedLabelButton.Id).ToList();
         ReplaceButtons(updated, updated.FirstOrDefault()?.Id);
         StatusMessage = "Selected label button removed.";
@@ -315,6 +331,7 @@ public partial class ViewModel_Settings_LabelViewExecutable : ViewModel_Shared_B
     partial void OnSelectedLabelButtonChanged(Model_MainWindowLabelButton? value)
     {
         OnPropertyChanged(nameof(IsButtonSelected));
+        OnPropertyChanged(nameof(CanRemoveSelectedButton));
 
         if (value is null)
         {

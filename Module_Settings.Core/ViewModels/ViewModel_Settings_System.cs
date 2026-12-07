@@ -26,7 +26,11 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_UserPrivileges _userPrivileges;
 
+    private const int MinLabelButtonRows = 1;
+    private const int MaxLabelButtonRows = 3;
+
     private static readonly string[] s_themeOptions = { "System", "Light", "Dark" };
+    private static readonly string[] s_labelButtonRowOptions = { "1", "2", "3" };
     private static readonly string[] s_loggingLevelOptions =
     {
         "Verbose",
@@ -59,6 +63,9 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
     private string _inactivityTimeoutMinutes = "30";
 
     [ObservableProperty]
+    private string _selectedLabelButtonRows = "1";
+
+    [ObservableProperty]
     private string _timerCheckIntervalDisplay = "60 seconds (application constant)";
 
     [ObservableProperty]
@@ -67,6 +74,7 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
 
     public IReadOnlyList<string> ThemeChoices => s_themeOptions;
     public IReadOnlyList<string> LoggingLevelChoices => s_loggingLevelOptions;
+    public IReadOnlyList<string> LabelButtonRowChoices => s_labelButtonRowOptions;
 
     public ViewModel_Settings_System(
         IService_SettingsCoreFacade settingsCore,
@@ -123,6 +131,16 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
             return;
         }
 
+        if (
+            !int.TryParse(SelectedLabelButtonRows, out var labelButtonRows)
+            || labelButtonRows < MinLabelButtonRows
+            || labelButtonRows > MaxLabelButtonRows
+        )
+        {
+            StatusMessage = "Label button rows must be between 1 and 3.";
+            return;
+        }
+
         try
         {
             IsBusy = true;
@@ -142,6 +160,11 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
                 CoreSettingsKeys.SystemCategory,
                 CoreSettingsKeys.Session.InactivityTimeoutMinutes,
                 timeoutMinutes.ToString()
+            );
+            await SaveSettingAsync(
+                CoreSettingsKeys.SystemCategory,
+                CoreSettingsKeys.LabelView.MainWindowButtonRows,
+                labelButtonRows.ToString()
             );
 
             if (_sessionManager.CurrentSession is not null)
@@ -213,6 +236,17 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
             InactivityTimeoutMinutes = int.TryParse(timeoutValue, out var timeoutMinutes)
                 ? Math.Clamp(timeoutMinutes, 5, 240).ToString()
                 : "30";
+
+            var rowsValue = await GetStringSettingAsync(
+                CoreSettingsKeys.SystemCategory,
+                CoreSettingsKeys.LabelView.MainWindowButtonRows
+            );
+            SelectedLabelButtonRows =
+                int.TryParse(rowsValue, out var labelButtonRows)
+                && labelButtonRows >= MinLabelButtonRows
+                && labelButtonRows <= MaxLabelButtonRows
+                    ? labelButtonRows.ToString()
+                    : "1";
 
             await LoadNonSettableSettingsAsync();
 
