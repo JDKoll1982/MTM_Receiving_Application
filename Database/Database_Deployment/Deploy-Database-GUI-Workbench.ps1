@@ -1823,12 +1823,12 @@ function Sync-MySqlSchemaColumns {
     $messages = New-Object System.Collections.Generic.List[string]
 
     try {
-        Execute-SqlCommand -SqlCommand "CREATE DATABASE ``$syncDatabase`` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" -NoDatabase
+        Execute-SqlCommand -SqlCommand "CREATE DATABASE ``$syncDatabase`` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;" -NoDatabase | Out-Null
 
         $schemaFiles = @(Get-SqlFiles -BasePath $SchemasPath -ExcludedPatterns $ExcludedPatterns | Sort-Object Name)
         foreach ($file in $schemaFiles) {
             try {
-                Execute-SqlFile -FilePath $file.FullName -DisableForeignKeyChecks -DatabaseName $syncDatabase
+                Execute-SqlFile -FilePath $file.FullName -DisableForeignKeyChecks -DatabaseName $syncDatabase | Out-Null
             }
             catch {
                 Write-Host "DEBUG: Schema sync reference skipped $($file.Name): $($_.Exception.Message)" -ForegroundColor DarkYellow
@@ -1840,7 +1840,7 @@ function Sync-MySqlSchemaColumns {
 
         foreach ($missingColumn in $missingColumns) {
             try {
-                Execute-SqlCommand -SqlCommand "ALTER TABLE ``$($missingColumn.Table)`` ADD COLUMN ``$($missingColumn.Column)`` $($missingColumn.Definition);"
+                Execute-SqlCommand -SqlCommand "ALTER TABLE ``$($missingColumn.Table)`` ADD COLUMN ``$($missingColumn.Column)`` $($missingColumn.Definition);" | Out-Null
                 $addedCount++
             }
             catch {
@@ -1850,7 +1850,7 @@ function Sync-MySqlSchemaColumns {
     }
     finally {
         try {
-            Execute-SqlCommand -SqlCommand "DROP DATABASE IF EXISTS ``$syncDatabase``;" -NoDatabase
+            Execute-SqlCommand -SqlCommand "DROP DATABASE IF EXISTS ``$syncDatabase``;" -NoDatabase | Out-Null
         }
         catch {
         }
@@ -2035,6 +2035,7 @@ function Start-DatabaseExecution {
         $script:currentIndex = 0
 
         $script:timer.Add_Tick({
+                $file = $null
                 try {
                     Write-Host "DEBUG: Timer tick - Step $script:step ($script:CurrentExecutionMode)" -ForegroundColor Green
 
