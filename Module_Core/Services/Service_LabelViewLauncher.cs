@@ -119,6 +119,23 @@ public class Service_LabelViewLauncher : IService_LabelViewLauncher
         }
     }
 
+    /// <summary>
+    /// Opens a label the way the side-panel label buttons do.
+    /// </summary>
+    /// <remarks>
+    /// LabelView 2022 runs one instance and keeps the label it is showing in that single window, so
+    /// handing the file to the Windows shell raises the window and switches it to the requested
+    /// label even when a different label is showing. Restoring and raising that window with
+    /// user32 calls from here closed LabelView instead, so nothing more than opening the file is
+    /// done.
+    /// </remarks>
+    /// <param name="labelFilePath">The label to open.</param>
+    /// <returns>The result of opening the label.</returns>
+    public Task<Model_Dao_Result> LaunchOrFocusLabelAsync(string labelFilePath)
+    {
+        return LaunchLabelAsync(labelFilePath);
+    }
+
     public Task<Model_Dao_Result> OpenFolderForPathAsync(string? configuredPath)
     {
         var explorerArguments = ResolveExplorerArguments(configuredPath, out var workingDirectory);

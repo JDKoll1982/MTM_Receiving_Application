@@ -162,7 +162,6 @@ public sealed class ViewModel_Receiving_ShellByReceiverTests
             receivingSettings.Object,
             new Mock<IService_ReceivingLabelPathResolver>().Object,
             registry.Object,
-            lotMarking.Object,
             new Mock<IService_UserPreferences>().Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_Notification>().Object

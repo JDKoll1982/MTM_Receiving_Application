@@ -25,7 +25,8 @@ SELECT
     (COALESCE(ps.QTY_ON_HAND, 0) - COALESCE(ps.QTY_COMMITTED, 0)) AS AvailableQty,
     ps.SITE_ID AS DefaultSite,
     ps.STATUS AS PartStatus,
-    p.PRODUCT_CODE AS ProductLine
+    p.PRODUCT_CODE AS ProductLine,
+    p.USER_8 AS ScrapType
 FROM dbo.PART p
 LEFT JOIN dbo.PART_SITE ps ON p.ID = ps.PART_ID -- AND ps.SITE_ID = '002'
 WHERE p.ID = @PartNumber;

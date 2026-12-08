@@ -411,7 +411,7 @@ public sealed class ViewModel_Reprint_BatchTests
             .ReturnsAsync(@"C:\LabelView\LabelView.exe");
         launcher.Setup(service => service.IsLabelFilePathValid(labelPath)).Returns(true);
         launcher
-            .Setup(service => service.LaunchLabelAsync(labelPath))
+            .Setup(service => service.LaunchOrFocusLabelAsync(labelPath))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
         var labelPathResolver = new Mock<IService_ReceivingLabelPathResolver>();
@@ -431,7 +431,7 @@ public sealed class ViewModel_Reprint_BatchTests
         await viewModel.ActivateAsync();
         await viewModel.ReprintCommand.ExecuteAsync(null);
 
-        launcher.Verify(service => service.LaunchLabelAsync(labelPath), Times.Once);
+        launcher.Verify(service => service.LaunchOrFocusLabelAsync(labelPath), Times.Once);
     }
 
     [Fact]
@@ -452,7 +452,7 @@ public sealed class ViewModel_Reprint_BatchTests
         await viewModel.ReprintCommand.ExecuteAsync(null);
 
         launcher.Verify(
-            service => service.LaunchLabelAsync(It.IsAny<string>()),
+            service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()),
             Times.Never
         );
     }
@@ -482,7 +482,7 @@ public sealed class ViewModel_Reprint_BatchTests
         await viewModel.ActivateAsync();
         await viewModel.ReprintCommand.ExecuteAsync(null);
 
-        launcher.Verify(service => service.LaunchLabelAsync(It.IsAny<string>()), Times.Never);
+        launcher.Verify(service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()), Times.Never);
     }
 
     [Fact]

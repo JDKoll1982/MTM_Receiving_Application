@@ -7,6 +7,7 @@ using MTM_Receiving_Application.Module_Core.Helpers.Reprint;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Models;
 
 namespace MTM_Receiving_Application.Module_Receiving.Services;
 
@@ -55,4 +56,7 @@ public class Service_Reprint_Receiving : IService_Reprint_Receiving
         );
         return Model_Dao_Result_Factory.Success(result);
     }
+
+    public Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetQueuedLabelsAsync() =>
+        _receivingService.GetCurrentLabelDataAsync();
 }

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -26,12 +27,19 @@ public sealed partial class View_Reprint_ModulePage : Page
         ViewModel = viewModel;
         InitializeComponent();
         DataContext = ViewModel;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
         ViewModel.BackRequested += OnBackRequested;
         ViewModel.ReprintCompleted += OnReprintCompleted;
         ViewModel.ShowColumnChooserRequested += OnShowColumnChooserRequested;
     }
+
+    /// <summary>
+    /// The app window's handle, so the label print preview opens as a child of this window.
+    /// </summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner ? WinRT.Interop.WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
@@ -105,6 +113,30 @@ public sealed partial class View_Reprint_ModulePage : Page
         await ViewModel.ReprintCommand.ExecuteAsync(null);
     }
 
+
+    /// <summary>
+    /// The reprint page's Print Label button. Shift asks for the application's own label printer, which
+    /// lays the tag out inside the app; a plain click keeps the LabelView route.
+    /// </summary>
+    private async void OnPrintLabelClick(object sender, RoutedEventArgs e)
+    {
+        var printFromApplication =
+            (
+                InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
+                & Windows.UI.Core.CoreVirtualKeyStates.Down
+            ) == Windows.UI.Core.CoreVirtualKeyStates.Down;
+
+        if (printFromApplication)
+        {
+            await ViewModel.PrintQueuedLabelsNativelyCommand.ExecuteAsync(null);
+            return;
+        }
+
+        if (ViewModel.PrintLabelCommand.CanExecute(null))
+        {
+            await ViewModel.PrintLabelCommand.ExecuteAsync(null);
+        }
+    }
 
     private void NavigateToLanding()
     {

@@ -94,8 +94,8 @@ public sealed partial class View_Receiving_Workflow : Page
         _focusService = focusService;
         this.InitializeComponent();
         AddHandler(KeyDownEvent, new KeyEventHandler(WorkflowPage_KeyDown), true);
-        ViewModel.RequestOpenLabelOverlay = ShowLabelOverlayAsync;
         ViewModel.RequestOpenLabelOverlayWindow = ShowLabelOverlayWindowAsync;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
 
         ManualEntryHost.Content = manualEntryView;
         EditModeHost.Content = editModeView;
@@ -438,6 +438,14 @@ public sealed partial class View_Receiving_Workflow : Page
     private Task ShowLabelOverlayWindowAsync() =>
         ShowLabelOverlayAsync(Array.Empty<(string PartId, string HeatLotNumber)>());
 
+    /// <summary>
+    /// The app window's handle, so the label print preview opens as a child of this window.
+    /// </summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner
+            ? WinRT.Interop.WindowNative.GetWindowHandle(owner)
+            : IntPtr.Zero;
+
     private void WorkflowPage_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         _ = sender;
@@ -550,6 +558,30 @@ public sealed partial class View_Receiving_Workflow : Page
     {
         var xamlRoot = XamlRoot;
         return xamlRoot is null ? null : FocusManager.GetFocusedElement(xamlRoot);
+    }
+
+    /// <summary>
+    /// The finish page's Print Label button. Shift asks for the application's own label printer, which
+    /// lays the tag out inside the app; a plain click keeps the LabelView route.
+    /// </summary>
+    private async void OnPrintLabelClick(object sender, RoutedEventArgs e)
+    {
+        var printFromApplication =
+            (
+                InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
+                & Windows.UI.Core.CoreVirtualKeyStates.Down
+            ) == Windows.UI.Core.CoreVirtualKeyStates.Down;
+
+        if (printFromApplication)
+        {
+            await ViewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+            return;
+        }
+
+        if (ViewModel.PrintLabelsCommand.CanExecute(null))
+        {
+            await ViewModel.PrintLabelsCommand.ExecuteAsync(null);
+        }
     }
 
     private static bool TryExecuteCommand(

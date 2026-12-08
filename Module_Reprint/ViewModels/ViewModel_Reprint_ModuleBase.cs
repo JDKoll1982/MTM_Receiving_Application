@@ -39,6 +39,12 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     private bool _suppressFilterReload;
 
     /// <summary>
+    /// The load identifiers of the rows the last reprint queued, so a print from this page prints
+    /// those tags and not every label another operator has waiting.
+    /// </summary>
+    private readonly HashSet<string> _queuedLoadIds = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Filled after the shared four columns are added, so a module that carries more columns appends
     /// them here instead of replacing the list.
     /// </summary>
@@ -300,6 +306,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     private async Task ResetAsync()
     {
         ClearRecencyWindow();
+        ForgetQueuedRows();
         _suppressFilterReload = true;
         StartDate = DateTime.Today;
         EndDate = DateTime.Today;
@@ -316,10 +323,8 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     [RelayCommand(CanExecute = nameof(CanReprint))]
     private async Task ReprintAsync()
     {
-        var selectedIds = HistoryRows
-            .Where(row => row.IsSelected && row.CanSelect)
-            .Select(row => row.HistoryId)
-            .ToList();
+        var selectedRows = HistoryRows.Where(row => row.IsSelected && row.CanSelect).ToList();
+        var selectedIds = selectedRows.Select(row => row.HistoryId).ToList();
 
         if (selectedIds.Count == 0)
         {
@@ -348,6 +353,9 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             IsBusy = false;
             QueueProgressText = string.Empty;
         }
+
+        // The selected rows are in the queue now, so the page can print them without leaving.
+        RememberQueuedRows(selectedRows);
 
         // Reload first: the summary offers a retry of the failed rows, so the grid has to reflect
         // what was queued before the operator can press it again.
@@ -775,6 +783,156 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     /// <summary>The footer label, carrying the number of skids in the batch.</summary>
     public string PrintBatchLabel => FormatText(ReprintSettingsKeys.UiText.PrintBatch, _batch?.SkidCount ?? SelectedCount);
 
+    /// <summary>
+    /// True on a page whose module can print its queued labels from here. Receiving can, because it
+    /// owns one label file per output and the label can also be drawn by the application itself.
+    /// </summary>
+    public virtual bool ShowsLabelPrintActions => false;
+
+    /// <summary>
+    /// True once a reprint has queued rows, which is when there is something to print.
+    /// </summary>
+    public bool CanPrintQueuedLabels => ShowsLabelPrintActions && _queuedLoadIds.Count > 0 && !IsBusy;
+
+    /// <summary>The print buttons' caption, so the page states what it will print.</summary>
+    public string PrintQueuedLabelsCaption =>
+        _queuedLoadIds.Count == 1
+            ? "1 label is queued. Print it now, or hold Shift to print it from the application."
+            : $"{_queuedLoadIds.Count} labels are queued. Print them now, or hold Shift to print them from the application.";
+
+    /// <summary>
+    /// Opens the queued labels' label file in LabelView. A copy that is already open is brought to
+    /// the front instead of starting a second one.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanPrintQueuedLabels))]
+    private Task PrintLabelAsync() => OpenQueuedLabelFileAsync();
+
+    /// <summary>Opens the mini label file for the same queued rows.</summary>
+    [RelayCommand(CanExecute = nameof(CanPrintQueuedLabels))]
+    private Task PrintMiniLabelAsync() => OpenQueuedMiniLabelFileAsync();
+
+    /// <summary>
+    /// Prints the queued labels from the application's own layout instead of opening LabelView. It is
+    /// what the Shift-click of the Print Label button runs.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanPrintQueuedLabels))]
+    private Task PrintQueuedLabelsNativelyAsync() => PrintQueuedLabelsFromApplicationAsync();
+
+    /// <summary>Implemented by a module that can draw its own label.</summary>
+    protected virtual Task PrintQueuedLabelsFromApplicationAsync() => Task.CompletedTask;
+
+    /// <summary>
+    /// Set by the view's code-behind so a print action can parent its print preview to the app window
+    /// without the ViewModel taking a dependency on UI types.
+    /// </summary>
+    public Func<IntPtr>? GetWindowHandle { get; set; }
+
+    /// <summary>The window handle to parent a print window to, or zero when the view has not set one.</summary>
+    protected IntPtr OwnerWindowHandle => GetWindowHandle?.Invoke() ?? IntPtr.Zero;
+
+    /// <summary>The load identifiers of the rows the last reprint queued.</summary>
+    protected IReadOnlyCollection<string> QueuedLoadIds => _queuedLoadIds;
+
+    private Task OpenQueuedLabelFileAsync() => OpenLabelFileAsync(_labelPathResolver.ResolveAsync);
+
+    private Task OpenQueuedMiniLabelFileAsync() =>
+        OpenLabelFileAsync(_labelPathResolver.ResolveMiniAsync);
+
+    /// <summary>
+    /// Opens one of the module's label files, reporting the reason instead of failing silently.
+    /// </summary>
+    private async Task OpenLabelFileAsync(Func<Task<string>> resolveLabelPath)
+    {
+        try
+        {
+            var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
+            if (string.IsNullOrWhiteSpace(executablePath))
+            {
+                await _errorHandler.HandleErrorAsync(
+                    TextOrDefault(ReprintSettingsKeys.UiText.LabelViewNotConfigured),
+                    Enum_ErrorSeverity.Warning
+                );
+                return;
+            }
+
+            var labelPath = await resolveLabelPath();
+            if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
+            {
+                await _errorHandler.HandleErrorAsync(
+                    TextOrDefault(ReprintSettingsKeys.UiText.LabelFileNotConfigured),
+                    Enum_ErrorSeverity.Warning
+                );
+                return;
+            }
+
+            var launch = await _labelViewLauncher.LaunchOrFocusLabelAsync(labelPath);
+
+            if (!launch.IsSuccess)
+            {
+                await _errorHandler.HandleErrorAsync(
+                    launch.ErrorMessage ?? TextOrDefault(ReprintSettingsKeys.UiText.LabelOpenFailed),
+                    Enum_ErrorSeverity.Warning
+                );
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError($"Opening the queued label failed: {exception.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Keeps the print actions in step with the page's busy state, which the shared base raises.
+    /// </summary>
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+
+        if (e.PropertyName == nameof(IsBusy))
+        {
+            NotifyPrintAvailabilityChanged();
+        }
+    }
+
+    /// <summary>
+    /// Records which rows the reprint queued, so the print actions know what to print and whether
+    /// there is anything to print at all.
+    /// </summary>
+    private void RememberQueuedRows(IEnumerable<Model_ReprintSelectableRow> rows)
+    {
+        foreach (var row in rows)
+        {
+            if (!string.IsNullOrWhiteSpace(row.LoadId))
+            {
+                _queuedLoadIds.Add(row.LoadId);
+            }
+        }
+
+        OnPropertyChanged(nameof(PrintQueuedLabelsCaption));
+        NotifyPrintAvailabilityChanged();
+    }
+
+    private void NotifyPrintAvailabilityChanged()
+    {
+        OnPropertyChanged(nameof(CanPrintQueuedLabels));
+        PrintLabelCommand.NotifyCanExecuteChanged();
+        PrintMiniLabelCommand.NotifyCanExecuteChanged();
+        PrintQueuedLabelsNativelyCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Drops the remembered queue, so a restarted page cannot print an earlier batch.</summary>
+    private void ForgetQueuedRows()
+    {
+        if (_queuedLoadIds.Count == 0)
+        {
+            return;
+        }
+
+        _queuedLoadIds.Clear();
+        OnPropertyChanged(nameof(PrintQueuedLabelsCaption));
+        NotifyPrintAvailabilityChanged();
+    }
+
     /// <summary>The three outcomes, reported separately and never as printed.</summary>
     [ObservableProperty]
     private string _queueSummary = string.Empty;
@@ -801,10 +959,10 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     [RelayCommand]
     private async Task QueueAnywayAsync()
     {
-        var alreadyQueued = HistoryRows
+        var alreadyQueuedRows = HistoryRows
             .Where(row => row.AlreadyQueued && IsInBatch(row))
-            .Select(row => row.HistoryId)
             .ToList();
+        var alreadyQueued = alreadyQueuedRows.Select(row => row.HistoryId).ToList();
 
         if (alreadyQueued.Count == 0)
         {
@@ -832,6 +990,8 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
         {
             return;
         }
+
+        RememberQueuedRows(alreadyQueuedRows);
 
         await ReloadAsync();
 
@@ -1001,7 +1161,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
                 return;
             }
 
-            var launch = await _labelViewLauncher.LaunchLabelAsync(labelPath);
+            var launch = await _labelViewLauncher.LaunchOrFocusLabelAsync(labelPath);
             if (!launch.IsSuccess)
             {
                 await _errorHandler.HandleErrorAsync(

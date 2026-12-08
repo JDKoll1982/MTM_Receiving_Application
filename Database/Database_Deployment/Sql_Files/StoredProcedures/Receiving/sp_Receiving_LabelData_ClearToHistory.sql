@@ -1,6 +1,10 @@
 -- Stored Procedure: sp_Receiving_LabelData_ClearToHistory
 -- Description: Atomically moves all rows from receiving_label_data (queue) to receiving_history (archive)
 -- Lifecycle: Clear Label Data -> Queue to History + Queue Delete
+-- Notes:    part_type is archived with the row. It used to be left out of this copy, so every history
+--           row carried NULL and every reprint printed a tag with no part type — "ID" instead of
+--           "Coil ID", and "Receiving Tag" instead of "Coil Tag". A column the label reads must be
+--           carried here or the reprint is the copy that goes wrong.
 
 DROP PROCEDURE IF EXISTS `sp_Receiving_LabelData_ClearToHistory`;
 
@@ -67,6 +71,7 @@ BEGIN
             quantity,
             part_id,
             part_description,
+            part_type,
             po_number,
             po_line_number,
             po_vendor,
@@ -106,6 +111,7 @@ BEGIN
             rld.quantity                                               AS quantity,
             rld.part_id                                                AS part_id,
             rld.part_description                                       AS part_description,
+            rld.part_type                                              AS part_type,
             rld.po_number                                              AS po_number,
             rld.po_line_number                                         AS po_line_number,
             rld.po_vendor                                              AS po_vendor,

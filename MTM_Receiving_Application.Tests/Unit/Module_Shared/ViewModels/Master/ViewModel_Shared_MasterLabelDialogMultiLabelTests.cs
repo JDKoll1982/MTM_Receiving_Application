@@ -221,7 +221,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             Times.Never
         );
         labelViewLauncher.Verify(
-            service => service.LaunchLabelAsync(It.IsAny<string>()),
+            service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()),
             Times.Never
         );
         viewModel.PendingLabels.Should().BeEmpty();

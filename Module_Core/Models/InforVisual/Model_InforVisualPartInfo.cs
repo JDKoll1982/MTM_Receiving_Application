@@ -56,4 +56,10 @@ public partial class Model_InforVisualPartInfo : ObservableObject
     /// <summary>Product Line/Category</summary>
     [ObservableProperty]
     private string _productLine = string.Empty;
+
+    /// <summary>
+    /// The part's free-form <c>USER_8</c> value, which the receiving label prints as the scrap type.
+    /// </summary>
+    [ObservableProperty]
+    private string _scrapType = string.Empty;
 }

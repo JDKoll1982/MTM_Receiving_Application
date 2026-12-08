@@ -2,19 +2,83 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-07
+- Last Updated: 2026-12-08
 - Quick TOC:
-  - Line 18-25: ## 2026-12-07 - Edit Mode saves only the rows that changed
-  - Line 26-31: ## 2026-12-07 - Print Label and Print Mini Label at the end of the workflow
-  - Line 32-37: ## 2026-12-07 - Edit Mode crash fixed: the page checkbox left the grid header
-  - Line 38-44: ## 2026-12-07 - Optional Print Labels button on the finish page
-  - Line 36-46: ## 2026-12-05 - Reconciliation acknowledgement gate and the batch window below 900 pixels
-  - Line 41-49: ## 2026-12-04 - Batch skid edit and batch report
-  - Line 50-56: ## 2026-12-04 - Date range flyout on the shared control
+  - Line 14: # Change Log
+  - Line 16-24: ## 2026-12-08 - The reprint archive keeps the part type
+
+- Found while checking a reprinted tag that printed "ID" and "Receiving Tag" instead of "Coil ID" and
+  "Coil Tag": `sp_Receiving_LabelData_ClearToHistory` copied the queue row into `receiving_history`
+  without `part_type`. History has the column, `sp_Receiving_LabelData_InsertFromHistory` copies it, and
+  the original queue insert fills it — the archive step was the only place it was dropped, so every
+  history row carried NULL and every reprint inherited it.
+- The archive now carries `part_type`, so a reprinted tag names the part type exactly as the original
+  did. Rows already archived keep their NULL and cannot be recovered; they reprint as before.
+- The procedure's header now records the rule: a column the label reads must be carried by this copy,
+  or the reprint is the copy that goes wrong.
+## 2026-12-08 - The receiving tag prints its own lot marking
+  - Line 25-34: ## 2026-12-08 - An open label is focused instead of opened twice
+  - Line 26-33: ## 2026-12-08 - Print Label prints from the app on Shift-click
+  - Line 34-41: ## 2026-12-07 - Edit Mode saves only the rows that changed
+  - Line 42-47: ## 2026-12-07 - Print Label and Print Mini Label at the end of the workflow
+  - Line 48-53: ## 2026-12-07 - Edit Mode crash fixed: the page checkbox left the grid header
+  - Line 54-60: ## 2026-12-07 - Optional Print Labels button on the finish page
+  - Line 61-71: ## 2026-12-05 - Reconciliation acknowledgement gate and the batch window below 900 pixels
+  - Line 72-80: ## 2026-12-04 - Batch skid edit and batch report
+  - Line 81-87: ## 2026-12-04 - Date range flyout on the shared control
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-08 - The reprint archive keeps the part type
+
+- Found while checking a reprinted tag that printed "ID" and "Receiving Tag" instead of "Coil ID" and
+  "Coil Tag": `sp_Receiving_LabelData_ClearToHistory` copied the queue row into `receiving_history`
+  without `part_type`. History has the column, `sp_Receiving_LabelData_InsertFromHistory` copies it, and
+  the original queue insert fills it — the archive step was the only place it was dropped, so every
+  history row carried NULL and every reprint inherited it.
+- The archive now carries `part_type`, so a reprinted tag names the part type exactly as the original
+  did. Rows already archived keep their NULL and cannot be recovered; they reprint as before.
+- The procedure's header now records the rule: a column the label reads must be carried by this copy,
+  or the reprint is the copy that goes wrong.
+## 2026-12-08 - The receiving tag prints its own lot marking
+
+- A marked tag now carries its lot symbol on the tag itself, so the separate overlay pass is no longer
+  part of receiving. `Helper_ReceivingLabelContent` carries the marking from the load's heat codes and
+  `Module_LabelPrinting` draws it in the tag's free gutter, at the position the overlay used.
+- The finish page no longer shows the "Colored symbol needed" reminder or its overlay button. The
+  overlay screen, its cut-out card sheet and its print settings are untouched and still reachable from
+  the action bar until they are retired.
+
+## 2026-12-08 - An open label is focused instead of opened twice
+
+- Corrected later the same day: the focus attempt below was removed. Raising LABELVIEW's window with
+  user32 calls shrank that window and then closed LABELVIEW, so every label button now just hands the
+  file to the Windows shell, exactly as the MainWindow footer buttons always did. LABELVIEW 2022 is a
+  single-instance program — the shell raises its one window and switches it to the requested label, so
+  opening the same label twice is impossible and there is nothing for the application to focus.
+- Every end-of-workflow label button opens its label through the same launcher as the footer buttons:
+  the finish page's Print Label and Print Mini Label, the Dunnage workflow, Volvo shipment entry, the
+  shared master-label dialog and the Reprint Labels page.
+- The Reprint Labels receiving page gained the same two print routes at the end of its own workflow,
+  with Shift-click printing through `Module_LabelPrinting` instead of opening LABELVIEW.
+- Shift-click on the finish page now prints only the labels the receipt that was just saved created.
+  The save clears the session, so the old code printed nothing at all; the labels are now held before
+  the save and printed from that snapshot, and a press before the save saves first so the tags printed
+  are always the tags the save created.
+
+## 2026-12-08 - Print Label prints from the app on Shift-click
+
+- The finish page's **Print Label** button now has two routes. A plain click still opens the receiving
+  label in LABELVIEW; holding Shift prints the queued tags from `Module_LabelPrinting`, which draws the
+  label itself, so the tag no longer needs LABELVIEW installed or licensed.
+- `ViewModel_Receiving_Workflow` gained `PrintLabelsNativelyCommand`. It maps the saved session loads to
+  label values through `Helper_ReceivingLabelContent`, which follows the same rules the label-queue insert
+  uses (rounded quantity, date-only transaction date, `Nothing Entered` location, per-part "x of y"
+  counter), so a natively printed tag says what a LABELVIEW tag says.
+- A failed job reports the printer's own reason in the status bar instead of opening a dialog.
+- Tests: prints the queued tags, refuses an empty session, and reports a printer failure.
 
 ## 2026-12-07 - Print Master Label
 

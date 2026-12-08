@@ -122,17 +122,6 @@ public sealed class ViewModel_Receiving_StartNewEntryModeTests
             .Setup(service => service.GetViewModels<ViewModel_Receiving_EditMode>())
             .Returns(Array.Empty<ViewModel_Receiving_EditMode>());
 
-        var lotMarking = new Mock<IService_Tool_LotMarking>();
-        lotMarking
-            .Setup(service => service.GetEnabledPartsAsync())
-            .ReturnsAsync(
-                MTM_Receiving_Application.Module_Core.Models.Core.Model_Dao_Result_Factory.Success(
-                    new System.Collections.Generic.List<
-                        MTM_Receiving_Application.Module_ShipRec_Tools.Models.Model_Tool_LotMarkingScope
-                    >()
-                )
-            );
-
         return new ViewModel_Receiving_Workflow(
             workflow.Object,
             new Mock<IService_ErrorHandler>().Object,
@@ -144,7 +133,6 @@ public sealed class ViewModel_Receiving_StartNewEntryModeTests
             receivingSettings.Object,
             new Mock<IService_ReceivingLabelPathResolver>().Object,
             registry.Object,
-            lotMarking.Object,
             new Mock<IService_UserPreferences>().Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_Notification>().Object
