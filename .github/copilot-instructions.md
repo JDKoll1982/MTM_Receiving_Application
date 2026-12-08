@@ -151,6 +151,8 @@ Pause and ask via chat approval flow when a major assumption is needed, includin
 - Module_Core: shared infra/helpers/base services.
 - Module_Shared: shared views/viewmodels/models.
 - Module_Receiving: receiving workflow + labels.
+- Module_LabelPrinting: prints labels from the app's own layouts (one sub-module per label under
+  `Labels/`), so a label no longer needs LABELVIEW.
 - Module_Reconciliation: Receiving Validator — one-day location reconciliation against Infor Visual transfers.
 - Module_Dunnage: dunnage workflow.
 - Module_Reporting: reporting.
