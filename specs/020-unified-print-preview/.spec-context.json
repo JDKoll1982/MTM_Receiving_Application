@@ -1,0 +1,756 @@
+{
+  "workflow": "companion",
+  "specName": "Unified Print Preview",
+  "branch": "020-unified-print-preview",
+  "currentStep": "tasks",
+  "status": "ready-to-implement",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-08T18:26:36.802Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-08T18:33:51.810Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-08T18:34:26.066Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-08T19:16:08.265Z"
+    },
+    {
+      "step": "plan",
+      "substep": "research",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-08T19:15:54.721Z"
+    },
+    {
+      "step": "plan",
+      "substep": "design",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-08T19:15:55.096Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-08T19:16:24.696Z"
+    },
+    {
+      "step": "tasks",
+      "substep": "generate",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-08T19:24:49.550Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-08T19:24:51.906Z"
+    }
+  ],
+  "telemetryInstanceId": "",
+  "request": "Replace the application's print settings and preview setup app-wide with a single built-in print experience modelled on MTM_WIP's print preview, and remove the legacy Label Overlay because its replacement is proven.\n\nReference: C:\\Users\\jkoll\\source\\repos\\MTM_WIP (WinUI 3). Study MTM_WIP.Core\\Contracts\\IPrintPreviewLauncher.cs and IPrintSettingsEditor.cs, MTM_WIP.Core\\Models\\Model_PrintDocument.cs and Model_PrintOptions.cs, MTM_WIP.Shared\\Printing\\ViewModel_PrintPreview.cs, Window_PrintPreview.xaml(.cs), Service_PrintRenderer.cs, Service_PrintSettingsStore.cs, Options_PrintHostStorage.cs, Helper_Printers.cs, Service_ExcelExporter.cs, MTM_WIP\\Composition\\Service_PrintPreviewLauncher.cs and Service_PrintSettingsGateway.cs, MTM_WIP.Data\\Dao_Settings_Print.cs, MTM_WIP.Module_Settings\\View_PrintSettings.xaml with ViewModel_PrintSettings.cs, and MTM_WIP.Tests\\Printing\\*.\n\nDecisions already made by the owner (fixed requirements):\n1. Hybrid rendering. Not only labels print from this application (Module_ShipRec_Tools has transaction and book reports, and there are tool and dialog prints elsewhere). Keep the application's mm-exact GDI+ label drawing, and replace the preview window and settings experience app-wide with one WinUI 3 preview modelled on MTM_WIP's. Table-shaped documents may be rendered as that preview renders them; labels stay GDI+-drawn pages shown in the same window.\n2. Scope: every print surface moves to the new preview - label printing (receiving label, receiving mini label, master label, dunnage, dunnage mini, volvo), the reprint pages (receiving, dunnage, volvo), the legacy Label Overlay print and its card sheet, tool and dialog prints (lot marking, material availability board, material availability incoming and work-order dialogs, dunnage book preview, edit-mode report), and reporting PDFs (Module_Reporting\\Services\\Service_ReportingPdf.cs, currently QuestPDF).\n3. Remove the Label Overlay feature entirely: overlay screen, card sheet, its per-PC JSON settings store, its print pipeline, its action-bar entry, its settings-hub buttons, and its tests. Do not drop MySQL tables, columns or stored procedures without recording that as a separate, explicitly approved follow-up in the plan. Confirm first that the tag marking no longer depends on overlay data.\n4. No second printer dialog: the preview is the confirmation. Printer setup (tray, paper, copies, DEVMODE) is saved per print type and applied automatically, the way the overlay's saved tabs already work. Keep an optional Print setup action in the preview for exceptions.\n5. Settings are keyed by print type, not by label: at minimum \"normal labels\", \"mini labels\" (Zebra, no tray) and \"normal print paper\" (ShipRec transaction reports, the dunnage book, material availability sheets, reports). Define the print-type catalogue in one place.\n6. Settings storage: the settings core is the source of truth plus a local JSON mirror for last-used and offline use, merged most-recent-wins, per operator and per print type. Use the existing settings facade; flag any need for new MySQL stored procedures. Document migration of the existing per-label saved values.\n7. Preview features: printer list, orientation, zoom, page range (all / current / custom) with first, previous, next and last navigation, colour or grayscale toggle, column chooser with move up and move down, sort rows by a column, corrections column, and Export to Excel. Column chooser, sort, corrections and Excel export appear only for table-shaped print types, never on a label preview. ClosedXML is approved for the export.\n8. Settings UI in both places: a Printing settings page, per print type, with the saved device setup, page and orientation defaults and a Test print button, plus the in-preview controls that save what the operator used.\n9. Rollout: all of it in one change, with the tasks laid out in dependency-ordered waves so it can be built and verified incrementally.\n\nRepository rules that must hold: View -> ViewModel -> Service -> DAO -> Database with no DAO in a view model; x:Bind only; no business logic in .xaml.cs; MySQL writes through stored procedures; Infor Visual read-only; file-scoped namespaces; _camelCase and s_camelCase fields; Task methods end Async; no async void view-model methods; no implicit usings; type sizes from TypeRamp.xaml, spacing from Spacing.xaml, colours from theme or palette resources only; tests in xUnit with FluentAssertions named Method_ShouldResult_WhenCondition; the test project is not in the solution file, so validate with dotnet test on the test csproj; update each changed module's Documentation/Changes-and-Decisions/Change-Log.md with a fresh Last Updated line.\n\nDone means: the receiving label still prints exactly as verified against a real tag (same geometry, lot marking position, blue created-by line, scrap line and part-type caption), every listed print surface uses the new preview and print-type settings, the Label Overlay is gone, the solution and the test project build, and the test suite is green.",
+  "unattended": true,
+  "expectations": [
+    "Changing the fields, values or wording of any label or report beyond drawing the six labels from the application instead of LABELVIEW.",
+    "Redesigning queued label data, reprint history, or batch behaviour. Print scope is named and respected (FR-067, FR-068); the queue model itself is untouched.",
+    "Bringing the MainWindow footer label buttons into the preview. They open user-chosen LABELVIEW files and have no layout the application knows.",
+    "Changing LABELVIEW installation, its executable path setting, or any label path setting.",
+    "Dropping or altering overlay MySQL tables, columns or stored procedures.",
+    "Replacing `System.Drawing.Printing.PrintDocument` with `Microsoft.UI.Xaml.Printing.PrintDocument` and the `PrintManager` model. They are two different printing models, and the review's correction is that the WinUI model brings its own print UI, which is the second dialog this change removes. The deliberate choice is recorded in the plan's research notes.",
+    "A durable, searchable print-history screen backed by new database objects. The job or correlation identifier and the structured log entry are in scope (FR-073); durable history may follow if the operational need justifies the storage work.",
+    "Printing from a service, a scheduled job, or with no operator signed in.",
+    "Preserving the cut-out card sheet.",
+    "A second spreadsheet library beside ClosedXML.",
+    "Any change to application source code, database objects, printer configuration or label templates **in this run**: this amendment is a specification and planning update. Implementation work is recorded in `tasks.md` and stays unbuilt until it is started."
+  ],
+  "context": [
+    "area: Module_LabelPrinting label renderer, receiving label template, per-label print settings service",
+    "area: Module_Shared print helpers and Model_PrintSetup, Model_PrintDialogChoice, Model_PrintPreviewOutcome",
+    "area: Module_Receiving Label Overlay feature surface and receiving label content mapping",
+    "area: Module_Reprint, Module_Dunnage, Module_Volvo and shared master label print paths",
+    "area: Module_ShipRec_Tools, Module_Reporting and tool/dialog report print paths",
+    "area: Module_Settings.Core navigation hub, settings manifest and IService_SettingsCoreFacade",
+    "constraint: view to view model to service to data access layering, MySQL writes through stored procedures",
+    "constraint: x:Bind only, no business logic in code-behind, theme, type-ramp and spacing tokens, naming and async rules",
+    "constraint: tests xUnit with FluentAssertions named Method_ShouldResult_WhenCondition with TEST- data, and the test project is built and run on its own"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Every print action on the surfaces named in FR-002 MUST open the unified in-application preview before anything is sent to a printer.",
+      "tasks": [
+        "T058",
+        "T078",
+        "T079",
+        "T080",
+        "T082",
+        "T083",
+        "T084",
+        "T087",
+        "T088",
+        "T089",
+        "T090",
+        "T091",
+        "T081",
+        "T085",
+        "T086"
+      ]
+    },
+    "FR-002": {
+      "title": "The surfaces are exactly the receiving label, the receiving mini label, the master label, the dunnage label, the mini dunnage label, the Volvo label, the receiving reprint page, the dunnage reprint page, the Volvo reprint page, lot marking, the material availability board, the material availability incoming-details dialog, the material availability work-order-details dialog, the dunnage book preview, the edit-mode batch report, and the end-of-day report.",
+      "tasks": [
+        "T043",
+        "T044",
+        "T045",
+        "T078",
+        "T079",
+        "T080",
+        "T082",
+        "T089",
+        "T090",
+        "T091",
+        "T081",
+        "T085",
+        "T086"
+      ]
+    },
+    "FR-003": {
+      "title": "The preview MUST show the pages the printer will receive, produced from the same drawing or page layout code that sends them, so a page that spills or clips is visible before paper is spent.",
+      "tasks": "T005,T052,T054,T074"
+    },
+    "FR-004": {
+      "title": "The preview MUST provide first, previous, next and last page navigation and MUST show the current page and the total page count.",
+      "tasks": "T050,T054"
+    },
+    "FR-005": {
+      "title": "The preview MUST provide a zoom choice that includes fitting the page to the window.",
+      "tasks": "T050,T054"
+    },
+    "FR-006": {
+      "title": "The preview MUST list the printers installed on the machine and MUST select the saved printer for that print type when it opens.",
+      "tasks": "T054"
+    },
+    "FR-007": {
+      "title": "The preview MUST provide a portrait and landscape choice, opening on the saved orientation.",
+      "tasks": "T050,T054"
+    },
+    "FR-008": {
+      "title": "The preview MUST provide a colour and grayscale choice.",
+      "tasks": "T007,T054"
+    },
+    "FR-009": {
+      "title": "The preview MUST provide a page range of all pages, current page, or a custom range with a first and last page, and MUST refuse a custom range whose last page is before its first page or beyond the page count.",
+      "tasks": "T006,T051,T054"
+    },
+    "FR-010": {
+      "title": "`Print` MUST send the job to the chosen printer without opening a printer dialog of the application's own or the printer's own.",
+      "tasks": "T053,T057"
+    },
+    "FR-011": {
+      "title": "The preview MUST state the outcome when the job is sent, naming the printer, and MUST state the reason and offer another attempt when the job fails.",
+      "tasks": "T036,T054"
+    },
+    "FR-012": {
+      "title": "Closing the preview without printing MUST send nothing.",
+      "tasks": "T050,T053"
+    },
+    "FR-013": {
+      "title": "The preview MUST offer an optional `Print setup` action that opens the printer's setup for one job as the exception path, and that action MUST NOT appear on the ordinary `Print` path.",
+      "tasks": "T042,T053"
+    },
+    "FR-014": {
+      "title": "Exactly one preview window and one preview view model MUST exist, and every surface in FR-002 MUST open that one.",
+      "tasks": "T010,T013,T053,T056,T057"
+    },
+    "FR-015": {
+      "title": "The preview window MUST open centred on its owning window, be resizable, and carry the document title.",
+      "tasks": "T053,T055"
+    },
+    "FR-016": {
+      "title": "No surface may require a modifier key or a second action to reach the preview, and the hidden shift-click preview on the receiving finish page MUST be removed.",
+      "tasks": "T033,T037,T043"
+    },
+    "FR-017": {
+      "title": "No surface may open a browser or another external program to show the pages.",
+      "tasks": [
+        "T078",
+        "T079",
+        "T082",
+        "T083",
+        "T084",
+        "T081",
+        "T085",
+        "T086",
+        "T121"
+      ]
+    },
+    "FR-018": {
+      "title": "A job with no pages MUST be refused before the preview opens, with a message that says what is missing.",
+      "tasks": "T051"
+    },
+    "FR-019": {
+      "title": "The page count MUST be recalculated when a table's columns or sort order change it, and the shown page MUST stay within the new count.",
+      "tasks": "T071,T073,T076"
+    },
+    "FR-020": {
+      "title": "A label page MUST keep its existing drawn geometry, fonts, barcode, and element positions unchanged.",
+      "tasks": [
+        "T059",
+        "T101",
+        "T103",
+        "T105",
+        "T106",
+        "T108"
+      ]
+    },
+    "FR-021": {
+      "title": "The receiving label MUST print with the same geometry, lot-marking position, blue created-by line, scrap line and part-type caption as the tag verified on paper.",
+      "tasks": "T001,T059,T060,T064"
+    },
+    "FR-022": {
+      "title": "A label preview MUST NOT show a column list, a sort choice, a corrections option, or `Export to Excel`.",
+      "tasks": "T054,T061"
+    },
+    "FR-023": {
+      "title": "Each label surface in FR-002 MUST print from the application's own layout and MUST NOT launch LABELVIEW to produce the label.",
+      "tasks": [
+        "T091",
+        "T102",
+        "T104",
+        "T107",
+        "T109"
+      ]
+    },
+    "FR-024": {
+      "title": "The saved copies count MUST be applied to every page of a label job, held to the existing maximum of 50.",
+      "tasks": "T062,T064"
+    },
+    "FR-025": {
+      "title": "A label job MUST produce one page per tag, in the order the surface supplies the tags.",
+      "tasks": "T005,T062,T064"
+    },
+    "FR-026": {
+      "title": "A table print type MUST offer a column list with one visibility tick per column, a `Move up` action, and a `Move down` action.",
+      "tasks": "T007,T071,T076"
+    },
+    "FR-027": {
+      "title": "A table print type MUST offer a sort choice drawn from the visible columns.",
+      "tasks": "T007,T071,T076"
+    },
+    "FR-028": {
+      "title": "A table print type MUST offer a corrections option that appends an empty column for handwritten notes.",
+      "tasks": "T007,T071,T076"
+    },
+    "FR-029": {
+      "title": "A table print type MUST offer `Export to Excel`, and the workbook MUST contain the visible columns in their on-screen order and the rows currently shown, in the order shown.",
+      "tasks": "T072,T075"
+    },
+    "FR-030": {
+      "title": "The column list, sort, corrections and export MUST be available for table print types only, decided from the print-type catalogue and never by inspecting the content.",
+      "tasks": "T014,T061"
+    },
+    "FR-031": {
+      "title": "The last visible column MUST NOT be hideable.",
+      "tasks": "T007,T071,T076"
+    },
+    "FR-032": {
+      "title": "The export MUST use `ClosedXML`.",
+      "tasks": "T003,T072,T075,T077"
+    },
+    "FR-033": {
+      "title": "The print types MUST be defined once in one catalogue, and every surface, settings screen and test MUST read that one catalogue.",
+      "tasks": "T004,T014,T015"
+    },
+    "FR-034": {
+      "title": "The catalogue MUST contain at least `normal labels`, `mini labels` and `normal print paper`, and each entry MUST record its display name, whether it is label-shaped or table-shaped, its default page and orientation, and whether it uses a printer tray.",
+      "tasks": "T004,T014,T015"
+    },
+    "FR-035": {
+      "title": "`mini labels` MUST be the Zebra print type and MUST NOT apply a tray, even when a tray was saved against it.",
+      "tasks": [
+        "T014",
+        "T023",
+        "T102",
+        "T106"
+      ]
+    },
+    "FR-036": {
+      "title": "A print setup MUST be stored against a print type and an operator.",
+      "tasks": "T018,T023,T032"
+    },
+    "FR-037": {
+      "title": "The settings core MUST be the source of truth for a print setup, and a local JSON mirror MUST hold the last-used setup per operator and per print type so printing opens on the right printer when the settings core cannot be read.",
+      "tasks": "T016,T018,T023"
+    },
+    "FR-038": {
+      "title": "When both copies of a setup exist, the more recently written copy MUST win, and the winner MUST be written back to both.",
+      "tasks": "T011,T018,T023"
+    },
+    "FR-039": {
+      "title": "A setup saved from the preview MUST apply to the next job of that print type without the operator entering it again.",
+      "tasks": "T028,T031"
+    },
+    "FR-040": {
+      "title": "A print setup MUST be applied to the job only and MUST NOT write the printer's own saved defaults.",
+      "tasks": "T017,T031"
+    },
+    "FR-041": {
+      "title": "The settings area MUST provide a `Printing` page that lists every print type with its saved device setup, its page and orientation defaults, and a `Test print` action.",
+      "tasks": "T026,T065,T067,T068,T069,T070"
+    },
+    "FR-042": {
+      "title": "`Test print` MUST produce one page for the selected print type and report the outcome on the settings page.",
+      "tasks": "T066,T067,T069"
+    },
+    "FR-043": {
+      "title": "The in-preview controls MUST save what the operator used as that print type's setup.",
+      "tasks": "T065,T067"
+    },
+    "FR-044": {
+      "title": "Existing per-label print setups MUST be migrated to the print type that label now uses, and a target type that already holds a value MUST keep the more recently used value.",
+      "tasks": "T018,T023"
+    },
+    "FR-045": {
+      "title": "A stored setup that cannot be read MUST fall back to defaults and MUST NOT block printing.",
+      "tasks": "T016,T018,T023"
+    },
+    "FR-046": {
+      "title": "Every MySQL write needed by the settings work MUST go through a stored procedure, and any new procedure MUST be named in the plan.",
+      "tasks": "T026,T027"
+    },
+    "FR-047": {
+      "title": "The Label Overlay MUST be removed entirely: its window, dialog, advanced dialog, view model, services, helpers, models, print pipeline, tests, dependency-injection registrations, shell action-bar action, settings-hub buttons, settings keys, and manifest entries.",
+      "tasks": [
+        "T112",
+        "T113",
+        "T114",
+        "T115",
+        "T116",
+        "T117",
+        "T118",
+        "T119"
+      ]
+    },
+    "FR-048": {
+      "title": "The removal MUST be preceded by a check, recorded with the change, that no label, tag or lot-marking path reads overlay-produced data, because the receiving tag already prints the lot mark from the load's own shape and colour codes.",
+      "tasks": [
+        "T111",
+        "T120"
+      ]
+    },
+    "FR-049": {
+      "title": "This change MUST NOT drop or alter any MySQL table, column or stored procedure for the overlay, and that removal MUST be recorded as a separate follow-up for the owner to approve on its own.",
+      "tasks": [
+        "T114",
+        "T120"
+      ]
+    },
+    "FR-050": {
+      "title": "The cut-out card sheet and the overlay's tag-overlay output MUST NOT be carried into the new preview. That capability is retired, not moved.",
+      "tasks": [
+        "T113"
+      ]
+    },
+    "FR-051": {
+      "title": "The end-of-day report MUST be shown in the same preview and printed from it, and its saved PDF output MUST keep working.",
+      "tasks": [
+        "T080",
+        "T089"
+      ]
+    },
+    "FR-052": {
+      "title": "Previewing or printing MUST NOT change the data a surface prints.",
+      "tasks": "T052,T064"
+    },
+    "FR-053": {
+      "title": "The master label MUST keep its existing order of saving the rows before any page is sent.",
+      "tasks": [
+        "T045",
+        "T104"
+      ]
+    },
+    "FR-054": {
+      "title": "*(P-02)* Each surface in FR-002 MUST expose one print control. The control's primary action is the ordinary print, and its menu offers `Preview`, the mini label where the surface has one, and the LABELVIEW fallback where a label has no native layout yet.",
+      "tasks": [
+        "T033",
+        "T041",
+        "T042",
+        "T043",
+        "T110"
+      ]
+    },
+    "FR-055": {
+      "title": "*(P-02)* The print control MUST replace the pairs of buttons and the hidden modifier key on the receiving finish page, the reprint pages and the master label dialog, and MUST NOT remove the existing action labels `Print Label`, `Print Mini Label` or `Print Master Label` as they are worded for the operator.",
+      "tasks": "T043,T044,T045"
+    },
+    "FR-056": {
+      "title": "*(P-01)* The direct print path MUST apply the complete saved setup for the print type — printer, tray, paper, orientation, copies and the printer's own settings block — and MUST return the shared print-result model rather than reporting success on its own.",
+      "tasks": "T008,T028,T031"
+    },
+    "FR-057": {
+      "title": "*(P-03)* After a job is sent, the surface MUST offer `Print again`, which repeats that job's retained label data and the setup that was actually used, and MUST offer replacing a single damaged label without reprinting the batch.",
+      "tasks": "T034,T041"
+    },
+    "FR-058": {
+      "title": "*(P-03)* `Print again` MUST be distinct from the reprint page's batch operation and MUST NOT read the shared queue to decide what to print.",
+      "tasks": "T034,T041"
+    },
+    "FR-059": {
+      "title": "*(P-10)* One result strip MUST report a print outcome on every surface, covering success, cancellation and failure, and MUST name the printer and the count, offer `Print again`, and offer `Details` with the diagnostic text.",
+      "tasks": "T036,T041"
+    },
+    "FR-060": {
+      "title": "*(P-12)* Ctrl+P MUST run the surface's print control on the receiving finish page and the reprint pages, and the shortcut MUST be listed in settings and described in the printing help topic.",
+      "tasks": "T039,T040,T042,T069"
+    },
+    "FR-061": {
+      "title": "*(P-13)* One shared service MUST own printer discovery, printer validity, the paper and tray options a printer offers, the resolution of a saved selection against those options, and the application of a setup to a single job. The existing `Helper_PrinterDevMode` interop MUST be reused rather than duplicated.",
+      "tasks": "T009,T017,T024"
+    },
+    "FR-062": {
+      "title": "*(P-14)* Before a saved setup is applied, the printer MUST still exist and the saved settings block MUST apply to it. When either fails, the saved values MUST be kept, the failing setting MUST be named, and the operator MUST be offered `Reconfigure` or `Use printer defaults`.",
+      "tasks": "T017,T024,T029,T031"
+    },
+    "FR-063": {
+      "title": "*(P-14)* A stored setup MUST NOT be applied partially and MUST NOT cause a different printer to be chosen without the operator deciding it.",
+      "tasks": "T017,T024,T029,T031"
+    },
+    "FR-064": {
+      "title": "*(P-15)* Each print type MUST carry its own pre-print checks, covering required fields, barcode values that cannot be encoded, paper and tray support, orientation, the copy limit, and whether the rendered content fits the printable area.",
+      "tasks": "T020,T021,T025,T047"
+    },
+    "FR-065": {
+      "title": "*(P-15)* A failing check MUST refuse the job before it is sent, name what failed, and leave optional label fields optional.",
+      "tasks": "T020,T021,T025,T047"
+    },
+    "FR-066": {
+      "title": "*(P-15)* The operator MUST be shown a compact job summary — count, printer, paper, orientation and copies — before the job is sent.",
+      "tasks": "T008,T048,T049"
+    },
+    "FR-067": {
+      "title": "*(P-16)* Every surface MUST name the scope its print action uses â€” this receipt, the selected reprint batch, or the shared receiving queue â€” and MUST show the count beside that name.",
+      "tasks": [
+        "T033",
+        "T044",
+        "T090",
+        "T091",
+        "T093",
+        "T094",
+        "T095",
+        "T096"
+      ]
+    },
+    "FR-068": {
+      "title": "*(P-16)* No surface's print action may include rows outside its named scope, and printing MUST NOT clear queue rows or mark them as printed.",
+      "tasks": [
+        "T092",
+        "T095",
+        "T096"
+      ]
+    },
+    "FR-069": {
+      "title": "*(P-17)* Print preparation and spooling MUST NOT run on the UI thread, and MUST be cancellable so closing the preview stops it. UI updates MUST be marshalled back to the UI thread, and no WinUI control or dialog may be created or shown on a worker thread.",
+      "tasks": "T030,T031,T053"
+    },
+    "FR-070": {
+      "title": "*(P-18)* Each surface MUST hold one active-job state. While a job is being prepared or sent, the primary print action MUST be disabled or changed to show that state, and MUST be restored once the outcome is known.",
+      "tasks": "T035,T041"
+    },
+    "FR-071": {
+      "title": "*(P-18)* A submission whose outcome is uncertain MUST NOT be retried automatically; the operator MUST be asked before a second job is sent.",
+      "tasks": "T035,T041"
+    },
+    "FR-072": {
+      "title": "*(P-19)* Result wording MUST claim only what the application can know, reading as sent to the printer rather than printed, unless completion evidence exists.",
+      "tasks": "T012,T025,T036,T041"
+    },
+    "FR-073": {
+      "title": "*(P-19)* Every job MUST carry a job or correlation identifier in its result and in the structured log entry, together with the print type, label key and template revision, printer, copies, page count, operator and outcome.",
+      "tasks": "T008,T019,T022,T048"
+    },
+    "FR-074": {
+      "title": "*(P-20)* Every label layout MUST have a fixed sample payload and an automated check of page size, orientation, element bounds, barcode output and a reference rendering held with the template's tests.",
+      "tasks": [
+        "T059",
+        "T063",
+        "T097",
+        "T098",
+        "T099",
+        "T100",
+        "T101",
+        "T103",
+        "T105",
+        "T106",
+        "T108"
+      ]
+    },
+    "FR-075": {
+      "title": "*(P-20)* Every supported printer, driver and media combination MUST have a short physical acceptance checklist covering the correct tray, no clipped edges, readable text, a scannable barcode, the copy count and any cut lines.",
+      "tasks": [
+        "T122"
+      ]
+    },
+    "FR-076": {
+      "title": "*(P-21)* The print-type catalogue MUST record, for each label, its template revision, whether a native layout is ready, whether the LABELVIEW fallback is still offered, and which verification fixture proves it.",
+      "tasks": [
+        "T004",
+        "T014",
+        "T015",
+        "T110"
+      ]
+    },
+    "FR-077": {
+      "title": "*(P-21)* A label's LABELVIEW fallback MUST stay available until that label passes its data, visual and physical checks and its owner signs it off, and MUST be retired per label rather than for all labels at once.",
+      "tasks": [
+        "T015",
+        "T110",
+        "T122"
+      ]
+    },
+    "FR-078": {
+      "title": "*(P-11)* The preview and the printer MUST share the same layout code and the same printer-aware page calculations, including the printable area used to fit a label, so the page shown and the page printed cannot differ in clipping, scale or orientation.",
+      "tasks": "T002,T052,T073,T074"
+    },
+    "FR-079": {
+      "title": "*(P-04)* The misleading storage remark on the overlay settings model MUST be corrected as part of the removal, so no future reader is told the values live in a file when they live in the settings store.",
+      "tasks": [
+        "T011",
+        "T114",
+        "T120"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 68,
+    "projectedTasks": 48,
+    "scopeSignal": "larger",
+    "verdict": "oversized"
+  },
+  "intent": "Replace every print surface's preview and printer setup with one in-application preview keyed by print type, and remove the Label Overlay.",
+  "size": "oversized",
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/020-unified-print-preview --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  WARNING plan.md:254  `Module_ShipRec_Tools/ViewModels/ViewModel_Tool_MaterialAvailabilityBoard.cs` has no `:line`, so it is unverified (no-line) ·   WARNING plan.md:354  screen `printing` is not shown by any state: end the state it belongs to with `shows printing`, or leave it if it belongs to none (screen-not-shown) ·   0 error(s), 2 warning(s) · the plan has a states block that was not picked · the plan has a screens block that was not picked"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Render the preview from the job's own System.Drawing.Printing.PrintDocument under PreviewPrintController and send it under StandardPrintController",
+      "why": "parity between preview and print becomes structural instead of asserted, and the millimetre-exact GDI+ label drawing is untouched",
+      "rejected": "a second approximate renderer or a XAML visual tree, both of which let the shown page drift from the printed page",
+      "by": "agent",
+      "at": "2026-12-08T19:24:35.925Z"
+    },
+    {
+      "decision": "Keep System.Drawing.Printing and reject Microsoft.UI.Xaml.Printing.PrintDocument with PrintManager",
+      "why": "the WinUI model brings its own system print experience, which is the second dialog the change removes, and prints XAML rather than the fixed GDI+ label geometry",
+      "rejected": "the WinUI 3 printing sample model, adopted for being newer",
+      "by": "agent",
+      "at": "2026-12-08T19:24:35.925Z"
+    },
+    {
+      "decision": "Hoist the shared print stack ahead of the review's Phase 1 in the task list",
+      "why": "P-01's complete saved setup and P-02's catalogue-driven menu both read the print-type catalogue and the shared job-result model, so the review's Phase 1 as written cannot be built first",
+      "rejected": "building the catalogue and the result model twice, once per phase",
+      "by": "agent",
+      "at": "2026-12-08T19:24:35.925Z"
+    },
+    {
+      "decision": "Bind the print control's Preview action to the preview launcher as a nullable dependency",
+      "why": "US9 ships the one control before the window exists, so the menu entry is absent while no launcher is registered and appears on every host once US1 registers it, with no dead entry and no phase reordering",
+      "rejected": "reordering the review's sequence to build the window first, or a placeholder launcher implementation",
+      "by": "agent",
+      "at": "2026-12-08T19:24:35.925Z"
+    },
+    {
+      "decision": "Declare six join-point files rather than splitting them",
+      "why": "the DI registration, the settings manifest, two surface view models, the master-label dialog view model and the label catalogue are each edited by more than one phase; every edit is append-or-remove in a named section and the phases run in a fixed order",
+      "rejected": "per-phase partial registration and manifest files, which is scaffolding for one change",
+      "by": "agent",
+      "at": "2026-12-08T19:24:35.925Z"
+    },
+    {
+      "decision": "One setup store keyed by print type and operator, with a local JSON mirror carrying SavedAt for most-recent-wins",
+      "why": "the settings core stays the source of truth while printing still opens on the right printer when the core is unreachable",
+      "rejected": "a registry mirror, a second MySQL row per PC, or reusing appsettings.local.json",
+      "by": "agent",
+      "at": "2026-12-08T19:26:57.086Z"
+    },
+    {
+      "decision": "Keep IService_LabelPrintSettings as a label-key to print-type face over the one store",
+      "why": "the spec pins the existing contract and label surfaces address a setup by label key, while the store stays single",
+      "rejected": "deleting the pinned contract outright, or keeping two independent stores",
+      "by": "agent",
+      "at": "2026-12-08T19:26:57.086Z"
+    },
+    {
+      "decision": "Migrate legacy per-label setups to their print type and delete nothing",
+      "why": "the old rows are the audit trail of what moved and no destructive database work is approved in this change",
+      "rejected": "deleting the migrated rows after the copy",
+      "by": "agent",
+      "at": "2026-12-08T19:26:57.086Z"
+    },
+    {
+      "decision": "Apply colour or grayscale to the job and desaturate only the preview raster",
+      "why": "re-colouring the drawing would touch the verified label attributes for a preference",
+      "rejected": "drawing in grey inside the page handler, or hiding the choice on label types",
+      "by": "agent",
+      "at": "2026-12-08T19:26:57.086Z"
+    },
+    {
+      "decision": "Print again repeats the retained job and the queue panel shows three separate counts",
+      "why": "a repeat that reads the shared queue would pick up another operator rows, and one combined number is the ambiguity the scope work exists to remove",
+      "rejected": "re-deriving the job from the queue, or a single waiting count",
+      "by": "agent",
+      "at": "2026-12-08T19:26:57.086Z"
+    },
+    {
+      "decision": "No new stored procedure: settings writes reuse sp_SettingsCore_User_Upsert and reads reuse sp_SettingsCore_User_GetByCategory",
+      "why": "the existing facade already writes through the mediator and the per-user settings procedure",
+      "rejected": "a dedicated print-setup procedure and table",
+      "by": "agent",
+      "at": "2026-12-08T19:26:57.086Z"
+    },
+    {
+      "decision": "A table-shaped print document carries an ordered body of blocks, a text line, an image or a table, rather than only columns and rows.",
+      "why": "The receiving analytics report is a chart image and four summary lines with no table, and the dunnage book is a cover, a contents page and card sections; forcing either into columns and rows would change report content the spec forbids changing, and giving each its own renderer would create a second preview.",
+      "rejected": "Columns and rows plus an optional header block, which cannot express a contents page followed by card sections.",
+      "by": "agent",
+      "at": "2026-12-08T19:36:36.369Z"
+    },
+    {
+      "decision": "Both added tool prints convert with the other table surfaces, so the HTML page path goes entirely: Helper_PrintDocumentHtml, Helper_HtmlReportExport and the embedded WebView2 previews in the batch-report and dunnage-book dialogs are removed.",
+      "why": "FR-002 names both tools, so the helper loses its last production caller, and a WebView showing an HTML approximation beside the paginated window is the parity defect FR-003 and FR-014 exist to remove.",
+      "rejected": "Keeping the browser hand-off for the two tools, or leaving the helper and the embedded previews alive after their last print caller moved.",
+      "by": "agent",
+      "at": "2026-12-08T19:36:36.369Z"
+    },
+    {
+      "decision": "Both added surfaces print as normal print paper; the print type decides paper, printer and which controls appear, and the document decides what is drawn.",
+      "why": "That is the spec's own surface-to-type mapping and it keeps the catalogue at three entries, so the setup store and the Printing settings page are unchanged by the amendment.",
+      "rejected": "Adding a fourth print type for composed reports, which would add a settings row and a setup key for no operational difference.",
+      "by": "agent",
+      "at": "2026-12-08T19:36:36.369Z"
+    },
+    {
+      "decision": "Waive the mediator deviation for the four shared print contracts with a named owner and an expiry date",
+      "why": "The constitution requires documented waivers with expiration; the preview holds state across many operator actions and the print job is long and cancellable",
+      "rejected": "Wrapping every print action in a MediatR command, which still leaves PrintDocument outside the handler",
+      "by": "agent",
+      "at": "2026-12-08T19:49:13.953Z"
+    },
+    {
+      "decision": "Carry the per-print-type required fields and barcode rules as one rule table in plan.md, one entry per print type",
+      "why": "FR-064 delegates the rules to the plan so no surface keeps its own copy",
+      "rejected": "A rule list per surface, which is the drift FR-064 removes",
+      "by": "agent",
+      "at": "2026-12-08T19:49:13.953Z"
+    },
+    {
+      "decision": "Split the dunnage and Volvo reprint pages: T091 gives them the control and scope now, T107 and T109 move their print action to the launcher after T105 and T108",
+      "why": "Their native layouts do not exist until Phase 11, so printing them through the launcher in Phase 9 was not possible",
+      "rejected": "Moving T091 whole into Phase 11, which would leave US6 claiming all eighteen surfaces early",
+      "by": "agent",
+      "at": "2026-12-08T19:49:13.953Z"
+    },
+    {
+      "decision": "Repurpose T047 as the FR-052 immutability test and keep the rules test in Foundational T025",
+      "why": "T047 duplicated the rules test and the logger test file was claimed by two phases",
+      "rejected": "Keeping both tests, which proves one behaviour twice under two owners",
+      "by": "agent",
+      "at": "2026-12-08T19:49:13.953Z"
+    },
+    {
+      "decision": "Seed the Printing.Migration.Completed guard as a fourth manifest row in T026",
+      "why": "The plan requires the guard and no task created it",
+      "rejected": "Writing the guard from the migration service alone, which leaves the key outside the defaults manifest",
+      "by": "agent",
+      "at": "2026-12-08T19:49:13.953Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Refreshed plan, research, data model, contracts and tasks to clear the analyze findings",
+      "key_finding": "The constitution waiver needed an owner and an expiry, and the FR-064 per-print-type rule table did not exist in the plan"
+    },
+    "tasks": {
+      "summary": "Task list refreshed for the analyze findings; 127 tasks stay sequential and dependency ordered",
+      "key_finding": "The overlay removal and the modifier-key removal each needed the code-behind that holds the handler, and the dunnage and Volvo reprint print action had to split across US6 and US5"
+    }
+  },
+  "approach": "One rule table per print type in the plan; SC-004 split between type and document; overlay call sites and modifier handlers named by file and line; dunnage and Volvo reprint paths split across US6 and US5.",
+  "concerns": [
+    {
+      "note": "Delivery schedule and receiving analytics also print through Helper_PrintDocumentHtml but FR-002 does not name them, so they keep the browser hand-off; converting them is a separate decision."
+    },
+    {
+      "note": "The Printing settings screen is reached from the settings hub, not from a print job, so it is shown by no state in the plan's job lifecycle."
+    },
+    {
+      "note": "This .spec-context.json was truncated to five bytes at 2026-12-08T19:23Z by a file-system probe during the tasks step and rebuilt from spec.md, plan.md, research.md and the run trace (.trace.jsonl). History before the tasks start is reconstructed from the trace's write boundaries, not preserved verbatim; expectations are re-derived from the amended Non-goals, so the pre-amendment 'print work items not named by the owner' entry is gone because the amendment now includes them."
+    },
+    {
+      "note": "During the tasks step the context file was truncated to five bytes and rebuilt by an automated repair. This run then restored the request verbatim, corrected the plan start and complete timestamps against the pre-corruption record and the trace, and re-added the six plan decisions the rebuild had dropped; the tasks.md phase headings were expanded from USn to User Story n so story traceability reads back."
+    },
+    {
+      "note": "Superseded: the delivery schedule and receiving analytics tools are named in FR-002 after the amendment and migrate with the other table surfaces, so the earlier concern that they keep the browser hand-off no longer applies."
+    },
+    {
+      "note": "spec.md User Story 6 still names seven surfaces and its Independent Test walks seven, while FR-002, SC-001, SC-002, SC-005 and verification step 4 now name eighteen: the delivery schedule and receiving analytics tool prints are covered by requirement and success criteria but by no user story, so tasks T081, T085 and T086 carry the US6 tag without story text behind it. Correcting the story would take a spec amendment."
+    }
+  ],
+  "amendments": [
+    {
+      "what": "FR-002 was amended to name eighteen surfaces: the delivery schedule tool print and the receiving analytics tool print joined the list, and SC-001, SC-002, SC-005 and verification step 4 were updated to eighteen.",
+      "why": "Two surfaces still handed HTML to a browser, which kept two print experiences alive; the amendment resolves the earlier concern rather than leaving them out.",
+      "replanned": true,
+      "by": "ai",
+      "at": "2026-12-08T19:36:36.449Z"
+    },
+    {
+      "what": "Folded the two review DOCX documents into the spec and let two analyze passes tighten it: 18 named surfaces, six named parity attributes, the SC-004 type/document split, a block-body print document, P-01-P-21 traceability, open decisions, phases and definition of done.",
+      "why": "The owner asked for an in-place amendment of the existing Print Unification spec rather than a new feature spec.",
+      "by": "you",
+      "replanned": true,
+      "at": "2026-12-08T19:58:30.638Z"
+    }
+  ]
+}
