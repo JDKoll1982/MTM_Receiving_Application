@@ -599,6 +599,7 @@ public class Service_InforVisualConnect : IService_InforVisual
             UnitOfMeasure = daoPart.PrimaryUom,
             RequiresQualityHold = false,
             QualityHoldRestrictionType = string.Empty,
+            ScrapType = daoPart.ScrapType,
         };
     }
 

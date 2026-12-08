@@ -1105,7 +1105,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             return;
         }
 
-        var launchResult = await _labelViewLauncher.LaunchLabelAsync(labelPath);
+        var launchResult = await _labelViewLauncher.LaunchOrFocusLabelAsync(labelPath);
         if (!launchResult.IsSuccess)
         {
             await _errorHandler.HandleDaoErrorAsync(launchResult, nameof(OpenLabelAsync));

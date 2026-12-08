@@ -48,6 +48,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!--  Batch banner: the saved batch, its parts, operator, skid count and reconciliation  -->
@@ -375,8 +376,47 @@
             </Grid>
         </Border>
 
+        <!--  Print actions: the labels this page just queued, printed from the application's own layout  -->
+        <Border
+            Grid.Row="3"
+            Padding="12"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource OverlayCornerRadius}"
+            Visibility="{x:Bind ViewModel.ShowsLabelPrintActions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Text="{x:Bind ViewModel.PrintQueuedLabelsCaption, Mode=OneWay}"
+                    TextWrapping="WrapWholeWords" />
+
+                <Button
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Click="OnPrintLabelClick"
+                    Content="Print Label"
+                    IsEnabled="{x:Bind ViewModel.CanPrintQueuedLabels, Mode=OneWay}"
+                    Style="{StaticResource AccentButtonStyle}" />
+
+                <Button
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Command="{x:Bind ViewModel.PrintMiniLabelCommand}"
+                    Content="Print Mini Label" />
+            </Grid>
+        </Border>
+
         <!--  Bottom Footer  -->
-        <Grid Grid.Row="3" ColumnSpacing="12">
+        <Grid Grid.Row="4" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />

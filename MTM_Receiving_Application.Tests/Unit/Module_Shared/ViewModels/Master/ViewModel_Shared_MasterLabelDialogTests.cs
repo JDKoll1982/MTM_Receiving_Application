@@ -98,7 +98,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
         var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
         labelViewLauncher
-            .Setup(service => service.LaunchLabelAsync(It.IsAny<string>()))
+            .Setup(service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
         var rows = new[]
@@ -139,7 +139,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
             Times.Once
         );
         labelViewLauncher.Verify(
-            service => service.LaunchLabelAsync("C:\\labels\\master.lbl"),
+            service => service.LaunchOrFocusLabelAsync("C:\\labels\\master.lbl"),
             Times.Once
         );
     }
@@ -175,7 +175,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
             Times.Once
         );
         labelViewLauncher.Verify(
-            service => service.LaunchLabelAsync(It.IsAny<string>()),
+            service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()),
             Times.Never
         );
         viewModel.StatusMessage.Should().Contain("Saved 1 master label(s)");
@@ -200,7 +200,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
         var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
         labelViewLauncher
-            .Setup(service => service.LaunchLabelAsync(It.IsAny<string>()))
+            .Setup(service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
         var viewModel = CreateViewModel(
@@ -223,7 +223,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
             Times.Once
         );
         labelViewLauncher.Verify(
-            service => service.LaunchLabelAsync(It.IsAny<string>()),
+            service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()),
             Times.Once
         );
     }
@@ -263,7 +263,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
         var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
         labelViewLauncher
-            .Setup(service => service.LaunchLabelAsync(It.IsAny<string>()))
+            .Setup(service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
         var viewModel = CreateViewModel(
@@ -289,7 +289,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
             Times.Once
         );
         labelViewLauncher.Verify(
-            service => service.LaunchLabelAsync("C:\\labels\\master.lbl"),
+            service => service.LaunchOrFocusLabelAsync("C:\\labels\\master.lbl"),
             Times.Once
         );
     }
@@ -305,7 +305,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
         var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
         labelViewLauncher
-            .Setup(service => service.LaunchLabelAsync(It.IsAny<string>()))
+            .Setup(service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
         const string path = "C:\\labels\\configured-master.lbl";
@@ -320,7 +320,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
 
         await viewModel.SaveAndPrintCommand.ExecuteAsync(null);
 
-        labelViewLauncher.Verify(service => service.LaunchLabelAsync(path), Times.Once);
+        labelViewLauncher.Verify(service => service.LaunchOrFocusLabelAsync(path), Times.Once);
     }
 
     private static Model_MasterLabelSourceRow CreateRow(

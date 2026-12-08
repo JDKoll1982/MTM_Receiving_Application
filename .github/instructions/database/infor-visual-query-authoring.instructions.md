@@ -233,7 +233,8 @@ SELECT
     (COALESCE(ps.QTY_ON_HAND, 0) - COALESCE(ps.QTY_COMMITTED, 0)) AS AvailableQty,
     ps.SITE_ID                                                  AS DefaultSite,
     ps.STATUS                                                   AS PartStatus,
-    p.PRODUCT_CODE                                              AS ProductLine
+    p.PRODUCT_CODE                                              AS ProductLine,
+    p.USER_8                                                    AS ScrapType
 FROM dbo.PART p
 LEFT JOIN dbo.PART_SITE ps ON p.ID = ps.PART_ID
 WHERE p.ID = @PartNumber;
@@ -243,6 +244,8 @@ WHERE p.ID = @PartNumber;
 
 - `COALESCE(column, 0)` for nullable numeric columns — `PART_SITE` rows may be absent.
 - `LEFT JOIN` used because a part may not have a `PART_SITE` row.
+- `p.USER_8` is a free-form part field; the receiving label prints it as the scrap type, and the DAO
+  reads the column defensively so an older database without it still returns the part.
 
 ---
 

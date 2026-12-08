@@ -18,7 +18,8 @@ SELECT
     ps.SITE_ID AS DefaultSite,
     COALESCE(ps.PRIMARY_LOC_ID, fallback.LocationId, '') AS DefaultLocationId,
     ps.STATUS AS PartStatus,
-    p.PRODUCT_CODE AS ProductLine
+    p.PRODUCT_CODE AS ProductLine,
+    p.USER_8 AS ScrapType
 FROM dbo.PART p
 LEFT JOIN dbo.PART_SITE ps ON p.ID = ps.PART_ID AND ps.SITE_ID = '002'
 OUTER APPLY
@@ -48,3 +49,4 @@ WHERE p.ID = @PartNumber;
 -- - DefaultSite: Default site for this part
 -- - PartStatus: Part status (e.g., ACTIVE, OBSOLETE)
 -- - ProductLine: Product line designation
+-- - ScrapType: The part's USER_8 free-form value, printed as the receiving label's scrap type

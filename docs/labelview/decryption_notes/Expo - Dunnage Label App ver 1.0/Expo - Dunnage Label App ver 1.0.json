@@ -1,0 +1,1815 @@
+{
+  "source": "C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\docs\\labelview\\label_files\\8.5x11_Landscape\\Expo - Dunnage Label App ver 1.0.lbl",
+  "labelViewVersion": "LABELVIEW 2022 - Pro",
+  "fontFamily": "Arial",
+  "size": {
+    "unit": "0.01 mm",
+    "width": 27940,
+    "height": 21590,
+    "widthMillimeters": 279.4,
+    "heightMillimeters": 215.9,
+    "widthInches": 11,
+    "heightInches": 8.5
+  },
+  "printer": {
+    "name": "\\\\mtmanu-dc01\\Receiving Printer Expo",
+    "driver": null,
+    "address": "172.20.21.23_3"
+  },
+  "dataSources": [
+    {
+      "name": "Receiving Application",
+      "connectionString": "Type=ODBC;DSN=Receiving Application;Name=Receiving Application;Options=0",
+      "query": "SELECT [id],[load_uuid],[part_id],[dunnage_type_name],[quantity],[quantity_type],[po_number],[received_date],[user_id],[employee_number],[location],[part_skid_sequence],[part_skid_total],[created_at],[udc1],[udc2],[udc3],[udc4] FROM [dunnage_label_data]"
+    },
+    {
+      "name": "MTM Receiving Application",
+      "connectionString": "Type=ODBC;DSN=MTM Receiving Application;Name=MTM Receiving Application;Options=0",
+      "query": "SELECT [part_id],[dunnage_type_name],[quantity],[quantity_type],[po_number],[received_date],[user_id],[part_skid_sequence],[part_skid_total] FROM [dunnage_label_data]"
+    },
+    {
+      "name": "Receiving Test",
+      "connectionString": "Type=ODBC;DSN=Receiving Test;Name=Receiving Test;Options=0",
+      "query": "SELECT [id],[load_uuid],[part_id],[dunnage_type_id],[dunnage_type_name],[dunnage_type_icon],[quantity],[quantity_type],[po_number],[received_date],[user_id],[employee_number],[location],[label_number],[is_reprint],[part_skid_sequence],[part_skid_total],[created_at],[udc1],[udc2],[udc3],[udc4],[udc5],[udc6],[udc7],[udc8],[udc9],[udc10] FROM [dunnage_label_data]"
+    }
+  ],
+  "variables": [
+    {
+      "name": "udc6",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "location",
+      "formula": null,
+      "samples": [
+        "CS-01"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "udc5",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "quantity_type",
+      "formula": null,
+      "samples": [
+        "Crates",
+        "Gallons"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "quantity",
+      "formula": null,
+      "samples": [
+        "6.00",
+        "55.00"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "load_uuid",
+      "formula": "udc_name_6",
+      "samples": [
+        "39d90f4b-1a3b-48dd-826a-fe8f21627f2c",
+        "06da4eb6-d68f-4b8d-a4a8-5a348e8aec6d"
+      ],
+      "formulas": [
+        {
+          "name": "udc_name_6",
+          "expression": null,
+          "references": [],
+          "samples": []
+        },
+        {
+          "name": "HeaderFormula",
+          "expression": "if({udc_name_1} = \u0022Label Text\u0022, {udc_value_1},  if({udc_name_2} = \u0022Label Text\u0022, {udc_value_2},    if({udc_name_3} = \u0022Label Text\u0022, {udc_value_3},      if({udc_name_4} = \u0022Label Text\u0022, {udc_value_4},        if({udc_name_5} = \u0022Label Text\u0022, {udc_value_5},          if({udc_name_6} = \u0022Label Text\u0022, {udc_value_6},            if({udc_name_7} = \u0022Label Text\u0022, {udc_value_7},              if({udc_name_8} = \u0022Label Text\u0022, {udc_value_8},                if({udc_name_9} = \u0022Label Text\u0022, {udc_value_9},                  if({udc_name_10} = \u0022Label Text\u0022, {udc_value_10}, {part_id} )                )              )            )          )        )      )    )  ))",
+          "references": [
+            "udc_name_1",
+            "udc_value_1",
+            "udc_name_2",
+            "udc_value_2",
+            "udc_name_3",
+            "udc_value_3",
+            "udc_name_4",
+            "udc_value_4",
+            "udc_name_5",
+            "udc_value_5",
+            "udc_name_6",
+            "udc_value_6",
+            "udc_name_7",
+            "udc_value_7",
+            "udc_name_8",
+            "udc_value_8",
+            "udc_name_9",
+            "udc_value_9",
+            "udc_name_10",
+            "udc_value_10",
+            "part_id"
+          ],
+          "samples": [
+            "Tall IM Foldable",
+            "Draw Lube 47"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part_id",
+      "formula": "part_inventory_status",
+      "samples": [
+        "Tall IM Foldable",
+        "Draw Lube 47"
+      ],
+      "formulas": [
+        {
+          "name": "part_inventory_status",
+          "expression": null,
+          "references": [],
+          "samples": []
+        },
+        {
+          "name": "inventory_status_string",
+          "expression": "if(or({part_inventory_status} = \u0022Adjust In\u0022, or({part_inventory_status} = \u0022Receive In\u0022, {part_inventory_status} = \u0022WIP\u0022)), if({part_inventory_status} = \u0022WIP\u0022, \u0022This MUST be Inventoried into WIP\u0022, \u0022This MUST be Inventoried into VISUAL\u0022), \u0022\u0022)",
+          "references": [
+            "part_inventory_status"
+          ],
+          "samples": []
+        }
+      ]
+    },
+    {
+      "name": "udc4",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "employee_number",
+      "formula": "employee_string",
+      "samples": [
+        "6229",
+        "5834"
+      ],
+      "formulas": [
+        {
+          "name": "employee_string",
+          "expression": "\u0022Tag Created By: \u0022 \u0026 {employee_number} ",
+          "references": [
+            "employee_number"
+          ],
+          "samples": [
+            "Tag Created By: 6229",
+            "Tag Created By: 5834"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "user_id",
+      "formula": null,
+      "samples": [
+        "jkoll",
+        "ssnyder"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "udc3",
+      "formula": null,
+      "samples": [
+        "50"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "udc2",
+      "formula": null,
+      "samples": [
+        "48",
+        "55"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "dunnage_type_icon",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "dunnage_type_id",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "udc1",
+      "formula": null,
+      "samples": [
+        "45",
+        "Gallons"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "part_skid_total",
+      "formula": "label_#_string",
+      "samples": [],
+      "formulas": [
+        {
+          "name": "label_#_string",
+          "expression": "\u0022Label: \u0022 \u0026 {part_skid_sequence} \u0026 \u0022 of \u0022 \u0026 {part_skid_total} ",
+          "references": [
+            "part_skid_sequence",
+            "part_skid_total"
+          ],
+          "samples": [
+            "Label: 1 of 3",
+            "Label: 1 of 1"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part_skid_sequence",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "po_number",
+      "formula": "POFiller",
+      "samples": [
+        "Customer Supplied",
+        "PO-073424"
+      ],
+      "formulas": [
+        {
+          "name": "POFiller",
+          "expression": "if(find({po_number} , \u0022Return\u0022, 1) , {po_number} , if(find({po_number} , \u0022PO-\u0022, 1) , {po_number} , \u0022PO-\u0022 \u0026 {po_number} ) )  ",
+          "references": [
+            "po_number"
+          ],
+          "samples": [
+            "PO-Customer Supplied",
+            "PO-073424"
+          ]
+        },
+        {
+          "name": "PONumber",
+          "expression": "\u0022PO Number: \u0022 \u0026 {POFiller}",
+          "references": [
+            "POFiller"
+          ],
+          "samples": [
+            "PO Number: PO-Customer Supplied",
+            "PO Number: PO-073424"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "id",
+      "formula": null,
+      "samples": [
+        "216",
+        "183"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "created_at",
+      "formula": "date_string",
+      "samples": [
+        "12/4/2026 9:30:56 A",
+        "12/3/2026 12:39:48 PM",
+        "12/4/2026 9:30:56 AM"
+      ],
+      "formulas": [
+        {
+          "name": "date_string",
+          "expression": "\u0022Date: \u0022 \u0026 {created_at} ",
+          "references": [
+            "created_at"
+          ],
+          "samples": [
+            "Date: 12/4/2026 9:30:56 AM",
+            "Date: 12/3/2026 12:39:48 PM"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dunnage_type_name",
+      "formula": "dunnage_type_string",
+      "samples": [
+        "Plastic Dunnage",
+        "Oils \u0026 Lubricants"
+      ],
+      "formulas": [
+        {
+          "name": "dunnage_type_string",
+          "expression": "{dunnage_type_name} \u0026 \u0022 Tag\u0022",
+          "references": [
+            "dunnage_type_name"
+          ],
+          "samples": [
+            "Plastic Dunnage Tag",
+            "Oils \u0026 Lubricants Tag"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "label_number",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "udc10",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "udc9",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "udc8",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "is_reprint",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "udc7",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    }
+  ],
+  "formulas": [
+    {
+      "name": "location_string",
+      "variable": null,
+      "expression": "\u0022Location: \u0022 \u0026 {location} ",
+      "references": [
+        "location"
+      ],
+      "samples": [
+        "Location: CS-01",
+        "Location: RECV"
+      ]
+    },
+    {
+      "name": "quantity_string",
+      "variable": null,
+      "expression": "{quantity_type} \u0026\u0022: \u0022 \u0026 Ceil({quantity} ) ",
+      "references": [
+        "quantity_type",
+        "quantity"
+      ],
+      "samples": [
+        "Crates: 6",
+        "Gallons: 55"
+      ]
+    },
+    {
+      "name": "udc_name_6",
+      "variable": "load_uuid",
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "HeaderFormula",
+      "variable": "load_uuid",
+      "expression": "if({udc_name_1} = \u0022Label Text\u0022, {udc_value_1},  if({udc_name_2} = \u0022Label Text\u0022, {udc_value_2},    if({udc_name_3} = \u0022Label Text\u0022, {udc_value_3},      if({udc_name_4} = \u0022Label Text\u0022, {udc_value_4},        if({udc_name_5} = \u0022Label Text\u0022, {udc_value_5},          if({udc_name_6} = \u0022Label Text\u0022, {udc_value_6},            if({udc_name_7} = \u0022Label Text\u0022, {udc_value_7},              if({udc_name_8} = \u0022Label Text\u0022, {udc_value_8},                if({udc_name_9} = \u0022Label Text\u0022, {udc_value_9},                  if({udc_name_10} = \u0022Label Text\u0022, {udc_value_10}, {part_id} )                )              )            )          )        )      )    )  ))",
+      "references": [
+        "udc_name_1",
+        "udc_value_1",
+        "udc_name_2",
+        "udc_value_2",
+        "udc_name_3",
+        "udc_value_3",
+        "udc_name_4",
+        "udc_value_4",
+        "udc_name_5",
+        "udc_value_5",
+        "udc_name_6",
+        "udc_value_6",
+        "udc_name_7",
+        "udc_value_7",
+        "udc_name_8",
+        "udc_value_8",
+        "udc_name_9",
+        "udc_value_9",
+        "udc_name_10",
+        "udc_value_10",
+        "part_id"
+      ],
+      "samples": [
+        "Tall IM Foldable",
+        "Draw Lube 47"
+      ]
+    },
+    {
+      "name": "udc_name_1",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "Length",
+        "Quantity Type"
+      ]
+    },
+    {
+      "name": "udc_string_1",
+      "variable": null,
+      "expression": "if(or(search({udc_value_1} , \u0022Walled\u0022, 1) , or(search({udc_value_2} , \u0022Walled\u0022, 1) , or(search({udc_value_3} , \u0022Walled\u0022, 1) , search({udc_value_4} , \u0022Walled\u0022, 1) ))) , if(or(search({udc_value_1} , \u0022Single\u0022, 1)  , or(search({udc_value_2} , \u0022Single\u0022, 1)  , or(search({udc_value_3} , \u0022Single\u0022, 1)  , search({udc_value_4} , \u0022Single\u0022, 1) ))) , \u0022\u0022, \u0022\u0022) , if(or(search({udc_name_2}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_2} = \u0022Label Text\u0022, {udc_name_2} \u0026 \u0022: \u0022 \u0026 {udc_value_2} = \u0022: \u0022)), \u0022\u0022, {udc_name_2} \u0026 \u0022: \u0022 \u0026 {udc_value_2})) ",
+      "references": [
+        "udc_value_1",
+        "udc_value_2",
+        "udc_value_3",
+        "udc_value_4",
+        "udc_name_2"
+      ],
+      "samples": [
+        "Length: 45",
+        "Quantity Type: Gallons"
+      ]
+    },
+    {
+      "name": "udc_value_1",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "45",
+        "Gallons"
+      ]
+    },
+    {
+      "name": "udc_string_2",
+      "variable": null,
+      "expression": "if(or(search({udc_value_1} , \u0022Walled\u0022, 1) , or(search({udc_value_2} , \u0022Walled\u0022, 1) , or(search({udc_value_3} , \u0022Walled\u0022, 1) , search({udc_value_4} , \u0022Walled\u0022, 1) ))) , if(or(search({udc_value_1} , \u0022Single\u0022, 1)  , or(search({udc_value_2} , \u0022Single\u0022, 1)  , or(search({udc_value_3} , \u0022Single\u0022, 1)  , search({udc_value_4} , \u0022Single\u0022, 1) ))) , \u0022\u0022, \u0022\u0022) , if(or(search({udc_name_4}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_4} = \u0022Label Text\u0022, {udc_name_4} \u0026 \u0022: \u0022 \u0026 {udc_value_4} = \u0022: \u0022)), \u0022\u0022, {udc_name_4} \u0026 \u0022: \u0022 \u0026 {udc_value_4})) ",
+      "references": [
+        "udc_value_1",
+        "udc_value_2",
+        "udc_value_3",
+        "udc_value_4",
+        "udc_name_4"
+      ],
+      "samples": [
+        "Width: 48",
+        "Quantity Amount: 55"
+      ]
+    },
+    {
+      "name": "udc_value_2",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "48",
+        "55"
+      ]
+    },
+    {
+      "name": "udc_string_3",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "Depth: 50"
+      ]
+    },
+    {
+      "name": "udc_value_3",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "50"
+      ]
+    },
+    {
+      "name": "udc_string_4",
+      "variable": null,
+      "expression": "if(or(search({udc_value_1} , \u0022Walled\u0022, 1) , or(search({udc_value_2} , \u0022Walled\u0022, 1) , or(search({udc_value_3} , \u0022Walled\u0022, 1) , search({udc_value_4} , \u0022Walled\u0022, 1) ))) , if(or(search({udc_value_1} , \u0022Single\u0022, 1)  , or(search({udc_value_2} , \u0022Single\u0022, 1)  , or(search({udc_value_3} , \u0022Single\u0022, 1)  , search({udc_value_4} , \u0022Single\u0022, 1) ))) , \u0022Single Walled\u0022, \u0022Double Walled\u0022) , \u0022\u0022) ",
+      "references": [
+        "udc_value_1",
+        "udc_value_2",
+        "udc_value_3",
+        "udc_value_4"
+      ],
+      "samples": []
+    },
+    {
+      "name": "udc_value_4",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "ThicknessFormula",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "udc_name_4",
+      "variable": null,
+      "expression": "if(or(search({udc_value_1} , \u0022Walled\u0022, 1) , or(search({udc_value_2} , \u0022Walled\u0022, 1) , or(search({udc_value_3} , \u0022Walled\u0022, 1) , search({udc_value_4} , \u0022Walled\u0022, 1) ))) , if(or(search({udc_value_1} , \u0022Single\u0022, 1)  , or(search({udc_value_2} , \u0022Single\u0022, 1)  , or(search({udc_value_3} , \u0022Single\u0022, 1)  , search({udc_value_4} , \u0022Single\u0022, 1) ))) , \u0022\u0022, \u0022\u0022) , if(or(search({udc_name_3}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_3} = \u0022Label Text\u0022, {udc_name_3} \u0026 \u0022: \u0022 \u0026 {udc_value_3} = \u0022: \u0022)), \u0022\u0022, {udc_name_3} \u0026 \u0022: \u0022 \u0026 {udc_value_3})) ",
+      "references": [
+        "udc_value_1",
+        "udc_value_2",
+        "udc_value_3",
+        "udc_value_4",
+        "udc_name_3"
+      ],
+      "samples": [
+        "Customer",
+        "Receiving Application",
+        "view_dunnage_label_data"
+      ]
+    },
+    {
+      "name": "udc_name_3",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "Depth",
+        "Receiving Application",
+        "view_dunnage_label_data"
+      ]
+    },
+    {
+      "name": "udc_name_2",
+      "variable": null,
+      "expression": "if(or(search({udc_value_1} , \u0022Walled\u0022, 1) , or(search({udc_value_2} , \u0022Walled\u0022, 1) , or(search({udc_value_3} , \u0022Walled\u0022, 1) , search({udc_value_4} , \u0022Walled\u0022, 1) ))) , if(or(search({udc_value_1} , \u0022Single\u0022, 1)  , or(search({udc_value_2} , \u0022Single\u0022, 1)  , or(search({udc_value_3} , \u0022Single\u0022, 1)  , search({udc_value_4} , \u0022Single\u0022, 1) ))) , \u0022\u0022, \u0022\u0022) , if(or(search({udc_name_1}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_1} = \u0022Label Text\u0022, {udc_name_1} \u0026 \u0022: \u0022 \u0026 {udc_value_1} = \u0022: \u0022)), \u0022\u0022, {udc_name_1} \u0026 \u0022: \u0022 \u0026 {udc_value_1})) ",
+      "references": [
+        "udc_value_1",
+        "udc_value_2",
+        "udc_value_3",
+        "udc_value_4",
+        "udc_name_1"
+      ],
+      "samples": [
+        "Width",
+        "Quantity Amount",
+        "Receiving Application"
+      ]
+    },
+    {
+      "name": "udc_name_5",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "udc_string_5",
+      "variable": null,
+      "expression": "if(or(search({udc_name_5}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_5} = \u0022Label Text\u0022, {udc_name_5} \u0026 \u0022: \u0022 \u0026 {udc_value_5} = \u0022: \u0022)), \u0022\u0022, {udc_name_5} \u0026 \u0022: \u0022 \u0026 {udc_value_5})",
+      "references": [
+        "udc_name_5",
+        "udc_value_5"
+      ],
+      "samples": []
+    },
+    {
+      "name": "udc_value_5",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "Receiving Test",
+        "view_dunnage_label_data",
+        "udc5"
+      ]
+    },
+    {
+      "name": "udc_value_6",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "udc_string_6",
+      "variable": null,
+      "expression": "if(or(search({udc_name_6}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_6} = \u0022Label Text\u0022, {udc_name_6} \u0026 \u0022: \u0022 \u0026 {udc_value_6} = \u0022: \u0022)), \u0022\u0022, {udc_name_6} \u0026 \u0022: \u0022 \u0026 {udc_value_6})",
+      "references": [
+        "udc_name_6",
+        "udc_value_6"
+      ],
+      "samples": []
+    },
+    {
+      "name": "udc_name_7",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "udc_string_7",
+      "variable": null,
+      "expression": "if(or(search({udc_name_7}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_7} = \u0022Label Text\u0022, {udc_name_7} \u0026 \u0022: \u0022 \u0026 {udc_value_7} = \u0022: \u0022)), \u0022\u0022, {udc_name_7} \u0026 \u0022: \u0022 \u0026 {udc_value_7})",
+      "references": [
+        "udc_name_7",
+        "udc_value_7"
+      ],
+      "samples": []
+    },
+    {
+      "name": "udc_value_7",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "Receiving Test",
+        "view_dunnage_label_data",
+        "udc7"
+      ]
+    },
+    {
+      "name": "udc_name_8",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "udc_string_8",
+      "variable": null,
+      "expression": "if(or(search({udc_name_8}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_8} = \u0022Label Text\u0022, {udc_name_8} \u0026 \u0022: \u0022 \u0026 {udc_value_8} = \u0022: \u0022)), \u0022\u0022, {udc_name_8} \u0026 \u0022: \u0022 \u0026 {udc_value_8})",
+      "references": [
+        "udc_name_8",
+        "udc_value_8"
+      ],
+      "samples": []
+    },
+    {
+      "name": "udc_value_8",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "Receiving Test",
+        "view_dunnage_label_data",
+        "udc8"
+      ]
+    },
+    {
+      "name": "udc_name_9",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "udc_string_9",
+      "variable": null,
+      "expression": "if(or(search({udc_name_9}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_9} = \u0022Label Text\u0022, {udc_name_9} \u0026 \u0022: \u0022 \u0026 {udc_value_9} = \u0022: \u0022)), \u0022\u0022, {udc_name_9} \u0026 \u0022: \u0022 \u0026 {udc_value_9})",
+      "references": [
+        "udc_name_9",
+        "udc_value_9"
+      ],
+      "samples": []
+    },
+    {
+      "name": "udc_value_9",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "Receiving Test",
+        "view_dunnage_label_data",
+        "udc9"
+      ]
+    },
+    {
+      "name": "udc_name_10",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "udc_string_10",
+      "variable": null,
+      "expression": "if(or(search({udc_name_10}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_10} = \u0022Label Text\u0022, {udc_name_10} \u0026 \u0022: \u0022 \u0026 {udc_value_10} = \u0022: \u0022)), \u0022\u0022, {udc_name_10} \u0026 \u0022: \u0022 \u0026 {udc_value_10})",
+      "references": [
+        "udc_name_10",
+        "udc_value_10"
+      ],
+      "samples": []
+    },
+    {
+      "name": "udc_value_10",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "Receiving Test",
+        "view_dunnage_label_data",
+        "udc10"
+      ]
+    },
+    {
+      "name": "part_inventory_status",
+      "variable": "part_id",
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "inventory_status_string",
+      "variable": "part_id",
+      "expression": "if(or({part_inventory_status} = \u0022Adjust In\u0022, or({part_inventory_status} = \u0022Receive In\u0022, {part_inventory_status} = \u0022WIP\u0022)), if({part_inventory_status} = \u0022WIP\u0022, \u0022This MUST be Inventoried into WIP\u0022, \u0022This MUST be Inventoried into VISUAL\u0022), \u0022\u0022)",
+      "references": [
+        "part_inventory_status"
+      ],
+      "samples": []
+    },
+    {
+      "name": "non_inventory_status_string",
+      "variable": null,
+      "expression": "if(or({part_inventory_status} = \u0022Adjust In\u0022, or({part_inventory_status} = \u0022Receive In\u0022, {part_inventory_status} = \u0022WIP\u0022) ) , \u0022\u0022, \u0022This does NOT need to be Inventoried\u0022) ",
+      "references": [
+        "part_inventory_status"
+      ],
+      "samples": [
+        "This does NOT need to be Inventoried"
+      ]
+    },
+    {
+      "name": "employee_string",
+      "variable": "employee_number",
+      "expression": "\u0022Tag Created By: \u0022 \u0026 {employee_number} ",
+      "references": [
+        "employee_number"
+      ],
+      "samples": [
+        "Tag Created By: 6229",
+        "Tag Created By: 5834"
+      ]
+    },
+    {
+      "name": "label_#_string",
+      "variable": "part_skid_total",
+      "expression": "\u0022Label: \u0022 \u0026 {part_skid_sequence} \u0026 \u0022 of \u0022 \u0026 {part_skid_total} ",
+      "references": [
+        "part_skid_sequence",
+        "part_skid_total"
+      ],
+      "samples": [
+        "Label: 1 of 3",
+        "Label: 1 of 1"
+      ]
+    },
+    {
+      "name": "POFiller",
+      "variable": "po_number",
+      "expression": "if(find({po_number} , \u0022Return\u0022, 1) , {po_number} , if(find({po_number} , \u0022PO-\u0022, 1) , {po_number} , \u0022PO-\u0022 \u0026 {po_number} ) )  ",
+      "references": [
+        "po_number"
+      ],
+      "samples": [
+        "PO-Customer Supplied",
+        "PO-073424"
+      ]
+    },
+    {
+      "name": "PONumber",
+      "variable": "po_number",
+      "expression": "\u0022PO Number: \u0022 \u0026 {POFiller}",
+      "references": [
+        "POFiller"
+      ],
+      "samples": [
+        "PO Number: PO-Customer Supplied",
+        "PO Number: PO-073424"
+      ]
+    },
+    {
+      "name": "date_string",
+      "variable": "created_at",
+      "expression": "\u0022Date: \u0022 \u0026 {created_at} ",
+      "references": [
+        "created_at"
+      ],
+      "samples": [
+        "Date: 12/4/2026 9:30:56 AM",
+        "Date: 12/3/2026 12:39:48 PM"
+      ]
+    },
+    {
+      "name": "dunnage_type_string",
+      "variable": "dunnage_type_name",
+      "expression": "{dunnage_type_name} \u0026 \u0022 Tag\u0022",
+      "references": [
+        "dunnage_type_name"
+      ],
+      "samples": [
+        "Plastic Dunnage Tag",
+        "Oils \u0026 Lubricants Tag"
+      ]
+    }
+  ],
+  "form": {
+    "title": "Form",
+    "width": 450,
+    "height": 300,
+    "fontName": "Segoe UI",
+    "fontSize": 12,
+    "fields": [
+      {
+        "name": "TextInputControl1",
+        "label": "Label Line 1: ",
+        "variable": "Part Number / Line 1",
+        "element": "TextInputControl",
+        "tabIndex": 1,
+        "left": 5,
+        "top": 5,
+        "width": 429,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl2",
+        "label": "Label Line 2: ",
+        "variable": "Quantity / Line 2",
+        "element": "TextInputControl",
+        "tabIndex": 2,
+        "left": 5,
+        "top": 29,
+        "width": 429,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl2_Copy",
+        "label": "PO Number: ",
+        "variable": "PO Number",
+        "element": "TextInputControl",
+        "tabIndex": 3,
+        "left": 5,
+        "top": 53,
+        "width": 429,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl2_Copy1",
+        "label": "Employee ID: ",
+        "variable": "Employee",
+        "element": "TextInputControl",
+        "tabIndex": 4,
+        "left": 5,
+        "top": 76,
+        "width": 429,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl2_Copy2",
+        "label": "Duplicates: ",
+        "variable": "Duplicates",
+        "element": "TextInputControl",
+        "tabIndex": 5,
+        "left": 5,
+        "top": 100,
+        "width": 429,
+        "height": 22
+      }
+    ]
+  },
+  "objects": [
+    {
+      "name": "Inventory Status Textbox",
+      "kind": "text",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 315,
+        "top": 15037,
+        "right": 27668,
+        "bottom": 16708,
+        "width": 27353,
+        "height": 1671,
+        "leftMillimeters": 3.15,
+        "topMillimeters": 150.37,
+        "widthMillimeters": 273.53,
+        "heightMillimeters": 16.71
+      },
+      "corners": {
+        "left": 315,
+        "top": 15037,
+        "right": 27668,
+        "bottom": 16708
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 34,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 22.515,
+        "top": 2.712,
+        "right": 24.956,
+        "bottom": 3.797
+      }
+    },
+    {
+      "name": "Text1",
+      "kind": "text",
+      "content": null,
+      "variable": "ThicknessFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 373,
+        "top": 16894,
+        "right": 13772,
+        "bottom": 21448,
+        "width": 13399,
+        "height": 4554,
+        "leftMillimeters": 3.73,
+        "topMillimeters": 168.94,
+        "widthMillimeters": 133.99,
+        "heightMillimeters": 45.54
+      },
+      "corners": {
+        "left": 373,
+        "top": 16894,
+        "right": 13772,
+        "bottom": 21448
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 100,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 2.712,
+        "right": 91.144,
+        "bottom": 14.646
+      }
+    },
+    {
+      "name": "UDC1 Textbox",
+      "kind": "text",
+      "content": "Length: 45",
+      "variable": "udc_string_1",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 445,
+        "top": 17059,
+        "right": 13442,
+        "bottom": 18009,
+        "width": 12997,
+        "height": 950,
+        "leftMillimeters": 4.45,
+        "topMillimeters": 170.59,
+        "widthMillimeters": 129.97,
+        "heightMillimeters": 9.5
+      },
+      "corners": {
+        "left": 445,
+        "top": 17059,
+        "right": 13442,
+        "bottom": 18009
+      },
+      "formulaExpression": "if(or(search({udc_value_1} , \u0022Walled\u0022, 1) , or(search({udc_value_2} , \u0022Walled\u0022, 1) , or(search({udc_value_3} , \u0022Walled\u0022, 1) , search({udc_value_4} , \u0022Walled\u0022, 1) ))) , if(or(search({udc_value_1} , \u0022Single\u0022, 1)  , or(search({udc_value_2} , \u0022Single\u0022, 1)  , or(search({udc_value_3} , \u0022Single\u0022, 1)  , search({udc_value_4} , \u0022Single\u0022, 1) ))) , \u0022\u0022, \u0022\u0022) , if(or(search({udc_name_2}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_2} = \u0022Label Text\u0022, {udc_name_2} \u0026 \u0022: \u0022 \u0026 {udc_value_2} = \u0022: \u0022)), \u0022\u0022, {udc_name_2} \u0026 \u0022: \u0022 \u0026 {udc_value_2})) ",
+      "formulaReferences": [
+        "udc_value_1",
+        "udc_value_2",
+        "udc_value_3",
+        "udc_value_4",
+        "udc_name_2"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 22,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 1.085,
+        "top": 1.085,
+        "right": 87.889,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "ODC3 Textbox",
+      "kind": "text",
+      "content": "Depth: 50",
+      "variable": "udc_string_3",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 445,
+        "top": 19182,
+        "right": 13442,
+        "bottom": 20132,
+        "width": 12997,
+        "height": 950,
+        "leftMillimeters": 4.45,
+        "topMillimeters": 191.82,
+        "widthMillimeters": 129.97,
+        "heightMillimeters": 9.5
+      },
+      "corners": {
+        "left": 445,
+        "top": 19182,
+        "right": 13442,
+        "bottom": 20132
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 22,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.814,
+        "top": 0.814,
+        "right": 92.229,
+        "bottom": 1.627
+      }
+    },
+    {
+      "name": "ODC2 Textbox",
+      "kind": "text",
+      "content": "Width: 48",
+      "variable": "udc_string_2",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "right",
+      "verticallyCentered": false,
+      "box": {
+        "left": 445,
+        "top": 18120,
+        "right": 13442,
+        "bottom": 19070,
+        "width": 12997,
+        "height": 950,
+        "leftMillimeters": 4.45,
+        "topMillimeters": 181.2,
+        "widthMillimeters": 129.97,
+        "heightMillimeters": 9.5
+      },
+      "corners": {
+        "left": 445,
+        "top": 18120,
+        "right": 13442,
+        "bottom": 19070
+      },
+      "formulaExpression": "if(or(search({udc_value_1} , \u0022Walled\u0022, 1) , or(search({udc_value_2} , \u0022Walled\u0022, 1) , or(search({udc_value_3} , \u0022Walled\u0022, 1) , search({udc_value_4} , \u0022Walled\u0022, 1) ))) , if(or(search({udc_value_1} , \u0022Single\u0022, 1)  , or(search({udc_value_2} , \u0022Single\u0022, 1)  , or(search({udc_value_3} , \u0022Single\u0022, 1)  , search({udc_value_4} , \u0022Single\u0022, 1) ))) , \u0022\u0022, \u0022\u0022) , if(or(search({udc_name_4}, \u0022Customer\u0022, 1) \u003E 0, or({udc_name_4} = \u0022Label Text\u0022, {udc_name_4} \u0026 \u0022: \u0022 \u0026 {udc_value_4} = \u0022: \u0022)), \u0022\u0022, {udc_name_4} \u0026 \u0022: \u0022 \u0026 {udc_value_4})) ",
+      "formulaReferences": [
+        "udc_value_1",
+        "udc_value_2",
+        "udc_value_3",
+        "udc_value_4",
+        "udc_name_4"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 22,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 1.085,
+        "top": 0.814,
+        "right": 92.772,
+        "bottom": 1.627
+      }
+    },
+    {
+      "name": "ODC4 Textbox",
+      "kind": "text",
+      "content": null,
+      "variable": "udc_string_4",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 445,
+        "top": 20246,
+        "right": 13442,
+        "bottom": 21196,
+        "width": 12997,
+        "height": 950,
+        "leftMillimeters": 4.45,
+        "topMillimeters": 202.46,
+        "widthMillimeters": 129.97,
+        "heightMillimeters": 9.5
+      },
+      "corners": {
+        "left": 445,
+        "top": 20246,
+        "right": 13442,
+        "bottom": 21196
+      },
+      "formulaExpression": "if(or(search({udc_value_1} , \u0022Walled\u0022, 1) , or(search({udc_value_2} , \u0022Walled\u0022, 1) , or(search({udc_value_3} , \u0022Walled\u0022, 1) , search({udc_value_4} , \u0022Walled\u0022, 1) ))) , if(or(search({udc_value_1} , \u0022Single\u0022, 1)  , or(search({udc_value_2} , \u0022Single\u0022, 1)  , or(search({udc_value_3} , \u0022Single\u0022, 1)  , search({udc_value_4} , \u0022Single\u0022, 1) ))) , \u0022Single Walled\u0022, \u0022Double Walled\u0022) , \u0022\u0022) ",
+      "formulaReferences": [
+        "udc_value_1",
+        "udc_value_2",
+        "udc_value_3",
+        "udc_value_4"
+      ],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": true,
+      "measuredInset": null
+    },
+    {
+      "name": "Quantity Textbox",
+      "kind": "text",
+      "content": "Crates: 6",
+      "variable": "quantity_string",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 74,
+        "top": 11468,
+        "right": 27940,
+        "bottom": 15087,
+        "width": 27866,
+        "height": 3619,
+        "leftMillimeters": 0.74,
+        "topMillimeters": 114.68,
+        "widthMillimeters": 278.66,
+        "heightMillimeters": 36.19
+      },
+      "corners": {
+        "left": 74,
+        "top": 11468,
+        "right": 27940,
+        "bottom": 15087
+      },
+      "formulaExpression": "{quantity_type} \u0026\u0022: \u0022 \u0026 Ceil({quantity} ) ",
+      "formulaReferences": [
+        "quantity_type",
+        "quantity"
+      ],
+      "inputSamples": [
+        "quantity_type=Crates",
+        "quantity_type=Gallons",
+        "quantity=6.00",
+        "quantity=55.00"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 74,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 80.294,
+        "top": 7.052,
+        "right": 80.294,
+        "bottom": 7.866
+      }
+    },
+    {
+      "name": "HeaderText",
+      "kind": "text",
+      "content": "Tall IM Foldable",
+      "variable": "HeaderFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 0,
+        "top": 6330,
+        "right": 27927,
+        "bottom": 11519,
+        "width": 27927,
+        "height": 5189,
+        "leftMillimeters": 0,
+        "topMillimeters": 63.3,
+        "widthMillimeters": 279.27,
+        "heightMillimeters": 51.89
+      },
+      "corners": {
+        "left": 0,
+        "top": 6330,
+        "right": 27927,
+        "bottom": 11519
+      },
+      "formulaExpression": "if({udc_name_1} = \u0022Label Text\u0022, {udc_value_1},  if({udc_name_2} = \u0022Label Text\u0022, {udc_value_2},    if({udc_name_3} = \u0022Label Text\u0022, {udc_value_3},      if({udc_name_4} = \u0022Label Text\u0022, {udc_value_4},        if({udc_name_5} = \u0022Label Text\u0022, {udc_value_5},          if({udc_name_6} = \u0022Label Text\u0022, {udc_value_6},            if({udc_name_7} = \u0022Label Text\u0022, {udc_value_7},              if({udc_name_8} = \u0022Label Text\u0022, {udc_value_8},                if({udc_name_9} = \u0022Label Text\u0022, {udc_value_9},                  if({udc_name_10} = \u0022Label Text\u0022, {udc_value_10}, {part_id} )                )              )            )          )        )      )    )  ))",
+      "formulaReferences": [
+        "udc_name_1",
+        "udc_value_1",
+        "udc_name_2",
+        "udc_value_2",
+        "udc_name_3",
+        "udc_value_3",
+        "udc_name_4",
+        "udc_value_4",
+        "udc_name_5",
+        "udc_value_5",
+        "udc_name_6",
+        "udc_value_6",
+        "udc_name_7",
+        "udc_value_7",
+        "udc_name_8",
+        "udc_value_8",
+        "udc_name_9",
+        "udc_value_9",
+        "udc_name_10",
+        "udc_value_10",
+        "part_id"
+      ],
+      "inputSamples": [
+        "part_id=Tall IM Foldable",
+        "part_id=Draw Lube 47"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 97,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 2.713,
+        "top": 11.663,
+        "right": 3.526,
+        "bottom": 12.205
+      }
+    },
+    {
+      "name": "WeldImage",
+      "kind": "image",
+      "content": null,
+      "variable": null,
+      "imagePath": "X:\\Shipping\\Labels - Labelview\\SharedData\\Images\\MTM_Logo.png",
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": true,
+      "box": {
+        "left": 22847,
+        "top": 1260,
+        "right": 27927,
+        "bottom": 3800,
+        "width": 5080,
+        "height": 2540,
+        "leftMillimeters": 228.47,
+        "topMillimeters": 12.6,
+        "widthMillimeters": 50.8,
+        "heightMillimeters": 25.4
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "NormalLabelHeader",
+      "kind": "text",
+      "content": "Manitowoc Tool and Manufacturing",
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 5080,
+        "top": 1176,
+        "right": 22847,
+        "bottom": 2532,
+        "width": 17767,
+        "height": 1356,
+        "leftMillimeters": 50.8,
+        "topMillimeters": 11.76,
+        "widthMillimeters": 177.67,
+        "heightMillimeters": 13.56
+      },
+      "corners": {
+        "left": 5080,
+        "top": 1176,
+        "right": 22847,
+        "bottom": 2532
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 30,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 1.085,
+        "top": 1.899,
+        "right": 1.628,
+        "bottom": 2.441
+      }
+    },
+    {
+      "name": "Image1",
+      "kind": "image",
+      "content": null,
+      "variable": null,
+      "imagePath": "C:\\Users\\receiving\\Downloads\\MTM_Logo-Rev_100H.png",
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": true,
+      "box": {
+        "left": 0,
+        "top": 1270,
+        "right": 5080,
+        "bottom": 3810,
+        "width": 5080,
+        "height": 2540,
+        "leftMillimeters": 0,
+        "topMillimeters": 12.7,
+        "widthMillimeters": 50.8,
+        "heightMillimeters": 25.4
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "NormalLabelTagText",
+      "kind": "text",
+      "content": "Plastic Dunnage Tag",
+      "variable": "dunnage_type_string",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 5001,
+        "top": 2530,
+        "right": 22768,
+        "bottom": 5093,
+        "width": 17767,
+        "height": 2563,
+        "leftMillimeters": 50.01,
+        "topMillimeters": 25.3,
+        "widthMillimeters": 177.67,
+        "heightMillimeters": 25.63
+      },
+      "corners": {
+        "left": 5001,
+        "top": 2530,
+        "right": 22768,
+        "bottom": 5093
+      },
+      "formulaExpression": "{dunnage_type_name} \u0026 \u0022 Tag\u0022",
+      "formulaReferences": [
+        "dunnage_type_name"
+      ],
+      "inputSamples": [
+        "dunnage_type_name=Plastic Dunnage",
+        "dunnage_type_name=Oils \u0026 Lubricants"
+      ],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 50,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 2.984,
+        "top": 5.153,
+        "right": 3.255,
+        "bottom": 2.441
+      }
+    },
+    {
+      "name": "Line2",
+      "kind": "line",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 0,
+        "top": 16657,
+        "right": 27940,
+        "bottom": 16707,
+        "width": 27940,
+        "height": 50,
+        "leftMillimeters": 0,
+        "topMillimeters": 166.57,
+        "widthMillimeters": 279.4,
+        "heightMillimeters": 0.5
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "Line1",
+      "kind": "line",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 61,
+        "top": 15037,
+        "right": 28001,
+        "bottom": 15087,
+        "width": 27940,
+        "height": 50,
+        "leftMillimeters": 0.61,
+        "topMillimeters": 150.37,
+        "widthMillimeters": 279.4,
+        "heightMillimeters": 0.5
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "Employee Textbox",
+      "kind": "text",
+      "content": "Tag Created By: 6229",
+      "variable": "employee_string",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 14308,
+        "top": 19223,
+        "right": 27305,
+        "bottom": 20112,
+        "width": 12997,
+        "height": 889,
+        "leftMillimeters": 143.08,
+        "topMillimeters": 192.23,
+        "widthMillimeters": 129.97,
+        "heightMillimeters": 8.89
+      },
+      "corners": {
+        "left": 14308,
+        "top": 19223,
+        "right": 27305,
+        "bottom": 20112
+      },
+      "formulaExpression": "\u0022Tag Created By: \u0022 \u0026 {employee_number} ",
+      "formulaReferences": [
+        "employee_number"
+      ],
+      "inputSamples": [
+        "employee_number=6229",
+        "employee_number=5834"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 21,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 50.455,
+        "top": 0.542,
+        "right": 0,
+        "bottom": 1.627
+      }
+    },
+    {
+      "name": "Date Textbox",
+      "kind": "text",
+      "content": "Date: 12/4/2026 9:30:56 AM",
+      "variable": "date_string",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 14308,
+        "top": 18120,
+        "right": 27305,
+        "bottom": 19009,
+        "width": 12997,
+        "height": 889,
+        "leftMillimeters": 143.08,
+        "topMillimeters": 181.2,
+        "widthMillimeters": 129.97,
+        "heightMillimeters": 8.89
+      },
+      "corners": {
+        "left": 14308,
+        "top": 18120,
+        "right": 27305,
+        "bottom": 19009
+      },
+      "formulaExpression": "\u0022Date: \u0022 \u0026 {created_at} ",
+      "formulaReferences": [
+        "created_at"
+      ],
+      "inputSamples": [
+        "created_at=12/4/2026 9:30:56 A",
+        "created_at=12/3/2026 12:39:48 PM",
+        "created_at=12/4/2026 9:30:56 AM"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 21,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 31.466,
+        "top": 0.542,
+        "right": 1.628,
+        "bottom": 1.356
+      }
+    },
+    {
+      "name": "Label Number Textbox",
+      "kind": "text",
+      "content": "Label: 1 of 3",
+      "variable": "label_#_string",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 14308,
+        "top": 20307,
+        "right": 27305,
+        "bottom": 21196,
+        "width": 12997,
+        "height": 889,
+        "leftMillimeters": 143.08,
+        "topMillimeters": 203.07,
+        "widthMillimeters": 129.97,
+        "heightMillimeters": 8.89
+      },
+      "corners": {
+        "left": 14308,
+        "top": 20307,
+        "right": 27305,
+        "bottom": 21196
+      },
+      "formulaExpression": "\u0022Label: \u0022 \u0026 {part_skid_sequence} \u0026 \u0022 of \u0022 \u0026 {part_skid_total} ",
+      "formulaReferences": [
+        "part_skid_sequence",
+        "part_skid_total"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 21,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 85.448,
+        "top": 0.542,
+        "right": 0,
+        "bottom": 1.627
+      }
+    },
+    {
+      "name": "PO Textbox",
+      "kind": "text",
+      "content": "PO Number: PO-Customer Supplied",
+      "variable": "PONumber",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 14308,
+        "top": 17059,
+        "right": 27305,
+        "bottom": 17948,
+        "width": 12997,
+        "height": 889,
+        "leftMillimeters": 143.08,
+        "topMillimeters": 170.59,
+        "widthMillimeters": 129.97,
+        "heightMillimeters": 8.89
+      },
+      "corners": {
+        "left": 14308,
+        "top": 17059,
+        "right": 27305,
+        "bottom": 17948
+      },
+      "formulaExpression": "\u0022PO Number: \u0022 \u0026 {POFiller}",
+      "formulaReferences": [
+        "POFiller"
+      ],
+      "inputSamples": [
+        "po_number=Customer Supplied",
+        "po_number=PO-073424"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 20,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.814,
+        "top": 1.085,
+        "right": 1.356,
+        "bottom": 1.356
+      }
+    },
+    {
+      "name": "Line3",
+      "kind": "line",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 86,
+        "top": 11468,
+        "right": 28026,
+        "bottom": 11518,
+        "width": 27940,
+        "height": 50,
+        "leftMillimeters": 0.86,
+        "topMillimeters": 114.68,
+        "widthMillimeters": 279.4,
+        "heightMillimeters": 0.5
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "Not Inventoried",
+      "kind": "text",
+      "content": "This does NOT need to be Inventoried",
+      "variable": "non_inventory_status_string",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 315,
+        "top": 15037,
+        "right": 27668,
+        "bottom": 16708,
+        "width": 27353,
+        "height": 1671,
+        "leftMillimeters": 3.15,
+        "topMillimeters": 150.37,
+        "widthMillimeters": 273.53,
+        "heightMillimeters": 16.71
+      },
+      "corners": null,
+      "formulaExpression": "if(or({part_inventory_status} = \u0022Adjust In\u0022, or({part_inventory_status} = \u0022Receive In\u0022, {part_inventory_status} = \u0022WIP\u0022) ) , \u0022\u0022, \u0022This does NOT need to be Inventoried\u0022) ",
+      "formulaReferences": [
+        "part_inventory_status"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 34,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 22.515,
+        "top": 2.712,
+        "right": 24.956,
+        "bottom": 3.797
+      }
+    },
+    {
+      "name": "Line5",
+      "kind": "line",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 14056,
+        "top": 16683,
+        "right": 14106,
+        "bottom": 21615,
+        "width": 50,
+        "height": 4932,
+        "leftMillimeters": 140.56,
+        "topMillimeters": 166.83,
+        "widthMillimeters": 0.5,
+        "heightMillimeters": 49.32
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    }
+  ]
+}

@@ -4,6 +4,8 @@ using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
+using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
+using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
@@ -302,7 +304,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
             .ReturnsAsync(@"C:\LabelView\LabelView.exe");
         launcher.Setup(service => service.IsLabelFilePathValid(labelPath)).Returns(true);
         launcher
-            .Setup(service => service.LaunchLabelAsync(labelPath))
+            .Setup(service => service.LaunchOrFocusLabelAsync(labelPath))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
         var labelPathResolver = new Mock<IService_ReceivingLabelPathResolver>();
@@ -316,7 +318,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
 
         await viewModel.PrintLabelsCommand.ExecuteAsync(null);
 
-        launcher.Verify(service => service.LaunchLabelAsync(labelPath), Times.Once);
+        launcher.Verify(service => service.LaunchOrFocusLabelAsync(labelPath), Times.Once);
     }
 
     [Fact]
@@ -348,7 +350,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
             service => service.NavigateToSettingsPageAsync(It.IsAny<Type>()),
             Times.Once
         );
-        launcher.Verify(service => service.LaunchLabelAsync(It.IsAny<string>()), Times.Never);
+        launcher.Verify(service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()), Times.Never);
     }
 
     [Fact]
@@ -375,6 +377,201 @@ public sealed class ViewModel_Receiving_WorkflowTests
         viewModel.CanPrintLabels.Should().BeFalse();
     }
 
+    [Fact]
+    public async Task PrintLabelsNativelyCommand_ShouldPrintTheQueuedTags_WhenTheServiceIsAvailable()
+    {
+        var workflow = CreateWorkflowMock();
+        var session = new Model_ReceivingSession
+        {
+            Loads = new List<Model_ReceivingLoad> { new() { PartID = "TEST-961614" } },
+        };
+        workflow.SetupGet(service => service.CurrentSession).Returns(session);
+
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        labelPrinting
+            .Setup(service =>
+                service.PreviewReceivingLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_ReceivingLabelContent>>(),
+                    It.IsAny<IntPtr>()
+                )
+            )
+            .ReturnsAsync(Model_LabelPrintResult.Printed(1));
+
+        var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
+        SaveReceipt(workflow, session);
+
+        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+
+        labelPrinting.Verify(
+            service =>
+                service.PreviewReceivingLabelsAsync(
+                    It.Is<IReadOnlyList<Model_ReceivingLabelContent>>(tags =>
+                        tags.Count == 1 && tags[0].PartId == "TEST-961614"
+                    ),
+                    It.IsAny<IntPtr>()
+                ),
+            Times.Once
+        );
+    }
+
+    [Fact]
+    public async Task PrintLabelsNativelyCommand_ShouldPrintOnlyTheSavedTags_WhenTheSessionHoldsMoreLoadsAfterTheSave()
+    {
+        var workflow = CreateWorkflowMock();
+        var session = new Model_ReceivingSession
+        {
+            Loads = new List<Model_ReceivingLoad> { new() { PartID = "TEST-SAVED" } },
+        };
+        workflow.SetupGet(service => service.CurrentSession).Returns(session);
+
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        labelPrinting
+            .Setup(service =>
+                service.PreviewReceivingLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_ReceivingLabelContent>>(),
+                    It.IsAny<IntPtr>()
+                )
+            )
+            .ReturnsAsync(Model_LabelPrintResult.Printed(1));
+
+        var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
+        SaveReceipt(workflow, session);
+
+        // A load entered afterwards was never part of the receipt that was just saved.
+        session.Loads.Add(new Model_ReceivingLoad { PartID = "TEST-NOT-SAVED" });
+
+        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+
+        labelPrinting.Verify(
+            service =>
+                service.PreviewReceivingLabelsAsync(
+                    It.Is<IReadOnlyList<Model_ReceivingLabelContent>>(tags =>
+                        tags.Count == 1 && tags[0].PartId == "TEST-SAVED"
+                    ),
+                    It.IsAny<IntPtr>()
+                ),
+            Times.Once
+        );
+    }
+
+    [Fact]
+    public async Task PrintLabelsNativelyCommand_ShouldNotPrint_WhenTheSessionHoldsNoLoads()
+    {
+        var workflow = CreateWorkflowMock();
+        workflow
+            .SetupGet(service => service.CurrentSession)
+            .Returns(new Model_ReceivingSession { Loads = [] });
+
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
+
+        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+
+        labelPrinting.Verify(
+            service =>
+                service.PreviewReceivingLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_ReceivingLabelContent>>(),
+                    It.IsAny<IntPtr>()
+                ),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    public async Task PrintLabelsNativelyCommand_ShouldNotPrint_WhenTheSaveQueuedNoLabels()
+    {
+        var workflow = CreateWorkflowMock();
+        var session = new Model_ReceivingSession
+        {
+            Loads = new List<Model_ReceivingLoad> { new() { PartID = "TEST-961614" } },
+        };
+        workflow.SetupGet(service => service.CurrentSession).Returns(session);
+
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
+        SaveReceipt(workflow, session, success: false);
+
+        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+
+        labelPrinting.Verify(
+            service =>
+                service.PreviewReceivingLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_ReceivingLabelContent>>(),
+                    It.IsAny<IntPtr>()
+                ),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    public async Task PrintLabelsNativelyCommand_ShouldReportAFailure_WhenThePrinterRejectsTheJob()
+    {
+        var workflow = CreateWorkflowMock();
+        var session = new Model_ReceivingSession
+        {
+            Loads = new List<Model_ReceivingLoad> { new() { PartID = "TEST-961614" } },
+        };
+        workflow.SetupGet(service => service.CurrentSession).Returns(session);
+
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        labelPrinting
+            .Setup(service =>
+                service.PreviewReceivingLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_ReceivingLabelContent>>(),
+                    It.IsAny<IntPtr>()
+                )
+            )
+            .ReturnsAsync(Model_LabelPrintResult.Failed("No printer is available."));
+
+        var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
+        SaveReceipt(workflow, session);
+
+        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+
+        viewModel.StatusMessage.Should().Be("No printer is available.");
+    }
+
+    /// <summary>
+    /// Runs the workflow's own save the way the step change does, so the finish page holds the labels
+    /// that receipt created. The save clears the session exactly as the workflow service does.
+    /// </summary>
+    private static void SaveReceipt(
+        Mock<IService_ReceivingWorkflow> workflow,
+        Model_ReceivingSession session,
+        bool success = true
+    )
+    {
+        workflow
+            .SetupGet(service => service.CurrentStep)
+            .Returns(Enum_ReceivingWorkflowStep.Saving);
+        workflow.Setup(service => service.AdvanceToNextStepAsync()).ReturnsAsync(new Model_ReceivingWorkflowStepResult());
+        workflow
+            .Setup(service =>
+                service.SaveSessionAsync(
+                    It.IsAny<IProgress<string>?>(),
+                    It.IsAny<IProgress<int>?>()
+                )
+            )
+            .ReturnsAsync(
+                new Model_SaveResult
+                {
+                    Success = success,
+                    DatabaseSuccess = success,
+                    LabelQueueSuccess = success,
+                    LoadsSaved = success ? session.Loads.Count : 0,
+                }
+            )
+            .Callback(() =>
+            {
+                if (success)
+                {
+                    session.Loads.Clear();
+                }
+            });
+
+        RaiseStepChanged(workflow);
+    }
+
     private static void RaiseStepChanged(Mock<IService_ReceivingWorkflow> workflow)
     {
         workflow.Raise(service => service.StepChanged += null, workflow.Object, EventArgs.Empty);
@@ -396,7 +593,8 @@ public sealed class ViewModel_Receiving_WorkflowTests
         Mock<IService_ReceivingWorkflow> workflow,
         Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
         Mock<IService_ReceivingLabelPathResolver>? labelPathResolver = null,
-        Mock<IService_Window>? windowService = null
+        Mock<IService_Window>? windowService = null,
+        Mock<IService_LabelPrinting>? labelPrinting = null
     )
     {
         var dispatcher = new Mock<IService_Dispatcher>();
@@ -433,17 +631,6 @@ public sealed class ViewModel_Receiving_WorkflowTests
             .Setup(service => service.GetViewModels<ViewModel_Receiving_EditMode>())
             .Returns(Array.Empty<ViewModel_Receiving_EditMode>());
 
-        var lotMarking = new Mock<IService_Tool_LotMarking>();
-        lotMarking
-            .Setup(service => service.GetEnabledPartsAsync())
-            .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new List<
-                        MTM_Receiving_Application.Module_ShipRec_Tools.Models.Model_Tool_LotMarkingScope
-                    >()
-                )
-            );
-
         return new ViewModel_Receiving_Workflow(
             workflow.Object,
             new Mock<IService_ErrorHandler>().Object,
@@ -455,10 +642,10 @@ public sealed class ViewModel_Receiving_WorkflowTests
             receivingSettings.Object,
             (labelPathResolver ?? new Mock<IService_ReceivingLabelPathResolver>()).Object,
             registry.Object,
-            lotMarking.Object,
             new Mock<IService_UserPreferences>().Object,
             new Mock<IService_UserSessionManager>().Object,
-            new Mock<IService_Notification>().Object
+            new Mock<IService_Notification>().Object,
+            labelPrinting: labelPrinting?.Object
         );
     }
 }

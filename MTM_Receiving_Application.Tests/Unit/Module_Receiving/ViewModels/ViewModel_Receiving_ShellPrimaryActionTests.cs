@@ -230,7 +230,6 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             CreateReceivingSettingsMock().Object,
             new Mock<IService_ReceivingLabelPathResolver>().Object,
             registry.Object,
-            CreateLotMarkingMock().Object,
             new Mock<IService_UserPreferences>().Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_Notification>().Object
@@ -296,7 +295,7 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             new Mock<IService_Help>().Object,
             new Mock<IService_Window>().Object,
             CreateReceivingSettingsMock().Object,
-            CreateLotMarkingMock().Object,
+            new Mock<IService_Tool_LotMarking>().Object,
             CreateErrorHandlerMock().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object
@@ -363,18 +362,4 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
         return errorHandler;
     }
 
-    private static Mock<IService_Tool_LotMarking> CreateLotMarkingMock()
-    {
-        var lotMarking = new Mock<IService_Tool_LotMarking>();
-        lotMarking
-            .Setup(service => service.GetEnabledPartsAsync())
-            .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new List<
-                        MTM_Receiving_Application.Module_ShipRec_Tools.Models.Model_Tool_LotMarkingScope
-                    >()
-                )
-            );
-        return lotMarking;
-    }
 }

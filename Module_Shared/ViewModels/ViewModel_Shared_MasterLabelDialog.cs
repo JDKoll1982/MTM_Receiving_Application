@@ -379,7 +379,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
                 return;
             }
 
-            var launchResult = await _labelViewLauncher.LaunchLabelAsync(MasterLabelPath);
+            var launchResult = await _labelViewLauncher.LaunchOrFocusLabelAsync(MasterLabelPath);
             if (!launchResult.IsSuccess)
             {
                 StatusMessage =

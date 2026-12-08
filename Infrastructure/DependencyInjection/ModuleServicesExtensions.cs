@@ -9,6 +9,8 @@ using MTM_Receiving_Application.Module_Dunnage.Contracts;
 using MTM_Receiving_Application.Module_Dunnage.Data;
 using MTM_Receiving_Application.Module_Dunnage.Services;
 using MTM_Receiving_Application.Module_Dunnage.ViewModels;
+using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
+using MTM_Receiving_Application.Module_LabelPrinting.Services;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Data;
 using MTM_Receiving_Application.Module_Receiving.Services;
@@ -57,6 +59,7 @@ public static class ModuleServicesExtensions
     )
     {
         services.AddReceivingModule(configuration);
+        services.AddLabelPrintingModule();
         services.AddScannerModule(configuration);
         services.AddDunnageModule(configuration);
         // MODULE_OUTSIDESERVICE_DISABLED: Outside Service is temporarily removed from startup registration.
@@ -67,6 +70,20 @@ public static class ModuleServicesExtensions
         services.AddShipRecToolsModule(configuration);
         services.AddReprintModule();
         services.AddReconciliationModule(configuration);
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the label printing module: the facade the workflows call. Each label lives in its own
+    /// sub-module under <c>Module_LabelPrinting\Labels</c> and is reached through this one seam.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The service collection for chaining.</returns>
+    private static IServiceCollection AddLabelPrintingModule(this IServiceCollection services)
+    {
+        services.AddSingleton<IService_LabelPrintSettings, Service_LabelPrintSettings>();
+        services.AddSingleton<IService_LabelPrinting, Service_LabelPrinting>();
 
         return services;
     }

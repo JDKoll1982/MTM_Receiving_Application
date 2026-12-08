@@ -2,17 +2,28 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-07
+- Last Updated: 2026-12-09
 - Quick TOC:
   - Line 14: # Change Log
-  - Line 16-22: ## 2026-12-07 - The queued label opens the operator's own label file
-  - Line 23-33: ## 2026-12-05 - Location, recency filters and the queued row's owner
-  - Line 34-42: ## 2026-12-04 - Batch handoff and batch-queue flow
-  - Line 43-49: ## 2026-12-01 - Private field naming
+  - Line 16-27: ## 2026-12-09 - Print the queued labels here, and never open a second label copy
+  - Line 28-34: ## 2026-12-07 - The queued label opens the operator's own label file
+  - Line 35-45: ## 2026-12-05 - Location, recency filters and the queued row's owner
+  - Line 46-54: ## 2026-12-04 - Batch handoff and batch-queue flow
+  - Line 55-61: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-09 - Print the queued labels here, and never open a second label copy
+
+- The page now ends with its own print actions, so an operator who has just queued labels does not have to walk back to the workflow. `Print Label` opens the label file and `Print Mini Label` opens the mini label, the same two routes as the receiving workflow's buttons.
+- Holding Shift on `Print Label` prints the queued labels from the application's own layout through `IService_LabelPrinting`, so no LabelView copy is involved. It prints only the tags this page queued, never another operator's pending tags.
+- The print actions stay disabled until a reprint has queued something, and the caption says how many labels are waiting. The panel is hidden for reprint modes whose module has no application layout of its own (Dunnage, Volvo).
+- Opening a label uses the same Windows shell launch as the MainWindow footer buttons. LABELVIEW 2022
+  is a single-instance program, so the file opens in its one window; an earlier attempt to raise that
+  window from the application closed LABELVIEW and was removed.
+- Tests: the print actions stay disabled with nothing queued and enabled after a reprint, the Shift-click prints only the queued load, a tag that left the queue is reported instead of printed, and a printer refusal is reported with its reason.
 
 ## 2026-12-07 - The queued label opens the operator's own label file
 

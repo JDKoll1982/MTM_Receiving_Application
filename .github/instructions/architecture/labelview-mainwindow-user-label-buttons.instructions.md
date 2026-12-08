@@ -7,29 +7,21 @@ description: "MainWindow footer label-button behavior: user-scoped label path pe
 [DOC-META-START]
 - File Name: labelview-mainwindow-user-label-buttons.instructions.md
 - Description: MainWindow footer label-button behavior: user-scoped label path persistence, launch flow, edge cases, and extension rules.
-- Last Updated: 2026-12-07
+- Last Updated: 2026-12-08
 - Quick TOC:
-  - Line 6: # MainWindow Label Buttons
-  - Line 28: ## Purpose
-  - Line 32: ## Current Buttons
-  - Line 38: ## Persistence Model
-  - Line 48: ## User Label Keys
-  - Line 60: ## Launch Workflow
-  - Line 68: ## Edge Cases
-  - Line 82: ## Important Behavior Split
-  - Line 88: ## Rules For Adding Dynamic Buttons
-  - Line 98: ## Master Labels
-  - Line 112: ## File Anchors
   - Line 26: # MainWindow Label Buttons
-  - Line 28: ## Purpose
-  - Line 32: ## Current Buttons
-  - Line 40: ## Persistence Model
-  - Line 50: ## User Label Keys
-  - Line 62: ## Launch Workflow
-  - Line 70: ## Edge Cases
-  - Line 84: ## Important Behavior Split
-  - Line 92: ## Rules For Adding Dynamic Buttons
-  - Line 102: ## File Anchors
+  - Line 31: ## Purpose
+  - Line 35: ## Current Buttons
+  - Line 47: ## Persistence Model
+  - Line 57: ## User Label Keys
+  - Line 73: ## Workflow Print Actions
+  - Line 85: ## Launch Workflow
+  - Line 102: ## Native Printing
+  - Line 121: ## Edge Cases
+  - Line 141: ## Important Behavior Split
+  - Line 150: ## Rules For Adding Dynamic Buttons
+  - Line 160: ## Master Labels
+  - Line 175: ## File Anchors
 - Critical Notes: MainWindow footer buttons use user-scoped settings_personal keys; do not assume the same storage keys as system-scoped workflow commands.
 [DOC-META-END]
 -->
@@ -95,8 +87,53 @@ resolves, the command opens the LabelView settings page instead of failing silen
 1. Validate LabelView executable via IService_LabelViewLauncher.ResolveExecutablePathAsync.
 2. Get user label path from the module user-label service.
 3. Validate label path exists and has .lbl extension.
-4. Launch through Windows shell via Service_LabelViewLauncher.LaunchLabelAsync.
+4. Open the file through the Windows shell via
+   `Service_LabelViewLauncher.LaunchOrFocusLabelAsync`. This is deliberately identical to the
+   MainWindow footer buttons: LabelView 2022 runs one instance and shows one label at a time, so the
+   shell raises that window and switches it to the requested label. Never walk LabelView's windows
+   with user32 calls to restore or raise them — doing that closed LabelView outright.
 5. Show success status.
+
+LABELVIEW 2022 on the shop machines is a single-instance program: launching it again hands the file to
+the running copy, which loads that label into its one window and exits the new process. Opening a
+second label therefore replaces the label on screen rather than adding a window, and opening the label
+that is already showing just raises it.
+
+## Native Printing
+
+`IService_LabelPrinting` prints a label from the application's own layout (see `Module_LabelPrinting`),
+so no LabelView copy is involved. There are exactly two entry points, both reached by holding Shift:
+
+| Where | Button | Shift-click runs |
+| --- | --- | --- |
+| Receiving finish page | `Print Label` | `ViewModel_Receiving_Workflow.PrintLabelsNativelyCommand` |
+| Reprint Labels (receiving) | `Print Label` | `ViewModel_Reprint_Receiving` → `PrintQueuedLabelsNativelyCommand` |
+
+- A plain click keeps the LabelView route, and `Print Mini Label` always uses LabelView.
+- A tagged part's lot symbol is part of the label now, not a second pass: `Model_ReceivingLabelContent`
+  carries the shape, fill colour and caption, and `Model_LabelLotMarkElement` draws the circle in the
+  tag's free gutter. The receiving finish page therefore no longer offers the overlay reminder. The
+  overlay screen, its cut-out card sheet and its print settings remain reachable from the action bar
+  until the feature is retired; do not delete the card sheet or the print settings with it.
+- Both Shift-clicks open a **print preview** of the real pages, not a straight print. The preview's
+  Print… button opens the printer's own dialog (printer, tray, media, duplex, quality, copies). The
+  shared pieces are `Module_Shared` `Helper_PrintPreview`, `Helper_PrintDialog`, `Model_PrintSetup`,
+  `Model_PrintDialogChoice` and `Helper_PrinterDevMode`; the receiving label overlay keeps its own copy
+  of the same workflow.
+- The setup is stored per operator and per label by `IService_LabelPrintSettings`
+  (category `LabelPrinting`, key `<LabelKey>.PrintSetup`), so the receiving tag and the mini receiving
+  tag keep separate printers and trays and one operator's choice never appears on another's screen.
+- Each page is fitted into the printer's live printable area — shrunk only as far as needed, centred,
+  never enlarged — because the design reaches the paper's edge and every printer has an unmarkable one.
+- The finish page prints only the labels the receipt that was just saved created. The save clears the
+  session, so the labels are held before the save and printed from that snapshot; a press while the
+  loads are still unsaved saves first.
+- The reprint page prints only the tags its own reprint queued, filtered on the load ids it recorded, so
+  another operator's pending tags are never printed. Its panel is hidden for reprint modes with no
+  application layout (`ShowsLabelPrintActions` is false for Dunnage and Volvo).
+- The buttons stay disabled until there is something to print (`CanPrintQueuedLabels`).
+- A preview needs a window handle: the view sets `GetWindowHandle` on its view model, and the view model
+  passes it to the service. Never resolve a window inside a service.
 
 ## Edge Cases
 
@@ -111,6 +148,10 @@ resolves, the command opens the LabelView settings page instead of failing silen
 - Launch failure after validation:
   - Error handler is invoked with DAO result.
 - Empty path is allowed in settings pages; runtime open then redirects to settings.
+- The label is already open in LabelView:
+  - Opening the file through the shell raises the window and switches it to that label, because
+    LabelView runs one instance with one visible label. Nothing in the app inspects or raises that
+    window itself.
 
 ## Important Behavior Split
 
@@ -118,6 +159,10 @@ resolves, the command opens the LabelView settings page instead of failing silen
 - Some workflow-level open-label commands still read system-scoped keys (Receiving.Labels.*, Dunnage.Labels.*, Volvo.Labels.*) through IService_*Settings. No UI writes those keys, so they resolve to the empty default.
 - `IService_ReceivingLabelPathResolver` is the one place that decides which receiving label file to open: the operator's `receiving` button path from `Core.LabelView.MainWindowButtons`, then `Receiving.UserLabels/ReceivingLabelPath`, then the system-scoped key as a legacy fallback. A path that is not an existing `.lbl` file falls through to the next store.
 - The Reprint Labels page and the Receiving finish page both call that resolver. The finish page's optional `Print Labels` button appears only once the save has queued labels.
+- Every end-of-workflow label button opens its label through `LaunchOrFocusLabelAsync`, which is the
+  same shell launch the MainWindow footer buttons use: the Receiving finish page, the Dunnage workflow,
+  Volvo shipment entry, the shared master-label dialog and the Reprint Labels page. They used to try to
+  raise LabelView's window themselves; that closed LabelView, so it was removed.
 - Do not assume both surfaces read the same storage keys.
 
 ## Rules For Adding Dynamic Buttons

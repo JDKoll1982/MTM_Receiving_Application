@@ -1,0 +1,1149 @@
+{
+  "source": "C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\docs\\labelview\\label_files\\4x6_Landscape\\Expo - Mini RECV Label - App ver. 1.0.lbl",
+  "labelViewVersion": "LABELVIEW 2022 - Pro",
+  "fontFamily": "Arial",
+  "size": {
+    "unit": "0.01 mm",
+    "width": 15240,
+    "height": 10160,
+    "widthMillimeters": 152.4,
+    "heightMillimeters": 101.6,
+    "widthInches": 6,
+    "heightInches": 4
+  },
+  "printer": {
+    "name": "\\\\mtmanu-dc01\\Zebra 07 GK420d",
+    "driver": "Zebra  ZP 450-200 dpi",
+    "address": "172.20.21.107"
+  },
+  "dataSources": [
+    {
+      "name": "Receiving Application",
+      "connectionString": "Type=ODBC;DSN=Receiving Application;Name=Receiving Application;Options=0",
+      "query": "SELECT [quantity],[part_id],[part_description],[po_number],[unit_of_measure],[employee_number],[heat],[transaction_date],[initial_location],[packages_per_load],[package_type_name],[weight_per_package],[vendor_name],[part_skid_sequence],[part_skid_total] FROM [receiving_label_data]"
+    },
+    {
+      "name": "MTM Receiving Application",
+      "connectionString": "Type=ODBC;DSN=MTM Receiving Application;Name=MTM Receiving Application;Options=0",
+      "query": "SELECT [quantity],[part_id],[part_description],[po_number],[unit_of_measure],[employee_number],[heat],[transaction_date],[initial_location],[packages_per_load],[package_type_name],[weight_per_package],[part_skid_sequence],[part_skid_total] FROM [receiving_label_data]"
+    },
+    {
+      "name": "Receiving Test",
+      "connectionString": "Type=ODBC;DSN=Receiving Test;Name=Receiving Test;Options=0",
+      "query": "SELECT [quantity],[part_id],[part_description],[po_number],[unit_of_measure],[employee_number],[heat],[transaction_date],[initial_location],[packages_per_load],[package_type_name],[weight_per_package],[vendor_name],[part_skid_sequence],[part_skid_total] FROM [receiving_label_data]"
+    }
+  ],
+  "variables": [
+    {
+      "name": "vendor_name",
+      "formula": null,
+      "samples": [
+        "Styrene Products Inc",
+        "Prestige Threaded Products"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "part_description",
+      "formula": null,
+      "samples": [
+        "2\u0022 x 2.69\u0022 x 3.62\u0022 (3.0#)",
+        "Nut, Clinch M8 x 1.25",
+        "part_description"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "employee_number",
+      "formula": "EmployeeFormula",
+      "samples": [
+        "6229"
+      ],
+      "formulas": [
+        {
+          "name": "EmployeeFormula",
+          "expression": "\u0022Employee: \u0022 \u0026 {employee_number} ",
+          "references": [
+            "employee_number"
+          ],
+          "samples": [
+            "Employee: 6229"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unit_of_measure",
+      "formula": "PackageFormula",
+      "samples": [],
+      "formulas": [
+        {
+          "name": "PackageFormula",
+          "expression": "{package_type_name}  \u0026\u0022: \u0022 \u0026 {packages_per_load}  \u0026 \u0022 (\u0022 \u0026 {weight_per_package} \u0026 \u0022 \u0022 \u0026 {unit_of_measure}  \u0026 \u0022 Each)\u0022 ",
+          "references": [
+            "package_type_name",
+            "packages_per_load",
+            "weight_per_package",
+            "unit_of_measure"
+          ],
+          "samples": [
+            "Boxes: 1 (1250.00 EA Each)",
+            "Boxes: 27 (1400.00 EA Each)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "package_type_name",
+      "formula": null,
+      "samples": [
+        "Boxes"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "packages_per_load",
+      "formula": null,
+      "samples": [
+        "27"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "weight_per_package",
+      "formula": null,
+      "samples": [
+        "1250.00",
+        "1400.00"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "part_id",
+      "formula": null,
+      "samples": [
+        "23-12729-008",
+        "part_id"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "part_skid_total",
+      "formula": "Label#Formula",
+      "samples": [],
+      "formulas": [
+        {
+          "name": "Label#Formula",
+          "expression": "\u0022Label Number: \u0022 \u0026 {part_skid_sequence}  \u0026 \u0022 of \u0022 \u0026 {part_skid_total} ",
+          "references": [
+            "part_skid_sequence",
+            "part_skid_total"
+          ],
+          "samples": [
+            "Label Number: 1 of 2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "part_skid_sequence",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "po_number",
+      "formula": "POFiller",
+      "samples": [
+        "073284",
+        "070353"
+      ],
+      "formulas": [
+        {
+          "name": "POFiller",
+          "expression": "if(find({po_number} , \u0022PO-\u0022, 1) , {po_number} , \u0022PO-\u0022 \u0026 {po_number} ) ",
+          "references": [
+            "po_number"
+          ],
+          "samples": [
+            "PO-073284",
+            "PO-070353"
+          ]
+        },
+        {
+          "name": "PONumber",
+          "expression": " if(value({po_number}) = 0 , \u0022PO Number: \u0022 \u0026 {po_number} , \u0022PO Number: \u0022 \u0026 {POFiller} )",
+          "references": [
+            "po_number",
+            "POFiller"
+          ],
+          "samples": [
+            "PO Number: PO-073284",
+            "PO Number: PO-070353"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "initial_location",
+      "formula": "LocationFormula",
+      "samples": [],
+      "formulas": [
+        {
+          "name": "LocationFormula",
+          "expression": "\u0022Location: \u0022 \u0026 {initial_location} ",
+          "references": [
+            "initial_location"
+          ],
+          "samples": [
+            "Location: RECV"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "LabelCount",
+      "formula": null,
+      "samples": [
+        "99"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "transaction_date",
+      "formula": "DateFormula",
+      "samples": [
+        "12/7/2026",
+        "11/30/2026"
+      ],
+      "formulas": [
+        {
+          "name": "DateFormula",
+          "expression": "\u0022Date: \u0022 \u0026 {transaction_date} ",
+          "references": [
+            "transaction_date"
+          ],
+          "samples": [
+            "Date: 12/7/2026",
+            "Date: 11/30/2026"
+          ]
+        }
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "VendorFormula",
+      "variable": null,
+      "expression": "\u0022Vendor: \u0022 \u0026 {vendor_name} ",
+      "references": [
+        "vendor_name"
+      ],
+      "samples": [
+        "Vendor: Styrene Products Inc",
+        "Vendor: Prestige Threaded Products"
+      ]
+    },
+    {
+      "name": "DescriptionFormula",
+      "variable": null,
+      "expression": "\u0022Description: \u0022 \u0026 {part_description} ",
+      "references": [
+        "part_description"
+      ],
+      "samples": [
+        "Description: 2\u0022 x 2.69\u0022 x 3.62\u0022 (3.0#)",
+        "Description: Nut, Clinch M8 x 1.25"
+      ]
+    },
+    {
+      "name": "EmployeeFormula",
+      "variable": "employee_number",
+      "expression": "\u0022Employee: \u0022 \u0026 {employee_number} ",
+      "references": [
+        "employee_number"
+      ],
+      "samples": [
+        "Employee: 6229"
+      ]
+    },
+    {
+      "name": "HeatFormula",
+      "variable": null,
+      "expression": "if({RCK25Formula} = \u0022\u0022, \u0022Lot / Heat : \u0022 \u0026 {heat} , \u0022\u0022) ",
+      "references": [
+        "RCK25Formula",
+        "heat"
+      ],
+      "samples": [
+        "Lot / Heat : N/A",
+        "Lot / Heat : 2611241-4"
+      ]
+    },
+    {
+      "name": "RCK25Formula",
+      "variable": null,
+      "expression": "if({part_id} = \u0022RCK25\u0022, \u0022This MUST be transfered to WC in Visual\u0022, \u0022\u0022) ",
+      "references": [
+        "part_id"
+      ],
+      "samples": []
+    },
+    {
+      "name": "QuantityFormula",
+      "variable": null,
+      "expression": "if({RCK25Formula} = \u0022\u0022, if({unit_of_measure} = \u0022LBS\u0022, \u0022Weight: \u0022 \u0026 {quantity} , \u0022Quantity: \u0022 \u0026 {quantity} )  , \u0022\u0022 )",
+      "references": [
+        "RCK25Formula",
+        "unit_of_measure",
+        "quantity"
+      ],
+      "samples": [
+        "Quantity: 1250",
+        "Quantity: 37800"
+      ]
+    },
+    {
+      "name": "PackageFormula",
+      "variable": "unit_of_measure",
+      "expression": "{package_type_name}  \u0026\u0022: \u0022 \u0026 {packages_per_load}  \u0026 \u0022 (\u0022 \u0026 {weight_per_package} \u0026 \u0022 \u0022 \u0026 {unit_of_measure}  \u0026 \u0022 Each)\u0022 ",
+      "references": [
+        "package_type_name",
+        "packages_per_load",
+        "weight_per_package",
+        "unit_of_measure"
+      ],
+      "samples": [
+        "Boxes: 1 (1250.00 EA Each)",
+        "Boxes: 27 (1400.00 EA Each)"
+      ]
+    },
+    {
+      "name": "Label#Formula",
+      "variable": "part_skid_total",
+      "expression": "\u0022Label Number: \u0022 \u0026 {part_skid_sequence}  \u0026 \u0022 of \u0022 \u0026 {part_skid_total} ",
+      "references": [
+        "part_skid_sequence",
+        "part_skid_total"
+      ],
+      "samples": [
+        "Label Number: 1 of 2"
+      ]
+    },
+    {
+      "name": "POFiller",
+      "variable": "po_number",
+      "expression": "if(find({po_number} , \u0022PO-\u0022, 1) , {po_number} , \u0022PO-\u0022 \u0026 {po_number} ) ",
+      "references": [
+        "po_number"
+      ],
+      "samples": [
+        "PO-073284",
+        "PO-070353"
+      ]
+    },
+    {
+      "name": "PONumber",
+      "variable": "po_number",
+      "expression": " if(value({po_number}) = 0 , \u0022PO Number: \u0022 \u0026 {po_number} , \u0022PO Number: \u0022 \u0026 {POFiller} )",
+      "references": [
+        "po_number",
+        "POFiller"
+      ],
+      "samples": [
+        "PO Number: PO-073284",
+        "PO Number: PO-070353"
+      ]
+    },
+    {
+      "name": "LocationFormula",
+      "variable": "initial_location",
+      "expression": "\u0022Location: \u0022 \u0026 {initial_location} ",
+      "references": [
+        "initial_location"
+      ],
+      "samples": [
+        "Location: RECV"
+      ]
+    },
+    {
+      "name": "DateFormula",
+      "variable": "transaction_date",
+      "expression": "\u0022Date: \u0022 \u0026 {transaction_date} ",
+      "references": [
+        "transaction_date"
+      ],
+      "samples": [
+        "Date: 12/7/2026",
+        "Date: 11/30/2026"
+      ]
+    }
+  ],
+  "form": {
+    "title": "Form",
+    "width": 450,
+    "height": 326,
+    "fontName": "Segoe UI",
+    "fontSize": 12,
+    "fields": [
+      {
+        "name": "TextInputControl2",
+        "label": "Quantity: ",
+        "variable": "quantity",
+        "element": "TextInputControl",
+        "tabIndex": 1,
+        "left": 5,
+        "top": 29,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl3",
+        "label": "po_number",
+        "variable": "po_number",
+        "element": "TextInputControl",
+        "tabIndex": 2,
+        "left": 5,
+        "top": 53,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4",
+        "label": "part_skid_total",
+        "variable": "part_skid_total",
+        "element": "TextInputControl",
+        "tabIndex": 3,
+        "left": 5,
+        "top": 77,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl6",
+        "label": "Heat: ",
+        "variable": "heat",
+        "element": "TextInputControl",
+        "tabIndex": 5,
+        "left": 5,
+        "top": 101,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl7",
+        "label": "employee_number",
+        "variable": "employee_number",
+        "element": "TextInputControl",
+        "tabIndex": 6,
+        "left": 5,
+        "top": 125,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl1",
+        "label": "part_id",
+        "variable": "part_id",
+        "element": "TextInputControl",
+        "tabIndex": 7,
+        "left": 5,
+        "top": 5,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl7_Copy",
+        "label": "transaction_date",
+        "variable": "transaction_date",
+        "element": "TextInputControl",
+        "tabIndex": 8,
+        "left": 5,
+        "top": 148,
+        "width": 435,
+        "height": 22
+      }
+    ]
+  },
+  "objects": [
+    {
+      "name": "Text9",
+      "kind": "text",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": true,
+      "box": {
+        "left": 640.5,
+        "top": 281.5,
+        "right": 13975.5,
+        "bottom": 3456.5,
+        "width": 13335,
+        "height": 3175,
+        "leftMillimeters": 6.405,
+        "topMillimeters": 2.815,
+        "widthMillimeters": 133.35,
+        "heightMillimeters": 31.75
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 63,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.814,
+        "top": 6.248,
+        "right": 1.356,
+        "bottom": 7.063
+      }
+    },
+    {
+      "name": "Text12",
+      "kind": "text",
+      "content": "Location: RECV",
+      "variable": "LocationFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": false,
+      "box": {
+        "left": 6321,
+        "top": 8410,
+        "right": 12049,
+        "bottom": 8829,
+        "width": 5728,
+        "height": 419,
+        "leftMillimeters": 63.21,
+        "topMillimeters": 84.1,
+        "widthMillimeters": 57.28,
+        "heightMillimeters": 4.19
+      },
+      "corners": {
+        "left": 6321,
+        "top": 8410,
+        "right": 12049,
+        "bottom": 8829
+      },
+      "formulaExpression": "\u0022Location: \u0022 \u0026 {initial_location} ",
+      "formulaReferences": [
+        "initial_location"
+      ],
+      "inputSamples": [],
+      "textColor": "#55A5EB",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 10,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 0.272,
+        "right": 31.185,
+        "bottom": 0.272
+      }
+    },
+    {
+      "name": "Text13",
+      "kind": "text",
+      "content": "Boxes: 1 (1250.00 EA Each)",
+      "variable": "PackageFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 127,
+        "top": 9614,
+        "right": 5855,
+        "bottom": 10033,
+        "width": 5728,
+        "height": 419,
+        "leftMillimeters": 1.27,
+        "topMillimeters": 96.14,
+        "widthMillimeters": 57.28,
+        "heightMillimeters": 4.19
+      },
+      "corners": {
+        "left": 127,
+        "top": 9614,
+        "right": 5855,
+        "bottom": 10033
+      },
+      "formulaExpression": "{package_type_name}  \u0026\u0022: \u0022 \u0026 {packages_per_load}  \u0026 \u0022 (\u0022 \u0026 {weight_per_package} \u0026 \u0022 \u0022 \u0026 {unit_of_measure}  \u0026 \u0022 Each)\u0022 ",
+      "formulaReferences": [
+        "package_type_name",
+        "packages_per_load",
+        "weight_per_package",
+        "unit_of_measure"
+      ],
+      "inputSamples": [
+        "package_type_name=Boxes",
+        "packages_per_load=27",
+        "weight_per_package=1250.00",
+        "weight_per_package=1400.00"
+      ],
+      "textColor": "#55A5EB",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 10,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 0.272,
+        "right": 11.932,
+        "bottom": 0.272
+      }
+    },
+    {
+      "name": "Text14",
+      "kind": "text",
+      "content": "Vendor: Styrene Products Inc",
+      "variable": "VendorFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": true,
+      "box": {
+        "left": 126,
+        "top": 9010.5,
+        "right": 5854,
+        "bottom": 9429.5,
+        "width": 5728,
+        "height": 419,
+        "leftMillimeters": 1.26,
+        "topMillimeters": 90.105,
+        "widthMillimeters": 57.28,
+        "heightMillimeters": 4.19
+      },
+      "corners": {
+        "left": 126,
+        "top": 9011,
+        "right": 5854,
+        "bottom": 9430
+      },
+      "formulaExpression": "\u0022Vendor: \u0022 \u0026 {vendor_name} ",
+      "formulaReferences": [
+        "vendor_name"
+      ],
+      "inputSamples": [
+        "vendor_name=Styrene Products Inc",
+        "vendor_name=Prestige Threaded Products"
+      ],
+      "textColor": "#55A5EB",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 10,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.271,
+        "top": 0.272,
+        "right": 10.033,
+        "bottom": 0.272
+      }
+    },
+    {
+      "name": "Image1",
+      "kind": "image",
+      "content": null,
+      "variable": null,
+      "imagePath": "C:\\Users\\receiving\\Downloads\\MTM_Logo-Rev_100H.png",
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": true,
+      "box": {
+        "left": 12047,
+        "top": 8409.5,
+        "right": 15019,
+        "bottom": 10030.5,
+        "width": 2972,
+        "height": 1621,
+        "leftMillimeters": 120.47,
+        "topMillimeters": 84.095,
+        "widthMillimeters": 29.72,
+        "heightMillimeters": 16.21
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "QFCode - DONT DELETE",
+      "kind": "text",
+      "content": "QF840-3-2 Rev. A.",
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 90,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 14577,
+        "top": 282,
+        "right": 15014,
+        "bottom": 2256,
+        "width": 437,
+        "height": 1974,
+        "leftMillimeters": 145.77,
+        "topMillimeters": 2.82,
+        "widthMillimeters": 4.37,
+        "heightMillimeters": 19.74
+      },
+      "corners": {
+        "left": 14577,
+        "top": 282,
+        "right": 15014,
+        "bottom": 2256
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#55A5EB",
+      "bold": false,
+      "italic": false,
+      "underlined": true,
+      "capHeightPixels": 67,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.271,
+        "top": 0.543,
+        "right": 1.085,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "Text16",
+      "kind": "text",
+      "content": "Date: 12/7/2026",
+      "variable": "DateFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 127,
+        "top": 8412,
+        "right": 5855,
+        "bottom": 8831,
+        "width": 5728,
+        "height": 419,
+        "leftMillimeters": 1.27,
+        "topMillimeters": 84.12,
+        "widthMillimeters": 57.28,
+        "heightMillimeters": 4.19
+      },
+      "corners": {
+        "left": 127,
+        "top": 8412,
+        "right": 5855,
+        "bottom": 8831
+      },
+      "formulaExpression": "\u0022Date: \u0022 \u0026 {transaction_date} ",
+      "formulaReferences": [
+        "transaction_date"
+      ],
+      "inputSamples": [
+        "transaction_date=12/7/2026",
+        "transaction_date=11/30/2026"
+      ],
+      "textColor": "#55A5EB",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 10,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 0.272,
+        "right": 31.727,
+        "bottom": 0.272
+      }
+    },
+    {
+      "name": "Text20",
+      "kind": "text",
+      "content": "Label Number: 1 of 2",
+      "variable": "Label#Formula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 6322,
+        "top": 9611,
+        "right": 12050,
+        "bottom": 10030,
+        "width": 5728,
+        "height": 419,
+        "leftMillimeters": 63.22,
+        "topMillimeters": 96.11,
+        "widthMillimeters": 57.28,
+        "heightMillimeters": 4.19
+      },
+      "corners": {
+        "left": 6322,
+        "top": 9611,
+        "right": 12050,
+        "bottom": 10030
+      },
+      "formulaExpression": "\u0022Label Number: \u0022 \u0026 {part_skid_sequence}  \u0026 \u0022 of \u0022 \u0026 {part_skid_total} ",
+      "formulaReferences": [
+        "part_skid_sequence",
+        "part_skid_total"
+      ],
+      "inputSamples": [],
+      "textColor": "#55A5EB",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 10,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 0.272,
+        "right": 23.863,
+        "bottom": 0.272
+      }
+    },
+    {
+      "name": "Text11",
+      "kind": "text",
+      "content": "Employee: 6229",
+      "variable": "EmployeeFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 6322,
+        "top": 9009,
+        "right": 12050,
+        "bottom": 9428,
+        "width": 5728,
+        "height": 419,
+        "leftMillimeters": 63.22,
+        "topMillimeters": 90.09,
+        "widthMillimeters": 57.28,
+        "heightMillimeters": 4.19
+      },
+      "corners": {
+        "left": 6322,
+        "top": 9009,
+        "right": 12050,
+        "bottom": 9428
+      },
+      "formulaExpression": "\u0022Employee: \u0022 \u0026 {employee_number} ",
+      "formulaReferences": [
+        "employee_number"
+      ],
+      "inputSamples": [
+        "employee_number=6229"
+      ],
+      "textColor": "#55A5EB",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 10,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 0.272,
+        "right": 31.727,
+        "bottom": 0.272
+      }
+    },
+    {
+      "name": "LowLine",
+      "kind": "line",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 0,
+        "top": 8255,
+        "right": 15240,
+        "bottom": 8305,
+        "width": 15240,
+        "height": 50,
+        "leftMillimeters": 0,
+        "topMillimeters": 82.55,
+        "widthMillimeters": 152.4,
+        "heightMillimeters": 0.5
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "DescriptionText",
+      "kind": "text",
+      "content": "Description: 2\u0022 x 2.69\u0022 x 3.62\u0022 (3.0#)",
+      "variable": "DescriptionFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 310,
+        "top": 7262,
+        "right": 14930,
+        "bottom": 8123,
+        "width": 14620,
+        "height": 861,
+        "leftMillimeters": 3.1,
+        "topMillimeters": 72.62,
+        "widthMillimeters": 146.2,
+        "heightMillimeters": 8.61
+      },
+      "corners": {
+        "left": 310,
+        "top": 7262,
+        "right": 14930,
+        "bottom": 8123
+      },
+      "formulaExpression": "\u0022Description: \u0022 \u0026 {part_description} ",
+      "formulaReferences": [
+        "part_description"
+      ],
+      "inputSamples": [
+        "part_description=2\u0022 x 2.69\u0022 x 3.62\u0022 (3.0#)",
+        "part_description=Nut, Clinch M8 x 1.25",
+        "part_description=part_description"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 20,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.814,
+        "top": 0.815,
+        "right": 22.779,
+        "bottom": 1.358
+      }
+    },
+    {
+      "name": "POText",
+      "kind": "text",
+      "content": "PO Number: PO-073284",
+      "variable": "PONumber",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 310,
+        "top": 4930,
+        "right": 14930,
+        "bottom": 5791,
+        "width": 14620,
+        "height": 861,
+        "leftMillimeters": 3.1,
+        "topMillimeters": 49.3,
+        "widthMillimeters": 146.2,
+        "heightMillimeters": 8.61
+      },
+      "corners": {
+        "left": 310,
+        "top": 4930,
+        "right": 14930,
+        "bottom": 5791
+      },
+      "formulaExpression": " if(value({po_number}) = 0 , \u0022PO Number: \u0022 \u0026 {po_number} , \u0022PO Number: \u0022 \u0026 {POFiller} )",
+      "formulaReferences": [
+        "po_number",
+        "POFiller"
+      ],
+      "inputSamples": [
+        "po_number=073284",
+        "po_number=070353"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 20,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.814,
+        "top": 0.815,
+        "right": 64.811,
+        "bottom": 1.358
+      }
+    },
+    {
+      "name": "QuantityText",
+      "kind": "text",
+      "content": "Quantity: 1250",
+      "variable": "QuantityFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 310,
+        "top": 3764,
+        "right": 14930,
+        "bottom": 4625,
+        "width": 14620,
+        "height": 861,
+        "leftMillimeters": 3.1,
+        "topMillimeters": 37.64,
+        "widthMillimeters": 146.2,
+        "heightMillimeters": 8.61
+      },
+      "corners": {
+        "left": 310,
+        "top": 3764,
+        "right": 14930,
+        "bottom": 4625
+      },
+      "formulaExpression": "if({RCK25Formula} = \u0022\u0022, if({unit_of_measure} = \u0022LBS\u0022, \u0022Weight: \u0022 \u0026 {quantity} , \u0022Quantity: \u0022 \u0026 {quantity} )  , \u0022\u0022 )",
+      "formulaReferences": [
+        "RCK25Formula",
+        "unit_of_measure",
+        "quantity"
+      ],
+      "inputSamples": [
+        "part_id=23-12729-008",
+        "part_id=part_id"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 20,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.814,
+        "top": 0.815,
+        "right": 96.809,
+        "bottom": 1.358
+      }
+    },
+    {
+      "name": "HeatText",
+      "kind": "text",
+      "content": "Lot / Heat : N/A",
+      "variable": "HeatFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 310,
+        "top": 6096,
+        "right": 14930,
+        "bottom": 6957,
+        "width": 14620,
+        "height": 861,
+        "leftMillimeters": 3.1,
+        "topMillimeters": 60.96,
+        "widthMillimeters": 146.2,
+        "heightMillimeters": 8.61
+      },
+      "corners": {
+        "left": 310,
+        "top": 6096,
+        "right": 14930,
+        "bottom": 6957
+      },
+      "formulaExpression": "if({RCK25Formula} = \u0022\u0022, \u0022Lot / Heat : \u0022 \u0026 {heat} , \u0022\u0022) ",
+      "formulaReferences": [
+        "RCK25Formula",
+        "heat"
+      ],
+      "inputSamples": [
+        "part_id=23-12729-008",
+        "part_id=part_id"
+      ],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 20,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.814,
+        "top": 0.815,
+        "right": 94.64,
+        "bottom": 1.358
+      }
+    },
+    {
+      "name": "RCKFormula",
+      "kind": "text",
+      "content": null,
+      "variable": "RCK25Formula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 310,
+        "top": 3764,
+        "right": 14930,
+        "bottom": 6957,
+        "width": 14620,
+        "height": 3193,
+        "leftMillimeters": 3.1,
+        "topMillimeters": 37.64,
+        "widthMillimeters": 146.2,
+        "heightMillimeters": 31.93
+      },
+      "corners": {
+        "left": 310,
+        "top": 3764,
+        "right": 14930,
+        "bottom": 6957
+      },
+      "formulaExpression": "if({part_id} = \u0022RCK25\u0022, \u0022This MUST be transfered to WC in Visual\u0022, \u0022\u0022) ",
+      "formulaReferences": [
+        "part_id"
+      ],
+      "inputSamples": [
+        "part_id=23-12729-008",
+        "part_id=part_id"
+      ],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 106,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 0.815,
+        "right": 64.811,
+        "bottom": 1.358
+      }
+    }
+  ]
+}

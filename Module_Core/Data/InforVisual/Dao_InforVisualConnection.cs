@@ -415,6 +415,10 @@ public class Dao_InforVisualConnection
                     DefaultLocationId = reader["DefaultLocationId"].ToString() ?? string.Empty,
                     PartStatus = reader["PartStatus"].ToString() ?? string.Empty,
                     ProductLine = reader["ProductLine"].ToString() ?? string.Empty,
+
+                    // USER_8 is the free-form field the receiving label prints as the scrap type. The
+                    // column is read defensively so an older database without the select still works.
+                    ScrapType = ReadOptionalString(reader, "ScrapType"),
                 };
                 _logger?.LogInfo($"Found part: {partNumber}");
                 return Model_Dao_Result_Factory.Success<Model_InforVisualPartInfo?>(part);
@@ -2033,6 +2037,28 @@ public class Dao_InforVisualConnection
         }
 
         return $"%{trimmed}%";
+    }
+
+    /// <summary>
+    /// Reads a column that an older copy of the query may not select, treating a missing column as an
+    /// empty value rather than failing the whole part lookup.
+    /// </summary>
+    /// <param name="reader">The open reader.</param>
+    /// <param name="columnName">The column to read.</param>
+    /// <returns>The value, or an empty string when the column is absent or null.</returns>
+    private static string ReadOptionalString(SqlDataReader reader, string columnName)
+    {
+        for (var index = 0; index < reader.FieldCount; index++)
+        {
+            if (!string.Equals(reader.GetName(index), columnName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            return reader.IsDBNull(index) ? string.Empty : reader.GetValue(index)?.ToString() ?? string.Empty;
+        }
+
+        return string.Empty;
     }
 
     #endregion

@@ -39,12 +39,20 @@ public partial class ViewModel_Receiving_Workflow
     private readonly IService_ReceivingSettings _receivingSettings;
     private readonly IService_ReceivingLabelPathResolver _labelPathResolver;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
-    private readonly IService_Tool_LotMarking _lotMarking;
     private readonly IService_UserPreferences _userPreferencesService;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_MySQL_Receiving? _mysqlService;
     private readonly IService_SettingsLabelPathResolver? _masterLabelPathResolver;
     private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
+    private readonly Module_LabelPrinting.Contracts.IService_LabelPrinting? _labelPrinting;
+    private readonly IService_InforVisual? _inforVisual;
+
+    /// <summary>
+    /// The loads the last successful save queued. The finish page prints from this snapshot rather
+    /// than from the session, because the save clears the session and the operator asked for the tags
+    /// that save created, never every load the session ever held.
+    /// </summary>
+    private IReadOnlyList<Model_ReceivingLoad> _labelsFromLastSave = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
@@ -168,26 +176,6 @@ public partial class ViewModel_Receiving_Workflow
 
     partial void OnIsCompleteVisibleChanged(bool value) =>
         OnPropertyChanged(nameof(CanPrintLabels));
-
-    /// <summary>
-    /// The labels from the receipt that was just saved whose part number is on the list of parts that
-    /// get the lot shape treatment, so the finish page can say which printed tags still need their
-    /// colored symbol.
-    /// </summary>
-    public ObservableCollection<Model_ReceivingLotMarkingNeed> LotMarkingNeeds { get; } = [];
-
-    /// <summary>True when the receipt that was just saved carries at least one label needing the overlay.</summary>
-    public bool HasLotMarkingNeeds => LotMarkingNeeds.Count > 0;
-
-    /// <summary>
-    /// The labels needing the overlay, grouped by part and lot so the finish page reads at a glance.
-    /// </summary>
-    public string LotMarkingNeedsText =>
-        Helper_ReceivingLotMarkingNeeds.Summarize(LotMarkingNeeds);
-
-    /// <summary>How many labels the overlay has to be run for.</summary>
-    public string LotMarkingNeedsCountText =>
-        LotMarkingNeeds.Count == 1 ? "1 label" : $"{LotMarkingNeeds.Count} labels";
 
     [ObservableProperty]
     private string _saveProgressMessage = "Initializing...";
@@ -388,13 +376,14 @@ public partial class ViewModel_Receiving_Workflow
         IService_ReceivingSettings receivingSettings,
         IService_ReceivingLabelPathResolver labelPathResolver,
         IService_ViewModelRegistry viewModelRegistry,
-        IService_Tool_LotMarking lotMarking,
         IService_UserPreferences userPreferencesService,
         IService_UserSessionManager sessionManager,
         IService_Notification notificationService,
         IService_MySQL_Receiving? mysqlService = null,
         IService_SettingsLabelPathResolver? masterLabelPathResolver = null,
-        View_Shared_MasterLabelDialog? masterLabelDialog = null
+        View_Shared_MasterLabelDialog? masterLabelDialog = null,
+        Module_LabelPrinting.Contracts.IService_LabelPrinting? labelPrinting = null,
+        IService_InforVisual? inforVisual = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -406,7 +395,6 @@ public partial class ViewModel_Receiving_Workflow
         _receivingSettings = receivingSettings;
         _labelPathResolver = labelPathResolver;
         _viewModelRegistry = viewModelRegistry;
-        _lotMarking = lotMarking ?? throw new ArgumentNullException(nameof(lotMarking));
         _userPreferencesService =
             userPreferencesService
             ?? throw new ArgumentNullException(nameof(userPreferencesService));
@@ -414,6 +402,8 @@ public partial class ViewModel_Receiving_Workflow
         _mysqlService = mysqlService;
         _masterLabelPathResolver = masterLabelPathResolver;
         _masterLabelDialog = masterLabelDialog;
+        _labelPrinting = labelPrinting;
+        _inforVisual = inforVisual;
         _viewModelRegistry.Register(this);
         _workflowService.StepChanged += OnWorkflowStepChanged;
         _workflowService.StatusMessageRaised += (_, message) => ShowStatus(message);
@@ -552,6 +542,12 @@ public partial class ViewModel_Receiving_Workflow
         _logger.LogInfo(
             $"StepChanged event received in ViewModel. Current step: {_workflowService.CurrentStep}. Updating visibility."
         );
+
+        // A new receipt starts at PO entry, so the last receipt's labels are no longer printable.
+        if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.POEntry)
+        {
+            _labelsFromLastSave = [];
+        }
 
         if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.Saving && !_isSaving)
         {
@@ -863,8 +859,11 @@ public partial class ViewModel_Receiving_Workflow
             _logger.LogInfo("Calling _workflowService.SaveSessionAsync...");
 
             // Held before the save, because the workflow clears the session once the receipt is
-            // written and the finish page still needs to name the labels that need the overlay.
+            // written and the finish page still needs to print the tags this save created.
             var savedLoads = _workflowService.CurrentSession?.Loads.ToList() ?? [];
+
+            // Nothing is printable until this save finishes, so a stale receipt cannot be reprinted.
+            _labelsFromLastSave = [];
 
             LastSaveResult = await _workflowService.SaveSessionAsync(
                 messageProgress,
@@ -872,7 +871,10 @@ public partial class ViewModel_Receiving_Workflow
             );
             _logger.LogInfo($"SaveSessionAsync returned. Success: {LastSaveResult.Success}");
 
-            await RefreshLotMarkingNeedsAsync(savedLoads, LastSaveResult.Success);
+            if (LastSaveResult.Success)
+            {
+                _labelsFromLastSave = savedLoads;
+            }
 
             // Advance to Complete step
             await _workflowService.AdvanceToNextStepAsync();
@@ -892,92 +894,96 @@ public partial class ViewModel_Receiving_Workflow
     }
 
     /// <summary>
-    /// Works out which of the labels that were just saved still need their colored symbol, so the
-    /// finish page can offer the overlay for them. Only a saved receipt can be overlaid, so a failed
-    /// save shows no reminder rather than sending the operator after tags that were never queued.
-    /// </summary>
-    private async Task RefreshLotMarkingNeedsAsync(
-        IReadOnlyList<Model_ReceivingLoad> savedLoads,
-        bool saveSucceeded
-    )
-    {
-        LotMarkingNeeds.Clear();
-
-        try
-        {
-            if (saveSucceeded)
-            {
-                foreach (var need in await Helper_ReceivingLotMarkingNeeds.BuildAsync(
-                    _lotMarking,
-                    savedLoads
-                ))
-                {
-                    LotMarkingNeeds.Add(need);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(
-                $"Receiving: the lot marking part list could not be read, so no overlay reminder is shown. {ex.Message}"
-            );
-            LotMarkingNeeds.Clear();
-        }
-
-        OnPropertyChanged(nameof(HasLotMarkingNeeds));
-        OnPropertyChanged(nameof(LotMarkingNeedsText));
-        OnPropertyChanged(nameof(LotMarkingNeedsCountText));
-    }
-
-    /// <summary>
-    /// Set by the view's code-behind so the finish page can open the label overlay window without the
-    /// ViewModel taking a dependency on UI types. The window is opened on the lots named here.
-    /// </summary>
-    public Func<IReadOnlyList<(string PartId, string HeatLotNumber)>, Task>? RequestOpenLabelOverlay { get; set; }
-
-    /// <summary>
-    /// Opens the label overlay on the labels this receipt left waiting for their colored symbol.
-    /// </summary>
-    /// <remarks>
-    /// Nothing is saved here: this page only shows after a successful save, so the tags are already in
-    /// the queue and the window can go straight to them.
-    /// </remarks>
-    [RelayCommand]
-    private async Task OpenLotMarkingOverlayAsync()
-    {
-        if (LotMarkingNeeds.Count == 0 || RequestOpenLabelOverlay is null)
-        {
-            return;
-        }
-
-        var lots = LotMarkingNeeds.Select(need => (need.PartId, need.HeatLotNumber)).ToList();
-
-        try
-        {
-            _logger.LogInfo(
-                $"Receiving: opening the label overlay for {lots.Count} saved label(s) that need the colored symbol."
-            );
-
-            await RequestOpenLabelOverlay(lots);
-        }
-        catch (Exception ex)
-        {
-            _errorHandler.HandleException(
-                ex,
-                Enum_ErrorSeverity.Medium,
-                nameof(OpenLotMarkingOverlayAsync),
-                nameof(ViewModel_Receiving_Workflow)
-            );
-        }
-    }
-
-    /// <summary>
     /// Optional finish-page action: opens the receiving label file the operator configured, so the
     /// labels queued by the save can be printed without leaving the workflow.
     /// </summary>
     [RelayCommand]
     private Task PrintLabelsAsync() =>
         OpenLabelAsync(_labelPathResolver.ResolveAsync, "Receiving Label");
+
+    /// <summary>
+    /// Set by the view's code-behind so a print action can parent its print preview to the app window
+    /// without the ViewModel taking a dependency on UI types.
+    /// </summary>
+    public Func<IntPtr>? GetWindowHandle { get; set; }
+
+    /// <summary>
+    /// The finish page's alternate print path: the tags this save created are shown in a print preview
+    /// and printed from the application's own label instead of being opened in LABELVIEW. It is the
+    /// shift-click of the same button.
+    /// </summary>
+    /// <remarks>
+    /// Only the labels the receipt that was just saved created are printed, and each tag carries the lot
+    /// marking its part calls for, so a marked tag no longer needs the separate overlay pass. The finish
+    /// page normally follows a save, but a press before the receipt was written saves first, so the tags
+    /// printed are always the tags the save created.
+    /// </remarks>
+    [RelayCommand]
+    private async Task PrintLabelsNativelyAsync()
+    {
+        if (_labelPrinting is null)
+        {
+            ShowStatus(
+                "The application label printer is not available. Print the labels through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        if (_labelsFromLastSave.Count == 0 && (_workflowService.CurrentSession?.Loads.Count ?? 0) > 0)
+        {
+            await PerformSaveAsync();
+        }
+
+        var loads = _labelsFromLastSave;
+
+        if (loads.Count == 0)
+        {
+            ShowStatus(
+                "There are no queued labels to print. Save the loads first.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        try
+        {
+            var tags = Helper_ReceivingLabelContent.Build(loads);
+            tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
+
+            _logger.LogInfo(
+                $"Receiving: showing {tags.Count} label(s) from the receipt that was just saved for printing."
+            );
+
+            var result = await _labelPrinting.PreviewReceivingLabelsAsync(
+                tags,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            );
+
+            if (!result.WasPrinted)
+            {
+                ShowStatus(
+                    result.Message ?? "Printing was cancelled.",
+                    result.Message is null ? InfoBarSeverity.Informational : InfoBarSeverity.Warning
+                );
+                return;
+            }
+
+            ShowStatus(
+                $"Printed {result.LabelsPrinted} receiving label(s) from the application.",
+                InfoBarSeverity.Success
+            );
+        }
+        catch (Exception ex)
+        {
+            _errorHandler.HandleException(
+                ex,
+                Enum_ErrorSeverity.Medium,
+                nameof(PrintLabelsNativelyAsync),
+                nameof(ViewModel_Receiving_Workflow)
+            );
+        }
+    }
 
     [RelayCommand]
     private Task OpenMiniReceivingLabelAsync() =>
@@ -1226,14 +1232,17 @@ public partial class ViewModel_Receiving_Workflow
             return;
         }
 
-        var launchResult = await _labelViewLauncher.LaunchLabelAsync(labelPath);
+        var launchResult = await _labelViewLauncher.LaunchOrFocusLabelAsync(labelPath);
         if (!launchResult.IsSuccess)
         {
             await _errorHandler.HandleDaoErrorAsync(launchResult, nameof(OpenLabelAsync));
             return;
         }
 
-        ShowStatus($"{labelName} opened in LabelView.", InfoBarSeverity.Success);
+        ShowStatus(
+            $"{labelName} opened in LabelView.",
+            InfoBarSeverity.Success
+        );
     }
 
     private async Task RedirectToSettingsPageAsync(Type pageType, string statusMessage)

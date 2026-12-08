@@ -85,6 +85,12 @@ public class Model_InforVisualPart
     public string RemainingQuantityDisplay => RemainingQuantity.ToString("#,0");
 
     /// <summary>
+    /// The part's free-form <c>USER_8</c> value from Infor Visual, which the receiving label prints as
+    /// the scrap type. Empty when the part carries none.
+    /// </summary>
+    public string ScrapType { get; set; } = string.Empty;
+
+    /// <summary>
     /// Display text for UI showing part ID, description, and line number.
     /// </summary>
     public string DisplayText => $"{PartID} - {Description} (Line {POLineNumber})";

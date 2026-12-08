@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
+using MTM_Receiving_Application.Module_Receiving.Models;
 
 namespace MTM_Receiving_Application.Module_Receiving.Contracts;
 
@@ -20,4 +21,10 @@ public interface IService_Reprint_Receiving
     /// per-row outcome (queued / already queued / failed).
     /// </summary>
     Task<Model_Dao_Result<Model_ReprintBatchResult>> ReprintAsync(IReadOnlyList<string> historyIds);
+
+    /// <summary>
+    /// Reads the active label queue, which is what the reprinted rows were re-queued into. It is the
+    /// same data the label itself reads, so a reprinted tag can be printed from the application.
+    /// </summary>
+    Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetQueuedLabelsAsync();
 }

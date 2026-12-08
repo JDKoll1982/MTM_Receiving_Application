@@ -1,0 +1,1000 @@
+{
+  "source": "C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\docs\\labelview\\label_files\\8.5x11_Landscape\\Expo - Volvo Label App ver 1.1.lbl",
+  "labelViewVersion": "LABELVIEW 2022 - Pro",
+  "fontFamily": "Arial",
+  "size": {
+    "unit": "0.01 mm",
+    "width": 27940,
+    "height": 21590,
+    "widthMillimeters": 279.4,
+    "heightMillimeters": 215.9,
+    "widthInches": 11,
+    "heightInches": 8.5
+  },
+  "printer": {
+    "name": "\\\\mtmanu-dc01\\Recieving-Temp",
+    "driver": null,
+    "address": "172.20.21.23"
+  },
+  "dataSources": [
+    {
+      "name": "MTM Receiving Application",
+      "connectionString": "Type=ODBC;DSN=MTM Receiving Application;Name=MTM Receiving Application;Options=0",
+      "query": "SELECT [id],[shipment_id],[shipment_number],[shipment_date],[part_number],[quantity],[skid_number],[total_skids],[part_description],[employee_number],[created_at],[updated_at] FROM [volvo_generated_label_data]"
+    },
+    {
+      "name": "Receiving Application",
+      "connectionString": "Type=ODBC;DSN=Receiving Application;Name=Receiving Application;Options=0",
+      "query": "SELECT [part_number],[quantity],[skid_number],[total_skids],[part_description],[employee_number],[created_at] FROM [volvo_generated_label_data]"
+    }
+  ],
+  "variables": [
+    {
+      "name": "skid_number",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "total_skids",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    },
+    {
+      "name": "Date",
+      "formula": null,
+      "samples": [
+        "06/09/2026",
+        "(UK)mm/dd/yyyy",
+        "\u002B0d"
+      ],
+      "formulas": []
+    },
+    {
+      "name": "part_number",
+      "formula": null,
+      "samples": [],
+      "formulas": []
+    }
+  ],
+  "formulas": [
+    {
+      "name": "EmployeeFormula",
+      "variable": null,
+      "expression": "\u0022Received By: \u0022 \u0026 {employee_number} ",
+      "references": [
+        "employee_number"
+      ],
+      "samples": [
+        "Received By: 0"
+      ]
+    },
+    {
+      "name": "DescriptionFormula",
+      "variable": null,
+      "expression": "\u0022Description: \u0022 \u0026 {part_description} ",
+      "references": [
+        "part_description"
+      ],
+      "samples": [
+        "Description: "
+      ]
+    },
+    {
+      "name": "LabelNumberFormula",
+      "variable": null,
+      "expression": "\u0022Label Number: \u0022 \u0026 {skid_number}   \u0026 \u0022 of \u0022 \u0026 {total_skids} ",
+      "references": [
+        "skid_number",
+        "total_skids"
+      ],
+      "samples": [
+        "Label Number: 0 of 0"
+      ]
+    },
+    {
+      "name": "DateFormula",
+      "variable": null,
+      "expression": "if({created_at} = \u0022\u0022,  {Date} , {created_at} ) ",
+      "references": [
+        "created_at",
+        "Date"
+      ],
+      "samples": [
+        "06/09/2026"
+      ]
+    },
+    {
+      "name": "TransactionDate",
+      "variable": null,
+      "expression": "\u0022Date: \u0022 \u0026 {DateFormula} ",
+      "references": [
+        "DateFormula"
+      ],
+      "samples": [
+        "Date: 06/09/2026"
+      ]
+    },
+    {
+      "name": "PartFormula",
+      "variable": null,
+      "expression": "if({part_number} = \u0022\u0022, \u0022Empty\u0022, {part_number} ) ",
+      "references": [
+        "part_number"
+      ],
+      "samples": [
+        "Empty"
+      ]
+    }
+  ],
+  "form": {
+    "title": "Form",
+    "width": 438,
+    "height": 499,
+    "fontName": "Segoe UI",
+    "fontSize": 12,
+    "fields": [
+      {
+        "name": "TextInputControl1",
+        "label": "PO Number: ",
+        "variable": "PO Number",
+        "element": "TextInputControl",
+        "tabIndex": 1,
+        "left": 8,
+        "top": 4,
+        "width": 400,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl2",
+        "label": "Part Number: ",
+        "variable": "Material ID",
+        "element": "TextInputControl",
+        "tabIndex": 2,
+        "left": 8,
+        "top": 28,
+        "width": 400,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl3",
+        "label": "Quantity: ",
+        "variable": "quantity",
+        "element": "TextInputControl",
+        "tabIndex": 3,
+        "left": 8,
+        "top": 52,
+        "width": 400,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4",
+        "label": "Heat: ",
+        "variable": "Heat",
+        "element": "TextInputControl",
+        "tabIndex": 4,
+        "left": 8,
+        "top": 75,
+        "width": 400,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl5",
+        "label": "Employee ID: ",
+        "variable": "Employee",
+        "element": "TextInputControl",
+        "tabIndex": 5,
+        "left": 8,
+        "top": 97,
+        "width": 400,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl6",
+        "label": "Custom Data L-1: ",
+        "variable": "Left1Select",
+        "element": "TextInputControl",
+        "tabIndex": 11,
+        "left": 7,
+        "top": 134,
+        "width": 179,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl6_Copy",
+        "label": "Custom Data L-2: ",
+        "variable": "Left2Select",
+        "element": "TextInputControl",
+        "tabIndex": 12,
+        "left": 7,
+        "top": 164,
+        "width": 179,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl6_Copy1",
+        "label": "Custom Data L-3: ",
+        "variable": "Left3Select",
+        "element": "TextInputControl",
+        "tabIndex": 13,
+        "left": 7,
+        "top": 194,
+        "width": 179,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl6_Copy2",
+        "label": "Custom Data R-2: ",
+        "variable": "Right2Select",
+        "element": "TextInputControl",
+        "tabIndex": 14,
+        "left": 229,
+        "top": 164,
+        "width": 179,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl6_Copy3",
+        "label": "Custom Data R-3: ",
+        "variable": "Right3Select",
+        "element": "TextInputControl",
+        "tabIndex": 15,
+        "left": 229,
+        "top": 194,
+        "width": 179,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl6_Copy4",
+        "label": "Custom Data R-1: ",
+        "variable": "Right1Select",
+        "element": "TextInputControl",
+        "tabIndex": 16,
+        "left": 229,
+        "top": 134,
+        "width": 179,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl7",
+        "label": "Duplicates: ",
+        "variable": "@serialqty",
+        "element": "TextInputControl",
+        "tabIndex": 17,
+        "left": 229,
+        "top": 220,
+        "width": 179,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl5_Copy",
+        "label": "Special (CoS): ",
+        "variable": "Coils on Skid (Optional)",
+        "element": "TextInputControl",
+        "tabIndex": 18,
+        "left": 7,
+        "top": 32,
+        "width": 401,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl5_Copy1",
+        "label": "Location: ",
+        "variable": "Initial Location",
+        "element": "TextInputControl",
+        "tabIndex": 19,
+        "left": 7,
+        "top": 8,
+        "width": 401,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl5_Copy2",
+        "label": "Label #: ",
+        "variable": "Label #",
+        "element": "TextInputControl",
+        "tabIndex": 20,
+        "left": 7,
+        "top": 78,
+        "width": 401,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl5_Copy3",
+        "label": "Notes: ",
+        "variable": "Notes",
+        "element": "TextInputControl",
+        "tabIndex": 21,
+        "left": 7,
+        "top": 104,
+        "width": 401,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl5_Copy4",
+        "label": "Time: ",
+        "variable": "Time",
+        "element": "TextInputControl",
+        "tabIndex": 22,
+        "left": 7,
+        "top": 55,
+        "width": 401,
+        "height": 22
+      },
+      {
+        "name": "CheckBox1",
+        "label": "Master Label?",
+        "variable": "MasterLabelCheck",
+        "element": "CheckBox",
+        "tabIndex": 10,
+        "left": 7,
+        "top": 220,
+        "width": 179,
+        "height": 22
+      }
+    ]
+  },
+  "objects": [
+    {
+      "name": "NormalLabel",
+      "kind": "text",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 5080,
+        "top": 1184,
+        "right": 22847,
+        "bottom": 2540,
+        "width": 17767,
+        "height": 1356,
+        "leftMillimeters": 50.8,
+        "topMillimeters": 11.84,
+        "widthMillimeters": 177.67,
+        "heightMillimeters": 13.56
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 30,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 1.085,
+        "top": 1.899,
+        "right": 1.628,
+        "bottom": 2.441
+      }
+    },
+    {
+      "name": "Quantity",
+      "kind": "text",
+      "content": "0",
+      "variable": "Quantity",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 544,
+        "top": 11984,
+        "right": 20900,
+        "bottom": 16175,
+        "width": 20356,
+        "height": 4191,
+        "leftMillimeters": 5.44,
+        "topMillimeters": 119.84,
+        "widthMillimeters": 203.56,
+        "heightMillimeters": 41.91
+      },
+      "corners": {
+        "left": 544,
+        "top": 11984,
+        "right": 20900,
+        "bottom": 16175
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 102,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 91.958,
+        "top": 6.238,
+        "right": 92.772,
+        "bottom": 7.052
+      }
+    },
+    {
+      "name": "Part ID",
+      "kind": "text",
+      "content": "Empty",
+      "variable": "PartFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 544,
+        "top": 5974,
+        "right": 20900,
+        "bottom": 10165,
+        "width": 20356,
+        "height": 4191,
+        "leftMillimeters": 5.44,
+        "topMillimeters": 59.74,
+        "widthMillimeters": 203.56,
+        "heightMillimeters": 41.91
+      },
+      "corners": {
+        "left": 544,
+        "top": 5974,
+        "right": 20900,
+        "bottom": 10165
+      },
+      "formulaExpression": "if({part_number} = \u0022\u0022, \u0022Empty\u0022, {part_number} ) ",
+      "formulaReferences": [
+        "part_number"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 99,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 51.811,
+        "top": 6.238,
+        "right": 45.03,
+        "bottom": 0.271
+      }
+    },
+    {
+      "name": "Barcode2",
+      "kind": "barcode",
+      "content": "0",
+      "variable": "Quantity",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "right",
+      "verticallyCentered": true,
+      "box": {
+        "left": 21684,
+        "top": 11984,
+        "right": 26645,
+        "bottom": 16174,
+        "width": 4961,
+        "height": 4190,
+        "leftMillimeters": 216.84,
+        "topMillimeters": 119.84,
+        "widthMillimeters": 49.61,
+        "heightMillimeters": 41.9
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 151,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 1.356,
+        "top": 0,
+        "right": 1.628,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "Material Barcode",
+      "kind": "barcode",
+      "content": "Empty",
+      "variable": "PartFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "right",
+      "verticallyCentered": true,
+      "box": {
+        "left": 21142,
+        "top": 5705,
+        "right": 26645,
+        "bottom": 9895,
+        "width": 5503,
+        "height": 4190,
+        "leftMillimeters": 211.42,
+        "topMillimeters": 57.05,
+        "widthMillimeters": 55.03,
+        "heightMillimeters": 41.9
+      },
+      "corners": null,
+      "formulaExpression": "if({part_number} = \u0022\u0022, \u0022Empty\u0022, {part_number} ) ",
+      "formulaReferences": [
+        "part_number"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 150,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.271,
+        "top": 0,
+        "right": 0.543,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "Image1",
+      "kind": "image",
+      "content": null,
+      "variable": null,
+      "imagePath": "C:\\Users\\receiving\\Downloads\\MTM_Logo-Rev_100H.png",
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": true,
+      "box": {
+        "left": 0,
+        "top": 1270,
+        "right": 5080,
+        "bottom": 3810,
+        "width": 5080,
+        "height": 2540,
+        "leftMillimeters": 0,
+        "topMillimeters": 12.7,
+        "widthMillimeters": 50.8,
+        "heightMillimeters": 25.4
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "Image2",
+      "kind": "image",
+      "content": null,
+      "variable": null,
+      "imagePath": "C:\\Users\\receiving\\Downloads\\MTM_Logo-Rev_100H.png",
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": true,
+      "box": {
+        "left": 22847,
+        "top": 1270,
+        "right": 27927,
+        "bottom": 3810,
+        "width": 5080,
+        "height": 2540,
+        "leftMillimeters": 228.47,
+        "topMillimeters": 12.7,
+        "widthMillimeters": 50.8,
+        "heightMillimeters": 25.4
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "Quantity/WeightLabel",
+      "kind": "text",
+      "content": "Quantity",
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 544,
+        "top": 10546,
+        "right": 20900,
+        "bottom": 11598,
+        "width": 20356,
+        "height": 1052,
+        "leftMillimeters": 5.44,
+        "topMillimeters": 105.46,
+        "widthMillimeters": 203.56,
+        "heightMillimeters": 10.52
+      },
+      "corners": {
+        "left": 544,
+        "top": 10546,
+        "right": 20900,
+        "bottom": 11598
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": true,
+      "capHeightPixels": 30,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 83.277,
+        "top": 1.356,
+        "right": 83.82,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "MaterialIDLabel",
+      "kind": "text",
+      "content": "Dunnage ID",
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 544,
+        "top": 4542,
+        "right": 20900,
+        "bottom": 5594,
+        "width": 20356,
+        "height": 1052,
+        "leftMillimeters": 5.44,
+        "topMillimeters": 45.42,
+        "widthMillimeters": 203.56,
+        "heightMillimeters": 10.52
+      },
+      "corners": {
+        "left": 544,
+        "top": 4542,
+        "right": 20900,
+        "bottom": 5594
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": true,
+      "capHeightPixels": 31,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 75.682,
+        "top": 1.085,
+        "right": 76.225,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "Line2",
+      "kind": "line",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 0,
+        "top": 17399,
+        "right": 27940,
+        "bottom": 17449,
+        "width": 27940,
+        "height": 50,
+        "leftMillimeters": 0,
+        "topMillimeters": 173.99,
+        "widthMillimeters": 279.4,
+        "heightMillimeters": 0.5
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "RevisionNumberLabel",
+      "kind": "text",
+      "content": "QF840-3-1 Rev. B.",
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 24196,
+        "top": 340,
+        "right": 27392,
+        "bottom": 759,
+        "width": 3196,
+        "height": 419,
+        "leftMillimeters": 241.96,
+        "topMillimeters": 3.4,
+        "widthMillimeters": 31.96,
+        "heightMillimeters": 4.19
+      },
+      "corners": {
+        "left": 24196,
+        "top": 340,
+        "right": 27392,
+        "bottom": 759
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 10,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0.271
+      }
+    },
+    {
+      "name": "Left1TextBox",
+      "kind": "text",
+      "content": "Date: 06/09/2026",
+      "variable": "TransactionDate",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 257,
+        "top": 18984,
+        "right": 13592,
+        "bottom": 20231,
+        "width": 13335,
+        "height": 1247,
+        "leftMillimeters": 2.57,
+        "topMillimeters": 189.84,
+        "widthMillimeters": 133.35,
+        "heightMillimeters": 12.47
+      },
+      "corners": {
+        "left": 257,
+        "top": 18984,
+        "right": 13592,
+        "bottom": 20231
+      },
+      "formulaExpression": "\u0022Date: \u0022 \u0026 {DateFormula} ",
+      "formulaReferences": [
+        "DateFormula"
+      ],
+      "inputSamples": [
+        "Date=06/09/2026",
+        "Date=(UK)mm/dd/yyyy",
+        "Date=\u002B0d"
+      ],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 24,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 2.17,
+        "top": 2.17,
+        "right": 64.289,
+        "bottom": 2.712
+      }
+    },
+    {
+      "name": "Right3TextBox",
+      "kind": "text",
+      "content": "Received By: 0",
+      "variable": "EmployeeFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "right",
+      "verticallyCentered": false,
+      "box": {
+        "left": 17064,
+        "top": 18984,
+        "right": 27211,
+        "bottom": 20231,
+        "width": 10147,
+        "height": 1247,
+        "leftMillimeters": 170.64,
+        "topMillimeters": 189.84,
+        "widthMillimeters": 101.47,
+        "heightMillimeters": 12.47
+      },
+      "corners": {
+        "left": 17064,
+        "top": 18984,
+        "right": 27211,
+        "bottom": 20231
+      },
+      "formulaExpression": "\u0022Received By: \u0022 \u0026 {employee_number} ",
+      "formulaReferences": [
+        "employee_number"
+      ],
+      "inputSamples": [],
+      "textColor": "#D12C07",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 24,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 41.232,
+        "top": 2.17,
+        "right": 2.441,
+        "bottom": 2.712
+      }
+    },
+    {
+      "name": "Description",
+      "kind": "text",
+      "content": "Description: ",
+      "variable": "DescriptionFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 257,
+        "top": 17645,
+        "right": 27211,
+        "bottom": 18892,
+        "width": 26954,
+        "height": 1247,
+        "leftMillimeters": 2.57,
+        "topMillimeters": 176.45,
+        "widthMillimeters": 269.54,
+        "heightMillimeters": 12.47
+      },
+      "corners": {
+        "left": 257,
+        "top": 17645,
+        "right": 27211,
+        "bottom": 18892
+      },
+      "formulaExpression": "\u0022Description: \u0022 \u0026 {part_description} ",
+      "formulaReferences": [
+        "part_description"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 24,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 2.17,
+        "top": 2.17,
+        "right": 221.892,
+        "bottom": 2.712
+      }
+    },
+    {
+      "name": "Text1",
+      "kind": "text",
+      "content": "Label Number: 0 of 0",
+      "variable": "LabelNumberFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "right",
+      "verticallyCentered": false,
+      "box": {
+        "left": 257,
+        "top": 20099,
+        "right": 27211,
+        "bottom": 21346,
+        "width": 26954,
+        "height": 1247,
+        "leftMillimeters": 2.57,
+        "topMillimeters": 200.99,
+        "widthMillimeters": 269.54,
+        "heightMillimeters": 12.47
+      },
+      "corners": {
+        "left": 257,
+        "top": 20099,
+        "right": 27211,
+        "bottom": 21346
+      },
+      "formulaExpression": "\u0022Label Number: \u0022 \u0026 {skid_number}   \u0026 \u0022 of \u0022 \u0026 {total_skids} ",
+      "formulaReferences": [
+        "skid_number",
+        "total_skids"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 24,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 93.857,
+        "top": 1.899,
+        "right": 94.399,
+        "bottom": 2.984
+      }
+    },
+    {
+      "name": "PartTypeTextbox",
+      "kind": "text",
+      "content": "V-EMB Tag",
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 5001,
+        "top": 2540,
+        "right": 22768,
+        "bottom": 3896,
+        "width": 17767,
+        "height": 1356,
+        "leftMillimeters": 50.01,
+        "topMillimeters": 25.4,
+        "widthMillimeters": 177.67,
+        "heightMillimeters": 13.56
+      },
+      "corners": {
+        "left": 5001,
+        "top": 2540,
+        "right": 22768,
+        "bottom": 3896
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 32,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 56.965,
+        "top": 1.627,
+        "right": 59.406,
+        "bottom": 0.271
+      }
+    }
+  ]
+}

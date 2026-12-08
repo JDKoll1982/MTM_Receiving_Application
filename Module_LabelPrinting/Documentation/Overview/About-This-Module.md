@@ -1,0 +1,80 @@
+# About This Module
+
+Last Updated: 2026-12-08
+
+Prints the company's labels from inside the application, so a tag no longer depends on LABELVIEW being
+installed, configured and licensed on the machine that is printing.
+
+## What it is for
+
+Today a workflow hands a `.lbl` file to LABELVIEW and lets that program print. This module draws the
+same label itself: the sheet, the frames, the text, the rules, the logos and the bar codes are built in
+code from the geometry and rules that were decoded out of the label file. The label file is not read at
+run time — the module *is* the label.
+
+## How it is organised
+
+Every label is its own sub-module under `Labels\`, so one label can be corrected without touching
+another:
+
+| Sub-module | Label | Status |
+| --- | --- | --- |
+| `Labels\Receiving` | Expo - Receiving Label App ver 1.1 (11 x 8.5 landscape) | Printing |
+
+The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), one bar-code encoder
+(`Helper_Code128`), one print screen (`Helper_PrintPreview` with `Helper_PrintDialog`, both from
+`Module_Shared`) and one facade (`IService_LabelPrinting`). A workflow calls the facade; it never
+builds a label or picks a printer.
+
+## How a label is printed
+
+A print run opens a preview of the real pages, and the operator prints from there. The print dialog that
+the preview opens is the printer's own, so the printer, the tray, the media, the duplex and the quality
+can all be changed without leaving the screen, and the copy count is chosen in the same place.
+
+Whatever was printed with is kept for that operator and that label, so the receiving tag and the mini
+receiving tag each remember their own printer and tray, and a colleague's choices never appear on this
+screen. The values are applied to the job only; the printer's stored defaults are never written.
+
+Every page is fitted into the area the printer can actually mark. A tag whose frames reach the paper's
+edge is shrunk just enough to fit and centred, so the last columns are not clipped by the driver's
+unprintable margin. The label is never enlarged.
+
+## How a label is described
+
+A label is a page size in millimetres plus a list of elements. Each element carries its own frame in
+millimetres from the sheet's top-left corner, which is exactly how the label file stores it, so a value
+can be checked against the design without converting anything. Text carries a cap height rather than a
+point size because the cap height is what the design was measured in.
+
+## The lot marking
+
+A tag whose part calls for a lot symbol carries it as one of its own elements, drawn in the blank gutter
+the tag's artwork leaves: a filled circle ringed in black, the lot's shape inside it, the colour and
+shape named underneath and an underlined "Lot Code" heading above. The mark is data, not a rule — the
+caller supplies the shape, the fill colour and the caption — so this module never needs to know which
+parts are marked or what the palette contains.
+
+That replaced the separate overlay pass, which existed only because LABELVIEW could not print the symbol
+itself. A tag now comes off the printer finished, and the overlay screen's cut-out card sheet is all
+that is left of that feature.
+
+## The marked layout
+
+The label has two layouts for the ID block, and this module follows both. A tag that carries a lot
+marking uses the design's narrow controls: its caption, part number and quantity block start to the
+right of the marking gutter, so the circle never lands on the part number. Every other tag uses the wide
+controls, which run the full width. The caption follows the same split — "Coil ID" for a marked coil,
+"Standard ID" otherwise.
+
+The scrap line comes from the part's `USER_8` field in Infor Visual, which the caller fills in before
+printing; the label module only prints what it is given.
+
+## What it does not do
+
+- It does not read `.lbl` files. The layouts are code, written from the decoded label.
+- It does not decide which parts need a lot marking, or what shape and colour a lot gets. The caller
+  supplies the marking; the module only draws it.
+- It does not print the RequiresLotMark alternate layout of the receiving label; the standard layout is
+  what prints. The narrow twins are labelled in the receiving sub-module for the day they are needed.
+- It does not write a printer's own defaults. Every choice made in the print dialog belongs to one job.
