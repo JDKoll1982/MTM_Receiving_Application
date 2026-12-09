@@ -23,8 +23,6 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Services;
 /// </summary>
 public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
 {
-    private const int CardsPerPage = 6;
-    private const int TocEntriesPerPage = 32;
 
     private readonly IService_MySQL_Dunnage _dunnageService;
     private readonly IService_LoggingUtility _logger;
@@ -40,10 +38,6 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
         "Assets",
         "MTMLogo.jpg"
     );
-
-    private const string PlaceholderSvgDataUri =
-        "data:image/svg+xml;base64,"
-        + "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZTBlMGUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIyNCIgZmlsbD0iIzkwOTA5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+Tm8gSW1hZ2U8L3RleHQ+PC9zdmc+";
 
     public Service_Tool_DunnageBook(
         IService_MySQL_Dunnage dunnageService,

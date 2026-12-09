@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_Shared.Enums;
@@ -189,26 +188,5 @@ public static class Helper_Tool_DunnageBookPrintDocument
             PrintTypeCatalog.NormalPrintPaperKey,
             Blocks: blocks
         );
-    }
-
-    private static byte[]? ReadBytes(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
-        {
-            return null;
-        }
-
-        try
-        {
-            return File.ReadAllBytes(path);
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return null;
-        }
     }
 }

@@ -302,7 +302,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
                     {
                         PartId = label.PartId,
                         PieceQuantity = label.PieceQuantity,
-                        PoNumber = label.PoNumber,
+                        PoNumber = label.PoNumber ?? string.Empty,
                         OperatorEmployeeNumber = label.OperatorEmployeeNumber,
                         WorkDate = label.WorkDate,
                     }

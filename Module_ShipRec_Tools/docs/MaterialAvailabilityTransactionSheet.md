@@ -1,6 +1,6 @@
 # Material Availability Transaction Sheet
 
-Last Updated: 2026-11-06
+Last Updated: 2026-12-09
 
 ## What this sheet is
 
@@ -64,8 +64,11 @@ Each part occupies one row of the sheet:
 ## Related code
 
 - `Module_ShipRec_Tools/Services/Service_Tool_MaterialAvailabilityBoard.cs` -
-  `FormatBoardForPrintAsync`, `BuildTransactionSheetDocument`, `AppendTransactionReceivedPackagesRow`,
-  `GetTransactionSheetPrintCss`.
+  `FormatTransactionSheetForPrintAsync` reads the skid counts for the receipt window and hands the
+  cards to the print helper.
+- `Module_ShipRec_Tools/Helpers/Helper_Tool_MaterialAvailabilityPrintDocument.cs` -
+  `CreateTransactionSheet` builds the sheet itself: the part, description, quantity and
+  **Skids / pkgs** columns, the eight `Qty` entry columns, and the total column.
 - `Module_ShipRec_Tools/Data/Dao_Tool_MaterialAvailabilityReceipts.cs` - the read-only receipt
   count query.
 - `Module_ShipRec_Tools/ViewModels/ViewModel_Tool_MaterialAvailabilityBoard.cs` - the receipt date
@@ -77,8 +80,8 @@ Each part occupies one row of the sheet:
 - Sheet size is Letter portrait with 0.2in margins, which leaves about 10.6in of usable height.
 - A part block never splits across pages; if a block does not fit, it moves whole to the next page.
 - Five part blocks measure roughly 9.3in, so a page has headroom for a wrapped description.
-- Changing the number of quantity columns, entry rows, or parts per page means editing the
-  `Transaction*` constants in the service and the expectations in
+- Changing the number of quantity columns means editing the `for (var entry = 1; entry <= 8; entry++)`
+  loop in `CreateTransactionSheet` and the expectations in
   `Service_Tool_MaterialAvailabilityBoardTests`.
 - The sheet groups by each card's `SearchLocationId`, falling back to the searched location when a
   card has none (for example after a part-number search).

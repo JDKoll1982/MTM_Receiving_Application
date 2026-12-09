@@ -23,7 +23,6 @@ using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
-using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Volvo.Contracts;
 using MTM_Receiving_Application.Module_Volvo.Helpers;
 using MTM_Receiving_Application.Module_Volvo.Models;
@@ -1174,6 +1173,11 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
                 typeof(Module_Settings.Core.Views.View_Settings_LabelViewExecutable),
                 "LabelView is not configured. Opening LabelView settings."
             );
+            return;
+        }
+
+        if (_labelPathResolver is null)
+        {
             return;
         }
 

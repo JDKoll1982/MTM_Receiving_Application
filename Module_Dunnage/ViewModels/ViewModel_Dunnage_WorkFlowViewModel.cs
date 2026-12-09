@@ -657,6 +657,11 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
             return;
         }
 
+        if (_labelPathResolver is null)
+        {
+            return;
+        }
+
         var labelPath = await _labelPathResolver.ResolveAsync(source);
         if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
         {
