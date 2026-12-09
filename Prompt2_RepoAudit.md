@@ -40,27 +40,70 @@ This is a full repository engineering initiative, not a superficial code cleanup
 
 ---
 
+# Repository Profile (verified 2026-12-09)
+
+This section outranks every generic assumption later in this prompt. The prompt was written for a generic .NET/WinUI repository; these are the actual facts.
+
+| Item | Actual value |
+|---|---|
+| Product | MTM Receiving Application — WinUI 3 desktop app for MTM's manufacturing floor |
+| Target framework | `net10.0-windows10.0.22621.0`, C# 14, x64 only |
+| UI stack | WinUI 3 / Windows App SDK 2.7.0, DevWinUI 11.2.0, CommunityToolkit.Mvvm, `x:Bind` only |
+| Architecture | View → ViewModel → Service/MediatR handler → instance DAO → database |
+| Data (write) | MySQL 5.7 through stored procedures only |
+| Data (read) | Infor Visual (MTMFG) SQL Server, read-only |
+| Modules | `Module_Core`, `Module_Shared`, `Module_Receiving`, `Module_LabelPrinting`, `Module_Reconciliation`, `Module_Dunnage`, `Module_Reporting`, `Module_Reprint`, `Module_Scanner`, `Module_ShipRec_Tools`, `Module_Settings.*`, `Module_Volvo` |
+| Solution | `MTM_Receiving_Application.slnx` = app + `MTM_Database_Deployment` only |
+| Tests | `MTM_Receiving_Application.Tests` — xUnit, FluentAssertions, Moq, Bogus, FsCheck, Verify. **Not in the solution.** |
+| Other project | `tools/labelview-parser/LabelViewParser.csproj` |
+| Build | `dotnet build MTM_Receiving_Application.slnx` |
+| Test build / run | `dotnet build` / `dotnet test` on `MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` |
+| Convention gates | `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs`; rules in `docs/development/Application-Conventions.md` |
+| AI instructions | `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/**`, `.github/Skills/**`, `.serena/memories/**` |
+| Configured MCP | `.mcp.json` = `oraios/serena` (HTTP `127.0.0.1:24300/mcp`), `microsoft-learn`, `context7`, `winapp` |
+| Configured extensions | `csharp-xaml-graph` plus `csharp-xaml-graph.profile.json` and its `out/query.js` CLI; MySQL client (`cweijan.vscode-mysql-client2`); SpecKit Companion |
+| Database sources of truth | `Database/Database_Deployment/Sql_Files/` (MySQL schema and stored procedures), `Database/InforVisualScripts/`, `Database/Scripts/`, `Database/SyncTool/` |
+| Doc homes | `docs/development/` (conventions, change log), `docs/database/`, `docs/help/`, `docs/features/`, `docs/updates/`, `docs/agent-toolkit-book/` (generated), `Module_*/Documentation/`, `specs/` |
+
+## Approval gates
+
+Stop and ask before:
+
+- adding, removing, or upgrading a NuGet package
+- changing MySQL schema or any stored procedure (`Database/Database_Deployment/Sql_Files/**`)
+- rewiring DI or host base classes (`Infrastructure/DependencyInjection/**`, `App.xaml.cs`)
+- broad architecture changes outside the audit's validated scope
+
+## Audit ground rules
+
+- Infor Visual is read-only. Never issue INSERT/UPDATE/DELETE against it.
+- MySQL inspection and validation use the `mtm_receiving_application_test` schema through `cweijan.vscode-mysql-client2`, with cleanup of temporary rows.
+- The working tree may contain the user's uncommitted changes. Never reset, discard, or overwrite them.
+- The solution build does not cover tests. Always build and test the test project path when a change can affect tests.
+- The nine convention guards are part of "green": a change that breaks `ConventionGuardTests` is not a valid improvement.
+- Prefer the `csharp-xaml-graph` CLI for whole-repo C#/XAML questions before falling back to grep.
+
+---
+
 # Phase 1 — Read Existing Instructions and Discover Available Analysis Tools
 
-Before inspecting source code or modifying the repository, understand the environment established by the preceding Toolchain Onboarding task.
+Before inspecting source code or modifying the repository, understand the environment established by the preceding Toolchain Onboarding task (Prompt 1). If Prompt 1 has not been run, do the preflight in 1.2 anyway against the tools this repository already has.
 
 ## 1.1 Read the existing development and AI documentation
 
-Inspect relevant files, including:
+Read, in this order:
 
-- `AGENTS.md`
-- `CLAUDE.md`
-- `GEMINI.md`
-- `.github/copilot-instructions.md`
-- Existing Spec-Kit Companion instructions.
-- Existing agent skills.
-- Existing development documentation.
-- `docs/development/ai-agent-tooling-guide.md`
-- `docs/development/developer-toolchain-inventory.md`
-- `docs/development/developer-toolchain-compatibility.md`
-- `docs/development/developer-toolchain-setup.md`
+1. `README.md` and `.github/README.md`.
+2. `AGENTS.md`, then `.github/copilot-instructions.md` (the source of truth).
+3. The single matching file under `.github/instructions/` for each area you are about to audit (`architecture`, `database`, `documentation`, `languages`, `quality`, `testing`, `tooling`, `workflow`).
+4. `docs/development/Application-Conventions.md` (the nine guarded rules and accepted deviations).
+5. `.serena/memories/architectural_patterns.md`, `forbidden_practices.md`, `tech_stack.md`, `dao_best_practices.md`, `database-deployment-migration-mode.md`, `infor_visual_constraints.md`.
+6. Tooling guidance: `.github/instructions/tooling/mcp-tooling.instructions.md`, `.github/instructions/tooling/serena/serena.instructions.md`, `.github/instructions/csharp-xaml-graph-ai.instructions.md`.
+7. Spec-kit and Companion: `.github/instructions/workflow/spec-kit.instructions.md`, `specs/**` (the active plan is `specs/004-reconciliation-refactor/plan.md`), `.specify/**`.
+8. Module docs: `Module_*/Documentation/` (`Overview/About-This-Module.md`, `Changes-and-Decisions/Change-Log.md`, `How-To-Guides/Daily-Tasks.md`, plus any extra files that exist).
+9. Database docs: `docs/database/`, `docs/database-object-catalog.md`, `Database/**`, especially `Database/Database_Deployment/Sql_Files/StoredProcedures/**`.
 
-The paths above are expected locations, not guaranteed locations. Discover the actual files and follow the repository's established documentation structure.
+If a previous toolchain pass created `docs/development/developer-toolchain-inventory.md`, `developer-toolchain-compatibility.md`, or `developer-toolchain-setup.md`, read them. If they do not exist, say so and continue; do not fabricate their contents.
 
 Understand:
 
@@ -84,27 +127,29 @@ Do not assume that a tool is working merely because it appears in an installatio
 
 Check the active agent's available integrations and determine whether each required tool can actually be invoked.
 
-Evaluate:
+Evaluate what is actually present:
 
-| Tool | Primary responsibility |
-|---|---|
-| Serena MCP | Semantic code navigation, symbols, references, and source relationships |
-| MSBuild Binlog Analyzer / MCP | Detailed build-performance investigation |
-| MSBuild Structured Log Viewer | Visual examination of binary build logs |
-| GitHub MCP | Repository, Actions, Dependabot, and security information |
-| Microsoft Learn MCP | Current official Microsoft documentation and technical research |
-| Semgrep | Security and static code analysis |
-| SonarQube for IDE / SonarQube MCP | Code quality, bugs, maintainability, and security findings |
-| CodeQL | Advanced security analysis and data-flow investigation |
-| Trivy | Dependency vulnerabilities, secrets, misconfigurations, and license scanning |
-| NDepend MCP | Advanced .NET architecture, dependency, complexity, and dead-code analysis |
-| Meziantou.Analyzer | C# static analysis |
-| Roslynator | C# code analysis where compatible |
-| C# Dev Kit | Project navigation, tests, debugging, and IDE diagnostics |
+| Tool | Status in this repository | Primary responsibility |
+|---|---|---|
+| Serena MCP | Configured in `.mcp.json`, HTTP on `127.0.0.1:24300/mcp` | Semantic navigation, symbols, references, source relationships |
+| `csharp-xaml-graph` | Configured extension plus `out/query.js` CLI and `csharp-xaml-graph.profile.json` | Whole-repo C#/XAML dependencies, conventions, workflow logic, risks |
+| Microsoft Learn MCP | Configured in `.mcp.json` | Current official Microsoft documentation |
+| Context7 MCP | Configured in `.mcp.json` | Third-party library documentation |
+| WinApp MCP | Configured in `.mcp.json` | Live desktop UI inspection and automation |
+| GitHub MCP / `gh` CLI | Agent tool surface and `gh` in the terminal | Issues, PRs, Actions, Dependabot, code scanning |
+| MySQL client | `cweijan.vscode-mysql-client2` | Schema and stored-procedure inspection, safe validation against the test schema |
+| Roslynator.Analyzers | Already referenced by the projects | C# static analysis during build |
+| C# Dev Kit / C# extension | Verify in the current VS Code profile | Project navigation, tests, debugging |
+| MSBuild Binlog Analyzer / MCP | Verify; not known to be configured | Build-performance investigation |
+| MSBuild Structured Log Viewer | Verify in this environment | Visual examination of binary logs |
+| Semgrep | Not part of the toolchain | Security and static analysis |
+| SonarQube for IDE / MCP | Not part of the toolchain | Code quality and maintainability |
+| CodeQL | Not part of the toolchain | Data-flow security analysis |
+| Trivy | Not part of the toolchain | Dependency, secret, misconfiguration, license scanning |
+| NDepend MCP | Optional, licensed, not part of the toolchain | Deep architecture and dependency analysis |
+| Meziantou.Analyzer | Not referenced | Additional C# analysis (approval required to add) |
 
-NDepend is optional and may require an authorized license or evaluation. Do not assume it is available.
-
-Some tools may provide overlapping functionality. Use the compatibility report created during onboarding to understand their intended roles.
+For every "not part of the toolchain" row, record "Not installed" and proceed with the tools that exist. Do not claim a scan that could not run. Adding any of them during the audit is an approval-gated change, not a quiet install.
 
 ## 1.3 Create an actual tool capability matrix
 
@@ -124,19 +169,17 @@ Use these statuses:
 - Incompatible.
 - Not relevant to the current investigation.
 
-Test the appropriate harmless functionality.
+Test the appropriate harmless functionality:
 
-Examples:
-
-- Serena: locate a class and find its references.
-- Binlog MCP: inspect an existing build log or generate a new one.
-- Microsoft Learn MCP: retrieve current official documentation.
-- GitHub MCP: inspect relevant repository security or Actions information.
-- Semgrep: perform a targeted repository scan.
-- CodeQL: verify C# analysis capabilities and database creation.
-- SonarQube: retrieve applicable diagnostics or run an available analysis.
-- Trivy: scan relevant repository manifests.
-- NDepend: execute an available architecture or code-analysis query.
+- Serena: find `ViewModel_Receiving_Workflow` and list references to one of its commands.
+- `csharp-xaml-graph`: run `--summary` and `--conventions`, then confirm the counts against a spot-check in source.
+- Microsoft Learn MCP: retrieve one current WinUI 3 or .NET 10 topic.
+- Context7 MCP: resolve a library already in the project (for example MediatR or CommunityToolkit.Mvvm) and fetch its docs.
+- GitHub MCP / `gh`: read recent commits or the open PR list.
+- MySQL client: read one stored-procedure definition from `mtm_receiving_application_test`.
+- WinApp MCP: attach to the running app only if UI verification is actually needed.
+- Binlog analyzer / Structured Log Viewer: inspect `msbuild.binlog` or a freshly generated log.
+- Any uninstalled scanner: record "Not installed"; do not simulate results.
 
 Do not fabricate findings from unavailable tools.
 
@@ -146,20 +189,23 @@ Use each tool for the type of work it is best suited to.
 
 | Investigation | Primary tools |
 |---|---|
-| Understand repository architecture | Serena, NDepend |
+| Understand repository architecture | Serena, `csharp-xaml-graph --summary`, project references |
 | Locate classes, methods, and references | Serena |
-| Find potential dead code | Serena, NDepend, C# diagnostics |
-| Understand project dependencies | MSBuild, NDepend |
-| Measure compilation bottlenecks | Binlog MCP |
+| Understand C#/XAML and module dependencies | `csharp-xaml-graph --findings`, `--search`, `--type` |
+| Detect convention drift before changing code | `csharp-xaml-graph --conventions`, then `ConventionGuardTests` |
+| Trace a workflow end to end | `csharp-xaml-graph --workflows` / `--sequence`, then Serena |
+| Find potential dead code | Serena references, `csharp-xaml-graph`, build diagnostics |
+| Measure compilation bottlenecks | Binlog analyzer if installed; otherwise `-bl` plus Structured Log Viewer |
 | Inspect detailed build operations | Structured Log Viewer |
-| Find vulnerable NuGet packages | NuGet audit, Trivy |
-| Detect security weaknesses | CodeQL, Semgrep, SonarQube |
-| Investigate SQL security | CodeQL, Semgrep, manual review |
-| Evaluate code quality | SonarQube, Meziantou.Analyzer |
+| Find vulnerable NuGet packages | `dotnet list package --vulnerable --include-transitive`, NuGet audit |
+| Detect security weaknesses | Manual review, analyzers, GitHub code scanning; Semgrep/CodeQL/SonarQube only if installed |
+| Investigate SQL and stored-procedure security | Manual review plus MySQL client against the test schema |
+| Evaluate code quality | Roslynator.Analyzers and build warnings; SonarQube/Meziantou only if added |
 | Evaluate C# implementation patterns | Roslyn analyzers, Serena |
 | Research current .NET guidance | Microsoft Learn MCP |
-| Inspect repository security alerts | GitHub MCP |
-| Validate changes | Build, tests, scanners, analyzers |
+| Research third-party library behavior | Context7 MCP |
+| Inspect repository security alerts or Actions | GitHub MCP / `gh` |
+| Validate changes | `dotnet build`, `dotnet test`, analyzers, `ConventionGuardTests` |
 
 Use multiple tools when their results provide complementary evidence.
 
@@ -231,6 +277,17 @@ Follow project references, build dependencies, service registrations, navigation
 
 Do not assume that all relevant projects are C# or .NET.
 
+Actual project set in this repository:
+
+| Project | Role |
+|---|---|
+| `MTM_Receiving_Application.csproj` | WinUI 3 app; compiles every `Module_*` folder, `Infrastructure/`, `App.xaml`, `MainWindow.xaml` |
+| `MTM_Database_Deployment/MTM_Database_Deployment.csproj` | MySQL deployment tooling; `OldSchema` and `Sql_Files` |
+| `MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` | xUnit suite, including the convention guards; outside the solution |
+| `tools/labelview-parser/LabelViewParser.csproj` | LabelView `.lbl` parser tool |
+
+Also audit the non-project assets that participate in the build or workflow: `Database/Scripts`, `Database/SyncTool`, `Database/InforVisualScripts`, `tools/spec-kit`, `.specify`, `docs/**`, `.github/**`, `.serena/**`, and the module `Documentation/` folders.
+
 ## 2.3 Build a complete project inventory
 
 Record:
@@ -250,6 +307,18 @@ Record:
 Include projects that appear abandoned or unused until their purpose has been investigated.
 
 ## 2.4 Establish a measurable baseline
+
+Useful baseline commands:
+
+```powershell
+dotnet restore MTM_Receiving_Application.slnx
+dotnet build MTM_Receiving_Application.slnx -bl:artifacts/engineering-audit/solution-build.binlog
+dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj
+dotnet test  MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --logger "trx;LogFileName=baseline.trx"
+dotnet list MTM_Receiving_Application.csproj package --vulnerable --include-transitive
+dotnet list MTM_Receiving_Application.csproj package --outdated
+node (Get-ChildItem "$env:USERPROFILE\.vscode\extensions\mtm-local.csharp-xaml-graph-*\out\query.js" | Sort-Object FullName -Descending | Select-Object -First 1).FullName . --summary
+```
 
 Capture the following where applicable:
 
@@ -303,6 +372,17 @@ Identify where business logic is duplicated or incorrectly placed.
 
 Use actual symbol references to support claims about code usage.
 
+Start from `.serena/memories/architectural_patterns.md` and `forbidden_practices.md`. They record this repository's actual layering and its known traps (view-model-to-DAO calls, `async void`, static helpers, and the like). A finding that contradicts them should be re-verified against source, not assumed.
+
+Use `csharp-xaml-graph` where the question is broader than one symbol:
+
+- `--summary` for project/module shape
+- `--findings` for dependency edges and boundary violations
+- `--conventions` for the nine guarded conventions and their deviations
+- `--workflows` / `--sequence` for a view → view model → service → DAO trace
+- `--risks` for dependency and coupling hot spots
+- `--validate-all` before reporting a batch of findings as real
+
 ## 3.2 NDepend: architecture and dependency investigation
 
 When available, use NDepend to examine:
@@ -323,27 +403,29 @@ Use its code query capabilities where useful.
 
 Do not accept automated code-quality classifications without reviewing the affected source.
 
+NDepend is not part of this repository's toolchain and requires a licence. If it is unavailable, derive the same answers from `csharp-xaml-graph --risks`, `dotnet list <project> reference`, and Serena symbol searches, and state which tool produced each conclusion.
+
 ## 3.3 Map the major application workflows
 
 Understand significant workflows before making changes.
 
-For the Receiving Application, inspect the actual implementation of relevant operations, including where applicable:
+Inspect the actual implementation of each module's primary workflow:
 
-- Receiving material.
-- Capturing received bundles.
-- Creating inventory records.
-- Updating inventory.
-- Transferring material.
-- Removing material.
-- Searching inventory.
-- Printing labels.
-- Generating reports.
-- Managing users.
-- Managing parts.
-- Managing operations.
-- Managing locations.
-- Accessing configuration.
-- Connecting to MySQL.
+| Module | Workflow to trace |
+|---|---|
+| `Module_Receiving` | Receiving material, bundles, and recording receipts |
+| `Module_LabelPrinting` | Printing labels from the app's own layouts under `Labels/` (no LABELVIEW dependency) |
+| `Module_Reconciliation` | Receiving Validator — one-day location reconciliation against Infor Visual transfers |
+| `Module_Dunnage` | Dunnage workflow |
+| `Module_Reprint` | Label reprint |
+| `Module_Scanner` | Barcode scanning |
+| `Module_ShipRec_Tools` | Shipping and receiving utilities, including customer pull-pack |
+| `Module_Reporting` | Reporting |
+| `Module_Settings.*` | Settings UI and CQRS-backed settings core (facade, cache, encryption) |
+| `Module_Volvo` | Volvo-specific features |
+| `Module_Core` / `Module_Shared` | Shell, navigation, shared services, dialogs, printing, helpers |
+
+For each one, trace the same path in this repository: XAML view → view model → service or MediatR handler → instance DAO → MySQL stored procedure, with errors surfaced through `Model_Dao_Result` rather than thrown. Infor Visual reads follow the same path but are read-only.
 
 Trace the workflow through:
 
@@ -375,10 +457,11 @@ Generate a representative solution build binary log.
 For example:
 
 ```powershell
-dotnet build <solution-file> -bl:artifacts/engineering-audit/solution-build.binlog
+dotnet build MTM_Receiving_Application.slnx -bl:artifacts/engineering-audit/solution-build.binlog
+dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj -bl:artifacts/engineering-audit/tests-build.binlog
 ```
 
-Use an appropriate configuration and existing build instructions.
+A stray `msbuild.binlog` sits at the repository root; treat it as a local artifact, not a source of truth. Use an appropriate configuration and the repository's documented build instructions.
 
 Separate:
 
@@ -442,18 +525,20 @@ Determine why incremental builds may be performing unnecessary work.
 
 ## 4.4 Inspect MSBuild configuration
 
-Review:
+Review what this repository actually has:
 
-- `.csproj`
-- `.props`
-- `.targets`
-- `Directory.Build.props`
-- `Directory.Build.targets`
-- `global.json`
-- `Directory.Packages.props`
-- NuGet configuration.
-- Build scripts.
-- CI build definitions.
+- `MTM_Receiving_Application.csproj` (x64 only, `MaxCpuCount=0`, `ProduceReferenceAssembly=false`, `WindowsAppSDKSelfContained=true`, `NoWarn` RCS1060/CS8012).
+- `MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` (WinUI test asset wiring, xUnit stack).
+- `MTM_Database_Deployment/MTM_Database_Deployment.csproj`.
+- `Directory.Build.props` — x64 default, `WindowsSdkPackageVersion` pin for DevWinUI/WinRT compatibility, `DefaultItemExcludes`, and two `NuGetAuditSuppress` advisories with an explanatory comment.
+- `appxmanifest.xml`, `Package.appxmanifest`, `app.manifest`, `Assets/**`.
+- `.editorconfig`, `.csharpierignore`, `.markdownlint.json`.
+- `.config/`, `package.json`/`package-lock.json` if present.
+- Any `.props`/`.targets` under `MTM_Database_Deployment/` or `tools/`.
+
+There is no `global.json`, `Directory.Packages.props`, or `Directory.Build.targets`. Their absence is deliberate; do not introduce them as an optimization.
+
+Treat the `WindowsSdkPackageVersion` pin and the `NuGetAuditSuppress` entries as decisions with recorded reasons. Changing either without reproducing the underlying problem and documenting the replacement is a regression, not a cleanup.
 
 Evaluate relevant properties and features, including:
 
@@ -485,7 +570,7 @@ Investigate:
 - Inefficient package references.
 - Redundant project references.
 
-Use Meziantou.Analyzer, existing Microsoft analyzers, and Roslynator where appropriate.
+Use the analyzers that exist here: `Roslynator.Analyzers` plus the SDK's built-in analyzers and compiler warnings. Meziantou.Analyzer is not referenced and would need approval to add; do not report its absence as a defect.
 
 Compare rule coverage before introducing new analyzers.
 
@@ -563,23 +648,22 @@ Use the installed security tools together with targeted manual code investigatio
 
 Do not rely on one scanner.
 
+Availability note: Semgrep, CodeQL, SonarQube, and Trivy are **not** part of this repository's toolchain today. Run each only if it is actually installed; otherwise record the gap and rely on manual review, Roslynator diagnostics, `dotnet list package --vulnerable`, and GitHub code scanning. Never describe a scan that did not run.
+
 ## 5.1 Dependency vulnerabilities
 
 Run appropriate dependency auditing for every applicable project.
 
-For .NET:
+For .NET, run per project because the solution omits the tests:
 
 ```powershell
-dotnet list package --vulnerable --include-transitive
+dotnet list MTM_Receiving_Application.csproj package --vulnerable --include-transitive
+dotnet list MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj package --vulnerable --include-transitive
+dotnet list MTM_Database_Deployment/MTM_Database_Deployment.csproj package --vulnerable --include-transitive
+dotnet list MTM_Receiving_Application.csproj package --outdated
 ```
 
-Also investigate outdated dependencies:
-
-```powershell
-dotnet list package --outdated
-```
-
-Use the current supported syntax for the installed SDK.
+Use the current supported syntax for the installed SDK. Note that `Directory.Build.props` deliberately suppresses two `System.Security.Cryptography.Pkcs` advisories with a written reason; verify that reasoning still holds rather than re-reporting them as unresolved findings.
 
 Use Trivy to inspect repository manifests, lock files, configuration files, and other supported dependencies.
 
@@ -736,9 +820,13 @@ Investigate:
 - Schema compatibility.
 - Concurrent operations.
 
-Determine the actual MySQL server version used by the application and the supported database deployment environment.
+Repository-specific database facts:
 
-Investigate its security support status and appropriate upgrade considerations.
+- MySQL 5.7 is the write store. Every write goes through a stored procedure; raw MySQL SQL in C# is a violation, not a style preference.
+- Stored procedures and schema live in `Database/Database_Deployment/Sql_Files/` and are the source of truth. Changing either is approval-gated.
+- Infor Visual (MTMFG) on SQL Server is read-only. Any INSERT/UPDATE/DELETE there is a policy violation.
+- Reads of Infor Visual should be backed by the reference files under `Database/InforVisualScripts/` and `docs/development/InforVisual/`, and filtered on indexed columns with a tight date range (`CUST_BOOK_DEL`, `WIP_ISSUE_DETAIL`, `INVENTORY_TRANS` are the large tables).
+- Safe validation uses the `mtm_receiving_application_test` schema through `cweijan.vscode-mysql-client2`, with temporary rows removed.
 
 Do not upgrade the production database as part of this audit.
 
@@ -746,7 +834,7 @@ Do not run destructive queries.
 
 Do not access production data without explicit authorization.
 
-Use a dedicated read-only connection against an approved development or sanitized database when database inspection is required.
+Use only the approved test schema for inspection and validation.
 
 ## 5.8 Receiving inventory integrity
 
@@ -768,6 +856,8 @@ Investigate:
 - Incorrect rollback behavior.
 - Improper transfer handling.
 - Incorrect removal behavior.
+
+Apply this to the modules that actually move quantities: `Module_Receiving` (receipts and bundles), `Module_Reconciliation` (one-day location reconciliation against Infor Visual transfers), `Module_Dunnage`, `Module_ShipRec_Tools`, and the settings that drive locations and printers. Concurrency here is the manufacturing-floor reality: multiple stations can touch the same part and location.
 
 Verify that security or performance improvements do not compromise inventory accuracy.
 
@@ -848,6 +938,16 @@ Investigate:
 - Misplaced responsibilities.
 - Architectural rules that are violated.
 
+The intended boundaries in this repository:
+
+- View → ViewModel → Service or MediatR handler → instance DAO → database.
+- Services hold business logic; `.xaml.cs` holds only UI plumbing.
+- DI registration belongs in `Infrastructure/DependencyInjection/*`, not `App.xaml.cs`.
+- Module-to-module access follows `.github/instructions/architecture/module-coupling-constraints.instructions.md`; shared types belong in `Module_Core` or `Module_Shared`, not in a feature module.
+- MySQL writes go through stored procedures; Infor Visual access is read-only.
+
+A boundary violation is a genuine finding. A module that happens to be large is not, on its own.
+
 Understand the existing architecture before proposing modifications.
 
 Avoid speculative large-scale restructuring.
@@ -874,6 +974,18 @@ Investigate:
 - Incorrect retry behavior.
 
 Use analyzers to discover patterns and semantic navigation to understand their actual use.
+
+Repository-specific violations to check explicitly (each is either guarded or documented in `docs/development/Application-Conventions.md`):
+
+- View model calling a `Dao_*` or `Helper_Database_*` type directly.
+- Business logic in `.xaml.cs`.
+- Runtime `{Binding}` instead of `x:Bind`.
+- Task-returning methods without the `Async` suffix (MediatR `Handle` excepted).
+- `async void` on a view model method.
+- Full `ObservableCollection` rebuilds done with `Clear()` + `Add` instead of replacing the instance.
+- Blocking the UI thread with `.Result` / `.Wait()` on database or file I/O.
+- Numeric `FontSize`, off-ladder spacing, or a literal `#RRGGBB` colour in a page.
+- Non-file-scoped namespaces, or private fields without the `_camelCase` / `s_camelCase` convention.
 
 ## 6.4 Application reliability
 
@@ -1080,22 +1192,16 @@ Do not install additional tools simply to increase the number of installed tools
 
 ## 8.4 Build pipeline and automation
 
-Review:
+This repository currently has **no GitHub Actions workflows** under `.github/workflows/`. Do not report CI findings that do not exist; instead assess the local pipeline that stands in for CI:
 
-- GitHub Actions.
-- Build workflows.
-- Test workflows.
-- Dependency update workflows.
-- Security scanning.
-- Artifact creation.
-- Release procedures.
-- Build caching.
-- Repeated restore operations.
-- Unnecessary CI steps.
+- `dotnet build MTM_Receiving_Application.slnx`
+- `dotnet build` and `dotnet test` on `MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj`
+- `ConventionGuardTests` as the mechanical convention gate
+- CSharpier as the formatter: `.config/dotnet-tools.json` pins `csharpier` 1.2.5, so `dotnet tool restore` then `dotnet csharpier check .` (or `dotnet csharpier .`) is the formatting path; `.csharpierignore` defines scope
+- Markdown lint configuration in `.markdownlint.json`
+- `docs/agent-toolkit-book/check-drift.py` for generated-doc drift
 
-Use GitHub MCP to investigate available repository and workflow information.
-
-Use official GitHub documentation for relevant configuration changes.
+If the audit recommends adding CI, treat it as a proposal with its own approval, not an implicit change. Use GitHub MCP / `gh` to inspect whatever repository metadata actually exists.
 
 ---
 
@@ -1127,6 +1233,16 @@ Inspect:
 - Implementation plans.
 - Changelogs.
 - Historical records.
+
+Actual documentation set in this repository:
+
+- Root: `README.md`, `AGENTS.md`, `CHANGELOG.md`, and the three `Prompt*.md` files.
+- `docs/development/` — `Application-Conventions.md`, `Change-Log.md`, `Debugging-Desktop-Apps.md`, `Spec-Kit-Setup.md`, plus subfolders (`InforVisual`, `LabelView`, `MTM_Waitlist_Application`, `GoogleSheetsVersion`).
+- `docs/database/`, `docs/database-object-catalog.md`, `docs/features/`, `docs/help/`, `docs/reference/`, `docs/labelview/`, `docs/specs/`, `docs/prompts/`, `docs/updates/`.
+- `docs/agent-toolkit-book/` — generated; verify it was rebuilt from sources, not hand-edited.
+- `Module_*/Documentation/` — must contain `Overview/About-This-Module.md`, `Changes-and-Decisions/Change-Log.md`, `How-To-Guides/Daily-Tasks.md`, each with a `Last Updated: YYYY-MM-DD` line in the first five lines.
+- `.github/` — `copilot-instructions.md`, `README.md`, `instructions/**`, `Skills/**`, `prompts/**`, `agents/**`, `hooks/**`.
+- `specs/**` and `.specify/**`.
 
 ## 9.2 Find outdated documentation
 
@@ -1212,21 +1328,28 @@ Identify:
 
 Document what is actually tested.
 
+This repository's test stack and conventions:
+
+- xUnit, FluentAssertions, Moq, Bogus, FsCheck, and Verify.
+- Names: `MethodName_ShouldResult_WhenCondition` (three underscore parts; never invent a `_When…` from nothing).
+- Integration tests use `IAsyncLifetime`; test data is prefixed `TEST-`.
+- View models with only `IMediator` are unit-testable; view models with concrete services are integration tests; handlers with concrete DAOs are integration tests; DAOs are integration tests.
+- `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs` is a permanent suite, not scaffolding.
+
 ## 10.2 Identify important coverage gaps
 
 Prioritize:
 
-- Receiving operations.
+- Receiving operations and bundle capture.
 - Quantity calculations.
-- Inventory updates.
-- Transfers.
-- Material removal.
-- Database transactions.
-- Error recovery.
+- Inventory updates and reconciliation against Infor Visual transfers.
+- Transfers, dunnage, and material removal.
+- Database transactions and stored-procedure contracts.
+- Error recovery and `Model_Dao_Result` handling.
 - Concurrent operations.
-- Input validation.
-- Authentication and authorization.
-- Label generation.
+- Input validation (FluentValidation validators).
+- Label generation and printing.
+- Settings persistence and encryption.
 - Important business rules.
 
 Identify missing tests for significant data-integrity and security-sensitive workflows.
@@ -1387,14 +1510,14 @@ Run a full solution build after significant batches.
 
 ## 12.2 Security validation
 
-Repeat relevant:
+Repeat whichever are installed:
 
 - NuGet vulnerability scans.
 - Trivy scans.
 - Semgrep scans.
 - CodeQL analyses.
 - SonarQube analyses.
-- Security-related analyzer checks.
+- Roslynator and compiler diagnostics.
 
 Compare the findings with the baseline.
 
@@ -1453,7 +1576,9 @@ Do not write speculative documentation.
 
 Recommended location:
 
-`docs/maintenance/repository-engineering-audit.md`
+`docs/development/repository-engineering-audit.md`
+
+`docs/development/` is the repository's established home for engineering process documents (`Application-Conventions.md`, `Change-Log.md`). Follow `.github/instructions/documentation/markdown-style.instructions.md`, and add a dated entry to `docs/development/Change-Log.md`.
 
 Include:
 
@@ -1476,7 +1601,7 @@ Include:
 
 Recommended location:
 
-`docs/maintenance/build-performance-analysis.md`
+`docs/development/build-performance-analysis.md`
 
 Document:
 
@@ -1497,7 +1622,7 @@ Do not commit sensitive or unnecessarily large build logs.
 
 Recommended location:
 
-`docs/maintenance/security-assessment.md`
+`docs/development/security-assessment.md`
 
 Document:
 
@@ -1516,7 +1641,7 @@ Never include actual secrets or credentials.
 
 Recommended location:
 
-`docs/maintenance/technical-debt-register.md`
+`docs/development/technical-debt-register.md`
 
 Include:
 
@@ -1667,20 +1792,21 @@ Use this format for every significant finding.
 # Important Rules for Using the Specialized Tools
 
 1. Use Serena for semantic navigation and actual source references rather than relying entirely on text search.
-2. Use MSBuild binary logs to establish actual compilation bottlenecks.
-3. Use NDepend for advanced architecture, complexity, dependency, and dead-code investigation when available.
-4. Use Semgrep and CodeQL for complementary security investigation.
-5. Use Trivy for repository dependency, secret, configuration, and license scanning.
-6. Use SonarQube for code-quality and maintainability investigation.
-7. Use Roslyn analyzers for actionable C# diagnostics.
-8. Use Microsoft Learn MCP when researching current Microsoft implementation guidance.
-9. Use GitHub MCP for available repository and security information.
+2. Use `csharp-xaml-graph` for whole-repo dependency, convention, workflow, and risk questions before broader grep.
+3. Use MSBuild binary logs to establish actual compilation bottlenecks.
+4. Use NDepend only if it is licensed and installed; otherwise pair `csharp-xaml-graph --risks` with project references.
+5. Use Semgrep, CodeQL, SonarQube, and Trivy only if they are actually installed; otherwise record the gap and rely on manual review, analyzers, and GitHub code scanning.
+6. Use Roslynator analyzers and build diagnostics for actionable C# findings.
+7. Use `ConventionGuardTests` as the authoritative convention check.
+8. Use Microsoft Learn MCP for current Microsoft guidance and Context7 MCP for third-party library behavior.
+9. Use GitHub MCP / `gh` for available repository and security information.
 10. Use the Structured Log Viewer to investigate detailed build behavior when needed.
-11. Use test infrastructure to validate actual application behavior.
-12. Cross-check important findings with source code or independent evidence.
-13. Document any tool that fails or cannot provide the expected capability.
-14. Do not confuse an automated finding with a verified defect.
-15. Do not use every tool on every problem. Select the most relevant tools.
+11. Use WinApp MCP only when live UI behavior must be observed.
+12. Use the test project (`MTM_Receiving_Application.Tests`) to validate behavior; the solution does not include it.
+13. Cross-check important findings with source code or independent evidence.
+14. Document any tool that fails or cannot provide the expected capability.
+15. Do not confuse an automated finding with a verified defect.
+16. Do not use every tool on every problem. Select the most relevant tools.
 
 ---
 
@@ -1702,6 +1828,13 @@ Use this format for every significant finding.
 - Never make changes that overwrite unrelated user work.
 - Never perform an unrelated UI redesign.
 - Preserve existing application functionality and data integrity.
+- Never write to Infor Visual (MTMFG). It is read-only by policy, not by lack of permissions.
+- Never introduce raw MySQL SQL in C#, and never change a stored procedure or schema without approval.
+- Never add, remove, or upgrade a NuGet package without approval.
+- Never leave `ConventionGuardTests` failing, and never edit a test to make a convention violation pass.
+- Never present a solution build as test validation; build and run `MTM_Receiving_Application.Tests` explicitly.
+- Never update a `Module_*/Documentation/` file without refreshing its `Last Updated` date and Change-Log entry.
+- Never hand-edit generated `docs/agent-toolkit-book/` HTML.
 - Keep changes controlled, reviewable, and reversible.
 
 ---
@@ -1743,10 +1876,12 @@ The assignment is complete only when:
 - Documentation has been reviewed.
 - Tests have been assessed and improved where appropriate.
 - Safe, meaningful improvements have been implemented.
-- Changes have been validated.
+- Changes have been validated with `dotnet build MTM_Receiving_Application.slnx` **and** build/test of `MTM_Receiving_Application.Tests`, including `ConventionGuardTests`.
+- No MySQL stored procedure, schema object, or Infor Visual object was changed without approval.
+- No NuGet dependency was added or upgraded without approval.
 - Before-and-after measurements have been documented.
-- Remaining technical debt has been recorded.
-- The engineering audit report has been completed.
+- Remaining technical debt has been recorded in `docs/development/technical-debt-register.md`.
+- The engineering audit report has been completed in `docs/development/`.
 
 **The ultimate goal is to use the newly established AI development toolchain to turn this Receiving Application repository into a better-engineered, more secure, faster, more reliable, and more maintainable application.**
 

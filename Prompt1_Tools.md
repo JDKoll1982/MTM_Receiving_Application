@@ -31,6 +31,61 @@ The end result should be an optimized, documented, tested, and maintainable deve
 
 ---
 
+# Repository Profile (verified 2026-12-09)
+
+This section outranks every generic assumption later in this prompt. The rest of the prompt was written for a generic .NET/WinUI repository; the facts below are what this repository actually contains.
+
+| Item | Actual value |
+|---|---|
+| Product | MTM Receiving Application — WinUI 3 desktop app for MTM's manufacturing floor |
+| Target framework | `net10.0-windows10.0.22621.0`, C# 14 |
+| UI stack | WinUI 3 / Windows App SDK 2.7.0, DevWinUI 11.2.0, `x:Bind` only, no runtime `{Binding}` |
+| Architecture | MVVM (CommunityToolkit.Mvvm) → MediatR CQRS → services → instance DAOs |
+| Data (write) | MySQL 5.7, stored procedures only — no raw MySQL SQL in C# |
+| Data (read) | Infor Visual (MTMFG) SQL Server, read-only — never INSERT/UPDATE/DELETE |
+| Modules | `Module_Core`, `Module_Shared`, `Module_Receiving`, `Module_LabelPrinting`, `Module_Reconciliation`, `Module_Dunnage`, `Module_Reporting`, `Module_Reprint`, `Module_Scanner`, `Module_ShipRec_Tools`, `Module_Settings.*`, `Module_Volvo` |
+| Solution | `MTM_Receiving_Application.slnx` contains the app plus `MTM_Database_Deployment` only |
+| Tests | `MTM_Receiving_Application.Tests` (xUnit, FluentAssertions, Moq, Bogus, FsCheck, Verify) — **not part of the solution** |
+| Other project | `tools/labelview-parser/LabelViewParser.csproj` |
+| Build | `dotnet build MTM_Receiving_Application.slnx` |
+| Test build / run | `dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` and `dotnet test` on the same path |
+| Convention gates | `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs` fails on nine convention breaks; rules live in `docs/development/Application-Conventions.md` |
+| Platform | x64 only (`Platforms=x64`), `WindowsAppSDKSelfContained=true`, no ARM64/x86 targets |
+| AI instructions | `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/**`, `.github/Skills/**`, `.serena/memories/**` |
+| Configured MCP | `.mcp.json` = `oraios/serena` (HTTP `127.0.0.1:24300/mcp`), `microsoft-learn`, `context7`, `winapp` |
+| Configured extensions | `csharp-xaml-graph` (`mtm-local.csharp-xaml-graph`) with `csharp-xaml-graph.profile.json` and its `out/query.js` CLI; MySQL client (`cweijan.vscode-mysql-client2`); SpecKit Companion |
+| Database sources of truth | `Database/Database_Deployment/Sql_Files/` (MySQL schema and stored procedures), `Database/InforVisualScripts/`, `Database/Scripts/`, `Database/SyncTool/` |
+| Doc homes | `docs/development/` (conventions, change log), `docs/database/`, `docs/help/`, `docs/updates/`, `docs/agent-toolkit-book/` (generated), `Module_*/Documentation/`, `specs/` |
+
+## Approval gates
+
+Ask the user before doing any of these:
+
+- adding a NuGet or third-party dependency
+- changing MySQL schema or any stored procedure
+- rewiring DI or base classes (`Infrastructure/DependencyInjection/**`, `App.xaml.cs` host wiring)
+- broad architecture changes outside the stated scope
+
+## Ground rules
+
+- Never write to Infor Visual. MySQL validation uses the `mtm_receiving_application_test` schema and cleans up its own rows.
+- The working tree may hold the user's uncommitted changes. Never discard, reset, or overwrite them.
+- Apply the matching file-scoped rule from `.github/instructions/**` before editing C#, XAML, SQL, or Markdown.
+- Prefer the `csharp-xaml-graph` index over ad-hoc grep for whole-repo C#/XAML questions:
+
+  ```powershell
+  $q = (Get-ChildItem "$env:USERPROFILE\.vscode\extensions\mtm-local.csharp-xaml-graph-*\out\query.js" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
+  node $q . --summary
+  node $q . --findings
+  node $q . --conventions
+  node $q . --workflows
+  node $q . --risks
+  ```
+
+- Serena is already registered. Its project memories in `.serena/memories/` (especially `architectural_patterns`, `forbidden_practices`, `tech_stack`, `suggested_commands`) are repository truth; read them before structural work.
+
+---
+
 # Phase 1 — Discover the Existing Development Environment
 
 Before installing anything, thoroughly inspect the current machine, developer environment, repository, and active AI agent configuration.
@@ -213,6 +268,21 @@ Search all projects and folders for:
 - Tool configuration files.
 
 Identify existing versions and their compatibility with the actual repository.
+
+Known files in this repository that must be inspected rather than assumed:
+
+- `Directory.Build.props` (x64 default, `WindowsSdkPackageVersion` pin for DevWinUI/WinRT, two deliberate `NuGetAuditSuppress` entries with explanatory comments — do not delete them without re-verifying the advisories).
+- `MTM_Receiving_Application.csproj` (compilation settings, `Roslynator.Analyzers`, `WindowsAppSDKSelfContained`).
+- `MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj`.
+- `MTM_Database_Deployment/MTM_Database_Deployment.csproj`.
+- `.editorconfig`, `.csharpierignore`, `.markdownlint.json`.
+- `.mcp.json`, `.vscode/settings.json`, `.vscode/tasks.json` (app/deployer builds plus Serena lifecycle tasks), `.vscode/launch.json`, `.vscode/mcp.json` (empty `servers` object). There is no `.vscode/extensions.json`.
+- `csharp-xaml-graph.profile.json`, `.serena/project.yml`, `.serena/memories/**`.
+- `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/**`, `.github/Skills/**`, `.github/prompts/**`, `.github/agents/**`, `.github/hooks/**`.
+- `.specify/**`, `specs/**`, `tools/spec-kit/**`, `tools/labelview-parser/**`.
+- `Database/**` scripts and stored procedures (source of truth; not build tooling, but part of the toolchain they consume).
+
+There is no committed `global.json`. Do not add one as a side effect of installing a tool; if SDK pinning is genuinely required, treat it as an approval-gated change.
 
 ---
 
@@ -474,23 +544,27 @@ Purpose:
 - Cross-file relationships.
 - Better large-codebase analysis.
 
-Investigate the current C# language-server implementation and its runtime requirements.
+Serena is already registered in `.mcp.json` as a shared HTTP server on `http://127.0.0.1:24300/mcp`, started by `.serena/start-serena-http.ps1`. This repository already targets .NET 10, so the Roslyn requirement is met; verify the server starts and answers rather than reinstalling it.
 
-Pay particular attention to its Roslyn language-server dependency and the documented .NET 10 requirement.
+Verify, do not reconfigure blindly:
 
-If .NET 10 or a newer compatible runtime is needed:
+1. Check which SDKs and runtimes are installed.
+2. Confirm the HTTP server responds and the agent can list its tools.
+3. Confirm `git status` is clean enough that indexing will not capture half-finished edits.
+4. Confirm `.serena/project.yml` points at this repository, not at a neighbouring checkout.
 
-1. Check which SDKs and runtimes are already installed.
-2. Determine whether a side-by-side installation is appropriate.
-3. Do not change the Receiving Application's target framework solely to accommodate Serena.
-4. Do not overwrite the repository's `global.json`.
-5. Confirm that the actual MCP host can launch Serena.
+Rules:
 
-Configure Serena to understand the actual repository structure.
+- Do not change the application's target framework to accommodate a tool.
+- Do not add or overwrite a `global.json`; the repository intentionally has none.
+- Do not add a second Serena registration in another configuration file.
+- Do not commit machine-specific absolute paths or secrets.
 
-Evaluate whether project-specific Serena configuration is beneficial.
+Read `.serena/memories/architectural_patterns.md`, `forbidden_practices.md`, `tech_stack.md`, and `suggested_commands.md` before indexing or structural changes; they are the repository's own knowledge base. If the index is stale after a large refactor, re-index with:
 
-Do not include secrets or machine-specific absolute paths in committed configuration.
+```powershell
+uvx --from git+https://github.com/oraios/serena serena project index
+```
 
 ### B. Official GitHub MCP Server
 
@@ -629,6 +703,24 @@ Do not introduce this tool solely for the sake of having an additional MCP serve
 
 Evaluate whether it provides substantial additional value over the tools already installed.
 
+### G. Tools already present in this repository — do not duplicate them
+
+Audit these before proposing anything new. Each has an existing owner document; update it rather than inventing a parallel one.
+
+| Tool | Current form | Owner document |
+|---|---|---|
+| Serena | `.mcp.json` HTTP registration on port 24300 | `.github/Skills/serena/SKILL.md`, `.github/instructions/tooling/serena/serena.instructions.md` |
+| Microsoft Learn MCP | `.mcp.json` → `https://learn.microsoft.com/api/mcp` | `.github/instructions/tooling/mcp-tooling.instructions.md` |
+| Context7 MCP | `.mcp.json` local `npx` server | `.github/instructions/tooling/mcp-tooling.instructions.md` |
+| WinApp MCP | `.mcp.json` local `npx` server (live UI automation) | `.github/Skills/winapp-ui-automation/` |
+| GitHub MCP / `gh` CLI | Agent tool surface plus `gh` in the terminal | `AGENTS.md` |
+| `csharp-xaml-graph` | VS Code extension plus headless CLI, profile in `csharp-xaml-graph.profile.json` | `.github/instructions/csharp-xaml-graph-ai.instructions.md`, `.github/Skills/csharp-xaml-graph-*/` |
+| MySQL client | `cweijan.vscode-mysql-client2` | `.github/instructions/tooling/mcp-tooling.instructions.md` |
+| SpecKit Companion | `.vscode/settings.json` + `.specify/` + `.github/Skills/speckit-*` | `.github/instructions/workflow/spec-kit.instructions.md` |
+| Roslynator analyzers | `Roslynator.Analyzers` package reference, evaluated through builds | `Directory.Build.props` / project file |
+
+Semgrep, SonarQube, CodeQL, Trivy, NDepend, and the MSBuild Binlog MCP are **not** part of this repository's toolchain today. Treat each as a Category C/D decision unless the audit proves a specific gap that no existing tool covers.
+
 ---
 
 # Phase 4 — Install and Update Supporting Developer Tools
@@ -723,23 +815,24 @@ Do not automatically add the analyzer to every project.
 
 Determine which projects would benefit and whether the rules overlap with existing analyzers.
 
+Adding Meziantou.Analyzer to a project is an approval-gated NuGet change in this repository. Propose it with measured evidence (diagnostics found vs build-time cost) and wait for approval; do not add it silently.
+
 ## 4.4 Roslynator — Compatibility Evaluation
 
 Official repository:
 
 `https://github.com/dotnet/roslynator`
 
-Evaluate its current VS Code integration and NuGet analyzer packages.
+This repository already references `Roslynator.Analyzers` (currently 4.15.0) and suppresses `RCS1060` in the app project. The question is not whether to install Roslynator; it is whether the current analyzer version and rule set are appropriate and whether the VS Code extension would add value.
 
-Important compatibility consideration:
+Evaluate:
 
-The VS Code Roslynator extension may require legacy OmniSharp, which can conflict with a C# Dev Kit configuration.
+- Whether the package version is current and compatible with the installed SDK.
+- Which rule categories produce actionable findings on this codebase.
+- Whether the suppressed rule set still makes sense.
+- Whether the VS Code Roslynator extension is needed at all (it may require legacy OmniSharp and conflict with a C# Dev Kit setup). Prefer the NuGet analyzers over the extension if the extension is not required.
 
-Do not automatically install it alongside C# Dev Kit.
-
-If its analyzers provide useful additional findings, evaluate the NuGet analyzer packages independently from the VS Code extension.
-
-Do not enable unnecessary overlapping analyzer rules.
+Do not enable unnecessary overlapping analyzer rules, and do not remove the analyzer package as a "build performance" change without approval.
 
 ---
 
@@ -935,9 +1028,14 @@ Create a matrix similar to this:
 |---|---|---|---|---|---|---|
 | C# Dev Kit | | | | | | |
 | MSBuild Binlog Analyzer | | | | | | |
-| Serena | | | | | | |
-| GitHub MCP | | | | | | |
-| Microsoft Learn MCP | | | | | | |
+| Serena (already configured) | | | | | | |
+| csharp-xaml-graph (already configured) | | | | | | |
+| GitHub MCP / `gh` CLI | | | | | | |
+| Microsoft Learn MCP (already configured) | | | | | | |
+| Context7 MCP (already configured) | | | | | | |
+| WinApp MCP (already configured) | | | | | | |
+| MySQL client extension (already configured) | | | | | | |
+| SpecKit Companion (already configured) | | | | | | |
 | Semgrep | | | | | | |
 | SonarQube IDE | | | | | | |
 | SonarQube MCP | | | | | | |
@@ -946,7 +1044,7 @@ Create a matrix similar to this:
 | Trivy | | | | | | |
 | Structured Log Viewer | | | | | | |
 | Meziantou.Analyzer | | | | | | |
-| Roslynator | | | | | | |
+| Roslynator.Analyzers (already referenced) | | | | | | |
 
 Use actual version numbers.
 
@@ -1095,12 +1193,14 @@ Use a logical order:
 9. Configure Semgrep.
 10. Configure SonarQube.
 11. Configure CodeQL where appropriate.
-12. Install Trivy.
+12. Install Trivy (optional for this repository; skip with a recorded reason if not justified).
 13. Install MSBuild Structured Log Viewer.
-14. Evaluate Meziantou.Analyzer.
-15. Evaluate NDepend.
-16. Evaluate Roslynator compatibility.
+14. Evaluate Meziantou.Analyzer (approval required before adding it).
+15. Evaluate NDepend (optional, licensed).
+16. Evaluate the existing Roslynator analyzer version and rule set.
 17. Configure agent instructions and workspace settings.
+
+Steps 5–12 only apply where the tool is genuinely missing. Serena, Microsoft Learn, Context7, WinApp, the `csharp-xaml-graph` extension, the MySQL client extension, and SpecKit Companion are already configured; verify them instead of reinstalling.
 
 Adjust this order when dependencies require it.
 
@@ -1171,7 +1271,7 @@ Preserve existing settings that are unrelated.
 
 Update `.vscode/extensions.json` where appropriate.
 
-Include recommendations for tools that contributors should install.
+`.vscode/extensions.json` does not exist yet. Create it only if recommendations are genuinely useful, and add only extensions this workflow needs: the C# extension/C# Dev Kit, `cweijan.vscode-mysql-client2`, and any extension published for this repository. `mtm-local.csharp-xaml-graph` is a locally installed extension (extension folder `mtm-local.csharp-xaml-graph-0.8.2`); do not advertise a Marketplace identifier that does not exist — link its install instructions instead.
 
 Do not turn optional commercial tools into mandatory recommendations.
 
@@ -1182,6 +1282,8 @@ Document why each important extension is recommended.
 ## 8.3 MCP configuration
 
 Configure the actual active agent host.
+
+For this repository the workspace server registrations live in `.mcp.json` (Copilot CLI and the Agent Host read it). `.vscode/mcp.json` currently holds an empty `servers` object; do not duplicate registrations there. Current entries: `oraios/serena` (HTTP), `microsoft-learn` (HTTP), `context7` (local `npx`), `winapp` (local `npx`).
 
 Use the appropriate current configuration format.
 
@@ -1211,25 +1313,26 @@ Configure only the tools necessary for the current development workflow.
 
 ## 8.4 Build and analysis tasks
 
-Consider adding or improving VS Code tasks for common operations, including:
+`.vscode/tasks.json` already defines `build-app-debug`, `build-deployer-debug`, and three Serena lifecycle tasks (`ensure`, `restart`, `stop`). Preserve those and extend them rather than creating parallel tasks.
 
-- Build solution.
-- Clean build.
-- Run tests.
-- Create build binary log.
-- Run dependency vulnerability audit.
-- Run Trivy repository scan.
-- Run Semgrep security scan.
-- Run formatting verification.
-- Run relevant analysis tools.
+Use these existing commands, not placeholders:
 
-Use commands that match the actual solution and installed tooling.
+```powershell
+dotnet build MTM_Receiving_Application.slnx
+dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj
+dotnet test  MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj
+dotnet test  MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --filter FullyQualifiedName~ConventionGuardTests
+dotnet build MTM_Receiving_Application.slnx -bl:artifacts/tooling-test/build.binlog
+dotnet list MTM_Receiving_Application.csproj package --vulnerable --include-transitive
+dotnet list MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj package --vulnerable --include-transitive
+```
 
-Avoid hardcoding a solution filename until it has been discovered.
+Notes specific to this repository:
+
+- The solution deliberately excludes the test project. A solution build proves nothing about tests; always use the test project path when a change can affect tests.
+- Heavy security scanning is optional here; do not wire it into every build.
 
 Make tasks understandable to a developer.
-
-Do not configure heavy security scans to run automatically on every build unless there is a measured reason.
 
 ## 8.5 Search and indexing configuration
 
@@ -1261,19 +1364,21 @@ The AI agent must understand when and how to use them.
 
 ## 9.1 Inspect existing agent instruction files
 
-Search for all applicable files, including:
+This repository's agent instruction set is already deep. Inspect and extend it; do not replace it.
 
-- `AGENTS.md`
-- `CLAUDE.md`
-- `GEMINI.md`
-- `copilot-instructions.md`
-- `.github/copilot-instructions.md`
-- `.github/instructions/`
-- `.cursor/rules/`
-- Other AI agent instruction files.
-- Existing Spec-Kit Companion instructions.
-- Existing skill definitions.
-- Existing prompt templates.
+Authoritative surfaces:
+
+- `AGENTS.md` — short orientation plus the non-negotiables.
+- `.github/copilot-instructions.md` — repository source of truth (MVVM, DAO, database, testing, module map).
+- `.github/instructions/**` — file-scoped rules by folder (`architecture`, `database`, `documentation`, `languages`, `quality`, `testing`, `tooling`, `workflow`).
+- `.github/Skills/**` — Agent Skills, including `serena`, `csharp-xaml-graph-*`, `winapp-ui-automation`, `speckit-*`, `mtm-*`.
+- `.github/prompts/**` and `.github/agents/**` — prompt and custom-agent definitions.
+- `.github/hooks/**` — repository hooks.
+- `.specify/**` and `specs/**` — spec-kit templates and the active feature specs.
+- `.serena/memories/**` — Serena's project knowledge base.
+- `.vscode/settings.json` — Copilot and SpecKit Companion settings.
+
+`CLAUDE.md`, `GEMINI.md`, and `.cursor/rules/` are not part of this repository. Do not create them for agents nobody uses.
 
 Do not create redundant files for agents that are not used.
 
@@ -1281,11 +1386,14 @@ Update existing authoritative instructions where possible.
 
 ## 9.2 Create or update a centralized tool usage guide
 
-Create an appropriately located document.
+Prefer the existing homes over a new document:
 
-Recommended location:
+- `.github/instructions/tooling/mcp-tooling.instructions.md` — the always-loaded, token-friendly tool-selection guidance.
+- `.github/Skills/serena/` — Serena detail.
+- `.github/instructions/csharp-xaml-graph-ai.instructions.md` — dependency-graph CLI and tool usage.
+- `docs/agent-toolkit-book/` — the published agent toolkit book, **generated** from sources by `build-pages.py`; `check-drift.py` detects when the HTML is stale. Never hand-edit the generated HTML.
 
-`docs/development/ai-agent-tooling-guide.md`
+If a longer narrative guide is genuinely needed, place it at `docs/development/ai-agent-tooling-guide.md`, follow `.github/instructions/documentation/markdown-style.instructions.md`, and link it from the files above instead of duplicating their content.
 
 The guide must explain:
 
@@ -1310,20 +1418,26 @@ Use the following as an initial mapping, then adjust it according to the verifie
 
 | Task | Preferred Tools |
 |---|---|
-| Understand project structure | Serena, C# Dev Kit |
-| Find symbol definitions and references | Serena |
-| Investigate build performance | MSBuild Binlog Analyzer |
-| Inspect detailed build logs | Structured Log Viewer |
-| Analyze architecture and coupling | NDepend, where available |
-| Find potential dead code | Serena, NDepend, code analysis |
-| Find vulnerable packages | NuGet audit, Trivy |
-| Detect application security issues | CodeQL, Semgrep, SonarQube |
-| Review code quality | SonarQube, Meziantou.Analyzer |
-| Find C# implementation problems | Roslyn analyzers |
+| Understand project structure | Serena, `csharp-xaml-graph --summary`, C# Dev Kit |
+| Find symbol definitions and references | Serena (`find_symbol`, `find_referencing_symbols`) |
+| Find XAML→C# and module dependency edges | `csharp-xaml-graph --findings`, `--search`, `--type` |
+| Check convention drift (type ramp, spacing, palette, naming) | `csharp-xaml-graph --conventions`, then `ConventionGuardTests` |
+| Trace a workflow (view → view model → service → DAO) | `csharp-xaml-graph --workflows`, `--sequence`, then Serena |
+| Inspect an existing build binary log | MSBuild Structured Log Viewer, MSBuild Binlog Analyzer |
+| Investigate build performance | MSBuild Binlog Analyzer (if installed); otherwise `dotnet build -bl` plus Structured Log Viewer |
+| Analyze architecture and coupling | NDepend where licensed; otherwise `csharp-xaml-graph --risks` and project references |
+| Find potential dead code | Serena references, `csharp-xaml-graph`, analyzer output |
+| Find vulnerable packages | `dotnet list package --vulnerable --include-transitive`, NuGet audit |
+| Detect application security issues | Manual review, analyzers, GitHub code scanning; Semgrep/CodeQL/SonarQube only if installed and justified |
+| Review code quality | Roslynator.Analyzers plus build warnings; SonarQube/Meziantou only if added |
+| Inspect MySQL objects or stored procedures | `cweijan.vscode-mysql-client2` against `mtm_receiving_application_test` |
+| Inspect Infor Visual schema or data | Read-only SQL via the Infor Visual reference files under `Database/InforVisualScripts/` / `docs/development/InforVisual/` |
 | Research current Microsoft guidance | Microsoft Learn MCP |
-| Investigate GitHub security findings | GitHub MCP |
-| Validate implementation | Build, tests, analyzers |
-| Review documentation accuracy | Serena, Microsoft Learn MCP |
+| Research a third-party library | Context7 MCP |
+| Inspect GitHub issues, PRs, Actions, security alerts | GitHub MCP / `gh` CLI |
+| Drive or inspect the running desktop app | WinApp MCP |
+| Validate implementation | Build, tests, analyzers, `ConventionGuardTests` |
+| Review documentation accuracy | Serena, `csharp-xaml-graph`, Microsoft Learn MCP |
 
 ## 9.4 Define mandatory agent behaviors
 
@@ -1332,7 +1446,7 @@ Update agent instructions so that future agents:
 1. Inspect available tools before beginning substantial repository work.
 2. Use semantic code navigation where practical.
 3. Use actual build diagnostics when investigating slow compilation.
-4. Use security scanners rather than relying entirely on visual code review.
+4. Use the security scanners that are actually installed (plus `dotnet list package --vulnerable`) rather than relying entirely on visual review; state the gap when a scanner is unavailable.
 5. Check direct and transitive package vulnerabilities.
 6. Investigate potential dead code before removing it.
 7. Verify architecture assumptions using actual project references.
@@ -1431,7 +1545,12 @@ Verify that Serena can:
 - Find references to a known symbol.
 - Navigate relevant source relationships.
 
-Test against real Receiving Application code.
+Test against real code in this repository, for example:
+
+- a module view model such as `ViewModel_Receiving_Workflow`
+- an instance DAO under `Module_*/Data/`
+- a convention test: `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs`
+- the shell: `MainWindow.xaml` and `MainWindow.xaml.cs`
 
 ## 10.4 MSBuild Binlog tests
 
@@ -1440,8 +1559,10 @@ Create a legitimate build binary log using the actual solution.
 For example:
 
 ```powershell
-dotnet build <solution-file> -bl:artifacts/tooling-test/build.binlog
+dotnet build MTM_Receiving_Application.slnx -bl:artifacts/tooling-test/build.binlog
 ```
+
+A stray `msbuild.binlog` exists at the repository root. Treat it as a local artifact, not a committed source file; if logging becomes routine, ensure `.gitignore` covers `*.binlog` and write logs under `artifacts/`.
 
 Then verify that:
 
@@ -1457,6 +1578,8 @@ Do not include sensitive properties or credentials in shared logs.
 Treat binary logs as potentially sensitive development artifacts.
 
 ## 10.5 Security scanner tests
+
+These scanners are not currently part of this repository's toolchain. Test only the ones actually installed; record the rest as "not installed" rather than performing a paper exercise.
 
 Verify:
 
@@ -1514,9 +1637,14 @@ Verify:
 - Diagnostic generation.
 - Rule overlap.
 - Build performance impact.
-- Compatibility with all affected target frameworks.
+- Compatibility with the `net10.0-windows10.0.22621.0` target.
+- That the nine convention guards still pass:
 
-Do not enable all optional analyzer rules without review.
+  ```powershell
+  dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --filter FullyQualifiedName~ConventionGuardTests
+  ```
+
+Do not enable all optional analyzer rules without review. Analyzer changes that alter diagnostics are approval-gated because they touch project files.
 
 ---
 
@@ -1583,21 +1711,17 @@ Use placeholders for credentials.
 
 ## 11.4 Update AI agent instructions
 
-Update the repository's existing AI agent instruction files with:
+Update the existing surfaces, not new ones:
 
-- Tool availability.
-- Tool-selection rules.
-- MCP usage guidance.
-- Preflight procedure.
-- Security requirements.
-- Build analysis procedures.
-- Fallback behavior.
-- Tool limitations.
-- Links to the new toolchain documentation.
+- `.github/instructions/tooling/mcp-tooling.instructions.md` — tool order, MCP specifics, MySQL extension, WinApp.
+- `.github/instructions/csharp-xaml-graph-ai.instructions.md` — CLI flags and when to prefer the graph over grep.
+- `.github/Skills/serena/SKILL.md` — Serena availability, health check, re-index command.
+- `.github/copilot-instructions.md` and `AGENTS.md` — only if a rule or command materially changed.
+- `.serena/memories/*` — update the relevant memory rather than adding a new one.
 
-Avoid duplicating the entire toolchain guide inside every instruction file.
+Add or refresh: tool availability, tool-selection rules, MCP usage, preflight, security requirements, build analysis, fallback behavior, and limitations. Keep each file short; link to the detailed reference instead of copying it.
 
-Use a centralized document as the detailed reference.
+Documentation style is enforced: follow `.github/instructions/documentation/markdown-style.instructions.md`, keep the `DOC-META` header in `.instructions.md` files, and record notable changes in `docs/development/Change-Log.md`.
 
 ## 11.5 Update workspace recommendations
 
@@ -1626,6 +1750,8 @@ Where appropriate, exclude:
 - Local credentials.
 - Temporary installer files.
 - Unnecessary generated artifacts.
+
+Repository-specific items worth confirming in `.gitignore`: `bin/`, `obj/`, `artifacts/`, `*.binlog`, `logs/`, `.playwright-mcp/`, `.vs/`, `obj_verify/`, and any local tool caches. Do not ignore `Database/`, `docs/`, `specs/`, `.github/`, or `.serena/memories/` — all are intentional, committed sources of truth.
 
 Do not blanket-ignore files that future developers need.
 
@@ -1726,15 +1852,22 @@ Before declaring the work complete, verify the entire environment.
 
 ## 13.1 Repository validation
 
-- Restore relevant projects.
-- Build the solution.
-- Run applicable tests.
-- Check analyzer diagnostics.
-- Check security scans.
-- Check project references.
-- Check configuration validity.
-- Check workspace recommendations.
-- Check agent instruction links.
+Run at minimum:
+
+```powershell
+dotnet build MTM_Receiving_Application.slnx
+dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj
+dotnet test  MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj
+```
+
+Then check:
+
+- Analyzer diagnostics and build warnings introduced by tool changes.
+- Security scans, for whatever scanner is actually installed.
+- Project references and DI registration still resolve.
+- `.vscode` configuration validity and extension recommendations.
+- Links in agent instruction files still resolve.
+- `docs/agent-toolkit-book/check-drift.py` still reports no drift if the book was touched.
 
 ## 13.2 Toolchain validation
 
@@ -1783,12 +1916,13 @@ Verify:
 
 Confirm that:
 
-- Existing application target frameworks remain unchanged unless separately authorized.
-- Existing projects still build.
-- `global.json` remains correct.
-- Existing application functionality has not been modified unnecessarily.
-- Existing user configurations were preserved.
-- Existing agent workflows still function.
+- `net10.0-windows10.0.22621.0` and x64-only targeting remain unchanged unless separately authorized.
+- The app solution builds and the test project builds and passes, including `ConventionGuardTests`.
+- No `global.json` was introduced.
+- The `WindowsSdkPackageVersion` pin and `NuGetAuditSuppress` entries in `Directory.Build.props` are still present and still justified.
+- No MySQL schema, stored procedure, or Infor Visual access was altered as a side effect of tooling work.
+- Existing user configurations and uncommitted work were preserved.
+- Serena, the `csharp-xaml-graph` CLI, SpecKit Companion, and the MySQL extension still function.
 
 ---
 
@@ -1953,6 +2087,12 @@ For every significant change, document:
 18. Never install commercial tools in violation of their licensing terms.
 19. Prefer read-only access for repository and security auditing.
 20. Keep machine-specific settings outside shared repository configuration whenever possible.
+21. Never write to Infor Visual (SQL Server). It is read-only by policy.
+22. Never change MySQL schema or any stored procedure as part of tooling work; that is approval-gated.
+23. Never add, remove, or upgrade a NuGet package as part of tooling work without explicit approval.
+24. Never leave the nine convention guards failing — `ConventionGuardTests` is part of the definition of a working environment.
+25. Never treat a solution build as test validation. The test project is outside the solution.
+26. Never hand-edit generated `docs/agent-toolkit-book/` HTML; regenerate it from its sources.
 
 ---
 
@@ -2018,9 +2158,10 @@ This assignment is complete only when:
 - The active AI agent can discover and use its intended tools.
 - Every installed tool has been individually tested.
 - Agent instructions have been updated.
-- Toolchain documentation has been created or improved.
+- Toolchain documentation has been created or improved in the repository's existing documentation homes.
 - Existing repository functionality remains intact.
-- The solution builds successfully, or any pre-existing/environmental failures are documented.
+- `dotnet build MTM_Receiving_Application.slnx` succeeds, and `MTM_Receiving_Application.Tests` builds and passes, or any pre-existing/environmental failures are documented with the exact failing test.
+- No MySQL stored procedure, Infor Visual object, or NuGet dependency was changed without approval.
 - The final report accurately describes what was and was not accomplished.
 
 **Final objective: Transform the existing development environment into a well-integrated, reliable, security-conscious AI development toolchain that actively assists future agents with repository exploration, architecture analysis, compilation optimization, vulnerability detection, code quality, documentation, and implementation verification.**
