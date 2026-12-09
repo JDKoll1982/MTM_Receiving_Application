@@ -208,7 +208,7 @@ public sealed class ViewModel_Receiving_ShellActionTests
     }
 
     [Fact]
-    public async Task ShellActions_ShouldOfferGuidedManualEditOverlayInThatOrder_WhenThePageIsReceiving()
+    public async Task ShellActions_ShouldOfferGuidedManualAndEditInThatOrder_WhenThePageIsReceiving()
     {
         var workflow = CreateWorkflowMock();
         workflow
@@ -222,14 +222,9 @@ public sealed class ViewModel_Receiving_ShellActionTests
         shell.Guided.Mode.Should().Be("guided");
         shell.Manual.Mode.Should().Be("manual");
         shell.Edit.Mode.Should().Be("edit");
-        shell.Overlay.Mode.Should().Be("overlay");
         shell.Guided.Command.Should().BeSameAs(viewModel.EnterGuidedModeCommand);
         shell.Manual.Command.Should().BeSameAs(viewModel.EnterManualModeCommand);
         shell.Edit.Command.Should().BeSameAs(viewModel.EnterEditModeCommand);
-        shell.Overlay.Command.Should().BeSameAs(viewModel.OpenLabelOverlayWindowCommand);
-        shell
-            .Overlay.CanBeDefault.Should()
-            .BeFalse("Overlay opens a window and cannot be a default mode");
     }
 
     [Fact]

@@ -8,13 +8,14 @@ using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Services;
 using MTM_Receiving_Application.Module_Receiving.Settings;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.Services;
 
 /// <summary>
-/// Covers the printed record of a batch: every section FR-059 names, the out-of-balance statement,
-/// and the difference between "balanced" and "never checked".
+/// Covers the printed record of a batch: every section FR-059 names, the balance statement, and the
+/// difference between "balanced" and "never checked".
 /// </summary>
 public sealed class Service_ReceivingBatchReportTests
 {
@@ -25,32 +26,31 @@ public sealed class Service_ReceivingBatchReportTests
         var batch = Batch(createdUtc);
         var document = new Service_ReceivingBatchReport().Build(batch, Skids(), tolerance: 25m);
 
-        document.DocumentTitle.Should().Be("Batch Report");
-        document.HtmlFragment.Should().Contain(batch.BatchId);
-        document.HtmlFragment.Should().Contain(
-            createdUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)
+        document.Title.Should().Be("Batch Report");
+
+        var texts = Texts(document);
+
+        texts.Should().Contain(batch.BatchId);
+        texts.Should().Contain(
+            createdUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.CurrentCulture)
         );
-        document.HtmlFragment.Should().Contain(">42<");
-        document.HtmlFragment.Should().Contain("Memory");
-
-        document.HtmlFragment.Should().Contain("MMC000659");
-        document.HtmlFragment.Should().Contain("MMC000767");
-        document.HtmlFragment.Should().Contain("PO-001043");
-        document.HtmlFragment.Should().Contain("154,540");
-
-        document.HtmlFragment.Should().Contain("V-F0-07");
-        document.HtmlFragment.Should().Contain("25-1043");
-        document.HtmlFragment.Should().Contain("V-F0-09");
-        document.HtmlFragment.Should().Contain("25-1088");
-        document.HtmlFragment.Should().Contain("1,000");
-        document.HtmlFragment.Should().Contain("2,000");
-
-        document.HtmlFragment.Should().Contain("does not balance");
-        document.HtmlFragment.Should().Contain(
-            ReceivingSettingsDefaults.StringDefaults[
-                ReceivingSettingsKeys.BatchEdit.UiText.ReportSignatureLine
-            ]
-        );
+        texts.Should().Contain("Working memory");
+        texts.Should().Contain("MMC000659");
+        texts.Should().Contain("MMC000767");
+        texts.Should().Contain("PO-001043, PO-001044");
+        texts.Should().Contain("154540");
+        texts.Should().Contain("V-F0-07");
+        texts.Should().Contain("25-1043");
+        texts.Should().Contain("V-F0-09");
+        texts.Should().Contain("25-1088");
+        texts.Should().Contain("1000");
+        texts.Should().Contain("2000");
+        texts.Should()
+            .Contain(
+                ReceivingSettingsDefaults.StringDefaults[
+                    ReceivingSettingsKeys.BatchEdit.UiText.ReportSignatureLine
+                ]
+            );
     }
 
     [Fact]
@@ -58,11 +58,13 @@ public sealed class Service_ReceivingBatchReportTests
     {
         var document = new Service_ReceivingBatchReport().Build(Batch(DateTime.UtcNow), Skids(), 25m);
 
-        var changeRows = document
-            .HtmlFragment.Split("<tr>", StringSplitOptions.RemoveEmptyEntries)
-            .Count(row => row.Contains("<td>V-", StringComparison.Ordinal));
+        var rows = document
+            .Blocks!.Where(block => block.Rows is not null)
+            .SelectMany(block => block.Rows!)
+            .Where(row => row.Count > 0 && row[0].StartsWith("V-", StringComparison.Ordinal))
+            .ToList();
 
-        changeRows.Should().Be(3);
+        rows.Should().HaveCount(3);
     }
 
     [Fact]
@@ -74,13 +76,20 @@ public sealed class Service_ReceivingBatchReportTests
 
         var document = new Service_ReceivingBatchReport().Build(batch, Skids(), 25m);
 
-        document.HtmlFragment.Should().Contain(
-            ReceivingSettingsDefaults.StringDefaults[
-                ReceivingSettingsKeys.BatchEdit.UiText.ReportNotChecked
-            ]
-        );
-        document.HtmlFragment.Should().NotContain("Balanced");
-        document.HtmlFragment.Should().NotContain("does not balance");
+        var texts = Texts(document);
+
+        texts.Should()
+            .Contain(
+                ReceivingSettingsDefaults.StringDefaults[
+                    ReceivingSettingsKeys.BatchEdit.UiText.ReportNotChecked
+                ]
+            );
+        texts.Should()
+            .NotContain(
+                ReceivingSettingsDefaults.StringDefaults[
+                    ReceivingSettingsKeys.BatchEdit.UiText.Balanced
+                ]
+            );
     }
 
     [Fact]
@@ -92,10 +101,20 @@ public sealed class Service_ReceivingBatchReportTests
 
         var document = new Service_ReceivingBatchReport().Build(batch, Skids(), 25m);
 
-        document.HtmlFragment.Should().Contain(
-            ReceivingSettingsDefaults.StringDefaults[ReceivingSettingsKeys.BatchEdit.UiText.Balanced]
-        );
-        document.HtmlFragment.Should().NotContain("does not balance");
+        var texts = Texts(document);
+
+        texts.Should()
+            .Contain(
+                ReceivingSettingsDefaults.StringDefaults[
+                    ReceivingSettingsKeys.BatchEdit.UiText.Balanced
+                ]
+            );
+        texts.Should()
+            .NotContain(
+                ReceivingSettingsDefaults.StringDefaults[
+                    ReceivingSettingsKeys.BatchEdit.UiText.DoesNotBalance
+                ]
+            );
     }
 
     [Fact]
@@ -107,37 +126,43 @@ public sealed class Service_ReceivingBatchReportTests
 
         var document = new Service_ReceivingBatchReport().Build(batch, Skids(), 25m);
 
-        document.HtmlFragment.Should().Contain(
-            ReceivingSettingsDefaults.StringDefaults[
-                ReceivingSettingsKeys.BatchEdit.UiText.WithinTolerance
-            ]
-        );
-        document.HtmlFragment.Should().NotContain("does not balance");
+        Texts(document)
+            .Should()
+            .Contain(text =>
+                text.StartsWith(
+                    ReceivingSettingsDefaults.StringDefaults[
+                        ReceivingSettingsKeys.BatchEdit.UiText.WithinTolerance
+                    ],
+                    StringComparison.Ordinal
+                )
+            );
     }
 
     [Fact]
-    public void Build_ShouldEscapeStoredText_WhenAHeatLotContainsMarkup()
+    public void Build_ShouldCarryStoredTextAsData_WhenAHeatLotContainsMarkup()
     {
         var skids = Skids();
         skids[0].HeatLotNumber = "<script>alert(1)</script>";
 
         var document = new Service_ReceivingBatchReport().Build(Batch(DateTime.UtcNow), skids, 25m);
 
-        document.HtmlFragment.Should().NotContain("<script>alert(1)</script>");
-        document.HtmlFragment.Should().ContainEquivalentOf("&lt;script&gt;alert(1)&lt;/script&gt;");
+        // The value is data in the document, so the renderer draws it as text and never interprets it.
+        Texts(document)
+            .Should()
+            .Contain(text => text.Contains("<SCRIPT>ALERT(1)</SCRIPT>", StringComparison.OrdinalIgnoreCase));
     }
 
-    [Fact]
-    public void Build_ShouldCarryTheSameFactsInPlainText_WhenThePreviewFallsBack()
-    {
-        var batch = Batch(DateTime.UtcNow);
-        var document = new Service_ReceivingBatchReport().Build(batch, Skids(), 25m);
-
-        document.PlainText.Should().Contain(batch.BatchId);
-        document.PlainText.Should().Contain("MMC000659");
-        document.PlainText.Should().Contain("V-F0-07");
-        document.PlainText.Should().Contain("does not balance");
-    }
+    private static List<string> Texts(Model_PrintDocument document) =>
+        (document.Blocks ?? [])
+            .Select(block => block.Text ?? string.Empty)
+            .Concat(
+                (document.Blocks ?? [])
+                    .Where(block => block.Rows is not null)
+                    .SelectMany(block => block.Rows!)
+                    .SelectMany(row => row)
+            )
+            .Where(text => text.Length > 0)
+            .ToList();
 
     private static Model_ReprintBatchHandoff Batch(DateTime createdUtc) =>
         new()

@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
+using MTM_Receiving_Application.Module_Shared.ViewModels;
+using Xunit;
+
+namespace MTM_Receiving_Application.Tests.Unit.Module_Shared.ViewModels;
+
+/// <summary>
+/// The preview pages through the job it was given, zooms, opens on the saved orientation and colour,
+/// keeps what the operator chose for the next job, and sends nothing when it is closed
+/// (FR-004, FR-005, FR-007, FR-008, FR-012, FR-039, FR-043).
+/// </summary>
+public sealed class ViewModel_Shared_PrintPreviewTests
+{
+    [Fact]
+    public void GoToCommands_ShouldMoveThroughThePagesAndStopAtTheEnds_WhenTheJobHasThreePages()
+    {
+        var preview = CreatePreview(pageCount: 3);
+
+        preview.PageIndicator.Should().Be("Page 1 of 3");
+        preview.CanGoPrevious.Should().BeFalse();
+
+        preview.GoToNextCommand.Execute(null);
+        preview.GoToNextCommand.Execute(null);
+
+        preview.PageIndicator.Should().Be("Page 3 of 3");
+        preview.CanGoNext.Should().BeFalse();
+
+        preview.GoToPreviousCommand.Execute(null);
+        preview.PageIndicator.Should().Be("Page 2 of 3");
+
+        preview.GoToFirstCommand.Execute(null);
+        preview.PageNumber.Should().Be(1);
+
+        preview.GoToLastCommand.Execute(null);
+        preview.PageNumber.Should().Be(3);
+    }
+
+    [Fact]
+    public void GoToCommands_ShouldNotExecute_WhenTheJobIsAtItsEnds()
+    {
+        var preview = CreatePreview(pageCount: 2);
+
+        preview
+            .GoToFirstCommand.CanExecute(null)
+            .Should()
+            .BeFalse("there is no earlier page on the first one (US1/AC2)");
+        preview.GoToPreviousCommand.CanExecute(null).Should().BeFalse();
+        preview.GoToNextCommand.CanExecute(null).Should().BeTrue();
+        preview.GoToLastCommand.CanExecute(null).Should().BeTrue();
+
+        preview.GoToNextCommand.Execute(null);
+
+        preview.GoToNextCommand.CanExecute(null).Should().BeFalse();
+        preview.GoToLastCommand.CanExecute(null).Should().BeFalse("the second page is the last");
+        preview.GoToFirstCommand.CanExecute(null).Should().BeTrue();
+        preview.GoToPreviousCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public void ToggleFitToWindow_ShouldSwitchBetweenFitAndActualSize_WhenItIsToggled()
+    {
+        var preview = CreatePreview();
+
+        preview.IsFitToWindow.Should().BeTrue("fit to window is the default zoom");
+        preview.StretchMode.Should().Be(Microsoft.UI.Xaml.Media.Stretch.Uniform);
+
+        preview.ToggleFitToWindowCommand.Execute(null);
+
+        preview.IsFitToWindow.Should().BeFalse();
+        preview.StretchMode.Should().Be(Microsoft.UI.Xaml.Media.Stretch.None);
+    }
+
+    [Fact]
+    public void Constructor_ShouldOpenOnTheSavedOrientationAndColour_WhenASetupExists()
+    {
+        var preview = CreatePreview(setup: new Model_PrintSetup { Landscape = false });
+
+        preview.Landscape.Should().BeFalse();
+        preview.Grayscale.Should().BeFalse();
+        preview.SummaryText.Should().Contain("portrait");
+    }
+
+    [Fact]
+    public async Task Cancel_ShouldCompleteAsNotPrinted_WhenTheWindowIsClosed()
+    {
+        var preview = CreatePreview();
+
+        preview.Cancel();
+
+        (await preview.Completion).Should().BeFalse();
+        preview.WasPrinted.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task PrintAsync_ShouldCompleteAsPrintedAndKeepTheChosenSetup_WhenTheOperatorPrints()
+    {
+        var settings = new Mock<IService_SharedPrintSettings>();
+        settings
+            .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var preview = CreatePreview(settings: settings);
+
+        preview.Landscape = false;
+        await preview.PrintAsync();
+
+        (await preview.Completion).Should().BeTrue();
+        preview.WasPrinted.Should().BeTrue();
+        settings.Verify(
+            store =>
+                store.SaveAsync(
+                    PrintTypeCatalog.NormalLabelsKey,
+                    It.Is<Model_PrintSetup>(setup => setup.Landscape == false)
+                ),
+            Times.Once
+        );
+    }
+
+    [Fact]
+    public void SummaryText_ShouldNameThePrinterAndTheCount_WhenThePreviewOpens()
+    {
+        CreatePreview()
+            .SummaryText.Should()
+            .Be("3 pages · Receiving Printer · Letter · landscape · 1 copy");
+    }
+
+    [Fact]
+    public void Constructor_ShouldOpenOnTheSavedPrinter_WhenTheMachineStillListsIt()
+    {
+        var preview = CreatePreview(
+            printers: ["Label A", "Receiving Printer"],
+            setup: new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter" }
+        );
+
+        preview.PrinterNames.Should().Equal("Label A", "Receiving Printer");
+        preview.SelectedPrinter.Should().Be("Receiving Printer");
+    }
+
+    [Fact]
+    public void Constructor_ShouldNotOfferAPrinterTheMachineNoLongerHas_WhenOneIsSaved()
+    {
+        var preview = CreatePreview(
+            printers: ["Label A", "Label B"],
+            setup: new Model_PrintSetup { PrinterName = "Retired Printer", PaperName = "Letter" }
+        );
+
+        preview.PrinterNames.Should().Contain(preview.SelectedPrinter);
+        preview.SelectedPrinter.Should().NotBe("Retired Printer");
+    }
+
+    [Fact]
+    public void SelectedPrinter_ShouldFollowTheChoiceIntoTheSummary_WhenAnotherIsPicked()
+    {
+        var preview = CreatePreview(printers: ["Label A", "Label B"]);
+
+        preview.SelectedPrinter = "Label B";
+
+        preview.SummaryText.Should().Contain("Label B");
+    }
+
+    [Fact]
+    public async Task PrintAsync_ShouldKeepGreyscaleWithTheSetup_WhenTheOperatorChoseIt()
+    {
+        var settings = new Mock<IService_SharedPrintSettings>();
+        settings
+            .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var preview = CreatePreview(settings: settings);
+
+        var colourPage = preview.CurrentPageImage;
+
+        preview.Grayscale = true;
+
+        preview.CurrentPageImage.Should().NotBeSameAs(colourPage);
+
+        await preview.PrintAsync();
+
+        settings.Verify(
+            store =>
+                store.SaveAsync(
+                    PrintTypeCatalog.NormalLabelsKey,
+                    It.Is<Model_PrintSetup>(setup => setup.Grayscale)
+                ),
+            Times.Once
+        );
+    }
+
+    [Fact]
+    public void RangeKindIndex_ShouldCarryTheShownPageIntoTheSpan_WhenThisPageIsChosen()
+    {
+        var preview = CreatePreview(pageCount: 4);
+
+        preview.RangeKindIndex.Should().Be((int)Enum_PrintPageRangeKind.All);
+        preview.IsCustomRange.Should().BeFalse();
+
+        preview.GoToNextCommand.Execute(null);
+        preview.RangeKindIndex = (int)Enum_PrintPageRangeKind.Current;
+
+        preview.PageRange.FirstPage.Should().Be(2);
+        preview.PageRange.LastPage.Should().Be(2);
+
+        preview.RangeKindIndex = (int)Enum_PrintPageRangeKind.Custom;
+
+        preview.IsCustomRange.Should().BeTrue();
+        preview.PageRange.FirstPage.Should().Be(2);
+    }
+
+    [Fact]
+    public void ShowPrintSetup_ShouldAdoptWhatTheDialogLeft_WhenTheOperatorAccepted()
+    {
+        var setup = new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" };
+        var preview = CreatePreview(printers: ["Label A", "Label B"], setup: setup);
+
+        preview.RequestPrintSetup = () =>
+        {
+            setup.PrinterName = "Label B";
+            setup.Landscape = false;
+
+            return true;
+        };
+
+        preview.ShowPrintSetupCommand.Execute(null);
+
+        preview.SelectedPrinter.Should().Be("Label B");
+        preview.Landscape.Should().BeFalse();
+        preview.SummaryText.Should().Contain("Label B");
+    }
+
+    internal static ViewModel_Shared_PrintPreview CreatePreview(
+        int pageCount = 3,
+        Model_PrintSetup? setup = null,
+        Mock<IService_SharedPrintSettings>? settings = null,
+        IReadOnlyList<string>? printers = null,
+        string printTypeKey = PrintTypeCatalog.NormalLabelsKey,
+        IReadOnlyList<Model_PrintBlock>? blocks = null,
+        string? printerRefusal = null
+    )
+    {
+        var pages = new List<Image>();
+
+        for (var index = 0; index < pageCount; index++)
+        {
+            var bitmap = new Bitmap(110, 85);
+            using (var graphics = Graphics.FromImage(bitmap))
+            {
+                graphics.Clear(Color.White);
+            }
+
+            pages.Add(bitmap);
+        }
+
+        var document = new Model_PrintDocument(
+            Enum_PrintDocumentKind.Label,
+            "Receiving labels",
+            printTypeKey,
+            Pages: [],
+            Blocks: blocks
+        );
+
+        return new ViewModel_Shared_PrintPreview(
+            pages,
+            document,
+            setup ?? new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter", Landscape = true },
+            settings?.Object,
+            printers,
+            printerRefusal: printerRefusal
+        );
+    }
+}

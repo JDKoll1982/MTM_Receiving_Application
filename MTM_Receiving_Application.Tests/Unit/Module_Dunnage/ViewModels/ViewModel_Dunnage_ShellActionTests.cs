@@ -175,14 +175,13 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public async Task ShellActions_ShouldLeaveManualAndOverlayHidden_WhenThePageIsNonInventoriedLabels()
+    public async Task ShellActions_ShouldLeaveManualHidden_WhenThePageIsNonInventoriedLabels()
     {
         foreach (var step in s_matrix.Keys)
         {
             var page = await CreatePageAsync(step);
 
             page.ShellActions.Manual.IsVisible.Should().BeFalse($"{step} does not own Manual");
-            page.ShellActions.Overlay.IsVisible.Should().BeFalse($"{step} does not own Overlay");
             page.ShellActions.IsManualDefault.Should().BeFalse();
         }
     }
@@ -523,7 +522,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
         if (shell.ShowModeGroup)
         {
             foreach (
-                var chip in new[] { shell.Guided, shell.Manual, shell.Edit, shell.Overlay, shell.ImageSearch }
+                var chip in new[] { shell.Guided, shell.Manual, shell.Edit, shell.ImageSearch }
             )
             {
                 if (chip.IsVisible)

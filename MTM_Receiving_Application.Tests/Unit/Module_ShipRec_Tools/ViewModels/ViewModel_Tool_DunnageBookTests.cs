@@ -45,7 +45,8 @@ public sealed class ViewModel_Tool_DunnageBookTests
             service,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
-            notificationMock.Object
+            notificationMock.Object,
+            new Mock<MTM_Receiving_Application.Module_Shared.Contracts.IService_SharedPrintPreviewLauncher>().Object
         );
 
     [Fact]

@@ -99,10 +99,30 @@ public sealed class Helper_ReceivingLabelContentTests
     [Fact]
     public void Build_ShouldLeaveTheTagUnmarked_WhenThePartIsNotOnTheLotMarkingList()
     {
-        var tags = Helper_ReceivingLabelContent.Build([CreateLoad("961614", 2400m)]);
+        var tags = Helper_ReceivingLabelContent.Build([CreateLoad("TEST-961614", 2400m)]);
 
         tags[0].HasLotMark.Should().BeFalse();
         tags[0].LotMarkCaption.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Build_ShouldMarkTheTagItself_WhenTheOverlayPassNoLongerExists()
+    {
+        // The removal's precondition: the tag carries its own marking, so deleting the overlay pass that
+        // used to stamp an already printed tag loses nothing (FR-048).
+        var load = CreateLoad("TEST-961614", 2400m);
+        load.HeatLotNumber = "TEST-TC093B908";
+        load.HeatShapeCode = "⭕";
+        load.HeatColorCode = "BLUE";
+
+        var tags = Helper_ReceivingLabelContent.Build([load]);
+
+        var marked = tags.Should().ContainSingle().Subject;
+        marked.HasLotMark.Should().BeTrue();
+        marked.LotMarkGlyph.Should().Be("⭕");
+        marked.LotMarkCaption.Should().Be("Blue Circle");
+        marked.LotMarkFillColor.Should().Be(Color.FromArgb(30, 111, 217));
+        marked.HeatLotNumber.Should().Be("TEST-TC093B908");
     }
 
     [Fact]

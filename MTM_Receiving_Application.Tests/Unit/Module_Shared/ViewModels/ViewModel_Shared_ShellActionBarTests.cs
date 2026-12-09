@@ -58,7 +58,6 @@ public sealed class ViewModel_Shared_ShellActionBarTests
         bar.IsVisible.Should().BeTrue();
         bar.ShowModeGroup.Should().BeFalse();
         bar.Guided.Label.Should().BeEmpty();
-        bar.Overlay.Label.Should().BeEmpty();
         bar.Help.Label.Should().Be("Help");
     }
 
@@ -193,7 +192,6 @@ public sealed class ViewModel_Shared_ShellActionBarTests
                 DefaultTooltip = "make Edit my default",
                 ShowDividerAfter = true,
             },
-            Overlay = new Model_ShellModeAction { Mode = "overlay", Label = "Overlay" },
             Back = new Model_ShellActionSlot
             {
                 IsVisible = true,

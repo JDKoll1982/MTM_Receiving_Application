@@ -7,19 +7,24 @@ using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels;
 
 public sealed class ViewModel_Tool_ReceivingAnalyticsTests
 {
     private static ViewModel_Tool_ReceivingAnalytics CreateViewModel(
-        Mock<IService_Tool_ReceivingAnalytics> serviceMock
+        Mock<IService_Tool_ReceivingAnalytics> serviceMock,
+        Mock<IService_SharedPrintPreviewLauncher>? printPreviewLauncher = null
     ) =>
         new(
             serviceMock.Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_Notification>().Object
+            new Mock<IService_Notification>().Object,
+            (printPreviewLauncher ?? new Mock<IService_SharedPrintPreviewLauncher>()).Object
         );
 
     private static int AxisLabelCount(ViewModel_Tool_ReceivingAnalytics viewModel) =>
@@ -179,43 +184,70 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsTests
     }
 
     [Fact]
-    public async Task ExportAsync_ShouldBuildDocumentWithChart_WhenSeriesExist()
+    public async Task PrintAsync_ShouldBuildDocumentWithChart_WhenSeriesExist()
     {
-        var viewModel = CreateViewModel(CreateServiceMock());
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
+
+        var viewModel = CreateViewModel(CreateServiceMock(), launcher);
         await viewModel.LoadCommand.ExecuteAsync(null);
 
-        Model_FormattedReportDocument? captured = null;
-        viewModel.RequestExportAsync = doc =>
-        {
-            captured = doc;
-            return Task.FromResult(Model_Dao_Result_Factory.Success(true));
-        };
+        await viewModel.PrintCommand.ExecuteAsync(null);
 
-        await viewModel.ExportCommand.ExecuteAsync(null);
+        seen.Should().ContainSingle();
+        seen[0].Document.Title.Should().Be("Receiving Analytics");
+        seen[0].Document.Blocks!.Select(block => block.Text ?? string.Empty)
+            .Should()
+            .Contain(text => text.Contains("Total Lines"));
 
-        captured.Should().NotBeNull();
-        captured!.DocumentTitle.Should().Be("Receiving Analytics");
-        captured.HtmlFragment.Should().Contain("Total Lines");
-        // Chart image data URI is embedded as base64 PNG.
-        captured.HtmlFragment.Should().Contain(
-            "data:image/png;base64,",
-            viewModel.LastChartRenderError
-        );
+        // The chart is drawn headlessly straight to a PNG block, not embedded in HTML.
+        var image = seen[0].Document.Blocks!.Single(block => block.Kind == Enum_PrintBlockKind.Image);
+        image.Image.Should().NotBeNull(viewModel.LastChartRenderError);
     }
 
     [Fact]
-    public async Task ExportAsync_ShouldNotOpen_WhenNoSeries()
+    public async Task PrintAsync_ShouldOfferNoTableControls_WhenTheDocumentHoldsNoTableBlock()
     {
-        var viewModel = CreateViewModel(CreateServiceMock());
-        var opened = false;
-        viewModel.RequestExportAsync = _ =>
-        {
-            opened = true;
-            return Task.FromResult(Model_Dao_Result_Factory.Success(true));
-        };
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
 
-        await viewModel.ExportCommand.ExecuteAsync(null);
+        var viewModel = CreateViewModel(CreateServiceMock(), launcher);
+        await viewModel.LoadCommand.ExecuteAsync(null);
 
-        opened.Should().BeFalse();
+        await viewModel.PrintCommand.ExecuteAsync(null);
+
+        // SC-004: the analytics sheet is a chart and four summary lines, so the preview must not offer
+        // a column list, a sort, corrections or an Excel export for it.
+        seen[0]
+            .Document.Blocks!.Should()
+            .NotContain(
+                block => block.Kind == Enum_PrintBlockKind.Table,
+                "a chart is not a table and must not be treated as one"
+            );
+    }
+
+    [Fact]
+    public async Task PrintAsync_ShouldSendNothing_WhenNoSeries()
+    {
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
+
+        var viewModel = CreateViewModel(CreateServiceMock(), launcher);
+
+        await viewModel.PrintCommand.ExecuteAsync(null);
+
+        seen.Should().BeEmpty("there is nothing to print until the chart is loaded");
     }
 }

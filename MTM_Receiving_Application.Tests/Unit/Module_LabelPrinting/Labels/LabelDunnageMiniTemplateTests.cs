@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using FluentAssertions;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
+using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using Xunit;
+
+namespace MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting.Labels;
+
+/// <summary>
+/// The miniature dunnage tag against its decoded definition: the 6 x 4 inch sheet, every control's own
+/// frame, the shared contents and status rules, and what the tag does not carry (FR-020, FR-021, FR-035,
+/// FR-074).
+/// </summary>
+/// <remarks>
+/// The contents lines and the two status lines are the same rules the full dunnage tag uses, because the two
+/// labels bind the same expressions. What is asserted here is that this tag places them on its own frames and
+/// that it prints nothing the full tag prints elsewhere: the two off-sheet status controls the label file
+/// still carries at 150 mm down a 101.6 mm sheet are not drawn.
+/// </remarks>
+public sealed class LabelDunnageMiniTemplateTests
+{
+    private static readonly string s_missingLogoPath = System.IO.Path.Combine(
+        System.IO.Path.GetTempPath(),
+        "mtm-label-tests",
+        "no-logo.png"
+    );
+
+    [Fact]
+    public void Create_ShouldProduceTheSixByFourInchSheet_WhenTheSampleIsBuilt()
+    {
+        var layout = Label_DunnageMiniTemplate.Create(Sample(), s_missingLogoPath);
+
+        layout.Page.WidthMillimeters.Should().Be(152.4);
+        layout.Page.HeightMillimeters.Should().Be(101.6);
+        layout.Page.WidthMillimeters.Should().BeGreaterThan(layout.Page.HeightMillimeters);
+    }
+
+    [Theory]
+    [InlineData("Image2", 3.2, 5.08, 27.58, 17.78)]
+    [InlineData("Image1", 125.12, 5.08, 149.5, 17.78)]
+    [InlineData("HeaderText", 27.58, 2.54, 125.12, 20.32)]
+    [InlineData("Dunnage Specs Textbox", 0.0, 23.37, 152.4, 30.48)]
+    [InlineData("UDC1 Textbox", 6.35, 33.12, 149.5, 41.35)]
+    [InlineData("ODC2 Textbox", 6.35, 43.66, 149.5, 51.89)]
+    [InlineData("ODC3 Textbox", 6.35, 54.2, 149.5, 62.43)]
+    [InlineData("ODC4 Textbox", 6.35, 64.77, 149.5, 73.0)]
+    [InlineData("Text4", 0.0, 74.57, 152.4, 82.8)]
+    [InlineData("Text5", 0.0, 74.57, 152.4, 82.8)]
+    [InlineData("Location Textbox", 5.08, 84.53, 75.31, 89.33)]
+    [InlineData("Quantity Textbox", 5.08, 89.33, 75.31, 98.93)]
+    [InlineData("Employee Textbox", 78.23, 84.53, 148.46, 89.33)]
+    [InlineData("Date Textbox", 78.23, 89.33, 148.46, 94.13)]
+    [InlineData("Label Number Textbox", 78.23, 94.13, 148.46, 98.93)]
+    public void Create_ShouldPlaceTheControlOnItsDecodedFrame_WhenTheSampleIsBuilt(
+        string name,
+        double left,
+        double top,
+        double right,
+        double bottom
+    )
+    {
+        var element = Element(name);
+
+        element.LeftMillimeters.Should().BeApproximately(left, 0.001);
+        element.TopMillimeters.Should().BeApproximately(top, 0.001);
+        element.RightMillimeters.Should().BeApproximately(right, 0.001);
+        element.BottomMillimeters.Should().BeApproximately(bottom, 0.001);
+    }
+
+    [Fact]
+    public void Create_ShouldDrawTheFourRules_WhenTheSampleIsBuilt()
+    {
+        Layout().Elements.OfType<Model_LabelLineElement>().Select(line => line.Name)
+            .Should()
+            .BeEquivalentTo("Line1", "Line2", "Line3", "Line4");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintTheContentsCaptionInTheHeaderAndTheFooter_WhenTheSampleIsBuilt()
+    {
+        Text("Dunnage Specs Textbox").Should().Be("Package Contents");
+        Text("Location Textbox").Should().Be("Location: U-A0-00");
+        Text("Quantity Textbox").Should().Be("Gallons: 55");
+        Text("Employee Textbox").Should().Be("Tag Created By: 6229");
+        Text("Date Textbox").Should().Be("Date: 12/3/2026 7:25:51 AM");
+        Text("Label Number Textbox").Should().Be("Label: 1 of 2");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintTheSlotTheLabelBinds_WhenTheControlsNameOtherSlots()
+    {
+        var content = Sample() with
+        {
+            Udcs =
+            [
+                new(1, "One", "first"),
+                new(2, "Two", "second"),
+                new(3, "Three", "third"),
+                new(4, "Four", "fourth"),
+            ],
+        };
+
+        var layout = Label_DunnageMiniTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "UDC1 Textbox").Should().Be("Two: second");
+        TextOf(layout, "ODC2 Textbox").Should().Be("Four: fourth");
+        TextOf(layout, "ODC3 Textbox").Should().Be("Three: third");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintOnlyOneStatusLine_WhenThePartHasAStatus()
+    {
+        var layout = Label_DunnageMiniTemplate.Create(
+            Sample() with { PartInventoryStatus = "WIP" },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "Text4").Should().Be("This MUST be Inventoried into WIP");
+        TextOf(layout, "Text5").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Create_ShouldDrawNoOffSheetStatusControls_WhenTheSampleIsBuilt()
+    {
+        // The label file still carries two controls at 150 mm down a 101.6 mm sheet, left over from the
+        // full tag. They cannot print, so they are not drawn.
+        var names = Layout().Elements.Select(element => element.Name).ToList();
+
+        names.Should().NotContain("Not Inventoried");
+        names.Should().NotContain("Text2");
+        names.Should().NotContain("Text3");
+        names.Should().NotContain("Text1");
+    }
+
+    [Fact]
+    public void Create_ShouldCarryNoBarcodeAndNoRotationAndNoLotMark_WhenTheSampleIsBuilt()
+    {
+        var layout = Layout();
+
+        layout.Elements.Should().NotContain(element => element is Model_LabelBarcodeElement);
+        layout.Elements.Should().NotContain(element => element.RotationDegrees != 0);
+        layout.Elements.Should().NotContain(element => element is Model_LabelLotMarkElement);
+    }
+
+    private static Model_LabelLayout Layout() =>
+        Label_DunnageMiniTemplate.Create(Sample(), s_missingLogoPath);
+
+    private static Model_LabelElement Element(string name) =>
+        Layout().Elements.Single(element => element.Name == name);
+
+    private static string Text(string name) => ((Model_LabelTextElement)Element(name)).Text;
+
+    private static string TextOf(Model_LabelLayout layout, string name) =>
+        ((Model_LabelTextElement)layout.Elements.Single(element => element.Name == name)).Text;
+
+    private static Model_DunnageLabelContent Sample() =>
+        new()
+        {
+            PartId = "Pro Puramax R&O 32-55",
+            DunnageTypeName = "Plastic Dunnage",
+            Quantity = 55m,
+            QuantityTypeName = "Gallons",
+            PoNumber = "Customer Supplied",
+            CreatedAt = new DateTime(2026, 12, 3, 7, 25, 51),
+            EmployeeNumber = 6229,
+            Location = "U-A0-00",
+            LabelSequence = 1,
+            LabelTotal = 2,
+            PartInventoryStatus = "Stock",
+        };
+}

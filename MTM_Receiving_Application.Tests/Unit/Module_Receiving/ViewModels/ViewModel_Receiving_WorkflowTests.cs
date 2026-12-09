@@ -10,6 +10,9 @@ using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
@@ -378,7 +381,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
     }
 
     [Fact]
-    public async Task PrintLabelsNativelyCommand_ShouldPrintTheQueuedTags_WhenTheServiceIsAvailable()
+    public async Task PrintReceiptLabels_ShouldPrintTheQueuedTags_WhenTheServiceIsAvailable()
     {
         var workflow = CreateWorkflowMock();
         var session = new Model_ReceivingSession
@@ -392,15 +395,16 @@ public sealed class ViewModel_Receiving_WorkflowTests
             .Setup(service =>
                 service.PreviewReceivingLabelsAsync(
                     It.IsAny<IReadOnlyList<Model_ReceivingLabelContent>>(),
-                    It.IsAny<IntPtr>()
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
                 )
             )
-            .ReturnsAsync(Model_LabelPrintResult.Printed(1));
+            .ReturnsAsync(SentJob(1));
 
         var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
         SaveReceipt(workflow, session);
 
-        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
 
         labelPrinting.Verify(
             service =>
@@ -408,14 +412,15 @@ public sealed class ViewModel_Receiving_WorkflowTests
                     It.Is<IReadOnlyList<Model_ReceivingLabelContent>>(tags =>
                         tags.Count == 1 && tags[0].PartId == "TEST-961614"
                     ),
-                    It.IsAny<IntPtr>()
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
                 ),
             Times.Once
         );
     }
 
     [Fact]
-    public async Task PrintLabelsNativelyCommand_ShouldPrintOnlyTheSavedTags_WhenTheSessionHoldsMoreLoadsAfterTheSave()
+    public async Task PrintReceiptLabels_ShouldPrintOnlyTheSavedTags_WhenTheSessionHoldsMoreLoadsAfterTheSave()
     {
         var workflow = CreateWorkflowMock();
         var session = new Model_ReceivingSession
@@ -429,10 +434,11 @@ public sealed class ViewModel_Receiving_WorkflowTests
             .Setup(service =>
                 service.PreviewReceivingLabelsAsync(
                     It.IsAny<IReadOnlyList<Model_ReceivingLabelContent>>(),
-                    It.IsAny<IntPtr>()
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
                 )
             )
-            .ReturnsAsync(Model_LabelPrintResult.Printed(1));
+            .ReturnsAsync(SentJob(1));
 
         var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
         SaveReceipt(workflow, session);
@@ -440,7 +446,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
         // A load entered afterwards was never part of the receipt that was just saved.
         session.Loads.Add(new Model_ReceivingLoad { PartID = "TEST-NOT-SAVED" });
 
-        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
 
         labelPrinting.Verify(
             service =>
@@ -448,14 +454,15 @@ public sealed class ViewModel_Receiving_WorkflowTests
                     It.Is<IReadOnlyList<Model_ReceivingLabelContent>>(tags =>
                         tags.Count == 1 && tags[0].PartId == "TEST-SAVED"
                     ),
-                    It.IsAny<IntPtr>()
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
                 ),
             Times.Once
         );
     }
 
     [Fact]
-    public async Task PrintLabelsNativelyCommand_ShouldNotPrint_WhenTheSessionHoldsNoLoads()
+    public async Task PrintReceiptLabels_ShouldNotPrint_WhenTheSessionHoldsNoLoads()
     {
         var workflow = CreateWorkflowMock();
         workflow
@@ -465,7 +472,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
         var labelPrinting = new Mock<IService_LabelPrinting>();
         var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
 
-        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
 
         labelPrinting.Verify(
             service =>
@@ -478,7 +485,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
     }
 
     [Fact]
-    public async Task PrintLabelsNativelyCommand_ShouldNotPrint_WhenTheSaveQueuedNoLabels()
+    public async Task PrintReceiptLabels_ShouldNotPrint_WhenTheSaveQueuedNoLabels()
     {
         var workflow = CreateWorkflowMock();
         var session = new Model_ReceivingSession
@@ -491,7 +498,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
         var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
         SaveReceipt(workflow, session, success: false);
 
-        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
 
         labelPrinting.Verify(
             service =>
@@ -504,7 +511,7 @@ public sealed class ViewModel_Receiving_WorkflowTests
     }
 
     [Fact]
-    public async Task PrintLabelsNativelyCommand_ShouldReportAFailure_WhenThePrinterRejectsTheJob()
+    public async Task PrintReceiptLabels_ShouldReportAFailure_WhenThePrinterRejectsTheJob()
     {
         var workflow = CreateWorkflowMock();
         var session = new Model_ReceivingSession
@@ -521,14 +528,14 @@ public sealed class ViewModel_Receiving_WorkflowTests
                     It.IsAny<IntPtr>()
                 )
             )
-            .ReturnsAsync(Model_LabelPrintResult.Failed("No printer is available."));
+            .ReturnsAsync(FailedJob("No printer is available."));
 
         var viewModel = CreateViewModel(workflow, labelPrinting: labelPrinting);
         SaveReceipt(workflow, session);
 
-        await viewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
 
-        viewModel.StatusMessage.Should().Be("No printer is available.");
+        viewModel.PrintControl.ResultText.Should().Contain("No printer is available.");
     }
 
     /// <summary>
@@ -648,4 +655,22 @@ public sealed class ViewModel_Receiving_WorkflowTests
             labelPrinting: labelPrinting?.Object
         );
     }
+
+    private static Model_PrintJobResult SentJob(int pageCount) =>
+        new()
+        {
+            JobId = "job-test",
+            Outcome = Enum_PrintJobOutcome.Sent,
+            PrinterName = "Receiving Printer",
+            PageCount = pageCount,
+        };
+
+    private static Model_PrintJobResult FailedJob(string message) =>
+        new()
+        {
+            JobId = "job-test",
+            Outcome = Enum_PrintJobOutcome.Failed,
+            PrinterName = "Receiving Printer",
+            Message = message,
+        };
 }

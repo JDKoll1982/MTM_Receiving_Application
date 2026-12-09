@@ -115,7 +115,7 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
     }
 
     [Fact]
-    public async Task ShellActions_ShouldPutStartNewEntryInTheBackSlotAndKeepOverlay_WhenStepIsComplete()
+    public async Task ShellActions_ShouldPutStartNewEntryInTheBackSlot_WhenStepIsComplete()
     {
         var workflow = CreateWorkflowMock();
         workflow
@@ -137,7 +137,6 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             .Back.Kind.Should()
             .Be(Enum_ShellActionKind.Plain, "Start New Entry is not a way out");
         shell.ShowModeGroup.Should().BeTrue();
-        shell.Overlay.Command.Should().BeSameAs(viewModel.OpenLabelOverlayWindowCommand);
     }
 
     [Theory]
