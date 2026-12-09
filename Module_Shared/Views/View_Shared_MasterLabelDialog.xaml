@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:dev="using:DevWinUI"
+    xmlns:controls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:helpers="using:MTM_Receiving_Application.Module_Core.Helpers.UI"
     xmlns:models="using:MTM_Receiving_Application.Module_Shared.Models.Master"
     xmlns:viewmodels="using:MTM_Receiving_Application.Module_Shared.ViewModels"
@@ -387,16 +388,10 @@
                         </StackPanel>
                     </Button>
 
-                    <dev:ProgressButton
+                    <controls:Control_Shared_PrintControl
                         Grid.Column="1"
-                        AutomationProperties.Name="Save the pending master labels and print them"
-                        Command="{x:Bind SaveAndPrintCommand}"
-                        IsEnabled="{x:Bind CanSaveAndPrint, Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE749;" />
-                            <TextBlock Text="Save &amp; Print" />
-                        </StackPanel>
-                    </dev:ProgressButton>
+                        VerticalAlignment="Center"
+                        ViewModel="{x:Bind PrintControl, Mode=OneWay}" />
 
                     <StackPanel
                         Grid.Column="2"

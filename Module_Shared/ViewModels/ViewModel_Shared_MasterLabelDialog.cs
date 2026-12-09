@@ -13,7 +13,14 @@ using MTM_Receiving_Application.Module_Core.Helpers.Master;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Master;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
+using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Master;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
 
 namespace MTM_Receiving_Application.Module_Shared.ViewModels;
 
@@ -27,6 +34,15 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
 
     private readonly IService_MasterLabelData _masterLabelData;
     private readonly IService_LabelViewLauncher _labelViewLauncher;
+    private readonly IService_SharedPrintPreviewLauncher? _printPreviewLauncher;
+
+    /// <summary>
+    /// Set by the view so a print can be parented to the window the dialog sits in.
+    /// </summary>
+    public Func<IntPtr>? GetWindowHandle { get; set; }
+
+    /// <summary>The window a print is parented to, or zero when the view has not set one.</summary>
+    private IntPtr OwnerWindowHandle() => GetWindowHandle?.Invoke() ?? IntPtr.Zero;
 
     /// <summary>
     /// Reads archived rows for a date range. Null when the calling module has no history to offer,
@@ -146,13 +162,161 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
 
     public ViewModel_Shared_MasterLabelDialog(
         IService_MasterLabelData masterLabelData,
-        IService_LabelViewLauncher labelViewLauncher
+        IService_LabelViewLauncher labelViewLauncher,
+        IService_SharedPrintPreviewLauncher? printPreviewLauncher = null
     )
     {
         _masterLabelData =
             masterLabelData ?? throw new ArgumentNullException(nameof(masterLabelData));
         _labelViewLauncher =
             labelViewLauncher ?? throw new ArgumentNullException(nameof(labelViewLauncher));
+        _printPreviewLauncher = printPreviewLauncher;
+
+        PrintControl = new ViewModel_Shared_PrintControl(
+            PrintTypeCatalog.NormalLabelsKey,
+            "Pending master labels",
+            scopeCount: 0,
+            labelKey: LabelCatalog.MasterKey,
+            primaryLabel: "Print Master Label",
+            printAction: SaveAndPrintForControlAsync,
+            surfaceItems:
+            [
+                new("Open the label file in LABELVIEW", LabelViewActionKey, IsPrimaryAction: false),
+            ],
+            surfaceAction: RunSurfaceActionAsync
+        );
+    }
+
+    /// <summary>The action that keeps the LABELVIEW path offered while the native layout waits on sign-off.</summary>
+    private const string LabelViewActionKey = "master-labelview";
+
+    /// <summary>
+    /// The one print control the dialog hosts. Its primary action saves the rows and then prints them on the
+    /// application's own master layout; the LABELVIEW path stays offered beside it.
+    /// </summary>
+    public ViewModel_Shared_PrintControl PrintControl { get; }
+
+    /// <summary>
+    /// Saves the pending labels and then prints them on the application's own master layout, in that order,
+    /// which is the order the dialog always had. The rows must be written before the tags are sent, because
+    /// the master label is the record of what was saved.
+    /// </summary>
+    /// <returns>The job's result; a real <see cref="Enum_PrintJobOutcome.Sent"/> once the launcher has had the job.</returns>
+    private async Task<Model_PrintJobResult> SaveAndPrintForControlAsync()
+    {
+        var pageCount = PendingLabels.Count;
+
+        var saved = await SavePendingLabelsAsync();
+
+        if (saved is null || saved.Count == 0)
+        {
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome =
+                    StatusTone == Enum_MasterLabelStatus.Failure
+                        ? Enum_PrintJobOutcome.Failed
+                        : Enum_PrintJobOutcome.Refused,
+                PrintTypeKey = PrintTypeCatalog.NormalLabelsKey,
+                LabelKey = LabelCatalog.MasterKey,
+                Message = StatusMessage,
+            };
+        }
+
+        if (_printPreviewLauncher is null)
+        {
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                PrintTypeKey = PrintTypeCatalog.NormalLabelsKey,
+                LabelKey = LabelCatalog.MasterKey,
+                PageCount = pageCount,
+                Message = "The print preview is not available in this window.",
+            };
+        }
+
+        try
+        {
+            var documents = saved.Select(BuildDocument).ToList();
+            var pages = documents.Sum(document => document.Pages?.Count ?? 0);
+
+            // The one preview shows every saved tag in one window, so an operator printing several master
+            // labels sees them together rather than one window per label.
+            var request = new Model_PrintPreviewRequest(
+                new Model_PrintDocument(
+                    Enum_PrintDocumentKind.Label,
+                    LabelCatalog.Get(LabelCatalog.MasterKey).LabelName,
+                    PrintTypeCatalog.NormalLabelsKey,
+                    Pages: documents.SelectMany(document => document.Pages ?? []).ToList()
+                ),
+                PrintTypeCatalog.NormalLabelsKey,
+                OwnerWindowHandle(),
+                RetainedJob: documents.Count == 1 ? documents[0] : null
+            );
+
+            var result = await _printPreviewLauncher.ShowAsync(request);
+
+            // The strip keeps the request, so `Print again` re-sends this job rather than saving the rows
+            // a second time (FR-057).
+            PrintControl.ShowResult(result, request);
+
+            StatusTone =
+                result.Outcome == Enum_PrintJobOutcome.Sent
+                    ? Enum_MasterLabelStatus.Success
+                    : Enum_MasterLabelStatus.Warning;
+            StatusMessage = Helper_SharedPrintResultText.Describe(result);
+
+            result.LabelKey = LabelCatalog.MasterKey;
+            result.PageCount = pages;
+
+            return result;
+        }
+        catch (Exception exception)
+        {
+            StatusMessage = $"The master labels could not be printed: {exception.Message}";
+            StatusTone = Enum_MasterLabelStatus.Failure;
+
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Failed,
+                PrintTypeKey = PrintTypeCatalog.NormalLabelsKey,
+                LabelKey = LabelCatalog.MasterKey,
+                PageCount = pageCount,
+                Message = StatusMessage,
+            };
+        }
+    }
+
+    /// <summary>Draws one saved master label on the application's own layout.</summary>
+    private static Model_PrintDocument BuildDocument(Model_MasterLabel label) =>
+        new(
+            Enum_PrintDocumentKind.Label,
+            LabelCatalog.Get(LabelCatalog.MasterKey).LabelName,
+            PrintTypeCatalog.NormalLabelsKey,
+            Pages:
+            [
+                Label_MasterTemplate.Create(
+                    new Model_MasterLabelContent
+                    {
+                        PartId = label.PartId,
+                        PieceQuantity = label.PieceQuantity,
+                        PoNumber = label.PoNumber,
+                        OperatorEmployeeNumber = label.OperatorEmployeeNumber,
+                        WorkDate = label.WorkDate,
+                    }
+                ),
+            ]
+        );
+
+    /// <summary>Runs the dialog's own menu items.</summary>
+    private async Task RunSurfaceActionAsync(string actionKey)
+    {
+        if (actionKey == LabelViewActionKey)
+        {
+            await SaveAndPrintAsync();
+        }
     }
 
     public async Task InitializeAsync(
@@ -341,9 +505,54 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     [RelayCommand]
     private async Task SaveAndPrintAsync()
     {
-        if (IsSaving || PendingLabels.Count == 0)
+        var labels = await SavePendingLabelsAsync();
+
+        if (labels is null || labels.Count == 0)
         {
             return;
+        }
+
+        if (string.IsNullOrWhiteSpace(MasterLabelPath))
+        {
+            StatusMessage = $"Saved {labels.Count} master label(s). The master label file is not configured.";
+            StatusTone = Enum_MasterLabelStatus.Warning;
+            CloseButtonText = "Close";
+            ShowLabelPathPrompt();
+            return;
+        }
+
+        var launchResult = await _labelViewLauncher.LaunchOrFocusLabelAsync(MasterLabelPath);
+        if (!launchResult.IsSuccess)
+        {
+            StatusMessage =
+                $"Master labels saved, but opening the label file failed: {launchResult.ErrorMessage}";
+            StatusTone = Enum_MasterLabelStatus.Warning;
+            if (Growl.HasHost())
+            {
+                Growl.ShowError(StatusMessage);
+            }
+            return;
+        }
+
+        StatusMessage = $"Saved {labels.Count} master label(s) and opened the label file.";
+        StatusTone = Enum_MasterLabelStatus.Success;
+        CloseButtonText = "Close";
+        if (Growl.HasHost())
+        {
+            Growl.ShowSuccess(StatusMessage);
+        }
+    }
+
+    /// <summary>
+    /// Writes the pending labels to the master label store and clears the cards, so a second press cannot
+    /// save the same labels twice.
+    /// </summary>
+    /// <returns>The labels that were written, or <c>null</c> when nothing was written.</returns>
+    private async Task<IReadOnlyList<Model_MasterLabel>?> SavePendingLabelsAsync()
+    {
+        if (IsSaving || PendingLabels.Count == 0)
+        {
+            return null;
         }
 
         IsSaving = true;
@@ -362,7 +571,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
                 {
                     Growl.ShowError(StatusMessage);
                 }
-                return;
+                return null;
             }
 
             // The rows are written. Clearing the cards keeps a second press from saving the same
@@ -370,35 +579,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             PendingLabels.Clear();
             RefreshCounts();
 
-            if (string.IsNullOrWhiteSpace(MasterLabelPath))
-            {
-                StatusMessage = $"Saved {labels.Count} master label(s). The master label file is not configured.";
-                StatusTone = Enum_MasterLabelStatus.Warning;
-                CloseButtonText = "Close";
-                ShowLabelPathPrompt();
-                return;
-            }
-
-            var launchResult = await _labelViewLauncher.LaunchOrFocusLabelAsync(MasterLabelPath);
-            if (!launchResult.IsSuccess)
-            {
-                StatusMessage =
-                    $"Master labels saved, but opening the label file failed: {launchResult.ErrorMessage}";
-                StatusTone = Enum_MasterLabelStatus.Warning;
-                if (Growl.HasHost())
-                {
-                    Growl.ShowError(StatusMessage);
-                }
-                return;
-            }
-
-            StatusMessage = $"Saved {labels.Count} master label(s) and opened the label file.";
-            StatusTone = Enum_MasterLabelStatus.Success;
-            CloseButtonText = "Close";
-            if (Growl.HasHost())
-            {
-                Growl.ShowSuccess(StatusMessage);
-            }
+            return labels;
         }
         finally
         {

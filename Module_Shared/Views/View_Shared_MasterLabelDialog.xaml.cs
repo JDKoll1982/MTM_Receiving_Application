@@ -28,7 +28,12 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
         // there is something to discard, Close once the labels are written.
         CloseButtonContent = ViewModel.CloseButtonText;
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        ViewModel.GetWindowHandle = GetWindowHandle;
     }
+
+    /// <summary>The window a print is parented to, or zero when there is no main window yet.</summary>
+    private static IntPtr GetWindowHandle() =>
+        App.MainWindow is { } owner ? WinRT.Interop.WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     public async Task InitializeAsync(
         string module,
