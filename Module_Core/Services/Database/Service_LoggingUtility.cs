@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using Serilog;
 
 namespace MTM_Receiving_Application.Module_Core.Services.Database;
 
@@ -62,6 +64,35 @@ public class Service_LoggingUtility : IService_LoggingUtility
     public void LogInfo(string message, string? context = null)
     {
         WriteLog("INFO", message, null, context);
+    }
+
+    /// <summary>
+    /// Logs an informational message with structured properties
+    /// </summary>
+    /// <param name="message"></param>
+    /// <param name="properties"></param>
+    /// <param name="context"></param>
+    public void LogInfo(
+        string message,
+        IReadOnlyDictionary<string, object?> properties,
+        string? context = null
+    )
+    {
+        ArgumentNullException.ThrowIfNull(properties);
+
+        var logger = Serilog.Log.Logger;
+
+        if (!string.IsNullOrEmpty(context))
+        {
+            logger = logger.ForContext("Context", context);
+        }
+
+        foreach (var property in properties)
+        {
+            logger = logger.ForContext(property.Key, property.Value);
+        }
+
+        logger.Information(message);
     }
 
     /// <summary>

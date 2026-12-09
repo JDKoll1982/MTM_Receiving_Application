@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace MTM_Receiving_Application.Module_Core.Contracts.Services;
@@ -15,6 +16,19 @@ public interface IService_LoggingUtility
     /// <param name="message">The message to log</param>
     /// <param name="context">Optional context information</param>
     public void LogInfo(string message, string? context = null);
+
+    /// <summary>
+    /// Logs an informational message with structured properties, so a job entry carries named fields
+    /// rather than a formatted string.
+    /// </summary>
+    /// <param name="message">The message to log</param>
+    /// <param name="properties">The named fields to attach to the entry</param>
+    /// <param name="context">Optional context information</param>
+    public void LogInfo(
+        string message,
+        IReadOnlyDictionary<string, object?> properties,
+        string? context = null
+    );
 
     /// <summary>
     /// Logs a warning message.

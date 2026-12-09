@@ -21,6 +21,10 @@ using MTM_Receiving_Application.Module_Receiving.Views;
 using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Views;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
@@ -296,8 +300,6 @@ public partial class ViewModel_Receiving_Workflow
     [ObservableProperty]
     private string _shellEditText = "Edit";
 
-    [ObservableProperty]
-    private string _shellOverlayText = "Overlay";
 
     [ObservableProperty]
     private string _shellGuidedDefaultTooltipText = "make Guided my default";
@@ -404,6 +406,25 @@ public partial class ViewModel_Receiving_Workflow
         _masterLabelDialog = masterLabelDialog;
         _labelPrinting = labelPrinting;
         _inforVisual = inforVisual;
+
+        PrintControl = new ViewModel_Shared_PrintControl(
+            PrintTypeCatalog.NormalLabelsKey,
+            "This receipt",
+            scopeCount: 0,
+            labelKey: LabelCatalog.ReceivingKey,
+            help: helpService,
+            printAction: PrintReceiptLabelsAsync,
+            surfaceItems:
+            [
+                new Model_PrintControlItem("Print Mini Label", MiniLabelActionKey, IsPrimaryAction: false),
+                new Model_PrintControlItem("Print Master Label", MasterLabelActionKey, IsPrimaryAction: false),
+            ],
+            surfaceAction: RunPrintControlSurfaceActionAsync
+        );
+
+        // A repeat re-sends the snapshot the label service kept, not the queue: the tags and the setup
+        // of the job that went out, exactly as it went (FR-057, FR-058).
+        PrintControl.RepeatAction = RepeatReceiptLabelsAsync;
         _viewModelRegistry.Register(this);
         _workflowService.StepChanged += OnWorkflowStepChanged;
         _workflowService.StatusMessageRaised += (_, message) => ShowStatus(message);
@@ -463,9 +484,6 @@ public partial class ViewModel_Receiving_Workflow
             );
             ShellEditText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.UiText.ShellEdit
-            );
-            ShellOverlayText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.UiText.ShellOverlay
             );
             ShellGuidedDefaultTooltipText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.UiText.ShellGuidedDefaultTooltip
@@ -547,6 +565,7 @@ public partial class ViewModel_Receiving_Workflow
         if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.POEntry)
         {
             _labelsFromLastSave = [];
+            SetReceiptScope(0);
         }
 
         if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.Saving && !_isSaving)
@@ -874,6 +893,7 @@ public partial class ViewModel_Receiving_Workflow
             if (LastSaveResult.Success)
             {
                 _labelsFromLastSave = savedLoads;
+                SetReceiptScope(savedLoads.Count);
             }
 
             // Advance to Complete step
@@ -907,43 +927,65 @@ public partial class ViewModel_Receiving_Workflow
     /// </summary>
     public Func<IntPtr>? GetWindowHandle { get; set; }
 
+    /// <summary>The one print control the finish page hosts: ordinary print, preview and this page's labels.</summary>
+    public ViewModel_Shared_PrintControl PrintControl { get; }
+
     /// <summary>
-    /// The finish page's alternate print path: the tags this save created are shown in a print preview
-    /// and printed from the application's own label instead of being opened in LABELVIEW. It is the
-    /// shift-click of the same button.
+    /// What the queue holds under each name, so a panel can show this receipt's labels beside the shared
+    /// queue's without ever adding them up (FR-067, FR-068).
     /// </summary>
-    /// <remarks>
-    /// Only the labels the receipt that was just saved created are printed, and each tag carries the lot
-    /// marking its part calls for, so a marked tag no longer needs the separate overlay pass. The finish
-    /// page normally follows a save, but a press before the receipt was written saves first, so the tags
-    /// printed are always the tags the save created.
-    /// </remarks>
-    [RelayCommand]
-    private async Task PrintLabelsNativelyAsync()
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReceiptScopeText))]
+    [NotifyPropertyChangedFor(nameof(HasReceiptScopeText))]
+    private Model_ReceivingQueueScopeCounts _queueScopeCounts =
+        Model_ReceivingQueueScopeCounts.Empty;
+
+    /// <summary>The named scope with its count, for the queue panel.</summary>
+    public string ReceiptScopeText => QueueScopeCounts.ThisReceiptText;
+
+    /// <summary>True when the receipt has labels, so the panel has a number to show.</summary>
+    public bool HasReceiptScopeText => QueueScopeCounts.HasThisReceipt;
+
+    /// <summary>
+    /// Keeps the print control's scope and the panel's receipt count in step, so the two can never name
+    /// different numbers for the same receipt.
+    /// </summary>
+    /// <param name="count">How many labels the last save queued.</param>
+    private void SetReceiptScope(int count)
+    {
+        PrintControl.UpdateScope(count);
+        QueueScopeCounts = QueueScopeCounts with { ThisReceipt = count };
+    }
+
+    private const string MiniLabelActionKey = "mini-receiving-label";
+
+    private const string MasterLabelActionKey = "master-label";
+
+    /// <summary>
+    /// Prints this receipt's labels through the application's own layout and answers with the shared job
+    /// result, so the print control's strip reports the same thing wherever the action is started.
+    /// </summary>
+    /// <returns>The job's result; a refused job names the reason and sent nothing.</returns>
+    internal async Task<Model_PrintJobResult> PrintReceiptLabelsAsync()
     {
         if (_labelPrinting is null)
         {
-            ShowStatus(
-                "The application label printer is not available. Print the labels through LabelView instead.",
-                InfoBarSeverity.Warning
+            return Refused(
+                "The application label printer is not available. Print the labels through LabelView instead."
             );
-            return;
         }
 
         if (_labelsFromLastSave.Count == 0 && (_workflowService.CurrentSession?.Loads.Count ?? 0) > 0)
         {
             await PerformSaveAsync();
+            SetReceiptScope(_labelsFromLastSave.Count);
         }
 
         var loads = _labelsFromLastSave;
 
         if (loads.Count == 0)
         {
-            ShowStatus(
-                "There are no queued labels to print. Save the loads first.",
-                InfoBarSeverity.Warning
-            );
-            return;
+            return Refused("There are no queued labels to print. Save the loads first.");
         }
 
         try
@@ -955,23 +997,9 @@ public partial class ViewModel_Receiving_Workflow
                 $"Receiving: showing {tags.Count} label(s) from the receipt that was just saved for printing."
             );
 
-            var result = await _labelPrinting.PreviewReceivingLabelsAsync(
+            return await _labelPrinting.PreviewReceivingLabelsAsync(
                 tags,
                 GetWindowHandle?.Invoke() ?? IntPtr.Zero
-            );
-
-            if (!result.WasPrinted)
-            {
-                ShowStatus(
-                    result.Message ?? "Printing was cancelled.",
-                    result.Message is null ? InfoBarSeverity.Informational : InfoBarSeverity.Warning
-                );
-                return;
-            }
-
-            ShowStatus(
-                $"Printed {result.LabelsPrinted} receiving label(s) from the application.",
-                InfoBarSeverity.Success
             );
         }
         catch (Exception ex)
@@ -979,15 +1007,118 @@ public partial class ViewModel_Receiving_Workflow
             _errorHandler.HandleException(
                 ex,
                 Enum_ErrorSeverity.Medium,
-                nameof(PrintLabelsNativelyAsync),
+                nameof(PrintReceiptLabelsAsync),
                 nameof(ViewModel_Receiving_Workflow)
             );
+
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Failed,
+                Message = ex.Message,
+            };
+        }
+    }
+
+    private static Model_PrintJobResult Refused(string reason) =>
+        new()
+        {
+            JobId = Guid.NewGuid().ToString("N"),
+            Outcome = Enum_PrintJobOutcome.Refused,
+            Message = reason,
+        };
+
+    /// <summary>
+    /// Repeats the receiving job that went out last, from the tags and setup the label service kept, so a
+    /// repeat sends exactly what the first job sent and never reads the queue again (FR-057, FR-058).
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    private Task<Model_PrintJobResult> RepeatReceiptLabelsAsync() =>
+        _labelPrinting is null
+            ? Task.FromResult(
+                Refused(
+                    "The application label printer is not available. Print the labels through LabelView instead."
+                )
+            )
+            : _labelPrinting.PrintRetainedJobAsync(GetWindowHandle?.Invoke() ?? IntPtr.Zero);
+
+    /// <summary>Runs one of the finish page's own menu items, named by its action key.</summary>
+    private async Task RunPrintControlSurfaceActionAsync(string actionKey)
+    {
+        switch (actionKey)
+        {
+            case MiniLabelActionKey:
+                await OpenMiniReceivingLabelAsync();
+                break;
+
+            case MasterLabelActionKey:
+                await OpenMasterLabelDialogAsync();
+                break;
         }
     }
 
     [RelayCommand]
-    private Task OpenMiniReceivingLabelAsync() =>
-        OpenLabelAsync(_labelPathResolver.ResolveMiniAsync, "Mini-Receiving Label");
+    private Task OpenMiniReceivingLabelAsync() => PrintMiniReceivingLabelsAsync();
+
+    /// <summary>
+    /// Prints this receipt's tags on the miniature receiving label through the one preview. The labels
+    /// are the ones the save created, so the small tag and the full tag always describe the same receipt.
+    /// </summary>
+    private async Task PrintMiniReceivingLabelsAsync()
+    {
+        if (_labelPrinting is null)
+        {
+            ShowStatus(
+                "The application label printer is not available. Print the mini label through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        if (_labelsFromLastSave.Count == 0 && (_workflowService.CurrentSession?.Loads.Count ?? 0) > 0)
+        {
+            await PerformSaveAsync();
+            SetReceiptScope(_labelsFromLastSave.Count);
+        }
+
+        if (_labelsFromLastSave.Count == 0)
+        {
+            ShowStatus(
+                "There are no queued labels to print. Save the loads first.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        try
+        {
+            var tags = Helper_ReceivingLabelContent.Build(_labelsFromLastSave);
+            tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
+
+            var result = await _labelPrinting.PreviewReceivingMiniLabelsAsync(
+                tags,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            );
+
+            ShowStatus(
+                Helper_SharedPrintResultText.Describe(result),
+                result.Outcome == Enum_PrintJobOutcome.Sent
+                    ? InfoBarSeverity.Success
+                    : result.Outcome == Enum_PrintJobOutcome.Cancelled
+                        ? InfoBarSeverity.Informational
+                        : InfoBarSeverity.Warning
+            );
+        }
+        catch (Exception ex)
+        {
+            _errorHandler.HandleException(
+                ex,
+                Enum_ErrorSeverity.Medium,
+                nameof(PrintMiniReceivingLabelsAsync),
+                nameof(ViewModel_Receiving_Workflow)
+            );
+        }
+    }
 
     [RelayCommand]
     private async Task OpenMasterLabelDialogAsync()
@@ -1298,12 +1429,6 @@ public partial class ViewModel_Receiving_Workflow
     }
 
     /// <summary>
-    /// Set by the view's code-behind so the Overlay control can open the label overlay window
-    /// without this view model taking a dependency on UI types.
-    /// </summary>
-    public Func<Task>? RequestOpenLabelOverlayWindow { get; set; }
-
-    /// <summary>
     /// Hands the hosted mode view models over so their save verbs can occupy the shell's Back
     /// and Next slots, since only the page can see them.
     /// </summary>
@@ -1409,17 +1534,6 @@ public partial class ViewModel_Receiving_Workflow
     private static bool IsGuidedWalkStep(Enum_ReceivingWorkflowStep step) =>
         Array.Exists(s_guidedTrail, entry => entry.Step == step);
 
-    [RelayCommand]
-    private async Task OpenLabelOverlayWindowAsync()
-    {
-        if (RequestOpenLabelOverlayWindow is null)
-        {
-            return;
-        }
-
-        await RequestOpenLabelOverlayWindow();
-    }
-
     partial void OnCanClearLabelDataChanged(bool value) => RefreshShellActions();
 
     private void RefreshShellActions() => ShellActions = BuildShellActions();
@@ -1469,15 +1583,6 @@ public partial class ViewModel_Receiving_Workflow
                 canBeDefault: true,
                 ShellDefaultBadgeText,
                 activeMode == "edit"
-            ),
-            Overlay = CreateModeAction(
-                "overlay",
-                ShellOverlayText,
-                ShellOverlayText,
-                OpenLabelOverlayWindowCommand,
-                canBeDefault: false,
-                string.Empty,
-                isActive: false
             ),
             Back = BuildBackSlot(step),
             Next = BuildNextSlot(),

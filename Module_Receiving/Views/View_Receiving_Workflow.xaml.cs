@@ -46,7 +46,6 @@ public sealed partial class View_Receiving_Workflow : Page
     private Model_Settings_ReceivingShortcuts _shortcutSettings =
         Model_Settings_ReceivingShortcuts.CreateDefault();
     private bool _isSimpleNavigationToggleActive;
-    private View_Receiving_LabelOverlayWindow? _openLabelOverlayWindow;
     private int _pendingFocusAttempts;
     private bool _isFocusAttemptScheduled;
 
@@ -94,7 +93,6 @@ public sealed partial class View_Receiving_Workflow : Page
         _focusService = focusService;
         this.InitializeComponent();
         AddHandler(KeyDownEvent, new KeyEventHandler(WorkflowPage_KeyDown), true);
-        ViewModel.RequestOpenLabelOverlayWindow = ShowLabelOverlayWindowAsync;
         ViewModel.GetWindowHandle = GetMainWindowHandle;
 
         ManualEntryHost.Content = manualEntryView;
@@ -387,58 +385,6 @@ public sealed partial class View_Receiving_Workflow : Page
     }
 
     /// <summary>
-    /// Routes every configured workflow shortcut through the same gated commands the on-screen
-    /// buttons use, so a shortcut can never reach a step, mode change, or data reset that the
-    /// matching button would block.
-    /// </summary>
-    /// <summary>
-    /// Opens the label overlay window over the main window, with the labels from the receipt that was
-    /// just saved already ticked. Built here rather than in the ViewModel so the ViewModel stays free of
-    /// UI types.
-    /// </summary>
-    private async Task ShowLabelOverlayAsync(
-        IReadOnlyList<(string PartId, string HeatLotNumber)> lots
-    )
-    {
-        if (App.MainWindow is not { } owner)
-        {
-            return;
-        }
-
-        if (_openLabelOverlayWindow is not null)
-        {
-            // Overlay pressed while one is already open: reuse it instead of stacking a second.
-            _openLabelOverlayWindow.Activate();
-            return;
-        }
-
-        var overlayViewModel = App.GetService<ViewModel_Receiving_LabelOverlay>();
-        overlayViewModel.RequestPreselection(lots);
-
-        var window = new View_Receiving_LabelOverlayWindow(
-            overlayViewModel,
-            WinRT.Interop.WindowNative.GetWindowHandle(owner)
-        );
-
-        _openLabelOverlayWindow = window;
-        try
-        {
-            await window.ShowModalAsync();
-        }
-        finally
-        {
-            _openLabelOverlayWindow = null;
-        }
-    }
-
-    /// <summary>
-    /// Opens the label overlay with nothing preselected, which is what the shell action bar's
-    /// Overlay control does.
-    /// </summary>
-    private Task ShowLabelOverlayWindowAsync() =>
-        ShowLabelOverlayAsync(Array.Empty<(string PartId, string HeatLotNumber)>());
-
-    /// <summary>
     /// The app window's handle, so the label print preview opens as a child of this window.
     /// </summary>
     private static IntPtr GetMainWindowHandle() =>
@@ -446,6 +392,11 @@ public sealed partial class View_Receiving_Workflow : Page
             ? WinRT.Interop.WindowNative.GetWindowHandle(owner)
             : IntPtr.Zero;
 
+    /// <summary>
+    /// Routes every configured workflow shortcut through the same gated commands the on-screen
+    /// buttons use, so a shortcut can never reach a step, mode change, or data reset that the
+    /// matching button would block.
+    /// </summary>
     private void WorkflowPage_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         _ = sender;
@@ -558,30 +509,6 @@ public sealed partial class View_Receiving_Workflow : Page
     {
         var xamlRoot = XamlRoot;
         return xamlRoot is null ? null : FocusManager.GetFocusedElement(xamlRoot);
-    }
-
-    /// <summary>
-    /// The finish page's Print Label button. Shift asks for the application's own label printer, which
-    /// lays the tag out inside the app; a plain click keeps the LabelView route.
-    /// </summary>
-    private async void OnPrintLabelClick(object sender, RoutedEventArgs e)
-    {
-        var printFromApplication =
-            (
-                InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
-                & Windows.UI.Core.CoreVirtualKeyStates.Down
-            ) == Windows.UI.Core.CoreVirtualKeyStates.Down;
-
-        if (printFromApplication)
-        {
-            await ViewModel.PrintLabelsNativelyCommand.ExecuteAsync(null);
-            return;
-        }
-
-        if (ViewModel.PrintLabelsCommand.CanExecute(null))
-        {
-            await ViewModel.PrintLabelsCommand.ExecuteAsync(null);
-        }
     }
 
     private static bool TryExecuteCommand(

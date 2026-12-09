@@ -844,28 +844,6 @@
                                     VerticalAlignment="Top"
                                     Background="{ThemeResource DividerStrokeColorDefaultBrush}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.ImageSearch.ShowDividerAfter), Mode=OneWay}" />
-
-                                <Grid
-                                    Grid.Column="10"
-                                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Overlay.IsVisible), Mode=OneWay}">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="14" />
-                                    </Grid.RowDefinitions>
-                                    <Button
-                                        x:Name="ShellOverlayButton"
-                                        Grid.Row="0"
-                                        AutomationProperties.Name="{x:Bind ShellActionBar.Overlay.AccessibilityName, Mode=OneWay}"
-                                        Command="{x:Bind ShellActionBar.Overlay.Command, Mode=OneWay}"
-                                        Content="{x:Bind ShellActionBar.Overlay.Label, Mode=OneWay}"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.Overlay.Tooltip, Mode=OneWay}" />
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        HorizontalAlignment="Center"
-                                        FontSize="{StaticResource FontSizeCaption}"
-                                        Text="{x:Bind ShellActionBar.Overlay.DefaultBadge, Mode=OneWay}"
-                                        Visibility="Collapsed" />
-                                </Grid>
                             </Grid>
 
                             <Grid

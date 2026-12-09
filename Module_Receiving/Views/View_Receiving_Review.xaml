@@ -559,7 +559,7 @@
         </Grid>
 
         <!--  Lot shape treatment: the labels on this receipt whose part number is on the enabled
-              list, so each printed tag still needs its colored symbol added over it.  -->
+              list, so the operator can see which tags carry a colored symbol and its caption.  -->
         <dev:GlowingBorder
             Grid.Row="1"
             Duration="6"
@@ -586,23 +586,8 @@
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="Print in LabelView first, then print the symbol over them."
+                            Text="Each tag prints its symbol and caption, so no second pass is needed."
                             TextWrapping="WrapWholeWords" />
-                        <Button
-                            Margin="0,8,0,0"
-                            HorizontalAlignment="Left"
-                            AutomationProperties.Name="Save, then print the colored symbol over these labels"
-                            Command="{x:Bind ViewModel.SaveAndOpenOverlayCommand}"
-                            Style="{StaticResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                                <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE7B3;" />
-                                <TextBlock>
-                                    <Run Text="Save &amp; print symbol (" />
-                                    <Run Text="{x:Bind ViewModel.LotMarkingNeedsCountText, Mode=OneWay}" />
-                                    <Run Text=")" />
-                                </TextBlock>
-                            </StackPanel>
-                        </Button>
                     </StackPanel>
                 </InfoBar.Content>
             </InfoBar>

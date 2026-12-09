@@ -24,7 +24,6 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.UiText.ShellGuided] = "Guided",
             [ReceivingSettingsKeys.UiText.ShellManual] = "Manual",
             [ReceivingSettingsKeys.UiText.ShellEdit] = "Edit",
-            [ReceivingSettingsKeys.UiText.ShellOverlay] = "Overlay",
             [ReceivingSettingsKeys.UiText.ShellGuidedDefaultTooltip] = "make Guided my default",
             [ReceivingSettingsKeys.UiText.ShellManualDefaultTooltip] = "make Manual my default",
             [ReceivingSettingsKeys.UiText.ShellEditDefaultTooltip] = "make Edit my default",

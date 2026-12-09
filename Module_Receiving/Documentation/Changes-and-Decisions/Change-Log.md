@@ -2,34 +2,42 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-08
+- Last Updated: 2026-12-10
 - Quick TOC:
   - Line 14: # Change Log
-  - Line 16-24: ## 2026-12-08 - The reprint archive keeps the part type
-
-- Found while checking a reprinted tag that printed "ID" and "Receiving Tag" instead of "Coil ID" and
-  "Coil Tag": `sp_Receiving_LabelData_ClearToHistory` copied the queue row into `receiving_history`
-  without `part_type`. History has the column, `sp_Receiving_LabelData_InsertFromHistory` copies it, and
-  the original queue insert fills it — the archive step was the only place it was dropped, so every
-  history row carried NULL and every reprint inherited it.
-- The archive now carries `part_type`, so a reprinted tag names the part type exactly as the original
-  did. Rows already archived keep their NULL and cannot be recovered; they reprint as before.
-- The procedure's header now records the rule: a column the label reads must be carried by this copy,
-  or the reprint is the copy that goes wrong.
-## 2026-12-08 - The receiving tag prints its own lot marking
-  - Line 25-34: ## 2026-12-08 - An open label is focused instead of opened twice
-  - Line 26-33: ## 2026-12-08 - Print Label prints from the app on Shift-click
-  - Line 34-41: ## 2026-12-07 - Edit Mode saves only the rows that changed
-  - Line 42-47: ## 2026-12-07 - Print Label and Print Mini Label at the end of the workflow
-  - Line 48-53: ## 2026-12-07 - Edit Mode crash fixed: the page checkbox left the grid header
-  - Line 54-60: ## 2026-12-07 - Optional Print Labels button on the finish page
-  - Line 61-71: ## 2026-12-05 - Reconciliation acknowledgement gate and the batch window below 900 pixels
-  - Line 72-80: ## 2026-12-04 - Batch skid edit and batch report
-  - Line 81-87: ## 2026-12-04 - Date range flyout on the shared control
+  - Line 16-30: ## 2026-12-10 - The Label Overlay is gone
+  - Line 31-39: ## 2026-12-08 - The reprint archive keeps the part type
+  - Line 40-49: ## 2026-12-08 - The receiving tag prints its own lot marking
+  - Line 50-59: ## 2026-12-08 - An open label is focused instead of opened twice
+  - Line 60-67: ## 2026-12-08 - Print Label prints from the app on Shift-click
+  - Line 68-75: ## 2026-12-07 - Edit Mode saves only the rows that changed
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - The Label Overlay is gone
+
+- The Label Overlay is deleted: its two dialogs and two window hosts, its view model, both services, its
+  three print helpers, its nine models, its enum and both contracts. Nothing replaces them.
+- **Why it was safe.** The receiving tag draws the lot's marking itself from the load's own shape and colour
+  code, so the pass that stamped an already printed tag had nothing left to do (FR-048). The check that
+  proves it is a test rather than a reading: `Helper_ReceivingLabelContentTests` builds a tag from a `TEST-`
+  load and finds its glyph, caption and fill colour on the tag.
+- The second `Helper_PrinterDevMode` went with it. The surviving copy is `Module_Shared`'s, which is the one
+  that carries the field-offset and printer-name fixes.
+- Removed with it: the shell action bar's `Overlay` chip and its `MainWindow` button, the review page's
+  **Save & print symbol** button and its handler, the receiving workflow's two command factories, and the
+  hidden slot the Dunnage shell action bar assigned to the same chip. The review page's symbol card stays and
+  now says the truth: each tag prints its own symbol, so no second pass is needed.
+- **The storage finding**, recorded rather than acted on: the five `Receiving.LabelOverlay.*` keys and the
+  `Receiving.UiText.Shell.Overlay` caption are gone from the key set, the defaults map and the settings
+  manifest, but their rows in the MySQL settings table were **not** deleted. No schema change was made and no
+  stored procedure was touched; dropping the orphaned rows is the owner's decision and is listed as an open
+  item.
+- Feature: `specs/020-unified-print-preview` (T111–T120).
+- Tests: eight overlay fixtures deleted; `ShellOverlayAbsenceTests` added, which reads the shell and the
+  settings surfaces by reflection so a slot or a key that creeps back fails the suite.
 
 ## 2026-12-08 - The reprint archive keeps the part type
 

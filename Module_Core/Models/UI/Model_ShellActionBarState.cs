@@ -43,11 +43,6 @@ public sealed class Model_ShellActionBarState
     public Model_ShellModeAction Edit { get; init; } = Model_ShellModeAction.Hidden;
 
     /// <summary>
-    /// Gets the Overlay control.
-    /// </summary>
-    public Model_ShellModeAction Overlay { get; init; } = Model_ShellModeAction.Hidden;
-
-    /// <summary>
     /// Gets the Image Search control. Non-Inventoried Labels only.
     /// </summary>
     public Model_ShellModeAction ImageSearch { get; init; } = Model_ShellModeAction.Hidden;

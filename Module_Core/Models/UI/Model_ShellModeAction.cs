@@ -12,7 +12,7 @@ namespace MTM_Receiving_Application.Module_Core.Models.UI;
 public sealed class Model_ShellModeAction
 {
     /// <summary>
-    /// Gets the mode this control enters: guided, manual, edit, or overlay.
+    /// Gets the mode this control enters: guided, manual, edit, or image search.
     /// </summary>
     public string Mode { get; init; } = string.Empty;
 
@@ -44,13 +44,13 @@ public sealed class Model_ShellModeAction
 
     /// <summary>
     /// Gets a value indicating whether the default badge sits under this control. True only for
-    /// guided, manual, edit, and image search; Overlay cannot be a default mode.
+    /// guided, manual, edit, and image search.
     /// </summary>
     public bool CanBeDefault { get; init; }
 
     /// <summary>
     /// Gets the badge text shown under the control when this mode is the stored default, such as
-    /// Default. Empty for Overlay.
+    /// Default.
     /// </summary>
     public string DefaultBadge { get; init; } = string.Empty;
 
