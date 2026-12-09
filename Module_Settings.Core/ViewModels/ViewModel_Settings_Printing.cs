@@ -69,9 +69,26 @@ public partial class ViewModel_Settings_Printing : ObservableObject
                     setup,
                     printers,
                     TestPrintAsync,
-                    SaveAsync
+                    SaveAsync,
+                    TraysForPrinter
                 )
             );
+        }
+    }
+
+    /// <summary>
+    /// The trays a printer offers, which is empty for a printer that names none or cannot be asked, so the
+    /// box is disabled rather than the page failing to load.
+    /// </summary>
+    private IReadOnlyList<string> TraysForPrinter(string printerName)
+    {
+        try
+        {
+            return _capabilities.GetCapabilities(printerName)?.PaperSources ?? [];
+        }
+        catch (Exception)
+        {
+            return [];
         }
     }
 

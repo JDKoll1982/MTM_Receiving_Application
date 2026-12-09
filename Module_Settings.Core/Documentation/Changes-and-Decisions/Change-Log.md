@@ -4,15 +4,60 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 19-27: ## 2026-12-10 - The overlay's settings rows leave the manifest
-  - Line 28-34: ## 2026-12-07 - Required label buttons and one label path resolver
-  - Line 35-42: ## 2026-12-07 - Sensitive settings: versioned key ring and an honest decrypt failure
-  - Line 43-49: ## 2026-12-07 - Footer label button rows setting
-  - Line 50-55: ## 2026-12-01 - Private field naming
+  - Line 20-41: ## 2026-12-09 - The hub fits four across, and each print type can name its tray
+  - Line 43-60: ## 2026-12-09 - The printing settings page opens, and the hub's cards stop sharing a cell
+  - Line 62-72: ## 2026-12-10 - The overlay's settings rows leave the manifest
+  - Line 74-79: ## 2026-12-07 - Master label path resolution
+  - Line 81-86: ## 2026-12-07 - Required label buttons and one label path resolver
+  - Line 88-94: ## 2026-12-07 - Sensitive settings: versioned key ring and an honest decrypt failure
+  - Line 96-101: ## 2026-12-07 - Footer label button rows setting
+  - Line 103-107: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-09 - The hub fits four across, and each print type can name its tray
+
+- **The navigation hub is a four-column, three-row grid.** The cards were re-flowed so Printing follows
+  LabelView on the same row instead of starting the next row with an empty cell beside it, and the two
+  admin-only cards (Database Config, Scanner Access) close the grid on its last row. Ten cards, ten cells,
+  no card sharing another's cell.
+- **Each print type on the Printing page chooses its tray.** A tray box sits between the printer and the
+  orientation switch, fed from the chosen printer's own paper sources; it is disabled, with the reason in
+  its tooltip, when the print type does not use sheet stock (the miniature label), when no printer is chosen
+  yet, or when the printer reports no trays. The choice is kept on the setup as `PaperSourceName`, and a
+  saved tray the printer no longer offers is dropped when the page opens rather than left to fail the
+  pre-print check.
+- **The saved-label control remembers its current-user filter.** The manifest gained one user-scoped Bool,
+  `Printing.PrintSavedLabels.CurrentOperatorOnly`, defaulting to `true`, so the switch on the shared print
+  control survives a restart without a new table or column.
+- Files: `Module_Settings.Core/Defaults/settings.manifest.json`,
+  `Module_Settings.Core/Views/View_Settings_CoreNavigationHub.xaml` and its code-behind,
+  `Module_Settings.Core/Views/View_Settings_Printing.xaml`,
+  `Module_Settings.Core/ViewModels/ViewModel_Settings_Printing.cs`,
+  `Module_Settings.Core/ViewModels/ViewModel_SettingsPrintingRow.cs`.
+- Tests: the tray list, its disabled reasons, the choice reaching the setup, and a saved tray being dropped
+  when the printer does not offer it.
+
+## 2026-12-09 - The printing settings page opens, and the hub's cards stop sharing a cell
+
+- **Printing settings no longer fails on navigation.** `View_Settings_Printing.xaml` padded its root with
+  `{StaticResource PaddingPage}`, a key no dictionary defines, so opening the page threw
+  `Cannot find a Resource with the Name/Key PaddingPage` and the hub showed its Error dialog. It now uses
+  `PaddingCard` — 24, the same padding every other settings page uses — and the hub's new Printing card
+  reaches a page that loads.
+- **Scanner Access and Printing no longer draw on top of each other.** Both buttons sat in
+  `Grid.Row="2" Grid.Column="1"`, so an admin saw "Scan Print Access" with the two descriptions overlapping.
+  The two admin-only cards (Database Config, Scanner Access) now live in a fourth row of their own, and that
+  row's height is 0 unless one of them is shown, so an ordinary operator's grid is unchanged.
+- **A new guard stops this class of crash at `dotnet test` time.**
+  `ConventionGuardTests.PageMarkup_ShouldOnlyNameDefinedTokens_WhenAStaticResourceIsUsed` fails with the
+  file and line of any `{StaticResource Padding…/Spacing…/FontSize…}` key that no dictionary defines, which
+  the markup compiler cannot catch because the dictionaries are merged at runtime.
+- Files: `Module_Settings.Core/Views/View_Settings_Printing.xaml`,
+  `Module_Settings.Core/Views/View_Settings_CoreNavigationHub.xaml` and its code-behind,
+  `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs`.
 
 ## 2026-12-10 - The overlay's settings rows leave the manifest
 
@@ -83,3 +128,4 @@
   value, or a colour literal.
 - See `Documentation/AI-Handoff/Guardrails.md` in this module for the do and do-not list, and
   `docs/development/Application-Conventions.md` for the reasoning.
+

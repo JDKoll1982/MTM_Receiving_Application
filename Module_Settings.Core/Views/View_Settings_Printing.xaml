@@ -9,7 +9,7 @@
         One row per print type: the printer it goes to, its page and orientation defaults, and a test
         print that proves the device without spending a real job (FR-041, FR-042).
     -->
-    <Grid Padding="{StaticResource PaddingPage}" RowSpacing="{StaticResource SpacingSection}">
+    <Grid Padding="{StaticResource PaddingCard}" RowSpacing="{StaticResource SpacingSection}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -40,7 +40,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200" />
                                 <ColumnDefinition Width="240" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="180" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -64,8 +64,17 @@
                                 PlaceholderText="Choose a printer"
                                 SelectedItem="{x:Bind SelectedPrinter, Mode=TwoWay}" />
 
-                            <ToggleSwitch
+                            <ComboBox
                                 Grid.Column="2"
+                                VerticalAlignment="Center"
+                                IsEnabled="{x:Bind IsTrayEnabled, Mode=OneWay}"
+                                ItemsSource="{x:Bind TrayNames, Mode=OneWay}"
+                                PlaceholderText="Printer's own tray"
+                                SelectedItem="{x:Bind SelectedTray, Mode=TwoWay}"
+                                ToolTipService.ToolTip="{x:Bind TrayHint, Mode=OneWay}" />
+
+                            <ToggleSwitch
+                                Grid.Column="3"
                                 VerticalAlignment="Center"
                                 IsOn="{x:Bind Landscape, Mode=TwoWay}"
                                 OffContent="Portrait"

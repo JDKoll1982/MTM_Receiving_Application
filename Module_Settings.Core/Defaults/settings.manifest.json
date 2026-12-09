@@ -3171,6 +3171,17 @@
       "validationRules": "Bool"
     },
     {
+      "category": "Printing",
+      "key": "PrintSavedLabels.CurrentOperatorOnly",
+      "displayName": "Print Saved Labels - Show Only This Operator's Rows",
+      "defaultValue": "true",
+      "dataType": "Bool",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "Bool"
+    },
+    {
       "category": "LabelPrinting",
       "key": "Receiving.PrintSetup",
       "displayName": "Receiving Label Print Setup (legacy)",
