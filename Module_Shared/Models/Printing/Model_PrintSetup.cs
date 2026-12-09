@@ -8,10 +8,10 @@ namespace MTM_Receiving_Application.Module_Shared.Models.Printing;
 /// media goes, which paper and tray, and how many copies.
 /// </summary>
 /// <remarks>
-/// One of these is kept per output — a label, a card sheet, an overlay — and per operator, so the
-/// receiving tag and the mini receiving tag can be sent to different printers or different trays by the
-/// same person. The values describe a printer, so they are only ever applied to a job; the printer's own
-/// saved defaults are never written.
+/// One of these is kept per print type — normal labels, mini labels, normal print paper — and per
+/// operator, so the receiving tag and the mini receiving tag can be sent to different printers or
+/// different trays by the same person. The values describe a printer, so they are only ever applied to a
+/// job; the printer's own saved defaults are never written.
 /// </remarks>
 public sealed class Model_PrintSetup
 {
@@ -32,6 +32,9 @@ public sealed class Model_PrintSetup
 
     /// <summary>True to lay the media out a quarter turn.</summary>
     public bool Landscape { get; set; } = true;
+
+    /// <summary>Whether the job prints in greyscale rather than colour.</summary>
+    public bool Grayscale { get; set; }
 
     /// <summary>The paper name as the driver reported it, so a familiar label can be shown back.</summary>
     public string PaperName { get; set; } = "Letter";
@@ -56,6 +59,12 @@ public sealed class Model_PrintSetup
     /// block, base64 encoded, or empty when the printer's defaults are used.
     /// </summary>
     public string DevModeBase64 { get; set; } = string.Empty;
+
+    /// <summary>
+    /// When this setup was last saved, as UTC, or <c>null</c> when nothing has been saved yet. Written
+    /// on every save, so a newer value wins when two stores are merged.
+    /// </summary>
+    public DateTimeOffset? SavedAt { get; set; }
 
     /// <summary>Whether anything has been saved for this output yet.</summary>
     public bool HasStoredSetup =>

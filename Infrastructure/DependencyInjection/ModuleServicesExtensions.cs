@@ -247,11 +247,6 @@ public static class ModuleServicesExtensions
         // Services (Singleton - Stateless business logic)
         services.AddSingleton<IService_MySQL_Receiving, Service_MySQL_Receiving>();
         services.AddSingleton<IService_MySQL_ReceivingLine, Service_MySQL_ReceivingLine>();
-        services.AddTransient<IService_ReceivingLabelOverlay, Service_ReceivingLabelOverlay>();
-        services.AddTransient<
-            IService_ReceivingLabelOverlaySettings,
-            Service_ReceivingLabelOverlaySettings
-        >();
         services.AddSingleton<IService_MySQL_PackagePreferences>(
             _ => new Service_MySQL_PackagePreferences(mySqlConnectionString)
         );
@@ -291,7 +286,6 @@ public static class ModuleServicesExtensions
 
         // ViewModels (Transient - Per-view instances with state)
         services.AddTransient<ViewModel_Receiving_Workflow>();
-        services.AddTransient<ViewModel_Receiving_LabelOverlay>();
         services.AddTransient<ViewModel_Receiving_ManualEntry>();
         services.AddTransient<ViewModel_Receiving_EditMode>();
         services.AddTransient<ViewModel_Receiving_POEntry>();
@@ -595,6 +589,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Settings_LotMarking>();
         services.AddTransient<ViewModel_Settings_DatabaseConfig>();
         services.AddTransient<ViewModel_Settings_ScannerAccess>();
+        services.AddTransient<ViewModel_Settings_Printing>();
 
         // Navigation Hubs
         services.AddTransient<Module_Settings.Receiving.ViewModels.ViewModel_Settings_Receiving_CategoryHub>();
@@ -718,6 +713,17 @@ public static class ModuleServicesExtensions
 
         // Shared location-range expansion (used by Scanner and ShipRec Tools range searches)
         services.AddSingleton<IService_SharedLocationRange, Service_SharedLocationRange>();
+
+        // Shared print stack: one settings store, one printer-capability owner, one validator and one
+        // job logger for every print surface (FR-046).
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintSettings, Module_Shared.Services.Service_SharedPrintSettings>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrinterCapabilities, Module_Shared.Services.Service_SharedPrinterCapabilities>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintPreviewLauncher, Module_Shared.Services.Service_SharedPrintPreviewLauncher>();
+        services.AddSingleton<Module_Shared.Services.Service_SharedPrintJobValidator>();
+        services.AddSingleton<Module_Shared.Services.Service_SharedPrintJobLogger>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintTestPage, Module_Shared.Services.Service_SharedPrintTestPage>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintExcelExporter, Module_Shared.Services.Service_SharedPrintExcelExporter>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintPdf, Module_Shared.Services.Service_SharedPrintPdf>();
 
         // Shared ViewModels (Transient)
         services.AddTransient<ViewModel_Shared_MainWindow>();
