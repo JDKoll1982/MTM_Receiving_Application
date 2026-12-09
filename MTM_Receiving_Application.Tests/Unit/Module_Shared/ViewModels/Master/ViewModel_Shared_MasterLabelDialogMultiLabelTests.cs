@@ -182,6 +182,40 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
     }
 
     [Fact]
+    public void DateRangeText_ShouldNameBothEnds_WhenTheOperatorChoosesARange()
+    {
+        var viewModel = CreateViewModel(rows: new[] { CreateRow("1") });
+
+        viewModel.FilterFrom = new DateTimeOffset(new DateTime(2026, 12, 1));
+        viewModel.FilterTo = new DateTimeOffset(new DateTime(2026, 12, 9));
+
+        viewModel.DateRangeText.Should().Be("12/01/2026 - 12/09/2026");
+    }
+
+    [Fact]
+    public void DateRangeText_ShouldSayAnyDate_WhenAnEndOfTheRangeIsMissing()
+    {
+        var viewModel = CreateViewModel(rows: new[] { CreateRow("1") });
+
+        viewModel.FilterFrom = null;
+        viewModel.FilterTo = new DateTimeOffset(new DateTime(2026, 12, 9));
+
+        viewModel.DateRangeText.Should().Be("Any date");
+    }
+
+    [Fact]
+    public void DateRangeText_ShouldNotifyTheButton_WhenAnEndOfTheRangeChanges()
+    {
+        var viewModel = CreateViewModel(rows: new[] { CreateRow("1") });
+        var changes = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+
+        viewModel.FilterTo = new DateTimeOffset(new DateTime(2026, 12, 9));
+
+        changes.Should().Contain(nameof(ViewModel_Shared_MasterLabelDialog.DateRangeText));
+    }
+
+    [Fact]
     public async Task SelectedCount_ShouldFollowTheTicksAndClear_WhenRowsAreConsumedIntoALabel()
     {
         var viewModel = CreateViewModel(

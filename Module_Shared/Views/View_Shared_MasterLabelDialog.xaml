@@ -100,7 +100,8 @@
 
                 <!--
                     Filters. The rows start on the day the operator just worked; these widen the
-                    list to another part or another day without leaving the dialog.
+                    list to another part or another day without leaving the dialog. The range opens
+                    the one shared date flyout, so this dialog and the report pages cannot drift.
                 -->
                 <Grid
                     Grid.Row="1"
@@ -110,34 +111,42 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <AutoSuggestBox
                         AutomationProperties.Name="Search rows by part number"
                         ItemsSource="{x:Bind PartSuggestions, Mode=OneWay}"
                         PlaceholderText="Search part number"
                         Text="{x:Bind FilterPart, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <CalendarDatePicker
-                        Grid.Column="1"
-                        AutomationProperties.Name="Show rows from this date"
-                        Date="{x:Bind FilterFrom, Mode=TwoWay}"
-                        DateChanged="DateRange_DateChanged"
-                        PlaceholderText="From" />
-                    <CalendarDatePicker
-                        Grid.Column="2"
-                        AutomationProperties.Name="Show rows up to this date"
-                        Date="{x:Bind FilterTo, Mode=TwoWay}"
-                        DateChanged="DateRange_DateChanged"
-                        PlaceholderText="To" />
                     <Button
-                        Grid.Column="3"
+                        Grid.Column="1"
+                        AutomationProperties.Name="Choose the date range shown rows come from"
+                        Click="DateRangeButton_Click"
+                        ToolTipService.ToolTip="Filter by date range">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
+                            <TextBlock Text="{x:Bind DateRangeText, Mode=OneWay}" />
+                        </StackPanel>
+                        <Button.Flyout>
+                            <Flyout Placement="Bottom" Closed="DateRangeFlyout_Closed">
+                                <controls:Control_Shared_DateRangeFlyout
+                                    Applied="DateRange_Applied"
+                                    ApplyButtonText="Apply Date Range"
+                                    EndDate="{x:Bind FilterTo, Mode=TwoWay}"
+                                    EndPlaceholder="To"
+                                    StartDate="{x:Bind FilterFrom, Mode=TwoWay}"
+                                    StartPlaceholder="From" />
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button
+                        Grid.Column="2"
                         AutomationProperties.Name="Load earlier rows for this part and date range"
                         Command="{x:Bind LoadRowsCommand}"
                         Content="Load rows"
                         Style="{StaticResource AccentButtonStyle}"
                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CanLoadHistory), Mode=OneWay}" />
                     <Button
-                        Grid.Column="4"
+                        Grid.Column="3"
                         AutomationProperties.Name="Clear the search and the date range"
                         Command="{x:Bind ClearFilterCommand}"
                         Content="Clear filter" />

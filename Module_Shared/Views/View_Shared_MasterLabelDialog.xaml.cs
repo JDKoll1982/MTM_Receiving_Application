@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Threading.Tasks;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -89,16 +90,28 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
     }
 
     /// <summary>
-    /// Keeps the search suggestions in step with the date range. Changing either picker is a user
-    /// action, so this awaits the reload without touching a command.
+    /// Keeps the search suggestions in step with the date range. The dialog's surface is a template, so
+    /// the flyout is not a field here; the button that owns it hands it over when it is pressed, and the
+    /// flyout's own close is what reloads the suggestions, however it was dismissed.
     /// </summary>
-    private async void DateRange_DateChanged(
-        CalendarDatePicker sender,
-        CalendarDatePickerDateChangedEventArgs args
-    )
+    private Flyout? _dateRangeFlyout;
+
+    private void DateRangeButton_Click(object sender, RoutedEventArgs e) =>
+        _dateRangeFlyout = (sender as Button)?.Flyout as Flyout;
+
+    /// <summary>Closes the shared flyout once its apply action has run.</summary>
+    private void DateRange_Applied(object? sender, EventArgs e)
     {
-        await ViewModel.RefreshSuggestionsAsync();
+        _dateRangeFlyout?.Hide();
+        _dateRangeFlyout = null;
     }
+
+    /// <summary>
+    /// Reloads the part suggestions for the range on screen, whether the operator applied it or dismissed
+    /// the flyout after changing a date — the reload the old per-picker handler did.
+    /// </summary>
+    private async void DateRangeFlyout_Closed(object? sender, object e) =>
+        await ViewModel.RefreshSuggestionsAsync();
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {

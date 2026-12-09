@@ -91,10 +91,21 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     private ObservableCollection<string> _partSuggestions = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DateRangeText))]
     private DateTimeOffset? _filterFrom;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DateRangeText))]
     private DateTimeOffset? _filterTo;
+
+    /// <summary>
+    /// The range the list is showing, written on the button that opens the shared date flyout: both ends
+    /// when they are known, otherwise the words that say the list is not narrowed by date.
+    /// </summary>
+    public string DateRangeText =>
+        FilterFrom is { } from && FilterTo is { } to
+            ? $"{from.Date:MM/dd/yyyy} - {to.Date:MM/dd/yyyy}"
+            : "Any date";
 
     [ObservableProperty]
     private ObservableCollection<Model_MasterLabelPendingViewModel> _pendingLabels = new();
