@@ -9,7 +9,11 @@ using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Helpers;
+using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Reprint.Models;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Reprint.Settings;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 
@@ -77,6 +81,43 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
         new() { Key = "location", Label = "Location" },
     ];
 
+    /// <summary>
+    /// Loads the page and then counts the shared queue, so the panel can name the queue beside this
+    /// page's own batch from the first moment the operator can see it (FR-067).
+    /// </summary>
+    public override async Task ActivateAsync()
+    {
+        await base.ActivateAsync();
+        await RefreshSharedQueueCountAsync();
+    }
+
+    /// <summary>
+    /// Reads the shared queue and publishes its count on its own name. The queue holds every operator's
+    /// pending tags, so its count is reported and never used as a print scope (FR-068).
+    /// </summary>
+    /// <returns>The queued loads, or null when they could not be read.</returns>
+    private async Task<List<Model_ReceivingLoad>?> RefreshSharedQueueCountAsync()
+    {
+        try
+        {
+            var queued = await _reprintService.GetQueuedLabelsAsync();
+
+            if (!queued.IsSuccess || queued.Data is null)
+            {
+                return null;
+            }
+
+            QueueScopeCounts = QueueScopeCounts with { SharedQueue = queued.Data.Count };
+            return queued.Data;
+        }
+        catch (Exception)
+        {
+            // A queue that cannot be counted reports no number rather than a wrong one; the print action
+            // reads the queue again and reports the reason if it still cannot.
+            return null;
+        }
+    }
+
     protected override Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>> LoadHistoryAsync(
         Model_ReprintHistoryFilter filter
     ) => _reprintService.GetReprintHistoryAsync(filter);
@@ -88,26 +129,22 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
     /// <summary>
     /// Prints only the tags this page just queued, from the application's own receiving layout.
     /// </summary>
-    protected override async Task PrintQueuedLabelsFromApplicationAsync()
+    protected override async Task<Model_PrintJobResult> PrintQueuedLabelsFromApplicationAsync()
     {
         if (_labelPrinting is null)
         {
-            ShowStatus(
-                "The application label printer is not available. Print the labels through LabelView instead.",
-                InfoBarSeverity.Warning
+            return Refused(
+                "The application label printer is not available. Print the labels through LabelView instead."
             );
-            return;
         }
 
         var queuedLoadIds = QueuedLoadIds;
 
         if (queuedLoadIds.Count == 0)
         {
-            ShowStatus(
-                "Queue the labels first; the application prints the tags this page queued.",
-                InfoBarSeverity.Warning
+            return Refused(
+                "Queue the labels first; the application prints the tags this page queued."
             );
-            return;
         }
 
         try
@@ -116,12 +153,10 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
 
             if (!queued.IsSuccess || queued.Data is null)
             {
-                ShowStatus(
-                    queued.ErrorMessage ?? "The queued labels could not be read.",
-                    InfoBarSeverity.Warning
-                );
-                return;
+                return Refused(queued.ErrorMessage ?? "The queued labels could not be read.");
             }
+
+            QueueScopeCounts = QueueScopeCounts with { SharedQueue = queued.Data.Count };
 
             // The queue holds every operator's pending tags, so only the rows reprinted here print.
             var loads = queued
@@ -130,11 +165,9 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
 
             if (loads.Count == 0)
             {
-                ShowStatus(
-                    "The reprinted tags are no longer in the queue, so there is nothing to print.",
-                    InfoBarSeverity.Warning
+                return Refused(
+                    "The reprinted tags are no longer in the queue, so there is nothing to print."
                 );
-                return;
             }
 
             var tags = Helper_ReceivingLabelContent.Build(loads);
@@ -144,21 +177,7 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
                 $"Reprint: showing {tags.Count} queued receiving label(s) from the application's own layout for printing."
             );
 
-            var result = await _labelPrinting.PreviewReceivingLabelsAsync(tags, OwnerWindowHandle);
-
-            if (!result.WasPrinted)
-            {
-                ShowStatus(
-                    result.Message ?? "Printing was cancelled.",
-                    result.Message is null ? InfoBarSeverity.Informational : InfoBarSeverity.Warning
-                );
-                return;
-            }
-
-            ShowStatus(
-                $"Printed {result.LabelsPrinted} receiving label(s) from the application.",
-                InfoBarSeverity.Success
-            );
+            return await _labelPrinting.PreviewReceivingLabelsAsync(tags, OwnerWindowHandle);
         }
         catch (Exception ex)
         {
@@ -167,6 +186,35 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
                 Enum_ErrorSeverity.Error,
                 ex
             );
+
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Failed,
+                Message = ex.Message,
+            };
         }
     }
+
+    /// <summary>
+    /// Repeats the job that went out last from the snapshot the label service kept, so no queue is read
+    /// again for a repeat (FR-057, FR-058).
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    protected override Task<Model_PrintJobResult> RepeatQueuedLabelsAsync() =>
+        _labelPrinting is null
+            ? Task.FromResult(
+                Refused(
+                    "The application label printer is not available. Print the labels through LabelView instead."
+                )
+            )
+            : _labelPrinting.PrintRetainedJobAsync(IntPtr.Zero);
+
+    private static Model_PrintJobResult Refused(string reason) =>
+        new()
+        {
+            JobId = Guid.NewGuid().ToString("N"),
+            Outcome = Enum_PrintJobOutcome.Refused,
+            Message = reason,
+        };
 }

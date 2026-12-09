@@ -23,10 +23,15 @@ public sealed partial class View_Reporting_PreviewPage : Page
 
         InitializeComponent();
         DataContext = ViewModel;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
+
+    /// <summary>The application window a print is parented to.</summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner ? WinRT.Interop.WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     private async void OnSaveReportPdfClick(object sender, RoutedEventArgs e)
     {        try

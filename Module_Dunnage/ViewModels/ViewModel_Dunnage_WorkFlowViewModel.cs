@@ -17,6 +17,8 @@ using MTM_Receiving_Application.Module_Dunnage.Enums;
 using MTM_Receiving_Application.Module_Dunnage.Helpers;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.Settings;
+using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
+using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Views;
 using MTM_Receiving_Application.Module_Settings.Core.Helpers;
@@ -36,6 +38,12 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly IService_DunnageWorkflow _workflowService;
     private readonly IService_DunnageSettings _dunnageSettings;
     private readonly IService_LabelViewLauncher _labelViewLauncher;
+    private readonly IService_LabelPrinting? _labelPrinting;
+
+    /// <summary>
+    /// Set by the view so a print can be parented to the window the page sits in.
+    /// </summary>
+    public Func<IntPtr>? GetWindowHandle { get; set; }
     private readonly IService_Window _windowService;
     private readonly IService_Dispatcher _dispatcherService;
     private readonly IService_UserPreferences _userPreferencesService;
@@ -78,13 +86,15 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         IService_UserSessionManager sessionManager,
         IService_MySQL_Dunnage? dunnageService = null,
         IService_SettingsLabelPathResolver? labelPathResolver = null,
-        View_Shared_MasterLabelDialog? masterLabelDialog = null
+        View_Shared_MasterLabelDialog? masterLabelDialog = null,
+        IService_LabelPrinting? labelPrinting = null
     )
         : base(errorHandler, logger, notificationService)
     {
         _workflowService = workflowService;
         _dunnageSettings = dunnageSettings;
         _labelViewLauncher = labelViewLauncher;
+        _labelPrinting = labelPrinting;
         _windowService = windowService;
         _dispatcherService = dispatcherService;
         _userPreferencesService = userPreferencesService;
@@ -445,7 +455,16 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     #region Commands
 
     [RelayCommand]
-    private Task OpenDunnageLabelAsync() => OpenLabelAsync(s_dunnageLabelSource, "Dunnage Label");
+    private Task OpenDunnageLabelAsync() =>
+        PrintDunnageLabelsAsync(mini: false);
+
+    /// <summary>
+    /// Opens the dunnage label file in LABELVIEW, which stays offered while the native layout waits on
+    /// sign-off.
+    /// </summary>
+    [RelayCommand]
+    private Task OpenDunnageLabelFileAsync() =>
+        OpenLabelAsync(s_dunnageLabelSource, "Dunnage Label");
 
     [RelayCommand]
     private async Task OpenMasterLabelDialogAsync()
@@ -561,7 +580,70 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
 
     [RelayCommand]
     private Task OpenMiniDunnageLabelAsync() =>
+        PrintDunnageLabelsAsync(mini: true);
+
+    /// <summary>Opens the miniature dunnage label file in LABELVIEW, kept while the native layout waits.</summary>
+    [RelayCommand]
+    private Task OpenMiniDunnageLabelFileAsync() =>
         OpenLabelAsync(s_miniDunnageLabelSource, "Mini Dunnage Label");
+
+    /// <summary>
+    /// Prints the operator's queued dunnage loads on the application's own tag through the one preview. The
+    /// load rows are already written, so the tag and the record describe the same loads.
+    /// </summary>
+    /// <param name="mini">True for the miniature tag, false for the full one.</param>
+    private async Task PrintDunnageLabelsAsync(bool mini)
+    {
+        if (_labelPrinting is null || _dunnageService is null)
+        {
+            StatusMessage = "The application label printer is not available. Print the labels through LabelView instead.";
+            return;
+        }
+
+        var operatorEmployeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
+        if (operatorEmployeeNumber <= 0)
+        {
+            StatusMessage = "No signed-in operator. Sign in before printing a dunnage label.";
+            return;
+        }
+
+        try
+        {
+            var rowsResult = await _dunnageService.GetActiveLabelDataAsync();
+
+            if (!rowsResult.IsSuccess)
+            {
+                StatusMessage = $"Could not load label rows: {rowsResult.ErrorMessage}";
+                return;
+            }
+
+            var loads = (rowsResult.Data ?? new List<Model_DunnageLoad>())
+                .Where(load => (load.EmployeeNumber ?? 0) == operatorEmployeeNumber)
+                .ToList();
+
+            if (loads.Count == 0)
+            {
+                StatusMessage = "There are no queued dunnage labels to print. Save the loads first.";
+                return;
+            }
+
+            var tags = Helper_DunnageLabelContent.BuildAll(loads);
+
+            var result = mini
+                ? await _labelPrinting.PreviewDunnageMiniLabelsAsync(tags, GetWindowHandle?.Invoke() ?? IntPtr.Zero)
+                : await _labelPrinting.PreviewDunnageLabelsAsync(tags, GetWindowHandle?.Invoke() ?? IntPtr.Zero);
+
+            StatusMessage = Helper_SharedPrintResultText.Describe(result);
+        }
+        catch (Exception ex)
+        {
+            await _errorHandler.HandleErrorAsync(
+                "The dunnage labels could not be printed.",
+                Enum_ErrorSeverity.Error,
+                ex
+            );
+        }
+    }
 
     private async Task OpenLabelAsync(Model_LabelPathSource source, string labelName)
     {

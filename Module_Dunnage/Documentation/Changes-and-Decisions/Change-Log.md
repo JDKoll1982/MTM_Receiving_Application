@@ -2,15 +2,31 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-07
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 14-19: ## 2026-12-07 - Print Label and Print Mini Label at the review step
-  - Line 20-25: ## 2026-12-07 - Image part search: 3 x 5 card grid and faster thumbnails
-  - Line 19-25: ## 2026-12-04 - Date range flyout on the shared control
+  - Line 14-21: ## 2026-12-10 - Print Label and Print Mini Label print the application's own tags
+  - Line 22-27: ## 2026-12-07 - Print Master Label
+  - Line 28-33: ## 2026-12-07 - Print Label and Print Mini Label at the review step
+  - Line 34-39: ## 2026-12-07 - Image part search: 3 x 5 card grid and faster thumbnails
+  - Line 40-46: ## 2026-12-04 - Date range flyout on the shared control
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - Print Label and Print Mini Label print the application's own tags
+
+- The review step's **Print Label** and **Print Mini Label** now open the one shared print preview on the
+  application's own dunnage tag and miniature tag, and print from there. Neither resolves the LABELVIEW
+  executable any more.
+- The two label files stay reachable from an **Open in LabelView** menu at the same step, so an operator can
+  still use LABELVIEW while the native layouts wait on the owner's sign-off.
+- Both actions print only the signed-in operator's queued rows, and report the one job result every other
+  print surface reports.
+- Fixed on the way: the dunnage reprint page could not recognise the rows it had just queued, because
+  `Dao_DunnageLabelData` left the history row's `LoadId` empty. It is now the load UUID, which is what keys
+  the queue row.
+- Feature: `specs/020-unified-print-preview` (T107).
 
 ## 2026-12-07 - Print Master Label
 

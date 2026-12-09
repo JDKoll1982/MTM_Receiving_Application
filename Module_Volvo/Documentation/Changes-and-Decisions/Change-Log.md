@@ -2,15 +2,28 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-07
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 14-19: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
-  - Line 20-25: ## 2026-12-04 - Date range row uses the shared control
-  - Line 26-28: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
+  - Line 14-23: ## 2026-12-10 - Print Label prints the application's own Volvo tag
+  - Line 24-29: ## 2026-12-07 - Print Master Label and Print Label
+  - Line 30-35: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
+  - Line 36-41: ## 2026-12-04 - Date range row uses the shared control
+  - Line 42-44: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - Print Label prints the application's own Volvo tag
+
+- `Print Label` now opens the one shared print preview on the application's own Volvo tag and prints from
+  there, instead of launching LABELVIEW. It no longer resolves the LABELVIEW executable.
+- What it prints is the signed-in operator's queued tags. The re-queue procedure mints a fresh row id, so a
+  queued tag cannot be traced back to the history row it came from; the queue does record the operator who
+  queued it, so that is the scope and a colleague's tags are never printed.
+- The label file stays reachable from a **LabelView** menu beside the button, so an operator can still use
+  LABELVIEW while the native layout waits on the owner's sign-off.
+- Feature: `specs/020-unified-print-preview` (T109).
 
 ## 2026-12-07 - Print Master Label and Print Label
 

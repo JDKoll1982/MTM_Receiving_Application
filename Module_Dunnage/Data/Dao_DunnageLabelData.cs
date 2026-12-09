@@ -430,6 +430,9 @@ public class Dao_DunnageLabelData
         return new Model_ReprintHistoryRow
         {
             HistoryId = reader.GetValue(reader.GetOrdinal("load_uuid")).ToString() ?? string.Empty,
+            // A dunnage history row is identified by its load UUID, and that same UUID keys the queue
+            // row it is reprinted into, so the page can tell its own queued tags from everyone else's.
+            LoadId = reader.GetValue(reader.GetOrdinal("load_uuid")).ToString() ?? string.Empty,
             RecordDate = reader.GetDateTime(reader.GetOrdinal("record_date")),
             Part = reader.GetString(reader.GetOrdinal("part_id")),
             Quantity = reader.IsDBNull(reader.GetOrdinal("quantity"))

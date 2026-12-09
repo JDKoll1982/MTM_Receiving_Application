@@ -17,6 +17,7 @@ using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Reporting.Contracts;
 using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
@@ -24,6 +25,7 @@ using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Volvo.Contracts;
+using MTM_Receiving_Application.Module_Volvo.Helpers;
 using MTM_Receiving_Application.Module_Volvo.Models;
 using MTM_Receiving_Application.Module_Volvo.Requests;
 using MTM_Receiving_Application.Module_Volvo.Requests.Commands;
@@ -43,6 +45,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     private readonly IService_ReceivingValidation _receivingValidation;
 
     private readonly IService_LabelViewLauncher _labelViewLauncher;
+    private readonly Module_LabelPrinting.Contracts.IService_LabelPrinting? _labelPrinting;
     private readonly IService_ReportingClipboard _reportingClipboard;
     private readonly IService_VolvoRecipientSettings _recipientSettings;
     private readonly Views.View_Volvo_GeneratedLabelDataDialog? _generatedLabelDataDialog;
@@ -80,7 +83,8 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         IService_Notification notificationService,
         Views.View_Volvo_GeneratedLabelDataDialog? generatedLabelDataDialog = null,
         Module_Settings.Core.Interfaces.IService_SettingsLabelPathResolver? labelPathResolver = null,
-        Module_Shared.Views.View_Shared_MasterLabelDialog? masterLabelDialog = null
+        Module_Shared.Views.View_Shared_MasterLabelDialog? masterLabelDialog = null,
+        MTM_Receiving_Application.Module_LabelPrinting.Contracts.IService_LabelPrinting? labelPrinting = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -98,6 +102,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         _generatedLabelDataDialog = generatedLabelDataDialog;
         _labelPathResolver = labelPathResolver;
         _masterLabelDialog = masterLabelDialog;
+        _labelPrinting = labelPrinting;
         _windowService = windowService;
         _sessionManager = sessionManager;
 
@@ -1081,7 +1086,84 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     }
 
     [RelayCommand]
-    private Task OpenVolvoLabelAsync() => OpenLabelAsync(s_volvoLabelSource, "Volvo Label");
+    private Task OpenVolvoLabelAsync() => PrintVolvoLabelsAsync();
+
+    /// <summary>
+    /// Opens the Volvo label file in LABELVIEW, which stays offered while the native layout waits on the
+    /// owner's sign-off.
+    /// </summary>
+    [RelayCommand]
+    private Task OpenVolvoLabelFileAsync() => OpenLabelAsync(s_volvoLabelSource, "Volvo Label");
+
+    /// <summary>
+    /// Prints the signed-in operator's queued Volvo tags from the application's own layout through the one
+    /// preview.
+    /// </summary>
+    /// <remarks>
+    /// The queued rows carry the operator who queued them, so this prints that operator's tags and never a
+    /// colleague's. The re-queue procedure mints a fresh row id, so a queued tag cannot be traced back to the
+    /// history row it came from, which is why the scope is the operator's queue rather than this page's batch.
+    /// </remarks>
+    private async Task PrintVolvoLabelsAsync()
+    {
+        if (_labelPrinting is null)
+        {
+            StatusMessage =
+                "The application label printer is not available. Open the label in LabelView instead.";
+            return;
+        }
+
+        var employeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
+
+        if (employeeNumber <= 0)
+        {
+            StatusMessage = "No signed-in operator. Sign in before printing a Volvo label.";
+            return;
+        }
+
+        try
+        {
+            var queued = await _mediator.Send(new GetVolvoGeneratedLabelDataQuery());
+
+            if (!queued.IsSuccess)
+            {
+                StatusMessage = $"Could not read the label queue: {queued.ErrorMessage}";
+                return;
+            }
+
+            var mine = (queued.Data ?? new List<Model_VolvoGeneratedLabelData>())
+                .Where(row => (row.EmployeeNumber ?? 0) == employeeNumber)
+                .ToList();
+
+            if (mine.Count == 0)
+            {
+                StatusMessage = "There are no queued Volvo labels to print. Generate the labels first.";
+                return;
+            }
+
+            var tags = Helper_VolvoLabelContent.BuildAll(mine);
+            var result = await _labelPrinting.PreviewVolvoLabelsAsync(
+                tags,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            );
+
+            StatusMessage = Helper_SharedPrintResultText.Describe(result);
+        }
+        catch (Exception ex)
+        {
+            await _errorHandler.HandleErrorAsync(
+                "The Volvo labels could not be printed.",
+                Enum_ErrorSeverity.Error,
+                ex
+            );
+        }
+    }
+
+    /// <summary>
+    /// Set by the view's code-behind so a print action can parent its print preview to the app window
+    /// without the ViewModel taking a dependency on UI types.
+    /// </summary>
+    public Func<IntPtr>? GetWindowHandle { get; set; }
 
     private async Task OpenLabelAsync(Model_LabelPathSource source, string labelName)
     {

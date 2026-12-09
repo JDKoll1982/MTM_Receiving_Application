@@ -397,13 +397,24 @@
                 Orientation="Horizontal"
                 Spacing="8">
                 <Button
-                    AutomationProperties.Name="Print the Volvo label in LabelView"
+                    AutomationProperties.Name="Print the Volvo label"
                     Command="{x:Bind ViewModel.OpenVolvoLabelCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
                         <TextBlock Text="Print Label" />
                     </StackPanel>
                 </Button>
+                <DropDownButton
+                    AutomationProperties.Name="Open the Volvo label file in LabelView"
+                    Content="LabelView">
+                    <DropDownButton.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem
+                                Command="{x:Bind ViewModel.OpenVolvoLabelFileCommand}"
+                                Text="Volvo label file" />
+                        </MenuFlyout>
+                    </DropDownButton.Flyout>
+                </DropDownButton>
                 <Button
                     AutomationProperties.Name="Print Master Label"
                     Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}">

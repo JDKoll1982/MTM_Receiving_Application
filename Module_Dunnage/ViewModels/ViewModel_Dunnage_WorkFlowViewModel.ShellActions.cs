@@ -558,7 +558,6 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
                 isActive: activeMode == EditModeValue,
                 showDividerAfter: true
             ),
-            Overlay = Model_ShellModeAction.Hidden,
             ImageSearch = CreateModeAction(
                 ImageSearchModeValue,
                 ShellImageSearchText,
