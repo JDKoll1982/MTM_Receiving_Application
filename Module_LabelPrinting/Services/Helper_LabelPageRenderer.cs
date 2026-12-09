@@ -231,17 +231,33 @@ public static class Helper_LabelPageRenderer
 
     private static void DrawText(Graphics graphics, Model_LabelTextElement element)
     {
-        if (string.IsNullOrEmpty(element.Text))
-        {
-            return;
-        }
-
         var frame = new RectangleF(
             (float)element.LeftMillimeters,
             (float)element.TopMillimeters,
             (float)element.WidthMillimeters,
             (float)element.HeightMillimeters
         );
+
+        if (element.BorderColour is { } borderColour)
+        {
+            using var pen = new Pen(
+                borderColour,
+                (float)Math.Max(0.05, element.BorderWidthMillimeters)
+            );
+
+            graphics.DrawRectangle(
+                pen,
+                frame.X,
+                frame.Y,
+                frame.Width,
+                frame.Height
+            );
+        }
+
+        if (string.IsNullOrEmpty(element.Text))
+        {
+            return;
+        }
 
         using var brush = new SolidBrush(element.Style.Colour);
         using var format = new StringFormat(StringFormatFlags.NoWrap | StringFormatFlags.NoClip)
@@ -272,11 +288,58 @@ public static class Helper_LabelPageRenderer
             style |= FontStyle.Underline;
         }
 
+        // A quarter turn swaps which way the text runs, so "fit to frame" has to measure against the
+        // frame's height rather than its width. The text is measured and drawn in its own unrotated box
+        // and the box is turned about the frame's centre, which keeps the frames in the label file as
+        // the design states them.
+        var quarterTurn = IsQuarterTurn(element.RotationDegrees);
+        var drawingWidth = quarterTurn ? frame.Height : frame.Width;
+        var drawingHeight = quarterTurn ? frame.Width : frame.Height;
+
         var emMillimeters = element.Style.CapHeightMillimeters / ArialCapHeightRatio;
 
-        using var font = CreateFittedFont(graphics, element, emMillimeters, style);
+        using var font = CreateFittedFont(
+            graphics,
+            element,
+            emMillimeters,
+            style,
+            drawingWidth
+        );
 
-        graphics.DrawString(element.Text, font, brush, frame, format);
+        var state = graphics.Save();
+
+        try
+        {
+            if (element.RotationDegrees % 360 != 0)
+            {
+                graphics.TranslateTransform(frame.X + (frame.Width / 2f), frame.Y + (frame.Height / 2f));
+
+                // The label file counts counter-clockwise, and GDI+ counts clockwise because its y axis
+                // grows downwards, so the angle is negated.
+                graphics.RotateTransform((float)-element.RotationDegrees);
+            }
+
+            var box = new RectangleF(
+                element.RotationDegrees % 360 == 0 ? frame.X : -(drawingWidth / 2f),
+                element.RotationDegrees % 360 == 0 ? frame.Y : -(drawingHeight / 2f),
+                drawingWidth,
+                drawingHeight
+            );
+
+            graphics.DrawString(element.Text, font, brush, box, format);
+        }
+        finally
+        {
+            graphics.Restore(state);
+        }
+    }
+
+    /// <summary>True when the turn swaps which way the text runs, which a quarter turn does.</summary>
+    private static bool IsQuarterTurn(double degrees)
+    {
+        var normalised = Math.Abs(degrees % 360);
+
+        return Math.Abs(normalised - 90) < 0.01 || Math.Abs(normalised - 270) < 0.01;
     }
 
     /// <summary>
@@ -288,7 +351,8 @@ public static class Helper_LabelPageRenderer
         Graphics graphics,
         Model_LabelTextElement element,
         double emMillimeters,
-        FontStyle style)
+        FontStyle style,
+        double frameWidth)
     {
         var reference = new Font(
             element.Style.FontFamily,
@@ -298,7 +362,6 @@ public static class Helper_LabelPageRenderer
         );
 
         var width = MeasureWidth(graphics, element.Text, reference);
-        var frameWidth = element.WidthMillimeters;
 
         if (width <= frameWidth || width <= 0)
         {

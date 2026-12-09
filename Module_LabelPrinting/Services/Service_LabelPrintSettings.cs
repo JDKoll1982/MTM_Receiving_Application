@@ -3,64 +3,46 @@ using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
+using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
-using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_Receiving_Application.Module_Shared.Services;
+using MTM_Receiving_Application.Module_Shared.Settings;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Services;
 
 /// <summary>
-/// Stores each label's print setup against the signed-in operator, so one person's tray and printer
-/// choices never appear on a colleague's screen and the receiving label keeps its own setup separate
-/// from the mini receiving label.
+/// Keeps the label-keyed face the label surfaces hold, while the setup itself lives in the one store
+/// keyed by print type. A label key resolves to its print type through the catalogue, so the receiving
+/// tag and the master label share one setup and the mini labels share another (FR-036).
 /// </summary>
 public class Service_LabelPrintSettings : IService_LabelPrintSettings
 {
-    /// <summary>The settings category every label's print setup is stored under.</summary>
-    public const string Category = "LabelPrinting";
-
-    private readonly IService_SettingsCoreFacade _settings;
-    private readonly IService_UserSessionManager _sessionManager;
+    private readonly IService_SharedPrintSettings _settings;
     private readonly IService_LoggingUtility _logger;
 
     /// <summary>
-    /// Creates the settings store.
+    /// Creates the label-keyed face.
     /// </summary>
-    /// <param name="settings">The settings core, which keeps the values per user.</param>
-    /// <param name="sessionManager">The session, which names the operator.</param>
+    /// <param name="settings">The one print setup store.</param>
     /// <param name="logger">The application log.</param>
-    public Service_LabelPrintSettings(
-        IService_SettingsCoreFacade settings,
-        IService_UserSessionManager sessionManager,
-        IService_LoggingUtility logger
-    )
+    public Service_LabelPrintSettings(IService_SharedPrintSettings settings, IService_LoggingUtility logger)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-        _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
+
+    /// <summary>The settings category every print setup is stored under.</summary>
+    public const string Category = Service_SharedPrintSettings.Category;
 
     /// <inheritdoc />
     public async Task<Model_PrintSetup> GetAsync(string labelKey)
     {
-        var key = KeyFor(labelKey);
-        var userId = CurrentUserId();
-
-        try
+        if (!TryResolvePrintTypeKey(labelKey, out var printTypeKey))
         {
-            var stored = await _settings.GetSettingAsync(Category, key, userId);
-
-            return stored.IsSuccess
-                ? Model_PrintSetup.FromJson(stored.Data?.Value)
-                : new Model_PrintSetup();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogWarning(
-                $"The print setup for '{labelKey}' could not be read, so the printer's own defaults are used: {exception.Message}"
-            );
-
             return new Model_PrintSetup();
         }
+
+        return await _settings.GetAsync(printTypeKey);
     }
 
     /// <inheritdoc />
@@ -68,70 +50,47 @@ public class Service_LabelPrintSettings : IService_LabelPrintSettings
     {
         ArgumentNullException.ThrowIfNull(setup);
 
-        var key = KeyFor(labelKey);
-        var userId = CurrentUserId();
-
-        if (userId <= 0)
+        if (!TryResolvePrintTypeKey(labelKey, out var printTypeKey))
         {
-            // Without an operator there is nobody to keep the setup for, and printing still worked.
-            _logger.LogWarning(
-                $"The print setup for '{labelKey}' was not saved because no operator is signed in."
+            return Model_Dao_Result_Factory.Failure(
+                $"'{labelKey}' is not a label this application prints, so its setup could not be saved."
             );
-
-            return Model_Dao_Result_Factory.Success();
         }
+
+        return await _settings.SaveAsync(printTypeKey, setup);
+    }
+
+    /// <summary>
+    /// The settings key one label's setup is kept under. Two labels that print as the same type share the
+    /// key, which is what makes one setup serve them both.
+    /// </summary>
+    /// <param name="labelKey">The label's stable key.</param>
+    /// <returns>The key, with the print type inside it.</returns>
+    public static string KeyFor(string labelKey) =>
+        Service_SharedPrintSettings.KeyFor(PrintTypeKeyFor(labelKey));
+
+    private static string PrintTypeKeyFor(string labelKey) =>
+        LabelCatalog.PrintTypeFor(labelKey).Key;
+
+    private bool TryResolvePrintTypeKey(string labelKey, out string printTypeKey)
+    {
+        printTypeKey = string.Empty;
 
         try
         {
-            var result = await _settings.SetSettingAsync(Category, key, setup.ToJson(), userId);
+            printTypeKey = PrintTypeKeyFor(labelKey);
 
-            if (!result.IsSuccess)
-            {
-                _logger.LogWarning(
-                    $"The print setup for '{labelKey}' was not saved: {result.ErrorMessage}"
-                );
-            }
-
-            return result;
+            return true;
         }
-        catch (Exception exception)
+        catch (ArgumentException)
         {
-            _logger.LogError(
-                $"The print setup for '{labelKey}' could not be saved: {exception.Message}",
-                exception,
-                nameof(Service_LabelPrintSettings)
+            // A label the catalogue does not know prints with the printer's own defaults rather than
+            // failing the run; the caller still sees a usable setup.
+            _logger.LogWarning(
+                $"The print setup for '{labelKey}' could not be resolved, so the printer's own defaults are used."
             );
 
-            return Model_Dao_Result_Factory.Failure(
-                $"The print setup could not be saved: {exception.Message}",
-                exception
-            );
+            return false;
         }
-    }
-
-    /// <summary>The settings key one label's setup is kept under.</summary>
-    /// <param name="labelKey">The label's stable key.</param>
-    /// <returns>The key, with the label's own name inside it.</returns>
-    public static string KeyFor(string labelKey) =>
-        $"{SanitizeLabelKey(labelKey)}.PrintSetup";
-
-    private int CurrentUserId() => _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
-
-    /// <summary>
-    /// The label key as it can be stored: the settings keys are dotted paths, so a label name with a dot
-    /// or a space in it is folded onto the safe characters.
-    /// </summary>
-    private static string SanitizeLabelKey(string labelKey)
-    {
-        if (string.IsNullOrWhiteSpace(labelKey))
-        {
-            return "Label";
-        }
-
-        var trimmed = labelKey.Trim();
-
-        return trimmed
-            .Replace(" ", string.Empty, StringComparison.Ordinal)
-            .Replace(".", "_", StringComparison.Ordinal);
     }
 }

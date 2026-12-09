@@ -8,6 +8,18 @@ public sealed record Model_LabelTextElement : Model_LabelElement
 
     /// <summary>Face, size, weight and colour for this control.</summary>
     public required Model_LabelTextStyle Style { get; init; }
+
+    /// <summary>
+    /// The colour of the box the design draws around this control, or <c>null</c> when it draws none.
+    /// </summary>
+    /// <remarks>
+    /// The label file carries borders that its decoder does not expose, so a border here is a template's
+    /// decision with the design's own rendering cited as its evidence, not a value read from the file.
+    /// </remarks>
+    public System.Drawing.Color? BorderColour { get; init; }
+
+    /// <summary>How thick that box is drawn.</summary>
+    public double BorderWidthMillimeters { get; init; }
 }
 
 /// <summary>A filled rule, which is how the label draws its separators.</summary>
