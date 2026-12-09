@@ -4,23 +4,39 @@ Last Updated: 2026-12-10
 
 ## 2026-12-10 - The lot code card sheet comes back as its own label
 
-- **A card sheet is a label the application prints.** `Label_LotCodeCardTemplate` lays one 8.5 x 11 inch
-  page out as eight cards, four across and two down, with dashed cut lines around and between them. Each
-  card carries the part number across the top, the lot's marking — the same circle, shape, colour and words
-  the tag draws — and the lot number along the bottom. There is no heading above the circle: a card has
-  nothing else on it, so the room goes to the shape.
-- **A dashed rule exists now.** `Model_LabelLineElement.IsDashed` draws one hairline down the centre of the
-  frame it describes, which is what a cut guide needs; every other label still fills its rules solid, so
-  nothing else moved.
+- **A card sheet is a label the application prints.** `Label_LotCodeCardTemplate` lays one 11 x 8.5 inch
+  landscape page out as eight cards, four across and two down, with a dashed cut box around each card. The
+  page, the quarter-inch trim margin, the circle at two fifths of the card's height and the part, lot and
+  caption at nine, eight and five and a half percent of the card's width are the overlay card sheet's own
+  numbers, restored from `Helper_LabelOverlayPrinter` in git history: the first cut printed the grid on a
+  portrait page, which shrank it to three quarters and left the cards tall and thin with a small circle.
+  Each card carries the part number across the top, the lot's marking — the same circle, shape, colour and
+  words the tag draws — and the lot number along the bottom. There is no heading above the circle: a card
+  has nothing else on it, so the room goes to the shape.
+- **A dashed rule exists now, and it draws.** `Model_LabelLineElement.IsDashed` draws one hairline through
+  the centre of the frame it describes, which is what a cut guide needs; every other label still fills its
+  rules solid, so nothing else moved. The first version computed both ends from the frame's centre and drew
+  a line of no length, so the sheet came out with no cut guides on it at all.
+- **A marking's shape is sized by its ink.** `Helper_LabelGlyphInk` renders each glyph once and measures the
+  pixels it lays down, which is how the overlay pass sized a shape to six tenths of the circle. Sizing by the
+  font's em box drew the square at about two thirds of that and nudged it off the middle of the ring, on the
+  cards and on the tag alike; the tag's captured reference was re-taken to match.
+- **A card's caption is sized from the card.** `Model_LabelLotMarkElement.CaptionCapHeightMillimeters` lets a
+  marking state its caption's height, so a card's "White Square" is not drawn at a tag's fraction of a larger
+  circle and crowd the part number above it.
 - **The sheet prints on the normal label's setup.** `LabelCatalog` gained `LotCodeCards`, whose print type is
   `normal-labels`, so an operator configures no second printer; `IService_LabelPrinting` gained
   `PreviewLotCodeCardSheetsAsync`, which takes one entry per printed sheet and goes through the same
   preview, validation and job log as every other label.
 - Files: `Labels/LotCodeCard/Label_LotCodeCardTemplate.cs`, `Models/Model_LotCodeCardContent.cs`,
-  `Models/Model_LabelElements.cs`, `Services/Helper_LabelPageRenderer.cs`,
-  `Contracts/IService_LabelPrinting.cs`, `Services/Service_LabelPrinting.cs`, `Module_Shared/Settings/LabelCatalog.cs`.
-- Tests: eight cards per sheet, the marking on every card and none when the lot has none, every element
-  inside the page, and the cut lines being dashed. The catalogue test now names seven labels.
+  `Models/Model_LabelElements.cs`, `Models/Model_LabelGlyphFit.cs`, `Services/Helper_LabelGlyphInk.cs`,
+  `Services/Helper_LabelPageRenderer.cs`, `Contracts/IService_LabelPrinting.cs`, `Services/Service_LabelPrinting.cs`,
+  `Module_Shared/Settings/LabelCatalog.cs`.
+- Tests: eight cards per sheet, the marking on every card and none when the lot has none, the landscape page,
+  the circle and caption sized from the card, every element inside the page, and a box of four dashed cut
+  lines around every card. `Helper_LabelPageRendererCutLineTests` renders a dashed rule and counts the ink,
+  and `Helper_LabelPageRendererLotMarkGlyphTests` measures how much of the circle a shape fills and whether
+  it sits in the middle. The catalogue test now names seven labels.
 
 ## 2026-12-10 - A reference rendering for the other four labels
 

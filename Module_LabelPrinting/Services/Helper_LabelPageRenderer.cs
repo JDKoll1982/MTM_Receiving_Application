@@ -415,14 +415,17 @@ public static class Helper_LabelPageRenderer
             // A dashed rule is a cut line: one hairline down the middle of the frame it describes, so the
             // guide lands where the frame's centre is rather than where its top-left corner happens to be.
             var thickness = (float)Math.Max(0.05, Math.Min(element.WidthMillimeters, element.HeightMillimeters));
-            var startX = (float)(element.LeftMillimeters + (element.WidthMillimeters / 2d));
-            var startY = (float)(element.TopMillimeters + (element.HeightMillimeters / 2d));
-            var endX = element.WidthMillimeters >= element.HeightMillimeters
-                ? (float)(element.RightMillimeters - (element.WidthMillimeters / 2d))
-                : startX;
-            var endY = element.HeightMillimeters > element.WidthMillimeters
-                ? (float)(element.BottomMillimeters - (element.HeightMillimeters / 2d))
-                : startY;
+            var horizontal = element.WidthMillimeters >= element.HeightMillimeters;
+
+            var startX = horizontal
+                ? (float)element.LeftMillimeters
+                : (float)(element.LeftMillimeters + (element.WidthMillimeters / 2d));
+            var startY = horizontal
+                ? (float)(element.TopMillimeters + (element.HeightMillimeters / 2d))
+                : (float)element.TopMillimeters;
+
+            var endX = horizontal ? (float)element.RightMillimeters : startX;
+            var endY = horizontal ? startY : (float)element.BottomMillimeters;
 
             using var pen = new Pen(Color.Black, thickness)
             {
@@ -531,7 +534,9 @@ public static class Helper_LabelPageRenderer
 
             DrawLotMarkGlyph(graphics, circle, element);
 
-            var emMillimeters = (float)element.DiameterMillimeters * CaptionEmFraction;
+            var emMillimeters = element.CaptionCapHeightMillimeters is { } captionCapHeight
+                ? (float)(captionCapHeight / ArialCapHeightRatio)
+                : (float)element.DiameterMillimeters * CaptionEmFraction;
 
             DrawLotMarkWords(
                 graphics,
@@ -569,33 +574,22 @@ public static class Helper_LabelPageRenderer
     }
 
     /// <summary>
-    /// Draws the shape in the circle, centred on the circle by the glyph's own ink rather than by its em
-    /// box: an em box carries leading above and below the shape, which put the marking high and left of
-    /// the ring when the box was what got centred.
+    /// Draws the shape in the circle, sized and centred on the circle by the glyph's own ink rather than by
+    /// its em box: an em box carries leading above and below the shape, so a shape sized and centred by it
+    /// came out small and off the middle of the ring.
     /// </summary>
     private static void DrawLotMarkGlyph(
         Graphics graphics,
         RectangleF circle,
         Model_LabelLotMarkElement element
-    )
-    {
-        using var format = new StringFormat(StringFormatFlags.NoClip)
-        {
-            Alignment = StringAlignment.Center,
-            LineAlignment = StringAlignment.Center,
-        };
-
-        using var font = new Font(
-            GlyphFontFamily,
-            circle.Height * GlyphInkFraction,
-            FontStyle.Regular,
-            GraphicsUnit.Millimeter
+    ) =>
+        Helper_LabelGlyphInk.Draw(
+            graphics,
+            element.Glyph,
+            circle,
+            GlyphInkFraction,
+            InkFor(element.FillColor)
         );
-
-        using var brush = new SolidBrush(InkFor(element.FillColor));
-
-        graphics.DrawString(element.Glyph, font, brush, circle, format);
-    }
 
     private static void DrawLotMarkWords(
         Graphics graphics,

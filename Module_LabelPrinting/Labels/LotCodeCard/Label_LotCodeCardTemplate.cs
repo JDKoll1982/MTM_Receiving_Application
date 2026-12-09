@@ -5,17 +5,18 @@ using MTM_Receiving_Application.Module_LabelPrinting.Models;
 namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
 
 /// <summary>
-/// The cut-out lot code card sheet: one 8.5 x 11 inch page holding eight cards, four across and two down,
-/// with cut lines between them.
+/// The cut-out lot code card sheet: one 11 x 8.5 inch page holding eight cards, four across and two down,
+/// with a cut line around every card.
 /// </summary>
 /// <remarks>
-/// Each card carries the part number across the top, the lot's marking — a filled circle with its shape and
-/// the words underneath — and the lot along the bottom. There is no heading above the circle, because the
-/// card has nothing else on it and a heading there would only take the room the shape needs.
+/// This is the sheet the overlay pass printed, kept in its own proportions: the page is landscape, the grid
+/// takes the whole sheet inside a quarter-inch trim margin, and each card carries the part across the top,
+/// the lot's marking in the middle and the lot number along the bottom. The circle is sized from the card
+/// rather than fixed, so it keeps the card's proportions, and the part, lot and caption are sized as
+/// fractions of the card's width, which is what made the printed card read at arm's length.
 /// <para>
-/// The cards are drawn inside the page margin rather than to the paper's edge, so a printer that cannot
-/// reach the edge still prints the outer cut lines. A sheet carries the same card eight times, which is why
-/// a run asks how many sheets a lot needs rather than how many cards.
+/// A sheet carries the same card eight times, which is why a run asks how many sheets a lot needs rather
+/// than how many cards.
 /// </para>
 /// </remarks>
 public static class Label_LotCodeCardTemplate
@@ -26,11 +27,11 @@ public static class Label_LotCodeCardTemplate
     /// <summary>This label's stable key.</summary>
     public const string LabelKey = "LotCodeCards";
 
-    /// <summary>The page: 8.5 x 11 inches, portrait.</summary>
-    public const double PageWidthMillimeters = 215.9;
+    /// <summary>The page: 11 x 8.5 inches, landscape, as the overlay card sheet printed.</summary>
+    public const double PageWidthMillimeters = 279.4;
 
     /// <summary>The page height.</summary>
-    public const double PageHeightMillimeters = 279.4;
+    public const double PageHeightMillimeters = 215.9;
 
     /// <summary>How many cards across the sheet.</summary>
     public const int Columns = 4;
@@ -41,8 +42,8 @@ public static class Label_LotCodeCardTemplate
     /// <summary>How many cards one sheet holds.</summary>
     public const int CardsPerSheet = Columns * Rows;
 
-    /// <summary>The margin the card grid keeps from the paper's edge.</summary>
-    private const double GridMarginMillimeters = 12.7;
+    /// <summary>The trimming margin the card grid keeps from the paper's edge, a quarter of an inch.</summary>
+    private const double GridMarginMillimeters = 6.35;
 
     private const double CardWidthMillimeters =
         (PageWidthMillimeters - (GridMarginMillimeters * 2)) / Columns;
@@ -50,24 +51,53 @@ public static class Label_LotCodeCardTemplate
     private const double CardHeightMillimeters =
         (PageHeightMillimeters - (GridMarginMillimeters * 2)) / Rows;
 
-    /// <summary>How far inside its cell a card's own content sits.</summary>
-    private const double CardInsetMillimeters = 2.5;
+    /// <summary>Room inside a card that no text or artwork may enter, so a cut cannot clip the part.</summary>
+    private const double CardPaddingMillimeters = 3.556;
 
     /// <summary>The thickness of a cut line, which is a cutter's guide rather than a rule.</summary>
     private const double CutLineThicknessMillimeters = 0.15;
 
-    private const double PartCapHeightMillimeters = 6d;
+    /// <summary>The part number's em, as a fraction of the card's width.</summary>
+    private const double PartEmFraction = 0.09;
 
-    private const double LotCapHeightMillimeters = 7d;
+    /// <summary>The lot number's em, as a fraction of the card's width.</summary>
+    private const double LotEmFraction = 0.08;
 
-    private const double MarkDiameterMillimeters = 30d;
+    /// <summary>The caption under the circle's em, as a fraction of the card's width.</summary>
+    private const double CaptionEmFraction = 0.055;
 
-    /// <summary>The card sheet, portrait.</summary>
+    /// <summary>
+    /// How much of the card's height the circle may take. The width allows it more, so the height is what
+    /// sets it: a circle grown to the card's width would leave the part and the lot nowhere to go.
+    /// </summary>
+    private const double MarkHeightFraction = 0.42;
+
+    /// <summary>
+    /// Arial's capital letters are 1467 of an em's 2048 units, so an em converts to the cap height a label's
+    /// text style is measured in.
+    /// </summary>
+    private const double CapHeightRatio = 1467d / 2048d;
+
+    private const double PartEmMillimeters = CardWidthMillimeters * PartEmFraction;
+
+    private const double LotEmMillimeters = CardWidthMillimeters * LotEmFraction;
+
+    private const double CaptionEmMillimeters = CardWidthMillimeters * CaptionEmFraction;
+
+    /// <summary>
+    /// The circle's diameter: the card's width less its padding and a tenth of an inch, or the card's height.
+    /// </summary>
+    private static double MarkDiameterMillimeters =>
+        Math.Min(
+            CardWidthMillimeters - (CardPaddingMillimeters * 2) - 2.54,
+            CardHeightMillimeters * MarkHeightFraction
+        );
+
+    /// <summary>The card sheet, landscape.</summary>
     public static Model_LabelPage Page { get; } = new(PageWidthMillimeters, PageHeightMillimeters);
 
     /// <summary>
-    /// Builds one printed sheet: the same lot's card eight times, with the cut lines around and between
-    /// them.
+    /// Builds one printed sheet: the same lot's card eight times, with a cut line around each one.
     /// </summary>
     /// <param name="card">The lot the sheet is for.</param>
     /// <returns>The sheet, ready to draw.</returns>
@@ -78,93 +108,56 @@ public static class Label_LotCodeCardTemplate
 
         var elements = new List<Model_LabelElement>();
 
-        AddCutLines(elements);
-
         for (var row = 0; row < Rows; row++)
         {
             for (var column = 0; column < Columns; column++)
             {
-                AddCard(elements, card, row, column);
+                var position = (row * Columns) + column + 1;
+
+                AddCard(elements, card, row, column, position);
+                AddCutBox(elements, row, column, position);
             }
         }
 
         return new Model_LabelLayout(LabelName, Page, elements);
     }
 
-    /// <summary>
-    /// The grid's cut lines: the outer box, three uprights between the columns and one across the middle.
-    /// </summary>
-    private static void AddCutLines(List<Model_LabelElement> elements)
-    {
-        var left = GridMarginMillimeters;
-        var top = GridMarginMillimeters;
-        var right = PageWidthMillimeters - GridMarginMillimeters;
-        var bottom = PageHeightMillimeters - GridMarginMillimeters;
-
-        elements.Add(
-            Rule("CutTop", left, top, right - left, CutLineThicknessMillimeters)
-        );
-        elements.Add(
-            Rule("CutBottom", left, bottom - CutLineThicknessMillimeters, right - left, CutLineThicknessMillimeters)
-        );
-        elements.Add(Upright("CutLeft", left, top, bottom - top));
-        elements.Add(Upright("CutRight", right - CutLineThicknessMillimeters, top, bottom - top));
-
-        for (var column = 1; column < Columns; column++)
-        {
-            elements.Add(
-                Upright($"CutColumn{column}", left + (CardWidthMillimeters * column), top, bottom - top)
-            );
-        }
-
-        elements.Add(
-            Rule(
-                "CutRow",
-                left,
-                top + CardHeightMillimeters,
-                right - left,
-                CutLineThicknessMillimeters
-            )
-        );
-    }
-
-    /// <summary>One card's part number, marking and lot, inside its own cell of the grid.</summary>
+    /// <summary>One card's part number, marking, caption and lot, inside its own cell of the grid.</summary>
     /// <remarks>
     /// The first card's two text elements carry the names the pre-print rules look for ("Part ID", which a
     /// label of this print type must carry a value for); the other seven are numbered so a print can still be
-    /// traced to the card it came from. Every card prints the same values, so checking the first checks them
-    /// all.
+    /// traced to the card it came from. Every card prints the same values, so checking the first checks
+    /// them all.
     /// </remarks>
     private static void AddCard(
         List<Model_LabelElement> elements,
         Model_LotCodeCardContent card,
         int row,
-        int column
+        int column,
+        int position
     )
     {
         var cellLeft = GridMarginMillimeters + (CardWidthMillimeters * column);
         var cellTop = GridMarginMillimeters + (CardHeightMillimeters * row);
-        var contentLeft = cellLeft + CardInsetMillimeters;
-        var contentRight = cellLeft + CardWidthMillimeters - CardInsetMillimeters;
+        var cellBottom = cellTop + CardHeightMillimeters;
         var centreX = cellLeft + (CardWidthMillimeters / 2d);
-        var position = (row * Columns) + column + 1;
         var suffix = position == 1 ? string.Empty : $" {position}";
 
         elements.Add(
             Text(
                 $"Part ID{suffix}",
-                contentLeft,
-                cellTop + CardInsetMillimeters,
-                contentRight,
-                cellTop + CardInsetMillimeters + (PartCapHeightMillimeters * 2.4),
-                PartCapHeightMillimeters,
+                cellLeft + CardPaddingMillimeters,
+                cellTop + CardPaddingMillimeters,
+                cellLeft + CardWidthMillimeters - CardPaddingMillimeters,
+                cellTop + CardPaddingMillimeters + (PartEmMillimeters * 1.6),
+                PartEmMillimeters,
                 card.PartId ?? string.Empty
             )
         );
 
         if (card.HasLotMark)
         {
-            var centreY = cellTop + (CardHeightMillimeters * 0.45);
+            var centreY = cellTop + (CardHeightMillimeters / 2d);
             var radius = MarkDiameterMillimeters / 2d;
 
             elements.Add(
@@ -181,6 +174,10 @@ public static class Label_LotCodeCardTemplate
                     Glyph = card.LotMarkGlyph,
                     FillColor = card.LotMarkFillColor,
                     Caption = card.LotMarkCaption,
+
+                    // A card is smaller than a tag, so its caption is sized from the card rather than as a
+                    // fraction of the circle, which would crowd the part number above it.
+                    CaptionCapHeightMillimeters = CaptionEmMillimeters * CapHeightRatio,
                     Heading = string.Empty,
                 }
             );
@@ -189,12 +186,56 @@ public static class Label_LotCodeCardTemplate
         elements.Add(
             Text(
                 $"Lot Number{suffix}",
-                contentLeft,
-                cellTop + CardHeightMillimeters - CardInsetMillimeters - (LotCapHeightMillimeters * 2.4),
-                contentRight,
-                cellTop + CardHeightMillimeters - CardInsetMillimeters,
-                LotCapHeightMillimeters,
+                cellLeft + CardPaddingMillimeters,
+                cellBottom - CardPaddingMillimeters - (LotEmMillimeters * 1.6),
+                cellLeft + CardWidthMillimeters - CardPaddingMillimeters,
+                cellBottom - CardPaddingMillimeters,
+                LotEmMillimeters,
                 card.LotNumber ?? string.Empty
+            )
+        );
+    }
+
+    /// <summary>
+    /// The cut lines around one card: a dashed box, so each card can be cut out on all four sides.
+    /// </summary>
+    /// <remarks>
+    /// Every card is boxed in its own right rather than the sheet being crossed by one grid, which is how the
+    /// overlay sheet was drawn: neighbouring boxes share their edges, so the result still reads as a grid.
+    /// The box is pulled in by half a line width so no part of the stroke falls outside the page and is
+    /// clipped away.
+    /// </remarks>
+    private static void AddCutBox(
+        List<Model_LabelElement> elements,
+        int row,
+        int column,
+        int position
+    )
+    {
+        var inset = CutLineThicknessMillimeters / 2d;
+        var left = GridMarginMillimeters + (CardWidthMillimeters * column) + inset;
+        var top = GridMarginMillimeters + (CardHeightMillimeters * row) + inset;
+        var right = left + CardWidthMillimeters - CutLineThicknessMillimeters;
+        var bottom = top + CardHeightMillimeters - CutLineThicknessMillimeters;
+
+        elements.Add(Rule($"CutTop{position}", left, top, right - left, CutLineThicknessMillimeters));
+        elements.Add(
+            Rule(
+                $"CutBottom{position}",
+                left,
+                bottom - CutLineThicknessMillimeters,
+                right - left,
+                CutLineThicknessMillimeters
+            )
+        );
+        elements.Add(Rule($"CutLeft{position}", left, top, CutLineThicknessMillimeters, bottom - top));
+        elements.Add(
+            Rule(
+                $"CutRight{position}",
+                right - CutLineThicknessMillimeters,
+                top,
+                CutLineThicknessMillimeters,
+                bottom - top
             )
         );
     }
@@ -205,7 +246,7 @@ public static class Label_LotCodeCardTemplate
         double top,
         double right,
         double bottom,
-        double capHeightMillimeters,
+        double emMillimeters,
         string text
     ) =>
         new()
@@ -218,18 +259,11 @@ public static class Label_LotCodeCardTemplate
             Text = text,
             Style = new Model_LabelTextStyle
             {
-                CapHeightMillimeters = capHeightMillimeters,
+                CapHeightMillimeters = emMillimeters * CapHeightRatio,
                 Alignment = Enum_LabelAlignment.Center,
                 Bold = true,
             },
         };
-
-    private static Model_LabelLineElement Upright(
-        string name,
-        double x,
-        double top,
-        double height
-    ) => Rule(name, x, top, CutLineThicknessMillimeters, height);
 
     private static Model_LabelLineElement Rule(
         string name,

@@ -74,8 +74,20 @@ public sealed record Model_LabelLotMarkElement : Model_LabelElement
     /// <summary>The colour the circle is filled with.</summary>
     public required System.Drawing.Color FillColor { get; init; }
 
-    /// <summary>The words under the circle, such as "Blue Circle".</summary>
+    /// <summary>
+    /// The words under the circle, such as "Blue Circle".
+    /// </summary>
     public string Caption { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The caption's cap height, or <c>null</c> to size it from the circle as a tag does.
+    /// </summary>
+    /// <remarks>
+    /// A cut-out card is smaller than a tag's marking, so its caption has to be smaller than the fraction of
+    /// the circle a tag gives it; without this the words under the shape came out nearly as tall as the part
+    /// number above it.
+    /// </remarks>
+    public double? CaptionCapHeightMillimeters { get; init; }
 
     /// <summary>The underlined heading above the circle.</summary>
     public string Heading { get; init; } = "Lot Code";
