@@ -23,11 +23,11 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!--  No AccentButtonStyle here: WinUI defines it for Button only, and applying it to a SplitButton throws at parse time.  -->
         <SplitButton
             x:Name="PrintSplitButton"
             Click="OnPrimaryClick"
-            IsEnabled="{x:Bind ViewModel.IsActionEnabled, Mode=OneWay}"
-            Style="{StaticResource AccentButtonStyle}">
+            IsEnabled="{x:Bind ViewModel.IsActionEnabled, Mode=OneWay}">
             <SplitButton.KeyboardAccelerators>
                 <KeyboardAccelerator
                     Key="P"

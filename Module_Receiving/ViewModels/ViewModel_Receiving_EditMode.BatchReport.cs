@@ -38,8 +38,8 @@ public partial class ViewModel_Receiving_EditMode
             skids,
             _reconciliationTolerance,
             _logger,
-            App.GetService<Module_Shared.Contracts.IService_SharedPrintPreviewLauncher>(),
-            App.GetService<Module_Shared.Contracts.IService_SharedPrintPdf>()
+            _printPreviewLauncher,
+            _printPdf
         );
 
         BatchReportRequested?.Invoke(this, report);

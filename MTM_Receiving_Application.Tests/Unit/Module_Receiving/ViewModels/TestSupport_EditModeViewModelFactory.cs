@@ -9,6 +9,7 @@ using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
+using MTM_Receiving_Application.Module_Shared.Contracts;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 
@@ -67,7 +68,9 @@ internal static class TestSupport_EditModeViewModelFactory
             new Mock<IService_ViewModelRegistry>().Object,
             reprintHandoff ?? new Mock<IService_ReprintBatchHandoff>().Object,
             inforVisual ?? new Mock<IService_InforVisual>().Object,
-            qualityHoldWarning ?? new Mock<IService_QualityHoldWarning>().Object
+            qualityHoldWarning ?? new Mock<IService_QualityHoldWarning>().Object,
+            new Mock<IService_SharedPrintPreviewLauncher>().Object,
+            new Mock<IService_SharedPrintPdf>().Object
         );
 
         await viewModel.LoadFromCurrentMemoryCommand.ExecuteAsync(null);
