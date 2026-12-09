@@ -35,6 +35,12 @@ public static class LabelCatalog
     /// <summary>The Volvo label.</summary>
     public const string VolvoKey = "Volvo";
 
+    /// <summary>
+    /// The cut-out lot code cards a receiving lot with a marking prints, on the same sheet and setup as the
+    /// normal receiving label.
+    /// </summary>
+    public const string LotCodeCardsKey = "LotCodeCards";
+
     /// <summary>Every label the application can print.</summary>
     public static IReadOnlyList<Model_LabelDefinition> All { get; } =
         new List<Model_LabelDefinition>
@@ -123,6 +129,20 @@ public static class LabelCatalog
                 [
                     "NormalLabel is the company name, which the decode leaves empty and the design prints.",
                     "The label number line is centred, as the design draws it, not right-aligned as decoded.",
+                ],
+            },
+            new()
+            {
+                LabelKey = LotCodeCardsKey,
+                LabelName = "Lot Code Cards",
+                PrintTypeKey = PrintTypeCatalog.NormalLabelsKey,
+                TemplateRevision = "1.0",
+                IsNativeReady = true,
+                OffersLabelViewFallback = false,
+                VerificationFixture = "LabelLotCodeCardTemplateTests",
+                Assumptions =
+                [
+                    "The card sheet is drawn by this application rather than decoded from a label file: the cut-out sheet was removed with the overlay pass, so its geometry is the note in the change log.",
                 ],
             },
         }.AsReadOnly();

@@ -32,7 +32,7 @@ public sealed class LabelCatalogTests
     }
 
     [Fact]
-    public void All_ShouldHoldTheSixRequiredLabels_WhenReadFromTheCatalogue()
+    public void All_ShouldHoldEveryLabelTheApplicationPrints_WhenReadFromTheCatalogue()
     {
         LabelCatalog
             .All.Select(label => label.LabelKey)
@@ -43,7 +43,8 @@ public sealed class LabelCatalogTests
                 "Master",
                 "Dunnage",
                 "DunnageMini",
-                "Volvo"
+                "Volvo",
+                "LotCodeCards"
             );
     }
 

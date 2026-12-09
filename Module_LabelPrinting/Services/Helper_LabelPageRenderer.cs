@@ -410,6 +410,29 @@ public static class Helper_LabelPageRenderer
 
     private static void DrawLine(Graphics graphics, Model_LabelLineElement element)
     {
+        if (element.IsDashed)
+        {
+            // A dashed rule is a cut line: one hairline down the middle of the frame it describes, so the
+            // guide lands where the frame's centre is rather than where its top-left corner happens to be.
+            var thickness = (float)Math.Max(0.05, Math.Min(element.WidthMillimeters, element.HeightMillimeters));
+            var startX = (float)(element.LeftMillimeters + (element.WidthMillimeters / 2d));
+            var startY = (float)(element.TopMillimeters + (element.HeightMillimeters / 2d));
+            var endX = element.WidthMillimeters >= element.HeightMillimeters
+                ? (float)(element.RightMillimeters - (element.WidthMillimeters / 2d))
+                : startX;
+            var endY = element.HeightMillimeters > element.WidthMillimeters
+                ? (float)(element.BottomMillimeters - (element.HeightMillimeters / 2d))
+                : startY;
+
+            using var pen = new Pen(Color.Black, thickness)
+            {
+                DashStyle = System.Drawing.Drawing2D.DashStyle.Dash,
+            };
+
+            graphics.DrawLine(pen, startX, startY, endX, endY);
+            return;
+        }
+
         using var brush = new SolidBrush(Color.Black);
         graphics.FillRectangle(
             brush,

@@ -4,6 +4,7 @@ using System.IO;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_Shared.Contracts;
@@ -206,6 +207,49 @@ public sealed class Service_SharedPrintJobValidatorTests
 
         refusal.Should().NotBeNull();
         refusal!.Message.Should().Contain("printer").And.Contain("tray");
+    }
+
+    [Fact]
+    public void FindRefusal_ShouldAcceptACardSheet_WhenEveryCardCarriesItsPart()
+    {
+        var page = Label_LotCodeCardTemplate.Create(
+            new Model_LotCodeCardContent
+            {
+                PartId = "MMC0000848",
+                LotNumber = "XRC123",
+                LotMarkGlyph = "\u25CF",
+                LotMarkCaption = "Blue Circle",
+            }
+        );
+
+        var refusal = CreateValidator().FindRefusal(
+            "job-cards",
+            LabelDocument(PrintTypeCatalog.NormalLabelsKey, page),
+            Setup(),
+            6229
+        );
+
+        refusal
+            .Should()
+            .BeNull("a card sheet prints the part the rules look for, just repeated eight times");
+    }
+
+    [Fact]
+    public void FindRefusal_ShouldRefuseACardSheet_WhenTheLotHasNoPartToPrint()
+    {
+        var page = Label_LotCodeCardTemplate.Create(
+            new Model_LotCodeCardContent { PartId = string.Empty, LotNumber = "XRC123" }
+        );
+
+        var refusal = CreateValidator().FindRefusal(
+            "job-cards-blank",
+            LabelDocument(PrintTypeCatalog.NormalLabelsKey, page),
+            Setup(),
+            6229
+        );
+
+        refusal.Should().NotBeNull();
+        refusal!.Message.Should().Contain("'Part ID'");
     }
 
     private static Service_SharedPrintJobValidator CreateValidator()

@@ -89,10 +89,23 @@ public interface IService_LabelPrinting
     );
 
     /// <summary>
+    /// Shows the cut-out lot code card sheets in the print preview and, if the operator confirms, prints
+    /// them. Cards print on the normal label's own setup, so no second printer has to be configured.
+    /// </summary>
+    /// <param name="sheets">One entry per printed sheet, in the order they should come off the printer.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
+    public Task<Model_PrintJobResult> PreviewLotCodeCardSheetsAsync(
+        IReadOnlyList<Model_LotCodeCardContent> sheets,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Prints one page per tag on the receiving label, without showing a preview, using the complete
     /// saved setup for the label's print type.
-    /// </summary>
-    /// <param name="printerName">A printer to use for this run only; the saved one when omitted.</param>
+    /// </summary>    /// <param name="printerName">A printer to use for this run only; the saved one when omitted.</param>
     /// <param name="cancellationToken">Abandons the job between pages when cancelled.</param>
     /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
     public Task<Model_PrintJobResult> PrintReceivingLabelsAsync(

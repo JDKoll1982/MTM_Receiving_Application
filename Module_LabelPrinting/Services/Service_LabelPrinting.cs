@@ -9,6 +9,7 @@ using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Volvo;
@@ -95,6 +96,19 @@ public class Service_LabelPrinting : IService_LabelPrinting
     private Model_PrintPreviewRequest? _retainedPreview;
 
     /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewLotCodeCardSheetsAsync(
+        IReadOnlyList<Model_LotCodeCardContent> sheets,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildLotCodeCardLayouts(sheets),
+            Label_LotCodeCardTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
+    /// <inheritdoc />
     public Task<Model_PrintJobResult> PreviewReceivingLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
         IntPtr ownerHandle,
@@ -164,6 +178,13 @@ public class Service_LabelPrinting : IService_LabelPrinting
     private static IReadOnlyList<Model_LabelLayout> BuildReceivingLayouts(
         IReadOnlyList<Model_ReceivingLabelContent> tags
     ) => tags is null ? [] : tags.Select(tag => Label_ReceivingTemplate.Create(tag)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildLotCodeCardLayouts(
+        IReadOnlyList<Model_LotCodeCardContent> sheets
+    ) =>
+        sheets is null
+            ? []
+            : sheets.Select(sheet => Label_LotCodeCardTemplate.Create(sheet)).ToList();
 
     private static IReadOnlyList<Model_LabelLayout> BuildReceivingMiniLayouts(
         IReadOnlyList<Model_ReceivingLabelContent> tags
@@ -450,7 +471,7 @@ public class Service_LabelPrinting : IService_LabelPrinting
             // The validator already refused an unusable setup; reaching here means the printer changed
             // between the check and the job, so nothing should be sent.
             throw new InvalidOperationException(
-                $"The saved setup for '{setup.PrinterName}' could not be applied."
+                $"The printer '{setup.PrinterName}' is not installed on this machine, so the job could not be prepared."
             );
         }
 

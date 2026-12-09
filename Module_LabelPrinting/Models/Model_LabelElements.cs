@@ -23,7 +23,14 @@ public sealed record Model_LabelTextElement : Model_LabelElement
 }
 
 /// <summary>A filled rule, which is how the label draws its separators.</summary>
-public sealed record Model_LabelLineElement : Model_LabelElement;
+public sealed record Model_LabelLineElement : Model_LabelElement
+{
+    /// <summary>
+    /// True when the rule is drawn as a dashed line rather than filled solid. A cut line is a guide for a
+    /// pair of scissors or a knife, so it is dashed on the lot code card sheet and solid everywhere else.
+    /// </summary>
+    public bool IsDashed { get; init; }
+}
 
 /// <summary>A graphic placed into its frame, such as the company logo.</summary>
 public sealed record Model_LabelImageElement : Model_LabelElement

@@ -2,6 +2,26 @@
 
 Last Updated: 2026-12-10
 
+## 2026-12-10 - The lot code card sheet comes back as its own label
+
+- **A card sheet is a label the application prints.** `Label_LotCodeCardTemplate` lays one 8.5 x 11 inch
+  page out as eight cards, four across and two down, with dashed cut lines around and between them. Each
+  card carries the part number across the top, the lot's marking — the same circle, shape, colour and words
+  the tag draws — and the lot number along the bottom. There is no heading above the circle: a card has
+  nothing else on it, so the room goes to the shape.
+- **A dashed rule exists now.** `Model_LabelLineElement.IsDashed` draws one hairline down the centre of the
+  frame it describes, which is what a cut guide needs; every other label still fills its rules solid, so
+  nothing else moved.
+- **The sheet prints on the normal label's setup.** `LabelCatalog` gained `LotCodeCards`, whose print type is
+  `normal-labels`, so an operator configures no second printer; `IService_LabelPrinting` gained
+  `PreviewLotCodeCardSheetsAsync`, which takes one entry per printed sheet and goes through the same
+  preview, validation and job log as every other label.
+- Files: `Labels/LotCodeCard/Label_LotCodeCardTemplate.cs`, `Models/Model_LotCodeCardContent.cs`,
+  `Models/Model_LabelElements.cs`, `Services/Helper_LabelPageRenderer.cs`,
+  `Contracts/IService_LabelPrinting.cs`, `Services/Service_LabelPrinting.cs`, `Module_Shared/Settings/LabelCatalog.cs`.
+- Tests: eight cards per sheet, the marking on every card and none when the lot has none, every element
+  inside the page, and the cut lines being dashed. The catalogue test now names seven labels.
+
 ## 2026-12-10 - A reference rendering for the other four labels
 
 - Two of the six layouts had a reference rendering; the other four now have one. Each is cropped from the
