@@ -22,6 +22,10 @@ dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.cspr
 ```
 
 - The server is `VISUAL`, not the MySQL host: MySQL and Infor Visual are separate machines here.
+- SQL Server compares passwords case-sensitively, so `SHOP` works where `shop` returns
+  "Login failed for user 'SHOP2'". Copy the value from `appsettings.json` rather than retyping it in
+  lower case, and note that a rejected login means the account or password moved on — not that the
+  server is unreachable.
 - A configured connection that cannot be used **fails** rather than skips, because a configured check
   that silently passes proves nothing. Unset the variable to skip instead.
 - The MySQL-side integration tests are configured separately, with
