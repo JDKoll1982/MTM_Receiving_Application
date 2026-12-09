@@ -1,20 +1,16 @@
 using System;
-using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using MTM_Receiving_Application.Module_Core.Helpers;
-using MTM_Receiving_Application.Module_Core.Models.Core;
-using MTM_Receiving_Application.Module_Core.Models.Reporting;
-using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
+using WinRT.Interop;
 
 namespace MTM_Receiving_Application.Module_ShipRec_Tools.Views;
 
 /// <summary>
 /// Delivery Schedule tool view. All business logic lives in the ViewModel;
-/// this code-behind wires the HTML export delegate, closes the filter popover,
-/// and sets the DataContext.
+/// this code-behind supplies the window a print is parented to, closes the filter popover, and sets
+/// the DataContext.
 /// </summary>
 public sealed partial class View_Tool_DeliverySchedule : Page
 {
@@ -26,8 +22,12 @@ public sealed partial class View_Tool_DeliverySchedule : Page
         ViewModel = viewModel;
         InitializeComponent();
         DataContext = ViewModel;
-        ViewModel.RequestExportAsync = OpenExportDocumentAsync;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
     }
+
+    /// <summary>The application window a print is parented to.</summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner ? WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     private async void OnHelpClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
@@ -53,13 +53,5 @@ public sealed partial class View_Tool_DeliverySchedule : Page
     private void DateRangeFilter_Applied(object? sender, EventArgs e)
     {
         DateRangeFlyout?.Hide();
-    }
-
-    private static async Task<Model_Dao_Result<bool>> OpenExportDocumentAsync(
-        Model_FormattedReportDocument document
-    )
-    {
-        var html = Helper_PrintDocumentHtml.BuildPage(document, autoPrint: false);
-        return await Helper_HtmlReportExport.WriteAndOpenAsync("delivery-schedule", html);
     }
 }

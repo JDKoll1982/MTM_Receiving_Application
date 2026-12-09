@@ -10,7 +10,9 @@ using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Data;
+using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 
 namespace MTM_Receiving_Application.Module_ShipRec_Tools.Services;
 
@@ -136,321 +138,8 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
         return Model_Dao_Result_Factory.Success(cards);
     }
 
-    public async Task<Model_Dao_Result<Model_FormattedReportDocument>> FormatBoardForPrintAsync(
-        IReadOnlyList<Model_Tool_MaterialAvailabilityCard> cards,
-        string searchLabel,
-        string searchTerm,
-        string warehouseCode,
-        string lookAheadOption,
-        bool useTransactionSheet,
-        DateTime? receiptStartDate = null,
-        DateTime? receiptEndDate = null
-    )
-    {
-        try
-        {
-            ArgumentNullException.ThrowIfNull(cards);
 
-            var safeSearchLabel = string.IsNullOrWhiteSpace(searchLabel)
-                ? "Search"
-                : searchLabel.Trim();
-            var safeSearchTerm = string.IsNullOrWhiteSpace(searchTerm)
-                ? "Current results"
-                : searchTerm.Trim();
-            var safeLookAheadOption = string.IsNullOrWhiteSpace(lookAheadOption)
-                ? "30"
-                : lookAheadOption.Trim();
 
-            _logger.LogInfo(
-                $"Formatting {cards.Count} material availability card(s) for print output"
-            );
-
-            if (cards.Count == 0)
-            {
-                return Model_Dao_Result_Factory.Success(
-                    new Model_FormattedReportDocument
-                    {
-                        DocumentTitle = "Stock & Supply",
-                        HtmlFragment = "<p>No material cards to print.</p>",
-                        PlainText = "No material cards to print.",
-                        PageCss = GetSummaryPrintCss(),
-                    }
-                );
-            }
-
-            if (useTransactionSheet)
-            {
-                var (receiptStart, receiptEnd) = NormalizeReceiptDateRange(
-                    receiptStartDate,
-                    receiptEndDate
-                );
-                var receivedLabelCounts = await GetReceivedLabelCountsAsync(receiptStart, receiptEnd);
-                var transactionSheetDocument = BuildTransactionSheetDocument(
-                    cards,
-                    safeSearchTerm,
-                    receivedLabelCounts,
-                    FormatReceiptDateRange(receiptStart, receiptEnd)
-                );
-
-                return Model_Dao_Result_Factory.Success(transactionSheetDocument);
-            }
-
-            var html = new StringBuilder();
-            var plainText = new StringBuilder();
-            var partColorClasses = BuildPartColorClasses(cards);
-
-            html.AppendLine("<div class='summary-print'>");
-
-            plainText.AppendLine("Stock & Supply");
-            plainText.AppendLine($"{safeSearchLabel}: {safeSearchTerm}");
-
-            foreach (var card in cards)
-            {
-                var partColorClass = GetPartColorClass(partColorClasses, card.PartId);
-
-                html.AppendLine($"<div class='material-card {partColorClass}'>");
-                AppendSectionStart(html, CardBackground, CardBorder, partColorClass);
-                AppendPartBanner(
-                    html,
-                    $"{card.PartId} - {card.PartDescription}",
-                    AccentBackground,
-                    AccentForeground,
-                    partColorClass
-                );
-
-                plainText.AppendLine();
-                plainText.AppendLine($"{card.PartId} - {card.PartDescription}");
-                plainText.AppendLine($"{card.QuantitySummaryLabel}: {card.QuantitySummaryDisplay}");
-                plainText.AppendLine($"Total on hand: {card.TotalPositiveQuantityDisplay}");
-                plainText.AppendLine($"Locations: {card.LocationCountSummary}");
-                plainText.AppendLine($"Next summary: {card.NextRunSummaryDisplay}");
-
-                AppendLocationsSection(html, plainText, card, partColorClass);
-
-                if (card.HasIncomingSupply)
-                {
-                    AppendIncomingSection(html, plainText, card, partColorClass);
-                }
-
-                AppendAssociatedPartsSection(html, plainText, card, partColorClass);
-                AppendSectionEnd(html);
-                html.AppendLine("</div>");
-            }
-
-            html.AppendLine("</div>");
-
-            return Model_Dao_Result_Factory.Success(
-                new Model_FormattedReportDocument
-                {
-                    DocumentTitle = "Stock & Supply",
-                    HtmlFragment = html.ToString(),
-                    PlainText = plainText.ToString(),
-                    PageCss = GetSummaryPrintCss(),
-                }
-            );
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(
-                $"Error formatting material availability print output: {ex.Message}",
-                ex
-            );
-            return Model_Dao_Result_Factory.Failure<Model_FormattedReportDocument>(
-                $"Failed to prepare printable material availability output: {ex.Message}",
-                ex
-            );
-        }
-    }
-
-    public Task<
-        Model_Dao_Result<Model_FormattedReportDocument>
-    > FormatIncomingMaterialForPrintAsync(Model_Tool_MaterialAvailabilityCard card)
-    {
-        try
-        {
-            ArgumentNullException.ThrowIfNull(card);
-
-            var html = new StringBuilder();
-            var plainText = new StringBuilder();
-            html.AppendLine(
-                "<div style='font-family: Calibri, Arial, sans-serif; font-size: 11pt;'>"
-            );
-            AppendSectionStart(html, CardBackground, CardBorder);
-            html.AppendLine(
-                $"<div style='padding: 12px 16px; background-color: {AccentBackground}; color: {AccentForeground}; font-size: 12pt; font-weight: 700;'>Incoming Material - {HtmlEncode(card.PartId)}</div>"
-            );
-            html.AppendLine("<div style='padding: 12px 16px;'>");
-            html.AppendLine(
-                $"<div style='font-size: 11pt; font-weight: 700; margin: 0 0 6px 0;'>{HtmlEncode(card.PartId)} - {HtmlEncode(card.PartDescription)}</div>"
-            );
-            html.AppendLine(
-                $"<div style='font-size: 10pt; color: #445566; margin: 0 0 12px 0;'>Received {HtmlEncode(card.IncomingRollup.ReceivedQtyDisplay)} | Ordered {HtmlEncode(card.IncomingRollup.OrderedQtyDisplay)} | Remaining {HtmlEncode(card.IncomingRollup.RemainingQtyDisplay)}</div>"
-            );
-
-            plainText.AppendLine($"Incoming Material - {card.PartId}");
-            plainText.AppendLine(
-                $"Received {card.IncomingRollup.ReceivedQtyDisplay} | Ordered {card.IncomingRollup.OrderedQtyDisplay} | Remaining {card.IncomingRollup.RemainingQtyDisplay}"
-            );
-
-            if (!card.HasIncomingDetails)
-            {
-                html.AppendLine(
-                    "<div style='font-size: 10pt; color: #6b7280; margin: 0 0 16px 0;'>No inbound material found for this part.</div>"
-                );
-                plainText.AppendLine("No inbound material found for this part.");
-            }
-            else
-            {
-                html.AppendLine(
-                    "<table style='border-collapse: collapse; width: 100%; table-layout: auto; margin: 0 0 16px 0;'>"
-                );
-                html.AppendLine("<thead>");
-                html.AppendLine(
-                    $"<tr style='background-color: {AccentBackground}; color: {AccentForeground}; font-weight: 700;'>"
-                );
-                AppendHeaderCell(html, "PO / Line", null);
-                AppendHeaderCell(html, "Date", null);
-                AppendHeaderCell(html, "Vendor", null);
-                AppendHeaderCell(html, "Received", null);
-                AppendHeaderCell(html, "Ordered", null);
-                AppendHeaderCell(html, "Remaining", null);
-                html.AppendLine("</tr></thead><tbody>");
-
-                plainText.AppendLine("PO / Line\tDate\tVendor\tReceived\tOrdered\tRemaining");
-
-                foreach (var line in card.IncomingLines)
-                {
-                    html.AppendLine("<tr style='background-color: #ffffff;'>");
-                    AppendBodyCell(html, line.PurchaseOrderLineDisplay);
-                    AppendBodyCell(
-                        html,
-                        string.IsNullOrWhiteSpace(line.DateLabel)
-                            ? line.DateDisplay
-                            : $"{line.DateLabel} {line.DateDisplay}"
-                    );
-                    AppendBodyCell(html, line.VendorName);
-                    AppendBodyCell(html, line.ReceivedQtyDisplay, "right");
-                    AppendBodyCell(html, line.OrderedQtyDisplay, "right");
-                    AppendBodyCell(html, line.RemainingQtyDisplay, "right");
-                    html.AppendLine("</tr>");
-
-                    plainText.AppendLine(
-                        $"{line.PurchaseOrderLineDisplay}\t{line.DateDisplay}\t{line.VendorName}\t{line.ReceivedQtyDisplay}\t{line.OrderedQtyDisplay}\t{line.RemainingQtyDisplay}"
-                    );
-                }
-
-                html.AppendLine("</tbody></table>");
-            }
-
-            html.AppendLine("</div>");
-            AppendSectionEnd(html);
-            html.AppendLine("</div>");
-
-            return Task.FromResult(
-                Model_Dao_Result_Factory.Success(
-                    new Model_FormattedReportDocument
-                    {
-                        DocumentTitle = $"Incoming Material - {card.PartId}",
-                        HtmlFragment = html.ToString(),
-                        PlainText = plainText.ToString(),
-                    }
-                )
-            );
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult(
-                Model_Dao_Result_Factory.Failure<Model_FormattedReportDocument>(
-                    $"Failed to prepare incoming material print output: {ex.Message}",
-                    ex
-                )
-            );
-        }
-    }
-
-    public Task<
-        Model_Dao_Result<Model_FormattedReportDocument>
-    > FormatWorkOrderDetailsForPrintAsync(
-        Model_Tool_MaterialAvailabilityAssociatedPartRun associatedRun,
-        IReadOnlyList<Model_Tool_MaterialAvailabilityDetailSection> sections
-    )
-    {
-        try
-        {
-            ArgumentNullException.ThrowIfNull(associatedRun);
-            ArgumentNullException.ThrowIfNull(sections);
-
-            var html = new StringBuilder();
-            var plainText = new StringBuilder();
-            html.AppendLine(
-                "<div style='font-family: Calibri, Arial, sans-serif; font-size: 11pt;'>"
-            );
-            AppendSectionStart(html, CardBackground, CardBorder);
-            html.AppendLine(
-                $"<div style='padding: 12px 16px; background-color: {AccentBackground}; color: {AccentForeground}; font-size: 12pt; font-weight: 700;'>Work Order Details - {HtmlEncode(associatedRun.WorkOrderDisplay)}</div>"
-            );
-            html.AppendLine("<div style='padding: 12px 16px;'>");
-            html.AppendLine(
-                $"<div style='font-size: 11pt; font-weight: 700; margin: 0 0 6px 0;'>{HtmlEncode(associatedRun.WorkOrderDisplay)} / {HtmlEncode(associatedRun.AssociatedPartNumber)}</div>"
-            );
-            html.AppendLine(
-                $"<div style='font-size: 10pt; color: #445566; margin: 0 0 12px 0;'>Required Parts: {HtmlEncode(associatedRun.RequiredPartsQuantityDisplay)} | Estimated Coil Use: {HtmlEncode(associatedRun.EstimatedCoilUseDisplay)} {HtmlEncode(associatedRun.NormalizedUsageUnitOfMeasure)}</div>"
-            );
-
-            plainText.AppendLine($"Work Order Details - {associatedRun.WorkOrderDisplay}");
-            plainText.AppendLine($"Required Parts: {associatedRun.RequiredPartsQuantityDisplay}");
-            plainText.AppendLine(
-                $"Estimated Coil Use: {associatedRun.EstimatedCoilUseDisplay} {associatedRun.NormalizedUsageUnitOfMeasure}"
-            );
-
-            foreach (var section in sections.Where(section => section.Fields.Count > 0))
-            {
-                html.AppendLine(
-                    $"<div style='font-size: 11pt; font-weight: 700; color: #1f2937; margin: 12px 0 8px 0;'>{HtmlEncode(section.Title)}</div>"
-                );
-                html.AppendLine(
-                    "<table style='border-collapse: collapse; width: 100%; table-layout: auto; margin: 0 0 8px 0;'><tbody>"
-                );
-                plainText.AppendLine();
-                plainText.AppendLine(section.Title);
-
-                foreach (var field in section.Fields)
-                {
-                    html.AppendLine("<tr style='background-color: #ffffff;'>");
-                    AppendBodyCell(html, field.Label);
-                    AppendBodyCell(html, field.Value);
-                    html.AppendLine("</tr>");
-                    plainText.AppendLine($"{field.Label}: {field.Value}");
-                }
-
-                html.AppendLine("</tbody></table>");
-            }
-
-            html.AppendLine("</div>");
-            AppendSectionEnd(html);
-            html.AppendLine("</div>");
-
-            return Task.FromResult(
-                Model_Dao_Result_Factory.Success(
-                    new Model_FormattedReportDocument
-                    {
-                        DocumentTitle = $"Work Order Details - {associatedRun.WorkOrderDisplay}",
-                        HtmlFragment = html.ToString(),
-                        PlainText = plainText.ToString(),
-                    }
-                )
-            );
-        }
-        catch (Exception ex)
-        {
-            return Task.FromResult(
-                Model_Dao_Result_Factory.Failure<Model_FormattedReportDocument>(
-                    $"Failed to prepare work-order detail print output: {ex.Message}",
-                    ex
-                )
-            );
-        }
-    }
 
     public async Task<
         Model_Dao_Result<List<Model_Tool_MaterialAvailabilityCard>>
@@ -519,6 +208,54 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
         );
 
         return Model_Dao_Result_Factory.Success(cards);
+    }
+
+    /// <summary>
+    /// Builds the transaction sheet as a document the shared preview can show, with the skids and packages
+    /// received for the given dates.
+    /// </summary>
+    /// <param name="cards">The parts on the board.</param>
+    /// <param name="locationId">The location the sheet is for.</param>
+    /// <param name="receiptStartDate">The first receipt date the counts cover.</param>
+    /// <param name="receiptEndDate">The last receipt date the counts cover.</param>
+    /// <returns>The document, ready for the preview.</returns>
+    public async Task<Model_Dao_Result<Model_PrintDocument>> FormatTransactionSheetForPrintAsync(
+        IReadOnlyList<Model_Tool_MaterialAvailabilityCard> cards,
+        string locationId,
+        DateTime? receiptStartDate = null,
+        DateTime? receiptEndDate = null
+    )
+    {
+        try
+        {
+            ArgumentNullException.ThrowIfNull(cards);
+
+            var (receiptStart, receiptEnd) = NormalizeReceiptDateRange(
+                receiptStartDate,
+                receiptEndDate
+            );
+            var receivedLabelCounts = await GetReceivedLabelCountsAsync(receiptStart, receiptEnd);
+            var document = Helper_Tool_MaterialAvailabilityPrintDocument.CreateTransactionSheet(
+                cards,
+                locationId,
+                receivedLabelCounts,
+                FormatReceiptDateRange(receiptStart, receiptEnd),
+                card => ResolveCardLocation(card, locationId)
+            );
+
+            return Model_Dao_Result_Factory.Success(document);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                $"Error building the material availability transaction sheet: {ex.Message}",
+                ex
+            );
+            return Model_Dao_Result_Factory.Failure<Model_PrintDocument>(
+                $"Failed to prepare the transaction sheet: {ex.Message}",
+                ex
+            );
+        }
     }
 
     public async Task<Model_Dao_Result<List<Model_FuzzySearchResult>>> FuzzySearchPartsAsync(

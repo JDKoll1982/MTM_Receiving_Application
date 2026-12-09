@@ -1,18 +1,22 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Net;
-using System.Text;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
-using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
-using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
+using MTM_Receiving_Application.Module_Shared.ViewModels;
 
 namespace MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 
@@ -24,15 +28,15 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
 {
     private readonly IService_Tool_DeliverySchedule _service;
+    private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+
+    /// <summary>The one result strip: it reports this page's prints and sends the last one again on request.</summary>
+    public ViewModel_Shared_PrintControl PrintControl { get; }
 
     /// <summary>
-    /// Set by the view code-behind to open a generated HTML report in the browser.
+    /// Set by the view's code-behind so a print can be parented to the window that asked for it.
     /// </summary>
-    public Func<Model_FormattedReportDocument, Task<Model_Dao_Result<bool>>>? RequestExportAsync
-    {
-        get;
-        set;
-    }
+    public Func<IntPtr>? GetWindowHandle { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDateRange))]
@@ -124,11 +128,23 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
         IService_Tool_DeliverySchedule service,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SharedPrintPreviewLauncher printPreviewLauncher
     )
         : base(errorHandler, logger, notificationService)
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
+        _printPreviewLauncher =
+            printPreviewLauncher
+            ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+
+        // The strip reports what this page prints, and its Print again re-sends the retained job.
+        PrintControl = ViewModel_Shared_PrintControl.ForSurface(
+            PrintTypeCatalog.NormalPrintPaperKey,
+            "This schedule",
+            _printPreviewLauncher,
+            printAction: PrintFromControlAsync
+        );
         ToolTitle = "Delivery Schedule";
         ToolDescription = "Review the receiving schedule by PO line with date, scope, and state filters.";
     }
@@ -203,103 +219,117 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
     }
 
     [RelayCommand]
-    private async Task ExportAsync()
+    private async Task PrintAsync()
     {
         try
         {
             if (Rows.Count == 0)
             {
-                ShowStatus("Nothing to export yet. Run a search first.", InfoBarSeverity.Warning);
+                ShowStatus("Nothing to print yet. Run a search first.", InfoBarSeverity.Warning);
                 return;
             }
 
-            if (RequestExportAsync is null)
-            {
-                ShowStatus("Export is unavailable in this context.", InfoBarSeverity.Warning);
-                return;
-            }
+            var request = new Model_PrintPreviewRequest(
+                BuildPrintDocument(),
+                PrintTypeCatalog.NormalPrintPaperKey,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            );
 
-            var document = BuildExportDocument();
-            var result = await RequestExportAsync(document);
-            if (!result.IsSuccess || !result.Data)
-            {
-                ShowStatus(result.ErrorMessage, InfoBarSeverity.Warning);
-                return;
-            }
+            // The strip reports this job and keeps the request, so Print again re-sends this document
+            // rather than re-running the search behind it (FR-057, FR-059).
+            var result = await PrintControl.SendAndReportAsync(request);
 
-            ShowStatus("Opened the Delivery Schedule HTML export in your browser.", InfoBarSeverity.Success);
+            ShowStatus(
+                Helper_SharedPrintResultText.Describe(result),
+                result.Outcome == Enum_PrintJobOutcome.Sent
+                    ? InfoBarSeverity.Success
+                    : InfoBarSeverity.Warning
+            );
         }
         catch (Exception ex)
         {
             _errorHandler.HandleException(
                 ex,
                 Enum_ErrorSeverity.Medium,
-                nameof(ExportAsync),
+                nameof(PrintAsync),
                 nameof(ViewModel_Tool_DeliverySchedule)
             );
         }
     }
 
-    private Model_FormattedReportDocument BuildExportDocument()
+    /// <summary>
+    /// The thirteen-column schedule as one table document. The columns are the ones the grid shows,
+    /// so a sheet cannot disagree with the screen, and the column choices in the preview let an
+    /// operator narrow a sheet that is too wide to read on the paper they have loaded.
+    /// </summary>
+    private Model_PrintDocument BuildPrintDocument()
     {
         var rangeLabel =
             FromDate is not null && ToDate is not null
                 ? $"{FromDate.Value.Date:MM/dd/yyyy} - {ToDate.Value.Date:MM/dd/yyyy}"
                 : "All dates";
 
-        var html = new StringBuilder();
-        html.AppendLine("<h1>Delivery Schedule</h1>");
-        html.AppendLine($"<p><strong>Date Range:</strong> {WebUtility.HtmlEncode(rangeLabel)}</p>");
-        html.AppendLine($"<p><strong>Rows:</strong> {Rows.Count}</p>");
-        html.AppendLine(
-            """
-            <style>
-                table { border-collapse: collapse; width: 100%; font-family: Segoe UI, sans-serif; font-size: 12px; }
-                th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; }
-                th { background: #e0e0e0; }
-                .num { text-align: right; }
-            </style>
-            """
-        );
-        html.AppendLine("<table>");
-        html.AppendLine("<thead><tr>");
-        html.AppendLine(
-            "<th>PO Number</th><th>Vendor</th><th>PO Desired</th><th>PO Promise</th>"
-                + "<th>Part Number</th><th class='num'>Order Qty</th><th class='num'>Received Qty</th>"
-                + "<th class='num'>Remaining Qty</th><th>Line Desired</th><th>Line Promise</th>"
-                + "<th>PO Status</th><th>Line Status</th><th>Received By</th>"
-        );
-        html.AppendLine("</tr></thead>");
-        html.AppendLine("<tbody>");
-
-        foreach (var row in Rows)
+        var blocks = new List<Model_PrintBlock>
         {
-            html.AppendLine("<tr>");
-            html.AppendLine($"<td>{WebUtility.HtmlEncode(row.PoNumber)}</td>");
-            html.AppendLine($"<td>{WebUtility.HtmlEncode(row.VendorName)}</td>");
-            html.AppendLine($"<td>{row.PoDesiredDateText}</td>");
-            html.AppendLine($"<td>{row.PoPromiseDateText}</td>");
-            html.AppendLine($"<td>{WebUtility.HtmlEncode(row.PartNumber)}</td>");
-            html.AppendLine($"<td class='num'>{row.OrderQtyText}</td>");
-            html.AppendLine($"<td class='num'>{row.ReceivedQtyText}</td>");
-            html.AppendLine($"<td class='num'>{row.RemainingQtyText}</td>");
-            html.AppendLine($"<td>{row.LineDesiredDateText}</td>");
-            html.AppendLine($"<td>{row.LinePromiseDateText}</td>");
-            html.AppendLine($"<td>{WebUtility.HtmlEncode(row.PoStatus)}</td>");
-            html.AppendLine($"<td>{WebUtility.HtmlEncode(row.LineStatus)}</td>");
-            html.AppendLine($"<td>{WebUtility.HtmlEncode(row.ReceivedBy)}</td>");
-            html.AppendLine("</tr>");
-        }
-
-        html.AppendLine("</tbody></table>");
-
-        return new Model_FormattedReportDocument
-        {
-            DocumentTitle = "Delivery Schedule",
-            HtmlFragment = html.ToString(),
-            PageCss =
-                "@page { margin: 0.4in; } body { font-family: Segoe UI, sans-serif; }",
+            new(
+                Enum_PrintBlockKind.Text,
+                Text: "Delivery Schedule",
+                Style: Enum_PrintTextStyle.Title
+            ),
+            new(
+                Enum_PrintBlockKind.Text,
+                Text: $"Date Range: {rangeLabel} · Rows: {Rows.Count}",
+                Style: Enum_PrintTextStyle.Subtitle
+            ),
+            new(
+                Enum_PrintBlockKind.Table,
+                Columns:
+                [
+                    new("po", "PO Number", 22f, false),
+                    new("vendor", "Vendor", 22f, false),
+                    new("poDesired", "PO Desired", 13f, false),
+                    new("poPromise", "PO Promise", 13f, false),
+                    new("part", "Part Number", 22f, false),
+                    new("orderQty", "Order Qty", 11f, true),
+                    new("receivedQty", "Received Qty", 12f, true),
+                    new("remainingQty", "Remaining Qty", 12f, true),
+                    new("lineDesired", "Line Desired", 13f, false),
+                    new("linePromise", "Line Promise", 13f, false),
+                    new("poStatus", "PO Status", 12f, false),
+                    new("lineStatus", "Line Status", 12f, false),
+                    new("receivedBy", "Received By", 12f, false),
+                ],
+                Rows: Rows.Select(row =>
+                        (IReadOnlyList<string>)
+                            [
+                                row.PoNumber,
+                                row.VendorName,
+                                row.PoDesiredDateText,
+                                row.PoPromiseDateText,
+                                row.PartNumber,
+                                row.OrderQtyText,
+                                row.ReceivedQtyText,
+                                row.RemainingQtyText,
+                                row.LineDesiredDateText,
+                                row.LinePromiseDateText,
+                                row.PoStatus,
+                                row.LineStatus,
+                                row.ReceivedBy,
+                            ]
+                    )
+                    .ToList()
+            ),
         };
+
+        return new Model_PrintDocument(
+            Enum_PrintDocumentKind.Table,
+            "Delivery Schedule",
+            PrintTypeCatalog.NormalPrintPaperKey,
+            Blocks: blocks,
+            // Thirteen columns cannot hold their values in portrait, so this report reads best
+            // sideways. A saved setup still wins (FR-007).
+            PreferLandscape: true
+        );
     }
 
     private Model_InforVisualDeliveryScheduleFilter BuildFilter()
@@ -342,5 +372,23 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
     )
     {
         Rows = new ObservableCollection<Model_Tool_DeliveryScheduleLine>(rows);
+    }
+
+    /// <summary>
+    /// Prints from the strip: the surface's own print action, so the one control is where an operator prints
+    /// from and the strip is where the outcome is read.
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    private async Task<Model_PrintJobResult> PrintFromControlAsync()
+    {
+        await PrintAsync();
+
+        return PrintControl.Result
+            ?? new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                Message = "Nothing was printed.",
+            };
     }
 }

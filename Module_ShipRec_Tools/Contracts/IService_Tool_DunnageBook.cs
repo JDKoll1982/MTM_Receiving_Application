@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 
 namespace MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
@@ -18,10 +19,10 @@ public interface IService_Tool_DunnageBook
     Task<Model_Dao_Result<List<Model_Tool_DunnageBook_TypeGroup>>> LoadDunnageGroupsAsync();
 
     /// <summary>
-    /// Builds an 8.5x11 portrait paged book document from the selected entries in
-    /// <paramref name="typeGroups"/>, honoring the cover page and table of contents options.
+    /// Builds an 8.5x11 portrait book document from the selected entries in
+    /// <paramref name="typeGroups"/>, honouring the cover page and table of contents options.
     /// </summary>
-    Task<Model_Dao_Result<Model_FormattedReportDocument>> BuildBookAsync(
+    Task<Model_Dao_Result<Model_PrintDocument>> BuildBookAsync(
         IReadOnlyList<Model_Tool_DunnageBook_TypeGroup> typeGroups,
         Model_Tool_DunnageBook_Config config
     );

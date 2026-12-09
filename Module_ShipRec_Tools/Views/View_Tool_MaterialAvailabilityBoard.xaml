@@ -576,11 +576,10 @@
                                 </Flyout>
                             </Button.Flyout>
                         </Button>
-                        <Button
+                        <sharedControls:Control_Shared_PrintControl
                             Grid.Column="5"
-                            Command="{x:Bind ViewModel.PrintCommand}"
-                            Content="Print"
-                            IsEnabled="{x:Bind ViewModel.HasCards, Mode=OneWay}" />
+                            VerticalAlignment="Center"
+                            ViewModel="{x:Bind ViewModel.PrintControl}" />
                         <TextBlock
                             Grid.Column="6"
                             VerticalAlignment="Center"
