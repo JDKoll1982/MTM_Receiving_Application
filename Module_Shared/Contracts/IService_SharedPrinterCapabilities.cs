@@ -34,10 +34,11 @@ public interface IService_SharedPrinterCapabilities
 
     /// <summary>
     /// Applies a setup to one job's own settings and nothing else, so the printer's saved defaults are
-    /// never written.
+    /// never written. A saved paper, tray or driver block the printer no longer offers is skipped rather
+    /// than failing the job; the preview has already reported it to the operator.
     /// </summary>
     /// <param name="document">The document about to be printed.</param>
     /// <param name="setup">The setup to apply.</param>
-    /// <returns><c>true</c> when the whole setup applied; <c>false</c> when any part of it did not.</returns>
+    /// <returns><c>true</c> when the printer can take the job; <c>false</c> when it is not installed.</returns>
     bool ApplyToJob(PrintDocument document, Model_PrintSetup setup);
 }

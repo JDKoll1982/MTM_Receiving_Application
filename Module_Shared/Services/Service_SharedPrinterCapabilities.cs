@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing.Printing;
+using System.Linq;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
@@ -160,27 +161,26 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
 
         if (capabilities is { IsValid: true } && printerName is not null)
         {
-            if (
-                !string.IsNullOrWhiteSpace(setup.PaperName)
-                && !Offers(capabilities.PaperSizes, setup.PaperName)
-            )
-            {
-                failing.Add(PaperSettingName);
-            }
-
-            if (
-                definition.UsesTray
-                && !string.IsNullOrWhiteSpace(setup.PaperSourceName)
-                && !Offers(capabilities.PaperSources, setup.PaperSourceName)
-            )
-            {
-                failing.Add(TraySettingName);
-            }
-
             var probe = CreateSettings(printerName);
 
             if (probe is not null)
             {
+                // The driver rarely spells a paper the way a person does: the same Letter sheet can be
+                // "Letter" or "8 1/2x11", so the setup is matched the same way the job applies it.
+                if (!string.IsNullOrWhiteSpace(setup.PaperName) && ResolvePaper(probe, setup) is null)
+                {
+                    failing.Add(PaperSettingName);
+                }
+
+                if (
+                    definition.UsesTray
+                    && !string.IsNullOrWhiteSpace(setup.PaperSourceName)
+                    && ResolvePaperSource(probe, setup) is null
+                )
+                {
+                    failing.Add(TraySettingName);
+                }
+
                 if (setup.Landscape && probe.LandscapeAngle == 0)
                 {
                     failing.Add(OrientationSettingName);
@@ -248,11 +248,21 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
                 return false;
             }
 
+            // A driver block that cannot be re-applied is dropped rather than failing the job: the paper,
+            // tray and rotation below still describe the page, and the preview already told the operator
+            // which saved setting no longer fits (FR-008, FR-062).
             var devMode = setup.GetDevMode();
 
-            if (devMode is { Length: > 0 } && !Helper_PrinterDevMode.TryApply(settings, devMode))
+            if (devMode is { Length: > 0 })
             {
-                return false;
+                try
+                {
+                    Helper_PrinterDevMode.TryApply(settings, devMode);
+                }
+                catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)
+                {
+                    // The printer's own defaults stand in for a block this driver will not take.
+                }
             }
 
             settings.Copies = (short)setup.ResolveCopies();
@@ -262,29 +272,25 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
 
             if (!string.IsNullOrWhiteSpace(setup.PaperName))
             {
-                var paper = ResolvePaper(settings, setup.PaperName);
+                var paper = ResolvePaper(settings, setup);
 
-                if (paper is null)
+                if (paper is not null)
                 {
-                    return false;
+                    pageSettings.PaperSize = paper;
+
+                    // Setting the paper can put the orientation back, so the rotation is set again.
+                    pageSettings.Landscape = setup.Landscape;
                 }
-
-                pageSettings.PaperSize = paper;
-
-                // Setting the paper can put the orientation back, so the rotation is set again.
-                pageSettings.Landscape = setup.Landscape;
             }
 
             if (!string.IsNullOrWhiteSpace(setup.PaperSourceName))
             {
-                var source = ResolvePaperSource(settings, setup.PaperSourceName);
+                var source = ResolvePaperSource(settings, setup);
 
-                if (source is null)
+                if (source is not null)
                 {
-                    return false;
+                    pageSettings.PaperSource = source;
                 }
-
-                pageSettings.PaperSource = source;
             }
 
             // Colour is a job setting rather than a driver one, so it is set last and always
@@ -313,50 +319,11 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
         }
     }
 
-    private static bool Offers(IReadOnlyList<string> offered, string wanted)
-    {
-        var wantedTrimmed = wanted.Trim();
+    private static PaperSize? ResolvePaper(PrinterSettings settings, Model_PrintSetup setup) =>
+        Helper_PrinterMediaMatch.FindPaper(settings.PaperSizes.Cast<PaperSize>(), setup);
 
-        foreach (var candidate in offered)
-        {
-            if (string.Equals(candidate.Trim(), wantedTrimmed, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static PaperSize? ResolvePaper(PrinterSettings settings, string paperName)
-    {
-        var wanted = paperName.Trim();
-
-        foreach (PaperSize candidate in settings.PaperSizes)
-        {
-            if (string.Equals(candidate.PaperName.Trim(), wanted, StringComparison.OrdinalIgnoreCase))
-            {
-                return candidate;
-            }
-        }
-
-        return null;
-    }
-
-    private static PaperSource? ResolvePaperSource(PrinterSettings settings, string sourceName)
-    {
-        var wanted = sourceName.Trim();
-
-        foreach (PaperSource candidate in settings.PaperSources)
-        {
-            if (string.Equals(candidate.SourceName.Trim(), wanted, StringComparison.OrdinalIgnoreCase))
-            {
-                return candidate;
-            }
-        }
-
-        return null;
-    }
+    private static PaperSource? ResolvePaperSource(PrinterSettings settings, Model_PrintSetup setup) =>
+        Helper_PrinterMediaMatch.FindSource(settings.PaperSources.Cast<PaperSource>(), setup);
 
     private static Model_PrinterCapabilities Invalid(string printerName) =>
         new(printerName, false, Array.Empty<string>(), Array.Empty<string>(), false);
