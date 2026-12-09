@@ -4,16 +4,241 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 18-81: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
-  - Line 82-114: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
-  - Line 115-139: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
-  - Line 140-150: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
-  - Line 151-162: ## 2026-12-08 - Shared print stack
-  - Line 171-176: ## 2026-12-04 - Shared date range controls
+  - Line 33-52: ## 2026-12-09 - The print control is a window with one Close button
+  - Line 54-71: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
+  - Line 73-93: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
+  - Line 95-114: ## 2026-12-10 - The saved-label control reads like a table, not a form
+  - Line 116-135: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
+  - Line 137-151: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
+  - Line 153-169: ## 2026-12-09 - One control prints labels already saved on a label data table
+  - Line 171-192: ## 2026-12-09 - The preview shows the whole sheet, on paper
+  - Line 194-209: ## 2026-12-09 - The master label dialog filters by the shared date flyout
+  - Line 211-241: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
+  - Line 243-311: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
+  - Line 313-344: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
+  - Line 346-369: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
+  - Line 371-380: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
+  - Line 382-392: ## 2026-12-08 - Shared print stack
+  - Line 394-400: ## 2026-12-07 - Shared master label dialog
+  - Line 402-406: ## 2026-12-04 - Shared date range controls
+  - Line 408-412: ## 2026-12-01 - Private field naming
+  - Line 414-418: ## 2026-12-01 - File-scoped namespaces
+  - Line 420-425: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
+  - Line 427-442: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-09 - The print control is a window with one Close button
+
+- **The control is a page in its own window.** `View_Shared_PrintSavedLabelsDialog` is now a plain window
+  hosting `View_Shared_PrintSavedLabelsPage`, instead of a `WindowedContentDialog`. That host drew its own
+  command bar under the page, so the footer's Close and a second, larger Close sat one above the other; the
+  page's Close is the only one now, and it closes the window because the page raises `CloseRequested` when
+  the view model's completion task finishes.
+- **A window is built per press.** A window cannot be shown twice, so the surfaces take a
+  `Func<View_Shared_PrintSavedLabelsDialog>` from the container and build a fresh window, with a fresh view
+  model, each time the control is opened. Receiving, Dunnage and Volvo all follow that.
+- **The wait has a progress bar.** Preparing the pages before the preview opens takes a moment, so the
+  control now says what it is doing under an indeterminate `ProgressBar`: reading the saved rows, or
+  "Preparing N row(s) on the normal label. The preview opens when the pages are ready…". The bar is the
+  control's `IsBusy`, and both print buttons are held while it shows, so a second press cannot start a
+  second job.
+- Files: `Views/View_Shared_PrintSavedLabelsPage.xaml(.cs)`, `Views/View_Shared_PrintSavedLabelsDialog.cs`,
+  `ViewModels/ViewModel_Shared_PrintSavedLabels.cs`, `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`,
+  `ViewModel_Receiving_Workflow`, `ViewModel_Dunnage_WorkFlowViewModel`, `ViewModel_Volvo_ShipmentEntry`.
+- Tests: the print work running with the control busy and saying what it prepares; the convention guards
+  cover the new page markup.
+
+## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
+
+- **A spooled job closes the preview.** `ViewModel_Shared_PrintPreview.PrintAsync` dismisses the window as
+  soon as the launcher reports the job sent; a send that failed keeps the window open on the reason with the
+  same button as a second attempt, so a refused printer is still fixable where it failed. The outcome is
+  recorded in the job log either way, which is what the strip used to be for.
+- **A row can say its label needs a lot code.** `Model_PrintSavedLabelRow.RequiresLotCode` lets a module flag
+  the rows whose lot carries a marking. When at least one ticked row is flagged, the shared control shows a
+  **Lot Code Cards** action in its footer and hides it again when the last such row is cleared, so a run of
+  unmarked parts never sees it.
+- **The module supplies the window.** `InitializeAsync` and `ShowAsync` take an optional
+  `showLotCodeCards` delegate; the control knows nothing about cards beyond handing over the ticked rows, and
+  a module that passes nothing shows no button at all.
+- Files: `ViewModels/ViewModel_Shared_PrintPreview.cs`, `ViewModels/ViewModel_Shared_PrintSavedLabels.cs`,
+  `Models/Printing/Model_PrintSavedLabelRow.cs`, `Views/View_Shared_PrintSavedLabelsDialog.xaml(.cs)`,
+  `Settings/LabelCatalog.cs` (the card sheet's label entry).
+- Tests: the preview closing on a sent job and staying open on a failed one, and the cards action appearing
+  only for a ticked row that needs one.
+
+## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
+
+- **The header names the job and the build.** The title sits with the application version beside it, and one
+  line under it names where the job goes — printer, paper, orientation, copies — with the page count left to
+  the pager, which is the only place it is step-able. `Helper_SharedPrintJobSummaryText.DescribeDestination`
+  renders that line; `Describe` keeps its existing wording for every other surface.
+- **The toolbar is one card.** Printer, Greyscale, Pages, From and To, and **Print setup...** share a single
+  rounded surface, and the range boxes carry compact spinners so the span is adjustable without a keyboard.
+- **The page has a zoom that does something.** The slider sets `ZoomPercent` (25% … 400%) and the readout
+  says what it is; the page is then drawn at its own size times that zoom and the surface scrolls, while
+  **Fit to window** hands the size back to the surface. `PageDisplayWidth`/`PageDisplayHeight` turn the
+  raster's 150 dpi pixels back into the sheet's physical size first, so 100% is the sheet's real size.
+- **The notices take no room when they have nothing to say.** The printer warning, the table controls and
+  the outcome sentence sit in stacks whose collapsed children leave no gap, so a label job shows the header,
+  the toolbar, the sheet and the footer and nothing else.
+- Files: `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml(.cs)`,
+  `Module_Shared/ViewModels/ViewModel_Shared_PrintPreview.cs`,
+  `Module_Shared/Services/Service_SharedPrintPreviewLauncher.cs` (passes the application version),
+  `Module_Shared/Helpers/Helper_SharedPrintJobSummaryText.cs`.
+- Tests: the destination line with and without a paper, the zoom scaling the page and leaving fit-to-window,
+  the version line, and the fit toggle now asserting the page size it hands over.
+
+## 2026-12-10 - The saved-label control reads like a table, not a form
+
+- **The control opens as a page, not as a stack of fields.** A title with the module's name in a chip
+  beside it, a line saying what the list is for, then a toolbar card holding the two counts
+  (`3 saved row(s)`, `1 selected`), the **Show labels for the current user** switch, a search box that
+  narrows on label, part, location and PO, and **Refresh**. Rows draw as cards under a caption row, so
+  the columns line up and the quantity sits right-aligned where an operator looks for it.
+- **Select all and Deselect all are separate buttons** instead of one button that renamed itself, and the
+  two print buttons are named for the label they print rather than carrying a count. Both print buttons
+  and both selection buttons stay disabled while the list holds nothing.
+- Files: `Module_Shared/Views/View_Shared_PrintSavedLabelsDialog.xaml`,
+  `Module_Shared/ViewModels/ViewModel_Shared_PrintSavedLabels.cs`.
+- Tests: the search narrowing the list and clearing it again, and Select all / Deselect all driving the
+  selection count and the print buttons.
+- **The window threw before it drew.** The toolbar card's `Padding` named `SpacingDefault`, a double, where a
+  thickness belongs; the markup compiler cannot see a resource's type, so this compiled and threw
+  `XamlParseException` the first time the control was opened — which the operator saw as the app exiting with
+  no message. `ConventionGuardTests` now pairs `Padding`/`Margin` with a thickness token and every spacing
+  property with a spacing one, and the rows sit in a bounded `ScrollViewer` over an `ItemsControl` so the
+  table never asks a virtualising list to lay out against an unbounded height.
+
+## 2026-12-09 - Print Saved Labels lights up only when there is something to print
+
+- **The buttons are disabled while the table they read is empty.** Receiving and Dunnage fill the shell
+  slot from the same `CanClearLabelData` the Clear Label Data button uses (which is
+  `HasActiveLabelDataAsync()`, refreshed with the step and after a save or clear), minus the Shift-click
+  behaviour; Volvo's page button rides `HasActiveQueueRows` through its command's `CanExecute`. The two
+  buttons can no longer disagree about whether the queue holds rows.
+- **The control lists the signed-in operator's rows by default.** `ViewModel_Shared_PrintSavedLabels` gained
+  a **Show labels for the current user** switch, on by default, which filters the loaded rows by operator;
+  turning it off lists every operator's rows. The choice is kept per operator as
+  `Printing.PrintSavedLabels.CurrentOperatorOnly` (Bool, default `true`), so it survives the next visit, and
+  the switch is hidden from an operator-less preview. Filtering replaces the collection instance and keeps
+  each row's tick, so the list redraws once.
+- Files: `Module_Shared/ViewModels/ViewModel_Shared_PrintSavedLabels.cs`,
+  `Module_Shared/Models/Printing/Model_PrintSavedLabelRowViewModel.cs`,
+  `Module_Shared/Views/View_Shared_PrintSavedLabelsDialog.xaml`,
+  `Module_Settings.Core/Defaults/settings.manifest.json`, `ViewModel_Receiving_Workflow`,
+  `ViewModel_Dunnage_WorkFlowViewModel.ShellActions`, `ViewModel_Volvo_ShipmentEntry` and its page.
+- Tests: the filter on and off, the default when nothing is stored, the stored value being opened on, and
+  the switch being written back for the operator.
+
+## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
+
+- **The shell checks the print setups once at startup.** `IService_SharedPrintSetupReadiness` reads every
+  print type's saved setup for the signed-in operator and names the ones with no printer; a store that
+  cannot be read counts as unconfigured, because the print would fail for the same reason.
+- **The operator is told, then taken to Printing settings.** On the first activation `MainWindow` shows
+  "Printers are not configured", listing the missing print types, with a single **OK**; acknowledging it
+  enters settings mode on `View_Settings_Printing`, so the fix is in front of them instead of being
+  discovered when the first label fails to print (FR-006, FR-041). Nothing is shown when every print type
+  has a printer.
+- Files: `Module_Shared/Contracts/IService_SharedPrintSetupReadiness.cs`,
+  `Module_Shared/Services/Service_SharedPrintSetupReadiness.cs`, `MainWindow.xaml.cs`,
+  `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`.
+- Tests: `Service_SharedPrintSetupReadinessTests` (nothing configured, everything configured, only some
+  missing, and an unreadable store).
+
+## 2026-12-09 - One control prints labels already saved on a label data table
+
+- **`View_Shared_PrintSavedLabelsDialog`** (with `ViewModel_Shared_PrintSavedLabels`) is the one control for
+  a module's saved label rows: it lists them, ticks the ones to send, and offers **Print Normal Label** and
+  **Print Mini Label** — the second hidden for a module without a miniature tag (Volvo). The module supplies
+  the rows and the print itself, so the shared code never knows what a dunnage, receiving or Volvo tag is.
+- **The shell action bar gained a Print Saved Labels position**
+  (`Model_ShellActionBarState.PrintSavedLabels`, projected by `ViewModel_Shared_ShellActionBar`, drawn by
+  `MainWindow`) that sits immediately left of Print Master Label. Receiving and Dunnage fill it; Volvo has
+  the same button on its shipment page.
+- Files: `Module_Shared/Models/Printing/Model_PrintSavedLabelRow.cs` and its row view model,
+  `Module_Shared/ViewModels/ViewModel_Shared_PrintSavedLabels.cs`,
+  `Module_Shared/Views/View_Shared_PrintSavedLabelsDialog.xaml` and its code-behind,
+  `Module_Core/Models/UI/Model_ShellActionBarState.cs`, `MainWindow.xaml`,
+  `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests` (listing, select-all, only ticked rows sent, mini flag
+  passed through, nothing sent with nothing ticked, mini hidden for Volvo).
+
+## 2026-12-09 - The preview shows the whole sheet, on paper
+
+- **The preview window was showing one corner of a 6599-pixel-wide image.** `View_Shared_PrintPreviewWindow`
+  converted the page with `new Bitmap(page)`. A preview page is a metafile recorded in the printer's device
+  pixels — Letter at 600 dpi is 6599 x 5112 — and its resolution becomes 96 once it is a bitmap, so WinUI
+  took those as device-independent pixels. Inside a `ScrollViewer` with auto scrolling the image is measured
+  at its natural size, `Stretch=Uniform` has nothing to fit, and the operator saw the top-left corner of the
+  page (the logo, part of one blue letter) with no paper under it, because a metafile replays transparent.
+- **`Helper_PreviewPageImage` rasterises the page for a screen.** It sizes the bitmap from the page's
+  physical size (`Width / HorizontalResolution`) at 150 dpi, holds the long edge under 4000 px, paints the
+  paper white and draws the metafile into the whole sheet, so the preview looks like the page the printer
+  receives rather than a frame around a corner of it.
+- **`Fit to window` now fits.** A `ScrollViewer` that keeps auto scrolling hands its content infinite room,
+  so `Uniform` never shrank anything. The view model exposes `PageScrollMode` and
+  `PageScrollBarVisibility`: scrolling is off while the page is fitted, and on when it is shown at its own
+  size.
+- Files: `Module_Shared/Helpers/Helper_PreviewPageImage.cs` (new),
+  `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml` and its code-behind,
+  `Module_Shared/ViewModels/ViewModel_Shared_PrintPreview.cs`.
+- Tests: page size follows the sheet rather than the driver's pixels, a very large sheet is held under the
+  pixel cap, the rendered image is the sheet's size, the paper is opaque white, and content keeps the place
+  the page put it.
+
+## 2026-12-09 - The master label dialog filters by the shared date flyout
+
+- **Print Master Label no longer holds two bare date pickers.** The filter row opens
+  `Control_Shared_DateRangeFlyout` from a button that names the range it is showing
+  (`ViewModel_Shared_MasterLabelDialog.DateRangeText`), so the dialog matches every other date filter in
+  the app and a later change to the shared body reaches it too. The shared control already lived in
+  `Module_Shared/Views/Controls`; this dialog now draws its range with it instead of two pickers of its
+  own.
+- **The dialog's surface is a `ContentTemplate`, so the flyout is not a field in code-behind.** The
+  button hands the flyout it opened over on `Click`, and the flyout's `Applied` action closes it and
+  reloads the part suggestions — what the old per-picker `DateChanged` handler did. The old handler took
+  a `CalendarDatePicker`; the filter itself still follows `FilterFrom`/`FilterTo` as before.
+- Files: `Module_Shared/Views/View_Shared_MasterLabelDialog.xaml` and its code-behind,
+  `Module_Shared/ViewModels/ViewModel_Shared_MasterLabelDialog.cs`.
+- Tests: `DateRangeText` names both ends of a chosen range, says `Any date` while an end is missing, and
+  notifies the button when an end changes.
+
+## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
+
+- **A driver's own spelling of a paper is now matched.** The receiving printer reports its Letter sheet
+  as `8 1/2x11`, while the setup names `Letter`, so `ApplyToJob` found no paper, returned false, and the
+  caller raised `InvalidOperationException: The saved setup for '\\mtmanu-dc01\Receiving Printer Expo'
+  could not be applied.` The Print button reported the failure and Preview never rendered a page.
+  Paper and tray matching now lives in `Helper_PrinterMediaMatch`: a name is matched as written, then as
+  the standard size that name refers to, then by the page dimensions the setup carries, and a tray is
+  matched by name or by the driver's number. `Resolve` uses the same matching, so the validator no longer
+  refuses a setup whose paper is simply named differently.
+- **A saved driver block, paper or tray the printer will not take is skipped, not fatal.** `ApplyToJob`
+  now returns false only when the printer is not installed. A block that will not re-apply, or a paper or
+  tray the queue no longer offers, is left to the printer's defaults; the preview has already told the
+  operator which saved setting no longer fits (FR-062). The three callers that turned false into an
+  exception now name the missing printer instead of the setup.
+- **`Preview` on a surface that prints itself no longer does nothing.**
+  `ViewModel_Shared_PrintControl.ShowPreviewAsync` returned silently when the surface had a launcher but
+  built no request, which is the shape `ForSurface` creates (the report surfaces). It now runs that
+  surface's own print action, which already opens the one preview, so Preview and Print show the same
+  pages and nothing is sent until the operator presses Print (FR-001, FR-002).
+- Files: `Module_Shared/Helpers/Helper_PrinterMediaMatch.cs` (new),
+  `Module_Shared/Services/Service_SharedPrinterCapabilities.cs`,
+  `Module_Shared/Contracts/IService_SharedPrinterCapabilities.cs`,
+  `Module_Shared/ViewModels/ViewModel_Shared_PrintControl.cs`,
+  `Module_Shared/Services/Service_SharedPrintPreviewLauncher.cs`,
+  `Module_Shared/Services/Service_SharedPrintTestPage.cs`,
+  `Module_LabelPrinting/Services/Service_LabelPrinting.cs`.
+- Tests: `Helper_PrinterMediaMatchTests` (paper found by the driver's spelling, by the name ignoring
+  spacing, by preference for the named paper, not found when the page is not offered, unnamed padded
+  entries ignored; tray found by name ignoring spacing, not found when not offered or unnamed) and the
+  `PrintControl` preview-fallback case.
 
 ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
 
@@ -197,7 +422,8 @@
 - Added `Model_SharedLookupPrefixPaddingRule.ParseMany`, the single reader of the stored part-number padding rules. It replaces three view-level copies across Receiving and Scanner.
 - Added `Model_SharedLookupValidationResult.CanonicalValue`, the "resolved unless blank, else formatted, trimmed" rule the lookup controls had duplicated.
 - Source: `convention-violations.json` rule `mvvm.thin-codebehind`, applied by spec `012-convention-codebehind-thinning`.
-
+
+
 ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
 
 - `xaml.spacing-scale`: 30 finding(s) resolved.
@@ -213,3 +439,4 @@
   value, or a colour literal.
 - See `Documentation/AI-Handoff/Guardrails.md` in this module for the do and do-not list, and
   `docs/development/Application-Conventions.md` for the reasoning.
+
