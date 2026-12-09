@@ -5,6 +5,8 @@ using System.Drawing.Printing;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
+using MTM_Receiving_Application.Infrastructure.Configuration;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
@@ -38,6 +40,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_LoggingUtility _logger;
     private readonly IService_SharedPrintExcelExporter? _exporter;
+    private readonly IOptions<ApplicationSettings>? _applicationSettings;
 
     /// <summary>
     /// Creates the launcher.
@@ -49,6 +52,9 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     /// <param name="sessionManager">The session, which names the operator.</param>
     /// <param name="logger">The application log.</param>
     /// <param name="exporter">What writes a table job's workbook, when the preview offers it.</param>
+    /// <param name="applicationSettings">
+    /// The application's own settings, for the version the preview states beside its title.
+    /// </param>
     public Service_SharedPrintPreviewLauncher(
         IService_SharedPrintSettings settings,
         IService_SharedPrinterCapabilities capabilities,
@@ -56,7 +62,8 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         Service_SharedPrintJobLogger jobLogger,
         IService_UserSessionManager sessionManager,
         IService_LoggingUtility logger,
-        IService_SharedPrintExcelExporter? exporter = null
+        IService_SharedPrintExcelExporter? exporter = null,
+        IOptions<ApplicationSettings>? applicationSettings = null
     )
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -66,6 +73,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _exporter = exporter;
+        _applicationSettings = applicationSettings;
     }
 
     /// <inheritdoc />
@@ -310,7 +318,8 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             _capabilities.GetInstalledPrinters(),
             _exporter,
             printerRefusal?.Message,
-            request.OwnerWindowHandle
+            request.OwnerWindowHandle,
+            _applicationSettings?.Value.Version
         );
 
         viewModel.Rerender = changed =>
@@ -441,7 +450,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         if (!_capabilities.ApplyToJob(printDocument, setup))
         {
             throw new InvalidOperationException(
-                $"The saved setup for '{setup.PrinterName}' could not be applied."
+                $"The printer '{setup.PrinterName}' is not installed on this machine, so the job could not be prepared."
             );
         }
 

@@ -129,7 +129,7 @@ public sealed class Service_SharedPrintTestPage : IService_SharedPrintTestPage
                     if (!_capabilities.ApplyToJob(printDocument, setup))
                     {
                         throw new InvalidOperationException(
-                            $"The saved setup for '{setup.PrinterName}' could not be applied."
+                            $"The printer '{setup.PrinterName}' is not installed on this machine, so the test page could not be prepared."
                         );
                     }
 

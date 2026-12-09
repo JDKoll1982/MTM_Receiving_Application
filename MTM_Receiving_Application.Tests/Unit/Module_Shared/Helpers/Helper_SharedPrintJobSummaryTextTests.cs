@@ -63,4 +63,31 @@ public sealed class Helper_SharedPrintJobSummaryTextTests
             .Should()
             .Contain("no printer chosen");
     }
+
+    [Fact]
+    public void DescribeDestination_ShouldLeaveTheCountOut_WhenTheSurfaceStatesItSeparately()
+    {
+        Helper_SharedPrintJobSummaryText
+            .DescribeDestination(
+                new Model_PrintJobSummary
+                {
+                    Count = 2,
+                    PrinterName = "\\\\mtmanu-dc01\\Receiving Printer Expo",
+                    PaperName = "Letter",
+                    Landscape = true,
+                    Copies = 1,
+                }
+            )
+            .Should()
+            .Be("\\\\mtmanu-dc01\\Receiving Printer Expo · Letter · Landscape · 1 copy");
+    }
+
+    [Fact]
+    public void DescribeDestination_ShouldNamePortraitAndTheOwnPaper_WhenNothingElseIsChosen()
+    {
+        Helper_SharedPrintJobSummaryText
+            .DescribeDestination(new Model_PrintJobSummary { Count = 1, PrinterName = "Zebra" })
+            .Should()
+            .Be("Zebra · printer's own paper · Portrait · 1 copy");
+    }
 }

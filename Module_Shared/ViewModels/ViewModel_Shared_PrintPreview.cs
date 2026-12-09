@@ -63,6 +63,10 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// whatever printer is usable, says this, and holds Print until the operator fixes it (FR-006, FR-062).
     /// </param>
     /// <param name="ownerWindowHandle">The window the preview belongs to, which it centres itself on (FR-015).</param>
+    /// <param name="applicationVersion">
+    /// The application's own version, shown beside the title so an operator reporting a printing problem can
+    /// say which build they saw it in.
+    /// </param>
     public ViewModel_Shared_PrintPreview(
         IReadOnlyList<Image> pages,
         Model_PrintDocument document,
@@ -71,7 +75,8 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         IReadOnlyList<string>? printers = null,
         IService_SharedPrintExcelExporter? exporter = null,
         string? printerRefusal = null,
-        IntPtr ownerWindowHandle = default
+        IntPtr ownerWindowHandle = default,
+        string? applicationVersion = null
     )
     {
         ArgumentNullException.ThrowIfNull(pages);
@@ -90,6 +95,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         };
 
         Title = document.Title;
+        AppVersion = applicationVersion ?? string.Empty;
         PrintType = PrintTypeCatalog.Get(document.PrintTypeKey);
         _printersKnown = printers is not null;
         PrinterNames = printers ?? [];
@@ -133,6 +139,22 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     /// <summary>The document's title, shown in the window title and the summary.</summary>
     public string Title { get; }
+
+    /// <summary>The application's own version, as the header states it, or empty when it was not supplied.</summary>
+    public string AppVersion { get; }
+
+    /// <summary>
+    /// The version line beside the title, or empty so the header shows the title alone when the caller did
+    /// not say which build this is.
+    /// </summary>
+    public string VersionText =>
+        string.IsNullOrWhiteSpace(AppVersion) ? string.Empty : $"ver {AppVersion}";
+
+    /// <summary>Whether there is a version to show beside the title.</summary>
+    public Microsoft.UI.Xaml.Visibility VersionVisibility =>
+        string.IsNullOrWhiteSpace(VersionText)
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
 
     /// <summary>The window the preview belongs to, which it centres itself on (FR-015).</summary>
     public IntPtr OwnerWindowHandle { get; }
@@ -386,9 +408,25 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     [ObservableProperty]
     private string _summaryText = string.Empty;
 
+    /// <summary>
+    /// Where the job goes and in what form — printer, paper, orientation, copies — for the header line
+    /// under the title, which states the page count in the pager instead.
+    /// </summary>
+    [ObservableProperty]
+    private string _destinationText = string.Empty;
+
     /// <summary>The sentence the strip shows once the job is sent.</summary>
     [ObservableProperty]
     private string _resultText = string.Empty;
+
+    /// <summary>Whether there is an outcome to read, so the strip takes no room before a job is sent.</summary>
+    public Microsoft.UI.Xaml.Visibility ResultTextVisibility =>
+        string.IsNullOrWhiteSpace(ResultText)
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
+
+    partial void OnResultTextChanged(string value) =>
+        OnPropertyChanged(nameof(ResultTextVisibility));
 
     /// <summary>
     /// The table-shaping controls are absent until their view model exists; this type decides whether
@@ -491,11 +529,96 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// <summary>True when the operator pressed Print rather than closing the window.</summary>
     public bool WasPrinted { get; private set; }
 
-    /// <summary>Fit to window, or the page at its own size.</summary>
-    public Microsoft.UI.Xaml.Media.Stretch StretchMode =>
-        IsFitToWindow ? Microsoft.UI.Xaml.Media.Stretch.Uniform : Microsoft.UI.Xaml.Media.Stretch.None;
+    /// <summary>The lowest zoom the window offers, in percent.</summary>
+    public const double MinimumZoomPercent = 25;
 
-    partial void OnIsFitToWindowChanged(bool value) => OnPropertyChanged(nameof(StretchMode));
+    /// <summary>The highest zoom the window offers, in percent.</summary>
+    public const double MaximumZoomPercent = 400;
+
+    /// <summary>What 100% means: the page at the size it would cover on a 96 dpi screen.</summary>
+    private const double ScreenDotsPerInch = 96d;
+
+    /// <summary>
+    /// How large the page is drawn, as a percentage of the sheet's own size on screen. The slider sets it,
+    /// and setting it takes the page off <see cref="IsFitToWindow"/>, because the operator has just said how
+    /// big they want it.
+    /// </summary>
+    [ObservableProperty]
+    private double _zoomPercent = 100;
+
+    /// <summary>The zoom, as the readout beside the slider words it.</summary>
+    public string ZoomPercentText => $"{ZoomPercent:0}%";
+
+    partial void OnZoomPercentChanged(double value)
+    {
+        OnPropertyChanged(nameof(ZoomPercentText));
+
+        if (IsFitToWindow)
+        {
+            IsFitToWindow = false;
+            return;
+        }
+
+        NotifyPageSizeChanged();
+    }
+
+    /// <summary>
+    /// The width the page is drawn at, in device-independent pixels, or <c>NaN</c> while it is fitted to the
+    /// window and the surface decides. A preview page is rasterised at
+    /// <see cref="Helper_PreviewPageImage.DefaultDotsPerInch"/>, so its pixels are turned back into the
+    /// sheet's own size before the zoom is applied.
+    /// </summary>
+    public double PageDisplayWidth => PageDisplaySize(horizontal: true);
+
+    /// <summary>The height the page is drawn at, on the same rule as <see cref="PageDisplayWidth"/>.</summary>
+    public double PageDisplayHeight => PageDisplaySize(horizontal: false);
+
+    private double PageDisplaySize(bool horizontal)
+    {
+        if (IsFitToWindow || RawPage is not { } page)
+        {
+            return double.NaN;
+        }
+
+        var pixels = horizontal ? page.Width : page.Height;
+        var dots = horizontal ? page.HorizontalResolution : page.VerticalResolution;
+
+        if (dots <= 0)
+        {
+            dots = Helper_PreviewPageImage.DefaultDotsPerInch;
+        }
+
+        return pixels / dots * ScreenDotsPerInch * (ZoomPercent / 100d);
+    }
+
+    private void NotifyPageSizeChanged()
+    {
+        OnPropertyChanged(nameof(PageDisplayWidth));
+        OnPropertyChanged(nameof(PageDisplayHeight));
+    }
+
+    /// <summary>
+    /// How the page surface scrolls. Fitting the page to the window means the surface must hand the page
+    /// the window's own size, so scrolling is off while it is fitted; at the size the zoom asks for the page
+    /// can be larger than the window and scrolls.
+    /// </summary>
+    public Microsoft.UI.Xaml.Controls.ScrollMode PageScrollMode =>
+        IsFitToWindow
+            ? Microsoft.UI.Xaml.Controls.ScrollMode.Disabled
+            : Microsoft.UI.Xaml.Controls.ScrollMode.Auto;
+
+    /// <summary>The scroll bars the page surface shows, matching <see cref="PageScrollMode"/>.</summary>
+    public Microsoft.UI.Xaml.Controls.ScrollBarVisibility PageScrollBarVisibility =>
+        IsFitToWindow
+            ? Microsoft.UI.Xaml.Controls.ScrollBarVisibility.Disabled
+            : Microsoft.UI.Xaml.Controls.ScrollBarVisibility.Auto;
+
+    partial void OnIsFitToWindowChanged(bool value)
+    {
+        OnPropertyChanged(nameof(PageScrollMode));
+        OnPropertyChanged(nameof(PageScrollBarVisibility));
+        NotifyPageSizeChanged();
+    }
 
     /// <summary>Completes with whether the operator pressed Print.</summary>
     public Task<bool> Completion => _completion.Task;
@@ -514,6 +637,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         OnPropertyChanged(nameof(CanGoPrevious));
         OnPropertyChanged(nameof(CanGoNext));
         NotifyNavigationChanged();
+        NotifyPageSizeChanged();
     }
 
     /// <summary>
@@ -634,7 +758,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         PageRange.TryValidate(PageCount, out var reason) ? null : reason;
 
     /// <summary>
-    /// Records that the pages were sent, keeps the setup the operator used, and closes the window.
+    /// Records that the pages were sent, keeps the setup the operator used, and closes the window once the
+    /// job has reached the spooler. A job the printer refused leaves the window open with the reason, so the
+    /// same button is the second attempt.
     /// </summary>
     /// <returns>A task that completes when the setup has been kept.</returns>
     public async Task PrintAsync()
@@ -685,8 +811,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         {
             LastResult = await SendJob(PageRange);
 
-            // The window stays open on the outcome: the printer's name on success, or the reason and
-            // another attempt on failure (FR-011).
+            // A spooled job closes the window: the print is what the operator came for, and the outcome
+            // is recorded in the log. A job that did not go out keeps the window open on the reason and
+            // the same button as a second attempt (FR-011).
             ResultText = Helper_SharedPrintResultText.Describe(LastResult);
             WasPrinted = LastResult.Outcome == Enum_PrintJobOutcome.Sent;
         }
@@ -702,6 +829,11 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
             OnPropertyChanged(nameof(PrintButtonLabel));
             OnPropertyChanged(nameof(CloseButtonLabel));
             OnPropertyChanged(nameof(HasSent));
+        }
+
+        if (WasPrinted)
+        {
+            Dismiss();
         }
     }
 
@@ -736,6 +868,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         OnPropertyChanged(nameof(CanGoPrevious));
         OnPropertyChanged(nameof(CanGoNext));
         NotifyNavigationChanged();
+        NotifyPageSizeChanged();
         RefreshSummary();
     }
 
@@ -911,15 +1044,16 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     private void RefreshSummary()
     {
-        SummaryText = Helper_SharedPrintJobSummaryText.Describe(
-            new Model_PrintJobSummary
-            {
-                Count = PageCount,
-                PrinterName = _setup.PrinterName,
-                PaperName = _setup.PaperName,
-                Landscape = Landscape,
-                Copies = _setup.ResolveCopies(),
-            }
-        );
+        var summary = new Model_PrintJobSummary
+        {
+            Count = PageCount,
+            PrinterName = _setup.PrinterName,
+            PaperName = _setup.PaperName,
+            Landscape = Landscape,
+            Copies = _setup.ResolveCopies(),
+        };
+
+        SummaryText = Helper_SharedPrintJobSummaryText.Describe(summary);
+        DestinationText = Helper_SharedPrintJobSummaryText.DescribeDestination(summary);
     }
 }

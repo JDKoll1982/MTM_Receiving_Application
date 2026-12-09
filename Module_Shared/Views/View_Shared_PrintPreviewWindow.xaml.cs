@@ -5,6 +5,8 @@ using System.IO;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
+using MTM_Receiving_Application.Module_Core.Helpers.UI;
+using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using Windows.Storage.Streams;
 
@@ -25,6 +27,10 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 
         ViewModel = viewModel;
         InitializeComponent();
+
+        // The toolbar needs its width: the printer, the range and the setup action share one row, and the
+        // sheet below needs enough height to be read at fit-to-window.
+        this.SetWindowSize(1380, 720);
 
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         Closed += (_, _) => ViewModel.Dismiss();
@@ -62,7 +68,10 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 
         using var stream = new InMemoryRandomAccessStream();
 
-        using (var bitmap = new System.Drawing.Bitmap(page))
+        // The page arrives in the printer's device pixels (a Letter sheet at 600 dpi is 6599 pixels
+        // wide), so it is rasterised to a screen-sized image of the same sheet rather than shown as a
+        // corner of a gigantic one.
+        using (var bitmap = Helper_PreviewPageImage.Render(page))
         {
             bitmap.Save(stream.AsStreamForWrite(), ImageFormat.Png);
         }

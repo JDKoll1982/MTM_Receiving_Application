@@ -9,14 +9,14 @@ using Xunit;
 namespace MTM_Receiving_Application.Tests.Unit.Module_Shared.ViewModels;
 
 /// <summary>
-/// The preview reports the outcome where the operator can read it: it stays open until they dismiss it, so
-/// a sent job names its printer, a failed one shows the reason and can be tried again, and a machine with
-/// no printer says so before anything is pressed (FR-011, FR-006, spec Edge Cases).
+/// The preview reports the outcome where the operator can read it: a spooled job closes the window, a
+/// failed one stays open on the reason and can be tried again, and a machine with no printer says so before
+/// anything is pressed (FR-011, FR-006, spec Edge Cases).
 /// </summary>
 public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
 {
     [Fact]
-    public async Task PrintAsync_ShouldNameThePrinterAndStayOpen_WhenTheJobIsSent()
+    public async Task PrintAsync_ShouldCloseTheWindow_WhenTheJobIsSent()
     {
         var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview();
 
@@ -27,25 +27,11 @@ public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
 
         preview
             .Completion.IsCompleted.Should()
-            .BeFalse("the window stays open until the operator dismisses it");
+            .BeTrue("a spooled job is the end of the visit, so the window closes itself");
+        (await preview.Completion).Should().BeTrue("the job went out, so this is not a cancellation");
         preview.ResultText.Should().Contain("Receiving Printer");
         preview.HasSent.Should().BeTrue();
         preview.WasPrinted.Should().BeTrue();
-        preview.PrintButtonLabel.Should().Be("Close", "the same button now dismisses the window");
-    }
-
-    [Fact]
-    public async Task PrintAsync_ShouldCompleteAsPrinted_WhenTheOperatorDismissesASentJob()
-    {
-        var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview();
-
-        preview.SendJob = _ =>
-            Task.FromResult(Result(Enum_PrintJobOutcome.Sent, "Receiving Printer", message: null));
-
-        await preview.PrintAsync();
-        preview.Dismiss();
-
-        (await preview.Completion).Should().BeTrue("a job did go out, so the preview is not a cancellation");
     }
 
     [Fact]
@@ -89,7 +75,7 @@ public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
 
         attempts.Should().Be(2);
         preview.HasSent.Should().BeTrue();
-        preview.PrintButtonLabel.Should().Be("Close");
+        preview.Completion.IsCompleted.Should().BeTrue("the retry went out, so the window closed");
     }
 
     [Fact]

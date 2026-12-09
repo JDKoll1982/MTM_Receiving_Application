@@ -444,8 +444,21 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
 
     private async Task ShowPreviewAsync()
     {
-        if (_launcher is null || _buildRequest is null)
+        if (_launcher is null)
         {
+            return;
+        }
+
+        // A surface that prints through its own path already opens the one preview there — the report
+        // surfaces do — so its preview action is its print action: the same pages, and nothing leaves the
+        // machine until Print is pressed (FR-001, FR-002).
+        if (_buildRequest is null)
+        {
+            if (_printAction is not null)
+            {
+                ApplyResult(await _printAction(), request: null);
+            }
+
             return;
         }
 

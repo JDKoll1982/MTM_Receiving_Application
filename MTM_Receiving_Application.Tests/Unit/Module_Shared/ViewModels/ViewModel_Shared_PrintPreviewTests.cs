@@ -72,12 +72,30 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         var preview = CreatePreview();
 
         preview.IsFitToWindow.Should().BeTrue("fit to window is the default zoom");
-        preview.StretchMode.Should().Be(Microsoft.UI.Xaml.Media.Stretch.Uniform);
+        preview
+            .PageDisplayWidth.Should()
+            .Be(double.NaN, "a fitted page takes the size the surface gives it");
 
         preview.ToggleFitToWindowCommand.Execute(null);
 
         preview.IsFitToWindow.Should().BeFalse();
-        preview.StretchMode.Should().Be(Microsoft.UI.Xaml.Media.Stretch.None);
+        preview
+            .PageDisplayWidth.Should()
+            .BeApproximately(110d, 0.01d, "the page is drawn at its own size, 110 pixels at 96 dpi");
+        preview.PageDisplayHeight.Should().BeApproximately(85d, 0.01d);
+    }
+
+    [Fact]
+    public void ZoomPercent_ShouldScaleThePageAndLeaveFitToWindow_WhenTheSliderMoves()
+    {
+        var preview = CreatePreview();
+
+        preview.ZoomPercent = 200;
+
+        preview.IsFitToWindow.Should().BeFalse("choosing a zoom says how big the page should be");
+        preview.PageDisplayWidth.Should().BeApproximately(220d, 0.01d);
+        preview.PageDisplayHeight.Should().BeApproximately(170d, 0.01d);
+        preview.ZoomPercentText.Should().Be("200%");
     }
 
     [Fact]
@@ -132,6 +150,30 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         CreatePreview()
             .SummaryText.Should()
             .Be("3 pages · Receiving Printer · Letter · landscape · 1 copy");
+    }
+
+    [Fact]
+    public void DestinationText_ShouldNameThePrinterPaperOrientationAndCopies_WhenThePreviewOpens()
+    {
+        var preview = CreatePreview();
+
+        preview
+            .DestinationText.Should()
+            .Be("Receiving Printer · Letter · Landscape · 1 copy");
+        preview.VersionText.Should().BeEmpty("the caller did not say which build this is");
+    }
+
+    [Fact]
+    public void VersionText_ShouldStateTheBuild_WhenTheCallerSuppliesTheVersion()
+    {
+        var preview = new ViewModel_Shared_PrintPreview(
+            [new Bitmap(110, 85)],
+            new Model_PrintDocument(Enum_PrintDocumentKind.Label, "Receiving labels", PrintTypeCatalog.NormalLabelsKey, Pages: []),
+            new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter" },
+            applicationVersion: "6.0.0"
+        );
+
+        preview.VersionText.Should().Be("ver 6.0.0");
     }
 
     [Fact]
@@ -252,6 +294,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         for (var index = 0; index < pageCount; index++)
         {
             var bitmap = new Bitmap(110, 85);
+            bitmap.SetResolution(96, 96);
             using (var graphics = Graphics.FromImage(bitmap))
             {
                 graphics.Clear(Color.White);

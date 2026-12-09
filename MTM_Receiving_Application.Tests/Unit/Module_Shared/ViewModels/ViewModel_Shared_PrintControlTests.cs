@@ -52,6 +52,29 @@ public sealed class ViewModel_Shared_PrintControlTests
     }
 
     [Fact]
+    public async Task RunAsync_ShouldRunTheSurfacesOwnPrint_WhenThePreviewIsChosenAndTheSurfaceBuildsNoRequest()
+    {
+        var runs = 0;
+
+        var control = ViewModel_Shared_PrintControl.ForSurface(
+            PrintTypeCatalog.NormalPrintPaperKey,
+            "This report",
+            new RecordingPrintPreviewLauncher(),
+            printAction: () =>
+            {
+                runs++;
+                return Task.FromResult(PrintControlTestDoubles.Sent(1));
+            }
+        );
+
+        await control.RunAsync(ViewModel_Shared_PrintControl.PreviewActionKey);
+
+        runs.Should().Be(1);
+        control.Result.Should().NotBeNull();
+        control.Result!.Outcome.Should().Be(Enum_PrintJobOutcome.Sent);
+    }
+
+    [Fact]
     public void Constructor_ShouldOfferTheSurfacesOwnAction_WhenTheSurfaceHasOne()
     {
         var mini = new Model_PrintControlItem("Print Mini Label", "mini", IsPrimaryAction: false);
