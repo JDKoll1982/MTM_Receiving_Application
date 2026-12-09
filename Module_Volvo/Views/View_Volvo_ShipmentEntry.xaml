@@ -416,6 +416,14 @@
                     </DropDownButton.Flyout>
                 </DropDownButton>
                 <Button
+                    AutomationProperties.Name="Print labels already saved on the Volvo label data table"
+                    Command="{x:Bind ViewModel.PrintSavedLabelsCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
+                        <TextBlock Text="Print Saved Labels" />
+                    </StackPanel>
+                </Button>
+                <Button
                     AutomationProperties.Name="Print Master Label"
                     Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">

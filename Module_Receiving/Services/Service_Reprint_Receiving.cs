@@ -59,4 +59,22 @@ public class Service_Reprint_Receiving : IService_Reprint_Receiving
 
     public Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetQueuedLabelsAsync() =>
         _receivingService.GetCurrentLabelDataAsync();
+
+    /// <inheritdoc />
+    public async Task<IReadOnlySet<string>> GetEnabledLotMarkingPartsAsync()
+    {
+        var result = await _receivingService.GetLotMarkingEnabledPartsAsync();
+
+        if (result.IsSuccess && result.Data is not null)
+        {
+            return result.Data;
+        }
+
+        _logger.LogWarning(
+            $"The lot-marking enabled part list could not be read, so reprinted tags print the markings their rows carry: {result.ErrorMessage}",
+            nameof(Service_Reprint_Receiving)
+        );
+
+        return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
 }

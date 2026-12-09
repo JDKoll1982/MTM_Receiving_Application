@@ -48,6 +48,8 @@ public partial class ViewModel_Receiving_Workflow
     private readonly IService_MySQL_Receiving? _mysqlService;
     private readonly IService_SettingsLabelPathResolver? _masterLabelPathResolver;
     private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
+    private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
+    private readonly Func<View_Receiving_LotCodeCardsWindow>? _lotCodeCardsWindowFactory;
     private readonly Module_LabelPrinting.Contracts.IService_LabelPrinting? _labelPrinting;
     private readonly IService_InforVisual? _inforVisual;
 
@@ -57,6 +59,12 @@ public partial class ViewModel_Receiving_Workflow
     /// that save created, never every load the session ever held.
     /// </summary>
     private IReadOnlyList<Model_ReceivingLoad> _labelsFromLastSave = [];
+
+    /// <summary>
+    /// The rows read for the saved-label print control, kept so a tick can be turned back into the load it
+    /// names when the operator prints.
+    /// </summary>
+    private IReadOnlyList<Model_ReceivingLoad> _savedLabelRows = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
@@ -385,7 +393,9 @@ public partial class ViewModel_Receiving_Workflow
         IService_SettingsLabelPathResolver? masterLabelPathResolver = null,
         View_Shared_MasterLabelDialog? masterLabelDialog = null,
         Module_LabelPrinting.Contracts.IService_LabelPrinting? labelPrinting = null,
-        IService_InforVisual? inforVisual = null
+        IService_InforVisual? inforVisual = null,
+        Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
+        Func<View_Receiving_LotCodeCardsWindow>? lotCodeCardsWindowFactory = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -404,6 +414,8 @@ public partial class ViewModel_Receiving_Workflow
         _mysqlService = mysqlService;
         _masterLabelPathResolver = masterLabelPathResolver;
         _masterLabelDialog = masterLabelDialog;
+        _savedLabelsDialogFactory = savedLabelsDialogFactory;
+        _lotCodeCardsWindowFactory = lotCodeCardsWindowFactory;
         _labelPrinting = labelPrinting;
         _inforVisual = inforVisual;
 
@@ -990,7 +1002,7 @@ public partial class ViewModel_Receiving_Workflow
 
         try
         {
-            var tags = Helper_ReceivingLabelContent.Build(loads);
+            var tags = Helper_ReceivingLabelContent.Build(loads, await ReadEnabledLotMarkingPartsAsync());
             tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
 
             _logger.LogInfo(
@@ -1092,7 +1104,7 @@ public partial class ViewModel_Receiving_Workflow
 
         try
         {
-            var tags = Helper_ReceivingLabelContent.Build(_labelsFromLastSave);
+            var tags = Helper_ReceivingLabelContent.Build(_labelsFromLastSave, await ReadEnabledLotMarkingPartsAsync());
             tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
 
             var result = await _labelPrinting.PreviewReceivingMiniLabelsAsync(
@@ -1205,6 +1217,186 @@ public partial class ViewModel_Receiving_Workflow
                 nameof(ViewModel_Receiving_Workflow)
             );
         }
+    }
+
+    /// <summary>
+    /// Opens the print control for the labels currently saved on the receiving label data table, so rows
+    /// that were already saved can be printed again without touching the queue.
+    /// </summary>
+    /// <returns>A task that completes when the control has been closed.</returns>
+    [RelayCommand]
+    private async Task PrintSavedLabelsAsync()
+    {
+        if (_savedLabelsDialogFactory is null || _mysqlService is null || _labelPrinting is null)
+        {
+            ShowStatus(
+                "The saved label control is not available. Print the labels through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        try
+        {
+            var dialog = _savedLabelsDialogFactory();
+
+            await dialog.ShowAsync(
+                "Receiving",
+                offersMiniLabel: true,
+                LoadSavedLabelRowsAsync,
+                PrintSavedLabelRowsAsync,
+                ShowLotCodeCardsAsync
+            );
+        }
+        catch (Exception ex)
+        {
+            _errorHandler.HandleException(
+                ex,
+                Enum_ErrorSeverity.Medium,
+                nameof(PrintSavedLabelsAsync),
+                nameof(ViewModel_Receiving_Workflow)
+            );
+        }
+    }
+
+    /// <summary>
+    /// Reads the lot-marking tool's enabled part list, or <c>null</c> when it cannot be read. A list that
+    /// cannot be read leaves every tag printing the marking its row carries, because hiding a lot code on a
+    /// failed read would be worse than printing one that is still valid.
+    /// </summary>
+    private async Task<IReadOnlySet<string>?> ReadEnabledLotMarkingPartsAsync()
+    {
+        if (_mysqlService is null)
+        {
+            return null;
+        }
+
+        var result = await _mysqlService.GetLotMarkingEnabledPartsAsync();
+
+        if (!result.IsSuccess)
+        {
+            _logger.LogWarning(
+                $"The lot-marking enabled part list could not be read, so tags print the markings their rows carry: {result.ErrorMessage}",
+                nameof(ViewModel_Receiving_Workflow)
+            );
+
+            return null;
+        }
+
+        return result.Data;
+    }
+
+    /// <summary>Reads the rows currently saved on the receiving label data table.</summary>
+    private async Task<IReadOnlyList<Model_PrintSavedLabelRow>> LoadSavedLabelRowsAsync(
+        System.Threading.CancellationToken cancellationToken
+    )
+    {
+        var result = await _mysqlService!.GetCurrentLabelDataAsync();
+
+        if (!result.IsSuccess)
+        {
+            throw new InvalidOperationException(result.ErrorMessage);
+        }
+
+        _savedLabelRows = result.Data ?? [];
+
+        // A part taken off the lot-marking list keeps the shape code it was saved with, so the list is read
+        // here too: a disabled part's label prints no lot code, and its row offers no cards.
+        var enabledParts = await ReadEnabledLotMarkingPartsAsync();
+
+        return _savedLabelRows
+            .Select(load => new Model_PrintSavedLabelRow
+            {
+                SourceRowId = load.LoadID.ToString(),
+                LabelNumber = load.LoadNumber.ToString(),
+                PartId = load.PartID,
+                Quantity = load.WeightQuantity,
+                Location = load.InitialLocation,
+                PoNumber = load.PoNumber ?? string.Empty,
+                HeatLotNumber = load.HeatLotNumber ?? string.Empty,
+                WorkDate = DateOnly.FromDateTime(load.ReceivedDate),
+                OperatorEmployeeNumber = load.EmployeeNumber,
+
+                // A row needs cards when its lot carries a marking and its part still gets one: the shape
+                // code says the lot was marked, and the enabled list says that part is still marked.
+                RequiresLotCode =
+                    !string.IsNullOrWhiteSpace(load.HeatLotNumber)
+                    && !string.IsNullOrWhiteSpace(load.HeatShapeCode)
+                    && (
+                        enabledParts is null
+                        || enabledParts.Contains(load.PartID?.Trim() ?? string.Empty)
+                    ),
+            })
+            .ToList();
+    }
+
+    /// <summary>
+    /// Opens the lot code card window for the rows the operator ticked, so the marked lots can be cut out
+    /// without leaving the print control.
+    /// </summary>
+    /// <param name="rows">The rows ticked in the print control.</param>
+    /// <returns>A task that completes when the card window has closed.</returns>
+    private async Task ShowLotCodeCardsAsync(IReadOnlyList<Model_PrintSavedLabelRow> rows)
+    {
+        if (_lotCodeCardsWindowFactory is null)
+        {
+            ShowStatus(
+                "The lot code card window is not available. Print the cards through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        var chosen = rows.Select(row => row.SourceRowId).ToHashSet(StringComparer.Ordinal);
+        var loads = _savedLabelRows
+            .Where(load => chosen.Contains(load.LoadID.ToString()))
+            .ToList();
+
+        if (loads.Count == 0)
+        {
+            ShowStatus("No saved row matched what was ticked, so there are no cards.", InfoBarSeverity.Warning);
+            return;
+        }
+
+        var window = _lotCodeCardsWindowFactory();
+
+        await window.ShowAsync(
+            loads,
+            GetWindowHandle?.Invoke() ?? IntPtr.Zero,
+            await ReadEnabledLotMarkingPartsAsync()
+        );
+    }
+
+    /// <summary>
+    /// Prints the ticked saved rows on the receiving label, or its miniature, through the one preview.
+    /// </summary>
+    private async Task<Model_PrintJobResult> PrintSavedLabelRowsAsync(
+        IReadOnlyList<Model_PrintSavedLabelRow> rows,
+        bool isMini
+    )
+    {
+        var chosen = rows.Select(row => row.SourceRowId).ToHashSet(StringComparer.Ordinal);
+        var loads = _savedLabelRows
+            .Where(load => chosen.Contains(load.LoadID.ToString()))
+            .ToList();
+
+        if (loads.Count == 0)
+        {
+            return Refused("No saved row matched what was ticked, so nothing was printed.");
+        }
+
+        var tags = Helper_ReceivingLabelContent.Build(loads, await ReadEnabledLotMarkingPartsAsync());
+
+        if (_inforVisual is not null)
+        {
+            tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
+        }
+
+        var owner = GetWindowHandle?.Invoke() ?? IntPtr.Zero;
+
+        return isMini
+            ? await _labelPrinting!.PreviewReceivingMiniLabelsAsync(tags, owner)
+            : await _labelPrinting!.PreviewReceivingLabelsAsync(tags, owner);
     }
 
     /// <summary>
@@ -1600,6 +1792,13 @@ public partial class ViewModel_Receiving_Workflow
                 "Print Master Label",
                 "Print Master Label",
                 OpenMasterLabelDialogCommand
+            ),
+            PrintSavedLabels = CreateSlot(
+                showsActions,
+                CanClearLabelData,
+                "Print Saved Labels",
+                "Print labels already saved on the label data table",
+                PrintSavedLabelsCommand
             ),
             Help = CreateSlot(
                 showsActions,

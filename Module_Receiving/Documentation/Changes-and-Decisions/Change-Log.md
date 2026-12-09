@@ -4,17 +4,74 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 14: # Change Log
-  - Line 16-30: ## 2026-12-10 - The Label Overlay is gone
-  - Line 31-39: ## 2026-12-08 - The reprint archive keeps the part type
-  - Line 40-49: ## 2026-12-08 - The receiving tag prints its own lot marking
-  - Line 50-59: ## 2026-12-08 - An open label is focused instead of opened twice
-  - Line 60-67: ## 2026-12-08 - Print Label prints from the app on Shift-click
-  - Line 68-75: ## 2026-12-07 - Edit Mode saves only the rows that changed
+  - Line 20-61: ## 2026-12-10 - A marked lot's print run offers its cut-out cards
+  - Line 63-74: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+  - Line 76-97: ## 2026-12-10 - The Label Overlay is gone
+  - Line 99-109: ## 2026-12-08 - The reprint archive keeps the part type
+  - Line 111-118: ## 2026-12-08 - The receiving tag prints its own lot marking
+  - Line 120-135: ## 2026-12-08 - An open label is focused instead of opened twice
+  - Line 137-147: ## 2026-12-08 - Print Label prints from the app on Shift-click
+  - Line 155-161: ## 2026-12-07 - Edit Mode saves only the rows that changed
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - A marked lot's print run offers its cut-out cards
+
+- **The print control grows a Lot Code Cards button when it matters.** A saved row is flagged
+  `RequiresLotCode` when its lot carries a heat number and a marking shape, which is only ever the case for
+  a part on the lot-marking enabled list; when at least one ticked row is flagged, the shared control shows
+  **Lot Code Cards**, and hides it again when the last such row is cleared. Nothing is shown for a run of
+  unmarked parts.
+- **The window is one row per lot.** `View_Receiving_LotCodeCardsDialog` lists each unique lot number from
+  the ticked labels with the parts it covers, its marking in words, and a sheet count held between one and
+  twenty (default one). The shared date range flyout sets the days the report covers, and it opens on the
+  days the ticked labels themselves were received.
+- **One Print sends the cards, then the report if asked.** The cards are built by
+  `Helper_ReceivingLotCodeCards` (one card per lot, marking read through `Helper_ReceivingLabelContent` so a
+  card and its tag cannot disagree) and print on the normal label's setup. The optional **Heat / Lot
+  Markings** report is `Helper_Tool_LotMarkingPrintDocument` for the chosen range, printing on normal print
+  paper. A refused or cancelled card run stops there: a report about cards that never printed describes
+  nothing.
+- **The preview closes itself once a job is spooled.** The same change applies to every print surface: the
+  window goes as soon as the spooler has the job, and stays open only when the send failed, on the reason and
+  the same button as a second attempt.
+- Files: `Helpers/Helper_ReceivingLotCodeCards.cs`, `Models/Model_ReceivingLotCodeCardRow.cs`,
+  `ViewModels/ViewModel_Receiving_LotCodeCards.cs`, `Views/View_Receiving_LotCodeCardsDialog.xaml(.cs)`,
+  `ViewModels/ViewModel_Receiving_Workflow.cs`, `Module_Shared` saved-label control and preview view model,
+  `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`.
+- Tests: one card per lot with the parts joined, no card without a lot number, the sheet count held to its
+  range and falling back to one on an empty box, one sheet per counted sheet, the report sent only when asked
+  and only after the cards went out, and the button appearing and going with the selection.
+- **The card sheet passes the pre-print rules.** The label rules refuse a job whose page has no element named
+  `Part ID` with a value, which is why the first card carries that name and the other seven are numbered
+  (`Part ID 2` … `Part ID 8`); without it the cards were refused with "Tag 1 has no value for 'Part ID'".
+  A card whose part is genuinely blank is still refused.
+- **The card window is a page in its own window**, with one Close button: `View_Receiving_LotCodeCardsWindow`
+  hosts `View_Receiving_LotCodeCardsPage` and closes when the page raises `CloseRequested`. It is built fresh
+  for each run from a `Func<…>` in the container, because a window cannot be shown twice.
+- **A part taken off the lot-marking list prints no lot code.** A saved row keeps the shape code it was
+  given while its part was marked, so the tag used to print a code for a part that no longer gets one.
+  `Helper_ReceivingLabelContent.Build` now takes the lot-marking tool's enabled parts
+  (`IService_MySQL_Receiving.GetLotMarkingEnabledPartsAsync`, also surfaced through the reprint service) and
+  leaves the marking off a part the list does not name; every receiving print path — the receipt's labels,
+  the miniature, the repeat, the saved rows, the cards and the reprint page — passes it. A list that cannot
+  be read prints what each row carries, because hiding a valid code is worse than printing one. The row's
+  `RequiresLotCode` flag follows the same rule, so the cards button no longer appears for a disabled part.
+
+## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+- The shell action bar now carries **Print Saved Labels** immediately left of Print Master Label
+  (`Model_ShellActionBarState.PrintSavedLabels`, drawn by `MainWindow`). It opens the shared
+  `View_Shared_PrintSavedLabelsDialog` on the rows currently saved on `receiving_label_data`, so a
+  receipt that was already saved can be printed again without re-entering it.
+- The control lists each saved row with a tick box and offers **Print Normal Label** and **Print Mini
+  Label**; both go through the one preview, and the tags are built from the same
+  `Helper_ReceivingLabelContent` mapping the save path uses, so a reprinted tag says what the first one did.
+- **The button is disabled while the label data table is empty.** The slot shares
+  `CanClearLabelData` with the Clear Label Data button (`HasActiveLabelDataAsync()`), so it only lights up
+  when there is something the control can print.
+- Files: `ViewModel_Receiving_Workflow` (command, loader, print delegate, shell slot).
 
 ## 2026-12-10 - The Label Overlay is gone
 
@@ -50,6 +107,7 @@
   did. Rows already archived keep their NULL and cannot be recovered; they reprint as before.
 - The procedure's header now records the rule: a column the label reads must be carried by this copy,
   or the reprint is the copy that goes wrong.
+
 ## 2026-12-08 - The receiving tag prints its own lot marking
 
 - A marked tag now carries its lot symbol on the tag itself, so the separate overlay pass is no longer
@@ -93,6 +151,7 @@
 - New `Print Master Label` action on the completion label panel. It opens the shared master label dialog with the signed-in operator's current Receiving rows, after resolving the master label path (footer button, user key, system fallback).
 - `ResetLabelDataAsync` now clears that operator's Receiving master labels after the label queue clear succeeds; its clear-everything form clears every operator's Receiving master rows. The existing Admin/Developer gate is unchanged.
 - Feature: `specs/019-master-label-print`.
+
 ## 2026-12-07 - Edit Mode saves only the rows that changed
 
 - Opening Edit Mode and pressing Save used to send every row on screen to `sp_Receiving_LabelData_Update` / `sp_Receiving_Load_Update`, so an untouched page rewrote the whole table.
@@ -196,3 +255,5 @@
   value, or a colour literal.
 - See `Documentation/AI-Handoff/Guardrails.md` in this module for the do and do-not list, and
   `docs/development/Application-Conventions.md` for the reasoning.
+
+

@@ -126,6 +126,43 @@ public sealed class Helper_ReceivingLabelContentTests
     }
 
     [Fact]
+    public void Build_ShouldLeaveTheTagUnmarked_WhenThePartsLotsCodeIsDisabled()
+    {
+        // A part taken off the lot-marking list keeps the shape it was saved with, so the list decides
+        // whether the tag prints it: a disabled part prints no lot code at all.
+        var load = CreateLoad("TEST-MMC0000651", 3626m);
+        load.HeatLotNumber = "33643";
+        load.HeatShapeCode = "⚡";
+        load.HeatColorCode = "PURPLE";
+
+        var tags = Helper_ReceivingLabelContent.Build(
+            [load],
+            new HashSet<string>(["TEST-OTHER-PART"], StringComparer.OrdinalIgnoreCase)
+        );
+
+        tags[0].HasLotMark.Should().BeFalse();
+        tags[0].LotMarkCaption.Should().BeEmpty();
+        tags[0].HeatLotNumber.Should().Be("33643", "the lot number still prints; only the code does not");
+    }
+
+    [Fact]
+    public void Build_ShouldKeepTheLotsCode_WhenThePartIsStillOnTheEnabledList()
+    {
+        var load = CreateLoad("TEST-MMC0000651", 3626m);
+        load.HeatLotNumber = "33643";
+        load.HeatShapeCode = "⚡";
+        load.HeatColorCode = "PURPLE";
+
+        var tags = Helper_ReceivingLabelContent.Build(
+            [load],
+            new HashSet<string>(["test-mmc0000651"], StringComparer.OrdinalIgnoreCase)
+        );
+
+        tags[0].HasLotMark.Should().BeTrue("the list is matched without regard to case");
+        tags[0].LotMarkCaption.Should().Be("Purple Lightning Bolt");
+    }
+
+    [Fact]
     public void Build_ShouldThrow_WhenTheLoadsAreMissing()
     {
         var build = () => Helper_ReceivingLabelContent.Build(null!);

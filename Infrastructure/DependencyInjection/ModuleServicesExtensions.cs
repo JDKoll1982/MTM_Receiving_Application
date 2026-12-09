@@ -296,6 +296,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Receiving_HeatLot>();
         services.AddTransient<ViewModel_Receiving_PackageType>();
         services.AddTransient<ViewModel_Receiving_Review>();
+        services.AddTransient<ViewModel_Receiving_LotCodeCards>();
 
         // Views (Transient - Per-navigation instances)
         services.AddTransient<Module_Receiving.Views.View_Receiving_Workflow>();
@@ -309,6 +310,15 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Receiving.Views.View_Receiving_HeatLot>();
         services.AddTransient<Module_Receiving.Views.View_Receiving_PackageType>();
         services.AddTransient<Module_Receiving.Views.View_Receiving_Review>();
+
+        // A window cannot be shown twice, so the card window is built fresh, with a fresh view model, for
+        // each run.
+        services.AddTransient<Func<Module_Receiving.Views.View_Receiving_LotCodeCardsWindow>>(provider =>
+            () =>
+                new Module_Receiving.Views.View_Receiving_LotCodeCardsWindow(
+                    provider.GetRequiredService<ViewModel_Receiving_LotCodeCards>()
+                )
+        );
 
         return services;
     }
@@ -725,6 +735,9 @@ public static class ModuleServicesExtensions
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintExcelExporter, Module_Shared.Services.Service_SharedPrintExcelExporter>();
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintPdf, Module_Shared.Services.Service_SharedPrintPdf>();
 
+        // The startup check the shell runs before the first print: which print types still have no printer.
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintSetupReadiness, Module_Shared.Services.Service_SharedPrintSetupReadiness>();
+
         // Shared ViewModels (Transient)
         services.AddTransient<ViewModel_Shared_MainWindow>();
         services.AddTransient<ViewModel_Shared_SplashScreen>();
@@ -733,6 +746,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Shared_HelpDialog>();
         services.AddTransient<ViewModel_Shared_ShellActionBar>();
         services.AddTransient<ViewModel_Shared_MasterLabelDialog>();
+        services.AddTransient<ViewModel_Shared_PrintSavedLabels>();
 
         // Shared Views
         // MainWindow (Singleton - Only one main window instance)
@@ -747,6 +761,15 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Shared.Views.View_Shared_NewUserSetupDialog>();
         services.AddTransient<Module_Shared.Views.View_Shared_IconSelectorWindow>();
         services.AddTransient<Module_Shared.Views.View_Shared_MasterLabelDialog>();
+
+        // A window cannot be shown twice, so a surface that opens on every press takes a factory and builds
+        // a fresh window, with a fresh view model, each time.
+        services.AddTransient<Func<Module_Shared.Views.View_Shared_PrintSavedLabelsDialog>>(provider =>
+            () =>
+                new Module_Shared.Views.View_Shared_PrintSavedLabelsDialog(
+                    provider.GetRequiredService<ViewModel_Shared_PrintSavedLabels>()
+                )
+        );
 
         return services;
     }

@@ -18,7 +18,9 @@ using MTM_Receiving_Application.Module_Dunnage.Helpers;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.Settings;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Views;
 using MTM_Receiving_Application.Module_Settings.Core.Helpers;
@@ -52,6 +54,10 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly IService_MySQL_Dunnage? _dunnageService;
     private readonly IService_SettingsLabelPathResolver? _labelPathResolver;
     private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
+    private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
+
+    /// <summary>Rows read for the saved-label print control, kept so a tick maps back to its load.</summary>
+    private IReadOnlyList<Model_DunnageLoad> _savedLabelRows = [];
 
     private static readonly Model_LabelPathSource s_dunnageLabelSource = new()
     {
@@ -87,7 +93,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         IService_MySQL_Dunnage? dunnageService = null,
         IService_SettingsLabelPathResolver? labelPathResolver = null,
         View_Shared_MasterLabelDialog? masterLabelDialog = null,
-        IService_LabelPrinting? labelPrinting = null
+        IService_LabelPrinting? labelPrinting = null,
+        Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -103,6 +110,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _dunnageService = dunnageService;
         _labelPathResolver = labelPathResolver;
         _masterLabelDialog = masterLabelDialog;
+        _savedLabelsDialogFactory = savedLabelsDialogFactory;
         _workflowService.StepChanged += OnWorkflowStepChanged;
         _workflowService.NavigationLockChanged += OnNavigationLockChanged;
         _workflowService.CurrentSession.PropertyChanged += OnCurrentSessionPropertyChanged;
@@ -645,9 +653,102 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         }
     }
 
-    private async Task OpenLabelAsync(Model_LabelPathSource source, string labelName)
+    /// <summary>
+    /// Opens the print control for the loads currently saved on the dunnage label data table, so rows that
+    /// were already saved can be printed again without touching the queue.
+    /// </summary>
+    /// <returns>A task that completes when the control has been closed.</returns>
+    [RelayCommand]
+    private async Task PrintSavedLabelsAsync()
     {
-        var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
+        if (_savedLabelsDialogFactory is null || _dunnageService is null || _labelPrinting is null)
+        {
+            StatusMessage =
+                "The saved label control is not available. Print the labels through LabelView instead.";
+            return;
+        }
+
+        try
+        {
+            var dialog = _savedLabelsDialogFactory();
+
+            await dialog.ShowAsync(
+                "Dunnage",
+                offersMiniLabel: true,
+                LoadSavedLabelRowsAsync,
+                PrintSavedLabelRowsAsync
+            );
+        }
+        catch (Exception ex)
+        {
+            await _errorHandler.HandleErrorAsync(
+                "The saved label rows could not be shown.",
+                Enum_ErrorSeverity.Error,
+                ex
+            );
+        }
+    }
+
+    /// <summary>Reads the rows currently saved on the dunnage label data table.</summary>
+    private async Task<IReadOnlyList<Model_PrintSavedLabelRow>> LoadSavedLabelRowsAsync(
+        System.Threading.CancellationToken cancellationToken
+    )
+    {
+        var result = await _dunnageService!.GetActiveLabelDataAsync();
+
+        if (!result.IsSuccess)
+        {
+            throw new InvalidOperationException(result.ErrorMessage);
+        }
+
+        _savedLabelRows = result.Data ?? [];
+
+        return _savedLabelRows
+            .Select(load => new Model_PrintSavedLabelRow
+            {
+                SourceRowId = load.LoadUuid.ToString(),
+                LabelNumber = load.LabelNumber ?? string.Empty,
+                PartId = load.PartId ?? string.Empty,
+                Quantity = load.Quantity,
+                Location = load.Location ?? string.Empty,
+                PoNumber = load.PoNumber ?? string.Empty,
+                WorkDate = DateOnly.FromDateTime(load.ReceivedDate),
+                OperatorEmployeeNumber = load.EmployeeNumber ?? 0,
+            })
+            .ToList();
+    }
+
+    /// <summary>Prints the ticked saved rows on the dunnage tag, or its miniature, through the one preview.</summary>
+    private async Task<Model_PrintJobResult> PrintSavedLabelRowsAsync(
+        IReadOnlyList<Model_PrintSavedLabelRow> rows,
+        bool isMini
+    )
+    {
+        var chosen = rows.Select(row => row.SourceRowId).ToHashSet(StringComparer.Ordinal);
+        var loads = _savedLabelRows
+            .Where(load => chosen.Contains(load.LoadUuid.ToString()))
+            .ToList();
+
+        if (loads.Count == 0)
+        {
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                Message = "No saved row matched what was ticked, so nothing was printed.",
+            };
+        }
+
+        var tags = Helper_DunnageLabelContent.BuildAll(loads);
+        var owner = GetWindowHandle?.Invoke() ?? IntPtr.Zero;
+
+        return isMini
+            ? await _labelPrinting!.PreviewDunnageMiniLabelsAsync(tags, owner)
+            : await _labelPrinting!.PreviewDunnageLabelsAsync(tags, owner);
+    }
+
+    private async Task OpenLabelAsync(Model_LabelPathSource source, string labelName)
+    {        var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
         if (string.IsNullOrWhiteSpace(executablePath))
         {
             await RedirectToSettingsPageAsync(
@@ -692,3 +793,4 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
 
     #endregion
 }
+

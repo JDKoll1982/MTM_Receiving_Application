@@ -27,4 +27,10 @@ public interface IService_Reprint_Receiving
     /// same data the label itself reads, so a reprinted tag can be printed from the application.
     /// </summary>
     Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetQueuedLabelsAsync();
+
+    /// <summary>
+    /// The part numbers that still receive a lot code, or an empty set when the list cannot be read. A
+    /// reprinted tag for a part taken off the list prints without its lot code, as the original would now.
+    /// </summary>
+    Task<IReadOnlySet<string>> GetEnabledLotMarkingPartsAsync();
 }

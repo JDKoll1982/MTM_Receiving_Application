@@ -18,6 +18,7 @@ using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Reporting.Contracts;
 using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
@@ -52,6 +53,10 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     private readonly IService_UserSessionManager _sessionManager;
     private readonly Module_Settings.Core.Interfaces.IService_SettingsLabelPathResolver? _labelPathResolver;
     private readonly Module_Shared.Views.View_Shared_MasterLabelDialog? _masterLabelDialog;
+    private readonly Func<Module_Shared.Views.View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
+
+    /// <summary>Rows read for the saved-label print control, kept so a tick maps back to its queued row.</summary>
+    private IReadOnlyList<Model_VolvoGeneratedLabelData> _savedLabelRows = [];
 
     private static readonly Model_LabelPathSource s_volvoLabelSource = new()
     {
@@ -83,7 +88,8 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         Views.View_Volvo_GeneratedLabelDataDialog? generatedLabelDataDialog = null,
         Module_Settings.Core.Interfaces.IService_SettingsLabelPathResolver? labelPathResolver = null,
         Module_Shared.Views.View_Shared_MasterLabelDialog? masterLabelDialog = null,
-        MTM_Receiving_Application.Module_LabelPrinting.Contracts.IService_LabelPrinting? labelPrinting = null
+        MTM_Receiving_Application.Module_LabelPrinting.Contracts.IService_LabelPrinting? labelPrinting = null,
+        Func<Module_Shared.Views.View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -101,6 +107,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         _generatedLabelDataDialog = generatedLabelDataDialog;
         _labelPathResolver = labelPathResolver;
         _masterLabelDialog = masterLabelDialog;
+        _savedLabelsDialogFactory = savedLabelsDialogFactory;
         _labelPrinting = labelPrinting;
         _windowService = windowService;
         _sessionManager = sessionManager;
@@ -1051,6 +1058,97 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             );
             StatusMessage = "The master label dialog could not be opened.";
         }
+    }
+
+    /// <summary>
+    /// Opens the print control for the rows currently saved on the Volvo label data table, so a queued tag
+    /// can be printed again without regenerating the shipment's labels. Volvo has no miniature tag.
+    /// </summary>
+    /// <returns>A task that completes when the control has been closed.</returns>
+    [RelayCommand(CanExecute = nameof(CanPrintSavedLabels))]
+    private async Task PrintSavedLabelsAsync()
+    {
+        if (_savedLabelsDialogFactory is null || _labelPrinting is null)
+        {
+            StatusMessage =
+                "The saved label control is not available. Open the label in LabelView instead.";
+            return;
+        }
+
+        try
+        {
+            var dialog = _savedLabelsDialogFactory();
+
+            await dialog.ShowAsync(
+                "Volvo",
+                offersMiniLabel: false,
+                LoadSavedLabelRowsAsync,
+                PrintSavedLabelRowsAsync
+            );
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogErrorAsync(
+                $"The saved Volvo label rows could not be shown: {ex.Message}",
+                ex
+            );
+            StatusMessage = "The saved label rows could not be shown.";
+        }
+    }
+
+    /// <summary>Reads the rows currently saved on the Volvo label data table.</summary>
+    private async Task<IReadOnlyList<Model_PrintSavedLabelRow>> LoadSavedLabelRowsAsync(
+        System.Threading.CancellationToken cancellationToken
+    )
+    {
+        var queued = await _mediator.Send(new GetVolvoGeneratedLabelDataQuery());
+
+        if (!queued.IsSuccess)
+        {
+            throw new InvalidOperationException(queued.ErrorMessage);
+        }
+
+        _savedLabelRows = queued.Data ?? [];
+
+        return _savedLabelRows
+            .Select(row => new Model_PrintSavedLabelRow
+            {
+                SourceRowId = row.Id.ToString(),
+                LabelNumber = row.SkidNumber.ToString(),
+                PartId = row.PartNumber ?? string.Empty,
+                PartDescription = row.PartDescription ?? string.Empty,
+                Quantity = row.Quantity,
+                WorkDate = DateOnly.FromDateTime(row.ShipmentDate),
+                OperatorEmployeeNumber = row.EmployeeNumber ?? 0,
+            })
+            .ToList();
+    }
+
+    /// <summary>Prints the ticked saved rows on the Volvo tag through the one preview.</summary>
+    private async Task<Model_PrintJobResult> PrintSavedLabelRowsAsync(
+        IReadOnlyList<Model_PrintSavedLabelRow> rows,
+        bool isMini
+    )
+    {
+        var chosen = rows.Select(row => row.SourceRowId).ToHashSet(StringComparer.Ordinal);
+        var mine = _savedLabelRows.Where(row => chosen.Contains(row.Id.ToString())).ToList();
+
+        if (mine.Count == 0)
+        {
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Module_Shared.Enums.Enum_PrintJobOutcome.Refused,
+                Message = "No saved row matched what was ticked, so nothing was printed.",
+            };
+        }
+
+        var tags = Helper_VolvoLabelContent.BuildAll(mine);
+
+        return await _labelPrinting!.PreviewVolvoLabelsAsync(
+            tags,
+            GetWindowHandle?.Invoke() ?? IntPtr.Zero
+        );
     }
 
     /// <summary>
@@ -2240,6 +2338,15 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         return !IsBusy && HasActiveQueueRows;
     }
 
+    /// <summary>
+    /// True when the saved-label control has something to print: the same availability Clear Label Data
+    /// uses, so the two buttons can never disagree about whether the queue holds rows.
+    /// </summary>
+    public bool CanPrintSavedLabels => !IsBusy && HasActiveQueueRows;
+
+    partial void OnHasActiveQueueRowsChanged(bool value) =>
+        PrintSavedLabelsCommand.NotifyCanExecuteChanged();
+
     private bool HasShipmentData()
     {
         return !IsBusy
@@ -2439,6 +2546,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         SaveAsPendingCommand.NotifyCanExecuteChanged();
         CompleteShipmentCommand.NotifyCanExecuteChanged();
         ClearLabelDataCommand.NotifyCanExecuteChanged();
+        PrintSavedLabelsCommand.NotifyCanExecuteChanged();
     }
 
     private void SetReadyStatus()
@@ -2774,3 +2882,4 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
 
     #endregion
 }
+
