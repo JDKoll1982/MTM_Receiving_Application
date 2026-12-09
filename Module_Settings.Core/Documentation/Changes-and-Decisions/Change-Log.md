@@ -2,16 +2,29 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-07
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 15-21: ## 2026-12-07 - Required label buttons and one label path resolver
-  - Line 22-29: ## 2026-12-07 - Sensitive settings: versioned key ring and an honest decrypt failure
-  - Line 30-36: ## 2026-12-07 - Footer label button rows setting
-  - Line 37-42: ## 2026-12-01 - Private field naming
+  - Line 19-27: ## 2026-12-10 - The overlay's settings rows leave the manifest
+  - Line 28-34: ## 2026-12-07 - Required label buttons and one label path resolver
+  - Line 35-42: ## 2026-12-07 - Sensitive settings: versioned key ring and an honest decrypt failure
+  - Line 43-49: ## 2026-12-07 - Footer label button rows setting
+  - Line 50-55: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - The overlay's settings rows leave the manifest
+
+- Five `Receiving.LabelOverlay.*` entries and the `Receiving.UiText.Shell.Overlay` caption are gone from
+  `Defaults/settings.manifest.json`, touching no other section. The rows they describe in the MySQL settings
+  table were left in place: dropping them is an owner decision and no schema change was made.
+- The manifest now carries the print-type setup rows the shared print stack reads
+  (`normal-labels`, `mini-labels`, `normal-print-paper`), the legacy per-label setup keys the migration
+  reads once, and `Printing.Migration.Completed` as the marker that the migration has run.
+- The settings navigation hub and window gained the destination the print-type setup editor needs, so an
+  operator can reach it without hunting.
+- Feature: `specs/020-unified-print-preview` (T126).
 
 ## 2026-12-07 - Master label path resolution
 

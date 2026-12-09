@@ -499,17 +499,6 @@
     },
     {
       "category": "Receiving",
-      "key": "Receiving.UiText.Shell.Overlay",
-      "displayName": "Shell Action Bar - Overlay Button",
-      "defaultValue": "Overlay",
-      "dataType": "String",
-      "scope": "System",
-      "permissionLevel": "User",
-      "isSensitive": false,
-      "validationRules": "String"
-    },
-    {
-      "category": "Receiving",
       "key": "Receiving.UiText.Shell.GuidedDefaultTooltip",
       "displayName": "Shell Action Bar - Guided Default Tooltip",
       "defaultValue": "make Guided my default",
@@ -541,7 +530,6 @@
       "isSensitive": false,
       "validationRules": "String"
     },
-
     {
       "category": "Receiving",
       "key": "Receiving.UiText.Shell.Default",
@@ -552,7 +540,8 @@
       "permissionLevel": "User",
       "isSensitive": false,
       "validationRules": "String"
-    },    {
+    },
+    {
       "category": "Receiving",
       "key": "Receiving.UiText.Workflow.ResetLabelTable",
       "displayName": "Workflow - Reset Label Table Button",
@@ -2731,61 +2720,6 @@
       "validationRules": "String"
     },
     {
-      "category": "Receiving",
-      "key": "Receiving.LabelOverlay.Overlay.PrintProfile",
-      "displayName": "Label Overlay - Tag Overlay Printer Setup",
-      "defaultValue": "{}",
-      "dataType": "Json",
-      "scope": "User",
-      "permissionLevel": "User",
-      "isSensitive": false,
-      "validationRules": "JSON printer setup: printer, paper, orientation, driver settings"
-    },
-    {
-      "category": "Receiving",
-      "key": "Receiving.LabelOverlay.CardSheet.PrintProfile",
-      "displayName": "Label Overlay - Cut-Out Card Printer Setup",
-      "defaultValue": "{}",
-      "dataType": "Json",
-      "scope": "User",
-      "permissionLevel": "User",
-      "isSensitive": false,
-      "validationRules": "JSON printer setup: printer, paper, orientation, margin, pages, driver settings"
-    },
-    {
-      "category": "Receiving",
-      "key": "Receiving.LabelOverlay.Overlay.ListFilter",
-      "displayName": "Label Overlay - Tag List Filter",
-      "defaultValue": "{}",
-      "dataType": "Json",
-      "scope": "User",
-      "permissionLevel": "User",
-      "isSensitive": false,
-      "validationRules": "JSON list filter: date range, sort field, sort direction, visible columns"
-    },
-    {
-      "category": "Receiving",
-      "key": "Receiving.LabelOverlay.CardSheet.ListFilter",
-      "displayName": "Label Overlay - Cut-Out Lot List Filter",
-      "defaultValue": "{}",
-      "dataType": "Json",
-      "scope": "User",
-      "permissionLevel": "User",
-      "isSensitive": false,
-      "validationRules": "JSON list filter: date range, sort field, sort direction, visible columns"
-    },
-    {
-      "category": "Receiving",
-      "key": "Receiving.LabelOverlay.CardSheet.PartId",
-      "displayName": "Label Overlay - Cut-Out Part Being Worked",
-      "defaultValue": "",
-      "dataType": "String",
-      "scope": "User",
-      "permissionLevel": "User",
-      "isSensitive": false,
-      "validationRules": "String part number"
-    },
-    {
       "category": "Dunnage",
       "key": "Dunnage.Application.DefaultImageLocation",
       "displayName": "Application - Default Dunnage Image Folder",
@@ -3191,7 +3125,116 @@
       "permissionLevel": "User",
       "isSensitive": false,
       "validationRules": "Bool"
+    },
+    {
+      "category": "Printing",
+      "key": "normal-labels.PrintSetup",
+      "displayName": "Normal Labels Print Setup",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
+    },
+    {
+      "category": "Printing",
+      "key": "mini-labels.PrintSetup",
+      "displayName": "Mini Labels Print Setup",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
+    },
+    {
+      "category": "Printing",
+      "key": "normal-print-paper.PrintSetup",
+      "displayName": "Normal Print Paper Print Setup",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
+    },
+    {
+      "category": "Printing",
+      "key": "Printing.Migration.Completed",
+      "displayName": "Printing - Legacy Setup Migration Completed",
+      "defaultValue": "false",
+      "dataType": "Bool",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "Bool"
+    },
+    {
+      "category": "LabelPrinting",
+      "key": "Receiving.PrintSetup",
+      "displayName": "Receiving Label Print Setup (legacy)",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
+    },
+    {
+      "category": "LabelPrinting",
+      "key": "ReceivingMini.PrintSetup",
+      "displayName": "Mini Receiving Label Print Setup (legacy)",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
+    },
+    {
+      "category": "LabelPrinting",
+      "key": "Master.PrintSetup",
+      "displayName": "Master Label Print Setup (legacy)",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
+    },
+    {
+      "category": "LabelPrinting",
+      "key": "Dunnage.PrintSetup",
+      "displayName": "Dunnage Label Print Setup (legacy)",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
+    },
+    {
+      "category": "LabelPrinting",
+      "key": "DunnageMini.PrintSetup",
+      "displayName": "Mini Dunnage Label Print Setup (legacy)",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
+    },
+    {
+      "category": "LabelPrinting",
+      "key": "Volvo.PrintSetup",
+      "displayName": "Volvo Label Print Setup (legacy)",
+      "defaultValue": "",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "String"
     }
   ]
 }
-

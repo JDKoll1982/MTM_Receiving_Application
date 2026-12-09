@@ -291,6 +291,35 @@
                         TextWrapping="Wrap" />
                 </StackPanel>
             </Button>
+
+            <Button
+                Grid.Row="2"
+                Grid.Column="1"
+                Width="280"
+                Height="180"
+                Padding="{StaticResource PaddingCard}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                Click="OnNavigatePrinting"
+                CornerRadius="8">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
+                    <FontIcon
+                        FontSize="{StaticResource FontSizeIcon}"
+                        Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                        Glyph="&#xE749;" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        Text="Printing" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="Choose the printer each print type uses, and test print one page."
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
         </Grid>
     </Grid>
 </Page>

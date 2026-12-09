@@ -47,6 +47,13 @@ public sealed partial class ViewModel_Settings_Receiving_KeyboardShortcuts : Vie
     [ObservableProperty]
     private string _simpleNavigationNoteText = string.Empty;
 
+    /// <summary>
+    /// The one print shortcut the operator can use: Ctrl+P runs the same print control the finish page
+    /// shows, so it is listed beside the shortcuts that can be reassigned but is not one of them (FR-060).
+    /// </summary>
+    public string PrintShortcutNoteText { get; } =
+        "Ctrl+P prints this receipt's labels from the finish page. It runs the same print action as the print button and cannot be reassigned.";
+
     public ViewModel_Settings_Receiving_KeyboardShortcuts(
         IService_ReceivingShortcuts receivingShortcuts,
         IService_ErrorHandler errorHandler,
