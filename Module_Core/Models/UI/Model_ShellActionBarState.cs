@@ -63,6 +63,11 @@ public sealed class Model_ShellActionBarState
     public Model_ShellActionSlot MasterLabel { get; init; } = Model_ShellActionSlot.Hidden;
 
     /// <summary>
+    /// Gets the Print Saved Labels position, which sits immediately left of Print Master Label.
+    /// </summary>
+    public Model_ShellActionSlot PrintSavedLabels { get; init; } = Model_ShellActionSlot.Hidden;
+
+    /// <summary>
     /// Gets the Clear Label Data position.
     /// </summary>
     public Model_ShellActionSlot ClearLabelData { get; init; } = Model_ShellActionSlot.Hidden;

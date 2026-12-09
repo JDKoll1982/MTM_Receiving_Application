@@ -49,6 +49,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private readonly IService_LabelViewLauncher _labelViewLauncher;
     private readonly IService_SettingsUserLabelButtons _labelButtonSettings;
     private readonly IService_ErrorHandler _errorHandler;
+    private readonly Module_Shared.Contracts.IService_SharedPrintSetupReadiness _printSetupReadiness;
     private readonly IService_HeaderBackNavigation _headerBackNavigation;
     private const int LabelButtonsPerRow = 4;
     private readonly List<Model_MainWindowLabelButton> _allLabelButtons = new();
@@ -57,6 +58,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private readonly List<object> _applicationFooterItems = new();
     private readonly List<object> _settingsMenuItems = new();
     private bool _hasNavigatedOnStartup = false;
+    private bool _hasCheckedPrinterSetup;
     private bool _isWindowActive = true;
     private bool _isUpdatingNavSelection;
     private bool _isSettingsMode;
@@ -106,7 +108,8 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         IService_LabelViewLauncher labelViewLauncher,
         IService_SettingsUserLabelButtons labelButtonSettings,
         IService_HeaderBackNavigation headerBackNavigation,
-        IService_ErrorHandler errorHandler
+        IService_ErrorHandler errorHandler,
+        Module_Shared.Contracts.IService_SharedPrintSetupReadiness printSetupReadiness
     )
     {
         InitializeComponent();
@@ -120,6 +123,8 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         _labelButtonSettings = labelButtonSettings ?? throw new ArgumentNullException(nameof(labelButtonSettings));
         _headerBackNavigation = headerBackNavigation ?? throw new ArgumentNullException(nameof(headerBackNavigation));
         _errorHandler = errorHandler ?? throw new ArgumentNullException(nameof(errorHandler));
+        _printSetupReadiness =
+            printSetupReadiness ?? throw new ArgumentNullException(nameof(printSetupReadiness));
 
         if (ViewModel.NotificationService is not null)
         {
@@ -514,6 +519,10 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
                 _hasNavigatedOnStartup = true;
                 // Title will be set by ContentFrame_Navigated
                 NavigateWithDI(typeof(Module_Receiving.Views.View_Receiving_Workflow));
+
+                // A print type with no printer saved fails at the first print, so the operator is told once,
+                // at startup, and taken straight to the page that fixes it (FR-006, FR-041).
+                _ = PromptForPrinterSetupAsync();
             }
         }
     }
@@ -1028,6 +1037,75 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     {
         ArgumentNullException.ThrowIfNull(pageType);
         return EnterSettingsModeAsync(pageType);
+    }
+
+    /// <summary>
+    /// Tells the operator, once per launch, which print types still have no printer saved, and opens the
+    /// Printing settings page when they acknowledge it (FR-006, FR-041).
+    /// </summary>
+    /// <returns>A task that completes once the prompt has been answered, or was not needed.</returns>
+    private async Task PromptForPrinterSetupAsync()
+    {
+        if (_hasCheckedPrinterSetup)
+        {
+            return;
+        }
+
+        _hasCheckedPrinterSetup = true;
+
+        IReadOnlyList<Module_Shared.Models.Printing.Model_PrintTypeDefinition> unconfigured;
+
+        try
+        {
+            unconfigured = await _printSetupReadiness.FindUnconfiguredPrintTypesAsync();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(
+                $"The print setup could not be checked at startup: {exception.Message}",
+                "MainWindow.PrinterSetup"
+            );
+            return;
+        }
+
+        if (unconfigured.Count == 0 || Content?.XamlRoot is null)
+        {
+            return;
+        }
+
+        var names = string.Join(", ", unconfigured.Select(printType => printType.DisplayName));
+
+        var dialog = new ContentDialog
+        {
+            Title = "Printers are not configured",
+            Content = new TextBlock
+            {
+                Text =
+                    $"These print types have no printer yet: {names}.\n\n"
+                    + "Choose a printer for each of them on the Printing settings page.",
+                TextWrapping = TextWrapping.Wrap,
+            },
+            PrimaryButtonText = "OK",
+            DefaultButton = ContentDialogButton.Primary,
+            XamlRoot = Content.XamlRoot,
+        };
+
+        Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(dialog, Content.XamlRoot);
+
+        try
+        {
+            await dialog.ShowAsync();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(
+                $"The printer setup prompt could not be shown: {exception.Message}",
+                "MainWindow.PrinterSetup"
+            );
+            return;
+        }
+
+        await NavigateToSettingsPageAsync(typeof(View_Settings_Printing));
     }
 
     private async Task<bool> EnterSettingsModeAsync(Type? targetPageType = null)

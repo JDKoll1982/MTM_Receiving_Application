@@ -913,11 +913,28 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
                                 <Button
-                                    x:Name="ShellMasterLabelButton"
+                                    x:Name="ShellPrintSavedLabelsButton"
                                     Grid.Column="0"
+                                    AutomationProperties.Name="{x:Bind ShellActionBar.PrintSavedLabels.AccessibilityName, Mode=OneWay}"
+                                    Command="{x:Bind ShellActionBar.PrintSavedLabels.Command, Mode=OneWay}"
+                                    IsEnabled="{x:Bind ShellActionBar.PrintSavedLabels.IsEnabled, Mode=OneWay}"
+                                    ToolTipService.ToolTip="{x:Bind ShellActionBar.PrintSavedLabels.Tooltip, Mode=OneWay}"
+                                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.PrintSavedLabels.IsVisible), Mode=OneWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE749;" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind ShellActionBar.PrintSavedLabels.Label, Mode=OneWay}" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button
+                                    x:Name="ShellMasterLabelButton"
+                                    Grid.Column="1"
                                     AutomationProperties.Name="{x:Bind ShellActionBar.MasterLabel.AccessibilityName, Mode=OneWay}"
                                     Command="{x:Bind ShellActionBar.MasterLabel.Command, Mode=OneWay}"
                                     IsEnabled="{x:Bind ShellActionBar.MasterLabel.IsEnabled, Mode=OneWay}"
@@ -933,7 +950,7 @@
 
                                 <Button
                                     x:Name="ShellClearLabelDataButton"
-                                    Grid.Column="1"
+                                    Grid.Column="2"
                                     AutomationProperties.Name="{x:Bind ShellActionBar.ClearLabelData.AccessibilityName, Mode=OneWay}"
                                     Click="ShellClearLabelDataButton_Click"
                                     IsEnabled="{x:Bind ShellActionBar.ClearLabelData.IsEnabled, Mode=OneWay}"
@@ -942,18 +959,18 @@
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
                                             FontSize="{StaticResource FontSizeBody}"
-                                            Foreground="{ThemeResource ShellDangerBrush}"
+                                            Foreground="{x:Bind helpers:Helper_ShellBrush.DangerAction(ShellActionBar.ClearLabelData.IsEnabled), Mode=OneWay}"
                                             Glyph="&#xE74D;" />
                                         <TextBlock
                                             VerticalAlignment="Center"
-                                            Foreground="{ThemeResource ShellDangerBrush}"
+                                            Foreground="{x:Bind helpers:Helper_ShellBrush.DangerAction(ShellActionBar.ClearLabelData.IsEnabled), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.ClearLabelData.Label, Mode=OneWay}" />
                                     </StackPanel>
                                 </Button>
 
                                 <Button
                                     x:Name="ShellHelpButton"
-                                    Grid.Column="2"
+                                    Grid.Column="3"
                                     AutomationProperties.Name="{x:Bind ShellActionBar.Help.AccessibilityName, Mode=OneWay}"
                                     Command="{x:Bind ShellActionBar.Help.Command, Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind ShellActionBar.Help.Tooltip, Mode=OneWay}"
