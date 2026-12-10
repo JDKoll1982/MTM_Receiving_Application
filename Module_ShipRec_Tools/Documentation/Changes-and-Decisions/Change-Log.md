@@ -4,13 +4,62 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 13-24: ## 2026-12-10 - Six tools print through the one stack, and the browser hand-off is gone
-  - Line 25-30: ## 2026-12-04 - Date range flyouts on the shared control
+  - Line 18-32: ## 2026-12-10 - The board's printed documents page themselves
+  - Line 33-60: ## 2026-12-10 - The board's two printed documents follow their designs
+  - Line 61-80: ## 2026-12-10 - Six tools print through the one stack, and the browser hand-off is gone
+  - Line 81-86: ## 2026-12-04 - Date range flyouts on the shared control
+  - Line 87-92: ## 2026-12-01 - Private field naming
+  - Line 93-98: ## 2026-12-01 - Two async void tool activations
+  - Line 99-113: ## 2026-12-01 - Convention remediation (specs 008, 011, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
 
+## 2026-12-10 - The board's printed documents page themselves
+
+- **The board prints through the browser, the way the report tools used to.** Print asks what to print
+  (part dossier or transaction sheet), writes that document to a temporary file and opens it in the
+  machine's default browser, which raises its own print dialog. The board never opens the print window,
+  the preview or the HTML-to-image renderer, and `Helper_HtmlPageImageRenderer` is gone with them.
+- **Both documents are one HTML file the browser pages itself.** The transaction sheet keeps four cards
+  to a page and each part of the dossier starts its own page, so the browser's page breaks land where the
+  design wants them instead of being cut by the application.
+- **The transaction sheet fills its page exactly.** Four cards share the page height, with blank
+  placeholders keeping a short last page's cards the same size, so the write-in block always ends above the
+  footer rather than running past it. The location table's rules are darker.
+- **The Stock & Supply report prints one part per page.** A part starts a fresh page and keeps its
+  on-hand, inbound and run tables together; only a table longer than a page continues, with `(cont.)` and
+  the part band repeated so a detached sheet still names its part.
+
+## 2026-12-10 - The board's two printed documents follow their designs
+
+- **The transaction sheet is a write-in form again, on the paper the design asks for.**
+  Helper_Tool_MaterialAvailabilityTransactionSheet builds it: the title and the
+  `Warehouse Location | Receipt Date Range` line, then one card per part with the part number, its
+  description, its quantity and the skids or packages received, over a two-column table with six destination
+  lines and a `TOTAL` line. The eight `Qty 1-8` columns and the landscape preference are gone, so a
+  destination bin has room for handwriting. A count that is not known prints a dash, never a fabricated zero.
+- **The part dossier names its own scope and its own formula.**
+  Helper_Tool_MaterialAvailabilityPartDossier builds it: `Stock & Supply Report`, a `Search | Scope | Filter`
+  line, the print stamp and the part count, then per part a rollup of `ON HAND`, `INBOUND`,
+  `ASSOCIATED RUNS` and `NET (OH + IN - RUNS)` with a true minus sign on a short position, followed by
+  `Locations on hand`, `Inbound supply` and `Associated runs`, each sorted the way the design sorts them and
+  each closed by its own total.
+- **An empty list says so.** A part with no bins, no open POs or no runs prints the design's sentence instead
+  of a table with a total of zero.
+- **The old entry points still work.** Helper_Tool_MaterialAvailabilityPrintDocument.Create and
+  CreateTransactionSheet delegate to the two builders, so the board, its service and the mode dialog that
+  chooses between them are unchanged.
+- Files: `Helpers/Helper_Tool_MaterialAvailabilityTransactionSheet.cs`,
+  `Helpers/Helper_Tool_MaterialAvailabilityPartDossier.cs`,
+  `Helpers/Helper_Tool_MaterialAvailabilityPrintDocument.cs`.
+- Tests: `MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools/Helpers/Helper_Tool_MaterialAvailabilityReportDocumentTests.cs`
+  covers the signed net, the three table totals, the empty-list sentences and the sheet's six lines and total;
+  the board's print test now pins the sheet's two columns and its portrait paper.
+- **Not expressible in the shared document model:** the designs' card frames, left accent rails, band fills,
+  side-by-side middle tables, double-underlined shortage and a fixed five cards per page. Those belong to the
+  renderer; the documents carry the designs' words, columns, sort orders and totals.
 ## 2026-12-10 - Six tools print through the one stack, and the browser hand-off is gone
 
 - The material availability board, its transaction sheet, the delivery schedule, receiving analytics, lot
@@ -64,3 +113,4 @@
   value, or a colour literal.
 - See `Documentation/AI-Handoff/Guardrails.md` in this module for the do and do-not list, and
   `docs/development/Application-Conventions.md` for the reasoning.
+

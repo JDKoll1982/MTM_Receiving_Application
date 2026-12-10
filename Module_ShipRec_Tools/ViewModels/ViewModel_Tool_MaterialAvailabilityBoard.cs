@@ -42,6 +42,8 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     private readonly IService_ReceivingSettings _receivingSettings;
     private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
 
+    private readonly IService_SharedHtmlPrinter _htmlPrinter;
+
     /// <summary>The one result strip: it reports this page's prints and sends the last one again on request.</summary>
     public ViewModel_Shared_PrintControl PrintControl { get; }
     private readonly bool _isMockDataEnabled;
@@ -128,7 +130,10 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         Task<Model_FuzzySearchResult?>
     >? ShowFuzzyPickerAsync { get; set; }
 
-    public Func<Task<bool?>>? SelectLocationPrintModeAsync { get; set; }
+    /// <summary>
+    /// Asks what to print — the part dossier or the write-in transaction sheet — before the preview opens.
+    /// </summary>
+    public Func<Task<bool?>>? SelectPrintModeAsync { get; set; }
 
     public Func<
         ViewModel_Dialog_MaterialAvailabilityIncomingDetails,
@@ -226,7 +231,8 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
-        IService_SharedPrintPreviewLauncher printPreviewLauncher
+        IService_SharedPrintPreviewLauncher printPreviewLauncher,
+        IService_SharedHtmlPrinter htmlPrinter
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -241,8 +247,10 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         _receivingSettings = receivingSettings;
         _printPreviewLauncher =
             printPreviewLauncher ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+        _htmlPrinter = htmlPrinter ?? throw new ArgumentNullException(nameof(htmlPrinter));
 
-        // The strip reports what this page prints, and its Print again re-sends the retained job.
+        // This board prints by asking what to print and handing the document to the browser, so its button
+        // is a plain print button like every other surface's.
         PrintControl = ViewModel_Shared_PrintControl.ForSurface(
             PrintTypeCatalog.NormalPrintPaperKey,
             "This board",
@@ -250,6 +258,14 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
             printAction: PrintFromControlAsync
         );
         _isMockDataEnabled = appSettings.GetUseInforVisualMockData();
+
+        // An empty board has nothing to print, so the strip starts disabled until a search loads cards.
+        PrintControl.SetPrintableContent(Cards.Count > 0);
+    }
+
+    partial void OnCardsChanged(ObservableCollection<Model_Tool_MaterialAvailabilityCard> value)
+    {
+        PrintControl.SetPrintableContent(value.Count > 0);
     }
 
     /// <summary>
@@ -553,19 +569,13 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
             return;
         }
 
-        if (_printPreviewLauncher is null)
-        {
-            SetLocalStatus("Print is not available from this view.", InfoBarSeverity.Warning);
-            return;
-        }
-
         try
         {
             IsBusy = true;
             var useTransactionSheet = false;
-            if (IsSearchByLocationMode && SelectLocationPrintModeAsync is not null)
+            if (SelectPrintModeAsync is not null)
             {
-                var selection = await SelectLocationPrintModeAsync();
+                var selection = await SelectPrintModeAsync();
                 if (!selection.HasValue)
                 {
                     SetLocalStatus("Print cancelled.", InfoBarSeverity.Informational);
@@ -577,8 +587,8 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
 
             SetLocalStatus(
                 useTransactionSheet
-                    ? "Preparing printable Stock & Supply transaction sheet…"
-                    : "Preparing printable Stock & Supply report…"
+                    ? "Opening the Stock & Supply transaction sheet…"
+                    : "Opening the Stock & Supply report…"
             );
 
             if (IsSearchByLocationMode && HasReceiptDateRange is false)
@@ -589,46 +599,48 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
             }
 
             var (receiptStart, receiptEnd) = ResolveReceiptDateRange();
-
-            Model_PrintDocument document;
+            string html;
+            string title;
 
             if (useTransactionSheet)
             {
-                var sheetResult = await _service.FormatTransactionSheetForPrintAsync(
+                var sheetResult = await _service.BuildTransactionSheetHtmlAsync(
                     Cards,
                     SearchTerm,
                     receiptStart,
                     receiptEnd
                 );
 
-                if (!sheetResult.IsSuccess || sheetResult.Data is null)
+                if (!sheetResult.IsSuccess || string.IsNullOrWhiteSpace(sheetResult.Data))
                 {
                     SetLocalStatus(sheetResult.ErrorMessage, InfoBarSeverity.Warning);
                     return;
                 }
 
-                document = sheetResult.Data;
+                html = sheetResult.Data;
+                title = Helper_Tool_MaterialAvailabilityTransactionSheet.SheetTitle;
             }
             else
             {
-                document = Helper_Tool_MaterialAvailabilityPrintDocument.Create(
+                html = Helper_Tool_MaterialAvailabilityPartDossier.BuildDocument(
                     Cards,
                     SearchLabel.TrimEnd(':'),
                     SearchTerm,
                     DefaultWarehouseCode,
                     SelectedLookAheadOption
                 );
+                title = Helper_Tool_MaterialAvailabilityPartDossier.ReportTitle;
             }
 
-            // The board's ordinary print opens the one preview; nothing is written to disk and no browser
-            // is opened (FR-001, FR-002, FR-017).
-            var request = new Model_PrintPreviewRequest(
-                document,
-                document.PrintTypeKey,
-                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            // Both documents are laid out in CSS, so the browser is the renderer and the pager: it opens the
+            // file and raises its own print dialog, and nothing here pages, rasterises or previews.
+            var printResult = await _htmlPrinter.PrintAsync(
+                html,
+                title,
+                PrintTypeCatalog.NormalPrintPaperKey
             );
 
-            var printResult = await PrintControl.SendAndReportAsync(request);
+            PrintControl.ShowResult(printResult);
 
             SetLocalStatus(
                 Helper_SharedPrintResultText.Describe(printResult),

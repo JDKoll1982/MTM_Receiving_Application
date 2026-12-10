@@ -180,15 +180,15 @@ public static class Helper_Tool_MaterialAvailabilityPrintDocument
         );
 
     /// <summary>
-    /// The transaction sheet: the parts grouped by location, with the skids and packages received and the
-    /// blank quantity columns an operator writes transfers into. It is a form rather than a report, which
-    /// is why its columns differ from the report's.
+    /// Builds the Material Availability Transaction Sheet: a write-in putaway form with one card per part,
+    /// each leaving six destination lines beside the quantity they move. The cards are ordered by the
+    /// location the sheet was run for, so the form follows the walk an operator makes.
     /// </summary>
     /// <param name="cards">The parts on the board.</param>
-    /// <param name="locationId">The location the sheet is for.</param>
+    /// <param name="locationId">The staging location the sheet is for.</param>
     /// <param name="receivedLabelCounts">Skids and packages received per part, when the counts are known.</param>
     /// <param name="receiptDateRangeLabel">The receipt dates the counts cover, for the heading.</param>
-    /// <param name="locationOf">How to read a card's location.</param>
+    /// <param name="locationOf">How to read a card's location, used to order the cards.</param>
     /// <returns>The document, ready for the preview.</returns>
     public static Model_PrintDocument CreateTransactionSheet(
         IReadOnlyList<Model_Tool_MaterialAvailabilityCard> cards,
@@ -201,99 +201,18 @@ public static class Helper_Tool_MaterialAvailabilityPrintDocument
         ArgumentNullException.ThrowIfNull(cards);
         ArgumentNullException.ThrowIfNull(locationOf);
 
-        var columns = new List<Model_PrintColumn>
-        {
-            new("part", "Part Number", 30f, false),
-            new("description", "Description", 0f, false),
-            new("quantity", "Quantity", 24f, true),
-            new("packages", "Skids / pkgs", 18f, true),
-        };
-
-        for (var entry = 1; entry <= 8; entry++)
-        {
-            columns.Add(new Model_PrintColumn($"entry{entry}", $"Qty {entry}", 14f, true));
-        }
-
-        columns.Add(new Model_PrintColumn("total", "Total", 16f, true));
-
-        var blocks = new List<Model_PrintBlock>
-        {
-            new(
-                Enum_PrintBlockKind.Text,
-                Text: "Material Availability Transaction Sheet",
-                Style: Enum_PrintTextStyle.Title
-            ),
-            new(
-                Enum_PrintBlockKind.Text,
-                Text:
-                    $"Location: {(string.IsNullOrWhiteSpace(locationId) ? "all" : locationId)}"
-                    + $" · Receipt date range: {receiptDateRangeLabel}",
-                Style: Enum_PrintTextStyle.Subtitle
-            ),
-        };
-
-        var groups = cards
-            .GroupBy(locationOf, StringComparer.OrdinalIgnoreCase)
-            .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+        var ordered = cards
+            .OrderBy(locationOf, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(card => card.PartId, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        foreach (var group in groups)
-        {
-            blocks.Add(
-                new Model_PrintBlock(
-                    Enum_PrintBlockKind.Text,
-                    StartsNewPage: true,
-                    Text: $"Location: {group.Key}",
-                    Style: Enum_PrintTextStyle.Subtitle
-                )
-            );
-
-            var rows = group
-                .OrderBy(card => card.PartId, StringComparer.OrdinalIgnoreCase)
-                .Select(card =>
-                {
-                    var cells = new List<string>
-                    {
-                        card.PartId,
-                        string.IsNullOrWhiteSpace(card.PartDescription)
-                            ? "Not available"
-                            : card.PartDescription,
-                        card.QuantitySummaryDisplay,
-                        Count(receivedLabelCounts, card.PartId),
-                    };
-
-                    for (var entry = 1; entry <= 8; entry++)
-                    {
-                        cells.Add(string.Empty);
-                    }
-
-                    cells.Add(string.Empty);
-
-                    return (IReadOnlyList<string>)cells;
-                })
-                .ToList();
-
-            blocks.Add(
-                new Model_PrintBlock(Enum_PrintBlockKind.Table, Columns: columns, Rows: rows)
-            );
-        }
-
-        return new Model_PrintDocument(
-            Enum_PrintDocumentKind.Table,
-            "Material Availability Transaction Sheet",
-            PrintTypeCatalog.NormalPrintPaperKey,
-            Blocks: blocks,
-            // Thirteen columns with eight blank quantity columns to write into, so the sheet reads
-            // best sideways. A saved setup still wins (FR-007).
-            PreferLandscape: true
+        return Helper_Tool_MaterialAvailabilityTransactionSheet.Create(
+            ordered,
+            locationId,
+            receivedLabelCounts,
+            receiptDateRangeLabel
         );
     }
-
-    private static string Count(IReadOnlyDictionary<string, int>? counts, string partId) =>
-        counts is not null && counts.TryGetValue(partId, out var count)
-            ? count.ToString(CultureInfo.InvariantCulture)
-            : string.Empty;
-
     /// <summary>
     /// The incoming-material dialog's page: the same part section the board prints, without the lists the
     /// dialog does not show.
@@ -447,3 +366,4 @@ public static class Helper_Tool_MaterialAvailabilityPrintDocument
     private static string Number(decimal value) =>
         value.ToString("0.##", CultureInfo.InvariantCulture);
 }
+

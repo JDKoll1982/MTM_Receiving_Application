@@ -131,18 +131,23 @@ public static class Helper_SharedPrintTablePageRenderer
                         FinishPage();
                     }
 
-                    // An image taller than what is left is scaled down rather than clipped.
+                    // A picture taller than what is left is scaled down on both sides, so it keeps its
+                    // proportions instead of being squashed into the space that is left.
                     var available = bottom - y;
 
-                    if (height > available && available > 0f)
+                    if (height > available && available > 0f && height > 0f)
                     {
+                        var scale = available / height;
+                        width *= scale;
                         height = available;
                     }
+
+                    var left = area.Left + Math.Max(0f, (area.Width - width) / 2f);
 
                     items.Add(
                         new Model_PrintTableItem(
                             Enum_PrintTableItemKind.Image,
-                            new RectangleF(area.Left, y, width, height),
+                            new RectangleF(left, y, width, height),
                             block.Caption,
                             Image: block.Image
                         )

@@ -33,7 +33,7 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
 
         ViewModel.ShowFuzzyPickerAsync = ShowFuzzyPickerDialogAsync;
         ViewModel.GetWindowHandle = GetMainWindowHandle;
-        ViewModel.SelectLocationPrintModeAsync = SelectLocationPrintModeAsync;
+        ViewModel.SelectPrintModeAsync = SelectPrintModeAsync;
         ViewModel.ShowIncomingMaterialDetailsAsync = ShowIncomingDetailsDialogAsync;
         ViewModel.ShowWorkOrderDetailsDialogAsync = ShowWorkOrderDetailsDialogAsync;
     }
@@ -48,7 +48,7 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         await helpService.ShowHelpAsync("ShipRecTools.MaterialAvailabilityBoard", XamlRoot);
     }
 
-    private async Task<bool?> SelectLocationPrintModeAsync()
+    private async Task<bool?> SelectPrintModeAsync()
     {
         var dialog = new ContentDialog
         {
@@ -260,3 +260,4 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         await dialog.ShowAsync();
     }
 }
+

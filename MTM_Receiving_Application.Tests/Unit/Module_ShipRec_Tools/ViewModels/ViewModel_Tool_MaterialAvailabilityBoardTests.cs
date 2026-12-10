@@ -47,7 +47,8 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object,
-            new Mock<IService_SharedPrintPreviewLauncher>().Object
+            new Mock<IService_SharedPrintPreviewLauncher>().Object,
+            new Mock<IService_SharedHtmlPrinter>().Object
         );
     }
 
@@ -296,26 +297,18 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
             );
         service
             .Setup(boards =>
-                boards.FormatTransactionSheetForPrintAsync(
+                boards.BuildTransactionSheetHtmlAsync(
                     It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
                     It.IsAny<string>(),
                     It.IsAny<DateTime?>(),
                     It.IsAny<DateTime?>()
                 )
             )
-            .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new Model_PrintDocument(
-                        MTM_Receiving_Application.Module_Shared.Enums.Enum_PrintDocumentKind.Table,
-                        "Material Availability Transaction Sheet",
-                        "normal-print-paper"
-                    )
-                )
-            );
+            .ReturnsAsync(Model_Dao_Result_Factory.Success("<html></html>"));
 
         var viewModel = CreateViewModel(service.Object, CreateLocationRangeMock().Object);
 
-        viewModel.SelectLocationPrintModeAsync = () => Task.FromResult<bool?>(true);
+        viewModel.SelectPrintModeAsync = () => Task.FromResult<bool?>(true);
         viewModel.SearchTerm = "RECV";
         await viewModel.SearchCommand.ExecuteAsync(null);
         viewModel.ReceiptsFromDate = new DateTimeOffset(new DateTime(2026, 11, 1));
@@ -325,7 +318,7 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
 
         service.Verify(
             boards =>
-                boards.FormatTransactionSheetForPrintAsync(
+                boards.BuildTransactionSheetHtmlAsync(
                     It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
                     "RECV",
                     new DateTime(2026, 11, 1),
@@ -351,26 +344,18 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
             );
         service
             .Setup(boards =>
-                boards.FormatTransactionSheetForPrintAsync(
+                boards.BuildTransactionSheetHtmlAsync(
                     It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
                     It.IsAny<string>(),
                     It.IsAny<DateTime?>(),
                     It.IsAny<DateTime?>()
                 )
             )
-            .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new Model_PrintDocument(
-                        MTM_Receiving_Application.Module_Shared.Enums.Enum_PrintDocumentKind.Table,
-                        "Material Availability Transaction Sheet",
-                        "normal-print-paper"
-                    )
-                )
-            );
+            .ReturnsAsync(Model_Dao_Result_Factory.Success("<html></html>"));
 
         var viewModel = CreateViewModel(service.Object, CreateLocationRangeMock().Object);
 
-        viewModel.SelectLocationPrintModeAsync = () => Task.FromResult<bool?>(true);
+        viewModel.SelectPrintModeAsync = () => Task.FromResult<bool?>(true);
         viewModel.SearchTerm = "RECV";
         await viewModel.SearchCommand.ExecuteAsync(null);
 
@@ -384,7 +369,7 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
         viewModel.ReceiptsToDate.Should().Be(expectedToday);
         service.Verify(
             boards =>
-                boards.FormatTransactionSheetForPrintAsync(
+                boards.BuildTransactionSheetHtmlAsync(
                     It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
                     "RECV",
                     DateTime.Today,
@@ -509,3 +494,4 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
         return settings;
     }
 }
+

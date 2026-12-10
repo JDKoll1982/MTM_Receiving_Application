@@ -184,15 +184,15 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
     }
 
     /// <summary>
-    /// Builds the transaction sheet as a document the shared preview can show, with the skids and packages
+    /// Builds the transaction sheet as one HTML document the browser can print, with the skids and packages
     /// received for the given dates.
     /// </summary>
     /// <param name="cards">The parts on the board.</param>
     /// <param name="locationId">The location the sheet is for.</param>
     /// <param name="receiptStartDate">The first receipt date the counts cover.</param>
     /// <param name="receiptEndDate">The last receipt date the counts cover.</param>
-    /// <returns>The document, ready for the preview.</returns>
-    public async Task<Model_Dao_Result<Model_PrintDocument>> FormatTransactionSheetForPrintAsync(
+    /// <returns>The document, ready for a browser.</returns>
+    public async Task<Model_Dao_Result<string>> BuildTransactionSheetHtmlAsync(
         IReadOnlyList<Model_Tool_MaterialAvailabilityCard> cards,
         string locationId,
         DateTime? receiptStartDate = null,
@@ -208,15 +208,18 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
                 receiptEndDate
             );
             var receivedLabelCounts = await GetReceivedLabelCountsAsync(receiptStart, receiptEnd);
-            var document = Helper_Tool_MaterialAvailabilityPrintDocument.CreateTransactionSheet(
+            var rangeLabel = FormatReceiptDateRange(receiptStart, receiptEnd);
+
+            // The sheet is laid out in CSS and printed by the browser, so the paper is the design itself and
+            // the application neither pages nor rasterises it.
+            var html = Helper_Tool_MaterialAvailabilityTransactionSheet.BuildDocument(
                 cards,
                 locationId,
                 receivedLabelCounts,
-                FormatReceiptDateRange(receiptStart, receiptEnd),
-                card => ResolveCardLocation(card, locationId)
+                rangeLabel
             );
 
-            return Model_Dao_Result_Factory.Success(document);
+            return Model_Dao_Result_Factory.Success(html);
         }
         catch (Exception ex)
         {
@@ -224,7 +227,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
                 $"Error building the material availability transaction sheet: {ex.Message}",
                 ex
             );
-            return Model_Dao_Result_Factory.Failure<Model_PrintDocument>(
+            return Model_Dao_Result_Factory.Failure<string>(
                 $"Failed to prepare the transaction sheet: {ex.Message}",
                 ex
             );
@@ -1220,3 +1223,4 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
         }
     }
 }
+
