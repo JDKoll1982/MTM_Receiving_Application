@@ -558,7 +558,6 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
                 isActive: activeMode == EditModeValue,
                 showDividerAfter: true
             ),
-            Overlay = Model_ShellModeAction.Hidden,
             ImageSearch = CreateModeAction(
                 ImageSearchModeValue,
                 ShellImageSearchText,
@@ -587,6 +586,13 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
                 "Print Master Label",
                 "Print Master Label",
                 OpenMasterLabelDialogCommand
+            ),
+            PrintSavedLabels = CreateSlot(
+                isVisible: true,
+                isEnabled: CanClearLabelData && CanAct,
+                "Print Saved Labels",
+                "Print labels already saved on the label data table",
+                PrintSavedLabelsCommand
             ),
             Help = CreateSlot(
                 isVisible: true,

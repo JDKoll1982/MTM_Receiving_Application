@@ -43,11 +43,6 @@ public sealed class Model_ShellActionBarState
     public Model_ShellModeAction Edit { get; init; } = Model_ShellModeAction.Hidden;
 
     /// <summary>
-    /// Gets the Overlay control.
-    /// </summary>
-    public Model_ShellModeAction Overlay { get; init; } = Model_ShellModeAction.Hidden;
-
-    /// <summary>
     /// Gets the Image Search control. Non-Inventoried Labels only.
     /// </summary>
     public Model_ShellModeAction ImageSearch { get; init; } = Model_ShellModeAction.Hidden;
@@ -66,6 +61,11 @@ public sealed class Model_ShellActionBarState
     /// Gets the Print Master Label position, which sits immediately left of Clear Label Data.
     /// </summary>
     public Model_ShellActionSlot MasterLabel { get; init; } = Model_ShellActionSlot.Hidden;
+
+    /// <summary>
+    /// Gets the Print Saved Labels position, which sits immediately left of Print Master Label.
+    /// </summary>
+    public Model_ShellActionSlot PrintSavedLabels { get; init; } = Model_ShellActionSlot.Hidden;
 
     /// <summary>
     /// Gets the Clear Label Data position.

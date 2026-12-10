@@ -99,7 +99,7 @@ public sealed class MasterLabelStoredProcedureTests : StoredProcedureTestBase, I
         var cleared = await ExecuteProcedureWithOutputsAsync(
             "sp_MasterLabelData_ClearByOperator",
             Parameter("p_module", TestModule),
-            Parameter("p_operator_employee_number", TestEmployeeNumber),
+            Parameter("p_employee_number", TestEmployeeNumber),
             Parameter("p_clear_all", 0),
             new MySqlParameter("p_rows_deleted", MySqlDbType.Int32)
             {

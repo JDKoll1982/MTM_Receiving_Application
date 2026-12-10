@@ -10,6 +10,7 @@ using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
@@ -115,7 +116,7 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
     }
 
     [Fact]
-    public async Task ShellActions_ShouldPutStartNewEntryInTheBackSlotAndKeepOverlay_WhenStepIsComplete()
+    public async Task ShellActions_ShouldPutStartNewEntryInTheBackSlot_WhenStepIsComplete()
     {
         var workflow = CreateWorkflowMock();
         workflow
@@ -137,7 +138,6 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             .Back.Kind.Should()
             .Be(Enum_ShellActionKind.Plain, "Start New Entry is not a way out");
         shell.ShowModeGroup.Should().BeTrue();
-        shell.Overlay.Command.Should().BeSameAs(viewModel.OpenLabelOverlayWindowCommand);
     }
 
     [Theory]
@@ -281,7 +281,9 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             new Mock<IService_ViewModelRegistry>().Object,
             new Mock<IService_ReprintBatchHandoff>().Object,
             new Mock<IService_InforVisual>().Object,
-            new Mock<IService_QualityHoldWarning>().Object
+            new Mock<IService_QualityHoldWarning>().Object,
+            new Mock<IService_SharedPrintPreviewLauncher>().Object,
+            new Mock<IService_SharedPrintPdf>().Object
         );
     }
 

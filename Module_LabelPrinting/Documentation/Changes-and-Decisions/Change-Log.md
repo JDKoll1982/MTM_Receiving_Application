@@ -1,6 +1,215 @@
 # Change Log
 
-Last Updated: 2026-12-08
+Last Updated: 2026-12-10
+
+## 2026-12-10 - The lot code card sheet comes back as its own label
+
+- **A card sheet is a label the application prints.** `Label_LotCodeCardTemplate` lays one 11 x 8.5 inch
+  landscape page out as eight cards, four across and two down, with a dashed cut box around each card. The
+  page, the quarter-inch trim margin, the circle at two fifths of the card's height and the part, lot and
+  caption at nine, eight and five and a half percent of the card's width are the overlay card sheet's own
+  numbers, restored from `Helper_LabelOverlayPrinter` in git history: the first cut printed the grid on a
+  portrait page, which shrank it to three quarters and left the cards tall and thin with a small circle.
+  Each card carries the part number across the top, the lot's marking — the same circle, shape, colour and
+  words the tag draws — and the lot number along the bottom. There is no heading above the circle: a card
+  has nothing else on it, so the room goes to the shape.
+- **A dashed rule exists now, and it draws.** `Model_LabelLineElement.IsDashed` draws one hairline through
+  the centre of the frame it describes, which is what a cut guide needs; every other label still fills its
+  rules solid, so nothing else moved. The first version computed both ends from the frame's centre and drew
+  a line of no length, so the sheet came out with no cut guides on it at all.
+- **A marking's shape is sized by its ink.** `Helper_LabelGlyphInk` renders each glyph once and measures the
+  pixels it lays down, which is how the overlay pass sized a shape to six tenths of the circle. Sizing by the
+  font's em box drew the square at about two thirds of that and nudged it off the middle of the ring, on the
+  cards and on the tag alike; the tag's captured reference was re-taken to match.
+- **A card's caption is sized from the card.** `Model_LabelLotMarkElement.CaptionCapHeightMillimeters` lets a
+  marking state its caption's height, so a card's "White Square" is not drawn at a tag's fraction of a larger
+  circle and crowd the part number above it.
+- **The sheet prints on the normal label's setup.** `LabelCatalog` gained `LotCodeCards`, whose print type is
+  `normal-labels`, so an operator configures no second printer; `IService_LabelPrinting` gained
+  `PreviewLotCodeCardSheetsAsync`, which takes one entry per printed sheet and goes through the same
+  preview, validation and job log as every other label.
+- Files: `Labels/LotCodeCard/Label_LotCodeCardTemplate.cs`, `Models/Model_LotCodeCardContent.cs`,
+  `Models/Model_LabelElements.cs`, `Models/Model_LabelGlyphFit.cs`, `Services/Helper_LabelGlyphInk.cs`,
+  `Services/Helper_LabelPageRenderer.cs`, `Contracts/IService_LabelPrinting.cs`, `Services/Service_LabelPrinting.cs`,
+  `Module_Shared/Settings/LabelCatalog.cs`.
+- Tests: eight cards per sheet, the marking on every card and none when the lot has none, the landscape page,
+  the circle and caption sized from the card, every element inside the page, and a box of four dashed cut
+  lines around every card. `Helper_LabelPageRendererCutLineTests` renders a dashed rule and counts the ink,
+  and `Helper_LabelPageRendererLotMarkGlyphTests` measures how much of the circle a shape fills and whether
+  it sits in the middle. The catalogue test now names seven labels.
+
+## 2026-12-10 - A reference rendering for the other four labels
+
+- Two of the six layouts had a reference rendering; the other four now have one. Each is cropped from the
+  **designer's own rendering** in `docs/labelview/decryption_notes/`, not from our rendering, and covers the
+  one band whose text the decode states literally: the master label's `MASTER LABEL` caption, the dunnage
+  label's company header, the mini dunnage label's contents caption and the Volvo tag's `V-EMB Tag`.
+- `Fixtures/LabelReferenceBand.cs` crops a band out of either image and measures its ink. The test crops our
+  render at a **fixed rectangle declared as a test constant**, taken from the decoded object's frame, so the
+  comparison cannot be satisfied by a layout that moved: moving the master title one object-height fails the
+  test, which was checked by moving it.
+- Ink is compared as fractions of the band, so the designer's thumbnail and our 93.7 dpi render agree without
+  either being resized. What is asserted is where the ink sits and how tall it is, never what the glyphs say:
+  a band whose text we render ourselves cannot certify its own wording.
+- Feature: `specs/020-unified-print-preview` (T132).
+
+## 2026-12-10 - The label module's own record for this change
+
+- **Print-type setups.** A label no longer keeps a setup of its own. It prints as one of the three print
+  types, and the setup (printer, tray, paper, orientation, driver settings, copies) is keyed by that print
+  type and the operator. `IService_LabelPrintSettings` stays as a label-key-to-print-type face over the one
+  store, so a caller that names a label key still works and every label of a type shares the type's setup.
+  The six legacy per-label setups migrate to their print type on first use; nothing was deleted.
+- **The direct path left the UI thread.** `PrintReceivingLabelsAsync` renders and sends without a preview on
+  a worker, so a slow printer cannot freeze the window, and `PrintDocument` still reports its own progress
+  back on the dispatcher.
+- **The retained job.** A sent job is kept, so `Print again` repeats the same tags with the same setup rather
+  than rebuilding them from a queue that may have moved on.
+- **Six label revisions in force:** `Receiving` 1.1, `ReceivingMini` 1.0, `Master` 1.0, `Dunnage` 1.0,
+  `DunnageMini` 1.0, `Volvo` 1.1. Each is recorded in `LabelCatalog` with its verification fixture and, where
+  the decode could not settle something, the assumptions the layout had to make.
+- The receiving label remains the parity anchor: its rendering before and after the whole change differs by
+  four pixels in 8.4 million.
+- Feature: `specs/020-unified-print-preview` (T124).
+
+## 2026-12-10 - One contact sheet for all six labels
+
+- `LabelContactSheetTests` renders every label through the shared page renderer and lays the six out side by
+  side at one scale, each titled with its own name and the sheet size its layout declares. The title is read
+  from the layout, so the sheet cannot state a size its label does not print.
+- The checked-in copy is `Documentation/Changes-and-Decisions/Label-Contact-Sheet.png`, so the owner can
+  check every layout against the designer's renderings in one look. The test writes beside the test output
+  rather than into the source tree, so running the suite never dirties the working copy.
+- Feature: `specs/020-unified-print-preview` (US5 wrap-up).
+
+## 2026-12-10 - The Volvo tag prints from the application
+
+- Added `Labels/Volvo/Label_VolvoTemplate`, rebuilt from `Expo - Volvo Label App ver 1.1`: an 11 x 8.5 inch
+  landscape tag with the company name and its `V-EMB Tag` caption between the logo, the dunnage id and the
+  quantity at reading size with a bar code beside each, and a ruled foot carrying the description, the date,
+  the operator's number in the design's own `#D12C07` and the label's place in the shipment.
+- **Declared assumption.** The decoder leaves `NormalLabel` empty where the designer's own rendering prints
+  the company name, the same gap the miniature receiving label's warning band showed, so that line is the
+  company name as a literal.
+- **Followed the picture over the file.** The decode records the label number line as right-aligned and the
+  designer's rendering centres it in the full-width line; the picture wins, as it did on the dunnage tag.
+- The two bar codes encode the part and the quantity, the tag carries no lot marking and nothing on it is
+  rotated, which is what the decode states and what the tests pin.
+- `ViewModel_Volvo_ShipmentEntry`'s **Print Label** now previews and prints the signed-in operator's queued
+  tags from this layout and no longer resolves the LABELVIEW executable; the label file stays reachable from
+  a **LabelView** menu beside it. `ViewModel_Reprint_Volvo` prints the same layout through the launcher.
+- `LabelCatalog`'s `Volvo` entry is now `IsNativeReady = true`, still offering the LABELVIEW fallback.
+- Feature: `specs/020-unified-print-preview` (T100, T108, T109).
+- Tests: `LabelVolvoTemplateTests` (30 cases, the data mapping checked before the layout), plus five cases
+  each on the shipment entry's print action and the reprint page's.
+
+## 2026-12-08 - The dunnage tags print from the application, and their surfaces stop launching LabelView
+
+- `Service_LabelPrinting` is now layout-driven: the four preview methods differ only in the layouts they
+  hand the shared stack, so the dunnage tag and the miniature dunnage tag reuse the receiving label's own
+  preview, saved setup, printer and result strip rather than a second copy of any of it.
+- `Helper_DunnageLabelContent` reads a load into the values the tag prints, and numbers a run "x of y". A
+  dunnage type that declares no fields prints each slot's number in place of a name, which is what the
+  dunnage page already shows an operator for such a type.
+- `ViewModel_Dunnage_WorkFlowViewModel`'s **Print Label** and **Print Mini Label** now preview and print the
+  application's own tags, and no longer resolve the LABELVIEW executable. The two file commands stay as an
+  **Open in LabelView** menu while the layouts wait on the owner's sign-off.
+- `ViewModel_Reprint_Dunnage` prints its own queued tags through the same launcher. The queue holds every
+  operator's pending tags, so only the rows this page just queued print, and the queue's own count is
+  reported beside the batch (FR-067, FR-068).
+- **A defect found on the way.** `Dao_DunnageLabelData` never set the history row's `LoadId`, so the dunnage
+  reprint page could not recognise its own queued rows and the print control stayed unavailable after a
+  reprint. A dunnage history row is identified by its load UUID and that same UUID keys the queue row it is
+  reprinted into, so `LoadId` is now set to it.
+- `LabelCatalog`'s `Dunnage` and `DunnageMini` entries are now `IsNativeReady = true`, each still offering
+  the LABELVIEW fallback.
+- Feature: `specs/020-unified-print-preview` (T107).
+- Tests: `Helper_DunnageLabelContentTests` (6 cases), `ViewModel_Dunnage_LabelPrintTests` (6),
+  `ViewModel_Reprint_DunnagePrintTests` (9); the reprint page's "no native layout yet" assertions moved to
+  Volvo, which is the module still waiting on its layout.
+
+## 2026-12-08 - The master receiving label prints from the application
+
+- Added `Labels/Master/Label_MasterTemplate`, rebuilt from `Expo - Receiving Master Label App ver. 1.0`: an
+  11 x 8.5 inch landscape tag stating one part and one total quantity at a size readable across a bay, two
+  Code 128 bar codes, the title in the design's `#0106F8`, the revision stamp in `#050C64`, and the
+  operator's number in `#DB2004`.
+- **Declared assumption.** The bar code named `Material Barcode` records `GENFOAM3` where its value should
+  be, which is the designer's sample rather than a field name; it encodes the part id, which is the value
+  the similarly named bar code encodes on the receiving label. The decode's own resolved-text table prints
+  empty for `Part ID` and `Material Barcode` while the designer's thumbnail prints a sample part type in
+  both, so the table cannot be trusted for objects the parser did not bind and no stored reference image was
+  taken: a picture comparison would have certified our own guess.
+- **Declared difference.** The design's `WeldImage` is conditional — a welded coil gets a weld graphic from
+  `X:\Shipping\Labels - Labelview\SharedData\Images\`, a share this application does not have. The company
+  logo is what prints.
+- **The vendor line.** The design takes it from a user-set customer field this application does not collect
+  for a master label, and `Model_InforVisualPart` exposes no vendor, so `Model_MasterLabelContent` takes a
+  vendor string and **prints no line at all when it is empty** rather than a dangling `Vendor:`. The one case
+  the application can settle itself is the design's own rule: a PO placed against `Customer Supplied` names
+  the vendor in the order, so the line says so.
+- The PE filler follows the design exactly, which only excuses `Return` and `PO-`; a customer-supplied order
+  therefore still gets the `PO-` prefix on the PO line.
+- `ViewModel_Shared_MasterLabelDialog`'s print control now **saves the rows and then prints them on the
+  application's own layout through the one preview**, in that order, and reports a real `Sent` instead of a
+  `HandedOff`. LABELVIEW is no longer launched by the primary action; it stays offered as its own menu item
+  while the label waits on sign-off. The save was split out of the old save-and-launch flow so both paths
+  share it.
+- Feature: `specs/020-unified-print-preview` (T098, T103, T104).
+- Tests: `LabelMasterTemplateTests` (29 cases); the dialog's hand-off assertion was re-pointed to a send.
+
+## 2026-12-08 - The miniature receiving label prints from the application
+
+- Added `Labels/ReceivingMini/Label_ReceivingMiniTemplate`, rebuilt from `Expo - Mini RECV Label - App
+  ver. 1.0`: a 6 x 4 inch landscape tag, 15 controls on their decoded frames, the caption band in the
+  label's own blue `#55A5EB`, and the label's expressions for weight against quantity, the `PO-` filler,
+  the lot line, the "x of y" counter and the `RCK25` transfer warning that replaces the quantity and heat.
+- **Declared difference, waiting on sign-off.** The title band's *binding* only: `Text9` prints a part-type
+  value, and the label file does not record where it comes from (the decoded record has no content,
+  variable or formula, and the `.lbl` holds no plain-text literal). It is bound to
+  `Model_ReceivingLabelContent.PartType` because that is the only application field that produces a value
+  of that shape and the sibling receiving label prints the same value in the same band. Its stored
+  reference is a crop of the **designer's** thumbnail, not our own rendering, and the test compares only
+  the ink's position and extent inside the frame — never the glyphs — so the assumption cannot be mistaken
+  for proof.
+- **The revision stamp prints.** `Model_LabelElement` gained `RotationDegrees`, which the label file already
+  recorded per control and the renderer ignored, and `Helper_LabelPageRenderer.DrawText` now honours it: the
+  graphics state is saved, the drawing box is turned about the frame's centre, and "fit to frame" measures
+  against the frame's height when a quarter turn makes the text run that way. The stamp is a quality mark
+  (`QF840-3-2 Rev. A.`), so dropping it would have been a fidelity loss. Every other control carries zero
+  and is drawn exactly as before — the receiving label's pixel comparison still passes unchanged.
+- **The RCK25 warning keeps its red box.** The decoded record carries no border properties, which is a
+  decoder gap rather than a design absence: the label's own rendering draws that warning in a red box. The
+  template states the box as a deliberate decision (colour `#DC1414`, 0.27 mm, both sampled from the same
+  rendering) and it is declared alongside the `Text9` binding for the owner to confirm. A hazard warning
+  losing its box was not worth shipping when the evidence was on hand.
+- The stamp turned up a real overprint the render caught and no assertion would have: a tag carrying the
+  `RCK25` warning also printed its PO line *inside* the warning's box. The warning occupies the quantity,
+  PO and lot rows and the design shows only the warning there, so the PO line is now left off for that part
+  as the other two already were.
+- This label carries **no barcode** (13 text, 1 line, 1 image) and no lot marking, so its test asserts their
+  absence rather than a payload. Only the full receiving, master and Volvo labels carry barcodes.
+- `IService_LabelPrinting` gained `PreviewReceivingMiniLabelsAsync`, and both label previews now go through
+  one private `PreviewAsync`, so the refusal, the retained job and the strip cannot differ between labels.
+- The finish page's "Print Mini Label" action prints the native layout through the one preview on the
+  `mini labels` type, and no longer resolves a LABELVIEW executable. `LabelCatalog` now marks this label
+  native and **keeps its LABELVIEW fallback offered** until the owner signs it off.
+- Feature: `specs/020-unified-print-preview` (T097, T101, T102).
+- Tests: `LabelReceivingMiniTemplateTests` (31 cases, including the title band's ink profile against the
+  designer's crop, the stamp's quarter turn, and the warning's box).
+
+## 2026-12-08 - The printable area is millimetres, not hundredths of an inch
+
+- A printer `Graphics` reports its visible clip in `GraphicsUnit.Display`, which for printers is hundredths
+  of an inch, and switching `PageUnit` does not rescale it. `Service_LabelPrinting.ResolvePrintableArea`
+  handed that value to `Helper_LabelPageRenderer.DrawFitted`, which measures millimetres, so the tag was
+  translated about 393 mm and scaled to roughly 23 times the sheet — off the page.
+- The area is now converted to millimetres where it is read. `DrawFitted` still shrinks a label only as far
+  as the printer's unprintable edge requires, so the tag keeps its measured geometry on a printer that can
+  mark the whole sheet.
+- Found while proving the `PreviewPrintController` page mechanism (spec `020-unified-print-preview`, T002);
+  the probe test now asserts the tag's ink lands inside the sheet.
+- Tests: `PreviewPrintControllerProbeTests` (two probes, skipped when no printer is installed).
 
 ## 2026-12-08 - Aligned to a printed, hand-marked tag
 

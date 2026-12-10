@@ -1,157 +1,108 @@
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
-using MTM_Receiving_Application.Module_Core.Models.Systems;
-using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Services;
+using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
-using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
-using MTM_Receiving_Application.Module_Settings.Core.Models;
+using MTM_Receiving_Application.Module_Shared.Services;
+using MTM_Receiving_Application.Module_Shared.Settings;
 using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting;
 
+/// <summary>
+/// The label-keyed face the label surfaces hold stays, while the setup itself lives in the one store
+/// keyed by print type: a label key resolves to its print type through the catalogue (FR-036).
+/// </summary>
 public sealed class Service_LabelPrintSettingsTests
 {
     [Fact]
-    public async Task GetAsync_ShouldReturnADefaultSetup_WhenNothingHasBeenStored()
+    public async Task GetAsync_ShouldReadTheNormalLabelsType_WhenTheReceivingLabelAsks()
     {
-        var store = new InMemorySettings();
-        var service = CreateService(store);
+        var settings = new Mock<IService_SharedPrintSettings>();
+        settings
+            .Setup(service => service.GetAsync(PrintTypeCatalog.NormalLabelsKey))
+            .ReturnsAsync(new Model_PrintSetup { PrinterName = "Receiving Printer" });
 
-        var setup = await service.GetAsync(Label_ReceivingTemplate.LabelKey);
+        var setup = await CreateService(settings).GetAsync(LabelCatalog.ReceivingKey);
 
-        setup.PrinterName.Should().BeEmpty();
-        setup.Landscape.Should().BeTrue();
+        setup.PrinterName.Should().Be("Receiving Printer");
+        settings.Verify(service => service.GetAsync(PrintTypeCatalog.NormalLabelsKey), Times.Once);
+    }
+
+    [Fact]
+    public async Task GetAsync_ShouldReadTheMiniLabelsType_WhenTheMiniLabelAsks()
+    {
+        var settings = new Mock<IService_SharedPrintSettings>();
+        settings
+            .Setup(service => service.GetAsync(PrintTypeCatalog.MiniLabelsKey))
+            .ReturnsAsync(new Model_PrintSetup { PrinterName = "Zebra" });
+
+        var setup = await CreateService(settings).GetAsync(LabelCatalog.ReceivingMiniKey);
+
+        setup.PrinterName.Should().Be("Zebra");
+        settings.Verify(service => service.GetAsync(PrintTypeCatalog.MiniLabelsKey), Times.Once);
+    }
+
+    [Fact]
+    public async Task SaveAsync_ShouldWriteToThePrintTypesKey_WhenALabelSaves()
+    {
+        var settings = new Mock<IService_SharedPrintSettings>();
+        settings
+            .Setup(service =>
+                service.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>())
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var given = new Model_PrintSetup { PrinterName = "Receiving Printer" };
+
+        await CreateService(settings).SaveAsync(LabelCatalog.MasterKey, given);
+
+        settings.Verify(
+            service => service.SaveAsync(PrintTypeCatalog.NormalLabelsKey, given),
+            Times.Once,
+            "the master label prints as the normal label stock"
+        );
+    }
+
+    [Fact]
+    public async Task GetAsync_ShouldReturnTheDefaults_WhenTheLabelIsNotInTheCatalogue()
+    {
+        var settings = new Mock<IService_SharedPrintSettings>();
+
+        var setup = await CreateService(settings).GetAsync("no-such-label");
+
         setup.HasStoredSetup.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task SaveAsync_ShouldKeepTheSetupForTheOperatorAndTheLabel_WhenTheyPrint()
-    {
-        var store = new InMemorySettings();
-        var service = CreateService(store);
-
-        await service.SaveAsync(
-            Label_ReceivingTemplate.LabelKey,
-            new Model_PrintSetup
-            {
-                PrinterName = "Receiving Tag Printer",
-                Copies = 2,
-                Landscape = true,
-            }
+        settings.Verify(
+            service => service.GetAsync(It.IsAny<string>()),
+            Times.Never,
+            "an unknown label never reaches the store"
         );
-
-        store.Writes.Should().ContainKey("6229|LabelPrinting|Receiving.PrintSetup");
-
-        var reloaded = await service.GetAsync(Label_ReceivingTemplate.LabelKey);
-        reloaded.PrinterName.Should().Be("Receiving Tag Printer");
-        reloaded.Copies.Should().Be(2);
     }
 
     [Fact]
-    public async Task SaveAsync_ShouldKeepEachLabelsSetupApart_WhenTwoLabelsShareAnOperator()
+    public void KeyFor_ShouldNameThePrintType_WhenTwoLabelsShareOneType()
     {
-        var store = new InMemorySettings();
-        var service = CreateService(store);
+        Service_LabelPrintSettings
+            .KeyFor(LabelCatalog.ReceivingKey)
+            .Should()
+            .Be($"{PrintTypeCatalog.NormalLabelsKey}.PrintSetup");
 
-        await service.SaveAsync(
-            Label_ReceivingTemplate.LabelKey,
-            new Model_PrintSetup { PrinterName = "Tag Printer" }
-        );
-        await service.SaveAsync("ReceivingMini", new Model_PrintSetup { PrinterName = "Mini Printer" });
-
-        (await service.GetAsync(Label_ReceivingTemplate.LabelKey))
-            .PrinterName.Should()
-            .Be("Tag Printer");
-        (await service.GetAsync("ReceivingMini")).PrinterName.Should().Be("Mini Printer");
+        Service_LabelPrintSettings
+            .KeyFor(LabelCatalog.DunnageMiniKey)
+            .Should()
+            .Be($"{PrintTypeCatalog.MiniLabelsKey}.PrintSetup");
     }
 
     [Fact]
-    public async Task SaveAsync_ShouldNotWriteAnything_WhenNoOperatorIsSignedIn()
+    public void Category_ShouldBeTheSharedPrintingCategory_WhenRead()
     {
-        var store = new InMemorySettings();
-        var service = CreateService(store, employeeNumber: 0);
-
-        var result = await service.SaveAsync(
-            Label_ReceivingTemplate.LabelKey,
-            new Model_PrintSetup { PrinterName = "Tag Printer" }
-        );
-
-        result.IsSuccess.Should().BeTrue();
-        store.Writes.Should().BeEmpty();
-    }
-
-    [Fact]
-    public void KeyFor_ShouldFoldALabelNameOntoAStorableKey_WhenItCarriesSpacesOrDots()
-    {
-        Service_LabelPrintSettings.KeyFor("Receiving Mini 1.1").Should().Be("ReceivingMini1_1.PrintSetup");
+        Service_LabelPrintSettings.Category.Should().Be(Service_SharedPrintSettings.Category);
     }
 
     private static Service_LabelPrintSettings CreateService(
-        InMemorySettings store,
-        int employeeNumber = 6229
-    )
-    {
-        var settings = new Mock<IService_SettingsCoreFacade>();
-
-        settings
-            .Setup(service =>
-                service.SetSettingAsync(
-                    It.IsAny<string>(),
-                    It.IsAny<string>(),
-                    It.IsAny<string>(),
-                    It.IsAny<int?>()
-                )
-            )
-            .ReturnsAsync(
-                (string category, string key, string value, int? userId) =>
-                {
-                    store.Writes[$"{userId}|{category}|{key}"] = value;
-
-                    return Model_Dao_Result_Factory.Success();
-                }
-            );
-
-        settings
-            .Setup(service =>
-                service.GetSettingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int?>())
-            )
-            .ReturnsAsync(
-                (string category, string key, int? userId) =>
-                {
-                    var storeKey = $"{userId}|{category}|{key}";
-
-                    return store.Writes.TryGetValue(storeKey, out var stored)
-                        ? Model_Dao_Result_Factory.Success(
-                            new Model_SettingsValue { Value = stored }
-                        )
-                        : Model_Dao_Result_Factory.Failure<Model_SettingsValue>("not configured");
-                }
-            );
-
-        var sessionManager = new Mock<IService_UserSessionManager>();
-        sessionManager
-            .SetupGet(manager => manager.CurrentSession)
-            .Returns(
-                new Model_UserSession
-                {
-                    User = new Model_User { EmployeeNumber = employeeNumber },
-                }
-            );
-
-        return new Service_LabelPrintSettings(
-            settings.Object,
-            sessionManager.Object,
-            new Mock<IService_LoggingUtility>().Object
-        );
-    }
-
-    private sealed class InMemorySettings
-    {
-        public Dictionary<string, string> Writes { get; } = [];
-    }
+        Mock<IService_SharedPrintSettings> settings
+    ) => new(settings.Object, new Mock<IService_LoggingUtility>().Object);
 }

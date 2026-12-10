@@ -1,6 +1,6 @@
 # Material Availability — Associated Parts Balance Columns
 
-Last Updated: 2026-11-17
+Last Updated: 2026-12-09
 
 ## What this is
 
@@ -39,15 +39,17 @@ behind, which is what makes "will we run out, and on which job" readable at a gl
 
 - **Board UI:** each associated-part row gains a "Material required" and a "Remaining after run"
   figure under the part and date. The balance turns red only when it is negative.
-- **Print / export:** the Associated Parts table gains the same two columns; the balance cell is
-  bold red when negative. The plain-text export carries the same values.
+- **Print / export:** the **Stock & Supply** table lists the associated runs by part, description
+  and next run. The two balance figures appear on the board UI only; the printed table does not
+  carry them.
 
 ## Related code
 
 - `Module_ShipRec_Tools/Models/Model_Tool_MaterialAvailabilityAssociatedPartRun.cs` — the two
   values, their display strings, the negative flag, and the run sort date.
 - `Module_ShipRec_Tools/Services/Service_Tool_MaterialAvailabilityBoard.cs` —
-  `BuildAssociatedPartPresentation` orders the rows, walks the balance, and
-  `IsJobConsumableLocation` applies the SHIP/NCM exclusion; `AppendAssociatedPartsSection` prints
-  the columns.
+  `BuildAssociatedPartPresentation` orders the rows and walks the balance, and
+  `IsJobConsumableLocation` applies the SHIP/NCM exclusion.
+- `Module_ShipRec_Tools/Helpers/Helper_Tool_MaterialAvailabilityPrintDocument.cs` — `Create` writes
+  the "Associated part runs" table on the Stock & Supply sheet.
 - `Module_ShipRec_Tools/Views/View_Tool_MaterialAvailabilityBoard.xaml` — the row layout.

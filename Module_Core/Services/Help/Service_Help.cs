@@ -303,6 +303,9 @@ public class Service_Help : IService_Help
         // Admin Help Content
         InitializeAdminHelp();
 
+        // Printing: the one print control every surface hosts
+        InitializePrintingHelp();
+
         // Tooltips
         InitializeTooltips();
 
@@ -314,6 +317,30 @@ public class Service_Help : IService_Help
 
         // InfoBar Messages
         InitializeInfoBarMessages();
+    }
+
+    /// <summary>
+    /// The printing topic: the one print control, what each choice does, the preview, and Ctrl+P. Both
+    /// the surfaces and the Printing settings page open it by key (FR-060).
+    /// </summary>
+    private void InitializePrintingHelp()
+    {
+        AddHelpContent(
+            new Model_HelpContent
+            {
+                Key = "Printing.PrintControl",
+                Title = "Printing a document",
+                Content =
+                    "Every page prints from one control.\n\n"
+                    + "• Print sends the document to the printer chosen for this kind of print. There is no second dialog.\n"
+                    + "• Preview shows the pages before any paper is spent, and printing from there sends the same pages.\n"
+                    + "• Where a page offers a single label or a LABELVIEW hand-off, it appears in the same menu and is named after the label.\n"
+                    + "• Ctrl+P runs the same print action on the receiving and reprint pages.\n\n"
+                    + "The printer, tray, paper, orientation and copies are set once under Settings, Printing, for each kind of print. A saved setup that no longer applies is refused with the setting named rather than sent to another printer.",
+                Category = "Printing",
+                HelpType = Enum_HelpType.Info,
+            }
+        );
     }
 
     private void InitializeDunnageHelp()

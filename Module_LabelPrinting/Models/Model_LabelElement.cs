@@ -26,4 +26,15 @@ public abstract record Model_LabelElement
 
     /// <summary>Frame height.</summary>
     public double HeightMillimeters => BottomMillimeters - TopMillimeters;
+
+    /// <summary>
+    /// How far the control is turned, in degrees, exactly as the label file records it. Zero for every
+    /// control that is not turned, which is most of them.
+    /// </summary>
+    /// <remarks>
+    /// The label file counts <b>counter-clockwise</b>. GDI+ counts clockwise because its y axis grows
+    /// downwards, so the renderer negates the angle before turning the drawing box. Do not "correct" that
+    /// negation: removing it flips every turned control over.
+    /// </remarks>
+    public double RotationDegrees { get; init; }
 }

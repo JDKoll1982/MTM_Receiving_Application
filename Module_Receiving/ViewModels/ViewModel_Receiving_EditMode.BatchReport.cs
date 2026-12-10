@@ -10,8 +10,8 @@ using MTM_Receiving_Application.Module_Receiving.Settings;
 namespace MTM_Receiving_Application.Module_Receiving.ViewModels;
 
 /// <summary>
-/// The batch report seam: the view presents the report window, because a WebView2 preview needs a
-/// dialog on the UI thread.
+/// The batch report seam: the view presents the report window, and that window prints through the
+/// one preview like every other surface.
 /// </summary>
 /// <remarks>
 /// The batch reported is the one the last save published. When no save has run, the report describes
@@ -37,7 +37,9 @@ public partial class ViewModel_Receiving_EditMode
             batch,
             skids,
             _reconciliationTolerance,
-            _logger
+            _logger,
+            _printPreviewLauncher,
+            _printPdf
         );
 
         BatchReportRequested?.Invoke(this, report);

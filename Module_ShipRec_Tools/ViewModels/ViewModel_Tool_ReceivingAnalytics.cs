@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,13 +10,17 @@ using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
 using LiveChartsCore.SkiaSharpView.SKCharts;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
-using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
-using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
+using MTM_Receiving_Application.Module_Shared.ViewModels;
 using SkiaSharp;
 
 namespace MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
@@ -31,15 +34,15 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
 {
     private readonly IService_Tool_ReceivingAnalytics _service;
+    private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+
+    /// <summary>The one result strip: it reports this page's prints and sends the last one again on request.</summary>
+    public ViewModel_Shared_PrintControl PrintControl { get; }
 
     /// <summary>
-    /// Set by the view code-behind to open a generated HTML report in the browser.
+    /// Set by the view's code-behind so a print can be parented to the window that asked for it.
     /// </summary>
-    public Func<Model_FormattedReportDocument, Task<Model_Dao_Result<bool>>>? RequestExportAsync
-    {
-        get;
-        set;
-    }
+    public Func<IntPtr>? GetWindowHandle { get; set; }
 
     /// <summary>
     /// Most recent analytics datasets (History + Forecast) loaded from Infor Visual.
@@ -151,11 +154,23 @@ public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
         IService_Tool_ReceivingAnalytics service,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SharedPrintPreviewLauncher printPreviewLauncher
     )
         : base(errorHandler, logger, notificationService)
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
+        _printPreviewLauncher =
+            printPreviewLauncher
+            ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+
+        // The strip reports what this page prints, and its Print again re-sends the retained job.
+        PrintControl = ViewModel_Shared_PrintControl.ForSurface(
+            PrintTypeCatalog.NormalPrintPaperKey,
+            "This report",
+            _printPreviewLauncher,
+            printAction: PrintFromControlAsync
+        );
         ToolTitle = "Receiving Analytics";
         ToolDescription = "Chart receiving history (past received) vs incoming items by date and category.";
         ViewMode = "History";
@@ -422,75 +437,105 @@ public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
     }
 
     [RelayCommand]
-    private async Task ExportAsync()
+    private async Task PrintAsync()
     {
         try
         {
-            if (RequestExportAsync is null)
-            {
-                ShowStatus("Export is unavailable in this context.", InfoBarSeverity.Warning);
-                return;
-            }
-
             if (Series.Count == 0)
             {
-                ShowStatus("Nothing to export yet. Load the chart first.", InfoBarSeverity.Warning);
+                ShowStatus("Nothing to print yet. Load the chart first.", InfoBarSeverity.Warning);
                 return;
             }
 
-            var document = await BuildExportDocumentAsync();
-            var result = await RequestExportAsync(document);
-            if (!result.IsSuccess || !result.Data)
-            {
-                ShowStatus(result.ErrorMessage, InfoBarSeverity.Warning);
-                return;
-            }
+            var request = new Model_PrintPreviewRequest(
+                BuildPrintDocument(),
+                PrintTypeCatalog.NormalPrintPaperKey,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            );
 
-            ShowStatus("Opened the Receiving Analytics HTML export in your browser.", InfoBarSeverity.Success);
+            // The strip reports this job and keeps the request, so Print again re-sends this document
+            // rather than re-running the search behind it (FR-057, FR-059).
+            var result = await PrintControl.SendAndReportAsync(request);
+
+            ShowStatus(
+                Helper_SharedPrintResultText.Describe(result),
+                result.Outcome == Enum_PrintJobOutcome.Sent
+                    ? InfoBarSeverity.Success
+                    : InfoBarSeverity.Warning
+            );
         }
         catch (Exception ex)
         {
             _errorHandler.HandleException(
                 ex,
                 Enum_ErrorSeverity.Medium,
-                nameof(ExportAsync),
+                nameof(PrintAsync),
                 nameof(ViewModel_Tool_ReceivingAnalytics)
             );
         }
     }
 
-    private async Task<Model_FormattedReportDocument> BuildExportDocumentAsync()
+    /// <summary>
+    /// The chart and its summary as one report document: the four figures an operator reads off the
+    /// screen, then the chart drawn headlessly at print resolution.
+    /// </summary>
+    /// <remarks>
+    /// The document holds no table block, which is what keeps the preview from offering a column list,
+    /// a sort, corrections and an Excel export for a chart (FR-030, SC-004).
+    /// </remarks>
+    private Model_PrintDocument BuildPrintDocument()
     {
         var rangeLabel = $"{FromDate.Date:MM/dd/yyyy} - {ToDate.Date:MM/dd/yyyy}";
-        var chartImageDataUri = await RenderChartToDataUriAsync();
+        var chartImage = RenderChartToPng();
 
-        var html = new StringBuilder();
-        html.AppendLine("<h1>Receiving Analytics</h1>");
-        html.AppendLine($"<p><strong>Date Range:</strong> {rangeLabel}</p>");
-        html.AppendLine($"<p><strong>View Mode:</strong> {ViewMode} &nbsp; <strong>View Period:</strong> {ViewPeriod}</p>");
-        html.AppendLine($"<p><strong>Total Lines:</strong> {TotalLinesText}</p>");
-        html.AppendLine($"<p><strong>Avg/Day:</strong> {AvgPerDayText} &nbsp; <strong>Peak Day:</strong> {PeakDayText}</p>");
-
-        if (chartImageDataUri is not null)
+        var blocks = new List<Model_PrintBlock>
         {
-            html.AppendLine(
-                $"<img src=\"{chartImageDataUri}\" alt=\"Receiving Analytics chart\" style=\"max-width:100%; height:auto;\" />"
+            new(
+                Enum_PrintBlockKind.Text,
+                Text: "Receiving Analytics",
+                Style: Enum_PrintTextStyle.Title
+            ),
+            new(Enum_PrintBlockKind.Text, Text: $"Date Range: {rangeLabel}"),
+            new(
+                Enum_PrintBlockKind.Text,
+                Text: $"View Mode: {ViewMode} · View Period: {ViewPeriod}"
+            ),
+            new(Enum_PrintBlockKind.Text, Text: $"Total Lines: {TotalLinesText}"),
+            new(
+                Enum_PrintBlockKind.Text,
+                Text: $"Avg/Day: {AvgPerDayText} · Peak Day: {PeakDayText}"
+            ),
+        };
+
+        if (chartImage is not null)
+        {
+            blocks.Add(
+                new Model_PrintBlock(
+                    Enum_PrintBlockKind.Image,
+                    Image: chartImage,
+                    WidthMm: 170f,
+                    Caption: $"Receiving Analytics — {rangeLabel}"
+                )
             );
         }
 
-        return new Model_FormattedReportDocument
-        {
-            DocumentTitle = "Receiving Analytics",
-            HtmlFragment = html.ToString(),
-            PageCss = "@page { margin: 0.4in; } body { font-family: Segoe UI, sans-serif; }",
-        };
+        return new Model_PrintDocument(
+            Enum_PrintDocumentKind.Table,
+            "Receiving Analytics",
+            PrintTypeCatalog.NormalPrintPaperKey,
+            Blocks: blocks
+        );
     }
 
-    private async Task<string?> RenderChartToDataUriAsync()
+    /// <summary>
+    /// Draws the chart with the same series and axes the screen shows, straight to a PNG. Nothing is
+    /// shown to do it, so the image matches the chart the operator is looking at rather than a second
+    /// rendering of it.
+    /// </summary>
+    private byte[]? RenderChartToPng()
     {
         try
         {
-            // Render the same series/axes headlessly to a PNG and embed as base64.
             var chart = new SKCartesianChart
             {
                 Width = 900,
@@ -502,8 +547,7 @@ public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
 
             using var image = chart.GetImage();
             using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-            var base64 = Convert.ToBase64String(data.ToArray());
-            return $"data:image/png;base64,{base64}";
+            return data.ToArray();
         }
         catch (Exception ex)
         {
@@ -707,4 +751,22 @@ public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
     /// Chart point whose X coordinate is an integer index into the axis date labels.
     /// </summary>
     private sealed record ScheduleChartPoint(int X, int Count);
+
+    /// <summary>
+    /// Prints from the strip: the surface's own print action, so the one control is where an operator prints
+    /// from and the strip is where the outcome is read.
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    private async Task<Model_PrintJobResult> PrintFromControlAsync()
+    {
+        await PrintAsync();
+
+        return PrintControl.Result
+            ?? new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                Message = "Nothing was printed.",
+            };
+    }
 }

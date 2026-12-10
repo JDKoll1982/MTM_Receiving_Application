@@ -7,19 +7,57 @@ using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.ViewModels;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels;
 
 public sealed class ViewModel_Tool_DeliveryScheduleTests
 {
+    [Fact]
+    public async Task PrintControl_ShouldRunThePagesPrint_WhenItsOwnActionIsPressed()
+    {
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        var printed = 0;
+
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback(() => printed++)
+            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
+
+        var serviceMock = new Mock<IService_Tool_DeliverySchedule>();
+        serviceMock
+            .Setup(service => service.SearchAsync(It.IsAny<Model_InforVisualDeliveryScheduleFilter>()))
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_Tool_DeliveryScheduleLine>
+                    {
+                        new() { PoNumber = "PO-064008", VendorName = "Basic Metals" },
+                    }
+                )
+            );
+
+        var viewModel = CreateViewModel(serviceMock, launcher);
+        await viewModel.SearchCommand.ExecuteAsync(null);
+
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
+
+        printed.Should().Be(1, "the control's own action is the page's print, not an inert button");
+        viewModel.PrintControl.ResultText.Should().NotBeNullOrWhiteSpace();
+    }
+
     private static ViewModel_Tool_DeliverySchedule CreateViewModel(
-        Mock<IService_Tool_DeliverySchedule> serviceMock
+        Mock<IService_Tool_DeliverySchedule> serviceMock,
+        Mock<IService_SharedPrintPreviewLauncher>? printPreviewLauncher = null
     ) =>
         new(
             serviceMock.Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_Notification>().Object
+            new Mock<IService_Notification>().Object,
+            (printPreviewLauncher ?? new Mock<IService_SharedPrintPreviewLauncher>()).Object
         );
 
     [Fact]
@@ -182,7 +220,7 @@ public sealed class ViewModel_Tool_DeliveryScheduleTests
     }
 
     [Fact]
-    public async Task ExportAsync_ShouldBuildHtmlTable_WhenRowsExist()
+    public async Task PrintAsync_ShouldHandATableDocumentToTheLauncher_WhenRowsExist()
     {
         var serviceMock = new Mock<IService_Tool_DeliverySchedule>();
         serviceMock
@@ -195,37 +233,80 @@ public sealed class ViewModel_Tool_DeliveryScheduleTests
                     }
                 )
             );
-        var viewModel = CreateViewModel(serviceMock);
+
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
+
+        var viewModel = CreateViewModel(serviceMock, launcher);
         await viewModel.SearchCommand.ExecuteAsync(null);
 
-        Model_FormattedReportDocument? captured = null;
-        viewModel.RequestExportAsync = doc =>
-        {
-            captured = doc;
-            return Task.FromResult(Model_Dao_Result_Factory.Success(true));
-        };
+        await viewModel.PrintCommand.ExecuteAsync(null);
 
-        await viewModel.ExportCommand.ExecuteAsync(null);
+        seen.Should().ContainSingle();
+        seen[0].Document.Kind.Should().Be(Enum_PrintDocumentKind.Table);
 
-        captured.Should().NotBeNull();
-        captured!.HtmlFragment.Should().Contain("<table>");
-        captured.HtmlFragment.Should().Contain("PO-064008");
-        captured.HtmlFragment.Should().Contain("MMC0000367");
+        // The strip holds the request it sent, so Print again re-sends this document rather than
+        // running the search again (FR-057, FR-059).
+        viewModel.PrintControl.HasResult.Should().BeTrue();
+        viewModel
+            .PrintControl.PrintAgainVisibility.Should()
+            .Be(Microsoft.UI.Xaml.Visibility.Visible);
+
+        var table = seen[0].Document.Blocks!.Single(block => block.Kind == Enum_PrintBlockKind.Table);
+        table.Columns!.Should().HaveCount(13, "the schedule is a thirteen-column table");
+        table.Columns!.Select(column => column.Header).Should().Contain("PO Number");
+        table.Rows!.SelectMany(row => row).Should().Contain("PO-064008").And.Contain("MMC0000367");
     }
 
     [Fact]
-    public async Task ExportAsync_ShouldNotOpen_WhenNoRows()
+    public async Task PrintAsync_ShouldAskForLandscape_WhenTheScheduleCannotHoldItsColumnsInPortrait()
     {
-        var viewModel = CreateViewModel(new Mock<IService_Tool_DeliverySchedule>());
-        var opened = false;
-        viewModel.RequestExportAsync = _ =>
-        {
-            opened = true;
-            return Task.FromResult(Model_Dao_Result_Factory.Success(true));
-        };
+        var serviceMock = new Mock<IService_Tool_DeliverySchedule>();
+        serviceMock
+            .Setup(service => service.SearchAsync(It.IsAny<Model_InforVisualDeliveryScheduleFilter>()))
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_Tool_DeliveryScheduleLine>
+                    {
+                        new() { PoNumber = "PO-064008", VendorName = "Basic Metals", PartNumber = "MMC0000367" },
+                    }
+                )
+            );
 
-        await viewModel.ExportCommand.ExecuteAsync(null);
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
 
-        opened.Should().BeFalse();
+        var viewModel = CreateViewModel(serviceMock, launcher);
+        await viewModel.SearchCommand.ExecuteAsync(null);
+        await viewModel.PrintCommand.ExecuteAsync(null);
+
+        seen[0]
+            .Document.PreferLandscape.Should()
+            .BeTrue("thirteen columns trim their values in portrait, so this report reads best sideways");
+    }
+
+    [Fact]
+    public async Task PrintAsync_ShouldSendNothing_WhenNoRows()
+    {
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
+
+        var viewModel = CreateViewModel(new Mock<IService_Tool_DeliverySchedule>(), launcher);
+
+        await viewModel.PrintCommand.ExecuteAsync(null);
+
+        seen.Should().BeEmpty("there is nothing to print until a search has run");
     }
 }

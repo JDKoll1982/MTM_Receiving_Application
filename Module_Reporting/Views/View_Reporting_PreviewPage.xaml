@@ -8,6 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Receiving_Application.Module_Core.Models.Reporting"
     xmlns:previewModels="using:MTM_Receiving_Application.Module_Reporting.Models"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     Background="Transparent"
     mc:Ignorable="d">
     <Page.Resources>
@@ -601,6 +602,7 @@
                         <Button Command="{x:Bind ViewModel.CopyToRecipientsCommand}" Content="Copy To addresses" />
                         <Button Command="{x:Bind ViewModel.CopyCcRecipientsCommand}" Content="Copy CC addresses" />
                         <Button Command="{x:Bind ViewModel.CopyEmailFormatCommand}" Content="Copy report text" />
+                        <sharedControls:Control_Shared_PrintControl ViewModel="{x:Bind ViewModel.PrintControl}" />
                         <Button Click="OnSaveReportPdfClick" Style="{StaticResource AccentButtonStyle}">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xEA90;" />

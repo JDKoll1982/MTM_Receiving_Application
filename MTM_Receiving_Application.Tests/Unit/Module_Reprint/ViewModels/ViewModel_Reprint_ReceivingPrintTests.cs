@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
@@ -14,6 +15,8 @@ using MTM_Receiving_Application.Module_Reprint.Models;
 using MTM_Receiving_Application.Module_Reprint.ViewModels;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Reprint.ViewModels;
@@ -59,7 +62,35 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
         vm.PrintLabelCommand.CanExecute(null).Should().BeTrue();
         vm.PrintMiniLabelCommand.CanExecute(null).Should().BeTrue();
         vm.PrintQueuedLabelsNativelyCommand.CanExecute(null).Should().BeTrue();
-        vm.PrintQueuedLabelsCaption.Should().Contain("1 label is queued");
+    }
+
+    [Fact]
+    public async Task PrintControl_ShouldNameTheSelectedBatchWithItsCount_WhenAReprintQueuedRows()
+    {
+        var vm = CreateViewModel();
+        await vm.ActivateAsync();
+
+        await QueueFirstRowAsync(vm);
+
+        // The one control names what it will print and how many, and no modifier key is involved.
+        vm.PrintControl.ScopeName.Should().Be("Selected reprint batch");
+        vm.PrintControl.ScopeCount.Should().Be(1);
+        vm.PrintControl.ScopeText.Should().Be("Selected reprint batch (1)");
+        vm.PrintQueuedLabelsCaption.Should().Contain("Selected reprint batch");
+        vm.PrintQueuedLabelsCaption.Should().NotContain("Shift");
+    }
+
+    [Fact]
+    public async Task PrintControl_ShouldOfferTheOrdinaryPrintAndTheLabelFiles_WhenAReprintQueuedRows()
+    {
+        var vm = CreateViewModel();
+        await vm.ActivateAsync();
+
+        await QueueFirstRowAsync(vm);
+
+        vm.PrintControl.MenuItems[0].Label.Should().Be("Print");
+        vm.PrintControl.MenuItems[0].IsPrimaryAction.Should().BeTrue();
+        vm.PrintControl.MenuItems.Should().Contain(item => item.Label == "Print Mini Label");
     }
 
     [Fact]
@@ -95,7 +126,7 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
             print: tags =>
             {
                 printed = tags;
-                return Task.FromResult(Model_LabelPrintResult.Printed(tags.Count));
+                return Task.FromResult(SentJob(tags.Count));
             }
         );
 
@@ -122,7 +153,7 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
             print: _ =>
             {
                 printCalled = true;
-                return Task.FromResult(Model_LabelPrintResult.Printed(1));
+                return Task.FromResult(SentJob(1));
             }
         );
 
@@ -146,7 +177,7 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
                         new List<Model_ReceivingLoad> { Load(queuedLoadId, "TEST-QUEUED") }
                     )
                 ),
-            print: _ => Task.FromResult(Model_LabelPrintResult.Failed("No printer installed."))
+            print: _ => Task.FromResult(FailedJob("No printer installed."))
         );
 
         await vm.ActivateAsync();
@@ -194,7 +225,7 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
 
     private static ViewModel_Reprint_Receiving CreateViewModel(
         Func<Task<Model_Dao_Result<List<Model_ReceivingLoad>>>>? queuedLoads = null,
-        Func<IReadOnlyList<Model_ReceivingLabelContent>, Task<Model_LabelPrintResult>>? print = null,
+        Func<IReadOnlyList<Model_ReceivingLabelContent>, Task<Model_PrintJobResult>>? print = null,
         bool withLabelPrinting = true
     )
     {
@@ -237,13 +268,13 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
             .Setup(service =>
                 service.PreviewReceivingLabelsAsync(
                     It.IsAny<IReadOnlyList<Model_ReceivingLabelContent>>(),
-                    It.IsAny<IntPtr>()
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
                 )
             )
             .Returns(
-                (IReadOnlyList<Model_ReceivingLabelContent> tags, IntPtr _) =>
-                    print?.Invoke(tags)
-                    ?? Task.FromResult(Model_LabelPrintResult.Printed(tags.Count))
+                (IReadOnlyList<Model_ReceivingLabelContent> tags, IntPtr _, CancellationToken _) =>
+                    print?.Invoke(tags) ?? Task.FromResult(SentJob(tags.Count))
             );
 
         return new ViewModel_Reprint_Receiving(
@@ -259,4 +290,22 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
             withLabelPrinting ? labelPrintingService.Object : null
         );
     }
+
+    private static Model_PrintJobResult SentJob(int pageCount) =>
+        new()
+        {
+            JobId = "job-test",
+            Outcome = Enum_PrintJobOutcome.Sent,
+            PrinterName = "Receiving Printer",
+            PageCount = pageCount,
+        };
+
+    private static Model_PrintJobResult FailedJob(string message) =>
+        new()
+        {
+            JobId = "job-test",
+            Outcome = Enum_PrintJobOutcome.Failed,
+            PrinterName = "Receiving Printer",
+            Message = message,
+        };
 }

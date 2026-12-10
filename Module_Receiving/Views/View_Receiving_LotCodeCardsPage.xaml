@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_LotCodeCardsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
+    xmlns:helpers="using:MTM_Receiving_Application.Module_Core.Helpers.UI"
+    xmlns:models="using:MTM_Receiving_Application.Module_Receiving.Models"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid
+        Padding="{StaticResource PaddingCard}"
+        RowSpacing="{StaticResource SpacingDefault}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  What the window is for, and how a sheet is laid out.  -->
+        <StackPanel Spacing="{StaticResource SpacingSnug}">
+            <TextBlock
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="Lot Code Cards" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="{x:Bind ViewModel.Description, Mode=OneTime}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!--  How much is being printed, the report's range, and whether the report goes at all.  -->
+        <Border
+            Grid.Row="1"
+            Padding="{StaticResource PaddingSection}"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            CornerRadius="{StaticResource OverlayCornerRadius}">
+            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource SpacingSnug}">
+                    <Border
+                        Padding="12,4"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        CornerRadius="{StaticResource OverlayCornerRadius}">
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.LotCountText, Mode=OneWay}" />
+                    </Border>
+                    <Border
+                        Padding="12,4"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        CornerRadius="{StaticResource OverlayCornerRadius}">
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.SheetCountText, Mode=OneWay}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Column="3"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource SpacingDefault}">
+                    <CheckBox
+                        AutomationProperties.Name="Send the Heat / Lot Markings report after the cards"
+                        Content="Print the Heat / Lot Markings report"
+                        IsChecked="{x:Bind ViewModel.PrintReport, Mode=TwoWay}" />
+                    <Button
+                        AutomationProperties.Name="Choose the days the report covers"
+                        Click="OnDateRangeClick"
+                        IsEnabled="{x:Bind ViewModel.PrintReport, Mode=OneWay}">
+                        <Button.Flyout>
+                            <Flyout Placement="Bottom">
+                                <controls:Control_Shared_DateRangeFlyout
+                                    Applied="OnDateRangeApplied"
+                                    ApplyButtonText="Apply Date Range"
+                                    EndDate="{x:Bind ViewModel.ReportToDate, Mode=TwoWay}"
+                                    EndPlaceholder="To"
+                                    StartDate="{x:Bind ViewModel.ReportFromDate, Mode=TwoWay}"
+                                    StartPlaceholder="From"
+                                    Title="Report dates" />
+                            </Flyout>
+                        </Button.Flyout>
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
+                            <TextBlock Text="{x:Bind ViewModel.ReportRangeText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!--  One row per lot: the card it prints, and how many sheets of it.  -->
+        <Grid Grid.Row="2" RowSpacing="{StaticResource SpacingHairline}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Padding="12,0" ColumnSpacing="{StaticResource SpacingDefault}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="140" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="Lot number" />
+                <TextBlock
+                    Grid.Column="1"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="Parts on the card" />
+                <TextBlock
+                    Grid.Column="2"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="Marking" />
+                <TextBlock
+                    Grid.Column="3"
+                    HorizontalAlignment="Right"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="Sheets" />
+            </Grid>
+
+            <ScrollViewer
+                Grid.Row="1"
+                HorizontalScrollBarVisibility="Disabled"
+                HorizontalScrollMode="Disabled"
+                VerticalScrollBarVisibility="Auto"
+                VerticalScrollMode="Auto">
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:Model_ReceivingLotCodeCardRow">
+                            <Border
+                                Margin="0,0,0,4"
+                                Padding="12,8"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                CornerRadius="{StaticResource OverlayCornerRadius}">
+                                <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="220" />
+                                        <ColumnDefinition Width="140" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="{x:Bind LotNumber}" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="{x:Bind PartId}" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="{x:Bind MarkingText}" />
+                                    <NumberBox
+                                        Grid.Column="3"
+                                        MinWidth="0"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="How many sheets of this lot's card to print"
+                                        Maximum="20"
+                                        Minimum="1"
+                                        SpinButtonPlacementMode="Compact"
+                                        Value="{x:Bind Sheets, Mode=TwoWay}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <TextBlock
+                Grid.Row="1"
+                Margin="0,24"
+                HorizontalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="No ticked label carries a lot code."
+                TextAlignment="Center"
+                Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ViewModel.HasNoRows), Mode=OneWay}" />
+        </Grid>
+
+        <TextBlock
+            Grid.Row="3"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource BodyTextBlockStyle}"
+            Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ViewModel.HasStatusMessage), Mode=OneWay}" />
+
+        <Grid Grid.Row="4" ColumnSpacing="{StaticResource SpacingDefault}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="Cards print on the normal label's printer; the report prints on normal print paper."
+                TextWrapping="Wrap" />
+
+            <Button
+                Grid.Column="1"
+                AutomationProperties.Name="Close without printing"
+                Command="{x:Bind ViewModel.CloseCommand}"
+                Content="Close" />
+            <Button
+                Grid.Column="2"
+                AutomationProperties.Name="Print the cards, and the report when it is ticked"
+                Command="{x:Bind ViewModel.PrintCommand}"
+                IsEnabled="{x:Bind ViewModel.CanPrint, Mode=OneWay}"
+                Style="{StaticResource AccentButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE749;" />
+                    <TextBlock Text="Print" />
+                </StackPanel>
+            </Button>
+        </Grid>
+</Grid>
+</Page>
+

@@ -2,9 +2,9 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 18-30: ## 2026-12-01 - Private field naming
+  - Line 18-30: ## 2026-12-10 - The shell hands every print to one preview
   - Line 32-36: ## 2026-12-01 - File-scoped namespaces
   - Line 38-42: ## 2026-12-01 - Test method names
   - Line 44-50: ## 2026-12-01 - Type ramp
@@ -14,6 +14,16 @@
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-10 - The shell hands every print to one preview
+
+- `MainWindow` lost its Overlay button and the shell action bar lost the slot behind it; the shell now
+  carries only the modes a page really owns. The window's own handle stays the parent every print preview
+  opens against.
+- Eighteen surfaces now print through one control and one preview window. Before this change the shell's
+  footer buttons, the finish page, the reprint pages and four tools each opened a browser, an HTML page or a
+  LABELVIEW file; none of them do now.
+- Feature: `specs/020-unified-print-preview` (T126).
 
 ## 2026-12-01 - Private field naming
 

@@ -279,6 +279,37 @@ public class Service_MySQL_Receiving : IService_MySQL_Receiving
         return result;
     }
 
+    public async Task<Model_Dao_Result<IReadOnlySet<string>>> GetLotMarkingEnabledPartsAsync()
+    {
+        var enabled = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (_lotMarking is null)
+        {
+            return Model_Dao_Result_Factory.Success<IReadOnlySet<string>>(enabled);
+        }
+
+        var result = await _lotMarking.GetEnabledPartsAsync();
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            return Model_Dao_Result_Factory.Failure<IReadOnlySet<string>>(
+                result.ErrorMessage ?? "The lot-marking part list could not be read."
+            );
+        }
+
+        foreach (var scope in result.Data.Where(scope => scope.IsEnabled))
+        {
+            var partId = scope.PartId?.Trim();
+
+            if (!string.IsNullOrEmpty(partId))
+            {
+                enabled.Add(partId);
+            }
+        }
+
+        return Model_Dao_Result_Factory.Success<IReadOnlySet<string>>(enabled);
+    }
+
     public async Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetCurrentLabelDataAsync()
     {
         _logger.LogInfo("Loading current label data from receiving_label_data queue");

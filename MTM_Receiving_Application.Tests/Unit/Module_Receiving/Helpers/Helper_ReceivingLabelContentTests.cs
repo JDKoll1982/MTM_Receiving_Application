@@ -99,10 +99,67 @@ public sealed class Helper_ReceivingLabelContentTests
     [Fact]
     public void Build_ShouldLeaveTheTagUnmarked_WhenThePartIsNotOnTheLotMarkingList()
     {
-        var tags = Helper_ReceivingLabelContent.Build([CreateLoad("961614", 2400m)]);
+        var tags = Helper_ReceivingLabelContent.Build([CreateLoad("TEST-961614", 2400m)]);
 
         tags[0].HasLotMark.Should().BeFalse();
         tags[0].LotMarkCaption.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Build_ShouldMarkTheTagItself_WhenTheOverlayPassNoLongerExists()
+    {
+        // The removal's precondition: the tag carries its own marking, so deleting the overlay pass that
+        // used to stamp an already printed tag loses nothing (FR-048).
+        var load = CreateLoad("TEST-961614", 2400m);
+        load.HeatLotNumber = "TEST-TC093B908";
+        load.HeatShapeCode = "⭕";
+        load.HeatColorCode = "BLUE";
+
+        var tags = Helper_ReceivingLabelContent.Build([load]);
+
+        var marked = tags.Should().ContainSingle().Subject;
+        marked.HasLotMark.Should().BeTrue();
+        marked.LotMarkGlyph.Should().Be("⭕");
+        marked.LotMarkCaption.Should().Be("Blue Circle");
+        marked.LotMarkFillColor.Should().Be(Color.FromArgb(30, 111, 217));
+        marked.HeatLotNumber.Should().Be("TEST-TC093B908");
+    }
+
+    [Fact]
+    public void Build_ShouldLeaveTheTagUnmarked_WhenThePartsLotsCodeIsDisabled()
+    {
+        // A part taken off the lot-marking list keeps the shape it was saved with, so the list decides
+        // whether the tag prints it: a disabled part prints no lot code at all.
+        var load = CreateLoad("TEST-MMC0000651", 3626m);
+        load.HeatLotNumber = "33643";
+        load.HeatShapeCode = "⚡";
+        load.HeatColorCode = "PURPLE";
+
+        var tags = Helper_ReceivingLabelContent.Build(
+            [load],
+            new HashSet<string>(["TEST-OTHER-PART"], StringComparer.OrdinalIgnoreCase)
+        );
+
+        tags[0].HasLotMark.Should().BeFalse();
+        tags[0].LotMarkCaption.Should().BeEmpty();
+        tags[0].HeatLotNumber.Should().Be("33643", "the lot number still prints; only the code does not");
+    }
+
+    [Fact]
+    public void Build_ShouldKeepTheLotsCode_WhenThePartIsStillOnTheEnabledList()
+    {
+        var load = CreateLoad("TEST-MMC0000651", 3626m);
+        load.HeatLotNumber = "33643";
+        load.HeatShapeCode = "⚡";
+        load.HeatColorCode = "PURPLE";
+
+        var tags = Helper_ReceivingLabelContent.Build(
+            [load],
+            new HashSet<string>(["test-mmc0000651"], StringComparer.OrdinalIgnoreCase)
+        );
+
+        tags[0].HasLotMark.Should().BeTrue("the list is matched without regard to case");
+        tags[0].LotMarkCaption.Should().Be("Purple Lightning Bolt");
     }
 
     [Fact]

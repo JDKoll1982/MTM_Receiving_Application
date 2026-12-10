@@ -2,10 +2,12 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-04
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 18-23: ## 2026-12-04 - Quick date presets keep the flyout open
-  - Line 24-30: ## 2026-12-04 - Options dialog rebuilt as flush cards
+  - Line 18: # Change Log
+  - Line 20-31: ## 2026-12-10 - The report previews and prints through the one stack
+  - Line 32-39: ## 2026-12-04 - Quick date presets keep the flyout open
+  - Line 40-46: ## 2026-12-04 - Options dialog rebuilt as flush cards
   - Line 30-36: ## 2026-12-03 - PDF redesign: KPI cards, clearer tables, intact image cards
   - Line 38-42: ## 2026-12-03 - Dunnage image cards in the saved PDF
   - Line 44-48: ## 2026-12-03 - PDF now carries the full row-by-row breakdown
@@ -14,6 +16,18 @@
 -->
 
 # Change Log
+
+## 2026-12-10 - The report previews and prints through the one stack
+
+- The reporting page's preview keeps its own page and buttons, and the print and export actions behind them
+  are the shared control's. One print-type setup serves every report: printer, tray, paper, orientation,
+  driver settings and copies.
+- The browser hand-off is gone: the report no longer builds an HTML page and opens it in a browser to print.
+  The report is a `Model_PrintDocument`, so the preview and the paper are the same drawing.
+- The saved PDF is written by QuestPDF from that same block body, so the file the operator keeps and the
+  sheet the printer sends cannot disagree about the numbers, and the page breaks follow the same plan.
+- Scope: the report's own selection, named and counted on the control.
+- Feature: `specs/020-unified-print-preview` (T125).
 
 ## 2026-12-04 - Quick date presets keep the flyout open
 
@@ -84,7 +98,8 @@
 - Deleted `View_Reporting_PreviewDialog.xaml` and its code-behind. The live preview surface is `View_Reporting_PreviewPage`, registered in the DI file and created by `View_Reporting_Main`.
 - Historical `docs/FeatureUpdates` records still name the old file and are left as written, because they record what happened at the time.
 - Source: `cleanup-findings.json` `unused-type` row, applied by spec `010-convention-dead-code-removal`.
-
+
+
 ## 2026-12-01 - Convention remediation (specs 012, 014, 015, 016)
 
 - `xaml.spacing-scale`: 40 finding(s) resolved.

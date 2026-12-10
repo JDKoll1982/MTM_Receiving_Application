@@ -21,8 +21,13 @@ public sealed partial class View_Volvo_ShipmentEntry : Page
     {
         ViewModel = App.GetService<ViewModel_Volvo_ShipmentEntry>();
         DataContext = ViewModel;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
         InitializeComponent();
     }
+
+    /// <summary>The window a print is parented to, or zero when there is no main window yet.</summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner ? WinRT.Interop.WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     private async void OnHelpClick(object sender, RoutedEventArgs e)
     {

@@ -8,6 +8,7 @@ using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Volvo.Contracts;
 using MTM_Receiving_Application.Module_Volvo.Data;
+using MTM_Receiving_Application.Module_Volvo.Models;
 
 namespace MTM_Receiving_Application.Module_Volvo.Services;
 
@@ -37,6 +38,9 @@ public class Service_Reprint_Volvo : IService_Reprint_Volvo
     public Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>> GetReprintHistoryAsync(
         Model_ReprintHistoryFilter filter
     ) => _generatedLabelDao.GetReprintHistoryAsync(filter);
+
+    public Task<Model_Dao_Result<List<Model_VolvoGeneratedLabelData>>> GetQueuedLabelsAsync() =>
+        _generatedLabelDao.GetActiveLabelDataAsync();
 
     public async Task<Model_Dao_Result<Model_ReprintBatchResult>> ReprintAsync(
         IReadOnlyList<string> historyIds

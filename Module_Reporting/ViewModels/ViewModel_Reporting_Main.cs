@@ -17,6 +17,11 @@ using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_Reporting.Contracts;
 using MTM_Receiving_Application.Module_Reporting.Helpers;
 using MTM_Receiving_Application.Module_Reporting.Models;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using Windows.ApplicationModel.DataTransfer;
 
@@ -45,6 +50,11 @@ public partial class ViewModel_Reporting_Main
     private readonly IService_ReportingRecipientSettings _recipientSettings;
     private readonly IService_ReportingSettings _reportingSettings;
     private readonly IService_ReportingOutput _reportingOutput;
+    private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+
+    /// <summary>The one result strip: it reports this page's prints and sends the last one again on request.</summary>
+    public ViewModel_Shared_PrintControl PrintControl { get; }
+
     private bool _isSynchronizingModuleSelections;
     private bool _isApplyingDateRangePreset;
     private bool _suppressDateRangeReset;
@@ -54,6 +64,11 @@ public partial class ViewModel_Reporting_Main
     );
 
     public event EventHandler? PreviewRequested;
+
+    /// <summary>
+    /// Supplies the window a print is parented to, set by the view so the preview belongs to it.
+    /// </summary>
+    public Func<IntPtr>? GetWindowHandle { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DateRangeButtonText))]
@@ -305,7 +320,8 @@ public partial class ViewModel_Reporting_Main
         IService_ReportingOutput reportingOutput,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SharedPrintPreviewLauncher printPreviewLauncher
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -319,6 +335,17 @@ public partial class ViewModel_Reporting_Main
             reportingSettings ?? throw new ArgumentNullException(nameof(reportingSettings));
         _reportingOutput =
             reportingOutput ?? throw new ArgumentNullException(nameof(reportingOutput));
+        _printPreviewLauncher =
+            printPreviewLauncher ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+
+        // The strip reports what this page prints, and its Print again re-sends the retained job.
+        PrintControl = ViewModel_Shared_PrintControl.ForSurface(
+            PrintTypeCatalog.NormalPrintPaperKey,
+            "This report",
+            _printPreviewLauncher,
+            printAction: PrintFromControlAsync
+        );
+
         Title = "End of Day Reports";
         ResetAvailabilityState();
 
@@ -499,6 +526,62 @@ public partial class ViewModel_Reporting_Main
     /// word read as part of the report's own heading once it landed in an email or a document.
     /// </summary>
     public string ReportDocumentTitle => $"End of Day Report for {GetDateRangeText()}";
+
+    /// <summary>True when there is a report to print.</summary>
+    public bool CanPrintReport => PreviewSections.Count > 0 && !IsBusy;
+
+    /// <summary>
+    /// Opens the one preview on the report's pages. The saved PDF is untouched and stays the
+    /// surface's filing path; this is how the pages are looked at before paper (FR-002, FR-051).
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanPrintReport))]
+    private async Task PrintReportAsync()
+    {
+        var sections = PreviewSections.ToList();
+
+        if (sections.Count == 0)
+        {
+            ShowStatus(
+                "Build the report before printing it.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+            NotifyActionCommands();
+
+            var document = Helper_ReportingPrintDocument.Create(ReportDocumentTitle, sections);
+
+            var request = new Model_PrintPreviewRequest(
+                document,
+                document.PrintTypeKey,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            );
+
+            // The strip reports this job and keeps the request, so Print again re-sends it (FR-057, FR-059).
+            var result = await PrintControl.SendAndReportAsync(request);
+
+            ShowStatus(
+                Helper_SharedPrintResultText.Describe(result),
+                result.Outcome == Module_Shared.Enums.Enum_PrintJobOutcome.Sent
+                    ? InfoBarSeverity.Success
+                    : InfoBarSeverity.Warning
+            );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Error printing the report: {ex.Message}", ex);
+            ShowStatus("Could not print the report", InfoBarSeverity.Error);
+        }
+        finally
+        {
+            IsBusy = false;
+            NotifyActionCommands();
+        }
+    }
 
     /// <summary>The days the report covers, shown on the button that opens the date flyout.</summary>
     public string DateRangeButtonText => GetDateRangeText();
@@ -1924,4 +2007,22 @@ public partial class ViewModel_Reporting_Main
         string Description,
         Func<Task<Model_Dao_Result<List<Model_ReportRow>>>> FetchDataAsync
     );
+
+    /// <summary>
+    /// Prints from the strip: the surface's own print action, so the one control is where an operator prints
+    /// from and the strip is where the outcome is read.
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    private async Task<Model_PrintJobResult> PrintFromControlAsync()
+    {
+        await PrintReportAsync();
+
+        return PrintControl.Result
+            ?? new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                Message = "Nothing was printed.",
+            };
+    }
 }

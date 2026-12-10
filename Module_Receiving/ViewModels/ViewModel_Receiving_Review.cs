@@ -30,22 +30,14 @@ private readonly IService_Tool_LotMarking _lotMarking;
 /// </summary>
 public ObservableCollection<Model_ReceivingLotMarkingNeed> LotMarkingNeeds { get; } = [];
 
-/// <summary>True when at least one label on the receipt needs the overlay.</summary>
+/// <summary>True when at least one label on the receipt carries a lot symbol.</summary>
 public bool HasLotMarkingNeeds => LotMarkingNeeds.Count > 0;
 
 /// <summary>
-/// Which labels need the overlay, grouped by part and lot so the card reads at a glance. The card's
+/// Which labels carry a symbol, grouped by part and lot so the card reads at a glance. The card's
 /// title says what to do with them and the count says how many, so this stays to naming them.
 /// </summary>
 public string LotMarkingNeedsText => Helper_ReceivingLotMarkingNeeds.Summarize(LotMarkingNeeds);
-
-/// <summary>
-/// How many labels the overlay has to be run for, so the card can say what the button will do.
-/// </summary>
-public string LotMarkingNeedsCountText =>
-    LotMarkingNeeds.Count == 1
-        ? "1 label"
-        : $"{LotMarkingNeeds.Count} labels";
 
 /// <summary>
 /// True when the entry on show gets the lot shape and color treatment, which is when its part number is
@@ -343,54 +335,10 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
             return;
         }
 
-        if (
-            _openOverlayAfterSave
-            && _workflowService.CurrentStep == Enum_ReceivingWorkflowStep.Complete
-        )
-        {
-            _openOverlayAfterSave = false;
-
-            var lots = _pendingOverlayLots;
-            _pendingOverlayLots = [];
-
-            _ = OpenOverlayForSavedLabelsAsync(lots);
-        }
-    }
-
-    /// <summary>
-    /// Opens the overlay window once the receipt that carries these labels has been written.
-    /// </summary>
-    private async Task OpenOverlayForSavedLabelsAsync(
-        IReadOnlyList<(string PartId, string HeatLotNumber)> lots
-    )
-    {
-        if (lots.Count == 0 || RequestOpenLabelOverlay is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await RequestOpenLabelOverlay(lots);
-        }
-        catch (Exception ex)
-        {
-            _errorHandler.HandleException(
-                ex,
-                Enum_ErrorSeverity.Medium,
-                nameof(OpenOverlayForSavedLabelsAsync),
-                nameof(ViewModel_Receiving_Review)
-            );
-        }
     }
 
     public async Task OnNavigatedToAsync()
     {
-        // Entering this page always starts from a clean slate: a save that never reached the finish
-        // page must not leave a request behind that opens the overlay on a later run.
-        _openOverlayAfterSave = false;
-        _pendingOverlayLots = [];
-
         IEnumerable<Model_ReceivingLoad> sessionLoads = _workflowService.CurrentSession is null
             ? new List<Model_ReceivingLoad>()
             : _workflowService.CurrentSession.Loads;
@@ -436,7 +384,7 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
         catch (Exception ex)
         {
             _logger.LogWarning(
-                $"Receiving: the lot marking part list could not be read, so no overlay reminder is shown. {ex.Message}"
+                $"Receiving: the lot marking part list could not be read, so no symbol card is shown. {ex.Message}"
             );
             LotMarkingNeeds.Clear();
         }
@@ -448,65 +396,9 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
     {
         OnPropertyChanged(nameof(HasLotMarkingNeeds));
         OnPropertyChanged(nameof(LotMarkingNeedsText));
-        OnPropertyChanged(nameof(LotMarkingNeedsCountText));
         OnPropertyChanged(nameof(ShowsHeatMarkingCards));
     }
 
-    /// <summary>
-    /// Set by the view's code-behind so the page can open the label overlay window without the
-    /// ViewModel taking a dependency on UI types. The window is opened on the lots named here.
-    /// </summary>
-    public Func<IReadOnlyList<(string PartId, string HeatLotNumber)>, Task>? RequestOpenLabelOverlay { get; set; }
-
-    /// <summary>The lots the pending overlay request is for, held between the save and the window opening.</summary>
-    private IReadOnlyList<(string PartId, string HeatLotNumber)> _pendingOverlayLots = [];
-
-    private bool _openOverlayAfterSave;
-
-    /// <summary>
-    /// Saves the receipt, then opens the label overlay on the labels that need their colored symbol.
-    /// </summary>
-    /// <remarks>
-    /// The overlay reads the label queue, and a queued row only exists once the receipt is saved, so the
-    /// window has to wait for the save. The lots are captured before the save because the workflow
-    /// clears the session once the receipt has been written.
-    /// </remarks>
-    [RelayCommand]
-    private async Task SaveAndOpenOverlayAsync()
-    {
-        if (LotMarkingNeeds.Count == 0)
-        {
-            return;
-        }
-
-        _pendingOverlayLots = LotMarkingNeeds
-            .Select(need => (need.PartId, need.HeatLotNumber))
-            .ToList();
-        _openOverlayAfterSave = true;
-
-        _logger.LogInfo(
-            $"Receiving: saving the receipt, then opening the label overlay for {_pendingOverlayLots.Count} label(s)."
-        );
-
-        var result = await _workflowService.AdvanceToNextStepAsync();
-
-        if (result.Success)
-        {
-            return;
-        }
-
-        // The save never started, so the window would open on a queue that does not hold these tags.
-        _openOverlayAfterSave = false;
-        _pendingOverlayLots = [];
-
-        if (result.ValidationErrors.Count > 0)
-        {
-            await _errorHandler.HandleErrorAsync(
-                string.Join(Environment.NewLine, result.ValidationErrors),
-                Enum_ErrorSeverity.Warning
-            );
-        }
-    }
 
     /// <summary>
     /// Builds the receipt's distinct lot markings. A line missing either half of its marking is

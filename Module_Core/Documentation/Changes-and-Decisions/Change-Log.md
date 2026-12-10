@@ -2,13 +2,30 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 7-9: ## 2026-12-01 - Private field naming
+  - Line 13-24: ## 2026-12-10 - The shell loses its Overlay chip, and the last HTML helper goes
+  - Line 25-27: ## 2026-12-08 - Structured print job logging
+  - Line 28-30: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - The shell loses its Overlay chip, and the last HTML helper goes
+
+- The shell action bar no longer offers an `Overlay` mode: `Model_ShellActionBarState` lost its slot and
+  `Model_ShellModeAction`'s remarks no longer name it, because every module that owned the chip has either
+  removed its action or replaced it with the guided, manual and edit chips it really has.
+- `Helper_PrintDocumentHtml` is deleted. It built an HTML page for a browser to print, which no surface does
+  any more: the shared preview draws a `Model_PrintDocument` and the printer receives the same drawing. Its
+  four tests went with it.
+- Feature: `specs/020-unified-print-preview` (T126).
+
+## 2026-12-08 - Structured print job logging
+
+- `IService_LoggingUtility` gained one overload, `LogInfo(string message, IReadOnlyDictionary<string, object?> properties, string? context = null)`, so a print job's identifier, print type, label key, template revision, printer, copies, page count, operator and outcome are written as named fields rather than formatted into a sentence. `Service_LoggingUtility` implements it with `ForContext`, and every existing member is unchanged, so no second logger was introduced.
+- Feature: `specs/020-unified-print-preview` (FR-073, T019).
 
 ## 2026-12-07 - Master label persistence and payload
 
@@ -56,7 +73,8 @@
 - Chart series use `StaticResource`, not `ThemeResource`: a series that changes colour with the theme
   is unreadable across a screenshot. The palette is deliberately theme-neutral.
 - Source: `convention-violations.json` rule `xaml.themeresource-colours`, applied by spec 016.
-  Guidance in `.github/instructions/architecture/xaml-theme-resources.instructions.md`.
+  Guidance in `.github/instructions/architecture/xaml-theme-resources.instructions.md`.
+
 ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 015, 016)
 
 - `layout.file-scoped-namespace`: 52 finding(s) resolved.

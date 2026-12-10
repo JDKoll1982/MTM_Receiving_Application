@@ -1,10 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
-using System.Net;
-using System.Text;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,10 +10,15 @@ using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
-using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
+using MTM_Receiving_Application.Module_Shared.ViewModels;
 
 namespace MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 
@@ -35,6 +38,10 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     private readonly IService_ShipRecToolsSettings _settings;
     private readonly IService_InforVisual _inforVisual;
     private readonly IService_Help _helpService;
+    private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+
+    /// <summary>The one result strip: it reports this page's prints and sends the last one again on request.</summary>
+    public ViewModel_Shared_PrintControl PrintControl { get; }
     private bool _isLoaded;
 
     public ViewModel_Tool_LotMarking(
@@ -44,7 +51,8 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
-        IService_Help helpService
+        IService_Help helpService,
+        IService_SharedPrintPreviewLauncher printPreviewLauncher
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -52,7 +60,17 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _inforVisual = inforVisual ?? throw new ArgumentNullException(nameof(inforVisual));
         _helpService = helpService ?? throw new ArgumentNullException(nameof(helpService));
+        _printPreviewLauncher =
+            printPreviewLauncher
+            ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
 
+        // The strip reports what this page prints, and its Print again re-sends the retained job.
+        PrintControl = ViewModel_Shared_PrintControl.ForSurface(
+            PrintTypeCatalog.NormalPrintPaperKey,
+            "This report",
+            _printPreviewLauncher,
+            printAction: PrintFromControlAsync
+        );
         ToolTitle = "Heat / Lot Management";
         ToolDescription =
             "Find a lot's shape and color, correct it when it is wrong, and choose which parts are marked.";
@@ -245,14 +263,10 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     public Func<Model_Tool_LotMarkingRealignPreview, Task<bool>>? ConfirmRealignAsync { get; set; }
 
     /// <summary>
-    /// Set by the view's code-behind so the ViewModel can hand a finished report to the shell for
-    /// printing without taking a dependency on UI types.
+    /// Set by the view's code-behind so a print can be parented to the window that asked for it. The
+    /// preview is modal to that window, so it opens in front of the page rather than behind it.
     /// </summary>
-    public Func<Model_FormattedReportDocument, Task<Model_Dao_Result<bool>>>? RequestPrintAsync
-    {
-        get;
-        set;
-    }
+    public Func<IntPtr>? GetWindowHandle { get; set; }
 
     /// <summary>
     /// Set by the marking window so the ViewModel can ask to be closed once the change is saved and
@@ -534,14 +548,14 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     // ─── Report ─────────────────────────────────────────────────────────────
 
     /// <summary>
-    /// Sends what the list is showing to the printer. The report covers the rows on screen, so a
-    /// search or a chosen part is reflected in what is printed, and nothing is read or written beyond
-    /// what is already displayed.
+    /// Opens the one print preview for what the list is showing. The report covers the rows on screen,
+    /// so a search or a chosen part is reflected in what is printed, and nothing is read or written
+    /// beyond what is already displayed.
     /// </summary>
     [RelayCommand]
     public async Task PrintMarkingsAsync()
     {
-        if (RequestPrintAsync is null || IsBusy)
+        if (IsBusy)
         {
             return;
         }
@@ -549,16 +563,20 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         IsBusy = true;
         try
         {
-            var result = await RequestPrintAsync(BuildReportDocument());
-            if (!result.IsSuccess)
-            {
-                ShowStatus(result.ErrorMessage, InfoBarSeverity.Error);
-                return;
-            }
+            var request = new Model_PrintPreviewRequest(
+                BuildReportDocument(),
+                PrintTypeCatalog.NormalPrintPaperKey,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            );
+
+            // The strip reports this job and keeps the request, so Print again re-sends it (FR-057, FR-059).
+            var result = await PrintControl.SendAndReportAsync(request);
 
             ShowStatus(
-                $"{Markings.Count} lot(s) sent to the print dialog.",
-                InfoBarSeverity.Success
+                Helper_SharedPrintResultText.Describe(result),
+                result.Outcome == Enum_PrintJobOutcome.Sent
+                    ? InfoBarSeverity.Success
+                    : InfoBarSeverity.Warning
             );
         }
         catch (Exception ex)
@@ -579,119 +597,35 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
 
     /// <summary>
     /// Builds the printable report from the rows on screen, using the columns the grid shows so the
-    /// printed sheet and the screen cannot disagree. The filter line records what the list was
+    /// printed sheet and the screen cannot disagree. The header lines record what the list was
     /// narrowed by, so a sheet printed from a filtered list cannot later be mistaken for a full one.
     /// </summary>
-    private Model_FormattedReportDocument BuildReportDocument()
+    private Model_PrintDocument BuildReportDocument()
     {
-        var visible = VisibleColumnKeys;
-        var html = new StringBuilder();
-
-        html.AppendLine("<h1>Heat / Lot Markings</h1>");
-        html.AppendLine(
-            $"<p><strong>Printed:</strong> {DateTime.Now:yyyy-MM-dd HH:mm}"
-                + $" &nbsp; <strong>By:</strong> {WebUtility.HtmlEncode(Environment.UserName)}</p>"
-        );
-
-        html.AppendLine(
-            $"<p><strong>Dates:</strong> {WebUtility.HtmlEncode(DescribeDateRange())}"
-                + $" &nbsp; <strong>Sorted by:</strong> {WebUtility.HtmlEncode(SelectedSortOption.DisplayName)}"
-                + $" ({WebUtility.HtmlEncode(SortDirectionLabel.ToLowerInvariant())})</p>"
-        );
+        var headerLines = new List<string>
+        {
+            $"Printed: {DateTime.Now:yyyy-MM-dd HH:mm} · By: {Environment.UserName}",
+            $"Dates: {DescribeDateRange()} · Sorted by: {SelectedSortOption.DisplayName}"
+                + $" ({SortDirectionLabel.ToLowerInvariant()})",
+        };
 
         if (!string.IsNullOrWhiteSpace(SearchText))
         {
-            html.AppendLine(
-                $"<p><strong>Search:</strong> {WebUtility.HtmlEncode(SearchText.Trim())}</p>"
-            );
+            headerLines.Add($"Search: {SearchText.Trim()}");
         }
 
         if (SelectedPart is not null)
         {
-            html.AppendLine(
-                $"<p><strong>Part:</strong> {WebUtility.HtmlEncode(SelectedPart.PartId)}</p>"
-            );
+            headerLines.Add($"Part: {SelectedPart.PartId}");
         }
 
-        html.AppendLine($"<p><strong>Lots on this sheet:</strong> {Markings.Count}</p>");
+        headerLines.Add($"Lots on this sheet: {Markings.Count}");
 
-        html.AppendLine("<table><thead><tr>");
-
-        foreach (var column in Model_Tool_LotMarkingColumnCatalog.All)
-        {
-            if (!IsColumnVisible(column.Key))
-            {
-                continue;
-            }
-
-            var cssClass = column.Key == Model_Tool_LotMarkingColumnCatalog.Skids
-                ? " class=\"number\""
-                : string.Empty;
-
-            html.AppendLine($"<th{cssClass}>{WebUtility.HtmlEncode(column.DisplayName)}</th>");
-        }
-
-        html.AppendLine("</tr></thead><tbody>");
-
-        foreach (var row in Markings)
-        {
-            html.AppendLine("<tr>");
-
-            foreach (var column in Model_Tool_LotMarkingColumnCatalog.All)
-            {
-                if (!IsColumnVisible(column.Key))
-                {
-                    continue;
-                }
-
-                html.AppendLine(BuildReportCell(row, column.Key));
-            }
-
-            html.AppendLine("</tr>");
-        }
-
-        html.AppendLine("</tbody></table>");
-
-        return new Model_FormattedReportDocument
-        {
-            DocumentTitle = "Heat / Lot Markings",
-            HtmlFragment = html.ToString(),
-            PageCss =
-                "@page { size: Letter portrait; margin: 0.4in; } "
-                + "body { font-family: 'Segoe UI', sans-serif; font-size: 11pt; color: #202124; } "
-                + "h1 { font-size: 16pt; margin: 0 0 8pt 0; } "
-                + "p { margin: 2pt 0; } "
-                + "table { width: 100%; border-collapse: collapse; margin-top: 10pt; } "
-                + "th, td { border: 1px solid #c8c8c8; padding: 4pt 6pt; text-align: left; vertical-align: top; } "
-                + "th { background: #f0f0f0; } "
-                + "th.number { text-align: right; } "
-                // The shade glyph is an emoji codepoint, so a browser would paint its colour layers and the
-                // report would show a red heart where the paper shows a black one. brightness(0) drops every
-                // channel to black and keeps the outline, which is how the overlay and the cards print it.
-                + "td.shape { font-family: 'Segoe UI Emoji', 'Segoe UI', sans-serif; font-size: 13pt; color: #000; filter: brightness(0); } "
-                + "td.number { text-align: right; }",
-        };
-    }
-
-    /// <summary>One table cell, chosen by column key so header and body can never drift apart.</summary>
-    private static string BuildReportCell(Model_Tool_LotMarking row, string columnKey)
-    {
-        var (cssClass, value) = columnKey switch
-        {
-            Model_Tool_LotMarkingColumnCatalog.Shape => ("shape", row.ShapeCode),
-            Model_Tool_LotMarkingColumnCatalog.Color => (string.Empty, row.ColorCode),
-            Model_Tool_LotMarkingColumnCatalog.Heat => (string.Empty, row.HeatNumber),
-            Model_Tool_LotMarkingColumnCatalog.Supplier => (string.Empty, row.SupplierText),
-            Model_Tool_LotMarkingColumnCatalog.Parts => (string.Empty, row.PartsText),
-            Model_Tool_LotMarkingColumnCatalog.Skids => ("number", row.LineCountText),
-            Model_Tool_LotMarkingColumnCatalog.LastLine => (string.Empty, row.LastLineText),
-            _ => (string.Empty, string.Empty),
-        };
-
-        var escaped = WebUtility.HtmlEncode(value);
-        var attribute = string.IsNullOrEmpty(cssClass) ? string.Empty : $" class=\"{cssClass}\"";
-
-        return $"<td{attribute}>{escaped}</td>";
+        return Helper_Tool_LotMarkingPrintDocument.Create(
+            Markings,
+            VisibleColumnKeys,
+            headerLines
+        );
     }
 
     /// <summary>The date range in plain words, for the report header.</summary>
@@ -1336,5 +1270,23 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         }
 
         return picked.Key;
+    }
+
+    /// <summary>
+    /// Prints from the strip: the surface's own print action, so the one control is where an operator prints
+    /// from and the strip is where the outcome is read.
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    private async Task<Model_PrintJobResult> PrintFromControlAsync()
+    {
+        await PrintMarkingsAsync();
+
+        return PrintControl.Result
+            ?? new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                Message = "Nothing was printed.",
+            };
     }
 }

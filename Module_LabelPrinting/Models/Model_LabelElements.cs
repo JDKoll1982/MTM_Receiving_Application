@@ -8,10 +8,29 @@ public sealed record Model_LabelTextElement : Model_LabelElement
 
     /// <summary>Face, size, weight and colour for this control.</summary>
     public required Model_LabelTextStyle Style { get; init; }
+
+    /// <summary>
+    /// The colour of the box the design draws around this control, or <c>null</c> when it draws none.
+    /// </summary>
+    /// <remarks>
+    /// The label file carries borders that its decoder does not expose, so a border here is a template's
+    /// decision with the design's own rendering cited as its evidence, not a value read from the file.
+    /// </remarks>
+    public System.Drawing.Color? BorderColour { get; init; }
+
+    /// <summary>How thick that box is drawn.</summary>
+    public double BorderWidthMillimeters { get; init; }
 }
 
 /// <summary>A filled rule, which is how the label draws its separators.</summary>
-public sealed record Model_LabelLineElement : Model_LabelElement;
+public sealed record Model_LabelLineElement : Model_LabelElement
+{
+    /// <summary>
+    /// True when the rule is drawn as a dashed line rather than filled solid. A cut line is a guide for a
+    /// pair of scissors or a knife, so it is dashed on the lot code card sheet and solid everywhere else.
+    /// </summary>
+    public bool IsDashed { get; init; }
+}
 
 /// <summary>A graphic placed into its frame, such as the company logo.</summary>
 public sealed record Model_LabelImageElement : Model_LabelElement
@@ -55,8 +74,20 @@ public sealed record Model_LabelLotMarkElement : Model_LabelElement
     /// <summary>The colour the circle is filled with.</summary>
     public required System.Drawing.Color FillColor { get; init; }
 
-    /// <summary>The words under the circle, such as "Blue Circle".</summary>
+    /// <summary>
+    /// The words under the circle, such as "Blue Circle".
+    /// </summary>
     public string Caption { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The caption's cap height, or <c>null</c> to size it from the circle as a tag does.
+    /// </summary>
+    /// <remarks>
+    /// A cut-out card is smaller than a tag's marking, so its caption has to be smaller than the fraction of
+    /// the circle a tag gives it; without this the words under the shape came out nearly as tall as the part
+    /// number above it.
+    /// </remarks>
+    public double? CaptionCapHeightMillimeters { get; init; }
 
     /// <summary>The underlined heading above the circle.</summary>
     public string Heading { get; init; } = "Lot Code";

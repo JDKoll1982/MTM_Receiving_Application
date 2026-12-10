@@ -347,14 +347,7 @@
                         ToolTipService.ToolTip="Reset">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
                     </Button>
-                    <Button
-                        Width="34"
-                        Height="34"
-                        Padding="0"
-                        Command="{x:Bind ViewModel.ExportCommand}"
-                        ToolTipService.ToolTip="Export">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE74E;" />
-                    </Button>
+                    <sharedControls:Control_Shared_PrintControl ViewModel="{x:Bind ViewModel.PrintControl}" />
                     <ProgressRing
                         Width="20"
                         Height="20"

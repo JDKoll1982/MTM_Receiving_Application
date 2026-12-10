@@ -12,9 +12,14 @@ using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Shared.Contracts.Lookup;
-using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Lookup;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
@@ -35,7 +40,17 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     private readonly IService_ShipRecToolsSettings _shipRecToolsSettings;
     private readonly IService_SharedLocationRange _locationRangeService;
     private readonly IService_ReceivingSettings _receivingSettings;
+    private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+
+    /// <summary>The one result strip: it reports this page's prints and sends the last one again on request.</summary>
+    public ViewModel_Shared_PrintControl PrintControl { get; }
     private readonly bool _isMockDataEnabled;
+
+    /// <summary>
+    /// Supplies the window a print is parented to, set by the view so the preview belongs to this page
+    /// rather than to the application's main window.
+    /// </summary>
+    public Func<IntPtr>? GetWindowHandle { get; set; }
 
     /// <summary>
     /// Part-number prefix padding rules loaded from the same Receiving setting the Scanner
@@ -112,11 +127,6 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         string,
         Task<Model_FuzzySearchResult?>
     >? ShowFuzzyPickerAsync { get; set; }
-
-    public Func<
-        Model_FormattedReportDocument,
-        Task<Model_Dao_Result<bool>>
-    >? RequestPrintAsync { get; set; }
 
     public Func<Task<bool?>>? SelectLocationPrintModeAsync { get; set; }
 
@@ -215,7 +225,8 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         IService_ReceivingSettings receivingSettings,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SharedPrintPreviewLauncher printPreviewLauncher
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -228,6 +239,16 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         _shipRecToolsSettings = shipRecToolsSettings;
         _locationRangeService = locationRangeService;
         _receivingSettings = receivingSettings;
+        _printPreviewLauncher =
+            printPreviewLauncher ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+
+        // The strip reports what this page prints, and its Print again re-sends the retained job.
+        PrintControl = ViewModel_Shared_PrintControl.ForSurface(
+            PrintTypeCatalog.NormalPrintPaperKey,
+            "This board",
+            _printPreviewLauncher,
+            printAction: PrintFromControlAsync
+        );
         _isMockDataEnabled = appSettings.GetUseInforVisualMockData();
     }
 
@@ -532,7 +553,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
             return;
         }
 
-        if (RequestPrintAsync is null)
+        if (_printPreviewLauncher is null)
         {
             SetLocalStatus("Print is not available from this view.", InfoBarSeverity.Warning);
             return;
@@ -569,35 +590,51 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
 
             var (receiptStart, receiptEnd) = ResolveReceiptDateRange();
 
-            var documentResult = await _service.FormatBoardForPrintAsync(
-                Cards,
-                SearchLabel.TrimEnd(':'),
-                SearchTerm,
-                DefaultWarehouseCode,
-                SelectedLookAheadOption,
-                useTransactionSheet,
-                receiptStart,
-                receiptEnd
+            Model_PrintDocument document;
+
+            if (useTransactionSheet)
+            {
+                var sheetResult = await _service.FormatTransactionSheetForPrintAsync(
+                    Cards,
+                    SearchTerm,
+                    receiptStart,
+                    receiptEnd
+                );
+
+                if (!sheetResult.IsSuccess || sheetResult.Data is null)
+                {
+                    SetLocalStatus(sheetResult.ErrorMessage, InfoBarSeverity.Warning);
+                    return;
+                }
+
+                document = sheetResult.Data;
+            }
+            else
+            {
+                document = Helper_Tool_MaterialAvailabilityPrintDocument.Create(
+                    Cards,
+                    SearchLabel.TrimEnd(':'),
+                    SearchTerm,
+                    DefaultWarehouseCode,
+                    SelectedLookAheadOption
+                );
+            }
+
+            // The board's ordinary print opens the one preview; nothing is written to disk and no browser
+            // is opened (FR-001, FR-002, FR-017).
+            var request = new Model_PrintPreviewRequest(
+                document,
+                document.PrintTypeKey,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
             );
 
-            if (!documentResult.IsSuccess || documentResult.Data is null)
-            {
-                SetLocalStatus(documentResult.ErrorMessage, InfoBarSeverity.Warning);
-                return;
-            }
-
-            var printResult = await RequestPrintAsync(documentResult.Data);
-            if (!printResult.IsSuccess || !printResult.Data)
-            {
-                SetLocalStatus(printResult.ErrorMessage, InfoBarSeverity.Warning);
-                return;
-            }
+            var printResult = await PrintControl.SendAndReportAsync(request);
 
             SetLocalStatus(
-                useTransactionSheet
-                    ? "Opened a print-ready Stock & Supply transaction sheet in your browser."
-                    : "Opened a print-ready Stock & Supply report in your browser.",
-                InfoBarSeverity.Success
+                Helper_SharedPrintResultText.Describe(printResult),
+                printResult.Outcome == Enum_PrintJobOutcome.Sent
+                    ? InfoBarSeverity.Success
+                    : InfoBarSeverity.Warning
             );
         }
         catch (Exception ex)
@@ -772,13 +809,13 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
 
         var dialogViewModel = new ViewModel_Dialog_MaterialAvailabilityIncomingDetails(
             card,
-            _service,
             _errorHandler,
             _logger,
-            new NullNotificationServiceShim()
+            new NullNotificationServiceShim(),
+            _printPreviewLauncher
         )
         {
-            RequestPrintAsync = RequestPrintAsync,
+            GetWindowHandle = GetWindowHandle,
         };
 
         await ShowIncomingMaterialDetailsAsync(dialogViewModel);
@@ -796,13 +833,13 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         var dialogViewModel = new ViewModel_Dialog_MaterialAvailabilityWorkOrderDetails(
             card.PrimaryAssociatedPartRun,
             fieldSettings,
-            _service,
             _errorHandler,
             _logger,
-            new NullNotificationServiceShim()
+            new NullNotificationServiceShim(),
+            _printPreviewLauncher
         )
         {
-            RequestPrintAsync = RequestPrintAsync,
+            GetWindowHandle = GetWindowHandle,
         };
 
         await ShowWorkOrderDetailsDialogAsync(dialogViewModel);
@@ -957,5 +994,23 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         }
 
         public void ClearStatusAction() { }
+    }
+
+    /// <summary>
+    /// Prints from the strip: the surface's own print action, so the one control is where an operator prints
+    /// from and the strip is where the outcome is read.
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    private async Task<Model_PrintJobResult> PrintFromControlAsync()
+    {
+        await PrintAsync();
+
+        return PrintControl.Result
+            ?? new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                Message = "Nothing was printed.",
+            };
     }
 }

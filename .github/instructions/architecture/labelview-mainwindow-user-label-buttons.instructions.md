@@ -7,7 +7,7 @@ description: "MainWindow footer label-button behavior: user-scoped label path pe
 [DOC-META-START]
 - File Name: labelview-mainwindow-user-label-buttons.instructions.md
 - Description: MainWindow footer label-button behavior: user-scoped label path persistence, launch flow, edge cases, and extension rules.
-- Last Updated: 2026-12-08
+- Last Updated: 2026-12-10
 - Quick TOC:
   - Line 26: # MainWindow Label Buttons
   - Line 31: ## Purpose
@@ -17,12 +17,12 @@ description: "MainWindow footer label-button behavior: user-scoped label path pe
   - Line 73: ## Workflow Print Actions
   - Line 85: ## Launch Workflow
   - Line 102: ## Native Printing
-  - Line 121: ## Edge Cases
-  - Line 141: ## Important Behavior Split
-  - Line 150: ## Rules For Adding Dynamic Buttons
-  - Line 160: ## Master Labels
-  - Line 175: ## File Anchors
-- Critical Notes: MainWindow footer buttons use user-scoped settings_personal keys; do not assume the same storage keys as system-scoped workflow commands.
+  - Line 133: ## Edge Cases
+  - Line 153: ## Important Behavior Split
+  - Line 162: ## Rules For Adding Dynamic Buttons
+  - Line 172: ## Master Labels
+  - Line 187: ## File Anchors
+- Critical Notes: MainWindow footer buttons use user-scoped settings_personal keys; do not assume the same storage keys as system-scoped workflow commands. Every print goes through one control and one preview window; there is no Shift-click, no WinForms preview helper and no label overlay.
 [DOC-META-END]
 -->
 
@@ -101,37 +101,39 @@ that is already showing just raises it.
 
 ## Native Printing
 
-`IService_LabelPrinting` prints a label from the application's own layout (see `Module_LabelPrinting`),
-so no LabelView copy is involved. There are exactly two entry points, both reached by holding Shift:
+Every label and every report now prints from the application through **one** control
+(`Control_Shared_PrintControl`) and **one** preview window
+(`View_Shared_PrintPreviewWindow`). There is no Shift-click, no separate print button beside the
+control, and no WinForms print-preview helper: `Helper_PrintPreview`, `Helper_PrintDialog` as a
+preview path and the receiving label overlay are all gone.
 
-| Where | Button | Shift-click runs |
+| Piece | Where | What it does |
 | --- | --- | --- |
-| Receiving finish page | `Print Label` | `ViewModel_Receiving_Workflow.PrintLabelsNativelyCommand` |
-| Reprint Labels (receiving) | `Print Label` | `ViewModel_Reprint_Receiving` → `PrintQueuedLabelsNativelyCommand` |
+| The control | `Module_Shared/Views/Controls/Control_Shared_PrintControl.xaml` | The ordinary print, the preview, the surface's own actions, the label file a label still offers, `Ctrl+P`, and the one result strip. |
+| The preview | `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml` | The pages the printer will receive, the printer, colour, range, orientation, the table shaping a table job gets, and the outcome once the job is spooled. |
+| The launcher | `Module_Shared/Services/Service_SharedPrintPreviewLauncher.cs` | Renders the pages under a `PreviewPrintController`, then sends the same document under a `StandardPrintController`. |
 
-- A plain click keeps the LabelView route, and `Print Mini Label` always uses LabelView.
-- A tagged part's lot symbol is part of the label now, not a second pass: `Model_ReceivingLabelContent`
+- **Setups are per print type, not per label.** There are three print types — `normal labels`,
+  `mini labels` and `normal print paper` — and `IService_SharedPrintSettings` keeps one setup per print
+  type per operator, with a local JSON mirror carrying `SavedAt` so each PC remembers the last one used.
+  `IService_LabelPrintSettings` survives only as a label-key-to-print-type face over that one store.
+- **The job decides the paper, the print type decides the rest.** A document may state that it reads
+  best in landscape; that preference applies only when nothing is saved for the print type, because the
+  operator's own saved setup always wins.
+- **A tagged part's lot symbol is part of the label**, not a second pass. `Model_ReceivingLabelContent`
   carries the shape, fill colour and caption, and `Model_LabelLotMarkElement` draws the circle in the
-  tag's free gutter. The receiving finish page therefore no longer offers the overlay reminder. The
-  overlay screen, its cut-out card sheet and its print settings remain reachable from the action bar
-  until the feature is retired; do not delete the card sheet or the print settings with it.
-- Both Shift-clicks open a **print preview** of the real pages, not a straight print. The preview's
-  Print… button opens the printer's own dialog (printer, tray, media, duplex, quality, copies). The
-  shared pieces are `Module_Shared` `Helper_PrintPreview`, `Helper_PrintDialog`, `Model_PrintSetup`,
-  `Model_PrintDialogChoice` and `Helper_PrinterDevMode`; the receiving label overlay keeps its own copy
-  of the same workflow.
-- The setup is stored per operator and per label by `IService_LabelPrintSettings`
-  (category `LabelPrinting`, key `<LabelKey>.PrintSetup`), so the receiving tag and the mini receiving
-  tag keep separate printers and trays and one operator's choice never appears on another's screen.
+  tag's free gutter. The label overlay, its cut-out card sheet and its two print settings were removed
+  with spec `020-unified-print-preview`; do not reintroduce them.
 - Each page is fitted into the printer's live printable area — shrunk only as far as needed, centred,
   never enlarged — because the design reaches the paper's edge and every printer has an unmarkable one.
 - The finish page prints only the labels the receipt that was just saved created. The save clears the
   session, so the labels are held before the save and printed from that snapshot; a press while the
   loads are still unsaved saves first.
 - The reprint page prints only the tags its own reprint queued, filtered on the load ids it recorded, so
-  another operator's pending tags are never printed. Its panel is hidden for reprint modes with no
-  application layout (`ShowsLabelPrintActions` is false for Dunnage and Volvo).
-- The buttons stay disabled until there is something to print (`CanPrintQueuedLabels`).
+  another operator's pending tags are never printed. The Volvo page prints the signed-in operator's
+  queued tags, because the re-queue procedure mints fresh row ids that cannot be traced back.
+- `Print again` repeats the retained job with the setup it used; it never rebuilds from the queue. The
+  single-label replacement prints exactly one page of the retained job.
 - A preview needs a window handle: the view sets `GetWindowHandle` on its view model, and the view model
   passes it to the service. Never resolve a window inside a service.
 

@@ -15,8 +15,13 @@ public sealed partial class View_Reporting_Main : Page
         InitializeComponent();
         DataContext = ViewModel;
         ViewModel.PreviewRequested += OnPreviewRequested;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
         Unloaded += OnUnloaded;
     }
+
+    /// <summary>The application window a print is parented to.</summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner ? WinRT.Interop.WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     private async void OnPreviewRequested(object? sender, System.EventArgs e)
     {

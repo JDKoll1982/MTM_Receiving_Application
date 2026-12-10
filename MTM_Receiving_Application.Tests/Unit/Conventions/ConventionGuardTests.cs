@@ -112,6 +112,95 @@ public sealed class ConventionGuardTests
     }
 
     [Fact]
+    public void PageMarkup_ShouldOnlyNameDefinedTokens_WhenAStaticResourceIsUsed()
+    {
+        // The token families this app owns. A key from one of them that no dictionary defines is a page
+        // that throws "Cannot find a Resource with the Name/Key …" the moment it is navigated to, because
+        // the dictionaries are merged at runtime and the markup compiler never sees them.
+        var token = new Regex("\\{StaticResource (?<key>(?:Padding|Spacing|FontSize)[A-Za-z0-9_]*)\\}");
+        var declaration = new Regex("x:Key=\"(?<key>[^\"]+)\"");
+        var defined = new HashSet<string>(StringComparer.Ordinal);
+        var usages = new List<(string Path, int Number, string Key)>();
+        var offenders = new List<string>();
+
+        foreach (var path in EnumerateFiles("*.xaml").Where(path => !IsBuildOutput(path)))
+        {
+            foreach (var (number, text) in ReadLines(path))
+            {
+                foreach (Match key in declaration.Matches(text))
+                {
+                    defined.Add(key.Groups["key"].Value);
+                }
+
+                foreach (Match usage in token.Matches(text))
+                {
+                    usages.Add((path, number, usage.Groups["key"].Value));
+                }
+            }
+        }
+
+        foreach (var usage in usages)
+        {
+            if (!defined.Contains(usage.Key))
+            {
+                offenders.Add($"{Rel(usage.Path)}:{usage.Number}  {usage.Key}");
+            }
+        }
+
+        offenders
+            .Should()
+            .BeEmpty(
+                "every Padding, Spacing and FontSize key names a resource a dictionary defines — "
+                    + "an undefined one throws when the page is opened"
+            );
+    }
+
+    [Fact]
+    public void PageMarkup_ShouldMatchTheTokenFamilyToTheProperty_WhenASpacingOrPaddingTokenIsUsed()
+    {
+        // Spacing*.xaml doubles feed Spacing, RowSpacing and ColumnSpacing; Padding* and Margin* thicknesses
+        // feed Padding and Margin. Both read as `{StaticResource …}`, so the markup compiler accepts the
+        // wrong pairing and the page throws XamlParseException the first time it is opened:
+        // "the type 'Windows.Foundation.Double' cannot be assigned to the type 'Thickness'".
+        var usage = new Regex(
+            "(?<property>Padding|Margin|RowSpacing|ColumnSpacing|Spacing)=\"\\{StaticResource (?<key>[A-Za-z0-9_]+)\\}\""
+        );
+        var offenders = new List<string>();
+
+        foreach (var path in EnumerateFiles("*.xaml").Where(path => !IsBuildOutput(path)))
+        {
+            foreach (var (number, text) in ReadLines(path))
+            {
+                foreach (Match match in usage.Matches(text))
+                {
+                    var property = match.Groups["property"].Value;
+                    var key = match.Groups["key"].Value;
+                    var wantsThickness = property is "Padding" or "Margin";
+                    var isThicknessToken = key.StartsWith("Padding", StringComparison.Ordinal)
+                        || key.StartsWith("Margin", StringComparison.Ordinal);
+                    var isSpacingToken = key.StartsWith("Spacing", StringComparison.Ordinal);
+
+                    if (wantsThickness && isSpacingToken)
+                    {
+                        offenders.Add($"{Rel(path)}:{number}  {property}=\"{key}\" is a double");
+                    }
+                    else if (!wantsThickness && isThicknessToken)
+                    {
+                        offenders.Add($"{Rel(path)}:{number}  {property}=\"{key}\" is a thickness");
+                    }
+                }
+            }
+        }
+
+        offenders
+            .Should()
+            .BeEmpty(
+                "a Padding or Margin takes a thickness token and a spacing property takes a spacing one — "
+                    + "the mismatch compiles and throws when the page opens"
+            );
+    }
+
+    [Fact]
     public void SourceFiles_ShouldDeclareFileScopedNamespaces_ForEverySourceFile()
     {
         var blockNamespace = new Regex("^namespace\\s+[\\w.]+\\s*$");

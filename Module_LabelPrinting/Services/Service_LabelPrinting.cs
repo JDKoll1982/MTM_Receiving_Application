@@ -3,170 +3,358 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Printing;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
-using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Volvo;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Services;
+using MTM_Receiving_Application.Module_Shared.Settings;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Services;
 
 /// <summary>
 /// Sends labels to a printer from the application's own layout instead of through LABELVIEW.
 /// </summary>
+/// <remarks>
+/// The direct path is the preview's path minus the window: the print type comes from the catalogue, the
+/// complete saved setup is resolved and validated, and the spooling happens on a worker thread with the
+/// caller's token tested between pages (FR-039, FR-040, FR-069). Both paths answer with the shared job
+/// result so every surface reports the same thing (FR-056).
+/// </remarks>
 public class Service_LabelPrinting : IService_LabelPrinting
 {
     private const string LogContext = nameof(Service_LabelPrinting);
 
-    /// <summary>The sheet edge length the receiving label is laid out for, in inches.</summary>
-    private const float SheetShortEdgeInches = 8.5f;
+    /// <summary>Converts the printer Graphics' hundredths of an inch into millimetres.</summary>
+    private const float HundredthsOfInchToMillimeters = 25.4f / 100f;
 
-    /// <summary>The sheet's long edge, in inches; the label prints landscape.</summary>
-    private const float SheetLongEdgeInches = 11f;
+    /// <summary>
+    /// How much larger than the page an area must read before it is taken as hundredths rather than
+    /// millimetres. A hundredths clip is 3.937 times the page in millimetre terms; a millimetre clip is
+    /// always inside it, so the margin between the two is wide.
+    /// </summary>
+    private const float HundredthsOfInchSlack = 1.5f;
 
     private readonly IService_LoggingUtility _logger;
     private readonly IService_LabelPrintSettings _printSettings;
+    private readonly IService_SharedPrinterCapabilities _capabilities;
+    private readonly IService_SharedPrintPreviewLauncher _launcher;
+    private readonly Service_SharedPrintJobValidator _validator;
+    private readonly Service_SharedPrintJobLogger _jobLogger;
+    private readonly IService_UserSessionManager _sessionManager;
 
     /// <summary>
     /// Creates the printing service.
     /// </summary>
     /// <param name="logger">The application log.</param>
-    /// <param name="printSettings">The per-operator, per-label print setup.</param>
+    /// <param name="printSettings">The label-keyed face over the one print setup store.</param>
+    /// <param name="capabilities">The one owner of printer facts and of applying a setup to a job.</param>
+    /// <param name="launcher">The one preview, which the preview path opens and prints from.</param>
+    /// <param name="validator">The pre-print rules for the label's print type.</param>
+    /// <param name="jobLogger">The one job entry every print writes.</param>
+    /// <param name="sessionManager">The session, which names the operator.</param>
     public Service_LabelPrinting(
         IService_LoggingUtility logger,
-        IService_LabelPrintSettings printSettings
+        IService_LabelPrintSettings printSettings,
+        IService_SharedPrinterCapabilities capabilities,
+        IService_SharedPrintPreviewLauncher launcher,
+        Service_SharedPrintJobValidator validator,
+        Service_SharedPrintJobLogger jobLogger,
+        IService_UserSessionManager sessionManager
     )
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _printSettings = printSettings ?? throw new ArgumentNullException(nameof(printSettings));
+        _capabilities = capabilities ?? throw new ArgumentNullException(nameof(capabilities));
+        _launcher = launcher ?? throw new ArgumentNullException(nameof(launcher));
+        _validator = validator ?? throw new ArgumentNullException(nameof(validator));
+        _jobLogger = jobLogger ?? throw new ArgumentNullException(nameof(jobLogger));
+        _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
     }
 
+    /// <summary>
+    /// The tags and setup of the job that went out last, kept so <c>Print again</c> repeats exactly that
+    /// job and never re-reads the queue (FR-057, FR-058).
+    /// </summary>
+    public RetainedLabelJob? RetainedJob { get; private set; }
+
+    /// <summary>
+    /// The job that was previewed last, as the request the preview was shown, so a repeat re-sends that
+    /// document and setup rather than rebuilding it from a queue (FR-057, FR-058).
+    /// </summary>
+    private Model_PrintPreviewRequest? _retainedPreview;
+
     /// <inheritdoc />
-    public async Task<Model_LabelPrintResult> PreviewReceivingLabelsAsync(
+    public Task<Model_PrintJobResult> PreviewLotCodeCardSheetsAsync(
+        IReadOnlyList<Model_LotCodeCardContent> sheets,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildLotCodeCardLayouts(sheets),
+            Label_LotCodeCardTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewReceivingLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
-        IntPtr ownerHandle
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildReceivingLayouts(tags),
+            Label_ReceivingTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken,
+            setup => RetainedJob = new RetainedLabelJob(tags, setup)
+        );
+
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewReceivingMiniLabelsAsync(
+        IReadOnlyList<Model_ReceivingLabelContent> tags,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildReceivingMiniLayouts(tags),
+            Label_ReceivingMiniTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken,
+            setup => RetainedJob = new RetainedLabelJob(tags, setup)
+        );
+
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewDunnageLabelsAsync(
+        IReadOnlyList<Model_DunnageLabelContent> tags,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildDunnageLayouts(tags),
+            Label_DunnageTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewDunnageMiniLabelsAsync(
+        IReadOnlyList<Model_DunnageLabelContent> tags,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildDunnageMiniLayouts(tags),
+            Label_DunnageMiniTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewVolvoLabelsAsync(
+        IReadOnlyList<Model_VolvoLabelContent> tags,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildVolvoLayouts(tags),
+            Label_VolvoTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
+    private static IReadOnlyList<Model_LabelLayout> BuildReceivingLayouts(
+        IReadOnlyList<Model_ReceivingLabelContent> tags
+    ) => tags is null ? [] : tags.Select(tag => Label_ReceivingTemplate.Create(tag)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildLotCodeCardLayouts(
+        IReadOnlyList<Model_LotCodeCardContent> sheets
+    ) =>
+        sheets is null
+            ? []
+            : sheets.Select(sheet => Label_LotCodeCardTemplate.Create(sheet)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildReceivingMiniLayouts(
+        IReadOnlyList<Model_ReceivingLabelContent> tags
+    ) => tags is null ? [] : tags.Select(tag => Label_ReceivingMiniTemplate.Create(tag)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildDunnageLayouts(
+        IReadOnlyList<Model_DunnageLabelContent> tags
+    ) => tags is null ? [] : tags.Select(tag => Label_DunnageTemplate.Create(tag)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildDunnageMiniLayouts(
+        IReadOnlyList<Model_DunnageLabelContent> tags
+    ) =>
+        tags is null
+            ? []
+            : tags.Select(tag => Label_DunnageMiniTemplate.Create(tag)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildVolvoLayouts(
+        IReadOnlyList<Model_VolvoLabelContent> tags
+    ) => tags is null ? [] : tags.Select(tag => Label_VolvoTemplate.Create(tag)).ToList();
+
+    /// <summary>
+    /// Opens the one preview for a set of pages on one label. Every label goes through here, so the
+    /// preview, the refusal and the result strip cannot differ between them.
+    /// </summary>
+    private async Task<Model_PrintJobResult> PreviewAsync(
+        IReadOnlyList<Model_LabelLayout> layouts,
+        string labelKey,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken,
+        Action<Model_PrintSetup>? rememberSetup = null
     )
     {
-        var refusal = Validate(tags);
-        if (refusal is not null)
+        var prepared = await PrepareAsync(layouts, labelKey, printerName: null);
+
+        if (prepared.Refusal is not null)
         {
-            return Model_LabelPrintResult.Failed(refusal);
-        }
-
-        var setup = await _printSettings.GetAsync(Label_ReceivingTemplate.LabelKey);
-
-        if (string.IsNullOrWhiteSpace(setup.PrinterName))
-        {
-            var fallback = ResolvePrinterName(null);
-
-            if (fallback is null)
-            {
-                return Model_LabelPrintResult.Failed(
-                    "No printer is available. Install a printer or choose one in printer settings."
-                );
-            }
-
-            setup.PrinterName = fallback;
+            return prepared.Refusal;
         }
 
         try
         {
-            var layouts = tags.Select(tag => Label_ReceivingTemplate.Create(tag)).ToList();
-
-            using var document = CreateDocument(layouts, setup);
-            var outcome = Helper_PrintPreview.Show(ownerHandle, document, setup);
-
-            if (outcome.Error is not null)
-            {
-                return Model_LabelPrintResult.Failed(outcome.Error);
-            }
-
-            if (!outcome.WasPrinted)
-            {
-                return Model_LabelPrintResult.Cancelled();
-            }
-
-            if (outcome.Choice is not null)
-            {
-                await RememberChoiceAsync(setup, outcome.Choice);
-            }
-
-            _logger.LogInfo(
-                $"Printed {layouts.Count} receiving label(s) on '{setup.PrinterName}' without LABELVIEW.",
-                LogContext
+            // The surface's ordinary print opens the one preview and prints from there, so the page the
+            // operator saw is the page the printer receives (FR-001, FR-002, FR-078).
+            var request = new Model_PrintPreviewRequest(
+                prepared.Document,
+                prepared.Document.PrintTypeKey,
+                ownerHandle,
+                RetainedJob: prepared.Document,
+                CancellationToken: cancellationToken
             );
 
-            return Model_LabelPrintResult.Printed(layouts.Count);
+            _retainedPreview = request;
+
+            var result = await _launcher.ShowAsync(request);
+
+            if (result.Outcome == Enum_PrintJobOutcome.Sent)
+            {
+                rememberSetup?.Invoke(prepared.Setup.Clone());
+            }
+
+            return result;
         }
-        catch (Exception ex)
+        catch (OperationCanceledException)
+        {
+            return Cancel(prepared.Result);
+        }
+        catch (Exception exception)
         {
             _logger.LogError(
-                $"The receiving labels could not be printed on '{setup.PrinterName}'.",
-                ex,
+                $"The labels could not be printed on '{prepared.Setup.PrinterName}'.",
+                exception,
                 LogContext
             );
 
-            return Model_LabelPrintResult.Failed(
-                $"The labels could not be printed on '{setup.PrinterName}': {ex.Message}"
+            return Fail(
+                prepared.Result,
+                $"The labels could not be printed on '{prepared.Setup.PrinterName}': {exception.Message}"
             );
         }
     }
 
     /// <inheritdoc />
-    public Task<Model_Dao_Result> PrintReceivingLabelsAsync(
+    public async Task<Model_PrintJobResult> PrintReceivingLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
-        string? printerName = null
+        string? printerName = null,
+        CancellationToken cancellationToken = default
     )
     {
-        var refusal = Validate(tags);
-        if (refusal is not null)
-        {
-            return Task.FromResult(Model_Dao_Result_Factory.Failure(refusal));
-        }
+        var prepared = await PrepareAsync(
+            BuildReceivingLayouts(tags),
+            Label_ReceivingTemplate.LabelKey,
+            printerName
+        );
 
-        var printer = ResolvePrinterName(printerName);
-        if (printer is null)
+        if (prepared.Refusal is not null)
         {
-            return Task.FromResult(
-                Model_Dao_Result_Factory.Failure(
-                    "No printer is available. Install a printer or choose one in printer settings."
-                )
-            );
+            return prepared.Refusal;
         }
 
         try
         {
-            var layouts = tags.Select(tag => Label_ReceivingTemplate.Create(tag)).ToList();
-            var setup = new Model_PrintSetup { PrinterName = printer };
+            // Preparation and spooling leave the caller's thread, and the token is tested between pages
+            // inside the job, so closing the surface abandons it before the rest is spooled (FR-069).
+            await Task.Run(
+                () =>
+                {
+                    using var document = BuildPrintDocument(
+                        prepared.Document,
+                        prepared.Setup,
+                        cancellationToken
+                    );
 
-            using var document = CreateDocument(layouts, setup);
-            document.Print();
-
-            _logger.LogInfo(
-                $"Printed {layouts.Count} receiving label(s) on '{printer}' without LABELVIEW.",
-                LogContext
+                    SendToSpooler(document);
+                },
+                cancellationToken
             );
 
-            return Task.FromResult(Model_Dao_Result_Factory.Success(layouts.Count));
+            await RememberSetupAsync(prepared.Setup);
+
+            RetainedJob = new RetainedLabelJob(tags, prepared.Setup.Clone());
+
+            return MarkSent(prepared.Result);
         }
-        catch (Exception ex)
+        catch (OperationCanceledException)
+        {
+            _logger.LogInfo(
+                $"The receiving label job on '{prepared.Setup.PrinterName}' was cancelled before it finished."
+            );
+
+            return Cancel(prepared.Result);
+        }
+        catch (Exception exception)
         {
             _logger.LogError(
-                $"The receiving labels could not be printed on '{printer}'.",
-                ex,
+                $"The receiving labels could not be printed on '{prepared.Setup.PrinterName}'.",
+                exception,
                 LogContext
             );
 
-            return Task.FromResult(
-                Model_Dao_Result_Factory.Failure(
-                    $"The labels could not be printed on '{printer}': {ex.Message}",
-                    ex
-                )
+            return Fail(
+                prepared.Result,
+                $"The labels could not be printed on '{prepared.Setup.PrinterName}': {exception.Message}"
             );
         }
+    }
+
+    /// <inheritdoc />
+    public async Task<Model_PrintJobResult> PrintRetainedJobAsync(
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (_retainedPreview is null)
+        {
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                Message = "There is no job to send again yet.",
+            };
+        }
+
+        // The same document, the same setup, the same label: the retained job is what a repeat sends.
+        var request = _retainedPreview with
+        {
+            OwnerWindowHandle = ownerHandle,
+            CancellationToken = cancellationToken,
+        };
+
+        return await _launcher.ShowAsync(request);
     }
 
     /// <inheritdoc />
@@ -181,97 +369,138 @@ public class Service_LabelPrinting : IService_LabelPrinting
     }
 
     /// <inheritdoc />
-    public IReadOnlyList<string> GetInstalledPrinters()
-    {
-        var printers = new List<string>();
-
-        foreach (string printer in PrinterSettings.InstalledPrinters)
-        {
-            printers.Add(printer);
-        }
-
-        return printers;
-    }
+    public IReadOnlyList<string> GetInstalledPrinters() => _capabilities.GetInstalledPrinters();
 
     /// <summary>
-    /// The reasons a run cannot start, checked before any window opens.
+    /// Sends one built job. A test overrides this so a probe can inspect the document instead of
+    /// spending paper.
     /// </summary>
-    private static string? Validate(IReadOnlyList<Model_ReceivingLabelContent> tags)
-    {
-        if (tags is null || tags.Count == 0)
-        {
-            return "There are no queued labels to print.";
-        }
+    /// <param name="document">The job to send.</param>
+    protected virtual void SendToSpooler(PrintDocument document) => document.Print();
 
-        var missingPart = tags.FirstOrDefault(tag => string.IsNullOrWhiteSpace(tag.PartId));
-
-        return missingPart is null
-            ? null
-            : "A queued label has no part number, so the tag would print blank. Correct the row and print again.";
-    }
+    /// <summary>The tags and setup of the last job that went out.</summary>
+    /// <param name="Tags">The tags that were sent, in the order they went.</param>
+    /// <param name="Setup">The setup the job actually used.</param>
+    public sealed record RetainedLabelJob(
+        IReadOnlyList<Model_ReceivingLabelContent> Tags,
+        Model_PrintSetup Setup
+    );
 
     /// <summary>
-    /// Keeps what the operator printed with, so the next run opens on the same printer and tray.
+    /// Resolves everything a job needs before anything is sent: the label from the catalogue, the
+    /// complete saved setup for its print type, the document, and the pre-print verdict.
     /// </summary>
-    private async Task RememberChoiceAsync(Model_PrintSetup setup, Model_PrintDialogChoice choice)
-    {
-        setup.PrinterName = choice.PrinterName;
-        setup.SetDevMode(choice.DevMode);
-        setup.Copies = choice.Copies;
-        setup.Landscape = choice.Landscape;
-
-        if (!string.IsNullOrWhiteSpace(choice.PaperName))
-        {
-            setup.PaperName = choice.PaperName;
-        }
-
-        if (!string.IsNullOrWhiteSpace(choice.PaperSourceName))
-        {
-            setup.PaperSourceName = choice.PaperSourceName;
-        }
-
-        var saved = await _printSettings.SaveAsync(Label_ReceivingTemplate.LabelKey, setup);
-
-        if (!saved.IsSuccess)
-        {
-            // The tags are already printed; a setup that could not be kept is only a warning.
-            _logger.LogWarning($"The receiving label print setup was not saved: {saved.ErrorMessage}");
-        }
-    }
-
-    /// <summary>
-    /// Builds the job one page per tag. The page is set from the sheet the label is laid out for, so a
-    /// stale driver default cannot rotate it, and each page is fitted into what the printer can mark.
-    /// </summary>
-    private static PrintDocument CreateDocument(
+    private async Task<PreparedJob> PrepareAsync(
         IReadOnlyList<Model_LabelLayout> layouts,
-        Model_PrintSetup setup
+        string labelKey,
+        string? printerName
     )
     {
-        var document = new PrintDocument();
-        document.PrinterSettings.PrinterName = setup.PrinterName;
-        document.DocumentName = Label_ReceivingTemplate.LabelName;
-        document.PrintController = new StandardPrintController();
+        var label = LabelCatalog.Get(labelKey);
+        var printType = PrintTypeCatalog.Get(label.PrintTypeKey);
 
-        // This output's own driver settings — tray, media, duplex, quality — for this job only.
-        Helper_PrinterDevMode.TryApply(document.PrinterSettings, setup.GetDevMode());
-        document.PrinterSettings.Copies = (short)setup.ResolveCopies();
+        var document = new Model_PrintDocument(
+            Enum_PrintDocumentKind.Label,
+            label.LabelName,
+            printType.Key,
+            Pages: layouts
+        );
 
-        // The drawing origin stays at the page's own corner: the label's geometry is measured from
-        // there, and OriginAtMargins would move it by the printer's hard margin.
-        document.OriginAtMargins = false;
-        document.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
-        ApplySheet(document, setup);
+        var setup = await _printSettings.GetAsync(label.LabelKey);
 
+        if (!string.IsNullOrWhiteSpace(printerName))
+        {
+            setup.PrinterName = printerName.Trim();
+        }
+
+        var jobId = Guid.NewGuid().ToString("N");
+        var operatorId = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
+        var result = _validator.CreateResult(
+            jobId,
+            document,
+            setup,
+            operatorId,
+            label.LabelKey,
+            label.TemplateRevision
+        );
+
+        if (layouts.Count == 0)
+        {
+            return new PreparedJob(
+                document,
+                setup,
+                result,
+                Refuse(result, "There are no queued labels to print.")
+            );
+        }
+
+        var refusal = _validator.FindRefusal(jobId, document, setup, operatorId);
+
+        if (refusal is not null)
+        {
+            _jobLogger.Record(refusal);
+        }
+
+        return new PreparedJob(document, setup, result, refusal);
+    }
+
+    /// <summary>
+    /// Builds the job one page per tag. The page is set from the sheet the setup names, so a stale driver
+    /// default cannot rotate it, and each page is fitted into what the printer can mark.
+    /// </summary>
+    private PrintDocument BuildPrintDocument(
+        Model_PrintDocument document,
+        Model_PrintSetup setup,
+        CancellationToken cancellationToken
+    )
+    {
+        var printDocument = new PrintDocument
+        {
+            DocumentName = document.Title,
+            PrintController = new StandardPrintController(),
+
+            // The drawing origin stays at the page's own corner: the label's geometry is measured from
+            // there, and OriginAtMargins would move it by the printer's hard margin.
+            OriginAtMargins = false,
+        };
+
+        printDocument.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
+
+        if (!_capabilities.ApplyToJob(printDocument, setup))
+        {
+            // The validator already refused an unusable setup; reaching here means the printer changed
+            // between the check and the job, so nothing should be sent.
+            throw new InvalidOperationException(
+                $"The printer '{setup.PrinterName}' is not installed on this machine, so the job could not be prepared."
+            );
+        }
+
+        var pages = document.Pages ?? (IReadOnlyList<Model_LabelLayout>)Array.Empty<Model_LabelLayout>();
+        var order = Helper_PrintPagePlan.Expand(pages, null, setup.ResolveCopies());
         var index = 0;
 
-        // A preview pass and a print pass both start at the first page.
-        document.BeginPrint += (_, _) => index = 0;
+        // The copies are already pages, so the printer's own copy count would double them.
+        printDocument.PrinterSettings.Copies = 1;
 
-        document.PrintPage += (_, args) =>
+        // A preview pass and a print pass both start at the first page.
+        printDocument.BeginPrint += (_, _) => index = 0;
+
+        // PrintDocument has no token of its own, so the token is tested between pages: that is where a
+        // cancelled job stops instead of handing the rest to the spooler.
+        printDocument.QueryPageSettings += (_, args) => args.Cancel = cancellationToken.IsCancellationRequested;
+
+        printDocument.PrintPage += (_, args) =>
         {
+            if (cancellationToken.IsCancellationRequested)
+            {
+                args.Cancel = true;
+                args.HasMorePages = false;
+                return;
+            }
+
             var graphics = args.Graphics;
-            if (graphics is null)
+
+            if (graphics is null || index >= order.Count)
             {
                 args.HasMorePages = false;
                 return;
@@ -279,15 +508,68 @@ public class Service_LabelPrinting : IService_LabelPrinting
 
             Helper_LabelPageRenderer.DrawFitted(
                 graphics,
-                layouts[index],
+                order[index],
                 ResolvePrintableArea(args, graphics)
             );
 
             index++;
-            args.HasMorePages = index < layouts.Count;
+            args.HasMorePages = index < order.Count;
         };
 
-        return document;
+        return printDocument;
+    }
+
+    /// <summary>
+    /// Keeps the setup the job used, so the next run opens on it and the preview's save has a partner
+    /// (FR-039).
+    /// </summary>
+    private async Task RememberSetupAsync(Model_PrintSetup setup)
+    {
+        var saved = await _printSettings.SaveAsync(Label_ReceivingTemplate.LabelKey, setup);
+
+        if (!saved.IsSuccess)
+        {
+            // The tags are already sent; a setup that could not be kept is only a warning.
+            _logger.LogWarning($"The receiving label print setup was not saved: {saved.ErrorMessage}");
+        }
+    }
+
+    /// <summary>
+    /// Keeps what the operator printed with, so the next run opens on the same printer and tray.
+    /// </summary>
+    private Model_PrintJobResult MarkSent(Model_PrintJobResult result)
+    {
+        result.Outcome = Enum_PrintJobOutcome.Sent;
+        result.SentAt = DateTimeOffset.UtcNow;
+        _jobLogger.Record(result);
+
+        return result;
+    }
+
+    private Model_PrintJobResult Cancel(Model_PrintJobResult result)
+    {
+        result.Outcome = Enum_PrintJobOutcome.Cancelled;
+        result.Message = "The job was cancelled before anything was sent.";
+        _jobLogger.Record(result);
+
+        return result;
+    }
+
+    private Model_PrintJobResult Fail(Model_PrintJobResult result, string reason)
+    {
+        result.Outcome = Enum_PrintJobOutcome.Failed;
+        result.Message = reason;
+        _jobLogger.Record(result);
+
+        return result;
+    }
+
+    private static Model_PrintJobResult Refuse(Model_PrintJobResult result, string reason)
+    {
+        result.Outcome = Enum_PrintJobOutcome.Refused;
+        result.Message = reason;
+
+        return result;
     }
 
     /// <summary>
@@ -295,6 +577,13 @@ public class Service_LabelPrinting : IService_LabelPrinting
     /// edge is otherwise cut off by the driver's unprintable margin, which is what clipped the last
     /// columns of the printed receiving label.
     /// </summary>
+    /// <remarks>
+    /// A printer's <see cref="Graphics"/> usually reports its clip in hundredths of an inch even after
+    /// <see cref="Graphics.PageUnit"/> is switched — measured on the receiving printer, the clip stays at
+    /// 1066 x 816 for an 11 x 8.5 sheet. Some devices honour the switch and answer in millimetres. The
+    /// two are told apart against the page size, which is always in hundredths, so the area is converted
+    /// exactly once either way: converting twice would shrink the tag to a quarter of its size.
+    /// </remarks>
     private static RectangleF ResolvePrintableArea(PrintPageEventArgs args, Graphics graphics)
     {
         var previousUnit = graphics.PageUnit;
@@ -304,13 +593,36 @@ public class Service_LabelPrinting : IService_LabelPrinting
 
         if (IsUsable(clip))
         {
-            return clip;
+            return IsHundredthsOfInch(clip, args.PageBounds) ? ToMillimeters(clip) : clip;
         }
 
         var area = args.PageSettings.PrintableArea;
 
-        return new RectangleF(0f, 0f, area.Width / 100f * 25.4f, area.Height / 100f * 25.4f);
+        return ToMillimeters(new RectangleF(0f, 0f, area.Width, area.Height));
     }
+
+    /// <summary>
+    /// True when an area read in millimetres is really the page measured in hundredths of an inch: a
+    /// genuine millimetre clip always fits inside the page, which is 3.937 times smaller in those units.
+    /// </summary>
+    private static bool IsHundredthsOfInch(RectangleF area, Rectangle pageBounds)
+    {
+        var pageWidthMm = pageBounds.Width * HundredthsOfInchToMillimeters;
+        var pageHeightMm = pageBounds.Height * HundredthsOfInchToMillimeters;
+
+        return pageWidthMm > 0f
+            && pageHeightMm > 0f
+            && (area.Width > pageWidthMm * HundredthsOfInchSlack || area.Height > pageHeightMm * HundredthsOfInchSlack);
+    }
+
+    /// <summary>Hundredths of an inch, the printer Graphics' own unit, to millimetres.</summary>
+    private static RectangleF ToMillimeters(RectangleF hundredthsOfInch) =>
+        new(
+            hundredthsOfInch.X * HundredthsOfInchToMillimeters,
+            hundredthsOfInch.Y * HundredthsOfInchToMillimeters,
+            hundredthsOfInch.Width * HundredthsOfInchToMillimeters,
+            hundredthsOfInch.Height * HundredthsOfInchToMillimeters
+        );
 
     private static bool IsUsable(RectangleF area) =>
         area.Width > 1f
@@ -320,70 +632,10 @@ public class Service_LabelPrinting : IService_LabelPrinting
         && !float.IsInfinity(area.Width)
         && !float.IsInfinity(area.Height);
 
-    /// <summary>
-    /// Sets the sheet the label is laid out for. When the operator has already chosen the media in the
-    /// print dialog, that choice is in the driver block and is left alone — only a job with no saved
-    /// driver settings falls back to the label's own 11 x 8.5 landscape sheet.
-    /// </summary>
-    private static void ApplySheet(PrintDocument document, Model_PrintSetup setup)
-    {
-        if (setup.GetDevMode() is not null)
-        {
-            return;
-        }
-
-        var page = setup.ResolvePageSize();
-        var shortEdge = (int)
-            Math.Round(Math.Min(page.Width, page.Height) * 100f, MidpointRounding.AwayFromZero);
-        var longEdge = (int)
-            Math.Round(Math.Max(page.Width, page.Height) * 100f, MidpointRounding.AwayFromZero);
-
-        shortEdge = shortEdge > 0 ? shortEdge : (int)(SheetShortEdgeInches * 100f);
-        longEdge = longEdge > 0 ? longEdge : (int)(SheetLongEdgeInches * 100f);
-
-        PaperSize? driverPaper = null;
-
-        foreach (PaperSize candidate in document.PrinterSettings.PaperSizes)
-        {
-            if (
-                (candidate.Width == shortEdge && candidate.Height == longEdge)
-                || (candidate.Width == longEdge && candidate.Height == shortEdge)
-            )
-            {
-                driverPaper = candidate;
-                break;
-            }
-        }
-
-        document.DefaultPageSettings.Landscape = setup.Landscape;
-        document.DefaultPageSettings.PaperSize =
-            driverPaper ?? new PaperSize("Receiving label (11 x 8.5)", shortEdge, longEdge);
-
-        // Setting the paper can put the orientation back, so the rotation is set again afterwards.
-        document.DefaultPageSettings.Landscape = setup.Landscape;
-    }
-
-    /// <summary>
-    /// The printer to send to: the caller's choice when it is a printer that exists, otherwise the
-    /// machine's default.
-    /// </summary>
-    private string? ResolvePrinterName(string? printerName)
-    {
-        if (!string.IsNullOrWhiteSpace(printerName))
-        {
-            return printerName.Trim();
-        }
-
-        try
-        {
-            using var probe = new PrintDocument();
-            var defaultPrinter = probe.PrinterSettings.PrinterName;
-
-            return string.IsNullOrWhiteSpace(defaultPrinter) ? null : defaultPrinter;
-        }
-        catch (InvalidPrinterException)
-        {
-            return null;
-        }
-    }
+    private sealed record PreparedJob(
+        Model_PrintDocument Document,
+        Model_PrintSetup Setup,
+        Model_PrintJobResult Result,
+        Model_PrintJobResult? Refusal
+    );
 }

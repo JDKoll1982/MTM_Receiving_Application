@@ -7,6 +7,9 @@ using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Master;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using Xunit;
 
@@ -179,6 +182,40 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
     }
 
     [Fact]
+    public void DateRangeText_ShouldNameBothEnds_WhenTheOperatorChoosesARange()
+    {
+        var viewModel = CreateViewModel(rows: new[] { CreateRow("1") });
+
+        viewModel.FilterFrom = new DateTimeOffset(new DateTime(2026, 12, 1));
+        viewModel.FilterTo = new DateTimeOffset(new DateTime(2026, 12, 9));
+
+        viewModel.DateRangeText.Should().Be("12/01/2026 - 12/09/2026");
+    }
+
+    [Fact]
+    public void DateRangeText_ShouldSayAnyDate_WhenAnEndOfTheRangeIsMissing()
+    {
+        var viewModel = CreateViewModel(rows: new[] { CreateRow("1") });
+
+        viewModel.FilterFrom = null;
+        viewModel.FilterTo = new DateTimeOffset(new DateTime(2026, 12, 9));
+
+        viewModel.DateRangeText.Should().Be("Any date");
+    }
+
+    [Fact]
+    public void DateRangeText_ShouldNotifyTheButton_WhenAnEndOfTheRangeChanges()
+    {
+        var viewModel = CreateViewModel(rows: new[] { CreateRow("1") });
+        var changes = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+
+        viewModel.FilterTo = new DateTimeOffset(new DateTime(2026, 12, 9));
+
+        changes.Should().Contain(nameof(ViewModel_Shared_MasterLabelDialog.DateRangeText));
+    }
+
+    [Fact]
     public async Task SelectedCount_ShouldFollowTheTicksAndClear_WhenRowsAreConsumedIntoALabel()
     {
         var viewModel = CreateViewModel(
@@ -249,6 +286,66 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             OperatorEmployeeNumber = operatorEmployeeNumber,
         };
 
+    [Fact]
+    public async Task PrintControl_ShouldReportASend_WhenTheRowsAreSavedAndTheLayoutPrints()
+    {
+        var masterLabelData = new Mock<IService_MasterLabelData>();
+        masterLabelData
+            .Setup(service =>
+                service.SaveAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Model_MasterLabel>>())
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
+
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(
+                new Model_PrintJobResult
+                {
+                    JobId = "job-test",
+                    Outcome = Enum_PrintJobOutcome.Sent,
+                    PrinterName = "Receiving Printer",
+                    PageCount = 1,
+                }
+            );
+
+        var viewModel = CreateViewModel(
+            masterLabelData: masterLabelData,
+            labelViewLauncher: labelViewLauncher,
+            rows: new[] { CreateRow("1") },
+            printPreviewLauncher: launcher
+        );
+
+        viewModel.SourceRows[0].IsSelected = true;
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
+
+        // The rows are written first, then the tag is printed on the application's own master layout, so
+        // the strip can say the paper went out (T104).
+        masterLabelData.Verify(
+            service =>
+                service.SaveAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Model_MasterLabel>>()),
+            Times.Once
+        );
+        seen.Should().ContainSingle();
+        seen[0].Document.Kind.Should().Be(Enum_PrintDocumentKind.Label);
+        seen[0].Document.Pages.Should().HaveCount(1);
+
+        // LABELVIEW is not launched by the native path, and its path is still offered by name.
+        labelViewLauncher.Verify(
+            service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()),
+            Times.Never
+        );
+        viewModel
+            .PrintControl.MenuItems.Should()
+            .Contain(item => item.Label == "Open the label file in LABELVIEW");
+    }
+
     private static ViewModel_Shared_MasterLabelDialog CreateViewModel(
         Mock<IService_MasterLabelData>? masterLabelData = null,
         Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
@@ -259,12 +356,14 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             DateOnly,
             string?,
             Task<IReadOnlyList<Model_MasterLabelSourceRow>>
-        >? historyLoader = null
+        >? historyLoader = null,
+        Mock<IService_SharedPrintPreviewLauncher>? printPreviewLauncher = null
     )
     {
         var viewModel = new ViewModel_Shared_MasterLabelDialog(
             (masterLabelData ?? new Mock<IService_MasterLabelData>()).Object,
-            (labelViewLauncher ?? new Mock<IService_LabelViewLauncher>()).Object
+            (labelViewLauncher ?? new Mock<IService_LabelViewLauncher>()).Object,
+            printPreviewLauncher?.Object
         );
         viewModel
             .InitializeAsync(

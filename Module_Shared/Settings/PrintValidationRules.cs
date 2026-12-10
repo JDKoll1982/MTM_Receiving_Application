@@ -1,0 +1,170 @@
+using System;
+using System.Collections.Generic;
+using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+
+namespace MTM_Receiving_Application.Module_Shared.Settings;
+
+/// <summary>
+/// The one table of pre-print rules, one entry per print type, applied by
+/// <c>Service_SharedPrintJobValidator</c>. Nothing else carries a copy of these rules, so a surface
+/// cannot refuse a job for a reason another surface allows (FR-064, FR-065).
+/// </summary>
+/// <remarks>
+/// Optional label fields are never refused: a tag without a description, vendor, PO number, lot number,
+/// scrap type, lot mark or user variable prints the rest of itself and is still a valid tag. The checks
+/// here are the ones that would spend paper on something wrong.
+/// </remarks>
+public static class PrintValidationRules
+{
+    /// <summary>The most copies one run asks for, matching the catalogue and the screen.</summary>
+    public const int MaximumCopies = 50;
+
+    /// <summary>
+    /// The label element that must carry a value on every tag, per print type. A tag whose part number
+    /// is missing would print a blank Standard ID line, so it is refused rather than printed.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> s_requiredLabelElements = new(
+        StringComparer.Ordinal
+    )
+    {
+        [PrintTypeCatalog.NormalLabelsKey] = ["Part ID"],
+        [PrintTypeCatalog.MiniLabelsKey] = ["Part ID"],
+    };
+
+    /// <summary>
+    /// Applies the rules for one print type to one document.
+    /// </summary>
+    /// <param name="printTypeKey">The print type whose rules apply.</param>
+    /// <param name="document">The document about to be sent.</param>
+    /// <param name="copies">The copies the setup asks for, before clamping.</param>
+    /// <returns><c>null</c> when the job may be prepared; otherwise the rule that refused it, named.</returns>
+    public static string? Check(string printTypeKey, Model_PrintDocument document, int copies)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+
+        if (!PrintTypeCatalog.TryGet(printTypeKey, out var printType))
+        {
+            return $"'{printTypeKey}' is not a print type this application prints.";
+        }
+
+        if (copies < 1 || copies > MaximumCopies)
+        {
+            return $"Copies must be between 1 and {MaximumCopies}; this print type asks for {copies}.";
+        }
+
+        return printType.Shape == Enum_PrintTypeShape.Label
+            ? CheckLabels(printTypeKey, document)
+            : CheckTable(document);
+    }
+
+    private static string? CheckLabels(string printTypeKey, Model_PrintDocument document)
+    {
+        if (document.Pages is not { Count: > 0 } pages)
+        {
+            return "There are no labels to print.";
+        }
+
+        var requiredNames = s_requiredLabelElements.GetValueOrDefault(printTypeKey) ?? [];
+
+        for (var tagIndex = 0; tagIndex < pages.Count; tagIndex++)
+        {
+            var page = pages[tagIndex];
+
+            foreach (var elementName in requiredNames)
+            {
+                if (!CarriesValue(page, elementName))
+                {
+                    return $"Tag {tagIndex + 1} has no value for '{elementName}', so the tag would print blank. Correct the row and print again.";
+                }
+            }
+
+            var barcodeRefusal = CheckBarcodes(page, tagIndex);
+
+            if (barcodeRefusal is not null)
+            {
+                return barcodeRefusal;
+            }
+        }
+
+        return null;
+    }
+
+    private static string? CheckBarcodes(Model_LabelLayout page, int tagIndex)
+    {
+        foreach (var element in page.Elements)
+        {
+            if (element is not Model_LabelBarcodeElement barcode)
+            {
+                continue;
+            }
+
+            if (string.IsNullOrEmpty(barcode.Value))
+            {
+                return $"Tag {tagIndex + 1} has an empty '{barcode.Name}' barcode, so the barcode could not be encoded.";
+            }
+
+            foreach (var character in barcode.Value)
+            {
+                if (character < ' ' || character > '~')
+                {
+                    return $"Tag {tagIndex + 1} has a '{barcode.Name}' barcode holding a character that Code 128 cannot encode. Correct the value and print again.";
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static bool CarriesValue(Model_LabelLayout page, string elementName)
+    {
+        foreach (var element in page.Elements)
+        {
+            if (
+                element is Model_LabelTextElement text
+                && string.Equals(text.Name, elementName, StringComparison.Ordinal)
+            )
+            {
+                return !string.IsNullOrWhiteSpace(text.Text);
+            }
+        }
+
+        return false;
+    }
+
+    private static string? CheckTable(Model_PrintDocument document)
+    {
+        if (document.Blocks is not { Count: > 0 } blocks)
+        {
+            return "There are no pages to print.";
+        }
+
+        if (string.IsNullOrWhiteSpace(document.Title))
+        {
+            return "The report has no title, so the document cannot be identified.";
+        }
+
+        for (var blockIndex = 0; blockIndex < blocks.Count; blockIndex++)
+        {
+            var block = blocks[blockIndex];
+
+            if (block.Kind != Enum_PrintBlockKind.Table)
+            {
+                continue;
+            }
+
+            if (block.Columns is not { Count: > 0 })
+            {
+                return $"Table {blockIndex + 1} has no columns, so there is nothing to print.";
+            }
+
+            if (block.Rows is not { Count: > 0 })
+            {
+                return $"Table {blockIndex + 1} has no rows, so there is nothing to print.";
+            }
+        }
+
+        return null;
+    }
+}

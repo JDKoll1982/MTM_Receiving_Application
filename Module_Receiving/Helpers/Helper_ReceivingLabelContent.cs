@@ -27,10 +27,17 @@ public static class Helper_ReceivingLabelContent
     /// Builds one label's worth of values per load, in the order the loads are given.
     /// </summary>
     /// <param name="loads">The loads to print; the order becomes the print order.</param>
+    /// <param name="enabledLotMarkingParts">
+    /// The part numbers that still receive a lot code, when the caller knows them. A part that is no longer
+    /// on that list prints without its lot code even though the saved row still carries the shape and colour
+    /// it was given when it was marked, because a disabled part is no longer marked. Pass <c>null</c> when the
+    /// list is unknown, which prints whatever the row carries.
+    /// </param>
     /// <returns>The values for each tag.</returns>
     /// <exception cref="ArgumentNullException">The load list is missing.</exception>
     public static IReadOnlyList<Model_ReceivingLabelContent> Build(
-        IEnumerable<Model_ReceivingLoad> loads
+        IEnumerable<Model_ReceivingLoad> loads,
+        IReadOnlySet<string>? enabledLotMarkingParts = null
     )
     {
         ArgumentNullException.ThrowIfNull(loads);
@@ -55,6 +62,8 @@ public static class Helper_ReceivingLabelContent
 
             sequence++;
             partSequences[partId] = sequence;
+
+            var printsLotCode = IsLotCodeEnabled(partId, enabledLotMarkingParts);
 
             contents.Add(
                 new Model_ReceivingLabelContent
@@ -86,15 +95,23 @@ public static class Helper_ReceivingLabelContent
                     IsReprint = load.IsReprint,
                     SkidSequence = sequence,
                     SkidTotal = partTotals.TryGetValue(partId, out var total) ? total : sequence,
-                    LotMarkGlyph = load.HeatShapeCode?.Trim() ?? string.Empty,
+                    LotMarkGlyph = printsLotCode ? load.HeatShapeCode?.Trim() ?? string.Empty : string.Empty,
                     LotMarkFillColor = ResolveLotMarkColour(load.HeatColorCode),
-                    LotMarkCaption = DescribeLotMark(load),
+                    LotMarkCaption = printsLotCode ? DescribeLotMark(load) : string.Empty,
                 }
             );
         }
 
         return contents;
     }
+
+    /// <summary>
+    /// Whether this part still prints a lot code: true when the caller has no enabled list to check, and
+    /// otherwise only for a part that list names. The comparison ignores case, because the list and the
+    /// receipt are keyed by different screens.
+    /// </summary>
+    private static bool IsLotCodeEnabled(string partId, IReadOnlySet<string>? enabledLotMarkingParts) =>
+        enabledLotMarkingParts is null || enabledLotMarkingParts.Contains(partId);
 
     /// <summary>
     /// The palette colour a lot's marking is filled with. A colour code the palette no longer offers still

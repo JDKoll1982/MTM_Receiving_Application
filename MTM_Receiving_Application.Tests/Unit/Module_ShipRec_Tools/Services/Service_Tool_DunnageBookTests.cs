@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
@@ -7,6 +9,8 @@ using MTM_Receiving_Application.Module_Dunnage.Helpers;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Services;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Tests.Unit.Module_Dunnage;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.Services;
@@ -14,6 +18,17 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.Services;
 [Collection(DunnageImagePathCollection.Name)]
 public sealed class Service_Tool_DunnageBookTests : IDisposable
 {
+    /// <summary>The text the document draws, for the assertions that look for content.</summary>
+    private static List<string> Texts(Model_PrintDocument document) =>
+        (document.Blocks ?? [])
+            .Select(block => block.Text ?? string.Empty)
+            .Concat(
+                (document.Blocks ?? [])
+                    .Where(block => block.Rows is not null)
+                    .SelectMany(block => block.Rows!)
+                    .SelectMany(row => row)
+            )
+            .ToList();
     /// <summary>
     /// Puts the shared image roots back after every test, so a test that pointed them at a temporary
     /// folder cannot leave the next test - or another class - writing into a directory that has been
@@ -144,10 +159,12 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
         );
 
         result.IsSuccess.Should().BeTrue();
-        result.Data!.HtmlFragment.Should().Contain("cover-title");
-        result.Data.HtmlFragment.Should().Contain("Table of Contents");
-        result.Data.HtmlFragment.Should().Contain("Pallets (1)");
-        result.Data.HtmlFragment.Should().Contain("Page 3 of 3");
+
+        var texts = Texts(result.Data!);
+
+        texts.Should().Contain("My Book");
+        texts.Should().Contain("Table of Contents");
+        texts.Should().Contain("1. Pallets (1)");
     }
 
     [Fact]
@@ -175,8 +192,11 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
         );
 
         result.IsSuccess.Should().BeTrue();
-        result.Data!.HtmlFragment.Should().Contain("PLT-001");
-        result.Data.HtmlFragment.Should().NotContain("PLT-002");
+
+        var texts = Texts(result.Data!);
+
+        texts.Should().Contain("PLT-001");
+        texts.Should().NotContain("PLT-002");
     }
 
     [Fact]
@@ -200,8 +220,13 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
         );
 
         result.IsSuccess.Should().BeTrue();
-        result.Data!.HtmlFragment.Should().Contain("data:image/");
-        result.Data.HtmlFragment.Should().Contain("class='card-image'");
+        result
+            .Data!.Blocks.Should()
+            .Contain(block =>
+                block.Kind == Enum_PrintBlockKind.Image
+                && block.Image != null
+                && block.Image.Length > 0
+            );
     }
 
     [Fact]
@@ -250,10 +275,13 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
             );
 
             result.IsSuccess.Should().BeTrue();
-            result
-                .Data!.HtmlFragment.Should()
-                .Contain($"data:image/png;base64,{Convert.ToBase64String(sharedBytes)}");
-            result.Data.HtmlFragment.Should().NotContain(Convert.ToBase64String(staleCachedBytes));
+
+            var photo = result
+                .Data!.Blocks!.Single(block => block.Kind == Enum_PrintBlockKind.Image)
+                .Image;
+
+            photo.Should().Equal(sharedBytes, "the shared root is the source of truth");
+            photo.Should().NotEqual(staleCachedBytes);
         }
         finally
         {

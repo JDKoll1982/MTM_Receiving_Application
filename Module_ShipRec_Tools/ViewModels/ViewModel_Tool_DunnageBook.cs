@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
+using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
@@ -22,6 +23,7 @@ public partial class ViewModel_Tool_DunnageBook : ViewModel_Shared_Base
     private const string AllTypesFilter = "All Types";
 
     private readonly IService_Tool_DunnageBook _service;
+    private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
     private readonly List<Model_Tool_DunnageBook_TypeGroup> _allGroups = [];
     private bool _isLoaded;
 
@@ -71,11 +73,14 @@ public partial class ViewModel_Tool_DunnageBook : ViewModel_Shared_Base
         IService_Tool_DunnageBook service,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SharedPrintPreviewLauncher printPreviewLauncher
     )
         : base(errorHandler, logger, notificationService)
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
+        _printPreviewLauncher =
+            printPreviewLauncher ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
     }
 
     public void ActivateView()
@@ -218,12 +223,16 @@ public partial class ViewModel_Tool_DunnageBook : ViewModel_Shared_Base
 
             var dialogViewModel = new ViewModel_Dialog_DunnageBookPreview(
                 _errorHandler,
-                _logger
+                _logger,
+                _printPreviewLauncher
             );
-            dialogViewModel.Initialize(result.Data);
+            dialogViewModel.Initialize(
+                result.Data,
+                _allGroups.Sum(group => group.SelectedCount)
+            );
 
             await ShowPreviewDialogAsync(dialogViewModel);
-            ShowStatus("Dunnage book preview is ready.", InfoBarSeverity.Success);
+            ShowStatus("Dunnage book is ready to print.", InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {

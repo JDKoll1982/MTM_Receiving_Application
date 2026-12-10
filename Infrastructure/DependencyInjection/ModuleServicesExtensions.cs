@@ -247,11 +247,6 @@ public static class ModuleServicesExtensions
         // Services (Singleton - Stateless business logic)
         services.AddSingleton<IService_MySQL_Receiving, Service_MySQL_Receiving>();
         services.AddSingleton<IService_MySQL_ReceivingLine, Service_MySQL_ReceivingLine>();
-        services.AddTransient<IService_ReceivingLabelOverlay, Service_ReceivingLabelOverlay>();
-        services.AddTransient<
-            IService_ReceivingLabelOverlaySettings,
-            Service_ReceivingLabelOverlaySettings
-        >();
         services.AddSingleton<IService_MySQL_PackagePreferences>(
             _ => new Service_MySQL_PackagePreferences(mySqlConnectionString)
         );
@@ -291,7 +286,6 @@ public static class ModuleServicesExtensions
 
         // ViewModels (Transient - Per-view instances with state)
         services.AddTransient<ViewModel_Receiving_Workflow>();
-        services.AddTransient<ViewModel_Receiving_LabelOverlay>();
         services.AddTransient<ViewModel_Receiving_ManualEntry>();
         services.AddTransient<ViewModel_Receiving_EditMode>();
         services.AddTransient<ViewModel_Receiving_POEntry>();
@@ -302,6 +296,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Receiving_HeatLot>();
         services.AddTransient<ViewModel_Receiving_PackageType>();
         services.AddTransient<ViewModel_Receiving_Review>();
+        services.AddTransient<ViewModel_Receiving_LotCodeCards>();
 
         // Views (Transient - Per-navigation instances)
         services.AddTransient<Module_Receiving.Views.View_Receiving_Workflow>();
@@ -315,6 +310,15 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Receiving.Views.View_Receiving_HeatLot>();
         services.AddTransient<Module_Receiving.Views.View_Receiving_PackageType>();
         services.AddTransient<Module_Receiving.Views.View_Receiving_Review>();
+
+        // A window cannot be shown twice, so the card window is built fresh, with a fresh view model, for
+        // each run.
+        services.AddTransient<Func<Module_Receiving.Views.View_Receiving_LotCodeCardsWindow>>(provider =>
+            () =>
+                new Module_Receiving.Views.View_Receiving_LotCodeCardsWindow(
+                    provider.GetRequiredService<ViewModel_Receiving_LotCodeCards>()
+                )
+        );
 
         return services;
     }
@@ -595,6 +599,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Settings_LotMarking>();
         services.AddTransient<ViewModel_Settings_DatabaseConfig>();
         services.AddTransient<ViewModel_Settings_ScannerAccess>();
+        services.AddTransient<ViewModel_Settings_Printing>();
 
         // Navigation Hubs
         services.AddTransient<Module_Settings.Receiving.ViewModels.ViewModel_Settings_Receiving_CategoryHub>();
@@ -719,6 +724,23 @@ public static class ModuleServicesExtensions
         // Shared location-range expansion (used by Scanner and ShipRec Tools range searches)
         services.AddSingleton<IService_SharedLocationRange, Service_SharedLocationRange>();
 
+        // Shared print stack: one settings store, one printer-capability owner, one validator and one
+        // job logger for every print surface (FR-046).
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintSettings, Module_Shared.Services.Service_SharedPrintSettings>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrinterCapabilities, Module_Shared.Services.Service_SharedPrinterCapabilities>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintPreviewLauncher, Module_Shared.Services.Service_SharedPrintPreviewLauncher>();
+
+        // The one print window a print control opens: a shell that shows the page the requester needs.
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintWindowLauncher, Module_Shared.Services.Service_SharedPrintWindowLauncher>();
+        services.AddSingleton<Module_Shared.Services.Service_SharedPrintJobValidator>();
+        services.AddSingleton<Module_Shared.Services.Service_SharedPrintJobLogger>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintTestPage, Module_Shared.Services.Service_SharedPrintTestPage>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintExcelExporter, Module_Shared.Services.Service_SharedPrintExcelExporter>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintPdf, Module_Shared.Services.Service_SharedPrintPdf>();
+
+        // The startup check the shell runs before the first print: which print types still have no printer.
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintSetupReadiness, Module_Shared.Services.Service_SharedPrintSetupReadiness>();
+
         // Shared ViewModels (Transient)
         services.AddTransient<ViewModel_Shared_MainWindow>();
         services.AddTransient<ViewModel_Shared_SplashScreen>();
@@ -727,6 +749,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Shared_HelpDialog>();
         services.AddTransient<ViewModel_Shared_ShellActionBar>();
         services.AddTransient<ViewModel_Shared_MasterLabelDialog>();
+        services.AddTransient<ViewModel_Shared_PrintSavedLabels>();
 
         // Shared Views
         // MainWindow (Singleton - Only one main window instance)
@@ -741,6 +764,15 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Shared.Views.View_Shared_NewUserSetupDialog>();
         services.AddTransient<Module_Shared.Views.View_Shared_IconSelectorWindow>();
         services.AddTransient<Module_Shared.Views.View_Shared_MasterLabelDialog>();
+
+        // A window cannot be shown twice, so a surface that opens on every press takes a factory and builds
+        // a fresh window, with a fresh view model, each time.
+        services.AddTransient<Func<Module_Shared.Views.View_Shared_PrintSavedLabelsDialog>>(provider =>
+            () =>
+                new Module_Shared.Views.View_Shared_PrintSavedLabelsDialog(
+                    provider.GetRequiredService<ViewModel_Shared_PrintSavedLabels>()
+                )
+        );
 
         return services;
     }

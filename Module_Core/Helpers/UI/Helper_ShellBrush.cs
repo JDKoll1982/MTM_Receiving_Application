@@ -42,6 +42,14 @@ public static class Helper_ShellBrush
         };
 
     /// <summary>
+    /// Gets the brush for a destructive action: the danger colour while it can be used, and the ordinary
+    /// disabled text colour while it cannot, so a button that is switched off does not still shout red.
+    /// </summary>
+    /// <param name="isEnabled">True when the action can be used.</param>
+    /// <returns>The brush to draw the action with.</returns>
+    public static Brush DangerAction(bool isEnabled) => isEnabled ? Danger() : DisabledText();
+
+    /// <summary>
     /// Gets the text brush for an entry-mode control, in the module accent while that mode is the
     /// active one.
     /// </summary>
@@ -78,6 +86,9 @@ public static class Helper_ShellBrush
 
     private static Brush PrimaryText() =>
         Resolve("TextFillColorPrimaryBrush", Color.FromArgb(255, 0xFF, 0xFF, 0xFF));
+
+    private static Brush DisabledText() =>
+        Resolve("TextFillColorDisabledBrush", Color.FromArgb(255, 0x5D, 0x5D, 0x5D));
 
     private static Brush Resolve(string key, Color fallback)
     {

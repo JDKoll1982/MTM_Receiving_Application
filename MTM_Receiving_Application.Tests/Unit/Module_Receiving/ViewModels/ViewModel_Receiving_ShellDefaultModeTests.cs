@@ -101,13 +101,13 @@ public sealed class ViewModel_Receiving_ShellDefaultModeTests
     }
 
     [Fact]
-    public async Task ShellActions_ShouldLeaveTheStoredDefaultAlone_WhenTheOverlayCommandRuns()
+    public async Task ShellActions_ShouldLeaveTheStoredDefaultAlone_WhenAGuidedChipIsPressedWithoutTheDefaultBox()
     {
         var preferences = CreatePreferencesMock();
         var session = CreateSessionManager("manual");
         var viewModel = await CreateViewModelAsync(preferences, session);
 
-        viewModel.OpenLabelOverlayWindowCommand.Execute(null);
+        viewModel.EnterGuidedModeCommand.Execute(null);
         await Task.Delay(25);
 
         preferences.Verify(

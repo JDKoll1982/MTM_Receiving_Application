@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="MTM_Receiving_Application.Module_Shared.Views.View_Shared_PrintPreviewWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mi="using:Material.Icons.WinUI3"
+    xmlns:viewModels="using:MTM_Receiving_Application.Module_Shared.ViewModels"
+    Title="Print preview">
+
+    <!--
+        The one preview: the pages the printer will receive. Nothing is drawn here, so there is one
+        layout in the codebase rather than a preview layout beside a print layout.
+    -->
+    <Grid
+        Padding="{StaticResource PaddingSection}"
+        Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+        RowSpacing="{StaticResource SpacingDefault}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  The job, the controls that set it, and anything the preview has to say about it. A stack
+              rather than rows, because a collapsed notice must leave no gap behind it.  -->
+        <StackPanel Spacing="{StaticResource SpacingDefault}">
+
+            <!--  What the job is, and where it goes: the title with the build beside it, then one line
+                  naming the printer, the paper, the orientation and the copies (FR-066).  -->
+            <StackPanel Spacing="{StaticResource SpacingHairline}">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        Text="{x:Bind ViewModel.Title, Mode=OneWay}" />
+                    <TextBlock
+                        Margin="0,0,0,4"
+                        VerticalAlignment="Bottom"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.VersionText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.VersionVisibility, Mode=OneWay}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                    <mi:MaterialIcon
+                        Width="16"
+                        Height="16"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Kind="PrinterOutline" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.DestinationText, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+
+            <!--  Printer, colour, page range and the way back into the setup.  -->
+            <Border
+                Padding="16,8"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                CornerRadius="{StaticResource OverlayCornerRadius}">
+                <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock VerticalAlignment="Center" Text="Printer" />
+                    <ComboBox
+                        Grid.Column="1"
+                        Width="230"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="The printer this job goes to"
+                        ItemsSource="{x:Bind ViewModel.PrinterNames}"
+                        SelectedItem="{x:Bind ViewModel.SelectedPrinter, Mode=TwoWay}" />
+                    <CheckBox
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Content="Greyscale"
+                        IsChecked="{x:Bind ViewModel.Grayscale, Mode=TwoWay}" />
+
+                    <TextBlock
+                        Grid.Column="3"
+                        VerticalAlignment="Center"
+                        Text="Pages" />
+                    <ComboBox
+                        Grid.Column="4"
+                        Width="130"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Which pages print"
+                        SelectedIndex="{x:Bind ViewModel.RangeKindIndex, Mode=TwoWay}">
+                        <ComboBoxItem Content="All pages" />
+                        <ComboBoxItem Content="This page" />
+                        <ComboBoxItem Content="Pages" />
+                    </ComboBox>
+
+                    <TextBlock
+                        Grid.Column="5"
+                        VerticalAlignment="Center"
+                        Text="From" />
+                    <NumberBox
+                        Grid.Column="6"
+                        Width="80"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="The first page of the span"
+                        IsEnabled="{x:Bind ViewModel.IsCustomRange, Mode=OneWay}"
+                        Maximum="9999"
+                        Minimum="1"
+                        SpinButtonPlacementMode="Compact"
+                        Value="{x:Bind ViewModel.RangeFirstPageValue, Mode=TwoWay}" />
+
+                    <TextBlock
+                        Grid.Column="7"
+                        VerticalAlignment="Center"
+                        Text="To" />
+                    <NumberBox
+                        Grid.Column="8"
+                        Width="80"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="The last page of the span"
+                        IsEnabled="{x:Bind ViewModel.IsCustomRange, Mode=OneWay}"
+                        Maximum="9999"
+                        Minimum="1"
+                        SpinButtonPlacementMode="Compact"
+                        Value="{x:Bind ViewModel.RangeLastPageValue, Mode=TwoWay}" />
+
+                    <Button
+                        Grid.Column="10"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="Open the print setup for this job"
+                        Command="{x:Bind ViewModel.ShowPrintSetupCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <mi:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                VerticalAlignment="Center"
+                                Kind="PrinterOutline" />
+                            <TextBlock Text="Print setup..." />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!--  What the preview can say about the printer it opened on: none installed, or a saved one
+                  that is no longer here and what was chosen instead (FR-006).  -->
+            <TextBlock
+                Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind ViewModel.PrinterMessage, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.PrinterMessageVisibility, Mode=OneWay}" />
+
+            <!--  The shaping controls a table-shaped job gets, and nothing else does: which columns show
+                  and in what order, how the rows sort, the corrections column, the page count that follows
+                  and the workbook that leaves with the same choices (FR-026 … FR-031, SC-004).  -->
+            <Expander
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch"
+                Header="Columns, sort and export"
+                Visibility="{x:Bind ViewModel.TableControlsVisibility, Mode=OneWay}">
+                <Grid ColumnSpacing="{StaticResource SpacingRoomy}" RowSpacing="{StaticResource SpacingSnug}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="260" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="Columns, in the order they print" />
+
+                    <ListView
+                        Grid.Row="1"
+                        MaxHeight="180"
+                        ItemsSource="{x:Bind ViewModel.TableColumns, Mode=OneWay}"
+                        SelectionMode="None">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="viewModels:ViewModel_SharedPrintColumnRow">
+                                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <CheckBox
+                                        MinWidth="0"
+                                        IsChecked="{x:Bind IsVisible, Mode=TwoWay}"
+                                        ToolTipService.ToolTip="Print this column" />
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind Header}" />
+                                    <Button
+                                        Grid.Column="2"
+                                        Command="{x:Bind MoveUpCommand}"
+                                        Content="Move up" />
+                                    <Button
+                                        Grid.Column="3"
+                                        Command="{x:Bind MoveDownCommand}"
+                                        Content="Move down" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <StackPanel
+                        Grid.RowSpan="2"
+                        Grid.Column="1"
+                        Spacing="{StaticResource SpacingSnug}">
+                        <ComboBox
+                            HorizontalAlignment="Stretch"
+                            DisplayMemberPath="Header"
+                            Header="Sort by"
+                            ItemsSource="{x:Bind ViewModel.TableSortOptions, Mode=OneWay}"
+                            SelectedValue="{x:Bind ViewModel.TableSortColumnKey, Mode=TwoWay}"
+                            SelectedValuePath="Key" />
+                        <CheckBox
+                            Content="Sort descending"
+                            IsChecked="{x:Bind ViewModel.TableSortDescending, Mode=TwoWay}" />
+                        <CheckBox
+                            Content="Add a corrections column"
+                            IsChecked="{x:Bind ViewModel.TableIncludeCorrections, Mode=TwoWay}" />
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.TablePageCountText, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            Click="OnExportClick"
+                            Content="Export to Excel"
+                            IsEnabled="{x:Bind ViewModel.CanExportTable, Mode=OneWay}" />
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.TableResultText, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Expander>
+        </StackPanel>
+
+        <!--  The sheet itself, on the surface it prints onto.  -->
+        <Border
+            Grid.Row="1"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            CornerRadius="{StaticResource OverlayCornerRadius}">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="{x:Bind ViewModel.PageScrollBarVisibility, Mode=OneWay}"
+                HorizontalScrollMode="{x:Bind ViewModel.PageScrollMode, Mode=OneWay}"
+                VerticalScrollBarVisibility="{x:Bind ViewModel.PageScrollBarVisibility, Mode=OneWay}"
+                VerticalScrollMode="{x:Bind ViewModel.PageScrollMode, Mode=OneWay}"
+                ZoomMode="Disabled">
+                <Image
+                    x:Name="PageImage"
+                    Width="{x:Bind ViewModel.PageDisplayWidth, Mode=OneWay}"
+                    Height="{x:Bind ViewModel.PageDisplayHeight, Mode=OneWay}"
+                    Margin="16"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="The page this job will print"
+                    Stretch="Uniform" />
+            </ScrollViewer>
+        </Border>
+
+        <!--  What the last job did, once there is something to say (FR-011), then paging on the left and
+              how the sheet is shown, with the way out, on the right.  -->
+        <StackPanel Grid.Row="2" Spacing="{StaticResource SpacingDefault}">
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="{x:Bind ViewModel.ResultText, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.ResultTextVisibility, Mode=OneWay}" />
+
+            <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource SpacingSnug}">
+                    <Button
+                        AutomationProperties.Name="First page"
+                        Command="{x:Bind ViewModel.GoToFirstCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <mi:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                VerticalAlignment="Center"
+                                Kind="PageFirst" />
+                            <TextBlock Text="First" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        AutomationProperties.Name="Previous page"
+                        Command="{x:Bind ViewModel.GoToPreviousCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <mi:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                VerticalAlignment="Center"
+                                Kind="ChevronLeft" />
+                            <TextBlock Text="Previous" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock
+                        Margin="8,0"
+                        VerticalAlignment="Center"
+                        Text="{x:Bind ViewModel.PageIndicator, Mode=OneWay}" />
+                    <Button
+                        AutomationProperties.Name="Next page"
+                        Command="{x:Bind ViewModel.GoToNextCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <TextBlock Text="Next" />
+                            <mi:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                VerticalAlignment="Center"
+                                Kind="ChevronRight" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        AutomationProperties.Name="Last page"
+                        Command="{x:Bind ViewModel.GoToLastCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <TextBlock Text="Last" />
+                            <mi:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                VerticalAlignment="Center"
+                                Kind="PageLast" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource SpacingDefault}">
+                    <ToggleButton
+                        AutomationProperties.Name="Fit the page to the window"
+                        IsChecked="{x:Bind ViewModel.IsFitToWindow, Mode=TwoWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <mi:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                VerticalAlignment="Center"
+                                Kind="FitToScreen" />
+                            <TextBlock Text="Fit to window" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton
+                        AutomationProperties.Name="Print and show the page landscape"
+                        IsChecked="{x:Bind ViewModel.Landscape, Mode=TwoWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <mi:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                VerticalAlignment="Center"
+                                Kind="CropLandscape" />
+                            <TextBlock Text="Landscape" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <Slider
+                        Width="120"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="How large the page is shown"
+                        Maximum="400"
+                        Minimum="25"
+                        StepFrequency="5"
+                        Value="{x:Bind ViewModel.ZoomPercent, Mode=TwoWay}" />
+                    <Border
+                        Padding="12,4"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        CornerRadius="{StaticResource OverlayCornerRadius}">
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ZoomPercentText, Mode=OneWay}" />
+                    </Border>
+                    <Button Click="OnCloseClick" Content="{x:Bind ViewModel.CloseButtonLabel, Mode=OneWay}" />
+                    <Button
+                        Click="OnPrintClick"
+                        IsEnabled="{x:Bind ViewModel.CanPrint, Mode=OneWay}"
+                        Style="{StaticResource AccentButtonStyle}">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                            <mi:MaterialIcon
+                                Width="16"
+                                Height="16"
+                                VerticalAlignment="Center"
+                                Kind="PrinterOutline" />
+                            <TextBlock Text="{x:Bind ViewModel.PrintButtonLabel, Mode=OneWay}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Grid>
+</Window>

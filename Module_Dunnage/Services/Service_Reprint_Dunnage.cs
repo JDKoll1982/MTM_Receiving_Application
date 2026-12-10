@@ -7,6 +7,7 @@ using MTM_Receiving_Application.Module_Core.Helpers.Reprint;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Dunnage.Contracts;
+using MTM_Receiving_Application.Module_Dunnage.Models;
 
 namespace MTM_Receiving_Application.Module_Dunnage.Services;
 
@@ -30,6 +31,9 @@ public class Service_Reprint_Dunnage : IService_Reprint_Dunnage
     public Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>> GetReprintHistoryAsync(
         Model_ReprintHistoryFilter filter
     ) => _dunnageService.GetReprintHistoryAsync(filter);
+
+    public Task<Model_Dao_Result<List<Model_DunnageLoad>>> GetQueuedLabelsAsync() =>
+        _dunnageService.GetActiveLabelDataAsync();
 
     public async Task<Model_Dao_Result<Model_ReprintBatchResult>> ReprintAsync(
         IReadOnlyList<string> loadUuids

@@ -114,30 +114,6 @@ public sealed partial class View_Reprint_ModulePage : Page
     }
 
 
-    /// <summary>
-    /// The reprint page's Print Label button. Shift asks for the application's own label printer, which
-    /// lays the tag out inside the app; a plain click keeps the LabelView route.
-    /// </summary>
-    private async void OnPrintLabelClick(object sender, RoutedEventArgs e)
-    {
-        var printFromApplication =
-            (
-                InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift)
-                & Windows.UI.Core.CoreVirtualKeyStates.Down
-            ) == Windows.UI.Core.CoreVirtualKeyStates.Down;
-
-        if (printFromApplication)
-        {
-            await ViewModel.PrintQueuedLabelsNativelyCommand.ExecuteAsync(null);
-            return;
-        }
-
-        if (ViewModel.PrintLabelCommand.CanExecute(null))
-        {
-            await ViewModel.PrintLabelCommand.ExecuteAsync(null);
-        }
-    }
-
     private void NavigateToLanding()
     {
         if (App.MainWindow is not MainWindow mainWindow)

@@ -87,6 +87,14 @@ public interface IService_MySQL_Receiving
     public Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetCurrentLabelDataAsync();
 
     /// <summary>
+    /// The part numbers that still receive a lot code, read from the lot-marking tool's enabled list.
+    /// A part the list does not name prints without its lot code, even when the saved row still carries the
+    /// shape and colour it was given while it was marked.
+    /// </summary>
+    /// <returns>The enabled part numbers, compared without regard to case.</returns>
+    public Task<Model_Dao_Result<IReadOnlySet<string>>> GetLotMarkingEnabledPartsAsync();
+
+    /// <summary>
     /// Checks whether the active receiving label queue currently contains any rows.
     /// </summary>
     public Task<bool> HasActiveLabelDataAsync();

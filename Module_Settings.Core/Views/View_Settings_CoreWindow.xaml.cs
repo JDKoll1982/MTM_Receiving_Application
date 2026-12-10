@@ -419,6 +419,10 @@ public sealed partial class View_Settings_CoreWindow : Window, ISettingsNavigati
                 "Scanner Access",
                 "Choose which users may open the Scanner module. This allow-list applies to every workstation."
             ),
+            "View_Settings_Printing" => (
+                "Printing",
+                "Choose the printer each print type uses, and test print one page to prove the device and its media."
+            ),
 
             _ => (string.Empty, string.Empty),
         };

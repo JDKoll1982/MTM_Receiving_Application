@@ -14,6 +14,8 @@ using MTM_Receiving_Application.Module_Shared.Models.Lookup;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels;
 
@@ -44,8 +46,25 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
             receivingSettings ?? new Mock<IService_ReceivingSettings>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_Notification>().Object
+            new Mock<IService_Notification>().Object,
+            new Mock<IService_SharedPrintPreviewLauncher>().Object
         );
+    }
+
+    /// <summary>A launcher that accepts every job, so a print test can assert what was handed over.</summary>
+    internal static Mock<IService_SharedPrintPreviewLauncher> CreatePrintLauncher()
+    {
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .ReturnsAsync(
+                new Model_PrintJobResult
+                {
+                    Outcome = MTM_Receiving_Application.Module_Shared.Enums.Enum_PrintJobOutcome.Sent,
+                }
+            );
+
+        return launcher;
     }
 
     private static Mock<IService_SharedLocationRange> CreateLocationRangeMock(
@@ -277,28 +296,25 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
             );
         service
             .Setup(boards =>
-                boards.FormatBoardForPrintAsync(
+                boards.FormatTransactionSheetForPrintAsync(
                     It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
                     It.IsAny<string>(),
-                    It.IsAny<string>(),
-                    It.IsAny<string>(),
-                    It.IsAny<string>(),
-                    true,
                     It.IsAny<DateTime?>(),
                     It.IsAny<DateTime?>()
                 )
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(
-                    new Model_FormattedReportDocument
-                    {
-                        DocumentTitle = "Material Availability Transaction Sheet",
-                    }
+                    new Model_PrintDocument(
+                        MTM_Receiving_Application.Module_Shared.Enums.Enum_PrintDocumentKind.Table,
+                        "Material Availability Transaction Sheet",
+                        "normal-print-paper"
+                    )
                 )
             );
 
         var viewModel = CreateViewModel(service.Object, CreateLocationRangeMock().Object);
-        viewModel.RequestPrintAsync = _ => Task.FromResult(Model_Dao_Result_Factory.Success(true));
+
         viewModel.SelectLocationPrintModeAsync = () => Task.FromResult<bool?>(true);
         viewModel.SearchTerm = "RECV";
         await viewModel.SearchCommand.ExecuteAsync(null);
@@ -309,13 +325,9 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
 
         service.Verify(
             boards =>
-                boards.FormatBoardForPrintAsync(
+                boards.FormatTransactionSheetForPrintAsync(
                     It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
-                    It.IsAny<string>(),
                     "RECV",
-                    WarehouseCode,
-                    "30",
-                    true,
                     new DateTime(2026, 11, 1),
                     new DateTime(2026, 11, 6)
                 ),
@@ -339,21 +351,25 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
             );
         service
             .Setup(boards =>
-                boards.FormatBoardForPrintAsync(
+                boards.FormatTransactionSheetForPrintAsync(
                     It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
                     It.IsAny<string>(),
-                    It.IsAny<string>(),
-                    WarehouseCode,
-                    "30",
-                    true,
                     It.IsAny<DateTime?>(),
                     It.IsAny<DateTime?>()
                 )
             )
-            .ReturnsAsync(Model_Dao_Result_Factory.Success(new Model_FormattedReportDocument()));
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new Model_PrintDocument(
+                        MTM_Receiving_Application.Module_Shared.Enums.Enum_PrintDocumentKind.Table,
+                        "Material Availability Transaction Sheet",
+                        "normal-print-paper"
+                    )
+                )
+            );
 
         var viewModel = CreateViewModel(service.Object, CreateLocationRangeMock().Object);
-        viewModel.RequestPrintAsync = _ => Task.FromResult(Model_Dao_Result_Factory.Success(true));
+
         viewModel.SelectLocationPrintModeAsync = () => Task.FromResult<bool?>(true);
         viewModel.SearchTerm = "RECV";
         await viewModel.SearchCommand.ExecuteAsync(null);
@@ -368,13 +384,9 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
         viewModel.ReceiptsToDate.Should().Be(expectedToday);
         service.Verify(
             boards =>
-                boards.FormatBoardForPrintAsync(
+                boards.FormatTransactionSheetForPrintAsync(
                     It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
-                    "Location",
                     "RECV",
-                    WarehouseCode,
-                    "30",
-                    true,
                     DateTime.Today,
                     DateTime.Today
                 ),

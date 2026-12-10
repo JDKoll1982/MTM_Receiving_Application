@@ -2,21 +2,48 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-07
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 14-19: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
-  - Line 20-25: ## 2026-12-04 - Date range row uses the shared control
-  - Line 26-28: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
+  - Line 18-28: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+  - Line 30-39: ## 2026-12-10 - Print Label prints the application's own Volvo tag
+  - Line 41-45: ## 2026-12-07 - Print Master Label and Print Label
+  - Line 47-51: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
+  - Line 53-57: ## 2026-12-04 - Date range row uses the shared control
+  - Line 59-65: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+
+- The shipment page now carries **Print Saved Labels** immediately left of Print Master Label. It opens the
+  shared `View_Shared_PrintSavedLabelsDialog` on the rows currently saved in the Volvo generated-label table
+  (`GetVolvoGeneratedLabelDataQuery`), so a queued tag can be printed again without regenerating the
+  shipment's labels.
+- Volvo has no miniature tag, so the control offers only **Print Normal Label**; the tags are built with
+  `Helper_VolvoLabelContent` and shown through the one preview.
+- **The button is disabled while the queue is empty.** Its command carries
+  `CanPrintSavedLabels` (`!IsBusy && HasActiveQueueRows`), the same availability Clear Label Data uses.
+- Files: `ViewModel_Volvo_ShipmentEntry` (command, loader, print delegate), `View_Volvo_ShipmentEntry.xaml`.
+
+## 2026-12-10 - Print Label prints the application's own Volvo tag
+
+- `Print Label` now opens the one shared print preview on the application's own Volvo tag and prints from
+  there, instead of launching LABELVIEW. It no longer resolves the LABELVIEW executable.
+- What it prints is the signed-in operator's queued tags. The re-queue procedure mints a fresh row id, so a
+  queued tag cannot be traced back to the history row it came from; the queue does record the operator who
+  queued it, so that is the scope and a colleague's tags are never printed.
+- The label file stays reachable from a **LabelView** menu beside the button, so an operator can still use
+  LABELVIEW while the native layout waits on the owner's sign-off.
+- Feature: `specs/020-unified-print-preview` (T109).
 
 ## 2026-12-07 - Print Master Label and Print Label
 
 - The shipment entry action row gains `Print Master Label` (the shared dialog over the operator's generated label rows) and `Print Label` bound to the existing `OpenVolvoLabelCommand`. There is no `Print Mini Label` and no mini-label command; Volvo has no mini label.
 - `ClearLabelDataCommandHandler` now clears that operator's Volvo master labels after the generated label clear succeeds, or every operator's when `ClearAllRows` is set. The existing authorization gate is unchanged.
 - Feature: `specs/019-master-label-print`.
+
 ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
 
 - The shipment entry action row now offers `Print Label` and `Print Mini Label` beside `Complete Shipment`.
@@ -57,3 +84,5 @@
   value, or a colour literal.
 - See `Documentation/AI-Handoff/Guardrails.md` in this module for the do and do-not list, and
   `docs/development/Application-Conventions.md` for the reasoning.
+
+

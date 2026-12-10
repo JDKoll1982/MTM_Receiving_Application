@@ -68,6 +68,7 @@ public sealed partial class View_Dunnage_WorkflowView : Page
 
         ViewModel.RequestCommitDetailsInputs = DetailsEntryView.CommitPendingInputs;
         ViewModel.RequestConfirmLeaveModule = ConfirmLeaveModuleAsync;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
         ViewModel.AttachShellActionHosts(
             PartSelectionView.ViewModel,
             QuantityEntryView.ViewModel,
@@ -79,6 +80,10 @@ public sealed partial class View_Dunnage_WorkflowView : Page
         _focusService.AttachFocusOnVisibility(this);
         _ = LoadShortcutsAsync();
     }
+
+    /// <summary>The window a print is parented to, or zero when there is no main window yet.</summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner ? WinRT.Interop.WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     /// <summary>
     /// Parameterless constructor for XAML navigation.

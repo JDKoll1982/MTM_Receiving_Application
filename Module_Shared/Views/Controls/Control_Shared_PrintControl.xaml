@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MTM_Receiving_Application.Module_Shared.Views.Controls.Control_Shared_PrintControl"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Name="Root">
+
+    <!--
+        The one print control every surface hosts: one button that opens the print window. The scope, the
+        help, the page and the result all live in that window, so pressing print never rearranges the page
+        it was pressed on and nothing here repeats what the window already says. The row keeps one height
+        in every state, so no sibling control moves when a job starts or fails.
+    -->
+    <StackPanel
+        MinHeight="32"
+        VerticalAlignment="Center"
+        Orientation="Horizontal"
+        Spacing="{StaticResource SpacingSnug}">
+        <Button
+            MinHeight="32"
+            VerticalAlignment="Center"
+            Click="OnOpenPrintWindowClick"
+            IsEnabled="{x:Bind ViewModel.IsActionEnabled, Mode=OneWay}"
+            ToolTipService.ToolTip="Open the print window for this job">
+            <Button.KeyboardAccelerators>
+                <KeyboardAccelerator
+                    Key="P"
+                    Invoked="OnCtrlPInvoked"
+                    Modifiers="Control" />
+            </Button.KeyboardAccelerators>
+            <TextBlock Text="{x:Bind ViewModel.PrimaryLabel, Mode=OneWay}" />
+        </Button>
+    </StackPanel>
+</UserControl>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    The gold tones of the label artwork, used by the overlay preview in the receiving workflow.
+    The gold tones of the label artwork, used wherever the label's own colours are drawn.
 
     These are the printed label's own colours, not the application's theme: the preview has to match
     the artwork whether the app is in light or dark mode, so this dictionary is deliberately

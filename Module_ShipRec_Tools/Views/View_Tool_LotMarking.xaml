@@ -8,6 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Receiving_Application.Module_ShipRec_Tools.Models"
     xmlns:shipRecConverters="using:MTM_Receiving_Application.Module_ShipRec_Tools.Converters"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     mc:Ignorable="d">
 
     <Page.Resources>
@@ -82,17 +83,7 @@
                         ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Filters'), Mode=OneWay}">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE71C;" />
                     </Button>
-                    <Button
-                        Width="34"
-                        Height="34"
-                        Padding="0"
-                        AutomationProperties.Name="Print the list"
-                        Click="OnPrintClick"
-                        CornerRadius="4"
-                        IsEnabled="{x:Bind ViewModel.HasMarkings, Mode=OneWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Print'), Mode=OneWay}">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                    </Button>
+                    <sharedControls:Control_Shared_PrintControl ViewModel="{x:Bind ViewModel.PrintControl}" />
                     <Button
                         Width="34"
                         Height="34"

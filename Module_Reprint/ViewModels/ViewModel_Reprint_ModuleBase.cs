@@ -12,8 +12,13 @@ using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Reprint.Models;
 using MTM_Receiving_Application.Module_Reprint.Settings;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 
@@ -138,7 +143,52 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
         _batchHandoff = batchHandoff;
         _labelViewLauncher = labelViewLauncher;
         _labelPathResolver = labelPathResolver;
+
+        PrintControl = new ViewModel_Shared_PrintControl(
+            PrintTypeCatalog.NormalLabelsKey,
+            SelectedBatchScopeName,
+            scopeCount: 0,
+            printAction: PrintQueuedLabelsFromApplicationAsync,
+            surfaceItems:
+            [
+                new Model_PrintControlItem(
+                    "Print Mini Label",
+                    PrintMiniLabelActionKey,
+                    IsPrimaryAction: false,
+                    OpensPage: Enum_PrintWindowPage.MiniLabels
+                ),
+                new Model_PrintControlItem(
+                    "Open the label file in LABELVIEW",
+                    OpenLabelFileActionKey,
+                    IsPrimaryAction: false,
+                    IsFallback: true
+                ),
+            ],
+            surfaceAction: RunPrintControlSurfaceActionAsync
+        );
+
+        // A repeat re-sends the snapshot the label service kept, not the queue this page reads (FR-057).
+        PrintControl.RepeatAction = RepeatQueuedLabelsAsync;
     }
+
+    /// <summary>
+    /// Repeats the queued job that went out last. The preview page overrides this with the snapshot the
+    /// label service kept, so a repeat never re-reads the shared queue (FR-057, FR-058).
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    protected virtual Task<Model_PrintJobResult> RepeatQueuedLabelsAsync() =>
+        Task.FromResult(Refused("There is no job to send again yet."));
+
+    /// <summary>A refusal with the reason the operator reads.</summary>
+    /// <param name="reason">Why nothing was sent.</param>
+    /// <returns>The refused result.</returns>
+    private static Model_PrintJobResult Refused(string reason) =>
+        new()
+        {
+            JobId = Guid.NewGuid().ToString("N"),
+            Outcome = Enum_PrintJobOutcome.Refused,
+            Message = reason,
+        };
 
     /// <summary>
     /// Called by the hosting page when it loads: builds the Search By options, restores the
@@ -794,11 +844,55 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     /// </summary>
     public bool CanPrintQueuedLabels => ShowsLabelPrintActions && _queuedLoadIds.Count > 0 && !IsBusy;
 
-    /// <summary>The print buttons' caption, so the page states what it will print.</summary>
+    /// <summary>What the print control prints on this page, in the operator's words.</summary>
+    public const string SelectedBatchScopeName = Model_ReceivingQueueScopeCounts.SelectedBatchName;
+
+    /// <summary>The one print control this page hosts: ordinary print, preview and the label files.</summary>
+    public ViewModel_Shared_PrintControl PrintControl { get; }
+
+    /// <summary>
+    /// What the queue holds under each name, so the panel can show the batch this page just queued
+    /// beside the shared queue without ever adding them up (FR-067, FR-068).
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SharedQueueScopeText))]
+    [NotifyPropertyChangedFor(nameof(HasSharedQueueScope))]
+    private Model_ReceivingQueueScopeCounts _queueScopeCounts =
+        Model_ReceivingQueueScopeCounts.Empty;
+
+    /// <summary>The shared queue, named and counted, for the queue panel.</summary>
+    public string SharedQueueScopeText => QueueScopeCounts.SharedQueueText;
+
+    /// <summary>True when anything is waiting in the shared queue, so the panel has a number to show.</summary>
+    public bool HasSharedQueueScope => QueueScopeCounts.HasSharedQueue;
+
+    /// <summary>
+    /// Keeps the print control's scope, the caption and the panel's batch count in step, so the three
+    /// can never name different numbers for the same batch.
+    /// </summary>
+    /// <param name="selectedBatch">How many rows the last reprint queued.</param>
+    private void SetBatchScope(int selectedBatch)
+    {
+        PrintControl.UpdateScope(selectedBatch);
+        QueueScopeCounts = QueueScopeCounts with { SelectedBatch = selectedBatch };
+        OnPropertyChanged(nameof(PrintQueuedLabelsCaption));
+        PrintLabelCommand.NotifyCanExecuteChanged();
+        PrintMiniLabelCommand.NotifyCanExecuteChanged();
+        PrintQueuedLabelsNativelyCommand.NotifyCanExecuteChanged();
+    }
+
+    private const string PrintMiniLabelActionKey = "reprint-mini-label";
+
+    private const string OpenLabelFileActionKey = "reprint-label-file";
+
+    /// <summary>
+    /// The action's caption: what this page just queued, named as the selected batch with its count. No
+    /// modifier key is mentioned because none is needed any more (FR-016, FR-067).
+    /// </summary>
     public string PrintQueuedLabelsCaption =>
         _queuedLoadIds.Count == 1
-            ? "1 label is queued. Print it now, or hold Shift to print it from the application."
-            : $"{_queuedLoadIds.Count} labels are queued. Print them now, or hold Shift to print them from the application.";
+            ? $"{SelectedBatchScopeName} (1 label)."
+            : $"{SelectedBatchScopeName} ({_queuedLoadIds.Count} labels).";
 
     /// <summary>
     /// Opens the queued labels' label file in LabelView. A copy that is already open is brought to
@@ -812,14 +906,53 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     private Task PrintMiniLabelAsync() => OpenQueuedMiniLabelFileAsync();
 
     /// <summary>
-    /// Prints the queued labels from the application's own layout instead of opening LabelView. It is
-    /// what the Shift-click of the Print Label button runs.
+    /// Prints the queued labels from the application's own layout instead of opening LabelView, and
+    /// reports the outcome on the page.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanPrintQueuedLabels))]
-    private Task PrintQueuedLabelsNativelyAsync() => PrintQueuedLabelsFromApplicationAsync();
+    private async Task PrintQueuedLabelsNativelyAsync()
+    {
+        var result = await PrintQueuedLabelsFromApplicationAsync();
 
-    /// <summary>Implemented by a module that can draw its own label.</summary>
-    protected virtual Task PrintQueuedLabelsFromApplicationAsync() => Task.CompletedTask;
+        ShowStatus(
+            Helper_SharedPrintResultText.Describe(result),
+            result.Outcome == Enum_PrintJobOutcome.Sent
+                ? InfoBarSeverity.Success
+                : result.Outcome == Enum_PrintJobOutcome.Cancelled
+                    ? InfoBarSeverity.Informational
+                    : InfoBarSeverity.Warning
+        );
+    }
+
+    /// <summary>
+    /// Implemented by a module that can draw its own label. A module that cannot answers with a refusal
+    /// rather than claiming a job it never sent.
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    protected virtual Task<Model_PrintJobResult> PrintQueuedLabelsFromApplicationAsync() =>
+        Task.FromResult(
+            new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Refused,
+                Message = "This page cannot print its labels from the application yet.",
+            }
+        );
+
+    /// <summary>Runs one of this page's own menu items, named by its action key.</summary>
+    private async Task RunPrintControlSurfaceActionAsync(string actionKey)
+    {
+        switch (actionKey)
+        {
+            case PrintMiniLabelActionKey:
+                await PrintMiniLabelAsync();
+                break;
+
+            case OpenLabelFileActionKey:
+                await PrintLabelAsync();
+                break;
+        }
+    }
 
     /// <summary>
     /// Set by the view's code-behind so a print action can parent its print preview to the app window
@@ -832,6 +965,10 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
 
     /// <summary>The load identifiers of the rows the last reprint queued.</summary>
     protected IReadOnlyCollection<string> QueuedLoadIds => _queuedLoadIds;
+
+    /// <summary>The signed-in operator's employee number, or 0 when nobody is signed in.</summary>
+    protected int SignedInEmployeeNumber =>
+        _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
 
     private Task OpenQueuedLabelFileAsync() => OpenLabelFileAsync(_labelPathResolver.ResolveAsync);
 
@@ -908,7 +1045,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             }
         }
 
-        OnPropertyChanged(nameof(PrintQueuedLabelsCaption));
+        SetBatchScope(_queuedLoadIds.Count);
         NotifyPrintAvailabilityChanged();
     }
 
@@ -929,7 +1066,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
         }
 
         _queuedLoadIds.Clear();
-        OnPropertyChanged(nameof(PrintQueuedLabelsCaption));
+        SetBatchScope(0);
         NotifyPrintAvailabilityChanged();
     }
 

@@ -32,11 +32,15 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         InitializeComponent();
 
         ViewModel.ShowFuzzyPickerAsync = ShowFuzzyPickerDialogAsync;
-        ViewModel.RequestPrintAsync = OpenPrintDocumentAsync;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
         ViewModel.SelectLocationPrintModeAsync = SelectLocationPrintModeAsync;
         ViewModel.ShowIncomingMaterialDetailsAsync = ShowIncomingDetailsDialogAsync;
         ViewModel.ShowWorkOrderDetailsDialogAsync = ShowWorkOrderDetailsDialogAsync;
     }
+
+    /// <summary>The application window a print is parented to.</summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner ? WinRT.Interop.WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     private async void OnHelpClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
@@ -254,69 +258,5 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         };
 
         await dialog.ShowAsync();
-    }
-
-    private static async Task<Model_Dao_Result<bool>> OpenPrintDocumentAsync(
-        Model_FormattedReportDocument document
-    )
-    {
-        try
-        {
-            ArgumentNullException.ThrowIfNull(document);
-
-            var filePath = Path.Combine(
-                Path.GetTempPath(),
-                $"mtm-material-availability-board-{DateTime.Now:yyyyMMdd-HHmmss}.html"
-            );
-            var printablePage = BuildPrintablePage(document);
-
-            await File.WriteAllTextAsync(filePath, printablePage, Encoding.UTF8);
-
-            Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
-
-            return Model_Dao_Result_Factory.Success(true);
-        }
-        catch (Exception ex)
-        {
-            return Model_Dao_Result_Factory.Failure<bool>(
-                $"Failed to open a print-ready Stock & Supply report: {ex.Message}",
-                ex
-            );
-        }
-    }
-
-    private static string BuildPrintablePage(Model_FormattedReportDocument document)
-    {
-        var documentTitle = string.IsNullOrWhiteSpace(document.DocumentTitle)
-            ? "Stock & Supply"
-            : System.Net.WebUtility.HtmlEncode(document.DocumentTitle);
-        var pageCss = string.IsNullOrWhiteSpace(document.PageCss)
-            ? "@page { margin: 0.5in; }"
-            : document.PageCss;
-
-        return $$"""
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>{{documentTitle}}</title>
-    <style>
-        {{pageCss}}
-        body { margin: 0; background: #ffffff; }
-        @media print {
-            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        }
-    </style>
-    <script>
-        window.addEventListener('load', function () {
-            window.setTimeout(function () { window.print(); }, 250);
-        });
-    </script>
-</head>
-<body>
-{{document.HtmlFragment}}
-</body>
-</html>
-""";
     }
 }

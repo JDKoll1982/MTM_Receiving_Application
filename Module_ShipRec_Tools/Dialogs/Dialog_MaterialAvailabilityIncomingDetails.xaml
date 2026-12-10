@@ -7,6 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Receiving_Application.Module_ShipRec_Tools.Models"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     HorizontalAlignment="Center"
     VerticalAlignment="Center"
     CloseButtonText="Close"
@@ -45,12 +46,10 @@
                                 Text="{x:Bind ViewModel.SummaryText}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
-                        <Button
+                        <sharedControls:Control_Shared_PrintControl
                             Grid.Column="1"
                             VerticalAlignment="Top"
-                            Command="{x:Bind ViewModel.PrintCommand}"
-                            Content="Print"
-                            Style="{StaticResource AccentButtonStyle}" />
+                            ViewModel="{x:Bind ViewModel.PrintControl}" />
                     </Grid>
                 </Border>
 

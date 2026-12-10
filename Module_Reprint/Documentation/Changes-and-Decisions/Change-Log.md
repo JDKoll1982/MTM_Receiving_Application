@@ -2,18 +2,48 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-09
+- Last Updated: 2026-12-10
 - Quick TOC:
   - Line 14: # Change Log
-  - Line 16-27: ## 2026-12-09 - Print the queued labels here, and never open a second label copy
-  - Line 28-34: ## 2026-12-07 - The queued label opens the operator's own label file
-  - Line 35-45: ## 2026-12-05 - Location, recency filters and the queued row's owner
-  - Line 46-54: ## 2026-12-04 - Batch handoff and batch-queue flow
-  - Line 55-61: ## 2026-12-01 - Private field naming
+  - Line 16-26: ## 2026-12-10 - The Volvo page prints its own queued tags
+  - Line 27-38: ## 2026-12-10 - The dunnage page prints its own queued tags
+  - Line 39-50: ## 2026-12-09 - Print the queued labels here, and never open a second label copy
+  - Line 51-57: ## 2026-12-07 - The queued label opens the operator's own label file
+  - Line 58-68: ## 2026-12-05 - Location, recency filters and the queued row's owner
+  - Line 69-77: ## 2026-12-04 - Batch handoff and batch-queue flow
+  - Line 78-84: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - The Volvo page prints its own queued tags
+
+- The Volvo mode of the Reprint Labels page now prints the queued tags from the application's own Volvo
+  layout, through the same launcher the receiving and dunnage modes use.
+- The scope is the signed-in operator's queued tags, not one page's batch: the re-queue procedure mints a
+  fresh row id, so a queued tag cannot be traced back to the history row it came from, while the queue does
+  record which operator queued it.
+- The shared queue's count is reported on its own name beside the batch and never used as a print scope
+  (FR-067, FR-068).
+- Feature: `specs/020-unified-print-preview` (T109).
+- Tests: the page counts the shared queue, prints only the operator's rows when the queue holds a
+  colleague's, refuses when the operator has nothing queued, and reports a printer refusal.
+
+## 2026-12-10 - The dunnage page prints its own queued tags
+
+- The dunnage mode of the Reprint Labels page now prints the tags it just queued from the application's own
+  dunnage layout, through the same launcher the receiving mode uses. LABELVIEW is no longer part of that
+  route; the label-file items stay offered beside it.
+- The page names two scopes and never mixes them: the batch it reprinted, which is what prints, and the
+  shared queue's count, which is reported on its own name and never used as a print scope (FR-067, FR-068).
+- Fixed on the way: `Dao_DunnageLabelData` left the history row's `LoadId` empty, so the page could not
+  recognise its own queued rows and the print control stayed unavailable after a reprint. A dunnage history
+  row is identified by its load UUID and that same UUID keys the queue row it is reprinted into, so `LoadId`
+  is now set to it.
+- Feature: `specs/020-unified-print-preview` (T107).
+- Tests: the page refuses with nothing queued, prints only its own rows when the shared queue holds another
+  operator's tags, numbers a multi-tag run, and reports a tag that left the queue or a printer refusal.
 
 ## 2026-12-09 - Print the queued labels here, and never open a second label copy
 

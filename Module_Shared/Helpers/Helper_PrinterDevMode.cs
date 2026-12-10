@@ -10,8 +10,8 @@ namespace MTM_Receiving_Application.Module_Shared.Helpers;
 /// printer's stored defaults.
 /// </summary>
 /// <remarks>
-/// Shared by every module that prints, so a label module never has to depend on another feature module;
-/// the receiving label overlay keeps its own copy of the same behaviour.
+/// Shared by every module that prints, so a label module never has to depend on another feature module; the
+/// receiving module's second copy went with the Label Overlay.
 /// A <c>DEVMODE</c> block holds the per-job choices — tray, media, duplex, quality — that a driver would
 /// otherwise take from the printer's saved defaults. Everything here works on a private copy:
 /// <see cref="PrinterSettings.GetHdevmode"/> hands one out, <c>DocumentProperties</c> edits it, and
@@ -26,6 +26,12 @@ public static class Helper_PrinterDevMode
     private const int DmOutBuffer = 0x00000002;
     private const int DmInPrompt = 0x00000004;
     private const int IdOk = 1;
+
+    /// <summary>
+    /// The shortest device name that still identifies one queue once it has been cut to
+    /// <c>dmDeviceName</c>'s 31 characters.
+    /// </summary>
+    private const int MinimumComparableNameLength = 8;
 
     private const uint GmemMoveable = 0x0002;
 
@@ -154,6 +160,11 @@ public static class Helper_PrinterDevMode
         ArgumentNullException.ThrowIfNull(printerSettings);
 
         if (devMode is not { Length: > 0 } || !printerSettings.IsValid)
+        {
+            return false;
+        }
+
+        if (!LooksLikeThisPrintersBlock(devMode, printerSettings.PrinterName))
         {
             return false;
         }
@@ -326,6 +337,75 @@ public static class Helper_PrinterDevMode
     private const int DmCopies = 0x00000100;
     private const int DmDefaultSource = 0x00000400;
     private const int DmDuplex = 0x00001000;
+
+    /// <summary>
+    /// Whether a block is structurally a <c>DEVMODE</c> and names this printer. <see cref="PrinterSettings.SetHdevmode"/>
+    /// accepts a buffer it cannot use without complaint, so a block from another device or a truncated one
+    /// is refused here rather than applied to the wrong job.
+    /// </summary>
+    private static bool LooksLikeThisPrintersBlock(byte[] bytes, string printerName)
+    {
+        try
+        {
+            var mode = FromBytes(bytes);
+
+            if (mode.Size <= 0 || mode.DriverExtra < 0 || mode.Size + mode.DriverExtra > bytes.Length)
+            {
+                return false;
+            }
+
+            return string.IsNullOrWhiteSpace(mode.DeviceName)
+                || NamesTheSamePrinter(mode.DeviceName, printerName);
+        }
+        catch (Exception)
+        {
+            // A buffer too short to hold the public structure is not a block at all.
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Compares a block's device name with a printer's name. Two things make a literal comparison fail on
+    /// a real queue: a network printer is installed as <c>\\server\queue</c> while the driver may write only
+    /// the queue, and <c>dmDeviceName</c> holds at most 31 characters, so a long name arrives truncated.
+    /// A printer named <c>\\server\Receiving Printer Expo</c> writes <c>\\server\Receiving Printer</c>, and
+    /// refusing it would silently drop the operator's saved tray and paper.
+    /// </summary>
+    private static bool NamesTheSamePrinter(string deviceName, string printerName)
+    {
+        var device = deviceName.Trim();
+        var printer = printerName.Trim();
+
+        if (string.Equals(device, printer, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var leaf = LastPathSegment(printer);
+
+        if (leaf.Length > 0 && string.Equals(device, leaf, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return IsLongEnoughToCompare(device) && printer.StartsWith(device, StringComparison.OrdinalIgnoreCase)
+            || IsLongEnoughToCompare(printer) && device.StartsWith(printer, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// True when a name is long enough that a truncated match still identifies one printer rather than
+    /// matching every queue on a server.
+    /// </summary>
+    private static bool IsLongEnoughToCompare(string name) => name.Length >= MinimumComparableNameLength;
+
+    private static string LastPathSegment(string printerName)
+    {
+        var separator = printerName.LastIndexOf('\\');
+
+        return separator >= 0 && separator < printerName.Length - 1
+            ? printerName[(separator + 1)..]
+            : printerName;
+    }
 
     private static Model_DevModePublic FromBytes(byte[] bytes)
     {

@@ -246,4 +246,9 @@ public sealed partial class View_Settings_CoreNavigationHub : Page
 
         NavigateUsingServiceProvider(typeof(View_Settings_ScannerAccess));
     }
+
+    private void OnNavigatePrinting(object sender, RoutedEventArgs e)
+    {
+        NavigateUsingServiceProvider(typeof(View_Settings_Printing));
+    }
 }

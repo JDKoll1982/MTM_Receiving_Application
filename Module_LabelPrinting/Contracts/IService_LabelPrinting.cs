@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Threading;
 using System.Threading.Tasks;
-using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Contracts;
 
@@ -12,32 +14,104 @@ namespace MTM_Receiving_Application.Module_LabelPrinting.Contracts;
 /// </summary>
 /// <remarks>
 /// Each label is its own sub-module under <c>Labels\</c>; this contract is the seam a caller uses, so
-/// a workflow never needs to know how a label is laid out or which printer it goes to.
+/// a workflow never needs to know how a label is laid out or which printer it goes to. Both paths return
+/// the one job result, so every surface reports the same thing (FR-056).
 /// </remarks>
 public interface IService_LabelPrinting
 {
     /// <summary>
-    /// Shows the tags in a print preview and, if the operator confirms, prints them. The printer,
-    /// its own settings, the tray and the copies chosen there are kept for this operator and this
-    /// label, so the next run opens on the same setup.
+    /// Shows the tags in the print preview and, if the operator confirms, prints them. The printer, its
+    /// own settings, the tray and the copies chosen there are kept for this operator and this print type,
+    /// so the next run opens on the same setup.
     /// </summary>
     /// <param name="tags">The tags to preview, in the order they should come off the printer.</param>
     /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
-    /// <returns>Whether anything printed, and how many tags went to the printer.</returns>
-    public Task<Model_LabelPrintResult> PreviewReceivingLabelsAsync(
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result, including its identifier; <see cref="Enum_PrintJobOutcome.Cancelled"/> when nothing was sent.</returns>
+    public Task<Model_PrintJobResult> PreviewReceivingLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
-        IntPtr ownerHandle
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
     );
 
     /// <summary>
-    /// Prints one page per tag on the receiving label, without showing a preview.
+    /// Shows the tags in the print preview on the miniature receiving label and, if the operator
+    /// confirms, prints them.
     /// </summary>
-    /// <param name="tags">The tags to print, in the order they should come off the printer.</param>
-    /// <param name="printerName">The printer to send to; the Windows default when omitted.</param>
-    /// <returns>The outcome, with the reason when the job cannot be built or sent.</returns>
-    public Task<Model_Dao_Result> PrintReceivingLabelsAsync(
+    /// <param name="tags">The tags to preview, in the order they should come off the printer.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result, including its identifier; <see cref="Enum_PrintJobOutcome.Cancelled"/> when nothing was sent.</returns>
+    public Task<Model_PrintJobResult> PreviewReceivingMiniLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
-        string? printerName = null
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Shows the tags in the print preview on the dunnage tag and, if the operator confirms, prints them.
+    /// </summary>
+    /// <param name="tags">The loads to preview, in the order they should come off the printer.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result, including its identifier; <see cref="Enum_PrintJobOutcome.Cancelled"/> when nothing was sent.</returns>
+    public Task<Model_PrintJobResult> PreviewDunnageLabelsAsync(
+        IReadOnlyList<Model_DunnageLabelContent> tags,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Shows the tags in the print preview on the miniature dunnage tag and, if the operator confirms,
+    /// prints them.
+    /// </summary>
+    /// <param name="tags">The loads to preview, in the order they should come off the printer.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result, including its identifier; <see cref="Enum_PrintJobOutcome.Cancelled"/> when nothing was sent.</returns>
+    public Task<Model_PrintJobResult> PreviewDunnageMiniLabelsAsync(
+        IReadOnlyList<Model_DunnageLabelContent> tags,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Shows the tags in the print preview on the Volvo tag and, if the operator confirms, prints them.
+    /// </summary>
+    /// <param name="tags">The tags to preview, in the order they should come off the printer.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result, including its identifier; <see cref="Enum_PrintJobOutcome.Cancelled"/> when nothing was sent.</returns>
+    public Task<Model_PrintJobResult> PreviewVolvoLabelsAsync(
+        IReadOnlyList<Model_VolvoLabelContent> tags,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Shows the cut-out lot code card sheets in the print preview and, if the operator confirms, prints
+    /// them. Cards print on the normal label's own setup, so no second printer has to be configured.
+    /// </summary>
+    /// <param name="sheets">One entry per printed sheet, in the order they should come off the printer.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
+    public Task<Model_PrintJobResult> PreviewLotCodeCardSheetsAsync(
+        IReadOnlyList<Model_LotCodeCardContent> sheets,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Prints one page per tag on the receiving label, without showing a preview, using the complete
+    /// saved setup for the label's print type.
+    /// </summary>    /// <param name="printerName">A printer to use for this run only; the saved one when omitted.</param>
+    /// <param name="cancellationToken">Abandons the job between pages when cancelled.</param>
+    /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
+    public Task<Model_PrintJobResult> PrintReceivingLabelsAsync(
+        IReadOnlyList<Model_ReceivingLabelContent> tags,
+        string? printerName = null,
+        CancellationToken cancellationToken = default
     );
 
     /// <summary>
@@ -47,6 +121,19 @@ public interface IService_LabelPrinting
     /// <param name="dotsPerInch">The resolution to render at.</param>
     /// <returns>The rendered label.</returns>
     public Bitmap RenderReceivingLabel(Model_ReceivingLabelContent tag, float dotsPerInch = 150f);
+
+    /// <summary>
+    /// Repeats the job that was previewed last, from the snapshot the service kept, so <c>Print again</c>
+    /// sends exactly the tags and setup of that job instead of reading a queue that may have moved on
+    /// (FR-057, FR-058).
+    /// </summary>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result; a refused job names the reason and sent nothing.</returns>
+    public Task<Model_PrintJobResult> PrintRetainedJobAsync(
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
 
     /// <summary>
     /// The printers installed on this machine, for a caller that lets the operator choose one.

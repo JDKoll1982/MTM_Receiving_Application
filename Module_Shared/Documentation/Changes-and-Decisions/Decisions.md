@@ -1,14 +1,41 @@
-﻿<!--
+<!--
 [DOC-META-START]
 - File Name: Decisions.md
 - Description: Dated record of decisions taken in Module_Shared that a later reader would otherwise relitigate.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 8-26: ## 2026-12-01 - Part-number padding rules have one parser, not three
+  - Line 13-37: ## 2026-12-10 - The print control opens a window, not a flyout
+  - Line 39-61: ## 2026-12-01 - Part-number padding rules have one parser, not three
 [DOC-META-END]
 -->
 
 # Decisions
+
+## 2026-12-10 - The print control opens a window, not a flyout
+
+**Decision**: `Control_Shared_PrintControl` is a button, and everything a job needs — the page it
+prints from, the setup it will use, and the result it produced — lives in `View_Shared_PrintWindow`.
+
+**Why**: a flyout borrows the page it belongs to. Its own size, its placement, and the result strip
+it opened all moved the controls around it, so a print changed the page the operator was working in.
+A window cannot change the surface that asked for it.
+
+**Why a shell with one page per scenario**: a receipt, a mini-label run, a board, a card run and the
+setup itself do not offer the same controls. One generic page with swapped strings would grow every
+control every scenario might want, and each scenario's wording would be a special case inside it.
+`Enum_PrintWindowPage` names the pages, `ViewModel_Shared_PrintWindowPage` holds what they share, and
+each scenario's page owns its own words, count and single-page replacement.
+
+**Why the actions and the result share a strip**: `Print` and `Preview` are the same on every page and
+sit in the window's footer, so they never move. What a surface adds (`Print Mini Label`, the LABELVIEW
+path) and what a job produced stay in the page, in the surface's own order, with the fallbacks that
+leave the application demoted below them.
+
+**Rejected**: a modal dialog, which blocks the page it covers and cannot be read beside the job; a
+menu-only flyout, which is the defect being corrected; and keeping the result strip on the host page,
+which is what moved the page.
+
+**Recorded by**: the 2026-12-10 change-log entry.
 
 ## 2026-12-01 - Part-number padding rules have one parser, not three
 

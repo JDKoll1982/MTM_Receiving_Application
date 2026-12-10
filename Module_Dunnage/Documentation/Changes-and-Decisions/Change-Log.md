@@ -2,21 +2,51 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-07
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 14-19: ## 2026-12-07 - Print Label and Print Mini Label at the review step
-  - Line 20-25: ## 2026-12-07 - Image part search: 3 x 5 card grid and faster thumbnails
-  - Line 19-25: ## 2026-12-04 - Date range flyout on the shared control
+  - Line 18-28: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+  - Line 30-42: ## 2026-12-10 - Print Label and Print Mini Label print the application's own tags
+  - Line 44-48: ## 2026-12-07 - Print Master Label
+  - Line 50-54: ## 2026-12-07 - Print Label and Print Mini Label at the review step
+  - Line 56-60: ## 2026-12-07 - Image part search: 3 x 5 card grid and faster thumbnails
+  - Line 62-66: ## 2026-12-04 - Date range flyout on the shared control
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+
+- The shell action bar now carries **Print Saved Labels** left of Print Master Label, opening the shared
+  `View_Shared_PrintSavedLabelsDialog` on the loads currently saved on the dunnage label data table.
+- The control lets the operator tick the rows to send and offers **Print Normal Label** and **Print Mini
+  Label**, both through the one preview; the tags come from `Helper_DunnageLabelContent`, so a load printed
+  here matches the load the queue holds.
+- **The button is disabled while the label data table is empty.** The slot shares
+  `CanClearLabelData && CanAct` with the Clear All Labels button, so it only lights up when there is
+  something the control can print.
+- Files: `ViewModel_Dunnage_WorkFlowViewModel` (command, loader, print delegate, shell slot).
+
+## 2026-12-10 - Print Label and Print Mini Label print the application's own tags
+
+- The review step's **Print Label** and **Print Mini Label** now open the one shared print preview on the
+  application's own dunnage tag and miniature tag, and print from there. Neither resolves the LABELVIEW
+  executable any more.
+- The two label files stay reachable from an **Open in LabelView** menu at the same step, so an operator can
+  still use LABELVIEW while the native layouts wait on the owner's sign-off.
+- Both actions print only the signed-in operator's queued rows, and report the one job result every other
+  print surface reports.
+- Fixed on the way: the dunnage reprint page could not recognise the rows it had just queued, because
+  `Dao_DunnageLabelData` left the history row's `LoadId` empty. It is now the load UUID, which is what keys
+  the queue row.
+- Feature: `specs/020-unified-print-preview` (T107).
 
 ## 2026-12-07 - Print Master Label
 
 - New `Print Master Label` action on the Review step. It opens the shared master label dialog with the signed-in operator's active Dunnage rows.
 - `ClearLabelDataAsync` now clears that operator's Dunnage master labels after the label clear succeeds, and every operator's when the clear-everything form runs. The existing gate is unchanged.
 - Feature: `specs/019-master-label-print`.
+
 ## 2026-12-07 - Print Label and Print Mini Label at the review step
 
 - The end of the guided walk (Review & Save) now shows `Print Label` and `Print Mini Label`, always visible rather than gated on a save.
@@ -63,3 +93,5 @@
   value, or a colour literal.
 - See `Documentation/AI-Handoff/Guardrails.md` in this module for the do and do-not list, and
   `docs/development/Application-Conventions.md` for the reasoning.
+
+

@@ -12,6 +12,7 @@ using MTM_Receiving_Application.Module_Dunnage.Helpers;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 
 namespace MTM_Receiving_Application.Module_ShipRec_Tools.Services;
@@ -22,8 +23,6 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Services;
 /// </summary>
 public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
 {
-    private const int CardsPerPage = 6;
-    private const int TocEntriesPerPage = 32;
 
     private readonly IService_MySQL_Dunnage _dunnageService;
     private readonly IService_LoggingUtility _logger;
@@ -39,10 +38,6 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
         "Assets",
         "MTMLogo.jpg"
     );
-
-    private const string PlaceholderSvgDataUri =
-        "data:image/svg+xml;base64,"
-        + "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZTBlMGUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIyNCIgZmlsbD0iIzkwOTA5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9Im1pZGRsZSI+Tm8gSW1hZ2U8L3RleHQ+PC9zdmc+";
 
     public Service_Tool_DunnageBook(
         IService_MySQL_Dunnage dunnageService,
@@ -93,7 +88,7 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
     }
 
     /// <inheritdoc />
-    public Task<Model_Dao_Result<Model_FormattedReportDocument>> BuildBookAsync(
+    public Task<Model_Dao_Result<Model_PrintDocument>> BuildBookAsync(
         IReadOnlyList<Model_Tool_DunnageBook_TypeGroup> typeGroups,
         Model_Tool_DunnageBook_Config config
     )
@@ -108,9 +103,13 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
                 : config.CoverTitle.Trim();
 
             var sections = typeGroups
-                .Select(group => new DunnageBookSection(
+                .Select(group => (
                     group.TypeName,
-                    group.Entries.Where(entry => entry.IsSelected).ToList()
+                    Entries: (IReadOnlyList<Model_Tool_DunnageBook_Entry>)
+                        group
+                            .Entries.Where(entry => entry.IsSelected)
+                            .OrderBy(entry => entry.PartId, StringComparer.OrdinalIgnoreCase)
+                            .ToList()
                 ))
                 .Where(section => section.Entries.Count > 0)
                 .OrderBy(section => section.TypeName, StringComparer.OrdinalIgnoreCase)
@@ -119,91 +118,79 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
             if (sections.Count == 0)
             {
                 return Task.FromResult(
-                    Model_Dao_Result_Factory.Failure<Model_FormattedReportDocument>(
+                    Model_Dao_Result_Factory.Failure<Model_PrintDocument>(
                         "No dunnage parts are selected. Select at least one part to generate the book."
                     )
                 );
             }
 
-            var totalPages = ComputeTotalPages(sections, config);
-            var pageAssignments = AssignSectionStartPages(sections, config);
-            var fallbackImage = Helper_ImageDataUri.TryGetDataUri(s_fallbackImagePath)
-                ?? PlaceholderSvgDataUri;
-            var coverLogo = config.IncludeCoverPage
-                ? Helper_ImageDataUri.TryGetDataUri(s_coverLogoPath)
-                : null;
+            var fallbackPhoto = ReadImageBytes(s_fallbackImagePath);
+            var coverLogo = config.IncludeCoverPage ? ReadImageBytes(s_coverLogoPath) : null;
 
-            var html = new StringBuilder();
-            var plainText = new StringBuilder();
-            var currentPage = 1;
+            var bookSections = sections
+                .Select(section => (section.TypeName, section.Entries))
+                .ToList();
 
-            plainText.AppendLine(title);
-            plainText.AppendLine();
+            // One document from the shared renderer, so the book the operator reviews is the book the
+            // printer receives (FR-002, FR-003, FR-014, FR-017).
+            var document = Helper_Tool_DunnageBookPrintDocument.Create(
+                bookSections,
+                config,
+                coverLogo,
+                fallbackPhoto,
+                ReadPartImage
+            );
 
-            if (config.IncludeCoverPage)
-            {
-                html.Append(BuildCoverPage(title, coverLogo));
-                currentPage++;
-            }
+            _logger.LogInfo(
+                $"Built dunnage book '{title}' with {bookSections.Count} section(s) and "
+                    + $"{bookSections.Sum(section => section.Item2.Count)} part(s)."
+            );
 
-            if (config.IncludeTableOfContents)
-            {
-                html.Append(
-                    BuildTableOfContentsPages(title, sections, pageAssignments)
-                );
-                currentPage += CountTableOfContentsPages(sections.Count);
-            }
-
-            for (var index = 0; index < sections.Count; index++)
-            {
-                var section = sections[index];
-                var entries = section.Entries
-                    .OrderBy(entry => entry.PartId, StringComparer.OrdinalIgnoreCase)
-                    .ToList();
-
-                html.Append(
-                    BuildSectionPages(
-                        title,
-                        section.TypeName,
-                        entries,
-                        fallbackImage,
-                        currentPage,
-                        totalPages
-                    )
-                );
-
-                plainText.AppendLine($"{section.TypeName} ({entries.Count})");
-                foreach (var entry in entries)
-                {
-                    plainText.AppendLine(
-                        $"  {entry.PartId} - Home: {entry.HomeLocation}, Quantity: {entry.QuantityType}"
-                    );
-                }
-
-                plainText.AppendLine();
-                currentPage += ComputeSectionPageCount(entries.Count);
-            }
-
-            var document = new Model_FormattedReportDocument
-            {
-                DocumentTitle = title,
-                HtmlFragment = html.ToString(),
-                PlainText = plainText.ToString(),
-                PageCss = GetBookPrintCss(),
-            };
-
-            _logger.LogInfo($"Built dunnage book '{title}' with {totalPages} page(s).");
             return Task.FromResult(Model_Dao_Result_Factory.Success(document));
         }
         catch (Exception ex)
         {
             _logger.LogError($"Error building dunnage book: {ex.Message}", ex);
             return Task.FromResult(
-                Model_Dao_Result_Factory.Failure<Model_FormattedReportDocument>(
+                Model_Dao_Result_Factory.Failure<Model_PrintDocument>(
                     $"Failed to build the dunnage book: {ex.Message}",
                     ex
                 )
             );
+        }
+    }
+
+    /// <summary>
+    /// Reads a part's photo from the shared root, or <c>null</c> when it has none or it cannot be read. The
+    /// shared root is the source of truth, not the local cache, which is only refreshed at startup.
+    /// </summary>
+    private static byte[]? ReadPartImage(string? relativePath)
+    {
+        var absolute = Module_Dunnage.Helpers.Helper_DunnageImagePaths.GetAbsolutePath(relativePath)
+            ?? relativePath;
+
+        return ReadImageBytes(absolute);
+    }
+
+    /// <summary>Reads an image file's bytes, or <c>null</c> when it is missing or unreadable.</summary>
+    private static byte[]? ReadImageBytes(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            return File.ReadAllBytes(path);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
         }
     }
 
@@ -283,300 +270,5 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
         }
 
         return group;
-    }
-
-    private static int CountTableOfContentsPages(int sectionCount)
-    {
-        return Math.Max(1, (int)Math.Ceiling(sectionCount / (double)TocEntriesPerPage));
-    }
-
-    private static int ComputeSectionPageCount(int entryCount)
-    {
-        return Math.Max(1, (int)Math.Ceiling(entryCount / (double)CardsPerPage));
-    }
-
-    private static int ComputeTotalPages(
-        IReadOnlyList<DunnageBookSection> sections,
-        Model_Tool_DunnageBook_Config config
-    )
-    {
-        var total = 0;
-        if (config.IncludeCoverPage)
-        {
-            total++;
-        }
-
-        if (config.IncludeTableOfContents)
-        {
-            total += CountTableOfContentsPages(sections.Count);
-        }
-
-        total += sections.Sum(section => ComputeSectionPageCount(section.Entries.Count));
-        return total;
-    }
-
-    private static IReadOnlyDictionary<string, int> AssignSectionStartPages(
-        IReadOnlyList<DunnageBookSection> sections,
-        Model_Tool_DunnageBook_Config config
-    )
-    {
-        var assignments = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        var startPage = 1;
-
-        if (config.IncludeCoverPage)
-        {
-            startPage++;
-        }
-
-        if (config.IncludeTableOfContents)
-        {
-            startPage += CountTableOfContentsPages(sections.Count);
-        }
-
-        foreach (var section in sections)
-        {
-            assignments[section.TypeName] = startPage;
-            startPage += ComputeSectionPageCount(section.Entries.Count);
-        }
-
-        return assignments;
-    }
-
-    private static string BuildCoverPage(string title, string? logoDataUri)
-    {
-        var html = new StringBuilder();
-        html.AppendLine("<div class='page cover-page'>");
-
-        if (!string.IsNullOrWhiteSpace(logoDataUri))
-        {
-            html.AppendLine("<div class='cover-logo-card'>");
-            html.AppendLine($"<img class='cover-logo' src='{logoDataUri}' alt='Company logo' />");
-            html.AppendLine("</div>");
-        }
-
-        html.AppendLine($"<h1 class='cover-title'>{HtmlEncode(title)}</h1>");
-        html.AppendLine(
-            $"<div class='cover-subtitle'>Generated by {HtmlEncode(Environment.UserName)} on {HtmlEncode(DateTime.Now.ToString("MMMM d, yyyy"))}</div>"
-        );
-        html.AppendLine("</div>");
-
-        return html.ToString();
-    }
-
-    private static string BuildTableOfContentsPages(
-        string title,
-        IReadOnlyList<DunnageBookSection> sections,
-        IReadOnlyDictionary<string, int> pageAssignments
-    )
-    {
-        var html = new StringBuilder();
-
-        foreach (var chunk in sections.Chunk(TocEntriesPerPage))
-        {
-            html.AppendLine("<div class='page toc-page'>");
-            html.AppendLine($"<h2 class='page-heading'>{HtmlEncode(title)}</h2>");
-            html.AppendLine("<h3 class='toc-heading'>Table of Contents</h3>");
-            html.AppendLine("<table class='toc-table'>");
-            html.AppendLine("<tbody>");
-
-            foreach (var section in chunk)
-            {
-                var pageNumber = pageAssignments.TryGetValue(section.TypeName, out var assigned)
-                    ? assigned
-                    : 0;
-                html.AppendLine("<tr>");
-                html.AppendLine(
-                    $"<td class='toc-name'>{HtmlEncode(section.TypeName)} ({section.Entries.Count})</td>"
-                );
-                html.AppendLine($"<td class='toc-page'>{pageNumber}</td>");
-                html.AppendLine("</tr>");
-            }
-
-            html.AppendLine("</tbody>");
-            html.AppendLine("</table>");
-            html.AppendLine("</div>");
-        }
-
-        return html.ToString();
-    }
-
-    private static string BuildSectionPages(
-        string title,
-        string typeName,
-        IReadOnlyList<Model_Tool_DunnageBook_Entry> entries,
-        string fallbackImage,
-        int startPage,
-        int totalPages
-    )
-    {
-        var html = new StringBuilder();
-        var pages = entries.Chunk(CardsPerPage).ToList();
-
-        for (var pageIndex = 0; pageIndex < pages.Count; pageIndex++)
-        {
-            var pageNumber = startPage + pageIndex;
-            html.AppendLine("<div class='page'>");
-
-            if (pageIndex == 0)
-            {
-                html.AppendLine(
-                    $"<div class='section-header'>{HtmlEncode(typeName)} ({entries.Count})</div>"
-                );
-            }
-
-            html.AppendLine("<div class='card-grid'>");
-            foreach (var entry in pages[pageIndex])
-            {
-                html.Append(BuildCard(entry, fallbackImage));
-            }
-
-            html.AppendLine("</div>");
-            html.AppendLine(
-                $"<div class='page-footer'>{HtmlEncode(title)} — Page {pageNumber} of {totalPages}</div>"
-            );
-            html.AppendLine("</div>");
-        }
-
-        return html.ToString();
-    }
-
-    private static string BuildCard(Model_Tool_DunnageBook_Entry entry, string fallbackImage)
-    {
-        // Read from the shared root (source of truth) rather than the cache-preferring
-        // display lookup: the local cache is only refreshed at startup, so after a part
-        // image is rotated and re-imported in place it would still resolve the stale,
-        // unrotated cached copy. The book must always show the current image.
-        var imageDataUri = Helper_ImageDataUri.TryGetDataUri(
-            Helper_DunnageImagePaths.GetAbsolutePath(entry.ImagePath)
-        ) ?? fallbackImage;
-
-        var html = new StringBuilder();
-        html.AppendLine("<div class='card'>");
-        html.AppendLine("<div class='card-image'>");
-        html.AppendLine($"<img src='{imageDataUri}' alt='{HtmlEncode(entry.PartId)}' />");
-        html.AppendLine("</div>");
-        html.AppendLine("<div class='card-body'>");
-        html.AppendLine($"<div class='card-part'>{HtmlEncode(entry.PartId)}</div>");
-        html.AppendLine($"<div class='card-type'>{HtmlEncode(entry.TypeName)}</div>");
-        html.AppendLine(
-            $"<div class='card-field-row'><span class='card-label'>Home Location:</span> {HtmlEncode(entry.HomeLocation)}</div>"
-        );
-        html.AppendLine(
-            $"<div class='card-field-row'><span class='card-label'>Quantity:</span> {HtmlEncode(entry.QuantityType)}</div>"
-        );
-
-        foreach (var field in entry.CustomFieldValues)
-        {
-            if (string.IsNullOrWhiteSpace(field.Value))
-            {
-                continue;
-            }
-
-            html.AppendLine(
-                $"<div class='card-field-row'><span class='card-label'>{HtmlEncode(field.Label)}:</span> {HtmlEncode(field.Value)}</div>"
-            );
-        }
-
-        html.AppendLine("</div>");
-        html.AppendLine("</div>");
-
-        return html.ToString();
-    }
-
-    private static string HtmlEncode(string? value)
-    {
-        return System.Net.WebUtility.HtmlEncode(value ?? string.Empty);
-    }
-
-    private sealed record DunnageBookSection(
-        string TypeName,
-        List<Model_Tool_DunnageBook_Entry> Entries
-    );
-
-    private static string GetBookPrintCss()
-    {
-        return """
-@page { size: Letter portrait; margin: 0.3in; }
-body { margin: 0; background: #ffffff; font-family: Calibri, Arial, sans-serif; color: #111827; }
-.page {
-    display: flex;
-    flex-direction: column;
-    min-height: 10.1in;
-    box-sizing: border-box;
-    page-break-after: always;
-    break-after: page;
-}
-.page:last-child { page-break-after: auto; break-after: auto; }
-.page-footer {
-    margin-top: auto;
-    padding-top: 0.2in;
-    font-size: 9pt;
-    color: #6b7280;
-    text-align: center;
-    border-top: 1px solid #e5e7eb;
-}
-.page-heading { font-size: 18pt; margin: 0 0 0.1in 0; }
-.section-header {
-    font-size: 13pt;
-    font-weight: 700;
-    color: #ffffff;
-    background-color: #1f4e78;
-    border-radius: 6px;
-    padding: 0.12in 0.16in;
-    margin-bottom: 0.14in;
-    break-inside: avoid;
-}
-.card-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 2.9in;
-    gap: 0.14in;
-}
-.card {
-    display: flex;
-    flex-direction: row;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    overflow: hidden;
-    break-inside: avoid;
-    page-break-inside: avoid;
-    background: #ffffff;
-}
-.card-image {
-    width: 2.1in;
-    flex-shrink: 0;
-    background: #f3f4f6;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.08in;
-    box-sizing: border-box;
-}
-.card-image img { max-width: 100%; max-height: 2.5in; object-fit: contain; }
-.card-body { flex: 1; padding: 0.14in 0.16in; box-sizing: border-box; overflow: hidden; }
-.card-part { font-size: 13pt; font-weight: 700; margin-bottom: 0.02in; }
-.card-type { font-size: 9pt; font-weight: 600; color: #1f4e78; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.08in; }
-.card-field-row { font-size: 9.5pt; line-height: 1.3; }
-.card-label { font-weight: 700; }
-.cover-page { align-items: center; justify-content: center; text-align: center; }
-.cover-logo-card {
-    border: 1px solid #d1d5db;
-    border-radius: 12px;
-    padding: 0.25in;
-    margin-bottom: 0.4in;
-    background: #ffffff;
-}
-.cover-logo { max-height: 1.4in; max-width: 3.5in; object-fit: contain; }
-.cover-title { font-size: 30pt; margin: 0 0 0.15in 0; }
-.cover-subtitle { font-size: 12pt; color: #4b5563; }
-.toc-heading { font-size: 16pt; margin: 0.1in 0 0.15in 0; border-bottom: 2px solid #1f4e78; padding-bottom: 0.08in; }
-.toc-table { width: 100%; border-collapse: collapse; }
-.toc-table td { padding: 0.1in 0; font-size: 11pt; border-bottom: 1px solid #e5e7eb; }
-.toc-name { text-align: left; }
-.toc-page { text-align: right; font-weight: 700; color: #1f4e78; }
-@media print {
-    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-}
-""";
     }
 }

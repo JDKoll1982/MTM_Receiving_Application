@@ -38,8 +38,6 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
     [ObservableProperty]
     private Model_ShellModeAction _edit = Model_ShellModeAction.Hidden;
 
-    [ObservableProperty]
-    private Model_ShellModeAction _overlay = Model_ShellModeAction.Hidden;
 
     [ObservableProperty]
     private Model_ShellModeAction _imageSearch = Model_ShellModeAction.Hidden;
@@ -54,6 +52,9 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
 
     [ObservableProperty]
     private Model_ShellActionSlot _masterLabel = Model_ShellActionSlot.Hidden;
+
+    [ObservableProperty]
+    private Model_ShellActionSlot _printSavedLabels = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
     private Model_ShellActionSlot _clearLabelData = Model_ShellActionSlot.Hidden;
@@ -113,7 +114,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
     private Model_ShellModeAction? FindMode(string mode)
     {
         foreach (
-            var chip in new[] { Guided, ByReceiver, Manual, Edit, Overlay, ImageSearch }
+            var chip in new[] { Guided, ByReceiver, Manual, Edit, ImageSearch }
         )
         {
             if (chip.IsVisible && string.Equals(chip.Mode, mode, StringComparison.Ordinal))
@@ -159,12 +160,12 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
             ByReceiver = Model_ShellModeAction.Hidden;
             Manual = Model_ShellModeAction.Hidden;
             Edit = Model_ShellModeAction.Hidden;
-            Overlay = Model_ShellModeAction.Hidden;
             ImageSearch = Model_ShellModeAction.Hidden;
             Back = Model_ShellActionSlot.Hidden;
             Next = Model_ShellActionSlot.Hidden;
             ClearLabelData = Model_ShellActionSlot.Hidden;
             MasterLabel = Model_ShellActionSlot.Hidden;
+            PrintSavedLabels = Model_ShellActionSlot.Hidden;
             Help = Model_ShellActionSlot.Hidden;
             IsGuidedDefault = false;
             IsByReceiverDefault = false;
@@ -224,12 +225,12 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
             ByReceiver = state.ByReceiver;
             Manual = state.Manual;
             Edit = state.Edit;
-            Overlay = state.Overlay;
             ImageSearch = state.ImageSearch;
             Back = state.Back;
             Next = state.Next;
             ClearLabelData = state.ClearLabelData;
             MasterLabel = state.MasterLabel;
+            PrintSavedLabels = state.PrintSavedLabels;
             Help = state.Help;
             IsGuidedDefault = state.IsGuidedDefault;
             IsByReceiverDefault = state.IsByReceiverDefault;
@@ -251,5 +252,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
         || state.Next.IsVisible
         || state.ClearLabelData.IsVisible
         || state.MasterLabel.IsVisible
+        || state.PrintSavedLabels.IsVisible
         || state.Help.IsVisible;
 }
+

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
+using MTM_Receiving_Application.Module_Dunnage.Models;
 
 namespace MTM_Receiving_Application.Module_Dunnage.Contracts;
 
@@ -20,4 +21,10 @@ public interface IService_Reprint_Dunnage
     /// a per-row outcome (queued / already queued / failed).
     /// </summary>
     Task<Model_Dao_Result<Model_ReprintBatchResult>> ReprintAsync(IReadOnlyList<string> loadUuids);
+
+    /// <summary>
+    /// Reads every load waiting in the shared dunnage label queue, whichever operator queued it. The
+    /// count names the queue and the rows matching the page's own batch are what prints (FR-068).
+    /// </summary>
+    Task<Model_Dao_Result<List<Model_DunnageLoad>>> GetQueuedLabelsAsync();
 }

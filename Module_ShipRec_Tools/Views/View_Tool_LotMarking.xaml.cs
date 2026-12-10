@@ -4,11 +4,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
-using MTM_Receiving_Application.Module_Core.Helpers;
-using MTM_Receiving_Application.Module_Core.Models.Core;
-using MTM_Receiving_Application.Module_Core.Models.Reporting;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Dialogs;
-using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 using Windows.System;
@@ -33,8 +29,12 @@ public sealed partial class View_Tool_LotMarking : Page
         InitializeComponent();
 
         ViewModel.ConfirmRealignAsync = ConfirmRealignDialogAsync;
-        ViewModel.RequestPrintAsync = PrintMarkingsDocumentAsync;
+        ViewModel.GetWindowHandle = GetMainWindowHandle;
     }
+
+    /// <summary>The application window a print is parented to.</summary>
+    private static IntPtr GetMainWindowHandle() =>
+        App.MainWindow is { } owner ? WindowNative.GetWindowHandle(owner) : IntPtr.Zero;
 
     private async void OnHelpClick(object sender, RoutedEventArgs e)
     {
@@ -125,14 +125,6 @@ public sealed partial class View_Tool_LotMarking : Page
         var dialog = new Dialog_LotMarkingRealignConfirm(preview) { XamlRoot = XamlRoot };
 
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
-    }
-
-    private static Task<Model_Dao_Result<bool>> PrintMarkingsDocumentAsync(
-        Model_FormattedReportDocument document
-    )
-    {
-        var html = Helper_PrintDocumentHtml.BuildPage(document, autoPrint: true);
-        return Helper_HtmlReportExport.WriteAndOpenAsync("heat-lot-markings", html);
     }
 
     private void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)

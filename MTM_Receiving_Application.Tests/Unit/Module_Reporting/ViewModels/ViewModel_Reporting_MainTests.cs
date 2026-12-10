@@ -535,7 +535,8 @@ public sealed class ViewModel_Reporting_MainTests
             reportingOutput ?? new Mock<IService_ReportingOutput>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_Notification>().Object
+            new Mock<IService_Notification>().Object,
+            new Mock<MTM_Receiving_Application.Module_Shared.Contracts.IService_SharedPrintPreviewLauncher>().Object
         );
     }
 

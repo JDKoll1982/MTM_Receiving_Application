@@ -15,6 +15,7 @@ using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
+using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Models.Lookup;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 
@@ -43,6 +44,8 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private readonly IService_InforVisual _inforVisual;
     private readonly IService_QualityHoldWarning _qualityHoldWarning;
     private readonly IService_Notification _notificationService;
+    private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+    private readonly IService_SharedPrintPdf _printPdf;
     private bool _isLoadingEditModePreferences;
 
     private enum DateFilterPreset
@@ -377,7 +380,9 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         IService_ViewModelRegistry viewModelRegistry,
         IService_ReprintBatchHandoff reprintBatchHandoff,
         IService_InforVisual inforVisual,
-        IService_QualityHoldWarning qualityHoldWarning
+        IService_QualityHoldWarning qualityHoldWarning,
+        IService_SharedPrintPreviewLauncher printPreviewLauncher,
+        IService_SharedPrintPdf printPdf
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -396,6 +401,8 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         _inforVisual = inforVisual;
         _qualityHoldWarning = qualityHoldWarning;
         _notificationService = notificationService;
+        _printPreviewLauncher = printPreviewLauncher;
+        _printPdf = printPdf;
 
         _loads = new ObservableCollection<Model_ReceivingLoad>();
         _loads.CollectionChanged += Loads_CollectionChanged;

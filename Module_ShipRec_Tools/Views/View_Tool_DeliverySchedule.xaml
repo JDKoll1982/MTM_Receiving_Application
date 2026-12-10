@@ -83,7 +83,7 @@
                     <Button Command="{x:Bind ViewModel.ClearCommand}" Content="Clear" />
                 </StackPanel>
 
-                <!--  Filters popover + Export  -->
+                <!--  Filters popover + Print  -->
                 <StackPanel
                     Grid.Column="3"
                     VerticalAlignment="Center"
@@ -190,12 +190,7 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
-                    <Button Command="{x:Bind ViewModel.ExportCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE74E;" />
-                            <TextBlock Text="Export" />
-                        </StackPanel>
-                    </Button>
+                    <sharedControls:Control_Shared_PrintControl ViewModel="{x:Bind ViewModel.PrintControl}" />
                     <ProgressRing
                         Width="20"
                         Height="20"
