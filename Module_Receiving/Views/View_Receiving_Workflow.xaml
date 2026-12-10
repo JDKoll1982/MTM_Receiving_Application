@@ -217,14 +217,6 @@
                         HorizontalAlignment="Stretch"
                         ViewModel="{x:Bind ViewModel.PrintControl, Mode=OneWay}"
                         Visibility="{x:Bind ViewModel.CanPrintLabels, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-
-                    <!--  This receipt's labels are counted on their own name, never with the shared queue  -->
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind ViewModel.ReceiptScopeText, Mode=OneWay}"
-                        TextWrapping="WrapWholeWords"
-                        Visibility="{x:Bind ViewModel.HasReceiptScopeText, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
                 </StackPanel>
 
                 <!--  Failure Reason Display  -->

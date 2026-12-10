@@ -428,7 +428,7 @@ public partial class ViewModel_Receiving_Workflow
             printAction: PrintReceiptLabelsAsync,
             surfaceItems:
             [
-                new Model_PrintControlItem("Print Mini Label", MiniLabelActionKey, IsPrimaryAction: false),
+                new Model_PrintControlItem("Print Mini Label", MiniLabelActionKey, IsPrimaryAction: false, OpensPage: Enum_PrintWindowPage.MiniLabels),
                 new Model_PrintControlItem("Print Master Label", MasterLabelActionKey, IsPrimaryAction: false),
             ],
             surfaceAction: RunPrintControlSurfaceActionAsync
@@ -578,6 +578,7 @@ public partial class ViewModel_Receiving_Workflow
         {
             _labelsFromLastSave = [];
             SetReceiptScope(0);
+            PrintControl.SetSurfaceItem(LotCodeCardsChoice, false);
         }
 
         if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.Saving && !_isSaving)
@@ -895,6 +896,7 @@ public partial class ViewModel_Receiving_Workflow
 
             // Nothing is printable until this save finishes, so a stale receipt cannot be reprinted.
             _labelsFromLastSave = [];
+            PrintControl.SetSurfaceItem(LotCodeCardsChoice, false);
 
             LastSaveResult = await _workflowService.SaveSessionAsync(
                 messageProgress,
@@ -906,6 +908,10 @@ public partial class ViewModel_Receiving_Workflow
             {
                 _labelsFromLastSave = savedLoads;
                 SetReceiptScope(savedLoads.Count);
+
+                // The card page follows the parts that were just saved: a lot-but-no-shape-code part needs
+                // no card, and a part off the lot-marking list keeps none.
+                SetLotCodeCardsOffered(savedLoads, await ReadEnabledLotMarkingPartsAsync());
             }
 
             // Advance to Complete step
@@ -972,6 +978,8 @@ public partial class ViewModel_Receiving_Workflow
     private const string MiniLabelActionKey = "mini-receiving-label";
 
     private const string MasterLabelActionKey = "master-label";
+
+    private const string LotCodeCardsActionKey = "lot-code-cards";
 
     /// <summary>
     /// Prints this receipt's labels through the application's own layout and answers with the shared job
@@ -1066,7 +1074,88 @@ public partial class ViewModel_Receiving_Workflow
             case MasterLabelActionKey:
                 await OpenMasterLabelDialogAsync();
                 break;
+
+            case LotCodeCardsActionKey:
+                await ShowReceiptLotCodeCardsAsync();
+                break;
         }
+    }
+
+    /// <summary>
+    /// The choice the print window offers when this receipt's part takes a lot code: the marked lots are
+    /// cut out as cards, on their own page of the same window as the tags they belong to.
+    /// </summary>
+    private static Model_PrintControlItem LotCodeCardsChoice =>
+        new(
+            "Print Lot Code Cards",
+            LotCodeCardsActionKey,
+            IsPrimaryAction: false,
+            OpensPage: Enum_PrintWindowPage.Cards
+        );
+
+    /// <summary>
+    /// Offers or withdraws the lot code card page as the receipt changes, so a receipt whose part needs
+    /// no marking never shows a card page and one that does always has it.
+    /// </summary>
+    /// <param name="loads">The loads the last save wrote.</param>
+    /// <param name="enabledLotMarkingParts">
+    /// The part numbers that still receive a lot code, or <c>null</c> when that list could not be read.
+    /// </param>
+    private void SetLotCodeCardsOffered(
+        IReadOnlyList<Model_ReceivingLoad> loads,
+        IReadOnlySet<string>? enabledLotMarkingParts
+    ) =>
+        PrintControl.SetSurfaceItem(
+            LotCodeCardsChoice,
+            loads.Any(load => NeedsLotCodeCard(load, enabledLotMarkingParts))
+        );
+
+    /// <summary>
+    /// Whether one load's lot needs a card: it has a lot number and a shape code, which is the one rule the
+    /// saved-label control uses, and its part still receives a marking.
+    /// </summary>
+    private static bool NeedsLotCodeCard(
+        Model_ReceivingLoad load,
+        IReadOnlySet<string>? enabledLotMarkingParts
+    ) =>
+        !string.IsNullOrWhiteSpace(load.HeatLotNumber)
+        && !string.IsNullOrWhiteSpace(load.HeatShapeCode)
+        && (
+            enabledLotMarkingParts is null
+            || enabledLotMarkingParts.Contains(load.PartID?.Trim() ?? string.Empty)
+        );
+
+    /// <summary>
+    /// Opens the lot code card window for this receipt's loads, so the marked lots can be cut out without
+    /// leaving the print window. The cards are the ones this receipt's tags name.
+    /// </summary>
+    private async Task ShowReceiptLotCodeCardsAsync()
+    {
+        if (_lotCodeCardsWindowFactory is null)
+        {
+            ShowStatus(
+                "The lot code card window is not available. Print the cards through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        if (_labelsFromLastSave.Count == 0)
+        {
+            ShowStatus(
+                "There are no queued labels to make cards for. Save the loads first.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        var window = _lotCodeCardsWindowFactory();
+
+        await window.ShowAsync(
+            _labelsFromLastSave,
+            GetWindowHandle?.Invoke() ?? IntPtr.Zero,
+            await ReadEnabledLotMarkingPartsAsync()
+        );
     }
 
     [RelayCommand]
