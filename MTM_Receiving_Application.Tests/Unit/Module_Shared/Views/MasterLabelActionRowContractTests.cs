@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Shared.Views;
 /// </summary>
 public sealed class MasterLabelActionRowContractTests
 {
-    private const string MasterLabelMenuItem = "Print Master Label";
+    private const string MasterLabelMenuItem = "Print Master";
 
     [Fact]
     public void ReceivingWorkflow_ShouldReachTheMasterLabelThroughTheOneControl_WhenTheFinishAreaIsRead()

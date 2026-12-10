@@ -154,8 +154,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
                 new Model_PrintControlItem(
                     "Print Mini Label",
                     PrintMiniLabelActionKey,
-                    IsPrimaryAction: false,
-                    OpensPage: Enum_PrintWindowPage.MiniLabels
+                    IsPrimaryAction: false
                 ),
                 new Model_PrintControlItem(
                     "Open the label file in LABELVIEW",

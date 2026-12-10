@@ -6,10 +6,9 @@
     x:Name="Root">
 
     <!--
-        The one print control every surface hosts: one button that opens the print window. The scope, the
-        help, the page and the result all live in that window, so pressing print never rearranges the page
-        it was pressed on and nothing here repeats what the window already says. The row keeps one height
-        in every state, so no sibling control moves when a job starts or fails.
+        The one print surface every page hosts: plain buttons that send the job instead of opening anything.
+        A page that prints two kinds of label shows the second button beside the first, each named for what
+        it prints; a page that prints one kind shows one button and no gap.
     -->
     <StackPanel
         MinHeight="32"
@@ -19,16 +18,43 @@
         <Button
             MinHeight="32"
             VerticalAlignment="Center"
-            Click="OnOpenPrintWindowClick"
+            AutomationProperties.Name="{x:Bind ViewModel.PrimaryAction.Label, Mode=OneWay}"
+            Click="OnPrimaryPrintClick"
             IsEnabled="{x:Bind ViewModel.IsActionEnabled, Mode=OneWay}"
-            ToolTipService.ToolTip="Open the print window for this job">
-            <Button.KeyboardAccelerators>
-                <KeyboardAccelerator
-                    Key="P"
-                    Invoked="OnCtrlPInvoked"
-                    Modifiers="Control" />
-            </Button.KeyboardAccelerators>
-            <TextBlock Text="{x:Bind ViewModel.PrimaryLabel, Mode=OneWay}" />
+            ToolTipService.ToolTip="{x:Bind ViewModel.ActionToolTip, Mode=OneWay}">
+            <TextBlock Text="{x:Bind ViewModel.PrimaryAction.Label, Mode=OneWay}" />
+        </Button>
+        <Button
+            MinHeight="32"
+            VerticalAlignment="Center"
+            AutomationProperties.Name="{x:Bind ViewModel.SecondaryAction.Label, Mode=OneWay}"
+            Click="OnSecondaryPrintClick"
+            IsEnabled="{x:Bind ViewModel.IsActionEnabled, Mode=OneWay}"
+            ToolTipService.ToolTip="{x:Bind ViewModel.ActionToolTip, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.SecondaryVisibility, Mode=OneWay}">
+            <TextBlock Text="{x:Bind ViewModel.SecondaryAction.Label, Mode=OneWay}" />
+        </Button>
+        <Button
+            MinHeight="32"
+            VerticalAlignment="Center"
+            AutomationProperties.Name="{x:Bind ViewModel.TertiaryAction.Label, Mode=OneWay}"
+            Click="OnTertiaryPrintClick"
+            IsEnabled="{x:Bind ViewModel.IsActionEnabled, Mode=OneWay}"
+            ToolTipService.ToolTip="{x:Bind ViewModel.ActionToolTip, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.TertiaryVisibility, Mode=OneWay}">
+            <TextBlock Text="{x:Bind ViewModel.TertiaryAction.Label, Mode=OneWay}" />
+        </Button>
+        <Button
+            Width="32"
+            Height="32"
+            VerticalAlignment="Center"
+            AutomationProperties.Name="Printing help"
+            Click="OnHelpClick"
+            ToolTipService.ToolTip="Printing help">
+            <FontIcon
+                FontFamily="Segoe Fluent Icons"
+                FontSize="{StaticResource FontSizeBody}"
+                Glyph="&#xE897;" />
         </Button>
     </StackPanel>
 </UserControl>

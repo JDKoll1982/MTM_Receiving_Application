@@ -729,9 +729,9 @@ public static class ModuleServicesExtensions
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintSettings, Module_Shared.Services.Service_SharedPrintSettings>();
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrinterCapabilities, Module_Shared.Services.Service_SharedPrinterCapabilities>();
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintPreviewLauncher, Module_Shared.Services.Service_SharedPrintPreviewLauncher>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedHtmlPrinter, Module_Shared.Services.Service_SharedHtmlPrinter>();
 
         // The one print window a print control opens: a shell that shows the page the requester needs.
-        services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintWindowLauncher, Module_Shared.Services.Service_SharedPrintWindowLauncher>();
         services.AddSingleton<Module_Shared.Services.Service_SharedPrintJobValidator>();
         services.AddSingleton<Module_Shared.Services.Service_SharedPrintJobLogger>();
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintTestPage, Module_Shared.Services.Service_SharedPrintTestPage>();
