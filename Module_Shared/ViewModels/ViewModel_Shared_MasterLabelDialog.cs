@@ -192,7 +192,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             printAction: SaveAndPrintForControlAsync,
             surfaceItems:
             [
-                new("Open the label file in LABELVIEW", LabelViewActionKey, IsPrimaryAction: false),
+                new("Open the label file in LABELVIEW", LabelViewActionKey, IsPrimaryAction: false, IsFallback: true),
             ],
             surfaceAction: RunSurfaceActionAsync
         );

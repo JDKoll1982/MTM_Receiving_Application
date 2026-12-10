@@ -6,132 +6,29 @@
     x:Name="Root">
 
     <!--
-        The one print control every surface hosts: a split button whose own action is the ordinary
-        print and whose menu offers the preview, the surface's own actions and the LABELVIEW fallback a
-        label still has. Ctrl+P runs the same action wherever the control is hosted, and the strip
-        reports the last job in one sentence.
+        The one print control every surface hosts: one button that opens the print window. The scope, the
+        help, the page and the result all live in that window, so pressing print never rearranges the page
+        it was pressed on and nothing here repeats what the window already says. The row keeps one height
+        in every state, so no sibling control moves when a job starts or fails.
     -->
-    <Grid ColumnSpacing="{StaticResource SpacingHairline}" RowSpacing="{StaticResource SpacingHairline}">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <!--  No AccentButtonStyle here: WinUI defines it for Button only, and applying it to a SplitButton throws at parse time.  -->
-        <SplitButton
-            x:Name="PrintSplitButton"
-            Click="OnPrimaryClick"
-            IsEnabled="{x:Bind ViewModel.IsActionEnabled, Mode=OneWay}">
-            <SplitButton.KeyboardAccelerators>
+    <StackPanel
+        MinHeight="32"
+        VerticalAlignment="Center"
+        Orientation="Horizontal"
+        Spacing="{StaticResource SpacingSnug}">
+        <Button
+            MinHeight="32"
+            VerticalAlignment="Center"
+            Click="OnOpenPrintWindowClick"
+            IsEnabled="{x:Bind ViewModel.IsActionEnabled, Mode=OneWay}"
+            ToolTipService.ToolTip="Open the print window for this job">
+            <Button.KeyboardAccelerators>
                 <KeyboardAccelerator
                     Key="P"
                     Invoked="OnCtrlPInvoked"
                     Modifiers="Control" />
-            </SplitButton.KeyboardAccelerators>
+            </Button.KeyboardAccelerators>
             <TextBlock Text="{x:Bind ViewModel.PrimaryLabel, Mode=OneWay}" />
-            <SplitButton.Flyout>
-                <MenuFlyout x:Name="ActionsFlyout" Placement="BottomEdgeAlignedLeft" />
-            </SplitButton.Flyout>
-        </SplitButton>
-
-        <Button
-            Grid.Column="1"
-            AutomationProperties.Name="Printing help"
-            Click="OnHelpClick"
-            Content="?"
-            ToolTipService.ToolTip="Printing help" />
-
-        <TextBlock
-            Grid.Column="2"
-            VerticalAlignment="Center"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Style="{StaticResource CaptionTextBlockStyle}"
-            Text="{x:Bind ViewModel.ScopeText, Mode=OneWay}"
-            TextWrapping="Wrap" />
-
-        <TextBlock
-            Grid.Row="1"
-            Grid.ColumnSpan="3"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Style="{StaticResource CaptionTextBlockStyle}"
-            Text="{x:Bind ViewModel.BusyText, Mode=OneWay}"
-            TextWrapping="Wrap"
-            Visibility="{x:Bind ViewModel.BusyVisibility, Mode=OneWay}" />
-
-        <StackPanel
-            Grid.Row="2"
-            Grid.ColumnSpan="3"
-            Spacing="{StaticResource SpacingHairline}"
-            Visibility="{x:Bind ViewModel.ResultVisibility, Mode=OneWay}">
-            <TextBlock
-                Text="{x:Bind ViewModel.ResultText, Mode=OneWay}"
-                TextWrapping="Wrap" />
-
-            <StackPanel
-                Orientation="Horizontal"
-                Spacing="{StaticResource SpacingSnug}"
-                Visibility="{x:Bind ViewModel.PrintAgainVisibility, Mode=OneWay}">
-                <Button
-                    Click="OnPrintAgainClick"
-                    Content="Print again"
-                    ToolTipService.ToolTip="Send the same labels to the same printer with the same setup" />
-            </StackPanel>
-
-            <!--  Details sits on its own: the job it explains is most often the one that failed, and a
-                  failed job is exactly the one that cannot be repeated.  -->
-            <Button
-                HorizontalAlignment="Left"
-                Click="OnDetailsClick"
-                Content="Details"
-                ToolTipService.ToolTip="Show what the job said for itself"
-                Visibility="{x:Bind ViewModel.DetailsButtonVisibility, Mode=OneWay}" />
-
-            <!--  The two answers to a saved setup that no longer applies to its printer. The refusal
-                  sentence names both, so both are here (FR-062).  -->
-            <StackPanel
-                Orientation="Horizontal"
-                Spacing="{StaticResource SpacingSnug}"
-                Visibility="{x:Bind ViewModel.ReconfigureVisibility, Mode=OneWay}">
-                <Button
-                    Click="OnReconfigureClick"
-                    Content="Reconfigure"
-                    ToolTipService.ToolTip="Choose the printer and its settings for this job" />
-                <Button
-                    Click="OnUsePrinterDefaultsClick"
-                    Content="Use printer defaults"
-                    ToolTipService.ToolTip="Keep this machine's usual printer and paper for this kind of print" />
-            </StackPanel>
-
-            <StackPanel
-                Orientation="Horizontal"
-                Spacing="{StaticResource SpacingSnug}"
-                Visibility="{x:Bind ViewModel.ReplaceSingleLabelVisibility, Mode=OneWay}">
-                <NumberBox
-                    Width="96"
-                    Header="Label number"
-                    Maximum="9999"
-                    Minimum="1"
-                    SpinButtonPlacementMode="Compact"
-                    Value="{x:Bind ViewModel.SingleLabelNumber, Mode=TwoWay}" />
-                <Button
-                    VerticalAlignment="Bottom"
-                    Click="OnReplaceSingleLabelClick"
-                    Content="Print one label"
-                    ToolTipService.ToolTip="Reprint a single damaged label from the last job" />
-            </StackPanel>
-
-            <TextBlock
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Style="{StaticResource CaptionTextBlockStyle}"
-                Text="{x:Bind ViewModel.DetailsText, Mode=OneWay}"
-                TextWrapping="Wrap"
-                Visibility="{x:Bind ViewModel.DetailsVisibility, Mode=OneWay}" />
-        </StackPanel>
-    </Grid>
+        </Button>
+    </StackPanel>
 </UserControl>

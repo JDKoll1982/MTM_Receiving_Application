@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -8,6 +9,7 @@ using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Services;
 using MTM_Receiving_Application.Module_Shared.Settings;
 
 namespace MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -41,6 +43,7 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     private readonly IService_SharedPrintSettings? _settings;
     private readonly Func<string, Task>? _surfaceAction;
     private readonly Module_Core.Contracts.Services.IService_Help? _help;
+    private readonly IService_SharedPrintWindowLauncher _windowLauncher;
     private Model_PrintPreviewRequest? _retainedRequest;
 
     /// <summary>
@@ -66,6 +69,11 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     /// The one setup store, which the strip writes to when the operator takes the printer's own defaults
     /// for a saved setup that no longer applies (FR-062).
     /// </param>
+    /// <param name="requesterPage">
+    /// The page this surface's print window opens on, when its own page differs from its print type's.
+    /// A surface that prints cards says so; everything else follows the print type.
+    /// </param>
+    /// <param name="windowLauncher">The one print window, replaced in a test so no window is opened.</param>
     public ViewModel_Shared_PrintControl(
         string printTypeKey,
         string scopeName,
@@ -79,7 +87,9 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         Func<Task<Model_PrintJobResult>>? printAction = null,
         Func<string, Task>? surfaceAction = null,
         string? primaryLabel = null,
-        IService_SharedPrintSettings? settings = null
+        IService_SharedPrintSettings? settings = null,
+        Enum_PrintWindowPage? requesterPage = null,
+        IService_SharedPrintWindowLauncher? windowLauncher = null
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(printTypeKey);
@@ -95,7 +105,8 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         _printAction = printAction;
         _surfaceAction = surfaceAction;
         _settings = settings;
-
+        _windowLauncher = windowLauncher ?? new Service_SharedPrintWindowLauncher();
+        RequesterPage = requesterPage ?? DefaultRequesterPage(PrintType);
         MenuItems = BuildMenu(surfaceItems, labelKey);
     }
 
@@ -106,6 +117,61 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         ScopeCount = Math.Max(0, scopeCount);
         OnPropertyChanged(nameof(ScopeCount));
         OnPropertyChanged(nameof(ScopeText));
+        OnPropertyChanged(nameof(ScopeVisibility));
+    }
+
+    /// <summary>
+    /// Offers or withdraws one of the surface's own choices as the job it describes changes.
+    /// </summary>
+    /// <remarks>
+    /// A surface only learns some of what it can print after the job is known — a receipt whose part
+    /// needs a lot code grows a card page, and one whose part does not must not show the choice at all.
+    /// The choice is kept in the order the surface declared, with the fallbacks last.
+    /// </remarks>
+    /// <param name="item">The choice to offer, or to withdraw, named by its action key.</param>
+    /// <param name="isOffered"><c>true</c> to offer it, <c>false</c> to withdraw it.</param>
+    public void SetSurfaceItem(Model_PrintControlItem item, bool isOffered)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        var existing = MenuItems.FirstOrDefault(candidate =>
+            string.Equals(candidate.ActionKey, item.ActionKey, StringComparison.Ordinal)
+        );
+
+        if (!isOffered)
+        {
+            if (existing is not null)
+            {
+                MenuItems.Remove(existing);
+            }
+
+            return;
+        }
+
+        if (existing is not null)
+        {
+            var index = MenuItems.IndexOf(existing);
+
+            if (!Equals(existing, item))
+            {
+                MenuItems[index] = item;
+            }
+
+            return;
+        }
+
+        var insertAt = MenuItems.Count;
+
+        for (var index = 0; index < MenuItems.Count; index++)
+        {
+            if (MenuItems[index].IsFallback)
+            {
+                insertAt = index;
+                break;
+            }
+        }
+
+        MenuItems.Insert(insertAt, item);
     }
 
     /// <summary>Opens the printing help topic, the same one the Printing settings page shows.</summary>
@@ -123,6 +189,38 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     /// <summary>The print type this surface prints as.</summary>
     public Model_PrintTypeDefinition PrintType { get; }
 
+    /// <summary>
+    /// The page this surface's print window opens on. It follows what asked for the print, never the
+    /// content of a job: a receipt opens labels, a board opens a document, a card run opens cards.
+    /// </summary>
+    public Enum_PrintWindowPage RequesterPage { get; }
+
+    /// <summary>The pages this requester's install of the print window offers, its own page first.</summary>
+    /// <remarks>
+    /// Read when the window opens rather than fixed when the control is built, because a surface can
+    /// offer another kind of print later: a receipt that turns out to need lot code cards adds the card
+    /// page to the same window.
+    /// </remarks>
+    public IReadOnlyList<Model_PrintWindowPageDefinition> WindowPages =>
+        BuildWindowPages(RequesterPage, MenuItems);
+
+    /// <summary>What the print window calls itself for this surface.</summary>
+    public string WindowTitle => $"{PrimaryLabel} · {ScopeName}";
+
+    /// <summary>
+    /// Opens the one print window on this surface's page, where the job is chosen, sent, repeated and
+    /// explained without any of that borrowing space from the page the operator is working in.
+    /// </summary>
+    /// <returns>A task that completes when the window has been closed.</returns>
+    public Task OpenWindowAsync() => _windowLauncher.ShowAsync(this);
+
+    /// <summary>
+    /// Reads the setup this print type will use, so a page can show it back before a job is sent.
+    /// </summary>
+    /// <returns>The saved setup, or <c>null</c> when the surface was given no setup store.</returns>
+    public async Task<Model_PrintSetup?> ReadSetupAsync() =>
+        _settings is null ? null : await _settings.GetAsync(PrintType.Key);
+
     /// <summary>The wording on the button itself.</summary>
     public string PrimaryLabel { get; }
 
@@ -134,6 +232,12 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
 
     /// <summary>The scope and its count, as the surface shows them beside the action.</summary>
     public string ScopeText => $"{ScopeName} ({ScopeCount})";
+
+    /// <summary>Whether the scope is worth the space it takes beside the button.</summary>
+    public Microsoft.UI.Xaml.Visibility ScopeVisibility =>
+        string.IsNullOrWhiteSpace(ScopeText)
+            ? Microsoft.UI.Xaml.Visibility.Collapsed
+            : Microsoft.UI.Xaml.Visibility.Visible;
 
     /// <summary>The choices the control offers, the primary action first.</summary>
     public ObservableCollection<Model_PrintControlItem> MenuItems { get; }
@@ -579,6 +683,8 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     /// <param name="printAction">
     /// How the surface prints, so the control's own action runs the surface's print instead of being inert.
     /// </param>
+    /// <param name="requesterPage">The page this surface's print window opens on, when it differs from its print type's.</param>
+    /// <param name="windowLauncher">The one print window, replaced in a test so no window is opened.</param>
     /// <returns>The control, ready to host.</returns>
     public static ViewModel_Shared_PrintControl ForSurface(
         string printTypeKey,
@@ -586,7 +692,9 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         IService_SharedPrintPreviewLauncher? launcher,
         IService_SharedPrintSettings? settings = null,
         Module_Core.Contracts.Services.IService_Help? help = null,
-        Func<Task<Model_PrintJobResult>>? printAction = null
+        Func<Task<Model_PrintJobResult>>? printAction = null,
+        Enum_PrintWindowPage? requesterPage = null,
+        IService_SharedPrintWindowLauncher? windowLauncher = null
     ) =>
         new(
             printTypeKey,
@@ -601,7 +709,9 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
             printAction: printAction,
             surfaceAction: null,
             primaryLabel: null,
-            settings: settings
+            settings: settings,
+            requesterPage: requesterPage,
+            windowLauncher: windowLauncher
         );
 
     /// <summary>
@@ -639,6 +749,57 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         OnPropertyChanged(nameof(ReconfigureVisibility));
     }
 
+    /// <summary>
+    /// The page a surface's print window opens on, taken from its print type so a surface only names a
+    /// page when its own kind differs from the type it prints as.
+    /// </summary>
+    private static Enum_PrintWindowPage DefaultRequesterPage(Model_PrintTypeDefinition printType) =>
+        printType.Key switch
+        {
+            PrintTypeCatalog.MiniLabelsKey => Enum_PrintWindowPage.MiniLabels,
+            _ =>
+                printType.Shape == Enum_PrintTypeShape.Label
+                    ? Enum_PrintWindowPage.Labels
+                    : Enum_PrintWindowPage.Document,
+        };
+
+    /// <summary>
+    /// The pages a requester's window offers: the page it prints from, one page per other kind of print
+    /// the surface offered, then the setup that job will use. Nothing else is offered, so a label run
+    /// never opens on a report page.
+    /// </summary>
+    private static IReadOnlyList<Model_PrintWindowPageDefinition> BuildWindowPages(
+        Enum_PrintWindowPage requesterPage,
+        IReadOnlyCollection<Model_PrintControlItem> items
+    )
+    {
+        var pages = new List<Model_PrintWindowPageDefinition>
+        {
+            new(requesterPage, Model_PrintWindowPageDefinition.TitleFor(requesterPage)),
+        };
+
+        foreach (var item in items)
+        {
+            if (
+                item.OpensPage is { } page
+                && page != requesterPage
+                && pages.TrueForAll(known => known.Kind != page)
+            )
+            {
+                pages.Add(new(page, Model_PrintWindowPageDefinition.TitleFor(page)));
+            }
+        }
+
+        pages.Add(
+            new(
+                Enum_PrintWindowPage.Settings,
+                Model_PrintWindowPageDefinition.TitleFor(Enum_PrintWindowPage.Settings)
+            )
+        );
+
+        return pages;
+    }
+
     private ObservableCollection<Model_PrintControlItem> BuildMenu(
         IReadOnlyList<Model_PrintControlItem>? surfaceItems,
         string? labelKey
@@ -669,7 +830,8 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
                 new(
                     $"Print from LABELVIEW: {label.LabelName}",
                     LabelViewFallbackActionKey,
-                    IsPrimaryAction: false
+                    IsPrimaryAction: false,
+                    IsFallback: true
                 )
             );
         }
