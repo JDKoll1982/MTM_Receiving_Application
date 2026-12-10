@@ -131,7 +131,8 @@ internal static class PrintControlTestDoubles
         int scopeCount = 3,
         Func<string, Task>? labelViewFallback = null,
         bool withLauncher = true,
-        IService_SharedPrintSettings? settings = null
+        IService_SharedPrintSettings? settings = null,
+        IService_SharedPrintWindowLauncher? windowLauncher = null
     ) =>
         new(
             PrintTypeCatalog.NormalLabelsKey,
@@ -146,7 +147,9 @@ internal static class PrintControlTestDoubles
             printAction: null,
             surfaceAction: null,
             primaryLabel: null,
-            settings: settings
+            settings: settings,
+            requesterPage: null,
+            windowLauncher: windowLauncher
         );
 
     public static Model_PrintPreviewRequest Request(int pages)
