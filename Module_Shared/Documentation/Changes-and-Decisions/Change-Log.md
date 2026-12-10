@@ -4,7 +4,8 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 36-53: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
+  - Line 36-52: ## 2026-12-10 - The print window is gone: every page prints from its own buttons
+  - Line 54-71: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
   - Line 55-75: ## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
   - Line 77-108: ## 2026-12-10 - The print control is a button that opens the one print window
   - Line 110-129: ## 2026-12-09 - The print control is a window with one Close button
@@ -32,6 +33,18 @@
 -->
 
 # Change Log
+
+## 2026-12-10 - The print window is gone: every page prints from its own buttons
+
+- **The unified print window is deleted.** `View_Shared_PrintWindow`, its five pages, its launcher,
+  its page definitions and its dedicated tests are removed, along with the `OpensPage` decision each
+  surface used to make. There is one way to print now, and it does not open a window.
+- **`Control_Shared_PrintControl` is a row of plain print buttons.** A page that prints one kind of
+  thing shows one button; a page that prints a label and a mini label shows two; a page that also prints
+  a master label shows three. Each button sends its own job, and `Ctrl+P` sends the first one.
+- **Every surface keeps its own wording.** Receiving's buttons read `Print Receiving Label(s)`,
+  `Print Mini Receiving Label(s)` and `Print Master Receiving Label(s)`; Dunnage and Volvo use the same
+  pattern with their own module name, and Volvo offers no mini label because it has none.
 
 ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
 

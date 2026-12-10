@@ -3,7 +3,7 @@
   "specName": "Unified Print Preview",
   "branch": "020-unified-print-preview",
   "currentStep": "implement",
-  "status": "implemented",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -1231,9 +1231,16 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-09T04:38:40.384Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-10T17:30:44.726Z"
     }
   ],
-  "telemetryInstanceId": "",
+  "telemetryInstanceId": "d734d218-4e73-4f20-b8f6-6f59e8e20130",
   "request": "Replace the application's print settings and preview setup app-wide with a single built-in print experience modelled on MTM_WIP's print preview, and remove the legacy Label Overlay because its replacement is proven.\n\nReference: C:\\Users\\jkoll\\source\\repos\\MTM_WIP (WinUI 3). Study MTM_WIP.Core\\Contracts\\IPrintPreviewLauncher.cs and IPrintSettingsEditor.cs, MTM_WIP.Core\\Models\\Model_PrintDocument.cs and Model_PrintOptions.cs, MTM_WIP.Shared\\Printing\\ViewModel_PrintPreview.cs, Window_PrintPreview.xaml(.cs), Service_PrintRenderer.cs, Service_PrintSettingsStore.cs, Options_PrintHostStorage.cs, Helper_Printers.cs, Service_ExcelExporter.cs, MTM_WIP\\Composition\\Service_PrintPreviewLauncher.cs and Service_PrintSettingsGateway.cs, MTM_WIP.Data\\Dao_Settings_Print.cs, MTM_WIP.Module_Settings\\View_PrintSettings.xaml with ViewModel_PrintSettings.cs, and MTM_WIP.Tests\\Printing\\*.\n\nDecisions already made by the owner (fixed requirements):\n1. Hybrid rendering. Not only labels print from this application (Module_ShipRec_Tools has transaction and book reports, and there are tool and dialog prints elsewhere). Keep the application's mm-exact GDI+ label drawing, and replace the preview window and settings experience app-wide with one WinUI 3 preview modelled on MTM_WIP's. Table-shaped documents may be rendered as that preview renders them; labels stay GDI+-drawn pages shown in the same window.\n2. Scope: every print surface moves to the new preview - label printing (receiving label, receiving mini label, master label, dunnage, dunnage mini, volvo), the reprint pages (receiving, dunnage, volvo), the legacy Label Overlay print and its card sheet, tool and dialog prints (lot marking, material availability board, material availability incoming and work-order dialogs, dunnage book preview, edit-mode report), and reporting PDFs (Module_Reporting\\Services\\Service_ReportingPdf.cs, currently QuestPDF).\n3. Remove the Label Overlay feature entirely: overlay screen, card sheet, its per-PC JSON settings store, its print pipeline, its action-bar entry, its settings-hub buttons, and its tests. Do not drop MySQL tables, columns or stored procedures without recording that as a separate, explicitly approved follow-up in the plan. Confirm first that the tag marking no longer depends on overlay data.\n4. No second printer dialog: the preview is the confirmation. Printer setup (tray, paper, copies, DEVMODE) is saved per print type and applied automatically, the way the overlay's saved tabs already work. Keep an optional Print setup action in the preview for exceptions.\n5. Settings are keyed by print type, not by label: at minimum \"normal labels\", \"mini labels\" (Zebra, no tray) and \"normal print paper\" (ShipRec transaction reports, the dunnage book, material availability sheets, reports). Define the print-type catalogue in one place.\n6. Settings storage: the settings core is the source of truth plus a local JSON mirror for last-used and offline use, merged most-recent-wins, per operator and per print type. Use the existing settings facade; flag any need for new MySQL stored procedures. Document migration of the existing per-label saved values.\n7. Preview features: printer list, orientation, zoom, page range (all / current / custom) with first, previous, next and last navigation, colour or grayscale toggle, column chooser with move up and move down, sort rows by a column, corrections column, and Export to Excel. Column chooser, sort, corrections and Excel export appear only for table-shaped print types, never on a label preview. ClosedXML is approved for the export.\n8. Settings UI in both places: a Printing settings page, per print type, with the saved device setup, page and orientation defaults and a Test print button, plus the in-preview controls that save what the operator used.\n9. Rollout: all of it in one change, with the tasks laid out in dependency-ordered waves so it can be built and verified incrementally.\n\nRepository rules that must hold: View -> ViewModel -> Service -> DAO -> Database with no DAO in a view model; x:Bind only; no business logic in .xaml.cs; MySQL writes through stored procedures; Infor Visual read-only; file-scoped namespaces; _camelCase and s_camelCase fields; Task methods end Async; no async void view-model methods; no implicit usings; type sizes from TypeRamp.xaml, spacing from Spacing.xaml, colours from theme or palette resources only; tests in xUnit with FluentAssertions named Method_ShouldResult_WhenCondition; the test project is not in the solution file, so validate with dotnet test on the test csproj; update each changed module's Documentation/Changes-and-Decisions/Change-Log.md with a fresh Last Updated line.\n\nDone means: the receiving label still prints exactly as verified against a real tag (same geometry, lot marking position, blue created-by line, scrap line and part-type caption), every listed print surface uses the new preview and print-type settings, the Label Overlay is gone, the solution and the test project build, and the test suite is green.",
   "unattended": true,
   "expectations": [
@@ -1998,7 +2005,7 @@
       "command": "dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 41.0,
+      "durationSeconds": 41,
       "result": "    77 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:40.76",
       "commit": "71e4332c",
       "tree": "6174920b83b5e1ffc82488d60b04998e8100e838"
@@ -2034,7 +2041,7 @@
       "command": "dotnet build MTM_Receiving_Application.slnx --nologo",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 35.0,
+      "durationSeconds": 35,
       "result": "    74 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:34.83",
       "commit": "71e4332c",
       "tree": "c94d0a3892e2490e1bf5ed1923afce5d7febc667"
@@ -2044,7 +2051,7 @@
       "command": "dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --nologo",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 48.0,
+      "durationSeconds": 48,
       "result": "    77 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:47.73",
       "commit": "71e4332c",
       "tree": "600cec6a7d1b91f6af18de77b47edc138065506d"
