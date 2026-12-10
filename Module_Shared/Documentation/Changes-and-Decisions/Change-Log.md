@@ -4,31 +4,108 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 33-52: ## 2026-12-09 - The print control is a window with one Close button
-  - Line 54-71: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
-  - Line 73-93: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
-  - Line 95-114: ## 2026-12-10 - The saved-label control reads like a table, not a form
-  - Line 116-135: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
-  - Line 137-151: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
-  - Line 153-169: ## 2026-12-09 - One control prints labels already saved on a label data table
-  - Line 171-192: ## 2026-12-09 - The preview shows the whole sheet, on paper
-  - Line 194-209: ## 2026-12-09 - The master label dialog filters by the shared date flyout
-  - Line 211-241: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
-  - Line 243-311: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
-  - Line 313-344: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
-  - Line 346-369: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
-  - Line 371-380: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
-  - Line 382-392: ## 2026-12-08 - Shared print stack
-  - Line 394-400: ## 2026-12-07 - Shared master label dialog
-  - Line 402-406: ## 2026-12-04 - Shared date range controls
-  - Line 408-412: ## 2026-12-01 - Private field naming
-  - Line 414-418: ## 2026-12-01 - File-scoped namespaces
-  - Line 420-425: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
-  - Line 427-442: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
+  - Line 36-53: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
+  - Line 55-75: ## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
+  - Line 77-108: ## 2026-12-10 - The print control is a button that opens the one print window
+  - Line 110-129: ## 2026-12-09 - The print control is a window with one Close button
+  - Line 131-148: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
+  - Line 150-170: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
+  - Line 172-191: ## 2026-12-10 - The saved-label control reads like a table, not a form
+  - Line 193-212: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
+  - Line 214-228: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
+  - Line 230-246: ## 2026-12-09 - One control prints labels already saved on a label data table
+  - Line 248-269: ## 2026-12-09 - The preview shows the whole sheet, on paper
+  - Line 271-286: ## 2026-12-09 - The master label dialog filters by the shared date flyout
+  - Line 288-318: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
+  - Line 320-388: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
+  - Line 390-421: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
+  - Line 423-446: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
+  - Line 448-457: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
+  - Line 459-469: ## 2026-12-08 - Shared print stack
+  - Line 471-477: ## 2026-12-07 - Shared master label dialog
+  - Line 479-483: ## 2026-12-04 - Shared date range controls
+  - Line 485-489: ## 2026-12-01 - Private field naming
+  - Line 491-495: ## 2026-12-01 - File-scoped namespaces
+  - Line 497-501: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
+  - Line 504-518: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
+
+- **A long action is no longer clipped to its neighbour's width.** The strip's two action rows used an
+  `ItemsWrapGrid`, which lays every item out in a cell sized from the first one, so `Print Master Label` and
+  `Print Lot Code Cards` were cut off. The rows now use a horizontal `StackPanel` with `SpacingSnug`, which
+  sizes each button to its own text.
+- **The setup page owns no job.** `ViewModel_Shared_PrintWindowPage.OffersPrimaryPrint` is false on
+  `Print settings`, and with it both the footer's `Print` and `Preview` are hidden — and the whole footer
+  band with them — instead of offering an action that prints nothing.
+- **The rail's padding was a number where a thickness belongs.** `View_Shared_PrintWindow` bound the rail's
+  `Border.Padding` to `SpacingSnug` (a `Double`), which threw `XamlParseException` when the window opened;
+  it now takes `PaddingSection`. The top-right `Close` button is gone (the title bar and `Esc` dismiss the
+  window) and the printing help moved into the window header, where each page's view model answers it.
+- Files: `Views/View_Shared_PrintWindow.xaml(.cs)`,
+  `Views/Controls/PrintWindow/Control_Shared_PrintWindowStrip.xaml`,
+  `ViewModels/PrintWindow/ViewModel_Shared_PrintWindowPage.cs`,
+  `ViewModels/PrintWindow/ViewModel_Shared_PrintWindowPageSettings.cs`,
+  `Views/Controls/Control_Shared_PrintControl.xaml(.cs)`, `Views/View_Receiving_Workflow.xaml` (scope caption).
+
+## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
+
+- **The card page follows the save.** `ViewModel_Receiving_Workflow` offers `Print Lot Code Cards` and, with
+  it, the window's `Cards` page whenever a load just saved carries a lot number and a shape code and its part
+  still receives a marking — the same rule the saved-label control uses. A receipt whose part needs no card
+  never shows the page, and the choice is withdrawn when the entry step starts again or a save begins.
+- **A choice can arrive after the control is built.** `ViewModel_Shared_PrintControl.SetSurfaceItem` adds or
+  withdraws one surface choice by its action key, keeping the surface's order with the fallbacks last, and
+  `WindowPages` is now read when the window opens instead of being fixed at construction.
+- **The cards print from the window they belong to.** `ShowReceiptLotCodeCardsAsync` opens the existing lot
+  code card window for the loads the save wrote, so the marking is cut out beside the tags it matches rather
+  than from a different button.
+- **Nothing spills outside the shell.** The action rows wrap inside the body, the result row scrolls instead
+  of running past the edge, the busy text and the scope text are width-bound, and every right-aligned value
+  in the page grids wraps.
+- Files: `Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs`,
+  `Module_Shared/ViewModels/ViewModel_Shared_PrintControl.cs`,
+  `Module_Shared/ViewModels/PrintWindow/ViewModel_Shared_PrintWindowPageCards.cs`,
+  `Module_Shared/Views/Controls/Control_Shared_PrintControl.xaml`,
+  `Module_Shared/Views/View_Shared_PrintWindow.xaml`, `Module_Shared/Views/Controls/PrintWindow/*`.
+- Tests: the card page arriving and being withdrawn with the choice, and the fallback staying last.
+
+## 2026-12-10 - The print control is a button that opens the one print window
+
+- **The control is a button again, and only a button.** `Control_Shared_PrintControl` is one `Print`
+  button, one icon-only printing-help button and the scope text; the `SplitButton`, its `MenuFlyout` and the
+  inline result strip are gone, so a print can no longer rearrange the page it was pressed on. The row keeps
+  one height in every state, and the scope text collapses when it has nothing to say.
+- **The window is the shell, and it has three bands.** `View_Shared_PrintWindow` is a header naming the job
+  and its pages, a navigation pane beside a scrolling page body, and a footer holding `Preview` and the
+  accent `Print` that never scrolls with the page. It is centred on `MainWindow`, sized from
+  `Helper_WindowExtensions`, and a second press for the same job raises the window that is already open.
+- **One page per scenario, each with its own words.** `Labels` leads with the count and the stock;
+  `Mini labels` is a compact tag-and-stock page with none of the label page's card chrome; `Document` leads
+  with the document's identity and points at `Preview`; `Cards` lists the count and the grouping; and
+  `Print settings` is a set of `SettingsCard` rows. Each page has its own view model, so the wording, the
+  count and the single-page replacement ("Print one label" or "Print one card") follow the kind of print.
+- **A choice about another kind of print shows its page.** `Model_PrintControlItem.OpensPage` lets the
+  mini-label choice open the `Mini labels` page instead of sending the job blind, and that page's Print sends
+  the surface's own mini-label action.
+- **The strip is one calm result, with the fallbacks demoted.** `Control_Shared_PrintWindowStrip` shows the
+  job's own actions in the surface's order, the `IsFallback` choices (LABELVIEW) below them, then one result
+  sentence with `Print again`, the reconfigure pair, the single-page replacement and `Details`, whose long
+  printer text is bounded and scrolls. Actions are disabled while a job is in flight rather than hidden, and
+  the progress sits beside them in the footer.
+- Files: `Views/Controls/Control_Shared_PrintControl.xaml(.cs)`, `Views/View_Shared_PrintWindow.xaml(.cs)`,
+  `Views/Controls/PrintWindow/*`, `ViewModels/PrintWindow/*`, `ViewModels/ViewModel_Shared_PrintControl.cs`,
+  `Models/Printing/Model_PrintControlItem.cs`, `Models/Printing/Model_PrintWindowPageDefinition.cs`,
+  `Enums/Enum_PrintWindowPage.cs`, `Contracts/IService_SharedPrintWindowLauncher.cs`,
+  `Services/Service_SharedPrintWindowLauncher.cs`, `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`,
+  `ViewModel_Receiving_Workflow`, `ViewModel_Reprint_ModuleBase`.
+- Tests: `ViewModel_Shared_PrintWindowTests` covers the page a requester opens on, the mini-label page a
+  choice adds, a choice moving the operator to that page, the wording a card run prints with, and the window
+  opening through the launcher.
 
 ## 2026-12-09 - The print control is a window with one Close button
 
