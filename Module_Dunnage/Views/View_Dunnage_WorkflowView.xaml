@@ -1,4 +1,4 @@
-﻿<Page
+<Page
     x:Class="MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_WorkflowView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -100,11 +100,11 @@
                 Grid.Column="0"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center"
-                AutomationProperties.Name="Print the non-inventoried label"
+                AutomationProperties.Name="Print Dunnage Label(s)"
                 Command="{x:Bind ViewModel.OpenDunnageLabelCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                    <TextBlock Text="Print Label" />
+                    <TextBlock Text="Print Dunnage Label(s)" />
                 </StackPanel>
             </Button>
             <Button
@@ -112,11 +112,11 @@
                 Grid.Column="1"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center"
-                AutomationProperties.Name="Print the mini non-inventoried label"
+                AutomationProperties.Name="Print Mini Dunnage Label(s)"
                 Command="{x:Bind ViewModel.OpenMiniDunnageLabelCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                    <TextBlock Text="Print Mini Label" />
+                    <TextBlock Text="Print Mini Dunnage Label(s)" />
                 </StackPanel>
             </Button>
             <Button
@@ -125,11 +125,11 @@
                 Grid.ColumnSpan="2"
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Center"
-                AutomationProperties.Name="Print Master Label"
+                AutomationProperties.Name="Print Master Dunnage Label(s)"
                 Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                    <TextBlock Text="Print Master Label" />
+                    <TextBlock Text="Print Master Dunnage Label(s)" />
                 </StackPanel>
             </Button>
             <DropDownButton

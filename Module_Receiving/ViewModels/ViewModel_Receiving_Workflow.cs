@@ -428,10 +428,19 @@ public partial class ViewModel_Receiving_Workflow
             printAction: PrintReceiptLabelsAsync,
             surfaceItems:
             [
-                new Model_PrintControlItem("Print Mini Label", MiniLabelActionKey, IsPrimaryAction: false, OpensPage: Enum_PrintWindowPage.MiniLabels),
-                new Model_PrintControlItem("Print Master Label", MasterLabelActionKey, IsPrimaryAction: false),
+                new Model_PrintControlItem(
+                    "Print Mini Receiving Label(s)",
+                    MiniLabelActionKey,
+                    IsPrimaryAction: false
+                ),
+                new Model_PrintControlItem(
+                    "Print Master Receiving Label(s)",
+                    MasterLabelActionKey,
+                    IsPrimaryAction: false
+                ),
             ],
-            surfaceAction: RunPrintControlSurfaceActionAsync
+            surfaceAction: RunPrintControlSurfaceActionAsync,
+            primaryLabel: "Print Receiving Label(s)"
         );
 
         // A repeat re-sends the snapshot the label service kept, not the queue: the tags and the setup
@@ -1089,8 +1098,7 @@ public partial class ViewModel_Receiving_Workflow
         new(
             "Print Lot Code Cards",
             LotCodeCardsActionKey,
-            IsPrimaryAction: false,
-            OpensPage: Enum_PrintWindowPage.Cards
+            IsPrimaryAction: false
         );
 
     /// <summary>

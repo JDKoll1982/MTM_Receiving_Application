@@ -397,11 +397,11 @@
                 Orientation="Horizontal"
                 Spacing="8">
                 <Button
-                    AutomationProperties.Name="Print the Volvo label"
+                    AutomationProperties.Name="Print Volvo Label(s)"
                     Command="{x:Bind ViewModel.OpenVolvoLabelCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                        <TextBlock Text="Print Label" />
+                        <TextBlock Text="Print Volvo Label(s)" />
                     </StackPanel>
                 </Button>
                 <DropDownButton
@@ -416,19 +416,19 @@
                     </DropDownButton.Flyout>
                 </DropDownButton>
                 <Button
-                    AutomationProperties.Name="Print labels already saved on the Volvo label data table"
+                    AutomationProperties.Name="Print Saved Volvo Label(s)"
                     Command="{x:Bind ViewModel.PrintSavedLabelsCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                        <TextBlock Text="Print Saved Labels" />
+                        <TextBlock Text="Print Saved Volvo Label(s)" />
                     </StackPanel>
                 </Button>
                 <Button
-                    AutomationProperties.Name="Print Master Label"
+                    AutomationProperties.Name="Print Master Volvo Label(s)"
                     Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                        <TextBlock Text="Print Master Label" />
+                        <TextBlock Text="Print Master Volvo Label(s)" />
                     </StackPanel>
                 </Button>
             </StackPanel>

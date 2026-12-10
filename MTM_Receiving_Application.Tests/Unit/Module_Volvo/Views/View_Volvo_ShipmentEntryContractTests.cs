@@ -18,8 +18,8 @@ public sealed class View_Volvo_ShipmentEntryContractTests
     {
         var markup = File.ReadAllText(ViewPath());
 
-        markup.Should().Contain("Print Master Label");
-        markup.Should().Contain("Print Label");
+        markup.Should().Contain("Print Master Volvo Label(s)");
+        markup.Should().Contain("Print Volvo Label(s)");
         markup.Should().Contain("OpenMasterLabelDialogCommand");
         markup.Should().Contain("OpenVolvoLabelCommand");
     }
@@ -29,7 +29,7 @@ public sealed class View_Volvo_ShipmentEntryContractTests
     {
         var markup = File.ReadAllText(ViewPath());
 
-        markup.Should().NotContain("Print Mini Label");
+        markup.Should().NotContain("Print Mini Volvo Label(s)");
         markup.Should().NotContain("OpenMiniVolvoLabelCommand");
     }
 
