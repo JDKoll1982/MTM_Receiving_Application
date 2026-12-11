@@ -68,8 +68,44 @@ public sealed class Service_SettingsEncryptionServiceTests : IDisposable
 
         File.WriteAllBytes(Path.Combine(_keyDirectory, "settings-key.bin"), [1, 2, 3]);
 
-        // The key is regenerated on demand, so the value written under the lost key is unreadable.
+        // A read never mints a key, so the unreadable file stays and the value written under the lost key
+        // stays unreadable instead of being quietly re-keyed.
         service.Decrypt(cipherText).Should().BeNull();
+    }
+
+    [Fact]
+    public void Decrypt_ShouldLeaveTheKeyFileAlone_WhenItCannotBeUnprotected()
+    {
+        var service = CreateService();
+        service.Encrypt("secret-value");
+
+        var keyPath = Path.Combine(_keyDirectory, "settings-key.bin");
+        byte[] unreadableKey = [1, 2, 3];
+        File.WriteAllBytes(keyPath, unreadableKey);
+
+        service.Decrypt("v1:AAAA");
+
+        File.ReadAllBytes(keyPath).Should().Equal(unreadableKey, "reading must not replace a key file");
+    }
+
+    [Fact]
+    public void Encrypt_ShouldKeepAnUnreadableKeyFileAside_WhenItHasToWriteANewKey()
+    {
+        var service = CreateService();
+        Directory.CreateDirectory(_keyDirectory);
+
+        byte[] unreadableKey = [9, 8, 7];
+        File.WriteAllBytes(Path.Combine(_keyDirectory, "settings-key.bin"), unreadableKey);
+
+        var cipherText = service.Encrypt("secret-value");
+
+        service.Decrypt(cipherText).Should().Be("secret-value");
+
+        var kept = Directory.GetFiles(_keyDirectory, "settings-key.unreadable.*.bin");
+
+        kept.Should().ContainSingle("the file that would not unprotect is kept rather than overwritten");
+
+        File.ReadAllBytes(kept[0]).Should().Equal(unreadableKey);
     }
 
     [Fact]

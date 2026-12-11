@@ -113,17 +113,6 @@
       "validationRules": "JSON array of MainWindow label button entries"
     },
     {
-      "category": "System",
-      "key": "Core.Database.ConnectionSecret",
-      "displayName": "Database Connection Secret",
-      "defaultValue": "",
-      "dataType": "String",
-      "scope": "System",
-      "permissionLevel": "User",
-      "isSensitive": true,
-      "validationRules": "Sensitive"
-    },
-    {
       "category": "ShipRecTools",
       "key": "MaterialAvailability.WorkOrderFields.UiVisibleIds",
       "displayName": "Material Availability - Work Order UI Visible Fields",

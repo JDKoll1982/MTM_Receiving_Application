@@ -4,18 +4,39 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 20-41: ## 2026-12-09 - The hub fits four across, and each print type can name its tray
-  - Line 43-60: ## 2026-12-09 - The printing settings page opens, and the hub's cards stop sharing a cell
-  - Line 62-72: ## 2026-12-10 - The overlay's settings rows leave the manifest
-  - Line 74-79: ## 2026-12-07 - Master label path resolution
-  - Line 81-86: ## 2026-12-07 - Required label buttons and one label path resolver
-  - Line 88-94: ## 2026-12-07 - Sensitive settings: versioned key ring and an honest decrypt failure
-  - Line 96-101: ## 2026-12-07 - Footer label button rows setting
-  - Line 103-107: ## 2026-12-01 - Private field naming
+  - Line 20-36: ## 2026-12-10 - A sensitive setting stops nagging, and a read stops re-keying
+  - Line 38-59: ## 2026-12-09 - The hub fits four across, and each print type can name its tray
+  - Line 61-78: ## 2026-12-09 - The printing settings page opens, and the hub's cards stop sharing a cell
+  - Line 80-90: ## 2026-12-10 - The overlay's settings rows leave the manifest
+  - Line 92-97: ## 2026-12-07 - Master label path resolution
+  - Line 99-104: ## 2026-12-07 - Required label buttons and one label path resolver
+  - Line 106-112: ## 2026-12-07 - Sensitive settings: versioned key ring and an honest decrypt failure
+  - Line 114-119: ## 2026-12-07 - Footer label button rows setting
+  - Line 121-125: ## 2026-12-01 - Private field naming
+  - Line 127-133: ## 2026-12-01 - Removed two orphaned settings pages
+  - Line 135-149: ## 2026-12-01 - Convention remediation (specs 008, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - A sensitive setting stops nagging, and a read stops re-keying
+
+- **The startup warning about `System:Core.Database.ConnectionSecret` is fixed at its cause.** The setting
+  was declared sensitive and system-scoped, so it lived once for every workstation but was encrypted with a
+  key ring that is per-machine and per-Windows-account. The stored row had been written by another PC under
+  another Windows profile (its default value, per the audit trail), so no other machine could ever decrypt
+  it, and login's cache warm-up reported it on every launch. Nothing in the code read the setting, so the
+  manifest entry and its stored rows are gone.
+- **A failed read no longer replaces the key.** `ReadKeyForVersion` used to generate a fresh key whenever
+  the current key file would not unprotect, which silently orphaned every value already stored under the old
+  one — turning "unreadable on this PC" into "unreadable everywhere, forever". Only `Encrypt` creates a key
+  now, and `Decrypt` reports the value as unreadable without touching the key ring.
+- **A key file that will not unprotect is kept.** Writing a new key moves the old file to
+  `settings-key.unreadable.<timestamp>.bin`, deliberately outside the `settings-key.v*` archive pattern, so a
+  restored profile could still read what it wrote.
+- Tests: a read leaves an unreadable key file byte-for-byte untouched, and an encrypt keeps it aside before
+  writing the replacement.
 
 ## 2026-12-09 - The hub fits four across, and each print type can name its tray
 

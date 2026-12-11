@@ -40,7 +40,20 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
     public string Encrypt(string plainText)
     {
         var version = ReadCurrentKeyVersion();
-        var key = TryUnprotect(CurrentKeyPath) ?? PersistKey(CurrentKeyPath);
+        var key = TryUnprotect(CurrentKeyPath);
+
+        if (key is null)
+        {
+            // A current key file that exists but will not unprotect came from another Windows account or a
+            // lost DPAPI blob. Move it aside before writing a new one: it is the only copy of the key that
+            // wrote the values already stored, and a restored profile could still read those with it.
+            if (File.Exists(CurrentKeyPath))
+            {
+                MoveAsideUnreadableKey(CurrentKeyPath);
+            }
+
+            key = PersistKey(CurrentKeyPath);
+        }
 
         using var aes = Aes.Create();
         aes.Key = key;
@@ -219,13 +232,38 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
             : null;
     }
 
-    /// <summary>Returns null when that version has no key file; only the current version is ever regenerated.</summary>
+    /// <summary>
+    /// Returns null when that version has no key file, or when its file cannot be unprotected. Only
+    /// <see cref="Encrypt"/> ever creates a key: a read that minted one would silently replace the key that
+    /// wrote every stored value, which is what made a lost key ring look like unreadable settings.
+    /// </summary>
     private byte[]? ReadKeyForVersion(int version)
     {
         var isCurrent = version == ReadCurrentKeyVersion();
-        var key = TryUnprotect(isCurrent ? CurrentKeyPath : ArchivedKeyPath(version));
 
-        return key ?? (isCurrent ? PersistKey(CurrentKeyPath) : null);
+        return TryUnprotect(isCurrent ? CurrentKeyPath : ArchivedKeyPath(version));
+    }
+
+    /// <summary>
+    /// Keeps a key file that will not unprotect instead of overwriting it. The name deliberately does not
+    /// match the <c>settings-key.v*</c> archive pattern, so it is never counted as a key version.
+    /// </summary>
+    private void MoveAsideUnreadableKey(string path)
+    {
+        try
+        {
+            var target = Path.Combine(
+                _keyDirectory,
+                Path.GetFileNameWithoutExtension(path)
+                    + ".unreadable."
+                    + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff", CultureInfo.InvariantCulture)
+                    + KeyFileExtension
+            );
+
+            File.Move(path, target, overwrite: true);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private static byte[]? TryUnprotect(string path)
@@ -243,14 +281,14 @@ public class Service_SettingsEncryptionService : ISettingsEncryptionService
         catch (CryptographicException ex)
         {
             System.Diagnostics.Trace.TraceError(
-                $"Settings key unprotect failed for '{Path.GetFileName(path)}'. Regenerating key. {ex.Message}"
+                $"Settings key unprotect failed for '{Path.GetFileName(path)}'. {ex.Message}"
             );
             return null;
         }
         catch (IOException ex)
         {
             System.Diagnostics.Trace.TraceError(
-                $"Settings key read failed for '{Path.GetFileName(path)}'. Regenerating key. {ex.Message}"
+                $"Settings key read failed for '{Path.GetFileName(path)}'. {ex.Message}"
             );
             return null;
         }
