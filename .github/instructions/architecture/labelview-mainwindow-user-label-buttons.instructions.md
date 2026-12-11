@@ -123,7 +123,7 @@ preview path and the receiving label overlay are all gone.
 - **A tagged part's lot symbol is part of the label**, not a second pass. `Model_ReceivingLabelContent`
   carries the shape, fill colour and caption, and `Model_LabelLotMarkElement` draws the circle in the
   tag's free gutter. The label overlay, its cut-out card sheet and its two print settings were removed
-  with spec `020-unified-print-preview`; do not reintroduce them.
+  from the application; do not reintroduce them.
 - Each page is fitted into the printer's live printable area — shrunk only as far as needed, centred,
   never enlarged — because the design reaches the paper's edge and every printer has an unmarkable one.
 - The finish page prints only the labels the receipt that was just saved created. The save clears the

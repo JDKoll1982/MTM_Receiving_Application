@@ -69,7 +69,7 @@
   reads once, and `Printing.Migration.Completed` as the marker that the migration has run.
 - The settings navigation hub and window gained the destination the print-type setup editor needs, so an
   operator can reach it without hunting.
-- Feature: `specs/020-unified-print-preview` (T126).
+- Feature: the unified print refactor (T126).
 
 ## 2026-12-07 - Master label path resolution
 

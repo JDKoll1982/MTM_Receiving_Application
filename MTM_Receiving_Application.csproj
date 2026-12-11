@@ -260,8 +260,7 @@
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="QuestPDF" Version="2025.7.1" />
 
-    <!-- Table print export (spec 020-unified-print-preview). The one approved new package; the
-         version below is what restore resolves and what the plan records. -->
+    <!-- Table print export. The one approved new package; the version below is what restore resolves. -->
     <PackageReference Include="ClosedXML" Version="0.105.1" />
 
     <!-- Structured Logging -->

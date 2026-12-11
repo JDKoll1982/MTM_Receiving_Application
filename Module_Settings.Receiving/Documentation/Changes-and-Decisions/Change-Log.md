@@ -7,7 +7,7 @@ Last Updated: 2026-12-10
 - The Receiving keyboard shortcuts page gained a **Printing** card saying that `Ctrl+P` prints the receipt's
   labels from the finish page through the same action as the print button, and cannot be reassigned. It is
   named beside the reassignable shortcuts rather than offered as one of them (FR-060).
-- Feature: `specs/020-unified-print-preview` (T126).
+- Feature: the unified print refactor (T126).
 
 ## 2026-12-07 - Master Label field
 

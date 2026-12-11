@@ -36,7 +36,7 @@
   queued it, so that is the scope and a colleague's tags are never printed.
 - The label file stays reachable from a **LabelView** menu beside the button, so an operator can still use
   LABELVIEW while the native layout waits on the owner's sign-off.
-- Feature: `specs/020-unified-print-preview` (T109).
+- Feature: the unified print refactor (T109).
 
 ## 2026-12-07 - Print Master Label and Print Label
 

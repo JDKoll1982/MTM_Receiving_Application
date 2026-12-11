@@ -92,7 +92,7 @@
   manifest, but their rows in the MySQL settings table were **not** deleted. No schema change was made and no
   stored procedure was touched; dropping the orphaned rows is the owner's decision and is listed as an open
   item.
-- Feature: `specs/020-unified-print-preview` (T111–T120).
+- Feature: the unified print refactor (T111–T120).
 - Tests: eight overlay fixtures deleted; `ShellOverlayAbsenceTests` added, which reads the shell and the
   settings surfaces by reflection so a slot or a key that creeps back fails the suite.
 

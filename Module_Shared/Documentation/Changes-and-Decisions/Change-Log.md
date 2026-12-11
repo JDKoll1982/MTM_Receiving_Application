@@ -398,7 +398,7 @@
   `Dialog_Receiving_BatchReport` print from a modal dialog's primary button, so a strip inside the dialog
   would either duplicate the accept action or be gone by the time it had something to report; both keep
   their existing reporting and their document is unchanged.
-- Feature: `specs/020-unified-print-preview` (T134, T135, T136–T142).
+- Feature: the unified print refactor (T134, T135, T136–T142).
 
 ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
 
@@ -431,7 +431,7 @@
   `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml` and its code-behind,
   `Module_Shared/Views/Controls/Control_Shared_PrintControl.xaml` and its code-behind,
   `Module_Shared/Services/Service_SharedPrintPreviewLauncher.cs`.
-- Feature: `specs/020-unified-print-preview` (T128–T131).
+- Feature: the unified print refactor (T128–T131).
 
 ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
 
@@ -456,7 +456,7 @@
   body the preview draws and the printer receives.
 - **No stored procedure was added or edited, and no schema changed**, in MySQL or in SQL Server. Settings
   writes reuse the two existing procedures above; Infor Visual stayed read-only.
-- Feature: `specs/020-unified-print-preview` (T123).
+- Feature: the unified print refactor (T123).
 
 ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
 
@@ -467,7 +467,7 @@
 - This fixes trimmed PO numbers and dates on the delivery schedule honestly, instead of leaving an operator to discover that they must widen the page themselves.
 - **Known residue for the deletion pass, now paid.** `IService_Tool_MaterialAvailabilityBoard.FormatBoardForPrintAsync` and its implementation built an HTML report nothing called; both went in the polish pass, with the sixteen tests that described them, once a grep confirmed no caller.
 - **Reading of a scope-count requirement.** FR-067 asks each surface to name the scope its print action uses, with the count beside the name; it does not ask for one panel aggregating every scope. `Model_ReceivingQueueScopeCounts` holds `This receipt`, `Selected reprint batch` and `Shared receiving queue` as three separate named counts with no total, and each surface shows the ones it can vouch for. A single panel showing all three would make the receiving module read the reprint module's queue, which the module boundaries push against and nothing in the spec requires. If a combined panel is ever wanted, it is its own small feature.
-- Feature: `specs/020-unified-print-preview` (US11 and the US6 follow-ups).
+- Feature: the unified print refactor (US11 and the US6 follow-ups).
 
 ## 2026-12-08 - Shared print stack
 
@@ -479,7 +479,7 @@
 - `Helper_PrinterDevMode.TryApply` now refuses a block that is not structurally a `DEVMODE` or that names another printer, which its own remark already promised; `SetHdevmode` accepts such a buffer without complaint.
 - Settings writes reuse `sp_SettingsCore_User_Upsert` through `IService_SettingsCoreFacade`; no stored procedure was added and no schema changed. The `Printing` settings category, its three print-type keys and the migration guard are seeded in `settings.manifest.json`.
 - **Legacy setup migration decision.** The settings registry only accepts keys the manifest declares, so the one-time migration could not read anything: `GetSettingAsync("LabelPrinting", …)` answered `Unknown setting` and every operator's saved printer would have been silently ignored. The manifest now declares the `LabelPrinting` category with one `<LabelKey>.PrintSetup` key per label (`Receiving`, `ReceivingMini`, `Master`, `Dunnage`, `DunnageMini`, `Volvo`), so the migration reads the real rows and moves each to its print type. Nothing is deleted, no table, column or procedure changed, and a target that already holds a newer value still wins. A key with no stored row reads its empty default, which the migration treats as "nothing to move".
-- Feature: `specs/020-unified-print-preview` (Foundational phase, T004–T027).
+- Feature: the unified print refactor (Foundational phase, T004–T027).
 
 ## 2026-12-07 - Shared master label dialog
 

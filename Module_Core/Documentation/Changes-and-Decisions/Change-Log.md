@@ -20,12 +20,12 @@
 - `Helper_PrintDocumentHtml` is deleted. It built an HTML page for a browser to print, which no surface does
   any more: the shared preview draws a `Model_PrintDocument` and the printer receives the same drawing. Its
   four tests went with it.
-- Feature: `specs/020-unified-print-preview` (T126).
+- Feature: the unified print refactor (T126).
 
 ## 2026-12-08 - Structured print job logging
 
 - `IService_LoggingUtility` gained one overload, `LogInfo(string message, IReadOnlyDictionary<string, object?> properties, string? context = null)`, so a print job's identifier, print type, label key, template revision, printer, copies, page count, operator and outcome are written as named fields rather than formatted into a sentence. `Service_LoggingUtility` implements it with `ForContext`, and every existing member is unchanged, so no second logger was introduced.
-- Feature: `specs/020-unified-print-preview` (FR-073, T019).
+- Feature: the unified print refactor (FR-073, T019).
 
 ## 2026-12-07 - Master label persistence and payload
 

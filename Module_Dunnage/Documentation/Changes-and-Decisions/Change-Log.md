@@ -39,7 +39,7 @@
 - Fixed on the way: the dunnage reprint page could not recognise the rows it had just queued, because
   `Dao_DunnageLabelData` left the history row's `LoadId` empty. It is now the load UUID, which is what keys
   the queue row.
-- Feature: `specs/020-unified-print-preview` (T107).
+- Feature: the unified print refactor (T107).
 
 ## 2026-12-07 - Print Master Label
 

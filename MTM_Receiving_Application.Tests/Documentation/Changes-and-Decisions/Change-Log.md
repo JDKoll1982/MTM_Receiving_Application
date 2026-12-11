@@ -41,7 +41,7 @@ then `dotnet test` on the test project: **2289 passed, 0 failed, 290 skipped, 25
 
 **What this walk cannot say.** Four criteria need hardware or a person: SC-002 (no dialogs after the preview), the physical half of SC-018, and SC-019's timing. They are recorded as open, not as passes.
 
-- Feature: `specs/020-unified-print-preview` (T127).
+- Feature: the unified print refactor (T127).
 
 ## 2026-12-10 - What this change added to the suite, and what it deleted
 
@@ -59,7 +59,7 @@ then `dotnet test` on the test project: **2289 passed, 0 failed, 290 skipped, 25
   retry, so an indexer or antivirus holding the target for an instant fails the write. It happened twice in
   this run; each time the batch had applied and only `last_action` was stale, which was fixed by writing
   that field alone. The script was not changed and the journal was never rewritten to work around it.
-- Feature: `specs/020-unified-print-preview` (T126).
+- Feature: the unified print refactor (T126).
 
 ## 2026-12-07 - Master label tests
 

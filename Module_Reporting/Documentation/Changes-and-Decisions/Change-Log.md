@@ -27,7 +27,7 @@
 - The saved PDF is written by QuestPDF from that same block body, so the file the operator keeps and the
   sheet the printer sends cannot disagree about the numbers, and the page breaks follow the same plan.
 - Scope: the report's own selection, named and counted on the control.
-- Feature: `specs/020-unified-print-preview` (T125).
+- Feature: the unified print refactor (T125).
 
 ## 2026-12-04 - Quick date presets keep the flyout open
 

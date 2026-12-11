@@ -51,7 +51,7 @@ Last Updated: 2026-12-10
 - Ink is compared as fractions of the band, so the designer's thumbnail and our 93.7 dpi render agree without
   either being resized. What is asserted is where the ink sits and how tall it is, never what the glyphs say:
   a band whose text we render ourselves cannot certify its own wording.
-- Feature: `specs/020-unified-print-preview` (T132).
+- Feature: the unified print refactor (T132).
 
 ## 2026-12-10 - The label module's own record for this change
 
@@ -70,7 +70,7 @@ Last Updated: 2026-12-10
   the decode could not settle something, the assumptions the layout had to make.
 - The receiving label remains the parity anchor: its rendering before and after the whole change differs by
   four pixels in 8.4 million.
-- Feature: `specs/020-unified-print-preview` (T124).
+- Feature: the unified print refactor (T124).
 
 ## 2026-12-10 - One contact sheet for all six labels
 
@@ -80,7 +80,7 @@ Last Updated: 2026-12-10
 - The checked-in copy is `Documentation/Changes-and-Decisions/Label-Contact-Sheet.png`, so the owner can
   check every layout against the designer's renderings in one look. The test writes beside the test output
   rather than into the source tree, so running the suite never dirties the working copy.
-- Feature: `specs/020-unified-print-preview` (US5 wrap-up).
+- Feature: the unified print refactor (US5 wrap-up).
 
 ## 2026-12-10 - The Volvo tag prints from the application
 
@@ -99,7 +99,7 @@ Last Updated: 2026-12-10
   tags from this layout and no longer resolves the LABELVIEW executable; the label file stays reachable from
   a **LabelView** menu beside it. `ViewModel_Reprint_Volvo` prints the same layout through the launcher.
 - `LabelCatalog`'s `Volvo` entry is now `IsNativeReady = true`, still offering the LABELVIEW fallback.
-- Feature: `specs/020-unified-print-preview` (T100, T108, T109).
+- Feature: the unified print refactor (T100, T108, T109).
 - Tests: `LabelVolvoTemplateTests` (30 cases, the data mapping checked before the layout), plus five cases
   each on the shipment entry's print action and the reprint page's.
 
@@ -123,7 +123,7 @@ Last Updated: 2026-12-10
   reprinted into, so `LoadId` is now set to it.
 - `LabelCatalog`'s `Dunnage` and `DunnageMini` entries are now `IsNativeReady = true`, each still offering
   the LABELVIEW fallback.
-- Feature: `specs/020-unified-print-preview` (T107).
+- Feature: the unified print refactor (T107).
 - Tests: `Helper_DunnageLabelContentTests` (6 cases), `ViewModel_Dunnage_LabelPrintTests` (6),
   `ViewModel_Reprint_DunnagePrintTests` (9); the reprint page's "no native layout yet" assertions moved to
   Volvo, which is the module still waiting on its layout.
@@ -155,7 +155,7 @@ Last Updated: 2026-12-10
   `HandedOff`. LABELVIEW is no longer launched by the primary action; it stays offered as its own menu item
   while the label waits on sign-off. The save was split out of the old save-and-launch flow so both paths
   share it.
-- Feature: `specs/020-unified-print-preview` (T098, T103, T104).
+- Feature: the unified print refactor (T098, T103, T104).
 - Tests: `LabelMasterTemplateTests` (29 cases); the dialog's hand-off assertion was re-pointed to a send.
 
 ## 2026-12-08 - The miniature receiving label prints from the application
@@ -194,7 +194,7 @@ Last Updated: 2026-12-10
 - The finish page's "Print Mini Label" action prints the native layout through the one preview on the
   `mini labels` type, and no longer resolves a LABELVIEW executable. `LabelCatalog` now marks this label
   native and **keeps its LABELVIEW fallback offered** until the owner signs it off.
-- Feature: `specs/020-unified-print-preview` (T097, T101, T102).
+- Feature: the unified print refactor (T097, T101, T102).
 - Tests: `LabelReceivingMiniTemplateTests` (31 cases, including the title band's ink profile against the
   designer's crop, the stamp's quarter turn, and the warning's box).
 
@@ -207,7 +207,7 @@ Last Updated: 2026-12-10
 - The area is now converted to millimetres where it is read. `DrawFitted` still shrinks a label only as far
   as the printer's unprintable edge requires, so the tag keeps its measured geometry on a printer that can
   mark the whole sheet.
-- Found while proving the `PreviewPrintController` page mechanism (spec `020-unified-print-preview`, T002);
+- Found while proving the `PreviewPrintController` page mechanism (unified print refactor, T002);
   the probe test now asserts the tag's ink lands inside the sheet.
 - Tests: `PreviewPrintControllerProbeTests` (two probes, skipped when no printer is installed).
 

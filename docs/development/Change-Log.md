@@ -67,7 +67,7 @@
 - Eighteen surfaces now print through one control and one preview window. Before this change the shell's
   footer buttons, the finish page, the reprint pages and four tools each opened a browser, an HTML page or a
   LABELVIEW file; none of them do now.
-- Feature: `specs/020-unified-print-preview` (T126).
+- Feature: the unified print refactor (T126).
 
 ## 2026-12-01 - Private field naming
 
