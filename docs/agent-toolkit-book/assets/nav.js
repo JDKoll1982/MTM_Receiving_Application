@@ -13,7 +13,7 @@ window.MTK_NAV = [
     slug: "dotnet-development",
     title: "C# and .NET development",
     desc: "Language server, refactoring, MSBuild, and framework guidance",
-    count: 14
+    count: 15
   },
   {
     slug: "testing",
@@ -83,11 +83,11 @@ window.MTK_META = {
     "Every plugin, skill, agent, canvas, and MCP server available to this workspace, organised by the job you are trying to do.",
   generatedOn: "2026-11-11",
   plugins: 13,
-  skills: 71,
+  skills: 72,
   agents: 21,
   canvases: 4,
   mcpServers: 3,
-  total: 269
+  total: 270
 };
 
 (function () {

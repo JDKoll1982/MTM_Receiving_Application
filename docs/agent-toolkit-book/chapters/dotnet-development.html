@@ -30,10 +30,10 @@
                id="dotnet-development--csharp-expert"
                data-entry-name="csharp-expert"
                data-entry-kind="skill"
-               data-entry-source="dotnet@0.2.5">
+               data-entry-source="dotnet@0.2.6">
         <header>
           <h3 class="entry-name">csharp-expert</h3>
-          <span class="entry-source">dotnet@0.2.5</span>
+          <span class="entry-source">dotnet@0.2.6</span>
         </header>
         <p class="entry-purpose">Routes a C#/.NET request to the narrowest installed specialist
         skill, or answers C# semantics directly when no narrower specialist exists.</p>
@@ -63,10 +63,10 @@ question directly.</code></pre>
                id="dotnet-development--csharp-refactoring"
                data-entry-name="csharp-refactoring"
                data-entry-kind="skill"
-               data-entry-source="dotnet@0.2.5">
+               data-entry-source="dotnet@0.2.6">
         <header>
           <h3 class="entry-name">csharp-refactoring</h3>
-          <span class="entry-source">dotnet@0.2.5</span>
+          <span class="entry-source">dotnet@0.2.6</span>
         </header>
         <p class="entry-purpose">Performs behavior-preserving refactors — renames, method
         extraction, inlining, and nullability changes — while keeping any behavior-changing part
@@ -97,10 +97,10 @@ behavior identical and report any call site you cannot safely update.</code></pr
                id="dotnet-development--msbuild"
                data-entry-name="msbuild"
                data-entry-kind="skill"
-               data-entry-source="dotnet@0.2.5">
+               data-entry-source="dotnet@0.2.6">
         <header>
           <h3 class="entry-name">msbuild</h3>
-          <span class="entry-source">dotnet@0.2.5</span>
+          <span class="entry-source">dotnet@0.2.6</span>
         </header>
         <p class="entry-purpose">Diagnoses MSBuild and <code>.csproj</code> issues — failing
         restore or build, slow evaluation, custom targets, and <code>.binlog</code> replay.</p>
@@ -130,10 +130,10 @@ target or PackageReference caused the restore failure before any edit.</code></p
                id="dotnet-development--setup-local-sdk"
                data-entry-name="setup-local-sdk"
                data-entry-kind="skill"
-               data-entry-source="dotnet@0.2.5">
+               data-entry-source="dotnet@0.2.6">
         <header>
           <h3 class="entry-name">setup-local-sdk</h3>
-          <span class="entry-source">dotnet@0.2.5</span>
+          <span class="entry-source">dotnet@0.2.6</span>
         </header>
         <p class="entry-purpose">Installs a .NET SDK locally for preview or pinned-version testing
         without changing the machine-wide installation.</p>
@@ -156,6 +156,40 @@ target or PackageReference caused the restore failure before any edit.</code></p
         <div class="entry-prompt"><button class="copy-btn" type="button" data-copy>Copy</button><pre><code>Use the setup-local-sdk skill to install .NET SDK 10.0.100 locally, add a
 global.json pinning that version, and run dotnet build
 MTM_Receiving_Application.slnx with it. Leave the machine-wide SDK untouched.</code></pre>
+        </div>
+      </article>
+
+      <article class="entry"
+               id="dotnet-development--dotnet-breaking-changes"
+               data-entry-name="dotnet-breaking-changes"
+               data-entry-kind="skill"
+               data-entry-source="dotnet@0.2.6">
+        <header>
+          <h3 class="entry-name">dotnet-breaking-changes</h3>
+          <span class="entry-source">dotnet@0.2.6</span>
+        </header>
+        <p class="entry-purpose">Checks a .NET/C# change for silent breaks in the observable
+        contract — shipped and unshipped API files, multi-targeting, friend assemblies, and
+        generated partials — before the change ships.</p>
+        <ul class="entry-uses">
+          <li>Confirming a public method rename in a shared library does not break a friend
+          assembly or an out-of-solution caller.</li>
+          <li>Checking a nullable, parameter-name, or sealing change against
+          <code>PublicAPI.Shipped.txt</code>, <code>PublicAPI.Unshipped.txt</code>, and ApiCompat.</li>
+          <li>Deciding whether a new target framework makes a partial or multi-targeted type behave
+          differently on the added target.</li>
+        </ul>
+        <dl class="entry-facts">
+          <dt>Prerequisites</dt>
+          <dd>The diff or planned change, plus the shipped and unshipped API files when the project
+          has them.</dd>
+          <dt>Boundaries</dt>
+          <dd>Reports compatibility risk; it does not rewrite the change. For a rename, extract, or
+          merge it pairs with <code>csharp-refactoring</code>, which performs the edit.</dd>
+        </dl>
+        <div class="entry-prompt"><button class="copy-btn" type="button" data-copy>Copy</button><pre><code>Use the dotnet-breaking-changes skill on this diff. Check PublicAPI.Shipped
+and PublicAPI.Unshipped, ApiCompat, InternalsVisibleTo, and generated .g.cs
+partials, and report which callers the change breaks before I apply it.</code></pre>
         </div>
       </article>
 

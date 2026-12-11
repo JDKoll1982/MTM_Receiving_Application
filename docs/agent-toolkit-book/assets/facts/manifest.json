@@ -1,26 +1,26 @@
 {
   "module": {
-    "count": 14,
-    "digest": "9eb4947636abd3a3"
+    "count": 17,
+    "digest": "b77b336e99b5eac7"
   },
   "dao": {
-    "count": 228,
-    "digest": "479ab1facf87da32"
+    "count": 298,
+    "digest": "a6b7ef85e140db43"
   },
   "storedProcedure": {
-    "count": 275,
-    "digest": "2dcfc842f10bd8e9"
+    "count": 288,
+    "digest": "00952da984f9b3a4"
   },
   "targetFile": {
-    "count": 1157,
-    "digest": "5afa13b42476ace5"
+    "count": 1658,
+    "digest": "220fe6a50a52f0ac"
   },
   "test": {
-    "count": 123,
-    "digest": "4c69e342837a8ca2"
+    "count": 327,
+    "digest": "6ee90ee77d22cd9c"
   },
   "specFolder": {
-    "count": 3,
-    "digest": "a993b23bf89082bc"
+    "count": 20,
+    "digest": "d081773745386c9f"
   }
 }

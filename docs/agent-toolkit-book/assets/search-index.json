@@ -472,7 +472,7 @@
   {
     "name": "csharp-expert",
     "kind": "skill",
-    "source": "dotnet@0.2.5",
+    "source": "dotnet@0.2.6",
     "chapter": "dotnet-development",
     "anchor": "dotnet-development--csharp-expert",
     "description": "Routes a C#/.NET request to the narrowest installed specialist skill, or answers C# semantics directly when no narrower specialist exists.",
@@ -482,7 +482,7 @@
   {
     "name": "csharp-refactoring",
     "kind": "skill",
-    "source": "dotnet@0.2.5",
+    "source": "dotnet@0.2.6",
     "chapter": "dotnet-development",
     "anchor": "dotnet-development--csharp-refactoring",
     "description": "Performs behavior-preserving refactors — renames, method extraction, inlining, and nullability changes — while keeping any behavior-changing part separate.",
@@ -492,7 +492,7 @@
   {
     "name": "msbuild",
     "kind": "skill",
-    "source": "dotnet@0.2.5",
+    "source": "dotnet@0.2.6",
     "chapter": "dotnet-development",
     "anchor": "dotnet-development--msbuild",
     "description": "Diagnoses MSBuild and .csproj issues — failing restore or build, slow evaluation, custom targets, and .binlog replay.",
@@ -502,11 +502,21 @@
   {
     "name": "setup-local-sdk",
     "kind": "skill",
-    "source": "dotnet@0.2.5",
+    "source": "dotnet@0.2.6",
     "chapter": "dotnet-development",
     "anchor": "dotnet-development--setup-local-sdk",
     "description": "Installs a .NET SDK locally for preview or pinned-version testing without changing the machine-wide installation.",
     "keywords": "setup local sdk ; csharp ; c# ; dotnet ; .net ; refactor ; msbuild ; build ; sdk ; async ; upgrade ; resx ; language server ; lsp ; diagnostics",
+    "primary": false
+  },
+  {
+    "name": "dotnet-breaking-changes",
+    "kind": "skill",
+    "source": "dotnet@0.2.6",
+    "chapter": "dotnet-development",
+    "anchor": "dotnet-development--dotnet-breaking-changes",
+    "description": "Checks a .NET/C# change for silent breaks in the observable contract — shipped and unshipped API files, multi-targeting, friend assemblies, and generated partials — before the change ships.",
+    "keywords": "dotnet breaking changes ; csharp ; c# ; dotnet ; .net ; refactor ; msbuild ; build ; sdk ; async ; upgrade ; resx ; language server ; lsp ; diagnostics",
     "primary": false
   },
   {
@@ -1462,7 +1472,7 @@
   {
     "name": "dotnet-plugin-lsp",
     "kind": "mcp",
-    "source": "dotnet@0.2.5",
+    "source": "dotnet@0.2.6",
     "chapter": "mcp-and-environment",
     "anchor": "mcp-and-environment--dotnet-plugin-lsp",
     "description": "The C# language server the dotnet plugin registers, owning diagnostics, hover types, and go-to-definition for the editor.",
