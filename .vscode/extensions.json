@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "ms-dotnettools.csdevkit",
+    "ms-dotnettools.csharp",
+    "ms-dotnettools.msbuild-binlog-analyzer",
+    "cweijan.vscode-mysql-client2",
+    "alfredoperez.speckit-companion",
+    "ms-vscode.powershell",
+    "mechatroner.rainbow-csv"
+  ],
+  "unwantedRecommendations": [
+    "josefpihrt-vscode.roslynator"
+  ]
+}

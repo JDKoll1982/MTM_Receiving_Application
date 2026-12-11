@@ -36,6 +36,92 @@
       "problemMatcher": "$msCompile"
     },
     {
+      "label": "build-solution",
+      "detail": "Builds the app and the deployer from the solution (tests are not in the solution).",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/MTM_Receiving_Application.slnx",
+        "--nologo",
+        "-v:minimal"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "build-solution-binlog",
+      "detail": "Builds the solution and writes artifacts/tooling-test/build.binlog for the binlog MCP tools.",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/MTM_Receiving_Application.slnx",
+        "--nologo",
+        "-v:minimal",
+        "-bl:${workspaceFolder}/artifacts/tooling-test/build.binlog"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "test-all",
+      "detail": "Runs the full test project; the solution does not include tests.",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj",
+        "--nologo"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "test-convention-guards",
+      "detail": "Runs the nine convention guards that gate markup, naming and async rules.",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "${workspaceFolder}/MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj",
+        "--nologo",
+        "--filter",
+        "FullyQualifiedName~ConventionGuardTests"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "test"
+    },
+    {
+      "label": "scan-vulnerable-packages",
+      "detail": "NuGet audit for direct and transitive packages (app and tests).",
+      "type": "shell",
+      "command": "dotnet list \"${workspaceFolder}/MTM_Receiving_Application.csproj\" package --vulnerable --include-transitive; dotnet list \"${workspaceFolder}/MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj\" package --vulnerable --include-transitive",
+      "problemMatcher": []
+    },
+    {
+      "label": "scan-trivy",
+      "detail": "Trivy sweep for CVEs, committed secrets, misconfiguration and licences.",
+      "type": "shell",
+      "command": "trivy fs --scanners vuln,misconfig,secret,license --skip-dirs 'bin,obj,node_modules,.git,artifacts,.vs,logs' .",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "toolchain-health",
+      "detail": "Runs the developer toolchain health check.",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/tools/development/Test-DeveloperToolchain.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
       "label": "Serena: ensure MCP server is running",
       "detail": "Starts the shared Serena MCP server on port 24300 only if it is not already running.",
       "type": "shell",

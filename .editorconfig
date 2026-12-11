@@ -295,7 +295,7 @@ dotnet_diagnostic.RCS1047.severity = error
 dotnet_diagnostic.RCS1044.severity = error
 
 # RCS1075:  Avoid empty catch clause that catches System.Exception
-dotnet_diagnostic. RCS1075.severity = error
+dotnet_diagnostic.RCS1075.severity = error
 
 # RCS1110:  Declare type inside namespace
 dotnet_diagnostic.RCS1110.severity = error
@@ -307,7 +307,7 @@ dotnet_diagnostic.RCS1138.severity = error
 dotnet_diagnostic.RCS1139.severity = error
 
 # RCS1155: Use StringComparison when comparing strings
-dotnet_diagnostic. RCS1155.severity = error
+dotnet_diagnostic.RCS1155.severity = error
 
 # RCS1202: Avoid NullReferenceException
 dotnet_diagnostic.RCS1202.severity = error
@@ -340,7 +340,7 @@ dotnet_diagnostic.RCS9007.severity = error
 dotnet_diagnostic.RCS9009.severity = error
 
 # RCS1193:  Overriding member should not change 'params' modifier
-dotnet_diagnostic. RCS1193.severity = error
+dotnet_diagnostic.RCS1193.severity = error
 
 # RCS1194: Implement exception constructors
 dotnet_diagnostic.RCS1194.severity = error
@@ -405,13 +405,13 @@ dotnet_diagnostic.RCS1156.severity = warning
 dotnet_diagnostic.RCS1157.severity = warning
 
 # RCS1158: Static member in generic type should use a type parameter
-dotnet_diagnostic. RCS1158.severity = warning
+dotnet_diagnostic.RCS1158.severity = warning
 
 # RCS1159: Use EventHandler<T>
 dotnet_diagnostic.RCS1159.severity = warning
 
 # RCS1160: Abstract type should not have public constructors
-dotnet_diagnostic. RCS1160.severity = warning
+dotnet_diagnostic.RCS1160.severity = warning
 
 # RCS1163: Unused parameter
 dotnet_diagnostic.RCS1163.severity = warning
@@ -432,7 +432,7 @@ dotnet_diagnostic.RCS1170.severity = warning
 dotnet_diagnostic.RCS1172.severity = warning
 
 # RCS1175:  Unused 'this' parameter
-dotnet_diagnostic. RCS1175.severity = warning
+dotnet_diagnostic.RCS1175.severity = warning
 
 # RCS1186: Use Regex instance instead of static method (Better performance for repeated use)
 dotnet_diagnostic.RCS1186.severity = warning
@@ -447,7 +447,7 @@ dotnet_diagnostic.RCS1197.severity = warning
 dotnet_diagnostic.RCS1198.severity = warning
 
 # RCS1200: Call 'Enumerable.ThenBy' instead of 'Enumerable.OrderBy'
-dotnet_diagnostic. RCS1200.severity = warning
+dotnet_diagnostic.RCS1200.severity = warning
 
 # RCS1209: Order type parameter constraints
 dotnet_diagnostic.RCS1209.severity = warning
@@ -491,7 +491,7 @@ dotnet_diagnostic.RCS1261.severity = warning
 dotnet_diagnostic.RCS0011.severity = none
 
 # RCS0045: Use linefeed as new line
-dotnet_diagnostic. RCS0045.severity = none
+dotnet_diagnostic.RCS0045.severity = none
 
 # RCS0048: Put initializer on a single line
 dotnet_diagnostic.RCS0048.severity = none
@@ -553,10 +553,13 @@ dotnet_diagnostic.RCS1266.severity = none
 # Code Analysis Rules (Additional . NET Analyzers)
 
 # CA1031: Do not catch general exception types
-dotnet_diagnostic. CA1031.severity = none
+dotnet_diagnostic.CA1031.severity = none
 
 # CA1062: Validate arguments of public methods
-dotnet_diagnostic. CA1062.severity = warning
+# Measured on 2026-12-10: enabling this on the current codebase raises 352 warnings, so it is off until
+# the null-guard pass lands. Keep the key spelled correctly; a space after "dotnet_diagnostic." silently
+# disables the line.
+dotnet_diagnostic.CA1062.severity = none
 
 # CA1303: Do not pass literals as localized parameters
 dotnet_diagnostic.CA1303.severity = none

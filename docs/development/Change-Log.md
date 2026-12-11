@@ -1,10 +1,11 @@
 <!--
 [DOC-META-START]
 - File Name: Change-Log.md
-- Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files.
+- Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 18-30: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 18-30: ## 2026-12-10 - Developer toolchain audit
+  - Line 32-36: ## 2026-12-10 - The shell hands every print to one preview
   - Line 32-36: ## 2026-12-01 - File-scoped namespaces
   - Line 38-42: ## 2026-12-01 - Test method names
   - Line 44-50: ## 2026-12-01 - Type ramp
@@ -14,6 +15,44 @@
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+
+- Added `.github/workflows/ci.yml`: build the solution, build and run the test project, run the
+  convention guards, audit vulnerable packages, and publish a Trivy sweep. The two label-geometry
+  tests that fail on this machine will also fail in CI until their expectations are made
+  environment-independent.
+- Removed `msbuild.binlog` from the index; `*.binlog` is ignored, so logs belong under `artifacts/`.
+- `.gitignore` now keeps `.vscode/` ignored but shares `.vscode/extensions.json`, so the recommended
+  extensions travel with the repository.
+- `CA1062` is suppressed with its measurement recorded beside it: enabling it raised 352 warnings.
+  The build now reports 36 warnings (20 `RCS1077`, 12 `RCS1146`, 4 `RCS1213`).
+- Regenerated the agent toolkit book through its own scripts (`build-facts.py`, `build-pages.py`):
+  `dotnet` plugin documented at 0.2.6, `dotnet-breaking-changes` skill added, entry counts and nav
+  updated. `check-drift.py` now reports no missing, versioned or count drift; 107 entries remain listed
+  as stale only because twelve plugins the book documents are not installed on this machine.
+- Added [package-upgrade-plan.md](./package-upgrade-plan.md) covering Roslynator 5.0.1, MediatR 15,
+  MySql.Data 26.10, Microsoft.Data.SqlClient 8 and the CommunityToolkit split, with a restore probe
+  showing the unlisted toolkit package still resolves by exact version.
+
+## 2026-12-10 - Developer toolchain audit
+
+- Corrected ten `dotnet_diagnostic. <ID>.severity` keys in `.editorconfig` that had a space after the
+  dot and were therefore ignored by the SDK. Four rules became active: `RCS1075` produced four build
+  errors, `CA1062` now produces 352 warnings, and `RCS1146`/`RCS1213` each add a few warnings.
+- Repaired the four `RCS1075` sites by writing the exception to `System.Diagnostics.Debug` in
+  `ViewModel_Reprint_Volvo`, `ViewModel_Reprint_Dunnage`, and `ViewModel_Shared_PrintSavedLabels`
+  (two sites). Behaviour is unchanged; the exception is no longer discarded silently.
+- Untracked five generated `SProd Offic*.jpg` files from the repository root, which broke the build
+  with `MSB3030` once they were deleted (`ea297f96`).
+- Added C# Dev Kit 11.15.36 and the MySQL client extension; installed Trivy 0.77.0.
+- Added [developer-toolchain-inventory.md](./developer-toolchain-inventory.md),
+  [developer-toolchain-compatibility.md](./developer-toolchain-compatibility.md),
+  [developer-toolchain-setup.md](./developer-toolchain-setup.md), and
+  `tools/development/Test-DeveloperToolchain.ps1`.
+- Corrected stale framework facts in `.serena/project.yml` and the `tech_stack`/`suggested_commands`
+  memories (`.NET 8`/`C# 12`/WASDK 1.6/MySqlConnector, and a `dotnet test *.slnx` command that cannot
+  run the tests).
 
 ## 2026-12-10 - The shell hands every print to one preview
 

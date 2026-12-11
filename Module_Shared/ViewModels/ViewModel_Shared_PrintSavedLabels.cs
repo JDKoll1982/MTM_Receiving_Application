@@ -290,9 +290,10 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
                     || onlyCurrentOperator;
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // The preference is a convenience: a store that cannot answer leaves the default in place.
+            System.Diagnostics.Debug.WriteLine(ex);
         }
         finally
         {
@@ -317,9 +318,10 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
                 OperatorEmployeeNumber
             );
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // A preference that could not be kept must not break the list the operator is working in.
+            System.Diagnostics.Debug.WriteLine(ex);
         }
     }
 

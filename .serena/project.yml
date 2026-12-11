@@ -31,7 +31,7 @@ excluded_tools: []
 # initial prompt for the project. It will always be given to the LLM upon activating the project
 # (contrary to the memories, which are loaded on demand).
 initial_prompt: |
-  You are working on the **MTM Receiving Application** — a WinUI 3 / .NET 8 desktop application
+  You are working on the **MTM Receiving Application** — a WinUI 3 / .NET 10 desktop application
   for manufacturing receiving operations. It uses strict MVVM with CommunityToolkit.Mvvm,
   MySQL 5.7 (READ/WRITE via stored procedures), and SQL Server/Infor Visual (READ ONLY).
 
@@ -69,13 +69,16 @@ initial_prompt: |
 
   After making changes, verify with:
   - `dotnet build MTM_Receiving_Application.slnx` — must succeed before considering any task done
-  - `dotnet test MTM_Receiving_Application.slnx` — must pass for functional changes
+  - `dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` — the test
+    project is NOT in the solution, so a solution build proves nothing about tests
+  - `dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` — must pass
+    for functional changes; `--filter FullyQualifiedName~ConventionGuardTests` checks the nine guards
 
   ## Key Tech Stack
 
-  - .NET 8, C# 12, WinUI 3 (Windows App SDK 1.6+)
+  - .NET 10, C# 14, WinUI 3 (Windows App SDK 2.7, DevWinUI 11.2)
   - CommunityToolkit.Mvvm (ObservableProperty, RelayCommand)
-  - MySQL 5.7 via MySqlConnector — stored procedures only
+  - MySQL via MySql.Data (ADO.NET) — stored procedures only
   - SQL Server (Infor Visual MTMFG) — ApplicationIntent=ReadOnly
   - xUnit + FluentAssertions for tests
 

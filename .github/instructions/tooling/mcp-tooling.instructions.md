@@ -1,22 +1,24 @@
 ---
-description: 'Tool-selection guidance for MCP and workspace tools in MTM, including Serena, Context7, WinApp, terminal usage, and archive handling.'
+description: 'Tool-selection guidance for MCP and workspace tools in MTM: Serena, Context7, Microsoft Learn, WinApp, the MSBuild binlog MCP, security scanners, and terminal usage.'
 applyTo: '**'
 ---
 
 <!-- 
 [DOC-META-START]
 - File Name: mcp-tooling.instructions.md
-- Description: Tool-selection guidance for MCP and workspace tools (Serena, Context7, Microsoft Learn MCP, WinApp, terminal).
-- Last Updated: 2026-08-28
+- Description: Tool-selection guidance for MCP and workspace tools (Serena, Context7, Microsoft Learn MCP, WinApp, MSBuild binlog MCP, Semgrep, Trivy, GitHub CLI, terminal).
+- Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 23-24: # MCP Tooling Guidance
-  - Line 25-35: ## Preferred Tool Order
-  - Line 36-49: ## MCP Deep-Research Pattern
-  - Line 50-64: ## High-Leverage MCP Features
-  - Line 65-73: ## Rules
-  - Line 74-82: ## Documentation Work
-  - Line 83-88: ## Server Specifics
-- Critical Notes: Preserve SQL files under Database/ as source of truth.
+  - Line 27-27: # MCP Tooling Guidance
+  - Line 29-40: ## Preferred Tool Order
+  - Line 42-47: ## Build Analysis
+  - Line 49-64: ## Security Scanning
+  - Line 66-79: ## MCP Deep-Research Pattern
+  - Line 81-95: ## High-Leverage MCP Features
+  - Line 97-106: ## Rules
+  - Line 108-116: ## Documentation Work
+  - Line 118-160: ## Server Specifics
+- Critical Notes: Preserve SQL files under Database/ as source of truth. Never claim a scan ran when the scanner is absent.
 [DOC-META-END]
 -->
 
@@ -26,12 +28,47 @@ applyTo: '**'
 
 - Use workspace file, search, and error tools for local file work.
 - Use Serena for symbol-level exploration and semantic navigation in C#.
+- Use the `csharp-xaml-graph` CLI for whole-repo dependency, convention, and workflow questions.
 - Use Context7 for current non-Microsoft library/framework documentation.
 - Use Microsoft Learn MCP for Microsoft and Azure product documentation and official code samples.
 - Use the VS Code MySQL Client 2 extension (`cweijan.vscode-mysql-client2`) for direct MySQL schema reads and fast read/write validation against `mtm_receiving_application_test`.
+- Use the MSBuild binlog MCP tools (`binlog_mcp-*`) for build failures, target timing, analyzer cost,
+  and "why did this rebuild" questions.
 - Use WinApp only for live desktop UI inspection or automation tasks.
+- Use `gh` for GitHub issues, PRs, Actions, and security alerts; the GitHub MCP server is not
+  registered in this workspace.
 - Use terminal commands for build, test, archive, or bulk file operations that are impractical as
   manual patches.
+
+## Build Analysis
+
+- Produce a binlog before asking about build behaviour:
+  `dotnet build MTM_Receiving_Application.slnx -bl:artifacts/tooling-test/build.binlog`
+- Keep binlogs under `artifacts/` (ignored). The tracked `msbuild.binlog` at the repository root is a
+  historical artifact, not a source file.
+- The `binlog_mcp-*` tools come from the MSBuild Binlog Analyzer extension, which installs and manages
+  `Microsoft.AITools.BinlogMcp` itself. Never register that server in `.mcp.json`; a second
+  registration is a duplicate.
+- For raw inspection outside the agent, `binlogtool` (`dotnet tool install -g binlogtool`) and the
+  Structured Log Viewer GUI read the same files.
+
+## Security Scanning
+
+Run these on demand. Do not wire them into every build, and never report a finding you did not see.
+
+- Vulnerable packages (authoritative, no extra tooling):
+  `dotnet list <project>.csproj package --vulnerable --include-transitive`
+- Repository sweep (CVEs, committed secrets, misconfig, licences):
+  `trivy fs --scanners vuln,misconfig,secret,license --skip-dirs 'bin,obj,node_modules,.git,artifacts,.vs,logs' .`
+  Trivy 0.77.0 is installed through winget and is on the user PATH.
+- Source-pattern security review (injection, hardcoded credentials, dangerous APIs):
+  the Semgrep VS Code extension, or the CLI (`semgrep scan --config p/csharp <path>`). Local scanning
+  needs no account; only the Cloud Platform features require `SEMGREP_APP_TOKEN`. `--config auto`
+  refuses to run when metrics are disabled, so name a rule pack.
+- Roslynator warnings from `dotnet build` are the code-quality baseline; do not add a second analyzer
+  without a measured reason.
+- State the gap when a scanner is not installed (CodeQL, SonarQube, and NDepend are not part of this
+  toolchain).
 
 ## MCP Deep-Research Pattern
 
@@ -82,9 +119,12 @@ applyTo: '**'
 
 ## Server Specifics
 
-All three external servers are configured in `.mcp.json` alongside Serena. Copilot CLI and the
-Agent Host read that file; `.vscode/mcp.json` is no longer populated. Use them for
-current external documentation, then apply the result locally with file or Serena tools.
+Four servers are registered in `.mcp.json`: `oraios/serena` (HTTP `127.0.0.1:24300/mcp`),
+`microsoft-learn` (HTTP), `context7` (local `npx`), and `winapp` (local `npx`). Copilot CLI and the
+Agent Host read that file; `.vscode/mcp.json` holds an empty `servers` object and must stay that way
+so nothing is registered twice. The MSBuild binlog MCP is registered by its extension, not here.
+
+Use them for current external documentation, then apply the result locally with file or Serena tools.
 
 ### Microsoft Learn (Docs, Samples)
 

@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: suggested_commands.md
 - Description: Build, test, run, deploy, and architecture-validation commands.
-- Last Updated: 2026-08-28
+- Last Updated: 2026-12-10
 - Quick TOC:
   - Line 16-19: # Suggested Commands
   - Line 20-38: ## Build & Test
@@ -15,7 +15,7 @@
 
 # Suggested Commands
 
-Last Updated: 2026-03-21
+Last Updated: 2026-12-10
 
 ## Build & Test
 
@@ -38,14 +38,23 @@ dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.cspr
 
 ## Run the Application
 
-- Use Visual Studio "Start Debugging" (F5) or "Start Without Debugging" (Ctrl+F5).
+- VS Code: F5 with the "MTM Receiving Application (Debug x64)" launch configuration in
+  `.vscode/launch.json` (it runs the `build-app-debug` task first).
+- The debugger attaches to `bin/x64/Debug/net10.0-windows10.0.22621.0/MTM_Receiving_Application.exe`.
 
 ## Database Deployment
 
-Deploy stored procedures to MySQL by running individual `.sql` files in `Database/StoredProcedures/`:
+Deployment runs through the `MTM_Database_Deployment` app, and the scripts it deploys are the
+committed source of truth under `Database/Database_Deployment/Sql_Files/` (`Schemas/`,
+`StoredProcedures/`, `Views/`, `Triggers/`, `SeedData/`).
 
 ```powershell
-mysql -h 172.16.1.104 -P 3306 -u root -p mtm_receiving_application_test < Database/StoredProcedures/sp_example.sql
+# Build and launch the deployer (Debug x64)
+dotnet build MTM_Database_Deployment/MTM_Database_Deployment.csproj -c Debug
+
+# Apply a single script by hand only when the deployer cannot be used
+mysql -h 127.0.0.1 -P 3306 -u root -p mtm_receiving_application_test `
+  < Database/Database_Deployment/Sql_Files/StoredProcedures/sp_example.sql
 ```
 
 ## Architecture Validation Searches

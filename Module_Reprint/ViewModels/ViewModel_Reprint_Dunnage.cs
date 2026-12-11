@@ -103,10 +103,11 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
 
             QueueScopeCounts = QueueScopeCounts with { SharedQueue = queued.Data.Count };
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // A queue that cannot be counted reports no number rather than a wrong one; the print action
             // reads the queue again and reports the reason if it still cannot.
+            System.Diagnostics.Debug.WriteLine(ex);
         }
     }
 

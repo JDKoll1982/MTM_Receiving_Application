@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  SOLUTION: MTM_Receiving_Application.slnx
+  TESTPROJECT: MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: windows-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore $env:SOLUTION
+
+      # The solution contains the app and the deployer only; the test project is separate.
+      - name: Build solution
+        run: dotnet build $env:SOLUTION -c Debug --no-restore -v:minimal
+
+      - name: Build test project
+        run: dotnet build $env:TESTPROJECT -c Debug --no-restore -v:minimal
+
+      - name: Run tests
+        run: dotnet test $env:TESTPROJECT -c Debug --no-build --logger "trx;LogFileName=test-results.trx" --results-directory artifacts/test-results
+
+      - name: Check the convention guards
+        run: dotnet test $env:TESTPROJECT -c Debug --no-build --filter FullyQualifiedName~ConventionGuardTests
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: artifacts/test-results
+
+  audit:
+    name: Dependency and secret audit
+    runs-on: windows-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Vulnerable packages (app)
+        run: dotnet list MTM_Receiving_Application.csproj package --vulnerable --include-transitive
+
+      - name: Vulnerable packages (tests)
+        run: dotnet list $env:TESTPROJECT package --vulnerable --include-transitive
+
+      # Trivy adds committed-secret, misconfiguration and licence scanning, which the NuGet audit does not.
+      # Findings are published; they do not fail the build until a baseline is agreed.
+      - name: Trivy filesystem scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret,license
+          skip-dirs: bin,obj,node_modules,.git,artifacts,.vs,logs
+          format: table
+          exit-code: '0'
