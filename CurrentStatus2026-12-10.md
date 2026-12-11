@@ -72,17 +72,25 @@ Dunnage and Volvo already had their own print commands, so they were relabelled 
 ## What Is Next
 
 1. **Look at the new button rows in the running app.** The Dunnage and Volvo completion panels were
-   relabelled in place; their order and spacing have not been eyeballed yet.
-2. **Decide the fate of the block-document builders.** `Helper_Tool_MaterialAvailabilityPrintDocument`
-   and the `Create` methods on the two report helpers are now only reached by the two Material
-   Availability detail dialogs and by tests. Either point them at the HTML printers too, or retire them.
-3. **Finish spec `021-unified-print-refactor`.** The spec still describes a hub window with a nav entry;
-   it needs rewriting for the world without a window, then `/speckit-plan` and `/speckit-tasks`.
-4. **Retire the print settings page surface.** The setup page lived inside the deleted window; saving
-   and reading a print setup still exists in the services, but nothing shows it back to the operator.
-   Decide whether settings move to a dialog or drop out of scope.
-5. **Material Availability board follow-ups.** The two reference JPGs and the design specs in the root
-   are working documents; move them under `docs/` once the reports are signed off, and delete the scan
-   photos when they are no longer needed.
-6. **Labelfile/LABELVIEW fallback.** The `Open the label file in LABELVIEW` action survives on the
-   Reprint pages as a second button; confirm that is still wanted now that it is not buried in a menu.
+   relabelled in place; their order and spacing have not been eyeballed yet. The Reprint pages also lost
+   two buttons this session, so their strip is worth a glance at the same time.
+
+## Closed since this document was written
+
+- **The block-document builders.** Only two were still reachable, and both feed a detail dialog; the four
+  report-shaped builders were called by tests alone. The four are retired, the two dialog builders stay,
+  and the assertions they carried now pin the HTML the board actually prints.
+- **Spec `020-unified-print-preview`.** It was never 021, it was already marked completed with all 142
+  tasks closed, and it described a window that no longer exists. The folder is deleted and every pointer
+  to it is gone; its history stays in the module change logs.
+- **The print settings surface.** It was never lost with the window: `View_Settings_Printing` is reachable
+  from the Settings Core navigation hub, saves a printer per print type, and `MainWindow` sends an operator
+  there when a print type has no printer. Nothing needed building.
+- **The Material Availability working documents.** The reference JPGs and design specs are already gone
+  from the root; only test fixtures and a module documentation image remain anywhere outside `docs/`.
+- **The LABELVIEW fallback on the Reprint pages.** Removed, together with the label-file mini route and the
+  automatic label open after queueing. Reprinting now queues, then prints from the application's own
+  layouts; the miniature item prints natively where a miniature layout exists.
+
+Validation after that pass: `dotnet build MTM_Receiving_Application.slnx` clean, and
+`dotnet test …Tests.csproj` green at **2421 passed, 0 failed, 292 skipped**.
