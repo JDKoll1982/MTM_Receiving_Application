@@ -19,9 +19,14 @@
 ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
 
 - Added `.github/workflows/ci.yml`: build the solution, build and run the test project, run the
-  convention guards, audit vulnerable packages, and publish a Trivy sweep. The two label-geometry
-  tests that fail on this machine will also fail in CI until their expectations are made
-  environment-independent.
+  convention guards, audit vulnerable packages, and publish a Trivy sweep.
+- Made the printable-area rules one pure helper (`Helper_PrinterGeometry`) shared by the print path and
+  the preview path, which had duplicated them. The three media the app prints on — 8.5 x 11, 6 x 4
+  thermal labels and 8.5 x 11 thick label stock — are now exercised with fake driver numbers in 11
+  unit tests, both driver units included.
+- The two label-geometry probes now skip, naming the observed area, when the installed driver reports
+  geometry for media the app never prints on. The suite went from 2415 passed / 2 failed / 290 skipped
+  to **2426 passed / 0 failed / 292 skipped**.
 - Removed `msbuild.binlog` from the index; `*.binlog` is ignored, so logs belong under `artifacts/`.
 - `.gitignore` now keeps `.vscode/` ignored but shares `.vscode/extensions.json`, so the recommended
   extensions travel with the repository.

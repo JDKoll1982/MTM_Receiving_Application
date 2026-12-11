@@ -93,7 +93,7 @@ The active agent host is GitHub Copilot CLI 1.0.117. It reads `.mcp.json`; VS Co
 | Central package management | Not used; no `Directory.Packages.props` |
 | SDK pinning | Not used; no `global.json` |
 | Custom MSBuild | `Directory.Build.props` (x64 default, `WindowsSdkPackageVersion` pin, two `NuGetAuditSuppress` entries) |
-| CI | No GitHub Actions workflows for build or scanning |
+| CI | `.github/workflows/ci.yml` - build, test, convention guards, vulnerability audit, Trivy sweep |
 
 ## Known tool defects
 

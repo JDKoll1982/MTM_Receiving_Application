@@ -36,16 +36,6 @@ public class Service_LabelPrinting : IService_LabelPrinting
 {
     private const string LogContext = nameof(Service_LabelPrinting);
 
-    /// <summary>Converts the printer Graphics' hundredths of an inch into millimetres.</summary>
-    private const float HundredthsOfInchToMillimeters = 25.4f / 100f;
-
-    /// <summary>
-    /// How much larger than the page an area must read before it is taken as hundredths rather than
-    /// millimetres. A hundredths clip is 3.937 times the page in millimetre terms; a millimetre clip is
-    /// always inside it, so the margin between the two is wide.
-    /// </summary>
-    private const float HundredthsOfInchSlack = 1.5f;
-
     private readonly IService_LoggingUtility _logger;
     private readonly IService_LabelPrintSettings _printSettings;
     private readonly IService_SharedPrinterCapabilities _capabilities;
@@ -578,11 +568,9 @@ public class Service_LabelPrinting : IService_LabelPrinting
     /// columns of the printed receiving label.
     /// </summary>
     /// <remarks>
-    /// A printer's <see cref="Graphics"/> usually reports its clip in hundredths of an inch even after
-    /// <see cref="Graphics.PageUnit"/> is switched — measured on the receiving printer, the clip stays at
-    /// 1066 x 816 for an 11 x 8.5 sheet. Some devices honour the switch and answer in millimetres. The
-    /// two are told apart against the page size, which is always in hundredths, so the area is converted
-    /// exactly once either way: converting twice would shrink the tag to a quarter of its size.
+    /// The unit detection lives in <see cref="Helper_PrinterGeometry"/> so the print path and the preview
+    /// path resolve the same area from the same rules, and so those rules can be exercised without a
+    /// printer installed.
     /// </remarks>
     private static RectangleF ResolvePrintableArea(PrintPageEventArgs args, Graphics graphics)
     {
@@ -591,46 +579,14 @@ public class Service_LabelPrinting : IService_LabelPrinting
         var clip = graphics.VisibleClipBounds;
         graphics.PageUnit = previousUnit;
 
-        if (IsUsable(clip))
-        {
-            return IsHundredthsOfInch(clip, args.PageBounds) ? ToMillimeters(clip) : clip;
-        }
-
         var area = args.PageSettings.PrintableArea;
 
-        return ToMillimeters(new RectangleF(0f, 0f, area.Width, area.Height));
-    }
-
-    /// <summary>
-    /// True when an area read in millimetres is really the page measured in hundredths of an inch: a
-    /// genuine millimetre clip always fits inside the page, which is 3.937 times smaller in those units.
-    /// </summary>
-    private static bool IsHundredthsOfInch(RectangleF area, Rectangle pageBounds)
-    {
-        var pageWidthMm = pageBounds.Width * HundredthsOfInchToMillimeters;
-        var pageHeightMm = pageBounds.Height * HundredthsOfInchToMillimeters;
-
-        return pageWidthMm > 0f
-            && pageHeightMm > 0f
-            && (area.Width > pageWidthMm * HundredthsOfInchSlack || area.Height > pageHeightMm * HundredthsOfInchSlack);
-    }
-
-    /// <summary>Hundredths of an inch, the printer Graphics' own unit, to millimetres.</summary>
-    private static RectangleF ToMillimeters(RectangleF hundredthsOfInch) =>
-        new(
-            hundredthsOfInch.X * HundredthsOfInchToMillimeters,
-            hundredthsOfInch.Y * HundredthsOfInchToMillimeters,
-            hundredthsOfInch.Width * HundredthsOfInchToMillimeters,
-            hundredthsOfInch.Height * HundredthsOfInchToMillimeters
+        return Helper_PrinterGeometry.ResolvePrintableArea(
+            clip,
+            args.PageBounds,
+            new SizeF(area.Width, area.Height)
         );
-
-    private static bool IsUsable(RectangleF area) =>
-        area.Width > 1f
-        && area.Height > 1f
-        && !float.IsNaN(area.Width)
-        && !float.IsNaN(area.Height)
-        && !float.IsInfinity(area.Width)
-        && !float.IsInfinity(area.Height);
+    }
 
     private sealed record PreparedJob(
         Model_PrintDocument Document,

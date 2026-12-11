@@ -44,17 +44,21 @@ Optional / Not Installed.
 | `dotnet build MTM_Receiving_Application.slnx` (after the `.editorconfig` key repair) | 0 errors, 388 warnings |
 | `dotnet build MTM_Receiving_Application.slnx` (after suppressing `CA1062`, 2026-12-10) | 0 errors, 36 warnings |
 | Test project build | 50.3 s, 0 errors, 21 warnings |
-| `dotnet test` (test project) | 2415 passed, 2 failed, 290 skipped, 7 s |
+| `dotnet test` (test project) | 2426 passed, 0 failed, 292 skipped, 6 s |
 | `dotnet list package --vulnerable --include-transitive` | No vulnerable packages (app and tests) |
 | Trivy `vuln,misconfig,secret,license` | 0 findings across 5 `deps.json` targets |
 
-The two failing tests are pre-existing label-layout assertions and are unrelated to tooling:
+Two label-geometry probes are among the 292 skips rather than failures. They compare what a printer
+driver reports against the media this application prints on (8.5 x 11, 6 x 4 thermal label, 8.5 x 11
+thick label), and this machine's default driver reports A4 geometry on a Letter page:
 
 - `PreviewPrintControllerProbeTests.Print_ShouldKeepTheLabelOnTheSheet_WhenTheLabelIsDrawnThroughThePreviewController`
 - `Service_SharedPrintPreviewLauncherTests.ShowAsync_ShouldShowTheReferenceLayout_WhenAReceivingTagIsPreviewed`
 
-Both compare measured font geometry against fixed expectations, which differs on this machine's
-display metrics.
+Each skip message names the observed area, so the reason is visible in the run. The same rules run
+deterministically with no printer installed in `Helper_PrinterGeometryTests` (11 cases across the three
+media, in both driver units). Configure a printer for one of those media and the two probes execute
+instead of skipping.
 
 ## Conflicts and interactions
 

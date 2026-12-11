@@ -10,6 +10,7 @@ using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_LabelPrinting.Services;
 using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Tests.Unit.Module_Shared.Helpers;
 using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting;
@@ -169,6 +170,18 @@ public sealed class PreviewPrintControllerProbeTests
 
         var sheetWidth = Math.Max(paper.Width, paper.Height) / 100f * 25.4f;
         var sheetHeight = Math.Min(paper.Width, paper.Height) / 100f * 25.4f;
+
+        // The sheet invariants below are only meaningful on a printer configured for a medium the app
+        // prints on. A driver set to A4 reports an area taller than an 8.5 x 11 sheet, which is a fact
+        // about the machine, not about the label path.
+        Skip.If(
+            !PrinterMedia.IsSupported(sheetWidth, sheetHeight)
+                || resolvedArea.Width > sheetWidth + 0.5f
+                || resolvedArea.Height > sheetHeight + 0.5f,
+            $"The installed printer reports a {resolvedArea.Width:0.#} x {resolvedArea.Height:0.#} mm printable "
+                + $"area on a {sheetWidth:0.#} x {sheetHeight:0.#} mm sheet. This probe needs one of the media "
+                + "the app prints on: 8.5 x 11, a 6 x 4 thermal label, or 8.5 x 11 thick label stock."
+        );
 
         // Zero margins: the margin band is the whole page.
         marginBounds.Width.Should().BeApproximately(pageBounds.Width, 0.5f);

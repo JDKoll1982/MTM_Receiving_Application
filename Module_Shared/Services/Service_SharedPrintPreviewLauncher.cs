@@ -569,7 +569,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     /// <summary>
     /// The page area the printer will actually mark, in millimetres. The printer Graphics reports its clip
     /// in hundredths of an inch on most drivers and in millimetres on some, so it is told apart against the
-    /// page size and converted exactly once.
+    /// page size and converted exactly once by <see cref="Helper_PrinterGeometry"/>.
     /// </summary>
     private static RectangleF ResolvePrintableArea(PrintPageEventArgs args, Graphics graphics)
     {
@@ -578,31 +578,14 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         var clip = graphics.VisibleClipBounds;
         graphics.PageUnit = previousUnit;
 
-        if (clip.Width > 1f && clip.Height > 1f && !float.IsNaN(clip.Width) && !float.IsNaN(clip.Height))
-        {
-            var pageWidthMm = args.PageBounds.Width * 25.4f / 100f;
-            var pageHeightMm = args.PageBounds.Height * 25.4f / 100f;
-
-            var hundredths =
-                pageWidthMm > 0f
-                && pageHeightMm > 0f
-                && (clip.Width > pageWidthMm * 1.5f || clip.Height > pageHeightMm * 1.5f);
-
-            return hundredths ? ToMillimeters(clip) : clip;
-        }
-
         var area = args.PageSettings.PrintableArea;
 
-        return ToMillimeters(new RectangleF(0f, 0f, area.Width, area.Height));
-    }
-
-    private static RectangleF ToMillimeters(RectangleF hundredthsOfInch) =>
-        new(
-            hundredthsOfInch.X * 25.4f / 100f,
-            hundredthsOfInch.Y * 25.4f / 100f,
-            hundredthsOfInch.Width * 25.4f / 100f,
-            hundredthsOfInch.Height * 25.4f / 100f
+        return Helper_PrinterGeometry.ResolvePrintableArea(
+            clip,
+            args.PageBounds,
+            new SizeF(area.Width, area.Height)
         );
+    }
 
     private int OperatorId() => _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
 

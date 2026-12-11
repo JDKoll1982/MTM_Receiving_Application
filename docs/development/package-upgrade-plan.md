@@ -124,6 +124,7 @@ dotnet test  MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csp
 dotnet list MTM_Receiving_Application.csproj package --vulnerable --include-transitive
 ```
 
-Two label-geometry tests already fail on this machine
-(`PreviewPrintControllerProbeTests`, `Service_SharedPrintPreviewLauncherTests`); treat them as known
-failures and do not read them as regressions from these upgrades.
+Two label-geometry probes skip on this machine because its default printer reports A4 geometry for a
+Letter page; see [developer-toolchain-compatibility.md](./developer-toolchain-compatibility.md). Treat
+them as known skips, not regressions from these upgrades, and do not read a skip count change as a
+failure.

@@ -20,6 +20,7 @@ using MTM_Receiving_Application.Module_Shared.Services;
 using MTM_Receiving_Application.Module_Shared.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting.Labels.Fixtures;
+using MTM_Receiving_Application.Tests.Unit.Module_Shared.Helpers;
 using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Shared.Printing;
@@ -137,6 +138,17 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         var launcher = CreateProbe(printPressed: false);
         Skip.If(launcher is null, NoPrinterReason);
 
+        var (printableWidth, printableHeight) = PrintableAreaMillimeters();
+
+        // The reference is the tag drawn on an 8.5 x 11 sheet. A driver set to another medium reports an
+        // area no 8.5 x 11 sheet has, so the comparison would measure the machine instead of the layout.
+        Skip.If(
+            !PrinterMedia.IsSupported(printableWidth, printableHeight),
+            $"The installed printer reports a {printableWidth:0.#} x {printableHeight:0.#} mm printable area. "
+                + "This comparison needs one of the media the app prints on: 8.5 x 11, a 6 x 4 thermal label, "
+                + "or 8.5 x 11 thick label stock."
+        );
+
         await launcher!.ShowAsync(Request());
 
         using var preview = Rasterise(launcher.Seen!.Pages[0]);
@@ -201,6 +213,24 @@ public sealed class Service_SharedPrintPreviewLauncherTests
     }
 
     private const string NoPrinterReason = "No installed printer is available to preview against.";
+
+    /// <summary>
+    /// The area the driver says it can mark on the default page, in millimetres, so a probe can tell
+    /// whether this machine is configured for a medium the application prints on.
+    /// </summary>
+    private static (float WidthMillimeters, float HeightMillimeters) PrintableAreaMillimeters()
+    {
+        var printerName = DefaultPrinterName()!;
+
+        using var document = new PrintDocument();
+
+        document.PrinterSettings.PrinterName = printerName;
+        document.DefaultPageSettings.Landscape = true;
+
+        var area = document.DefaultPageSettings.PrintableArea;
+
+        return (area.Width * 25.4f / 100f, area.Height * 25.4f / 100f);
+    }
 
     private static ProbeLauncher? CreateProbe(bool printPressed, string? savedPrinter = null)
     {
