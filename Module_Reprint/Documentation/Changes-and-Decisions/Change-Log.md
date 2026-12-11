@@ -5,17 +5,33 @@
 - Last Updated: 2026-12-10
 - Quick TOC:
   - Line 14: # Change Log
-  - Line 16-26: ## 2026-12-10 - The Volvo page prints its own queued tags
-  - Line 27-38: ## 2026-12-10 - The dunnage page prints its own queued tags
-  - Line 39-50: ## 2026-12-09 - Print the queued labels here, and never open a second label copy
-  - Line 51-57: ## 2026-12-07 - The queued label opens the operator's own label file
-  - Line 58-68: ## 2026-12-05 - Location, recency filters and the queued row's owner
-  - Line 69-77: ## 2026-12-04 - Batch handoff and batch-queue flow
-  - Line 78-84: ## 2026-12-01 - Private field naming
+  - Line 16-26: ## 2026-12-10 - Nothing on the Reprint pages opens LABELVIEW
+  - Line 27-39: ## 2026-12-10 - The Volvo page prints its own queued tags
+  - Line 40-51: ## 2026-12-10 - The dunnage page prints its own queued tags
+  - Line 52-63: ## 2026-12-09 - Print the queued labels here, and never open a second label copy
+  - Line 64-70: ## 2026-12-07 - The queued label opens the operator's own label file
+  - Line 71-81: ## 2026-12-05 - Location, recency filters and the queued row's owner
+  - Line 82-90: ## 2026-12-04 - Batch handoff and batch-queue flow
+  - Line 91-97: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - Nothing on the Reprint pages opens LABELVIEW
+
+- The print control on the receiving, dunnage and Volvo pages now offers only the application's own
+  layouts. The `Open the label file in LABELVIEW` fallback and the label-file `Print Mini Label` route are
+  gone, along with the two service dependencies that drove them.
+- Queueing no longer opens the label file as a second step: a reprint queues, reloads the grid and leaves
+  the operator on the page, where the print control sends the tags it just queued.
+- `Print Mini Label` still exists where a miniature layout does — receiving and dunnage — and now prints
+  from `PreviewReceivingMiniLabelsAsync` / `PreviewDunnageMiniLabelsAsync` instead of opening a file. Volvo
+  offers no miniature item because there is no Volvo miniature tag.
+- Refusals no longer send the operator to LABELVIEW for an unavailable printer; they name the reason and
+  stop there. The three LABELVIEW UI-text keys were removed with the routes that used them.
+- Tests: the control offers the miniature item on dunnage, offers neither a miniature nor any LABELVIEW
+  item on Volvo, and the constructor no longer carries a launcher or a label-path resolver.
 
 ## 2026-12-10 - The Volvo page prints its own queued tags
 
@@ -26,7 +42,7 @@
   record which operator queued it.
 - The shared queue's count is reported on its own name beside the batch and never used as a print scope
   (FR-067, FR-068).
-- Feature: `specs/020-unified-print-preview` (T109).
+- Feature: the unified print refactor (T109).
 - Tests: the page counts the shared queue, prints only the operator's rows when the queue holds a
   colleague's, refuses when the operator has nothing queued, and reports a printer refusal.
 
@@ -41,7 +57,7 @@
   recognise its own queued rows and the print control stayed unavailable after a reprint. A dunnage history
   row is identified by its load UUID and that same UUID keys the queue row it is reprinted into, so `LoadId`
   is now set to it.
-- Feature: `specs/020-unified-print-preview` (T107).
+- Feature: the unified print refactor (T107).
 - Tests: the page refuses with nothing queued, prints only its own rows when the shared queue holds another
   operator's tags, numbers a multi-tag run, and reports a tag that left the queue or a printer refusal.
 

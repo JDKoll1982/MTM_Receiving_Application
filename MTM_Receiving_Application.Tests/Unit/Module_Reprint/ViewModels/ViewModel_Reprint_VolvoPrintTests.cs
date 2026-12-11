@@ -192,8 +192,6 @@ public sealed class ViewModel_Reprint_VolvoPrintTests
             settingsCore.Object,
             sessionManager.Object,
             new Mock<IService_ReprintBatchHandoff>().Object,
-            new Mock<IService_LabelViewLauncher>().Object,
-            new Mock<IService_ReceivingLabelPathResolver>().Object,
             withLabelPrinting ? labelPrintingService.Object : null
         );
     }

@@ -35,8 +35,6 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     private readonly IService_SettingsCoreFacade _settingsCore;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_ReprintBatchHandoff _batchHandoff;
-    private readonly IService_LabelViewLauncher _labelViewLauncher;
-    private readonly IService_ReceivingLabelPathResolver _labelPathResolver;
     private Model_ReprintBatchHandoff? _batch;
     private bool _batchFallbackApplied;
     private bool _batchFallbackPending;
@@ -133,36 +131,31 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
         IService_SettingsCoreFacade settingsCore,
         IService_UserSessionManager sessionManager,
         IService_ReprintBatchHandoff batchHandoff,
-        IService_LabelViewLauncher labelViewLauncher,
-        IService_ReceivingLabelPathResolver labelPathResolver
+        bool offersMiniLabelPrint = false
     )
         : base(errorHandler, logger, notificationService)
     {
         _settingsCore = settingsCore;
         _sessionManager = sessionManager;
         _batchHandoff = batchHandoff;
-        _labelViewLauncher = labelViewLauncher;
-        _labelPathResolver = labelPathResolver;
 
-        PrintControl = new ViewModel_Shared_PrintControl(
-            PrintTypeCatalog.NormalLabelsKey,
-            SelectedBatchScopeName,
-            scopeCount: 0,
-            printAction: PrintQueuedLabelsFromApplicationAsync,
-            surfaceItems:
+        IReadOnlyList<Model_PrintControlItem>? surfaceItems = offersMiniLabelPrint
+            ?
             [
                 new Model_PrintControlItem(
                     "Print Mini Label",
                     PrintMiniLabelActionKey,
                     IsPrimaryAction: false
                 ),
-                new Model_PrintControlItem(
-                    "Open the label file in LABELVIEW",
-                    OpenLabelFileActionKey,
-                    IsPrimaryAction: false,
-                    IsFallback: true
-                ),
-            ],
+            ]
+            : null;
+
+        PrintControl = new ViewModel_Shared_PrintControl(
+            PrintTypeCatalog.NormalLabelsKey,
+            SelectedBatchScopeName,
+            scopeCount: 0,
+            printAction: PrintQueuedLabelsFromApplicationAsync,
+            surfaceItems: surfaceItems,
             surfaceAction: RunPrintControlSurfaceActionAsync
         );
 
@@ -412,9 +405,6 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
 
         QueueSummary = DescribeQueueResult(completed);
         LogBatchQueue(selectedIds.Count, completed);
-
-        // FR-053: queueing and opening the label are one interaction.
-        await OpenQueuedLabelAsync(completed);
 
         ReprintCompleted?.Invoke(this, completed);
     }
@@ -875,14 +865,11 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
         PrintControl.UpdateScope(selectedBatch);
         QueueScopeCounts = QueueScopeCounts with { SelectedBatch = selectedBatch };
         OnPropertyChanged(nameof(PrintQueuedLabelsCaption));
-        PrintLabelCommand.NotifyCanExecuteChanged();
         PrintMiniLabelCommand.NotifyCanExecuteChanged();
         PrintQueuedLabelsNativelyCommand.NotifyCanExecuteChanged();
     }
 
     private const string PrintMiniLabelActionKey = "reprint-mini-label";
-
-    private const string OpenLabelFileActionKey = "reprint-label-file";
 
     /// <summary>
     /// The action's caption: what this page just queued, named as the selected batch with its count. No
@@ -894,25 +881,29 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             : $"{SelectedBatchScopeName} ({_queuedLoadIds.Count} labels).";
 
     /// <summary>
-    /// Opens the queued labels' label file in LabelView. A copy that is already open is brought to
-    /// the front instead of starting a second one.
-    /// </summary>
-    [RelayCommand(CanExecute = nameof(CanPrintQueuedLabels))]
-    private Task PrintLabelAsync() => OpenQueuedLabelFileAsync();
-
-    /// <summary>Opens the mini label file for the same queued rows.</summary>
-    [RelayCommand(CanExecute = nameof(CanPrintQueuedLabels))]
-    private Task PrintMiniLabelAsync() => OpenQueuedMiniLabelFileAsync();
-
-    /// <summary>
-    /// Prints the queued labels from the application's own layout instead of opening LabelView, and
+    /// Prints the queued rows on the module's miniature label from the application's own layout, and
     /// reports the outcome on the page.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanPrintQueuedLabels))]
-    private async Task PrintQueuedLabelsNativelyAsync()
-    {
-        var result = await PrintQueuedLabelsFromApplicationAsync();
+    private async Task PrintMiniLabelAsync() =>
+        ReportStatus(await PrintQueuedMiniLabelsFromApplicationAsync());
 
+    /// <summary>
+    /// Prints the queued labels from the application's own layout, and reports the outcome on the page.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanPrintQueuedLabels))]
+    private async Task PrintQueuedLabelsNativelyAsync() =>
+        ReportStatus(await PrintQueuedLabelsFromApplicationAsync());
+
+    /// <summary>
+    /// A module that can draw its own miniature label overrides this. A module that cannot answers with a
+    /// refusal rather than claiming a job it never sent.
+    /// </summary>
+    /// <returns>The job's result.</returns>
+    protected virtual Task<Model_PrintJobResult> PrintQueuedMiniLabelsFromApplicationAsync() =>
+        Task.FromResult(Refused("This page has no miniature label."));
+
+    private void ReportStatus(Model_PrintJobResult result) =>
         ShowStatus(
             Helper_SharedPrintResultText.Describe(result),
             result.Outcome == Enum_PrintJobOutcome.Sent
@@ -921,7 +912,6 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
                     ? InfoBarSeverity.Informational
                     : InfoBarSeverity.Warning
         );
-    }
 
     /// <summary>
     /// Implemented by a module that can draw its own label. A module that cannot answers with a refusal
@@ -941,15 +931,9 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     /// <summary>Runs one of this page's own menu items, named by its action key.</summary>
     private async Task RunPrintControlSurfaceActionAsync(string actionKey)
     {
-        switch (actionKey)
+        if (actionKey == PrintMiniLabelActionKey)
         {
-            case PrintMiniLabelActionKey:
-                await PrintMiniLabelAsync();
-                break;
-
-            case OpenLabelFileActionKey:
-                await PrintLabelAsync();
-                break;
+            await PrintMiniLabelAsync();
         }
     }
 
@@ -968,54 +952,6 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     /// <summary>The signed-in operator's employee number, or 0 when nobody is signed in.</summary>
     protected int SignedInEmployeeNumber =>
         _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
-
-    private Task OpenQueuedLabelFileAsync() => OpenLabelFileAsync(_labelPathResolver.ResolveAsync);
-
-    private Task OpenQueuedMiniLabelFileAsync() =>
-        OpenLabelFileAsync(_labelPathResolver.ResolveMiniAsync);
-
-    /// <summary>
-    /// Opens one of the module's label files, reporting the reason instead of failing silently.
-    /// </summary>
-    private async Task OpenLabelFileAsync(Func<Task<string>> resolveLabelPath)
-    {
-        try
-        {
-            var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
-            if (string.IsNullOrWhiteSpace(executablePath))
-            {
-                await _errorHandler.HandleErrorAsync(
-                    TextOrDefault(ReprintSettingsKeys.UiText.LabelViewNotConfigured),
-                    Enum_ErrorSeverity.Warning
-                );
-                return;
-            }
-
-            var labelPath = await resolveLabelPath();
-            if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
-            {
-                await _errorHandler.HandleErrorAsync(
-                    TextOrDefault(ReprintSettingsKeys.UiText.LabelFileNotConfigured),
-                    Enum_ErrorSeverity.Warning
-                );
-                return;
-            }
-
-            var launch = await _labelViewLauncher.LaunchOrFocusLabelAsync(labelPath);
-
-            if (!launch.IsSuccess)
-            {
-                await _errorHandler.HandleErrorAsync(
-                    launch.ErrorMessage ?? TextOrDefault(ReprintSettingsKeys.UiText.LabelOpenFailed),
-                    Enum_ErrorSeverity.Warning
-                );
-            }
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError($"Opening the queued label failed: {exception.Message}");
-        }
-    }
 
     /// <summary>
     /// Keeps the print actions in step with the page's busy state, which the shared base raises.
@@ -1051,7 +987,6 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     private void NotifyPrintAvailabilityChanged()
     {
         OnPropertyChanged(nameof(CanPrintQueuedLabels));
-        PrintLabelCommand.NotifyCanExecuteChanged();
         PrintMiniLabelCommand.NotifyCanExecuteChanged();
         PrintQueuedLabelsNativelyCommand.NotifyCanExecuteChanged();
     }
@@ -1133,7 +1068,6 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
 
         QueueSummary = DescribeQueueResult(completed);
         LogBatchQueue(alreadyQueued.Count, completed);
-        await OpenQueuedLabelAsync(completed);
         ReprintCompleted?.Invoke(this, completed);
     }
 
@@ -1262,55 +1196,6 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             FormatText(ReprintSettingsKeys.UiText.SummaryAlreadyQueued, result.AlreadyQueuedCount),
             FormatText(ReprintSettingsKeys.UiText.SummaryFailed, result.FailedCount)
         );
-
-    /// <summary>
-    /// Opens the queued labels' own label file in LabelView, the step that turns "queued" into a label
-    /// on the operator's screen (FR-053). A queue that queued nothing opens nothing, and a missing
-    /// configuration is reported without undoing the queue.
-    /// </summary>
-    private async Task OpenQueuedLabelAsync(Model_ReprintBatchResult result)
-    {
-        if (result.QueuedCount == 0)
-        {
-            return;
-        }
-
-        try
-        {
-            var executablePath = await _labelViewLauncher.ResolveExecutablePathAsync();
-            if (string.IsNullOrWhiteSpace(executablePath))
-            {
-                await _errorHandler.HandleErrorAsync(
-                    TextOrDefault(ReprintSettingsKeys.UiText.LabelViewNotConfigured),
-                    Enum_ErrorSeverity.Warning
-                );
-                return;
-            }
-
-            var labelPath = await _labelPathResolver.ResolveAsync();
-            if (!_labelViewLauncher.IsLabelFilePathValid(labelPath))
-            {
-                await _errorHandler.HandleErrorAsync(
-                    TextOrDefault(ReprintSettingsKeys.UiText.LabelFileNotConfigured),
-                    Enum_ErrorSeverity.Warning
-                );
-                return;
-            }
-
-            var launch = await _labelViewLauncher.LaunchOrFocusLabelAsync(labelPath);
-            if (!launch.IsSuccess)
-            {
-                await _errorHandler.HandleErrorAsync(
-                    launch.ErrorMessage ?? TextOrDefault(ReprintSettingsKeys.UiText.LabelOpenFailed),
-                    Enum_ErrorSeverity.Warning
-                );
-            }
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError($"Opening the queued label failed: {exception.Message}");
-        }
-    }
 
     private void NotifyBatchChanged()
     {

@@ -46,7 +46,6 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
         await vm.ActivateAsync();
 
         vm.CanPrintQueuedLabels.Should().BeFalse();
-        vm.PrintLabelCommand.CanExecute(null).Should().BeFalse();
         vm.PrintQueuedLabelsNativelyCommand.CanExecute(null).Should().BeFalse();
     }
 
@@ -59,7 +58,6 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
         await QueueFirstRowAsync(vm);
 
         vm.CanPrintQueuedLabels.Should().BeTrue();
-        vm.PrintLabelCommand.CanExecute(null).Should().BeTrue();
         vm.PrintMiniLabelCommand.CanExecute(null).Should().BeTrue();
         vm.PrintQueuedLabelsNativelyCommand.CanExecute(null).Should().BeTrue();
     }
@@ -285,8 +283,6 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
             settingsCore.Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_ReprintBatchHandoff>().Object,
-            new Mock<IService_LabelViewLauncher>().Object,
-            new Mock<IService_ReceivingLabelPathResolver>().Object,
             withLabelPrinting ? labelPrintingService.Object : null
         );
     }

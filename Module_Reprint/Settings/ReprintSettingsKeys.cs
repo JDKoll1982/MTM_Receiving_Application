@@ -60,9 +60,6 @@ public static class ReprintSettingsKeys
         public const string QueuedDetailInEarlierRun = "Reprint.UiText.QueuedDetail.EarlierRun";
         public const string QueuedUnknown = "Reprint.UiText.QueuedUnknown";
         public const string Queueing = "Reprint.UiText.Queueing";
-        public const string LabelViewNotConfigured = "Reprint.UiText.LabelViewNotConfigured";
-        public const string LabelFileNotConfigured = "Reprint.UiText.LabelFileNotConfigured";
-        public const string LabelOpenFailed = "Reprint.UiText.LabelOpenFailed";
         public const string ColumnLocation = "Reprint.UiText.Column.Location";
         public const string ColumnHeatLot = "Reprint.UiText.Column.HeatLot";
         public const string DoesNotBalance = "Reprint.UiText.DoesNotBalance";
@@ -113,11 +110,6 @@ public static class ReprintSettingsKeys
             [UiText.QueuedDetailInEarlierRun] = "Queued by {0} on {1} \u00b7 earlier run",
             [UiText.QueuedUnknown] = "unknown",
             [UiText.Queueing] = "Queueing {0} label(s)\u2026",
-            [UiText.LabelViewNotConfigured] =
-                "The labels were queued, but LabelView is not configured. Open the LabelView settings to choose it.",
-            [UiText.LabelFileNotConfigured] =
-                "The labels were queued, but the receiving label file is missing. Open the LabelView settings to choose it.",
-            [UiText.LabelOpenFailed] = "The labels were queued, but the label could not be opened.",
             [UiText.ColumnLocation] = "Location",
             [UiText.ColumnHeatLot] = "Heat / Lot",
             [UiText.DoesNotBalance] = "does not balance",

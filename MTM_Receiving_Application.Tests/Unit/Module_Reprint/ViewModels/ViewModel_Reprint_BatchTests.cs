@@ -401,89 +401,6 @@ public sealed class ViewModel_Reprint_BatchTests
         viewModel.BatchBannerDetail.Should().NotContain("\u00b7 42 \u00b7");
     }
 
-    [Fact]
-    public async Task ReprintAsync_ShouldOpenTheQueuedLabel_WhenTheQueuePutAtLeastOneLabelIn()
-    {
-        var labelPath = @"C:\labels\receiving.lbl";
-        var launcher = new Mock<IService_LabelViewLauncher>();
-        launcher
-            .Setup(service => service.ResolveExecutablePathAsync())
-            .ReturnsAsync(@"C:\LabelView\LabelView.exe");
-        launcher.Setup(service => service.IsLabelFilePathValid(labelPath)).Returns(true);
-        launcher
-            .Setup(service => service.LaunchOrFocusLabelAsync(labelPath))
-            .ReturnsAsync(Model_Dao_Result_Factory.Success());
-
-        var labelPathResolver = new Mock<IService_ReceivingLabelPathResolver>();
-        labelPathResolver.Setup(service => service.ResolveAsync()).ReturnsAsync(labelPath);
-
-        var result = new Model_ReprintBatchResult();
-        result.Queued.Add("1");
-
-        var viewModel = CreateViewModel(
-            Handoff(),
-            _ => LoadResult(Rows()),
-            _ => Task.FromResult(Model_Dao_Result_Factory.Success(result)),
-            labelViewLauncher: launcher,
-            labelPathResolver: labelPathResolver
-        );
-
-        await viewModel.ActivateAsync();
-        await viewModel.ReprintCommand.ExecuteAsync(null);
-
-        launcher.Verify(service => service.LaunchOrFocusLabelAsync(labelPath), Times.Once);
-    }
-
-    [Fact]
-    public async Task ReprintAsync_ShouldOpenNothing_WhenEveryRowWasAlreadyQueued()
-    {
-        var launcher = new Mock<IService_LabelViewLauncher>();
-        var result = new Model_ReprintBatchResult();
-        result.AlreadyQueued.AddRange(["1", "2"]);
-
-        var viewModel = CreateViewModel(
-            Handoff(),
-            _ => LoadResult(Rows()),
-            _ => Task.FromResult(Model_Dao_Result_Factory.Success(result)),
-            labelViewLauncher: launcher
-        );
-
-        await viewModel.ActivateAsync();
-        await viewModel.ReprintCommand.ExecuteAsync(null);
-
-        launcher.Verify(
-            service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()),
-            Times.Never
-        );
-    }
-
-    [Fact]
-    public async Task ReprintAsync_ShouldOpenNothing_WhenNoReceivingLabelPathResolves()
-    {
-        var launcher = new Mock<IService_LabelViewLauncher>();
-        launcher
-            .Setup(service => service.ResolveExecutablePathAsync())
-            .ReturnsAsync(@"C:\LabelView\LabelView.exe");
-
-        var labelPathResolver = new Mock<IService_ReceivingLabelPathResolver>();
-        labelPathResolver.Setup(service => service.ResolveAsync()).ReturnsAsync(string.Empty);
-
-        var result = new Model_ReprintBatchResult();
-        result.Queued.Add("1");
-
-        var viewModel = CreateViewModel(
-            Handoff(),
-            _ => LoadResult(Rows()),
-            _ => Task.FromResult(Model_Dao_Result_Factory.Success(result)),
-            labelViewLauncher: launcher,
-            labelPathResolver: labelPathResolver
-        );
-
-        await viewModel.ActivateAsync();
-        await viewModel.ReprintCommand.ExecuteAsync(null);
-
-        launcher.Verify(service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()), Times.Never);
-    }
 
     [Fact]
     public async Task ReprintAsync_ShouldReportProgress_WhileTheQueueIsStillRunning()
@@ -575,9 +492,7 @@ public sealed class ViewModel_Reprint_BatchTests
         Model_ReprintBatchHandoff handoff,
         Func<Model_ReprintHistoryFilter, Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>>> load,
         Func<IReadOnlyList<string>, Task<Model_Dao_Result<Model_ReprintBatchResult>>>? reprint = null,
-        IService_LoggingUtility? logger = null,
-        Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
-        Mock<IService_ReceivingLabelPathResolver>? labelPathResolver = null
+        IService_LoggingUtility? logger = null
     )
     {
         var handoffService = new Service_ReprintBatchHandoff();
@@ -613,9 +528,7 @@ public sealed class ViewModel_Reprint_BatchTests
             reprint
                 ?? (_ =>
                     Task.FromResult(Model_Dao_Result_Factory.Success(new Model_ReprintBatchResult()))
-                ),
-            labelViewLauncher,
-            labelPathResolver
+                )
         );
     }
 
@@ -658,9 +571,7 @@ public sealed class ViewModel_Reprint_BatchTests
             IService_UserSessionManager sessionManager,
             IService_ReprintBatchHandoff batchHandoff,
             Func<Model_ReprintHistoryFilter, Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>>> load,
-            Func<IReadOnlyList<string>, Task<Model_Dao_Result<Model_ReprintBatchResult>>> reprint,
-            Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
-            Mock<IService_ReceivingLabelPathResolver>? labelPathResolver = null
+            Func<IReadOnlyList<string>, Task<Model_Dao_Result<Model_ReprintBatchResult>>> reprint
         )
             : base(
                 errorHandler,
@@ -668,9 +579,7 @@ public sealed class ViewModel_Reprint_BatchTests
                 notificationService,
                 settingsCore,
                 sessionManager,
-                batchHandoff,
-                (labelViewLauncher ?? new Mock<IService_LabelViewLauncher>()).Object,
-                (labelPathResolver ?? new Mock<IService_ReceivingLabelPathResolver>()).Object
+                batchHandoff
             )
         {
             _load = load;

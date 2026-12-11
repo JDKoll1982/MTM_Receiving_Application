@@ -145,9 +145,7 @@ public sealed class ViewModel_Reprint_ModuleBaseScopeTests
             new Mock<IService_Notification>().Object,
             settingsCore.Object,
             new Mock<IService_UserSessionManager>().Object,
-            new Mock<IService_ReprintBatchHandoff>().Object,
-            new Mock<IService_LabelViewLauncher>().Object,
-            new Mock<IService_ReceivingLabelPathResolver>().Object
+            new Mock<IService_ReprintBatchHandoff>().Object
         );
     }
 

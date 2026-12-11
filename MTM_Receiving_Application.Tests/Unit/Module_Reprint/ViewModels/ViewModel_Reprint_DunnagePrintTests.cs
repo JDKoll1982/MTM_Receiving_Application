@@ -294,8 +294,6 @@ public sealed class ViewModel_Reprint_DunnagePrintTests
             settingsCore.Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_ReprintBatchHandoff>().Object,
-            new Mock<IService_LabelViewLauncher>().Object,
-            new Mock<IService_ReceivingLabelPathResolver>().Object,
             withLabelPrinting ? labelPrintingService.Object : null
         );
     }

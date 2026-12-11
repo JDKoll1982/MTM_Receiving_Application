@@ -45,8 +45,6 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
         IService_SettingsCoreFacade settingsCore,
         IService_UserSessionManager sessionManager,
         IService_ReprintBatchHandoff batchHandoff,
-        IService_LabelViewLauncher labelViewLauncher,
-        IService_ReceivingLabelPathResolver labelPathResolver,
         IService_LabelPrinting? labelPrinting = null
     )
         : base(
@@ -56,8 +54,7 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
             settingsCore,
             sessionManager,
             batchHandoff,
-            labelViewLauncher,
-            labelPathResolver
+            offersMiniLabelPrint: true
         )
     {
         _reprintService = reprintService;
@@ -120,12 +117,20 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
     /// every operator's pending tags, so only the rows reprinted here print.
     /// </summary>
     /// <returns>The job's result; a refused job names the reason and sent nothing.</returns>
-    protected override async Task<Model_PrintJobResult> PrintQueuedLabelsFromApplicationAsync()
+    protected override Task<Model_PrintJobResult> PrintQueuedLabelsFromApplicationAsync() =>
+        PrintQueuedAsync(useMiniLabel: false);
+
+    /// <summary>Prints the tags this page just queued on the miniature dunnage tag.</summary>
+    /// <returns>The job's result; a refused job names the reason and sent nothing.</returns>
+    protected override Task<Model_PrintJobResult> PrintQueuedMiniLabelsFromApplicationAsync() =>
+        PrintQueuedAsync(useMiniLabel: true);
+
+    private async Task<Model_PrintJobResult> PrintQueuedAsync(bool useMiniLabel)
     {
         if (_labelPrinting is null)
         {
             return Refused(
-                "The application label printer is not available. Print the labels through LabelView instead."
+                "The application label printer is not available, so nothing was printed."
             );
         }
 
@@ -162,10 +167,15 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
 
             var tags = Helper_DunnageLabelContent.BuildAll(loads);
 
-            return await _labelPrinting.PreviewDunnageLabelsAsync(
-                tags,
-                GetWindowHandle?.Invoke() ?? IntPtr.Zero
-            );
+            return useMiniLabel
+                ? await _labelPrinting.PreviewDunnageMiniLabelsAsync(
+                    tags,
+                    GetWindowHandle?.Invoke() ?? IntPtr.Zero
+                )
+                : await _labelPrinting.PreviewDunnageLabelsAsync(
+                    tags,
+                    GetWindowHandle?.Invoke() ?? IntPtr.Zero
+                );
         }
         catch (Exception ex)
         {
@@ -193,7 +203,7 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
         _labelPrinting is null
             ? Task.FromResult(
                 Refused(
-                    "The application label printer is not available. Print the labels through LabelView instead."
+                    "The application label printer is not available, so the job could not be sent again."
                 )
             )
             : _labelPrinting.PrintRetainedJobAsync(IntPtr.Zero);

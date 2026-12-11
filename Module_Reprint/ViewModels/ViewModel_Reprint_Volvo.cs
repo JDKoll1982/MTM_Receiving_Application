@@ -45,8 +45,6 @@ public partial class ViewModel_Reprint_Volvo : ViewModel_Reprint_ModuleBase
         IService_SettingsCoreFacade settingsCore,
         IService_UserSessionManager sessionManager,
         IService_ReprintBatchHandoff batchHandoff,
-        IService_LabelViewLauncher labelViewLauncher,
-        IService_ReceivingLabelPathResolver labelPathResolver,
         IService_LabelPrinting? labelPrinting = null
     )
         : base(
@@ -55,9 +53,7 @@ public partial class ViewModel_Reprint_Volvo : ViewModel_Reprint_ModuleBase
             notificationService,
             settingsCore,
             sessionManager,
-            batchHandoff,
-            labelViewLauncher,
-            labelPathResolver
+            batchHandoff
         )
     {
         _reprintService = reprintService;
@@ -128,7 +124,7 @@ public partial class ViewModel_Reprint_Volvo : ViewModel_Reprint_ModuleBase
         if (_labelPrinting is null)
         {
             return Refused(
-                "The application label printer is not available. Print the labels through LabelView instead."
+                "The application label printer is not available, so nothing was printed."
             );
         }
 
@@ -195,7 +191,7 @@ public partial class ViewModel_Reprint_Volvo : ViewModel_Reprint_ModuleBase
         _labelPrinting is null
             ? Task.FromResult(
                 Refused(
-                    "The application label printer is not available. Print the labels through LabelView instead."
+                    "The application label printer is not available, so nothing was printed."
                 )
             )
             : _labelPrinting.PrintRetainedJobAsync(IntPtr.Zero);

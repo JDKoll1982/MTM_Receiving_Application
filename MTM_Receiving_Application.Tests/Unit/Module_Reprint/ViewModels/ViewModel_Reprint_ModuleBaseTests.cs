@@ -230,9 +230,7 @@ public sealed class ViewModel_Reprint_ModuleBaseTests
                 notificationService,
                 settingsCore,
                 sessionManager,
-                batchHandoff,
-                new Mock<IService_LabelViewLauncher>().Object,
-                new Mock<IService_ReceivingLabelPathResolver>().Object
+                batchHandoff
             )
         {
             _load = load;

@@ -50,8 +50,6 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
         IService_SettingsCoreFacade settingsCore,
         IService_UserSessionManager sessionManager,
         IService_ReprintBatchHandoff batchHandoff,
-        IService_LabelViewLauncher labelViewLauncher,
-        IService_ReceivingLabelPathResolver labelPathResolver,
         IService_LabelPrinting? labelPrinting = null,
         IService_InforVisual? inforVisual = null
     )
@@ -62,8 +60,7 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
             settingsCore,
             sessionManager,
             batchHandoff,
-            labelViewLauncher,
-            labelPathResolver
+            offersMiniLabelPrint: true
         )
     {
         _reprintService = reprintService;
@@ -129,12 +126,21 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
     /// <summary>
     /// Prints only the tags this page just queued, from the application's own receiving layout.
     /// </summary>
-    protected override async Task<Model_PrintJobResult> PrintQueuedLabelsFromApplicationAsync()
+    protected override Task<Model_PrintJobResult> PrintQueuedLabelsFromApplicationAsync() =>
+        PrintQueuedAsync(useMiniLabel: false);
+
+    /// <summary>
+    /// Prints the tags this page just queued on the miniature receiving label.
+    /// </summary>
+    protected override Task<Model_PrintJobResult> PrintQueuedMiniLabelsFromApplicationAsync() =>
+        PrintQueuedAsync(useMiniLabel: true);
+
+    private async Task<Model_PrintJobResult> PrintQueuedAsync(bool useMiniLabel)
     {
         if (_labelPrinting is null)
         {
             return Refused(
-                "The application label printer is not available. Print the labels through LabelView instead."
+                "The application label printer is not available, so nothing was printed."
             );
         }
 
@@ -180,7 +186,9 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
                 $"Reprint: showing {tags.Count} queued receiving label(s) from the application's own layout for printing."
             );
 
-            return await _labelPrinting.PreviewReceivingLabelsAsync(tags, OwnerWindowHandle);
+            return useMiniLabel
+                ? await _labelPrinting.PreviewReceivingMiniLabelsAsync(tags, OwnerWindowHandle)
+                : await _labelPrinting.PreviewReceivingLabelsAsync(tags, OwnerWindowHandle);
         }
         catch (Exception ex)
         {
@@ -208,7 +216,7 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
         _labelPrinting is null
             ? Task.FromResult(
                 Refused(
-                    "The application label printer is not available. Print the labels through LabelView instead."
+                    "The application label printer is not available, so the job could not be sent again."
                 )
             )
             : _labelPrinting.PrintRetainedJobAsync(IntPtr.Zero);

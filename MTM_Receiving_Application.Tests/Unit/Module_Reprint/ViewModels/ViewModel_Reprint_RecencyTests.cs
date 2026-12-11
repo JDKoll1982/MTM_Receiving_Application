@@ -467,9 +467,7 @@ public sealed class ViewModel_Reprint_RecencyTests
             new Mock<IService_Notification>().Object,
             settingsCore.Object,
             new Mock<IService_UserSessionManager>().Object,
-            handoff ?? new Service_ReprintBatchHandoff(),
-            new Mock<IService_LabelViewLauncher>().Object,
-            new Mock<IService_ReceivingLabelPathResolver>().Object
+            handoff ?? new Service_ReprintBatchHandoff()
         );
     }
 }

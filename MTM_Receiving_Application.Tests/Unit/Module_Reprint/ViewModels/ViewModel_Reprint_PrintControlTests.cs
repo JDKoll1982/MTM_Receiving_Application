@@ -22,10 +22,10 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Reprint.ViewModels;
 
 /// <summary>
 /// The dunnage and Volvo reprint pages host the one print control and name their scope, and both print
-/// their own tag from the application now that T107 and T109 have landed their layouts. The LABELVIEW path
-/// stays offered beside the native print (FR-054, FR-067).
+/// their own tag from the application. Nothing on these pages opens LABELVIEW any more: the miniature
+/// label is one of the application's own layouts, and Volvo has none.
 /// </summary>
-public sealed class ViewModel_Reprint_LabelViewScopeTests
+public sealed class ViewModel_Reprint_PrintControlTests
 {
     [Fact]
     public void PrintControl_ShouldNameTheSelectedBatch_WhenTheDunnagePageHostsIt()
@@ -46,40 +46,47 @@ public sealed class ViewModel_Reprint_LabelViewScopeTests
     }
 
     [Fact]
-    public void PrintControl_ShouldOfferTheNativePrint_WhenTheDunnagePageHasItsOwnTag()
+    public void PrintControl_ShouldOfferTheMiniaturePrint_WhenTheDunnagePageHasItsOwnTag()
     {
         var viewModel = CreateDunnage(new Mock<IService_LabelPrinting>().Object);
 
-        // The dunnage tag has an application layout from T107, so the page prints it itself.
+        // A miniature dunnage tag exists, so the page offers it beside the tag itself.
         viewModel.ShowsLabelPrintActions.Should().BeTrue();
         viewModel
             .PrintControl.MenuItems.Should()
-            .Contain(item => item.Label == "Open the label file in LABELVIEW");
+            .Contain(item => item.Label == "Print Mini Label");
+        viewModel
+            .PrintControl.MenuItems.Should()
+            .NotContain(item => item.Label.Contains("LABELVIEW", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
-    public void PrintControl_ShouldOfferTheNativePrint_WhenTheVolvoPageHasItsOwnTag()
+    public void PrintControl_ShouldOfferOnlyTheNativePrint_WhenTheVolvoPageHasItsOwnTag()
     {
         var viewModel = CreateVolvo(new Mock<IService_LabelPrinting>().Object);
 
-        // The Volvo tag has an application layout from T108, so the page prints it itself and still
-        // offers the label file beside it.
+        // The Volvo tag has an application layout, and no miniature layout, so the page offers exactly
+        // the one print action it can honour.
         viewModel.ShowsLabelPrintActions.Should().BeTrue();
         viewModel
             .PrintControl.MenuItems.Should()
-            .Contain(item => item.Label == "Open the label file in LABELVIEW");
+            .NotContain(item => item.Label.Contains("LABELVIEW", StringComparison.OrdinalIgnoreCase));
+        viewModel
+            .PrintControl.MenuItems.Should()
+            .NotContain(item => item.Label == "Print Mini Label", "Volvo has no miniature tag");
     }
 
     [Fact]
-    public void PrintControl_ShouldOfferNoNativePrint_WhenThePageHasNoLabelPrinterService()
+    public void PrintControl_ShouldOfferNoLabelFileAction_WhenThePageHasNoLabelPrinterService()
     {
         var viewModel = CreateVolvo();
 
-        // Without the printing service the page cannot claim a job it never sends.
+        // Without the printing service the page cannot claim a job it never sends, and it no longer has a
+        // label file to fall back on.
         viewModel.ShowsLabelPrintActions.Should().BeFalse();
         viewModel
             .PrintControl.MenuItems.Should()
-            .Contain(item => item.Label == "Open the label file in LABELVIEW");
+            .NotContain(item => item.Label.Contains("LABELVIEW", StringComparison.OrdinalIgnoreCase));
     }
 
     private static ViewModel_Reprint_Dunnage CreateDunnage(
@@ -99,8 +106,6 @@ public sealed class ViewModel_Reprint_LabelViewScopeTests
             SettingsCore().Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_ReprintBatchHandoff>().Object,
-            new Mock<IService_LabelViewLauncher>().Object,
-            new Mock<IService_ReceivingLabelPathResolver>().Object,
             labelPrinting
         );
     }
@@ -122,8 +127,6 @@ public sealed class ViewModel_Reprint_LabelViewScopeTests
             SettingsCore().Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_ReprintBatchHandoff>().Object,
-            new Mock<IService_LabelViewLauncher>().Object,
-            new Mock<IService_ReceivingLabelPathResolver>().Object,
             labelPrinting
         );
     }
