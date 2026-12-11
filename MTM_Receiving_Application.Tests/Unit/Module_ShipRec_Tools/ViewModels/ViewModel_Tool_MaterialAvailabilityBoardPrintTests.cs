@@ -50,44 +50,6 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardPrintTests
     }
 
     [Fact]
-    public void FormatTransactionSheetForPrintAsync_ShouldReadInPortrait_WhenTheSheetLeavesSixWriteInLines()
-    {
-        // Two columns and six write-in lines per part, so the form reads upright on the clipboard the
-        // operator carries. A saved setup still wins (FR-007).
-        var sheet = MTM_Receiving_Application.Module_ShipRec_Tools.Helpers.Helper_Tool_MaterialAvailabilityPrintDocument.CreateTransactionSheet(
-            [Card()],
-            "TEST-LOC-1",
-            null,
-            "today",
-            card => card.SearchLocationId
-        );
-
-        sheet.PreferLandscape.Should().BeNull("the sheet reads upright and leaves the setup alone");
-
-        var grid = sheet.Blocks!.Last(block => block.Columns is not null);
-
-        grid.Columns!.Select(column => column.Header)
-            .Should()
-            .Equal("Location", "Qty");
-        grid.Rows!.Should().HaveCount(7, "six lines to write on and one total line");
-        grid.Rows![6][0].Should().Be("TOTAL");
-    }
-
-    [Fact]
-    public void Create_ShouldLeaveTheOrientationToThePrintType_WhenTheReportReadsFineEitherWay()
-    {
-        var report = MTM_Receiving_Application.Module_ShipRec_Tools.Helpers.Helper_Tool_MaterialAvailabilityPrintDocument.Create(
-            [Card()],
-            "Location",
-            "TEST-LOC-1",
-            "002",
-            "30"
-        );
-
-        report.PreferLandscape.Should().BeNull("a document that does not care leaves the default alone");
-    }
-
-    [Fact]
     public async Task PrintAsync_ShouldHandATableDocumentToTheLauncher_WhenTheIncomingDialogPrints()
     {
         var before = HtmlFilesInTemp();

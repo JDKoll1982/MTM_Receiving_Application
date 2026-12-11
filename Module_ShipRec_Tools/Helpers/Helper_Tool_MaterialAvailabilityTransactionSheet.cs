@@ -34,112 +34,6 @@ public static class Helper_Tool_MaterialAvailabilityTransactionSheet
     /// <summary>How many destination lines one card leaves for handwriting.</summary>
     private const int WriteInRows = 6;
 
-    private const float LocationColumnMm = 136f;
-
-    private const float QuantityColumnMm = 60f;
-
-    /// <summary>
-    /// Builds the transaction sheet for the parts the board is showing.
-    /// </summary>
-    /// <param name="cards">The parts on the board, one card each.</param>
-    /// <param name="warehouseLocation">The staging location the sheet is for, for example <c>RECV</c>.</param>
-    /// <param name="skidsOrPackages">How many skids or packages each part received, when the count is known.</param>
-    /// <param name="receiptDateRange">The receipt dates the counts cover.</param>
-    /// <returns>The document, ready for the preview.</returns>
-    /// <exception cref="ArgumentNullException">The card list is missing.</exception>
-    public static Model_PrintDocument Create(
-        IReadOnlyList<Model_Tool_MaterialAvailabilityCard> cards,
-        string warehouseLocation,
-        IReadOnlyDictionary<string, int>? skidsOrPackages,
-        string receiptDateRange
-    )
-    {
-        ArgumentNullException.ThrowIfNull(cards);
-
-        var blocks = new List<Model_PrintBlock>
-        {
-            new(Enum_PrintBlockKind.Text, Text: SheetTitle, Style: Enum_PrintTextStyle.Title),
-            new(
-                Enum_PrintBlockKind.Text,
-                Text:
-                    $"Warehouse Location: {Value(warehouseLocation)}"
-                    + $" | Receipt Date Range: {Value(receiptDateRange)}",
-                Style: Enum_PrintTextStyle.Subtitle
-            ),
-        };
-
-        if (cards.Count == 0)
-        {
-            blocks.Add(
-                new Model_PrintBlock(
-                    Enum_PrintBlockKind.Text,
-                    Text: "Nothing was received in this location for these dates."
-                )
-            );
-        }
-
-        foreach (var card in cards.OrderBy(item => item.PartId, StringComparer.OrdinalIgnoreCase))
-        {
-            blocks.Add(
-                new Model_PrintBlock(
-                    Enum_PrintBlockKind.Text,
-                    Text: string.IsNullOrWhiteSpace(card.PartId) ? "Part not named" : card.PartId,
-                    Style: Enum_PrintTextStyle.Subtitle
-                )
-            );
-
-            blocks.Add(
-                new Model_PrintBlock(
-                    Enum_PrintBlockKind.Text,
-                    Text: $"Description: {Description(card)}"
-                )
-            );
-
-            blocks.Add(
-                new Model_PrintBlock(
-                    Enum_PrintBlockKind.Text,
-                    Text:
-                        $"Quantity: {Number(card.TotalPositiveQuantity)}"
-                        + $" | Skids / Pkgs: {Skids(skidsOrPackages, card.PartId)}"
-                )
-            );
-
-            blocks.Add(
-                new Model_PrintBlock(
-                    Enum_PrintBlockKind.Table,
-                    Columns:
-                    [
-                        new Model_PrintColumn("location", "Location", LocationColumnMm, false),
-                        new Model_PrintColumn("quantity", "Qty", QuantityColumnMm, true),
-                    ],
-                    Rows: WriteInGrid(),
-                    Footer: PageFooterText
-                )
-            );
-        }
-
-        return new Model_PrintDocument(
-            Enum_PrintDocumentKind.Table,
-            SheetTitle,
-            PrintTypeCatalog.NormalPrintPaperKey,
-            Blocks: blocks
-        );
-    }
-
-    private static IReadOnlyList<IReadOnlyList<string>> WriteInGrid()
-    {
-        var rows = new List<IReadOnlyList<string>>();
-
-        for (var line = 0; line < WriteInRows; line++)
-        {
-            rows.Add(["", ""]);
-        }
-
-        rows.Add(["TOTAL", ""]);
-
-        return rows;
-    }
-
     private static string Description(Model_Tool_MaterialAvailabilityCard card) =>
         string.IsNullOrWhiteSpace(card.PartDescription)
             ? "—"
@@ -151,9 +45,6 @@ public static class Helper_Tool_MaterialAvailabilityTransactionSheet
         && counts.TryGetValue(partId, out var count)
             ? count.ToString(CultureInfo.InvariantCulture)
             : "—";
-
-    private static string Value(string value) =>
-        string.IsNullOrWhiteSpace(value) ? "all" : value.Trim();
 
     private static string Number(decimal value) =>
         value.ToString("#,##0.##", CultureInfo.InvariantCulture);

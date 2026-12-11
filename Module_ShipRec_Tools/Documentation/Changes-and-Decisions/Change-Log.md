@@ -4,17 +4,33 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-10
 - Quick TOC:
-  - Line 18-32: ## 2026-12-10 - The board's printed documents page themselves
-  - Line 33-60: ## 2026-12-10 - The board's two printed documents follow their designs
-  - Line 61-80: ## 2026-12-10 - Six tools print through the one stack, and the browser hand-off is gone
-  - Line 81-86: ## 2026-12-04 - Date range flyouts on the shared control
-  - Line 87-92: ## 2026-12-01 - Private field naming
-  - Line 93-98: ## 2026-12-01 - Two async void tool activations
-  - Line 99-113: ## 2026-12-01 - Convention remediation (specs 008, 011, 012, 014, 015, 016)
+  - Line 18-31: ## 2026-12-10 - The board's unused block-document builders are retired
+  - Line 32-46: ## 2026-12-10 - The board's printed documents page themselves
+  - Line 47-74: ## 2026-12-10 - The board's two printed documents follow their designs
+  - Line 75-94: ## 2026-12-10 - Six tools print through the one stack, and the browser hand-off is gone
+  - Line 95-100: ## 2026-12-04 - Date range flyouts on the shared control
+  - Line 101-106: ## 2026-12-01 - Private field naming
+  - Line 107-112: ## 2026-12-01 - Two async void tool activations
+  - Line 113-127: ## 2026-12-01 - Convention remediation (specs 008, 011, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-10 - The board's unused block-document builders are retired
+
+- Four builders that no production path reached are gone: `Helper_Tool_MaterialAvailabilityPartDossier.Create`,
+  `Helper_Tool_MaterialAvailabilityTransactionSheet.Create`, and
+  `Helper_Tool_MaterialAvailabilityPrintDocument.Create` and `.CreateTransactionSheet`. The board prints both
+  reports as HTML through the browser; those four only ever drew the same two reports as block documents, and
+  after the browser change their only callers were tests.
+- Two helpers left behind by the same change went with them: the printer's `Table` block builder and the board
+  service's `ResolveCardLocation`, which only existed to order the retired sheet.
+- What stays is what an operator can still reach: `CreateIncomingMaterialDetails` and
+  `CreateWorkOrderDetails` still print the two detail dialogs through the application's print preview.
+- Tests: the dossier's net-position sign, its per-table totals and its empty-list sentences, and the
+  transaction sheet's portrait page and six write-in lines, are now pinned against the HTML both reports
+  actually print.
 
 ## 2026-12-10 - The board's printed documents page themselves
 
@@ -78,7 +94,7 @@
   (FormatBoardForPrintAsync, FormatIncomingMaterialForPrintAsync, FormatWorkOrderDetailsForPrintAsync)
   and the sixteen tests that described them. The board's report is built in
   Helper_Tool_MaterialAvailabilityPrintDocument, which is where the preview reads it from.
-- Feature: specs/020-unified-print-preview (T125).
+- Feature: the unified print refactor (T125).
 
 ## 2026-12-04 - Date range flyouts on the shared control
 

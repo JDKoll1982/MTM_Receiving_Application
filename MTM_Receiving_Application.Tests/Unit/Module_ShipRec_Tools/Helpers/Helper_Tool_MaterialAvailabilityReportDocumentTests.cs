@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
-using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.Helpers;
@@ -19,7 +17,7 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
     [Fact]
     public void PartDossier_ShouldStateTheNetPositionWithItsSign_WhenThePartIsShort()
     {
-        var document = Helper_Tool_MaterialAvailabilityPartDossier.Create(
+        var document = Helper_Tool_MaterialAvailabilityPartDossier.BuildDocument(
             [ShortPart()],
             "Location",
             "TEST-LOC-1",
@@ -28,23 +26,18 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
             new DateTimeOffset(2026, 12, 10, 8, 30, 0, TimeSpan.Zero)
         );
 
-        var text = Texts(document);
-
-        text.Should().Contain("Stock & Supply Report");
+        document.Should().Contain("<h1>Stock & Supply Report</h1>");
         document
-            .Blocks!.SelectMany(block => block.Rows ?? [])
             .Should()
-            .Contain(
-                row => row[0] == "NET (OH + IN − RUNS)" && row[1] == "−19",
-                "a short position is labelled with its formula and carries a true minus sign"
-            );
-        text.Should().Contain(value => value.Contains("Printed 2026-12-10 08:30"));
+            .Contain("NET (OH + IN − RUNS)", "a short position is labelled with its formula");
+        document.Should().Contain("−19", "a short position carries a true minus sign");
+        document.Should().Contain("Printed 2026-12-10 08:30");
     }
 
     [Fact]
     public void PartDossier_ShouldTotalEachTable_WhenThePartHasRows()
     {
-        var document = Helper_Tool_MaterialAvailabilityPartDossier.Create(
+        var document = Helper_Tool_MaterialAvailabilityPartDossier.BuildDocument(
             [ShortPart()],
             "Location",
             "TEST-LOC-1",
@@ -52,17 +45,15 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
             "30"
         );
 
-        var rows = document.Blocks!.SelectMany(block => block.Rows ?? []).ToList();
-
-        rows.Should().Contain(row => row[0] == "Total on hand" && row[1] == "20");
-        rows.Should().Contain(row => row[0] == "Total inbound" && row[3] == "5");
-        rows.Should().Contain(row => row[0] == "Total run demand" && row[4] == "44");
+        document.Should().Contain("Total on hand</td><td class=\"num tot\">20</td>");
+        document.Should().Contain("Total inbound</td><td class=\"num tot\">5</td>");
+        document.Should().Contain("Total run demand</td><td class=\"num tot\">44</td>");
     }
 
     [Fact]
     public void PartDossier_ShouldStandInForAnEmptyList_WhenThePartHasNothingToShow()
     {
-        var document = Helper_Tool_MaterialAvailabilityPartDossier.Create(
+        var document = Helper_Tool_MaterialAvailabilityPartDossier.BuildDocument(
             [BarePart()],
             "Location",
             "TEST-LOC-1",
@@ -70,42 +61,29 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
             "30"
         );
 
-        var text = Texts(document);
-
-        text.Should().Contain("No on-hand locations.");
-        text.Should().Contain("No open inbound supply.");
-        text.Should().Contain("No associated runs.");
-        document
-            .Blocks!.SelectMany(block => block.Rows ?? [])
-            .Should()
-            .NotContain(row => row[0] == "Total on hand", "an empty list prints no total");
+        document.Should().Contain("No on-hand locations.");
+        document.Should().Contain("No open inbound supply.");
+        document.Should().Contain("No associated runs.");
+        document.Should().NotContain("Total on hand", "an empty list prints no total");
     }
 
     [Fact]
-    public void TransactionSheet_ShouldLeaveSixWriteInLinesAndATotal_WhenTheSheetIsBuilt()
+    public void TransactionSheet_ShouldReadInPortrait_WhenTheSheetLeavesSixWriteInLines()
     {
-        var document = Helper_Tool_MaterialAvailabilityTransactionSheet.Create(
+        var document = Helper_Tool_MaterialAvailabilityTransactionSheet.BuildDocument(
             [ShortPart()],
             "RECV",
             null,
             "12/10/2026"
         );
 
-        var text = Texts(document);
-
-        text.Should().Contain("Material Availability Transaction Sheet");
-        text.Should().Contain(value => value.Contains("Warehouse Location: RECV"));
-        text.Should().Contain(value => value.Contains("Skids / Pkgs: —"), "an unknown count is never a zero");
-
-        var grid = document.Blocks!.Last(block => block.Columns is not null);
-
-        grid.Columns!.Select(column => column.Header).Should().Equal("Location", "Qty");
-        grid.Rows!.Should().HaveCount(7);
-        grid.Rows![6].Should().Equal("TOTAL", string.Empty);
+        document.Should().Contain("Material Availability Transaction Sheet");
+        document.Should().Contain("Warehouse Location: RECV");
+        document.Should().Contain("Skids / Pkgs", "the card names the count it leaves blank");
+        document.Should().Contain("@page{size:8.5in 11in", "the sheet reads upright on a clipboard");
+        document.Split("<div class=\"loc").Should().HaveCount(7, "six lines to write on");
+        document.Should().Contain("<div class=\"total\">Total</div>");
     }
-
-    private static IEnumerable<string> Texts(Model_PrintDocument document) =>
-        document.Blocks!.Select(block => block.Text ?? string.Empty);
 
     [Fact]
     public void TransactionSheet_ShouldFillOnePagePerFourCards_WhenTheSheetHoldsTwelveParts()

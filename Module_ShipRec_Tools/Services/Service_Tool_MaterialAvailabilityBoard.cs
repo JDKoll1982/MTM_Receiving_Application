@@ -1162,20 +1162,6 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
         return result.Data;
     }
 
-    /// <summary>
-    /// Location a part belongs to on the transaction sheet. Falls back to the searched location
-    /// when the card carries none, so a part-number search still produces a labelled sheet.
-    /// </summary>
-    private static string ResolveCardLocation(
-        Model_Tool_MaterialAvailabilityCard card,
-        string fallbackLocationId
-    )
-    {
-        return string.IsNullOrWhiteSpace(card.SearchLocationId)
-            ? fallbackLocationId
-            : card.SearchLocationId;
-    }
-
     private sealed record IncomingLinePresentation(
         Model_InforVisualIncomingSupplyRow Row,
         DateTime? Date,
