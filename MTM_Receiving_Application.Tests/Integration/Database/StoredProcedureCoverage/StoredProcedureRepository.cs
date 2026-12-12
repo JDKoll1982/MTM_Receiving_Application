@@ -1,5 +1,4 @@
-﻿using System.Net.Sockets;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.RegularExpressions;
 using MTM_Database_Deployment.Models;
 using MTM_Database_Deployment.Services;
@@ -153,7 +152,7 @@ internal static partial class StoredProcedureRepository
 
         foreach (var server in new[] { settings.PreferredServer, settings.FallbackServer })
         {
-            if (string.IsNullOrWhiteSpace(server) || !CanReach(server, settings.Port))
+            if (string.IsNullOrWhiteSpace(server))
             {
                 continue;
             }
@@ -164,8 +163,14 @@ internal static partial class StoredProcedureRepository
                 Port = (uint)settings.Port,
                 UserID = settings.User,
                 Password = settings.Password,
-                ConnectionTimeout = 10,
+                ConnectionTimeout = (uint)Math.Max(1, (int)s_probeTimeout.TotalSeconds),
+                Pooling = false,
             };
+
+            if (!CanAnswer(builder.ConnectionString))
+            {
+                continue;
+            }
 
             return ResolvedConnection.Available(
                 NormalizeServerConnectionString(builder.ConnectionString),
@@ -223,14 +228,29 @@ internal static partial class StoredProcedureRepository
         return File.Exists(outputPath) ? outputPath : null;
     }
 
-    private static bool CanReach(string server, int port)
+    /// <summary>
+    /// Asks a server whether it is there by connecting to it, rather than by opening a socket and
+    /// closing it again: MySQL counts a socket closed before the handshake as a connection error, and a
+    /// workstation that collects enough of them is blocked until an administrator runs <c>FLUSH HOSTS</c>.
+    /// A server that completes the handshake and then refuses (a wrong password, a blocked host, no free
+    /// connection) has still answered — it is present, and the fixture reports its reason.
+    /// </summary>
+    /// <param name="connectionString">The candidate connection string, credentials included.</param>
+    private static bool CanAnswer(string connectionString)
     {
         try
         {
-            using var client = new TcpClient();
-            return client.ConnectAsync(server, port).Wait(s_probeTimeout) && client.Connected;
+            using var connection = new MySqlConnection(connectionString);
+            connection.Open();
+
+            return true;
         }
-        catch (Exception exception) when (exception is SocketException or AggregateException)
+        catch (MySqlException exception)
+        {
+            // Number 0 is the driver's own "could not reach any host"; anything else came from a server.
+            return exception.Number != 0;
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or TimeoutException)
         {
             return false;
         }

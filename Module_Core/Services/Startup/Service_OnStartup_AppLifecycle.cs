@@ -567,13 +567,7 @@ public class Service_OnStartup_AppLifecycle : IService_OnStartup_AppLifecycle
         catch (Exception exception)
         {
             await ReportDatabaseFailureAsync(
-                $"The database server {selectedServer} did not accept a connection."
-                    + Environment.NewLine
-                    + Environment.NewLine
-                    + summary
-                    + Environment.NewLine
-                    + Environment.NewLine
-                    + "The application cannot start without the database.",
+                Helper_Database_ConnectFailure.Describe(selectedServer, summary, exception),
                 exception
             );
             return false;

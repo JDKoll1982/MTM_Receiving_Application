@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Net.Sockets;
-using System.Threading;
 using Microsoft.Extensions.Configuration;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MySql.Data.MySqlClient;
@@ -13,10 +11,19 @@ namespace MTM_Receiving_Application.Module_Core.Helpers.Database;
 /// <c>ConnectionStrings:MySql</c> when it answers, otherwise the spare server (172.16.1.104 by default).
 /// </summary>
 /// <remarks>
+/// <para>
 /// The deployment tool has always resolved its server this way, and the app now uses the same rule, so
 /// a PC that cannot see the shop server still starts instead of hanging on connect timeouts.
-/// The probe is a TCP connect with a short budget; it never proves credentials, only reachability, so a
-/// wrong password still surfaces as a sign-in failure instead of a silent retarget.
+/// </para>
+/// <para>
+/// The probe is a real connection attempt, not a bare TCP connect. MySQL counts a socket that is opened
+/// and closed before the handshake as a connection error toward <c>max_connect_errors</c> — measured on
+/// the shop server, three bare TCP probes to port 3306 moved the host's handshake-error count by three —
+/// and enough of those in a row make the server refuse the whole PC until someone runs <c>FLUSH HOSTS</c>.
+/// A completed handshake clears that count instead of adding to it. A server that answers and then
+/// refuses (a wrong password, a blocked host, no free connection) still counts as answered, so the
+/// startup check keeps reporting the real reason rather than pretending nothing is there.
+/// </para>
 /// </remarks>
 public static class Helper_Database_ServerFallback
 {
@@ -103,7 +110,9 @@ public static class Helper_Database_ServerFallback
     /// <param name="configuredConnectionString">The connection string from configuration.</param>
     /// <param name="fallbackServer">The spare host. Defaults to <see cref="DefaultFallbackServer"/>.</param>
     /// <param name="canReach">
-    /// Reachability probe, injectable for tests. Defaults to a short TCP connect.
+    /// Reachability probe, injectable for tests. Defaults to a short real connection attempt on the
+    /// credentials the connection string carries, because a bare TCP connect is what the server counts
+    /// against this PC.
     /// </param>
     /// <returns>What answered, in the order it was asked.</returns>
     public static Model_DatabaseServerResolution Resolve(
@@ -132,7 +141,9 @@ public static class Helper_Database_ServerFallback
             return new Model_DatabaseServerResolution { Attempts = attempts };
         }
 
-        var probe = canReach ?? CanReach;
+        var probe =
+            canReach
+            ?? ((server, port) => CanAnswer(builder, server, port));
         var primaryServer = builder.Server?.Trim() ?? string.Empty;
         var port = (int)builder.Port;
 
@@ -211,22 +222,57 @@ public static class Helper_Database_ServerFallback
     private static bool IsUnparsable(Exception exception) =>
         exception is ArgumentException or FormatException or MySqlException;
 
-    private static bool CanReach(string server, int port)
+    /// <summary>
+    /// Asks a host whether it is there, by trying to connect to it. A completed handshake answers yes,
+    /// and a server that completes the handshake then refuses (a wrong password, a blocked host, no free
+    /// connection) also answers yes: it is present, and the reason it refused is the startup check's to
+    /// report. A host that cannot be reached, or does not speak MySQL, answers no.
+    /// </summary>
+    /// <remarks>
+    /// The attempt is deliberately a real one rather than a TCP connect: the server counts a socket that
+    /// closes before the handshake as a connection error, and a host that collects enough of them is
+    /// blocked outright. A successful handshake clears that count.
+    /// </remarks>
+    /// <param name="template">The configured connection string, which carries the credentials.</param>
+    /// <param name="server">The host to ask.</param>
+    /// <param name="port">The port to ask on.</param>
+    private static bool CanAnswer(MySqlConnectionStringBuilder template, string server, int port)
     {
         try
         {
-            using var client = new TcpClient();
-            using var cancellation = new CancellationTokenSource(ProbeTimeoutMilliseconds);
-            client.ConnectAsync(server, port, cancellation.Token).AsTask().GetAwaiter().GetResult();
-            return client.Connected;
+            var attempt = new MySqlConnectionStringBuilder(template.ConnectionString)
+            {
+                Server = server,
+                Port = (uint)port,
+                ConnectionTimeout = (uint)Math.Max(1, ProbeTimeoutMilliseconds / 1000),
+
+                // The probe is a one-off: it must not leave a pool behind for a host the app may not use,
+                // and must not borrow a pooled connection that was opened against another server.
+                Pooling = false,
+            };
+
+            using var connection = new MySqlConnection(attempt.ConnectionString);
+            connection.Open();
+
+            return true;
         }
-        catch (Exception exception)
-            when (exception is SocketException
-                or OperationCanceledException
-                or AggregateException
-                or ArgumentException)
+        catch (MySqlException exception)
+        {
+            // Number 0 is the driver's own "could not reach any host"; anything else came from a server
+            // that answered (access denied, host blocked, too many connections, unknown database).
+            return CameFromAServer(exception.Number);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or TimeoutException)
         {
             return false;
         }
     }
+
+    /// <summary>
+    /// Whether a driver error number means a server answered. MySql.Data reports "could not reach any
+    /// host" as 0; every other number came back from a MySQL server that was there and said no.
+    /// </summary>
+    /// <param name="driverErrorNumber">The number on the driver's exception.</param>
+    /// <returns>True when a server answered, false when nothing was reached.</returns>
+    public static bool CameFromAServer(int driverErrorNumber) => driverErrorNumber != 0;
 }

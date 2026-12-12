@@ -234,6 +234,24 @@ public sealed class Helper_Database_ServerFallbackTests
         resolution.Describe().Should().NotBeNullOrWhiteSpace();
     }
 
+    [Theory]
+    [InlineData(1045, true)]  // access denied: the server answered and said no
+    [InlineData(1129, true)]  // host blocked: the server answered and refused the PC
+    [InlineData(1040, true)]  // too many connections
+    [InlineData(1049, true)]  // unknown database
+    [InlineData(0, false)]    // the driver could not reach any host at all
+    public void CameFromAServer_ShouldTellARefusalFromAnUnreachableHost_WhenTheDriverReportsANumber(
+        int driverErrorNumber,
+        bool answered)
+    {
+        // The startup probe counts a server that refuses as present, so the real reason reaches the
+        // operator; only "could not reach any host" sends the resolver on to the spare server.
+        Helper_Database_ServerFallback
+            .CameFromAServer(driverErrorNumber)
+            .Should()
+            .Be(answered);
+    }
+
     private static string ResolveAppSettingsPath()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
