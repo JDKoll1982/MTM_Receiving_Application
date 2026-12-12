@@ -2,6 +2,7 @@ using System;
 using System.Windows.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using MTM_Receiving_Application.Module_Shared.Helpers;
 
 namespace MTM_Receiving_Application.Module_Shared.Views.Controls;
 
@@ -62,20 +63,6 @@ public sealed partial class Control_Shared_DateRangeFlyout : UserControl
         new PropertyMetadata("End date")
     );
 
-    public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
-        nameof(Title),
-        typeof(string),
-        typeof(Control_Shared_DateRangeFlyout),
-        new PropertyMetadata(string.Empty, OnOptionalSectionChanged)
-    );
-
-    public static readonly DependencyProperty FooterTextProperty = DependencyProperty.Register(
-        nameof(FooterText),
-        typeof(string),
-        typeof(Control_Shared_DateRangeFlyout),
-        new PropertyMetadata(string.Empty, OnOptionalSectionChanged)
-    );
-
     public static readonly DependencyProperty PresetContentProperty = DependencyProperty.Register(
         nameof(PresetContent),
         typeof(object),
@@ -105,22 +92,6 @@ public sealed partial class Control_Shared_DateRangeFlyout : UserControl
             new PropertyMetadata(null)
         );
 
-    public static readonly DependencyProperty SecondaryButtonTextProperty =
-        DependencyProperty.Register(
-            nameof(SecondaryButtonText),
-            typeof(string),
-            typeof(Control_Shared_DateRangeFlyout),
-            new PropertyMetadata(string.Empty, OnOptionalSectionChanged)
-        );
-
-    public static readonly DependencyProperty SecondaryCommandProperty =
-        DependencyProperty.Register(
-            nameof(SecondaryCommand),
-            typeof(ICommand),
-            typeof(Control_Shared_DateRangeFlyout),
-            new PropertyMetadata(null)
-        );
-
     public Control_Shared_DateRangeFlyout()
     {
         InitializeComponent();
@@ -129,9 +100,6 @@ public sealed partial class Control_Shared_DateRangeFlyout : UserControl
 
     /// <summary>Raised after the apply command runs, so the hosting page can close the flyout.</summary>
     public event EventHandler? Applied;
-
-    /// <summary>Raised after the optional secondary command runs, so the hosting page can close the flyout.</summary>
-    public event EventHandler? SecondaryClicked;
 
     public DateTimeOffset? StartDate
     {
@@ -175,23 +143,10 @@ public sealed partial class Control_Shared_DateRangeFlyout : UserControl
         set => SetValue(EndPlaceholderProperty, value);
     }
 
-    /// <summary>Optional heading shown above the date row.</summary>
-    public string Title
-    {
-        get => (string)GetValue(TitleProperty);
-        set => SetValue(TitleProperty, value);
-    }
-
-    /// <summary>Optional caption shown between the presets and the apply button.</summary>
-    public string FooterText
-    {
-        get => (string)GetValue(FooterTextProperty);
-        set => SetValue(FooterTextProperty, value);
-    }
-
     /// <summary>
     /// Optional quick-range UI (a preset button row or a drop-down), hosted between the date row
-    /// and the apply button. Its content stretches with the popup.
+    /// and the apply button. Its content stretches with the popup. A page that leaves it unset gets
+    /// the five standard quick picks instead.
     /// </summary>
     public object? PresetContent
     {
@@ -217,19 +172,6 @@ public sealed partial class Control_Shared_DateRangeFlyout : UserControl
         set => SetValue(ApplyCommandParameterProperty, value);
     }
 
-    /// <summary>Optional second action beside the apply button, hidden while its text is empty.</summary>
-    public string SecondaryButtonText
-    {
-        get => (string)GetValue(SecondaryButtonTextProperty);
-        set => SetValue(SecondaryButtonTextProperty, value);
-    }
-
-    public ICommand? SecondaryCommand
-    {
-        get => (ICommand?)GetValue(SecondaryCommandProperty);
-        set => SetValue(SecondaryCommandProperty, value);
-    }
-
     private static void OnOptionalSectionChanged(
         DependencyObject dependencyObject,
         DependencyPropertyChangedEventArgs args
@@ -240,23 +182,33 @@ public sealed partial class Control_Shared_DateRangeFlyout : UserControl
 
     private void UpdateOptionalSections()
     {
-        if (TitleTextBlock is null)
+        if (StandardPresetRow is null)
         {
             return;
         }
 
-        TitleTextBlock.Visibility = IsBlank(Title) ? Visibility.Collapsed : Visibility.Visible;
-        FooterTextBlock.Visibility = IsBlank(FooterText)
-            ? Visibility.Collapsed
-            : Visibility.Visible;
-        PresetContentPresenter.Visibility =
-            PresetContent is null ? Visibility.Collapsed : Visibility.Visible;
-        SecondaryButton.Visibility = IsBlank(SecondaryButtonText)
-            ? Visibility.Collapsed
-            : Visibility.Visible;
+        var hasOwnPresets = PresetContent is not null;
+
+        PresetContentPresenter.Visibility = hasOwnPresets ? Visibility.Visible : Visibility.Collapsed;
+        StandardPresetRow.Visibility = hasOwnPresets ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private static bool IsBlank(string? value) => string.IsNullOrWhiteSpace(value);
+    /// <summary>
+    /// Fills both boxes from a quick pick. The flyout stays open, so the dates can be read before the
+    /// apply action runs — the same two-step flow on every page that hosts this flyout.
+    /// </summary>
+    private void PresetButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string preset })
+        {
+            return;
+        }
+
+        var (start, end) = Helper_DateRangePresetDates.Resolve(preset, DateTime.Today);
+
+        StartDate = start;
+        EndDate = end;
+    }
 
     private void ApplyButton_Click(object sender, RoutedEventArgs e)
     {
@@ -266,15 +218,5 @@ public sealed partial class Control_Shared_DateRangeFlyout : UserControl
         }
 
         Applied?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void SecondaryButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (SecondaryCommand is { } command && command.CanExecute(null))
-        {
-            command.Execute(null);
-        }
-
-        SecondaryClicked?.Invoke(this, EventArgs.Empty);
     }
 }

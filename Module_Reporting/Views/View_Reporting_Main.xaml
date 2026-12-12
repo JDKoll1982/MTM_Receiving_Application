@@ -66,45 +66,14 @@
                                         <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
                                             <sharedControls:Control_Shared_DateRangeFlyout
                                                 Applied="DateRangeFlyout_Applied"
-                                                ApplyButtonText="Check these dates"
                                                 ApplyCommand="{x:Bind ViewModel.CheckAvailabilityCommand}"
                                                 EndDate="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
-                                                StartDate="{x:Bind ViewModel.StartDate, Mode=TwoWay}">
-                                                <sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
-                                                    <Grid ColumnSpacing="{StaticResource SpacingSnug}">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <Button
-                                                            Grid.Column="0"
-                                                            Click="QuickRangePreset_Click"
-                                                            Content="Yesterday"
-                                                            Tag="Yesterday" />
-                                                        <Button
-                                                            Grid.Column="2"
-                                                            Click="QuickRangePreset_Click"
-                                                            Content="Today"
-                                                            Tag="Today" />
-                                                        <Button
-                                                            Grid.Column="4"
-                                                            Click="QuickRangePreset_Click"
-                                                            Content="This week"
-                                                            Tag="This Week" />
-                                                    </Grid>
-                                                </sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
-                                            </sharedControls:Control_Shared_DateRangeFlyout>
+                                                StartDate="{x:Bind ViewModel.StartDate, Mode=TwoWay}" />
                                         </Flyout>
                                     </Button.Flyout>
                                 </Button>
 
                                 <Button
-                                    Width="36"
-                                    Height="36"
-                                    Padding="0"
                                     VerticalAlignment="Center"
                                     AutomationProperties.Name="Help for this page"
                                     Background="{ThemeResource LayerFillColorDefaultBrush}"
@@ -112,8 +81,9 @@
                                     BorderThickness="1"
                                     Click="OnHelpClick"
                                     CornerRadius="4"
-                                    ToolTipService.ToolTip="What each report area includes">
-                                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
+                                    ToolTipService.ToolTip="What each report area includes"
+                                    Style="{StaticResource HelpButtonStyle}">
+                                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                                 </Button>
 
                                 <ToggleButton

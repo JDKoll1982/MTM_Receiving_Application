@@ -58,7 +58,6 @@
                         <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
                             <sharedControls:Control_Shared_DateRangeFlyout
                                 Applied="DateRangeFilter_Applied"
-                                ApplyButtonText="Apply Date Range"
                                 ApplyCommand="{x:Bind ViewModel.LoadCommand}"
                                 EndDate="{x:Bind ViewModel.ToDate, Mode=TwoWay}"
                                 EndPlaceholder="To"

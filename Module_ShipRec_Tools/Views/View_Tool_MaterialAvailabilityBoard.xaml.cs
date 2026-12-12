@@ -153,11 +153,6 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         ReceiptDateRangeFlyout?.Hide();
     }
 
-    private void ReceiptDateRange_SecondaryClicked(object? sender, EventArgs e)
-    {
-        ReceiptDateRangeFlyout?.Hide();
-    }
-
     /// <summary>Formats a Start/Stop range box with the shared warehouse-location rule.</summary>
     private void RangeBox_LostFocus(object sender, RoutedEventArgs e)
     {

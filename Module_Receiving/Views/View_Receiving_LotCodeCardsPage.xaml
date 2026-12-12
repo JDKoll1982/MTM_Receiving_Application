@@ -83,12 +83,10 @@
                             <Flyout Placement="Bottom">
                                 <controls:Control_Shared_DateRangeFlyout
                                     Applied="OnDateRangeApplied"
-                                    ApplyButtonText="Apply Date Range"
                                     EndDate="{x:Bind ViewModel.ReportToDate, Mode=TwoWay}"
                                     EndPlaceholder="To"
                                     StartDate="{x:Bind ViewModel.ReportFromDate, Mode=TwoWay}"
-                                    StartPlaceholder="From"
-                                    Title="Report dates" />
+                                    StartPlaceholder="From" />
                             </Flyout>
                         </Button.Flyout>
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">

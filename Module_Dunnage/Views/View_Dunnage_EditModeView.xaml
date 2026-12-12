@@ -142,53 +142,11 @@
                             <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
                                 <sharedControls:Control_Shared_DateRangeFlyout
                                     Applied="DateRangeFilter_Applied"
-                                    ApplyButtonText="Apply Date Range"
                                     ApplyCommand="{x:Bind ViewModel.SearchByDateCommand}"
                                     EndDate="{x:Bind ViewModel.ToDate, Mode=TwoWay}"
                                     EndPlaceholder="{x:Bind ViewModel.GetPlaceholder('Field.EndDate'), Mode=OneWay}"
                                     StartDate="{x:Bind ViewModel.FromDate, Mode=TwoWay}"
-                                    StartPlaceholder="{x:Bind ViewModel.GetPlaceholder('Field.StartDate'), Mode=OneWay}">
-                                    <!--  Quick date presets (nested flyout)  -->
-                                    <sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
-                                        <DropDownButton
-                                            HorizontalAlignment="Stretch"
-                                            Background="{x:Bind ViewModel.DateRangeButtonBackground, Mode=OneWay}"
-                                            ToolTipService.ToolTip="Choose a quick date range">
-                                            <TextBlock
-                                                HorizontalAlignment="Center"
-                                                Text="{x:Bind ViewModel.ActiveDateFilterLabel, Mode=OneWay}" />
-                                            <DropDownButton.Flyout>
-                                                <MenuFlyout Placement="Bottom">
-                                                    <MenuFlyoutItem
-                                                        Click="DateFilterActionButton_Click"
-                                                        Tag="{x:Bind ViewModel.SetFilterLastWeekCommand}"
-                                                        Text="{x:Bind ViewModel.LastWeekButtonText, Mode=OneWay}" />
-                                                    <MenuFlyoutItem
-                                                        Click="DateFilterActionButton_Click"
-                                                        Tag="{x:Bind ViewModel.SetFilterTodayCommand}"
-                                                        Text="{x:Bind ViewModel.TodayButtonText, Mode=OneWay}" />
-                                                    <MenuFlyoutItem
-                                                        Click="DateFilterActionButton_Click"
-                                                        Tag="{x:Bind ViewModel.SetFilterThisWeekCommand}"
-                                                        Text="{x:Bind ViewModel.ThisWeekButtonText, Mode=OneWay}" />
-                                                    <MenuFlyoutItem
-                                                        Click="DateFilterActionButton_Click"
-                                                        Tag="{x:Bind ViewModel.SetFilterThisMonthCommand}"
-                                                        Text="{x:Bind ViewModel.ThisMonthButtonText, Mode=OneWay}" />
-                                                    <MenuFlyoutItem
-                                                        Click="DateFilterActionButton_Click"
-                                                        Tag="{x:Bind ViewModel.SetFilterThisQuarterCommand}"
-                                                        Text="{x:Bind ViewModel.ThisQuarterButtonText, Mode=OneWay}" />
-                                                    <MenuFlyoutSeparator />
-                                                    <MenuFlyoutItem
-                                                        Click="DateFilterActionButton_Click"
-                                                        Tag="{x:Bind ViewModel.SetFilterShowAllCommand}"
-                                                        Text="Show All" />
-                                                </MenuFlyout>
-                                            </DropDownButton.Flyout>
-                                        </DropDownButton>
-                                    </sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
-                                </sharedControls:Control_Shared_DateRangeFlyout>
+                                    StartPlaceholder="{x:Bind ViewModel.GetPlaceholder('Field.StartDate'), Mode=OneWay}" />
                             </Flyout>
                         </Button.Flyout>
                     </Button>

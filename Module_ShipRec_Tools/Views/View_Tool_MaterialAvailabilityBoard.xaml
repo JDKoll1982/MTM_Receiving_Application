@@ -553,7 +553,7 @@
                             IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
                         <Button
                             Grid.Column="4"
-                            ToolTipService.ToolTip="Receipt window for the skids / packages count printed on the transaction sheet">
+                            ToolTipService.ToolTip="Receipt window for the skids / packages count printed on the transaction sheet. Leave both dates empty to count today's receipts.">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                 <TextBlock Text="{x:Bind ViewModel.ReceiptDateRangeButtonLabel, Mode=OneWay}" />
@@ -562,17 +562,11 @@
                                 <Flyout x:Name="ReceiptDateRangeFlyout" Placement="Bottom">
                                     <sharedControls:Control_Shared_DateRangeFlyout
                                         Applied="ReceiptDateRange_Applied"
-                                        ApplyButtonText="Apply"
                                         ApplyCommand="{x:Bind ViewModel.ApplyReceiptDateRangeCommand}"
                                         EndDate="{x:Bind ViewModel.ReceiptsToDate, Mode=TwoWay}"
                                         EndPlaceholder="To"
-                                        FooterText="Leave both dates empty to count today's receipts."
-                                        SecondaryButtonText="Use Today"
-                                        SecondaryClicked="ReceiptDateRange_SecondaryClicked"
-                                        SecondaryCommand="{x:Bind ViewModel.ClearReceiptDateRangeCommand}"
                                         StartDate="{x:Bind ViewModel.ReceiptsFromDate, Mode=TwoWay}"
-                                        StartPlaceholder="From"
-                                        Title="Skids / packages received" />
+                                        StartPlaceholder="From" />
                                 </Flyout>
                             </Button.Flyout>
                         </Button>
@@ -618,17 +612,15 @@
                         Height="24"
                         Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
                     <Button
-                        Width="34"
-                        Height="34"
-                        Padding="0"
                         AutomationProperties.Name="Help"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         Click="OnHelpClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
+                        ToolTipService.ToolTip="Help"
+                        Style="{StaticResource HelpButtonStyle}">
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                     </Button>
                 </StackPanel>
             </Grid>

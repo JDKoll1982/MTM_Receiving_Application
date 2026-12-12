@@ -130,7 +130,6 @@
                             <Flyout Placement="Bottom" Closed="DateRangeFlyout_Closed">
                                 <controls:Control_Shared_DateRangeFlyout
                                     Applied="DateRange_Applied"
-                                    ApplyButtonText="Apply Date Range"
                                     EndDate="{x:Bind FilterTo, Mode=TwoWay}"
                                     EndPlaceholder="To"
                                     StartDate="{x:Bind FilterFrom, Mode=TwoWay}"

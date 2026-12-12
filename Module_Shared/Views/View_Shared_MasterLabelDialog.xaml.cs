@@ -48,7 +48,8 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             string?,
             Task<IReadOnlyList<Model_MasterLabelSourceRow>>
         >? historyLoader = null,
-        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null
+        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null,
+        Func<Task<IReadOnlySet<string>?>>? weldedPartsLoader = null
     )
     {
         await ViewModel.InitializeAsync(
@@ -58,7 +59,8 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             rows,
             masterLabelPath,
             historyLoader,
-            partSuggestionLoader
+            partSuggestionLoader,
+            weldedPartsLoader
         );
     }
 
@@ -74,7 +76,8 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             string?,
             Task<IReadOnlyList<Model_MasterLabelSourceRow>>
         >? historyLoader = null,
-        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null
+        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null,
+        Func<Task<IReadOnlySet<string>?>>? weldedPartsLoader = null
     )
     {
         await InitializeAsync(
@@ -84,7 +87,8 @@ public sealed partial class View_Shared_MasterLabelDialog : DevWinUI.WindowedCon
             rows,
             masterLabelPath,
             historyLoader,
-            partSuggestionLoader
+            partSuggestionLoader,
+            weldedPartsLoader
         );
         await base.ShowAsync();
     }

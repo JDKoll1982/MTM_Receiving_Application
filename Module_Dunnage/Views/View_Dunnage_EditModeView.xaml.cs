@@ -71,20 +71,6 @@ public sealed partial class View_Dunnage_EditModeView : UserControl
     }
 
     // ------------------------------------------------------------------ date range flyout
-    /// <summary>Executes the command attached to a flyout button's Tag, then closes the flyout.</summary>
-    private void DateFilterActionButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (
-            sender is FrameworkElement { Tag: System.Windows.Input.ICommand command }
-            && command.CanExecute(null)
-        )
-        {
-            command.Execute(null);
-        }
-
-        DateRangeFlyout?.Hide();
-    }
-
     private void DateRangeFilter_Applied(object? sender, EventArgs e)
     {
         DateRangeFlyout?.Hide();

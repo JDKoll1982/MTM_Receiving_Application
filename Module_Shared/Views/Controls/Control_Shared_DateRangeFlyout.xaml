@@ -5,16 +5,14 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     x:Name="Root"
-    MinWidth="360">
+    MinWidth="440">
 
+    <!--
+        The one date-range flyout in the app: labelled start and end boxes, a row of quick picks spread
+        edge to edge, and the apply action across the full width. A page whose quick picks are richer
+        than the five offered here replaces that row through PresetContent; nothing else varies.
+    -->
     <StackPanel Padding="8" Spacing="{StaticResource SpacingDefault}">
-        <TextBlock
-            x:Name="TitleTextBlock"
-            Style="{StaticResource BodyStrongTextBlockStyle}"
-            Text="{x:Bind Title, Mode=OneWay}"
-            TextWrapping="Wrap"
-            Visibility="Collapsed" />
-
         <local:Control_Shared_DateRangeRow
             ConnectorText="{x:Bind ConnectorText, Mode=OneWay}"
             EndDate="{x:Bind EndDate, Mode=TwoWay}"
@@ -31,34 +29,51 @@
             Content="{x:Bind PresetContent, Mode=OneWay}"
             Visibility="Collapsed" />
 
-        <TextBlock
-            x:Name="FooterTextBlock"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Style="{StaticResource CaptionTextBlockStyle}"
-            Text="{x:Bind FooterText, Mode=OneWay}"
-            TextWrapping="Wrap"
-            Visibility="Collapsed" />
-
-        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+        <Grid x:Name="StandardPresetRow" ColumnSpacing="{StaticResource SpacingSnug}">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <Button
-                x:Name="ApplyButton"
                 Grid.Column="0"
-                HorizontalAlignment="Stretch"
-                Click="ApplyButton_Click"
-                Content="{x:Bind ApplyButtonText, Mode=OneWay}"
-                Style="{StaticResource AccentButtonStyle}" />
-
+                Click="PresetButton_Click"
+                Content="Today"
+                Tag="Today" />
             <Button
-                x:Name="SecondaryButton"
-                Grid.Column="1"
-                Click="SecondaryButton_Click"
-                Content="{x:Bind SecondaryButtonText, Mode=OneWay}"
-                Visibility="Collapsed" />
+                Grid.Column="2"
+                Click="PresetButton_Click"
+                Content="Yesterday"
+                Tag="Yesterday" />
+            <Button
+                Grid.Column="4"
+                Click="PresetButton_Click"
+                Content="Week"
+                Tag="Week" />
+            <Button
+                Grid.Column="6"
+                Click="PresetButton_Click"
+                Content="Quarter"
+                Tag="Quarter" />
+            <Button
+                Grid.Column="8"
+                Click="PresetButton_Click"
+                Content="All"
+                Tag="All" />
         </Grid>
+
+        <Button
+            x:Name="ApplyButton"
+            HorizontalAlignment="Stretch"
+            Click="ApplyButton_Click"
+            Content="{x:Bind ApplyButtonText, Mode=OneWay}"
+            Style="{StaticResource AccentButtonStyle}" />
     </StackPanel>
 </UserControl>
