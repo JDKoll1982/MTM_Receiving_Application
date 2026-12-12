@@ -27,10 +27,41 @@ public partial class ViewModel_Tool_ReceivingAnalyticsTopDays : ViewModel_Tool_B
     private bool _hasLoaded;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FromDateSelection))]
     private DateTimeOffset _fromDate = new(DateTime.Today.AddDays(-89));
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToDateSelection))]
     private DateTimeOffset _toDate = new(DateTime.Today);
+
+    /// <summary>
+    /// The start of the range as the shared date flyout holds it. The flyout can clear a box, and this
+    /// page always reads one, so a cleared box leaves the day where it was rather than throwing.
+    /// </summary>
+    public DateTimeOffset? FromDateSelection
+    {
+        get => FromDate;
+        set
+        {
+            if (value is { } chosen)
+            {
+                FromDate = chosen;
+            }
+        }
+    }
+
+    /// <summary>The end of the range as the shared date flyout holds it.</summary>
+    public DateTimeOffset? ToDateSelection
+    {
+        get => ToDate;
+        set
+        {
+            if (value is { } chosen)
+            {
+                ToDate = chosen;
+            }
+        }
+    }
 
     /// <summary>0=5, 1=10, 2=20.</summary>
     [ObservableProperty]

@@ -18,4 +18,9 @@ public sealed partial class View_Tool_ReceivingAnalyticsTopDays : UserControl
         ViewModel = viewModel;
         InitializeComponent();
     }
+
+    private void DateRangeFilter_Applied(object? sender, EventArgs e)
+    {
+        DateRangeFlyout?.Hide();
+    }
 }

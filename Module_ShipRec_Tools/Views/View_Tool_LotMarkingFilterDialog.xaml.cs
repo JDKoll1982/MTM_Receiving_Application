@@ -1,7 +1,6 @@
 using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 
@@ -50,8 +49,6 @@ public sealed partial class View_Tool_LotMarkingFilterDialog : Page
             _openingColumnVisibility[index] = ViewModel.ColumnOptions[index].IsVisible;
         }
 
-        BuildDatePresetMenu();
-
         // The first control to take focus would otherwise scroll the window to itself, opening the
         // Filter window part-way down with the date section cut off.
         Loaded += OnDialogLoaded;
@@ -61,35 +58,6 @@ public sealed partial class View_Tool_LotMarkingFilterDialog : Page
     {
         Loaded -= OnDialogLoaded;
         ContentScroll.ChangeView(null, 0, null, disableAnimation: true);
-    }
-
-    /// <summary>
-    /// Builds the quick date range menu from the shared preset list, so the choices here cannot drift
-    /// from the Date Type menu the rest of the app offers.
-    /// </summary>
-    private void BuildDatePresetMenu()
-    {
-        foreach (var preset in Helper_DateRangePresets.All)
-        {
-            var item = new MenuFlyoutItem
-            {
-                Text = preset.DisplayName,
-                Tag = preset.Key,
-            };
-
-            item.Click += OnDatePresetClick;
-            DatePresetFlyout.Items.Add(item);
-        }
-    }
-
-    private void OnDatePresetClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is MenuFlyoutItem { Tag: string presetKey })
-        {
-            ViewModel.ApplyDateRangePreset(presetKey);
-        }
-
-        DatePresetFlyout.Hide();
     }
 
     private void OnApplyClick(object sender, RoutedEventArgs e) =>

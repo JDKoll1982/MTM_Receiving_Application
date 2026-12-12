@@ -21,6 +21,11 @@ public sealed partial class View_Scanner_History : Page
         Loaded += OnLoaded;
     }
 
+    private void DateRangeFilter_Applied(object? sender, EventArgs e)
+    {
+        DateRangeFlyout?.Hide();
+    }
+
     private async void OnHelpClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
         var helpService = App.GetService<MTM_Receiving_Application.Module_Core.Contracts.Services.IService_Help>();

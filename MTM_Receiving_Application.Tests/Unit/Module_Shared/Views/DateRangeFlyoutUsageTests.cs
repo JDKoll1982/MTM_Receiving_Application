@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -48,22 +49,33 @@ public sealed class DateRangeFlyoutUsageTests
         offenders
             .Should()
             .BeEmpty("the labels, the quick picks and the apply button belong to the shared control");
-        scanned.Should().BeGreaterThanOrEqualTo(9, "every date filter in the app is scanned, so a broken scan cannot pass");
+        scanned.Should().BeGreaterThanOrEqualTo(13, "every date filter in the app is scanned, so a broken scan cannot pass");
     }
 
     [Fact]
     public void DateRangeFlyout_ShouldOfferTheFiveSharedQuickPicks_WhenTheControlIsDrawn()
     {
-        var control = File.ReadAllText(
+        var picks = File.ReadAllText(
+            Path.Combine(FindRepositoryRoot(), "Module_Shared", "Views", "Controls", "Control_Shared_DateRangePicks.xaml")
+        );
+        var flyout = File.ReadAllText(
             Path.Combine(FindRepositoryRoot(), "Module_Shared", "Views", "Controls", "Control_Shared_DateRangeFlyout.xaml")
         );
 
         foreach (var preset in new[] { "Today", "Yesterday", "Week", "Quarter", "All" })
         {
-            control.Should().Contain($"Tag=\"{preset}\"", "the quick picks are the same on every page");
+            picks.Should().Contain($"Tag=\"{preset}\"", "the quick picks are the same on every page");
         }
 
-        control
+        picks
+            .Should()
+            .Contain("Click=\"PresetButton_Click\"", "a pick fills the dates rather than applying them");
+
+        flyout
+            .Should()
+            .Contain("Control_Shared_DateRangePicks", "the flyout draws the shared row, not a copy of it");
+        flyout.Should().NotContain("Tag=\"Today\"", "a second copy of the picks would drift from the first");
+        flyout
             .Should()
             .Contain("Style=\"{StaticResource AccentButtonStyle}\"", "one apply button, across the full width");
     }
@@ -92,6 +104,35 @@ public sealed class DateRangeFlyoutUsageTests
         "\\node_modules\\",
         "\\TestResults\\",
     ];
+
+    [Fact]
+    public void DateRangeFlyout_ShouldFitInsideItsPopup_WhenTheWidthIsHeld()
+    {
+        // A FlyoutPresenter is capped at 456 by FlyoutThemeMaxWidth and spends 2 px on its border and 24 px
+        // on its content padding, so a body wider than 430 gets a horizontal scroll bar instead of a wider
+        // flyout - which is what a 440 px control did on every page that hosted it.
+        var control = File.ReadAllText(
+            Path.Combine(FindRepositoryRoot(), "Module_Shared", "Views", "Controls", "Control_Shared_DateRangeFlyout.xaml")
+        );
+
+        var minWidth = ReadWidth(control, "MinWidth");
+        var maxWidth = ReadWidth(control, "MaxWidth");
+
+        maxWidth.Should().BeLessThanOrEqualTo(430, "a wider flyout scrolls sideways");
+        minWidth.Should().BeLessThanOrEqualTo(maxWidth, "the floor cannot exceed the ceiling");
+    }
+
+    private static double ReadWidth(string xaml, string attributeName)
+    {
+        var match = Regex.Match(
+            xaml,
+            $"\\b{attributeName}=\"(?<width>[0-9]+)\"",
+            RegexOptions.CultureInvariant
+        );
+
+        match.Success.Should().BeTrue($"{attributeName} is stated on the flyout body");
+        return double.Parse(match.Groups["width"].Value, CultureInfo.InvariantCulture);
+    }
 
     private static IEnumerable<string> XamlFiles() =>
         Directory

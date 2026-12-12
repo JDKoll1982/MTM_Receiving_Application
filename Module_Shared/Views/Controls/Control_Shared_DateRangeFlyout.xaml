@@ -5,12 +5,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     x:Name="Root"
-    MinWidth="440">
+    MinWidth="400"
+    MaxWidth="416">
 
     <!--
         The one date-range flyout in the app: labelled start and end boxes, a row of quick picks spread
         edge to edge, and the apply action across the full width. A page whose quick picks are richer
         than the five offered here replaces that row through PresetContent; nothing else varies.
+
+        The width is held under 430 px on purpose. A FlyoutPresenter is capped at 456 by
+        FlyoutThemeMaxWidth and spends 2 px on its border and 24 px on its content padding, so anything
+        wider than 430 gives the popup a horizontal scroll bar instead of a wider flyout.
     -->
     <StackPanel Padding="8" Spacing="{StaticResource SpacingDefault}">
         <local:Control_Shared_DateRangeRow
@@ -29,45 +34,10 @@
             Content="{x:Bind PresetContent, Mode=OneWay}"
             Visibility="Collapsed" />
 
-        <Grid x:Name="StandardPresetRow" ColumnSpacing="{StaticResource SpacingSnug}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <Button
-                Grid.Column="0"
-                Click="PresetButton_Click"
-                Content="Today"
-                Tag="Today" />
-            <Button
-                Grid.Column="2"
-                Click="PresetButton_Click"
-                Content="Yesterday"
-                Tag="Yesterday" />
-            <Button
-                Grid.Column="4"
-                Click="PresetButton_Click"
-                Content="Week"
-                Tag="Week" />
-            <Button
-                Grid.Column="6"
-                Click="PresetButton_Click"
-                Content="Quarter"
-                Tag="Quarter" />
-            <Button
-                Grid.Column="8"
-                Click="PresetButton_Click"
-                Content="All"
-                Tag="All" />
-        </Grid>
+        <local:Control_Shared_DateRangePicks
+            x:Name="StandardPresetRow"
+            EndDate="{x:Bind EndDate, Mode=TwoWay}"
+            StartDate="{x:Bind StartDate, Mode=TwoWay}" />
 
         <Button
             x:Name="ApplyButton"

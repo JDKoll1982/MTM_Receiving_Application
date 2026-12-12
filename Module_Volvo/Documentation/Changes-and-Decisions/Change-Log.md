@@ -2,19 +2,26 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-11
 - Quick TOC:
-  - Line 18-28: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
-  - Line 30-39: ## 2026-12-10 - Print Label prints the application's own Volvo tag
-  - Line 41-45: ## 2026-12-07 - Print Master Label and Print Label
-  - Line 47-51: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
-  - Line 53-57: ## 2026-12-04 - Date range row uses the shared control
-  - Line 59-65: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
+  - Line 21-23: ## 2026-12-11 - Shipment history filters by the shared date flyout
+  - Line 25-35: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+  - Line 37-46: ## 2026-12-10 - Print Label prints the application's own Volvo tag
+  - Line 48-52: ## 2026-12-07 - Print Master Label and Print Label
+  - Line 54-58: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
+  - Line 60-64: ## 2026-12-04 - Date range row uses the shared control
+  - Line 66-72: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
+  - Line 74-78: ## 2026-12-01 - Three async void shipment members
+  - Line 80-94: ## 2026-12-01 - Convention remediation (specs 011, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
 
+## 2026-12-11 - Shipment history filters by the shared date flyout
+
+- The two date boxes on the history ribbon are one Date Range button that opens the shared flyout and applies
+  through `FilterCommand`: the same five picks and the same "Apply Date Range" as every other date filter.
 ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
 
 - The shipment page now carries **Print Saved Labels** immediately left of Print Master Label. It opens the

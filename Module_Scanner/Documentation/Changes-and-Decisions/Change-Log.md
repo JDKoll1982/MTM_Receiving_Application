@@ -4,15 +4,20 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-11
 - Quick TOC:
-  - Line 13-21: ## 2026-12-11 - Select All / Select None ticks the boxes in the location-range picker
-  - Line 23-27: ## 2026-12-01 - Private field naming
-  - Line 29-33: ## 2026-12-01 - Part-number padding read through one shared parser
-  - Line 35-47: ## 2026-12-01 - Convention remediation (specs 008, 012, 014, 015, 016)
+  - Line 17-19: ## 2026-12-11 - Scanner history filters by the shared date flyout
+  - Line 21-29: ## 2026-12-11 - Select All / Select None ticks the boxes in the location-range picker
+  - Line 31-35: ## 2026-12-01 - Private field naming
+  - Line 37-41: ## 2026-12-01 - Part-number padding read through one shared parser
+  - Line 43-55: ## 2026-12-01 - Convention remediation (specs 008, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
 
+## 2026-12-11 - Scanner history filters by the shared date flyout
+
+- The From and To boxes on the history ribbon are one Date Range button opening the shared flyout, applied
+  through `RefreshHistoryCommand`. The ribbon keeps its Status choice, refresh, clear and help.
 ## 2026-12-11 - Select All / Select None ticks the boxes in the location-range picker
 
 - The parts-by-location picker builds its rows control by control, so its check boxes had no link back from the

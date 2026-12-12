@@ -2,21 +2,27 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-11
 - Quick TOC:
-  - Line 18-31: ## 2026-12-10 - The board's unused block-document builders are retired
-  - Line 32-46: ## 2026-12-10 - The board's printed documents page themselves
-  - Line 47-74: ## 2026-12-10 - The board's two printed documents follow their designs
-  - Line 75-94: ## 2026-12-10 - Six tools print through the one stack, and the browser hand-off is gone
-  - Line 95-100: ## 2026-12-04 - Date range flyouts on the shared control
-  - Line 101-106: ## 2026-12-01 - Private field naming
-  - Line 107-112: ## 2026-12-01 - Two async void tool activations
-  - Line 113-127: ## 2026-12-01 - Convention remediation (specs 008, 011, 012, 014, 015, 016)
+  - Line 21-24: ## 2026-12-11 - Record Days and the lot filter use the shared date row
+  - Line 26-39: ## 2026-12-10 - The board's unused block-document builders are retired
+  - Line 41-55: ## 2026-12-10 - The board's printed documents page themselves
+  - Line 57-83: ## 2026-12-10 - The board's two printed documents follow their designs
+  - Line 85-103: ## 2026-12-10 - Six tools print through the one stack, and the browser hand-off is gone
+  - Line 105-109: ## 2026-12-04 - Date range flyouts on the shared control
+  - Line 111-115: ## 2026-12-01 - Private field naming
+  - Line 117-121: ## 2026-12-01 - Two async void tool activations
+  - Line 123-137: ## 2026-12-01 - Convention remediation (specs 008, 011, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
 
+## 2026-12-11 - Record Days and the lot filter use the shared date row
+
+- Receiving Analytics' Record Days page and the lot list's Filter window each had their own date boxes. Both
+  draw the shared row and the shared five picks now, so a range reads the same way everywhere. The lot window
+  keeps its own Apply button, which is the dialog's.
 ## 2026-12-10 - The board's unused block-document builders are retired
 
 - Four builders that no production path reached are gone: `Helper_Tool_MaterialAvailabilityPartDossier.Create`,

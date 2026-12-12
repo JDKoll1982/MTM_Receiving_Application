@@ -46,6 +46,11 @@ public sealed partial class View_Reprint_ModulePage : Page
         await ViewModel.ActivateAsync();
     }
 
+    private void DateRangeFilter_Applied(object? sender, EventArgs e)
+    {
+        DateRangeFlyout?.Hide();
+    }
+
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         ViewModel.BackRequested -= OnBackRequested;

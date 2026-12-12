@@ -54,11 +54,29 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <sharedControls:Control_Shared_DateRangeRow
+                <Button
+                    x:Name="DateRangeButton"
                     Grid.Column="0"
-                    MinWidth="412"
-                    EndDate="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
-                    StartDate="{x:Bind ViewModel.StartDate, Mode=TwoWay}" />
+                    Height="36"
+                    Padding="12,0"
+                    VerticalAlignment="Bottom"
+                    ToolTipService.ToolTip="Filter by date range">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
+                        <TextBlock Text="Date Range" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
+                            <sharedControls:Control_Shared_DateRangeFlyout
+                                Applied="DateRangeFilter_Applied"
+                                ApplyCommand="{x:Bind ViewModel.FilterCommand}"
+                                EndDate="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
+                                EndPlaceholder="To"
+                                StartDate="{x:Bind ViewModel.StartDate, Mode=TwoWay}"
+                                StartPlaceholder="From" />
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
 
                 <ComboBox
                     Grid.Column="1"

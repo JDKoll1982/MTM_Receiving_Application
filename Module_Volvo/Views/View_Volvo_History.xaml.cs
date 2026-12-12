@@ -16,6 +16,11 @@ public sealed partial class View_Volvo_History : Page
         InitializeComponent();
     }
 
+    private void DateRangeFilter_Applied(object? sender, System.EventArgs e)
+    {
+        DateRangeFlyout?.Hide();
+    }
+
     private async void OnHelpClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
     {
         var helpService = App.GetService<MTM_Receiving_Application.Module_Core.Contracts.Services.IService_Help>();

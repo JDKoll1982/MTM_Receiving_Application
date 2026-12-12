@@ -88,7 +88,6 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="140" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -96,64 +95,55 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <CalendarDatePicker
+            <Button
+                x:Name="DateRangeButton"
                 Grid.Column="0"
-                HorizontalAlignment="Stretch"
-                Date="{x:Bind ViewModel.StartDate, Mode=TwoWay}"
-                Header="From" />
-
-            <CalendarDatePicker
-                Grid.Column="1"
-                HorizontalAlignment="Stretch"
-                Date="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
-                Header="To" />
-
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
-                <Button Content="All" Command="{x:Bind ViewModel.LoadAllCommand}" />
-                <Button
-                    Width="34"
-                    Height="34"
-                    Padding="0"
-                    AutomationProperties.Name="More date ranges"
-                    Command="{x:Bind ViewModel.ToggleDatePresetsCommand}"
-                    ToolTipService.ToolTip="More date ranges">
-                    <FontIcon
-                        FontSize="{StaticResource FontSizeCaptionLarge}"
-                        Glyph="{x:Bind ViewModel.DatePresetsToggleGlyph, Mode=OneWay}" />
-                </Button>
-
-                <!--  Presets are collapsed by default, so defer their creation with x:Load.  -->
-                <StackPanel
-                    x:Name="DatePresetsPanel"
-                    x:Load="{x:Bind ViewModel.DatePresetsExpanded, Mode=OneWay}"
-                    Orientation="Horizontal"
-                    Spacing="8">
-                    <Button Content="Today" Command="{x:Bind ViewModel.LoadTodayCommand}" />
-                    <Button Content="Yesterday" Command="{x:Bind ViewModel.LoadYesterdayCommand}" />
-                    <Button Content="Week" Command="{x:Bind ViewModel.LoadThisWeekCommand}" />
-                    <Button Content="Month" Command="{x:Bind ViewModel.LoadThisMonthCommand}" />
-                    <Button Content="Quarter" Command="{x:Bind ViewModel.LoadThisQuarterCommand}" />
+                Height="40"
+                Padding="12,0"
+                VerticalAlignment="Bottom"
+                AutomationProperties.Name="Choose the days the history covers"
+                ToolTipService.ToolTip="Filter by date range">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
+                    <TextBlock Text="Date Range" />
                 </StackPanel>
+                <Button.Flyout>
+                    <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
+                        <controls:Control_Shared_DateRangeFlyout
+                            Applied="DateRangeFilter_Applied"
+                            ApplyCommand="{x:Bind ViewModel.ReloadCommand}"
+                            EndDate="{x:Bind ViewModel.EndDate, Mode=TwoWay}"
+                            EndPlaceholder="To"
+                            StartDate="{x:Bind ViewModel.StartDate, Mode=TwoWay}"
+                            StartPlaceholder="From" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+
+            <StackPanel
+                Grid.Column="1"
+                VerticalAlignment="Bottom"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button Content="All" Command="{x:Bind ViewModel.LoadAllCommand}" />
 
                 <!--  Recency presets cut on the time each history record was written (FR-050).  -->
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button
-                        MinHeight="40"
-                        AutomationProperties.Name="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}"
-                        Command="{x:Bind ViewModel.LoadRecent24HoursCommand}"
-                        Content="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}" />
-                    <Button
-                        MinHeight="40"
-                        AutomationProperties.Name="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}"
-                        Command="{x:Bind ViewModel.LoadRecent7DaysCommand}"
-                        Content="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}" />
-                </StackPanel>
+                <Button
+                    MinHeight="40"
+                    AutomationProperties.Name="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.LoadRecent24HoursCommand}"
+                    Content="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}" />
+                <Button
+                    MinHeight="40"
+                    AutomationProperties.Name="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}"
+                    Command="{x:Bind ViewModel.LoadRecent7DaysCommand}"
+                    Content="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}" />
             </StackPanel>
 
             <ComboBox
-                Grid.Column="3"
+                Grid.Column="2"
                 Header="Search By"
                 DisplayMemberPath="Label"
                 ItemsSource="{x:Bind ViewModel.SearchByOptions}"
@@ -161,20 +151,20 @@
 
             <TextBox
                 x:Name="SearchBox"
-                Grid.Column="4"
+                Grid.Column="3"
                 Header="Search"
                 KeyDown="SearchBox_KeyDown"
                 PlaceholderText="Type to search history... (Enter to search)"
                 Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
             <Button
-                Grid.Column="5"
+                Grid.Column="4"
                 VerticalAlignment="Bottom"
                 Command="{x:Bind ViewModel.ReloadCommand}"
                 Content="Search" />
 
             <Button
-                Grid.Column="6"
+                Grid.Column="5"
                 VerticalAlignment="Bottom"
                 AutomationProperties.Name="Pick a part to search by"
                 Click="SearchPickerButton_Click"
@@ -182,7 +172,7 @@
                 ToolTipService.ToolTip="Pick a part from the loaded history to search by" />
 
             <Button
-                Grid.Column="7"
+                Grid.Column="6"
                 VerticalAlignment="Bottom"
                 AutomationProperties.Name="Choose visible columns"
                 Command="{x:Bind ViewModel.ShowColumnChooserCommand}"

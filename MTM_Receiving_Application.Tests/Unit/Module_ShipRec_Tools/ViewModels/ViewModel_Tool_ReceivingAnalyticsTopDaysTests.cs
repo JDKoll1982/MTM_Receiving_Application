@@ -59,6 +59,31 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsTopDaysTests
     ) => new() { DayDate = day, ItemType = itemType, LoadCount = loads, LabelCount = loads * 2 };
 
     [Fact]
+    public void FromDateSelection_ShouldLeaveTheDayAlone_WhenTheFlyoutClearsTheBox()
+    {
+        // The flyout can clear a box; this page always reads a day, so the range keeps the one it had.
+        var viewModel = CreateViewModel(CreateServiceMock());
+        var kept = viewModel.FromDate;
+
+        viewModel.FromDateSelection = null;
+
+        viewModel.FromDate.Should().Be(kept);
+    }
+
+    [Fact]
+    public void ToDateSelection_ShouldFollowTheRange_WhenTheDayIsSetAnotherWay()
+    {
+        var viewModel = CreateViewModel(CreateServiceMock());
+        var raised = new List<string?>();
+        viewModel.PropertyChanged += (_, args) => raised.Add(args.PropertyName);
+
+        viewModel.ToDate = new DateTimeOffset(new DateTime(2026, 9, 30));
+
+        viewModel.ToDateSelection.Should().Be(new DateTimeOffset(new DateTime(2026, 9, 30)));
+        raised.Should().Contain(nameof(viewModel.ToDateSelection));
+    }
+
+    [Fact]
     public async Task LoadAsync_ShouldRankEachItemType_ByLoads()
     {
         var viewModel = CreateViewModel(

@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Receiving_Application.Module_ShipRec_Tools.Models"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     mc:Ignorable="d">
 
     <Page.Resources>
@@ -45,40 +46,15 @@
                             Text="A lot is listed when any of its skids was received inside this range. Leave a date empty for no limit."
                             TextWrapping="WrapWholeWords" />
 
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <CalendarDatePicker
-                                Grid.Column="0"
-                                HorizontalAlignment="Stretch"
-                                Date="{x:Bind ViewModel.FromDate, Mode=TwoWay}"
-                                PlaceholderText="First day" />
-                            <TextBlock
-                                Grid.Column="1"
-                                VerticalAlignment="Center"
-                                Text="to" />
-                            <CalendarDatePicker
-                                Grid.Column="2"
-                                HorizontalAlignment="Stretch"
-                                Date="{x:Bind ViewModel.ToDate, Mode=TwoWay}"
-                                PlaceholderText="Last day" />
-                        </Grid>
+                        <sharedControls:Control_Shared_DateRangeRow
+                            EndDate="{x:Bind ViewModel.ToDate, Mode=TwoWay}"
+                            EndPlaceholder="Last day"
+                            StartDate="{x:Bind ViewModel.FromDate, Mode=TwoWay}"
+                            StartPlaceholder="First day" />
 
-                        <DropDownButton
-                            HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="Quick date range"
-                            ToolTipService.ToolTip="Fill both dates from a quick range">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
-                                <TextBlock VerticalAlignment="Center" Text="Quick date range" />
-                            </StackPanel>
-                            <DropDownButton.Flyout>
-                                <MenuFlyout x:Name="DatePresetFlyout" Placement="Bottom" />
-                            </DropDownButton.Flyout>
-                        </DropDownButton>
+                        <sharedControls:Control_Shared_DateRangePicks
+                            EndDate="{x:Bind ViewModel.ToDate, Mode=TwoWay}"
+                            StartDate="{x:Bind ViewModel.FromDate, Mode=TwoWay}" />
                     </StackPanel>
                 </Border>
 

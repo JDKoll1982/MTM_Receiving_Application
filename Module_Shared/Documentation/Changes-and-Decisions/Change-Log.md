@@ -4,45 +4,65 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-11
   - Quick TOC:
-  - Line 46-63: ## 2026-12-11 - One date-range flyout, the same on every page
-  - Line 65-80: ## 2026-12-11 - Printing help moved into the preview, off the print buttons
-  - Line 82-94: ## 2026-12-11 - A preview opened from Print Saved Labels holds the rows, not the page behind them
-  - Line 96-116: ## 2026-12-11 - One search box instead of a filter card, and it searches every column
-  - Line 118-132: ## 2026-12-11 - Print Saved Labels can close itself once the labels are printed
-  - Line 134-148: ## 2026-12-11 - Print Saved Labels and the preview hold the window that opened them
-  - Line 150-182: ## 2026-12-11 - The preview draws its pages, and a status page says what a print is doing
-  - Line 184-199: ## 2026-12-11 - Print Saved Labels is a table, with sorting and filters
-  - Line 201-213: ## 2026-12-11 - The miniature tags pass the pre-print rules
-  - Line 215-229: ## 2026-12-11 - A master label marks a welded coil
-  - Line 231-241: ## 2026-12-10 - The print window is gone: every page prints from its own buttons
-  - Line 243-260: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
-  - Line 262-282: ## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
-  - Line 284-315: ## 2026-12-10 - The print control is a button that opens the one print window
-  - Line 317-336: ## 2026-12-09 - The print control is a window with one Close button
-  - Line 338-355: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
-  - Line 357-377: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
-  - Line 379-398: ## 2026-12-10 - The saved-label control reads like a table, not a form
-  - Line 400-419: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
-  - Line 421-435: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
-  - Line 437-453: ## 2026-12-09 - One control prints labels already saved on a label data table
-  - Line 455-476: ## 2026-12-09 - The preview shows the whole sheet, on paper
-  - Line 478-493: ## 2026-12-09 - The master label dialog filters by the shared date flyout
-  - Line 495-525: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
-  - Line 527-595: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
-  - Line 597-628: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
-  - Line 630-653: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
-  - Line 655-664: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
-  - Line 666-676: ## 2026-12-08 - Shared print stack
-  - Line 678-684: ## 2026-12-07 - Shared master label dialog
-  - Line 686-690: ## 2026-12-04 - Shared date range controls
-  - Line 692-696: ## 2026-12-01 - Private field naming
-  - Line 698-702: ## 2026-12-01 - File-scoped namespaces
-  - Line 704-709: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
-  - Line 711-725: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
+  - Line 49-55: ## 2026-12-11 - The last date filters move onto the shared flyout
+  - Line 57-65: ## 2026-12-11 - The date-range flyout no longer scrolls sideways
+  - Line 67-84: ## 2026-12-11 - One date-range flyout, the same on every page
+  - Line 86-101: ## 2026-12-11 - Printing help moved into the preview, off the print buttons
+  - Line 103-115: ## 2026-12-11 - A preview opened from Print Saved Labels holds the rows, not the page behind them
+  - Line 117-137: ## 2026-12-11 - One search box instead of a filter card, and it searches every column
+  - Line 139-153: ## 2026-12-11 - Print Saved Labels can close itself once the labels are printed
+  - Line 155-169: ## 2026-12-11 - Print Saved Labels and the preview hold the window that opened them
+  - Line 171-203: ## 2026-12-11 - The preview draws its pages, and a status page says what a print is doing
+  - Line 205-220: ## 2026-12-11 - Print Saved Labels is a table, with sorting and filters
+  - Line 222-234: ## 2026-12-11 - The miniature tags pass the pre-print rules
+  - Line 236-250: ## 2026-12-11 - A master label marks a welded coil
+  - Line 252-262: ## 2026-12-10 - The print window is gone: every page prints from its own buttons
+  - Line 264-281: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
+  - Line 283-303: ## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
+  - Line 305-336: ## 2026-12-10 - The print control is a button that opens the one print window
+  - Line 338-357: ## 2026-12-09 - The print control is a window with one Close button
+  - Line 359-376: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
+  - Line 378-398: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
+  - Line 400-419: ## 2026-12-10 - The saved-label control reads like a table, not a form
+  - Line 421-440: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
+  - Line 442-456: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
+  - Line 458-474: ## 2026-12-09 - One control prints labels already saved on a label data table
+  - Line 476-497: ## 2026-12-09 - The preview shows the whole sheet, on paper
+  - Line 499-514: ## 2026-12-09 - The master label dialog filters by the shared date flyout
+  - Line 516-546: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
+  - Line 548-616: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
+  - Line 618-649: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
+  - Line 651-674: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
+  - Line 676-685: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
+  - Line 687-697: ## 2026-12-08 - Shared print stack
+  - Line 699-705: ## 2026-12-07 - Shared master label dialog
+  - Line 707-711: ## 2026-12-04 - Shared date range controls
+  - Line 713-717: ## 2026-12-01 - Private field naming
+  - Line 719-723: ## 2026-12-01 - File-scoped namespaces
+  - Line 725-730: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
+  - Line 732-746: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-11 - The last date filters move onto the shared flyout
+
+- The five quick picks are their own control now, `Control_Shared_DateRangePicks`, so a surface that keeps its
+  own Apply button draws the same picks from the same definition instead of a menu of its own.
+- Four surfaces still showed a bare pair of date boxes. They now open the shared flyout: Volvo shipment
+  history, Scanner history, the Reprint ribbon on all three reprint pages, and Receiving Analytics' Record Days
+  page. The Reprint ribbon keeps "All" and its two recency presets, because those cut on when a row was written
+  rather than on the day it happened.
+## 2026-12-11 - The date-range flyout no longer scrolls sideways
+
+- **The shared body was wider than its own popup.** A `FlyoutPresenter` is capped at `FlyoutThemeMaxWidth`
+  (456 px) and spends 2 px on its border and 24 px on its content padding, so the body has 430 px to live in.
+  The body asked for 440 px plus its own 16 px of padding, so every page that hosted a date filter showed a
+  horizontal scroll bar under the Apply button. It is 400 to 416 px now: the five picks need 368 px, so
+  nothing is squeezed and nothing scrolls.
+- `DateRangeFlyoutUsageTests` reads both widths and fails if either passes 430, with the arithmetic written
+  beside the assertion.
 
 ## 2026-12-11 - One date-range flyout, the same on every page
 

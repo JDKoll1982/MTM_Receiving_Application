@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="MTM_Receiving_Application.Module_Shared.Views.Controls.Control_Shared_DateRangePicks"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Name="Root">
+
+    <!--
+        The five quick picks every date range offers, spread edge to edge. They live in their own control
+        so the flyout and a dialog that keeps its own Apply button draw the same row from one definition.
+    -->
+    <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <Button
+            Grid.Column="0"
+            HorizontalAlignment="Stretch"
+            Click="PresetButton_Click"
+            Content="Today"
+            Tag="Today" />
+        <Button
+            Grid.Column="2"
+            HorizontalAlignment="Stretch"
+            Click="PresetButton_Click"
+            Content="Yesterday"
+            Tag="Yesterday" />
+        <Button
+            Grid.Column="4"
+            HorizontalAlignment="Stretch"
+            Click="PresetButton_Click"
+            Content="Week"
+            Tag="Week" />
+        <Button
+            Grid.Column="6"
+            HorizontalAlignment="Stretch"
+            Click="PresetButton_Click"
+            Content="Quarter"
+            Tag="Quarter" />
+        <Button
+            Grid.Column="8"
+            HorizontalAlignment="Stretch"
+            Click="PresetButton_Click"
+            Content="All"
+            Tag="All" />
+    </Grid>
+</UserControl>

@@ -5,6 +5,7 @@
     xmlns:models="using:MTM_Receiving_Application.Module_Scanner.Models"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     mc:Ignorable="d">
 
     <Page.Resources>
@@ -37,29 +38,42 @@
             CornerRadius="8">
             <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <CalendarDatePicker
+                <Button
+                    x:Name="DateRangeButton"
                     Grid.Column="0"
-                    HorizontalAlignment="Stretch"
-                    AutomationProperties.AutomationId="ScannerHistoryFromPicker"
-                    Header="From"
-                    Date="{x:Bind ViewModel.DateFromUtc, Mode=TwoWay}" />
-                <CalendarDatePicker
-                    Grid.Column="1"
-                    HorizontalAlignment="Stretch"
-                    AutomationProperties.AutomationId="ScannerHistoryToPicker"
-                    Header="To"
-                    Date="{x:Bind ViewModel.DateToUtc, Mode=TwoWay}" />
+                    Height="34"
+                    Padding="12,0"
+                    VerticalAlignment="Bottom"
+                    AutomationProperties.AutomationId="ScannerHistoryDateRangeButton"
+                    ToolTipService.ToolTip="Filter by date range">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
+                        <TextBlock Text="Date Range" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
+                            <sharedControls:Control_Shared_DateRangeFlyout
+                                Applied="DateRangeFilter_Applied"
+                                ApplyCommand="{x:Bind ViewModel.RefreshHistoryCommand}"
+                                EndDate="{x:Bind ViewModel.DateToUtc, Mode=TwoWay}"
+                                EndPlaceholder="To"
+                                StartDate="{x:Bind ViewModel.DateFromUtc, Mode=TwoWay}"
+                                StartPlaceholder="From" />
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
                 <ComboBox
-                    Grid.Column="2"
+                    Grid.Column="1"
                     MinWidth="150"
+                    VerticalAlignment="Bottom"
                     AutomationProperties.AutomationId="ScannerHistoryStatusFilter"
                     Header="Status"
                     ItemsSource="{x:Bind ViewModel.StatusOptions, Mode=OneWay}"

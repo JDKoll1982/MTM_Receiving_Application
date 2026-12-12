@@ -2,7 +2,6 @@ using System;
 using System.Windows.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using MTM_Receiving_Application.Module_Shared.Helpers;
 
 namespace MTM_Receiving_Application.Module_Shared.Views.Controls;
 
@@ -191,23 +190,6 @@ public sealed partial class Control_Shared_DateRangeFlyout : UserControl
 
         PresetContentPresenter.Visibility = hasOwnPresets ? Visibility.Visible : Visibility.Collapsed;
         StandardPresetRow.Visibility = hasOwnPresets ? Visibility.Collapsed : Visibility.Visible;
-    }
-
-    /// <summary>
-    /// Fills both boxes from a quick pick. The flyout stays open, so the dates can be read before the
-    /// apply action runs — the same two-step flow on every page that hosts this flyout.
-    /// </summary>
-    private void PresetButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { Tag: string preset })
-        {
-            return;
-        }
-
-        var (start, end) = Helper_DateRangePresetDates.Resolve(preset, DateTime.Today);
-
-        StartDate = start;
-        EndDate = end;
     }
 
     private void ApplyButton_Click(object sender, RoutedEventArgs e)
