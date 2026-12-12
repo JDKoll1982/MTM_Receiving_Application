@@ -172,7 +172,7 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
         return string.Format(HeatLotLoadPrefixText, loadNumber);
     }
 
-    private async Task LoadHeatLotPresetFillersAsync()
+    private async Task LoadHeatLotPresetFillersAsync(string? preferredSelection = null)
     {
         try
         {
@@ -180,10 +180,10 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
                 ReceivingSettingsKeys.UiText.HeatLotPresetFillers
             );
 
-            HeatLotPresetFillers = new ObservableCollection<string>(
-                DeserializeHeatLotPresetFillers(presetFillersJson)
+            ShowPresetFillers(
+                DeserializeHeatLotPresetFillers(presetFillersJson),
+                preferredSelection
             );
-            SelectedHeatLotPresetFiller = HeatLotPresetFillers.FirstOrDefault() ?? string.Empty;
         }
         catch (Exception ex)
         {
@@ -192,11 +192,22 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
                 ex
             );
 
-            HeatLotPresetFillers = new ObservableCollection<string>(
-                GetDefaultHeatLotPresetFillers()
-            );
-            SelectedHeatLotPresetFiller = HeatLotPresetFillers.FirstOrDefault() ?? string.Empty;
+            ShowPresetFillers(GetDefaultHeatLotPresetFillers(), preferredSelection);
         }
+    }
+
+    /// <summary>
+    /// Replaces the list and picks the entry the operator had, or the first one when that entry is gone.
+    /// </summary>
+    private void ShowPresetFillers(IEnumerable<string> presets, string? preferredSelection)
+    {
+        var names = presets.ToList();
+
+        HeatLotPresetFillers = new ObservableCollection<string>(names);
+        SelectedHeatLotPresetFiller =
+            names.FirstOrDefault(name =>
+                string.Equals(name, preferredSelection, StringComparison.OrdinalIgnoreCase)
+            ) ?? names.FirstOrDefault() ?? string.Empty;
     }
 
     private void OnStepChanged(object? sender, System.EventArgs e)
@@ -221,6 +232,71 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
         }
     }
 
+    /// <summary>
+    /// Saves the name in the box as a preset everyone on this site gets. The list is one system-scoped
+    /// setting rather than a per-user one: the words the material handlers write on a heat tag are the
+    /// same for everybody, and a name added at one terminal has to be there at the next.
+    /// </summary>
+    [RelayCommand]
+    private async Task AddHeatLotPresetAsync()
+    {
+        var name = SelectedHeatLotPresetFiller?.Trim() ?? string.Empty;
+
+        if (name.Length == 0)
+        {
+            ShowStatus("Type the preset name in the box first, then add it.");
+            return;
+        }
+
+        var known = HeatLotPresetFillers.FirstOrDefault(preset =>
+            string.Equals(preset, name, StringComparison.OrdinalIgnoreCase)
+        );
+
+        if (known is not null)
+        {
+            // Already a preset: select the stored spelling instead of saving a second copy.
+            SelectedHeatLotPresetFiller = known;
+            ShowStatus($"'{known}' is already a preset.");
+            return;
+        }
+
+        try
+        {
+            var names = HeatLotPresetFillers.Append(name).ToList();
+
+            await _receivingSettings.SaveStringAsync(
+                ReceivingSettingsKeys.UiText.HeatLotPresetFillers,
+                JsonSerializer.Serialize(names)
+            );
+
+            // The save reports only that it was called, so the list is read back: what the page shows is
+            // what the next terminal will load, not what this page hoped it stored.
+            var stored = DeserializeHeatLotPresetFillers(
+                    await _receivingSettings.GetStringAsync(
+                        ReceivingSettingsKeys.UiText.HeatLotPresetFillers
+                    )
+                )
+                .ToList();
+
+            if (!stored.Any(preset => string.Equals(preset, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                _logger.LogError(
+                    $"The heat/lot preset '{name}' was not stored, so the saved list was left as it was."
+                );
+                ShowStatus($"'{name}' could not be saved as a preset.", InfoBarSeverity.Error);
+                return;
+            }
+
+            ShowPresetFillers(stored, name);
+            ShowStatus($"'{name}' was added to the preset fillers.", InfoBarSeverity.Success);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError($"Error saving the heat/lot preset '{name}': {ex.Message}", ex);
+            ShowStatus($"'{name}' could not be saved as a preset.", InfoBarSeverity.Error);
+        }
+    }
+
     public async Task OnNavigatedToAsync()
     {
         IEnumerable<Model_ReceivingLoad> sessionLoads = _workflowService.CurrentSession is null
@@ -230,6 +306,10 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
         RefreshReceiptLotMarkings(Loads);
 
         RefreshCurrentPartInfo();
+
+        // The presets are site-wide, so a name another terminal added has to be in the list when this
+        // page is entered, not only when the application started.
+        await LoadHeatLotPresetFillersAsync(SelectedHeatLotPresetFiller);
 
         await RefreshVendorVariableFieldAsync();
 

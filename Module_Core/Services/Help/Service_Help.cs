@@ -2109,6 +2109,15 @@ public class Service_Help : IService_Help
         AddHelpContent(
             new Model_HelpContent
             {
+                Key = "Tooltip.Button.AddHeatLotPreset",
+                Content =
+                    "Save the name in the box as a preset everyone uses, so it is in the list next time",
+                HelpType = Enum_HelpType.Tip,
+            }
+        );
+        AddHelpContent(
+            new Model_HelpContent
+            {
                 Key = "Tooltip.Button.RemoveSavedNonPOEntry",
                 Content = "Remove saved entry",
                 HelpType = Enum_HelpType.Tip,
