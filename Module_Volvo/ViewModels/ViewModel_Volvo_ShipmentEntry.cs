@@ -1083,7 +1083,9 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
                 "Volvo",
                 offersMiniLabel: false,
                 LoadSavedLabelRowsAsync,
-                PrintSavedLabelRowsAsync
+                PrintSavedLabelRowsAsync,
+                showLotCodeCards: null,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
             );
         }
         catch (Exception ex)
@@ -1127,7 +1129,8 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     /// <summary>Prints the ticked saved rows on the Volvo tag through the one preview.</summary>
     private async Task<Model_PrintJobResult> PrintSavedLabelRowsAsync(
         IReadOnlyList<Model_PrintSavedLabelRow> rows,
-        bool isMini
+        bool isMini,
+        IntPtr ownerWindowHandle
     )
     {
         var chosen = rows.Select(row => row.SourceRowId).ToHashSet(StringComparer.Ordinal);
@@ -1147,7 +1150,10 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
 
         return await _labelPrinting!.PreviewVolvoLabelsAsync(
             tags,
-            GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            // The saved-label window's own handle keeps the preview over the rows rather than over the page.
+            ownerWindowHandle != IntPtr.Zero
+                ? ownerWindowHandle
+                : GetWindowHandle?.Invoke() ?? IntPtr.Zero
         );
     }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -31,6 +32,12 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     /// <summary>The key the current-user filter is kept under, per operator.</summary>
     public const string CurrentOperatorOnlyKey = "PrintSavedLabels.CurrentOperatorOnly";
 
+    /// <summary>
+    /// The key the "close once the labels are printed" preference is kept under, per operator. Off by
+    /// default: an operator who printed one label may well be about to print the next.
+    /// </summary>
+    public const string CloseAfterPrintingKey = "PrintSavedLabels.CloseAfterPrinting";
+
     private readonly TaskCompletionSource _completion = new(
         TaskCreationOptions.RunContinuationsAsynchronously
     );
@@ -39,7 +46,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     private readonly IService_UserSessionManager? _sessionManager;
 
     private Func<CancellationToken, Task<IReadOnlyList<Model_PrintSavedLabelRow>>>? _loadRows;
-    private Func<IReadOnlyList<Model_PrintSavedLabelRow>, bool, Task<Model_PrintJobResult>>? _printRows;
+    private Func<IReadOnlyList<Model_PrintSavedLabelRow>, bool, IntPtr, Task<Model_PrintJobResult>>? _printRows;
 
     /// <summary>
     /// Opens the module's own lot code card window for the ticked rows. Set by a module that offers the
@@ -102,8 +109,21 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     [ObservableProperty]
     private bool _showOnlyMyLabels = true;
 
+    /// <summary>
+    /// Whether the window closes once a job has been sent and its preview has gone. Off by default and kept
+    /// per operator, so the control stays open for the next label unless this operator asked otherwise.
+    /// </summary>
+    [ObservableProperty]
+    private bool _closeAfterPrinting;
+
     /// <summary>The operator the filter keeps, or zero when nobody is signed in.</summary>
     public int OperatorEmployeeNumber { get; private set; }
+
+    /// <summary>
+    /// The window this control is shown in. A preview the control opens is made modal over this window, so
+    /// the rows cannot be re-ticked or the window navigated while the pages are being reviewed.
+    /// </summary>
+    public IntPtr OwnerWindowHandle { get; set; }
 
     /// <summary>True when there is an operator to filter by, so the switch is worth offering.</summary>
     public bool CanFilterByOperator => OperatorEmployeeNumber > 0;
@@ -131,7 +151,12 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     public string PrintMiniLabelText => "Print Mini Label";
 
     /// <summary>How many rows the list is showing, as the toolbar pill words it.</summary>
-    public string SavedRowsText => $"{Rows.Count} saved row(s)";
+    public string SavedRowsText =>
+        _allRows.Count == 0
+            ? "0 saved row(s)"
+            : Rows.Count == _allRows.Count
+                ? $"{Rows.Count} saved row(s)"
+                : $"{Rows.Count} of {_allRows.Count} saved row(s)";
 
     /// <summary>How many rows are ticked, as the toolbar pill words it.</summary>
     public string SelectedText => $"{SelectedCount} selected";
@@ -161,9 +186,39 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     /// <summary>What the lot code card action says.</summary>
     public string LotCodeCardsText => "Lot Code Cards";
 
-    /// <summary>What the operator typed into the search box, narrowing the list as it is typed.</summary>
+    /// <summary>
+    /// What the operator typed into the search box, narrowing the list as it is typed. The box searches
+    /// every column the row carries, including the ones the table does not show, so a heat lot or a part
+    /// description finds the row it belongs to.
+    /// </summary>
     [ObservableProperty]
     private string _searchText = string.Empty;
+
+    /// <summary>The column tags the table's headings carry, which is how a sort request names a column.</summary>
+    public const string LabelColumnKey = "Label";
+
+    public const string PartColumnKey = "Part";
+
+    public const string QuantityColumnKey = "Quantity";
+
+    public const string LocationColumnKey = "Location";
+
+    public const string PoNumberColumnKey = "PoNumber";
+
+    public const string OperatorColumnKey = "Operator";
+
+    public const string DayColumnKey = "Day";
+
+    /// <summary>The column the rows are sorted by, or empty while they keep the module's own order.</summary>
+    [ObservableProperty]
+    private string _sortColumn = string.Empty;
+
+    /// <summary>True when the chosen column sorts ascending.</summary>
+    [ObservableProperty]
+    private bool _sortAscending = true;
+
+    /// <summary>True when the search box is narrowing the list.</summary>
+    public bool HasActiveFilters => SearchText.Length > 0;
 
     /// <summary>Completes when the operator closes the window.</summary>
     public Task Completion => _completion.Task;
@@ -177,7 +232,10 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     /// <param name="moduleName">The module whose label data table is shown.</param>
     /// <param name="offersMiniLabel">True when the module has a miniature label to offer.</param>
     /// <param name="loadRows">Reads the rows the module has saved.</param>
-    /// <param name="printRows">Prints the chosen rows on the normal label, or the miniature one.</param>
+    /// <param name="printRows">
+    /// Prints the chosen rows on the normal label, or the miniature one. The window handle is the one this
+    /// control's window is in, so the preview it opens is modal over this window rather than the page behind.
+    /// </param>
     /// <param name="showLotCodeCards">
     /// Opens the module's lot code card window for the chosen rows, when the module offers one. The action
     /// is absent from the footer when this is <c>null</c>, so a module without lot codes shows no button.
@@ -187,7 +245,12 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         string moduleName,
         bool offersMiniLabel,
         Func<CancellationToken, Task<IReadOnlyList<Model_PrintSavedLabelRow>>> loadRows,
-        Func<IReadOnlyList<Model_PrintSavedLabelRow>, bool, Task<Model_PrintJobResult>> printRows,
+        Func<
+            IReadOnlyList<Model_PrintSavedLabelRow>,
+            bool,
+            IntPtr,
+            Task<Model_PrintJobResult>
+        > printRows,
         Func<IReadOnlyList<Model_PrintSavedLabelRow>, Task>? showLotCodeCards = null
     )
     {
@@ -257,14 +320,45 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         }
     }
 
-    partial void OnSearchTextChanged(string value) => ApplyFilters();
+    partial void OnSearchTextChanged(string value)
+    {
+        ApplyFilters();
+        OnPropertyChanged(nameof(HasActiveFilters));
+        ClearFiltersCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>
+    /// Sorts the list by one column, which the table's own headings call. The heading decides the
+    /// direction, so the same column asked for again flips it.
+    /// </summary>
+    /// <param name="columnKey">The column tag, one of the <c>…ColumnKey</c> constants.</param>
+    /// <param name="ascending">True to sort lowest or A first, false for the reverse.</param>
+    public void SortBy(string columnKey, bool ascending)
+    {
+        SortColumn = columnKey ?? string.Empty;
+        SortAscending = ascending;
+        ApplyFilters();
+    }
+
+    /// <summary>
+    /// Clears the search box, leaving the current-user switch alone. The column filters the table used to
+    /// carry are gone: the one search box already covers every column, shown or not.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(HasActiveFilters))]
+    private void ClearFilters()
+    {
+        SearchText = string.Empty;
+
+        ApplyFilters();
+    }
 
     partial void OnStatusMessageChanged(string value) =>
         OnPropertyChanged(nameof(HasStatusMessage));
 
     /// <summary>
-    /// Reads the operator's stored preference for the current-user filter. A store that cannot answer, or
-    /// that has never been written, leaves the filter on, which is the ordinary case.
+    /// Reads the operator's two stored preferences: the current-user filter, which is on unless this
+    /// operator turned it off, and whether the window closes after printing, which is off unless they
+    /// turned it on. A store that cannot answer, or that has never been written, leaves both defaults.
     /// </summary>
     private async Task LoadCurrentOperatorPreferenceAsync()
     {
@@ -289,6 +383,19 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
                     !bool.TryParse(stored.Data.Value, out var onlyCurrentOperator)
                     || onlyCurrentOperator;
             }
+
+            var closeAfterPrinting = await _settings.GetSettingAsync(
+                PreferenceCategory,
+                CloseAfterPrintingKey,
+                OperatorEmployeeNumber
+            );
+
+            if (closeAfterPrinting.IsSuccess && !string.IsNullOrWhiteSpace(closeAfterPrinting.Data?.Value))
+            {
+                CloseAfterPrinting =
+                    bool.TryParse(closeAfterPrinting.Data.Value, out var closes)
+                    && closes;
+            }
         }
         catch (Exception ex)
         {
@@ -302,7 +409,14 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     }
 
     /// <summary>Keeps the current-user filter for this operator, so the next visit opens on it.</summary>
-    private async Task SaveCurrentOperatorPreferenceAsync()
+    private Task SaveCurrentOperatorPreferenceAsync() =>
+        SavePreferenceAsync(CurrentOperatorOnlyKey, ShowOnlyMyLabels);
+
+    /// <summary>Keeps the close-after-printing choice for this operator, so the next visit opens on it.</summary>
+    private Task SaveCloseAfterPrintingPreferenceAsync() =>
+        SavePreferenceAsync(CloseAfterPrintingKey, CloseAfterPrinting);
+
+    private async Task SavePreferenceAsync(string key, bool value)
     {
         if (_settings is null || OperatorEmployeeNumber <= 0)
         {
@@ -313,8 +427,8 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         {
             await _settings.SetSettingAsync(
                 PreferenceCategory,
-                CurrentOperatorOnlyKey,
-                ShowOnlyMyLabels ? "true" : "false",
+                key,
+                value ? "true" : "false",
                 OperatorEmployeeNumber
             );
         }
@@ -335,6 +449,14 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         }
     }
 
+    partial void OnCloseAfterPrintingChanged(bool value)
+    {
+        if (!_suppressFilterSave)
+        {
+            _ = SaveCloseAfterPrintingPreferenceAsync();
+        }
+    }
+
     partial void OnRowsChanged(ObservableCollection<Model_PrintSavedLabelRowViewModel> value)
     {
         OnPropertyChanged(nameof(HasRows));
@@ -344,9 +466,9 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         Recount();
     }
     /// <summary>
-    /// Rebuilds the visible list from every row the module reported, applying the current-user filter and
-    /// the search box. Each row's tick lives on the row, so switching a filter keeps it, and the list
-    /// redraws once because the collection instance is replaced.
+    /// Rebuilds the visible list from every row the module reported: the current-user switch and the search
+    /// box narrow it, and the chosen column orders what is left. Each row's tick lives on the row, so
+    /// switching a filter keeps it, and the list redraws once because the collection instance is replaced.
     /// </summary>
     private void ApplyFilters()
     {
@@ -355,20 +477,87 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         var visible = _allRows.Where(row =>
             (!ShowOnlyMyLabels || OperatorEmployeeNumber <= 0
                 || row.OperatorEmployeeNumber == OperatorEmployeeNumber)
-            && (
-                wanted.Length == 0
-                || Contains(row.LabelNumber, wanted)
-                || Contains(row.PartId, wanted)
-                || Contains(row.PoNumber, wanted)
-                || Contains(row.Location, wanted)
-            )
+            && MatchesSearch(row, wanted)
         );
 
-        Rows = new ObservableCollection<Model_PrintSavedLabelRowViewModel>(visible);
+        Rows = new ObservableCollection<Model_PrintSavedLabelRowViewModel>(Order(visible));
+
+        OnPropertyChanged(nameof(HasActiveFilters));
     }
 
-    private static bool Contains(string? value, string wanted) =>
-        value is not null && value.Contains(wanted, StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// Searches every column the row carries, not only the ones the table shows: the heat or lot, the part
+    /// description, the quantity and the day are all findable, so a handler who knows one of them can reach
+    /// the row without a second filter box.
+    /// </summary>
+    /// <param name="row">The row being tested.</param>
+    /// <param name="wanted">What was typed, already trimmed; empty matches everything.</param>
+    private static bool MatchesSearch(Model_PrintSavedLabelRowViewModel row, string wanted)
+    {
+        if (wanted.Length == 0)
+        {
+            return true;
+        }
+
+        return Contains(row.LabelNumber, wanted)
+            || Contains(row.PartId, wanted)
+            || Contains(row.Row.PartDescription, wanted)
+            || Contains(row.Row.QuantityText, wanted)
+            || Contains(row.Location, wanted)
+            || Contains(row.PoNumber, wanted)
+            || Contains(row.Row.HeatLotNumber, wanted)
+            || Contains(row.OperatorText, wanted)
+            || Contains(row.WorkDateText, wanted)
+            || Contains(row.Row.SourceRowId, wanted);
+    }
+
+    /// <summary>
+    /// The rows in the order the table asks for. With no column chosen the module's own order stands, which
+    /// is newest first. <c>OrderBy</c> is stable, so equal values keep that order.
+    /// </summary>
+    private IReadOnlyList<Model_PrintSavedLabelRowViewModel> Order(
+        IEnumerable<Model_PrintSavedLabelRowViewModel> rows
+    ) =>
+        SortColumn switch
+        {
+            LabelColumnKey => Sort(rows, LabelSortKey),
+            PartColumnKey => Sort(rows, row => row.PartId),
+            QuantityColumnKey => Sort(rows, row => row.Row.Quantity),
+            LocationColumnKey => Sort(rows, row => row.Location),
+            PoNumberColumnKey => Sort(rows, row => row.PoNumber),
+            OperatorColumnKey => Sort(rows, row => row.OperatorEmployeeNumber),
+            DayColumnKey => Sort(rows, row => row.Row.WorkDate),
+            _ => rows.ToList(),
+        };
+
+    private IReadOnlyList<Model_PrintSavedLabelRowViewModel> Sort<TKey>(
+        IEnumerable<Model_PrintSavedLabelRowViewModel> rows,
+        Func<Model_PrintSavedLabelRowViewModel, TKey> key
+    ) =>
+        SortAscending
+            ? rows.OrderBy(key).ToList()
+            : rows.OrderByDescending(key).ToList();
+
+    /// <summary>
+    /// A label number sorts as a number when it is one, so "2" comes before "10"; anything that is not a
+    /// number sorts after the numbers, by text.
+    /// </summary>
+    private static (int Number, string Text) LabelSortKey(
+        Model_PrintSavedLabelRowViewModel row
+    ) =>
+        int.TryParse(
+            row.LabelNumber,
+            NumberStyles.Integer,
+            CultureInfo.InvariantCulture,
+            out var number
+        )
+            ? (number, string.Empty)
+            : (int.MaxValue, row.LabelNumber ?? string.Empty);
+
+    /// <summary>An empty filter matches everything; otherwise the text has to appear in the value.</summary>
+    private static bool Contains(string? value, string? wanted) =>
+        string.IsNullOrEmpty(wanted)
+        || (value is not null && value.Contains(wanted, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Sends the ticked rows on the module's normal label.</summary>
     /// <returns>A task that completes when the job has been reported.</returns>
@@ -464,10 +653,17 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
 
         try
         {
-            var result = await _printRows(chosen, isMini);
+            var result = await _printRows(chosen, isMini, OwnerWindowHandle);
 
             StatusMessage = Helper_SharedPrintResultText.Describe(result);
             WasPrinted |= result.Outcome == Enum_PrintJobOutcome.Sent;
+
+            // The print only returns once its preview has gone, so a sent job means the operator has seen
+            // it through. A preview that was dismissed sent nothing and leaves the window open.
+            if (CloseAfterPrinting && result.Outcome == Enum_PrintJobOutcome.Sent)
+            {
+                Dismiss();
+            }
         }
         catch (Exception exception)
         {

@@ -76,11 +76,109 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
 
         viewModel.Rows.Should().ContainSingle();
         viewModel.Rows[0].Row.SourceRowId.Should().Be("2");
-        viewModel.SavedRowsText.Should().Be("1 saved row(s)");
+        viewModel.SavedRowsText.Should().Be("1 of 2 saved row(s)");
 
         viewModel.SearchText = string.Empty;
 
         viewModel.Rows.Should().HaveCount(2);
+        viewModel.SavedRowsText.Should().Be("2 saved row(s)");
+    }
+
+    [Fact]
+    public async Task Rows_ShouldFindARowByAColumnTheTableDoesNotShow_WhenThatIsWhatIsTyped()
+    {
+        // The heat/lot and the part description have no column of their own, so a handler who knows either
+        // one reaches the row here or not at all.
+        var viewModel = await CreateViewModelAsync(
+            Row("1", heatLotNumber: "NR1735", partDescription: "Coil, .375 X 10.394"),
+            Row("2", heatLotNumber: "2607011-8", partDescription: "Washer, Plain FOR VITS")
+        );
+
+        viewModel.SearchText = "NR1735";
+
+        viewModel.Rows.Should().ContainSingle();
+        viewModel.Rows[0].Row.SourceRowId.Should().Be("1");
+
+        viewModel.SearchText = "plain for vits";
+
+        viewModel.Rows.Should().ContainSingle();
+        viewModel.Rows[0].Row.SourceRowId.Should().Be("2");
+    }
+
+    [Fact]
+    public async Task Rows_ShouldFindARowByItsQuantityOrDate_WhenThoseAreTyped()
+    {
+        var viewModel = await CreateViewModelAsync(
+            Row("1", quantity: 9573m, workDate: new DateOnly(2026, 12, 9)),
+            Row("2", quantity: 7775m, workDate: new DateOnly(2026, 12, 8))
+        );
+
+        viewModel.SearchText = "9573";
+
+        viewModel.Rows.Should().ContainSingle();
+        viewModel.Rows[0].Row.SourceRowId.Should().Be("1");
+
+        viewModel.SearchText = "12/08/2026";
+
+        viewModel.Rows.Should().ContainSingle();
+        viewModel.Rows[0].Row.SourceRowId.Should().Be("2");
+    }
+
+    [Fact]
+    public async Task Rows_ShouldSortByTheColumn_WhenAHeadingIsChosen()
+    {
+        var viewModel = await CreateViewModelAsync(
+            Row("1", partId: "ZZZ-PART"),
+            Row("2", partId: "AAA-PART")
+        );
+
+        viewModel.SortBy(ViewModel_Shared_PrintSavedLabels.PartColumnKey, ascending: true);
+
+        viewModel.Rows.Select(row => row.PartId).Should().Equal("AAA-PART", "ZZZ-PART");
+
+        // The same heading again reverses the order.
+        viewModel.SortBy(ViewModel_Shared_PrintSavedLabels.PartColumnKey, ascending: false);
+
+        viewModel.Rows.Select(row => row.PartId).Should().Equal("ZZZ-PART", "AAA-PART");
+    }
+
+    [Fact]
+    public async Task Rows_ShouldCompareLabelNumbersAsNumbers_WhenTheyAreNumeric()
+    {
+        var viewModel = await CreateViewModelAsync(Row("10"), Row("2"));
+
+        viewModel.SortBy(ViewModel_Shared_PrintSavedLabels.LabelColumnKey, ascending: true);
+
+        viewModel.Rows.Select(row => row.LabelNumber).Should().Equal("2", "10");
+    }
+
+    [Fact]
+    public async Task Rows_ShouldKeepTheModulesOrder_WhenNoHeadingHasBeenChosen()
+    {
+        var viewModel = await CreateViewModelAsync(Row("3"), Row("1"), Row("2"));
+
+        viewModel.Rows.Select(row => row.LabelNumber).Should().Equal("3", "1", "2");
+    }
+
+    [Fact]
+    public async Task ClearFiltersCommand_ShouldShowEveryRowAgain_WhenTheSearchBoxNarrowedTheList()
+    {
+        var viewModel = await CreateViewModelAsync(Row("1"), Row("2"));
+
+        viewModel.SearchText = "PART-1";
+
+        viewModel.HasActiveFilters.Should().BeTrue();
+        viewModel.ClearFiltersCommand.CanExecute(null).Should().BeTrue();
+
+        viewModel.ClearFiltersCommand.Execute(null);
+
+        viewModel.Rows.Should().HaveCount(2);
+        viewModel.SearchText.Should().BeEmpty();
+        viewModel.HasActiveFilters.Should().BeFalse();
+        viewModel
+            .ClearFiltersCommand.CanExecute(null)
+            .Should()
+            .BeFalse("there is nothing left to clear");
     }
 
     [Fact]
@@ -91,7 +189,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
 
         var viewModel = await CreateViewModelAsync(
             rows: [Row("1"), Row("2"), Row("3")],
-            print: (rows, isMini) =>
+            print: (rows, isMini, owner) =>
             {
                 printed = rows.ToList();
                 mini = isMini;
@@ -117,7 +215,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
 
         var viewModel = await CreateViewModelAsync(
             rows: [Row("1")],
-            print: (rows, isMini) =>
+            print: (rows, isMini, owner) =>
             {
                 mini = isMini;
                 return Task.FromResult(Sent());
@@ -138,7 +236,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
 
         var viewModel = await CreateViewModelAsync(
             rows: [Row("1")],
-            print: (rows, isMini) =>
+            print: (rows, isMini, owner) =>
             {
                 calls++;
                 return Task.FromResult(Sent());
@@ -159,7 +257,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
             "Volvo",
             offersMiniLabel: false,
             _ => Task.FromResult<IReadOnlyList<Model_PrintSavedLabelRow>>([Row("1")]),
-            (rows, isMini) => Task.FromResult(Sent())
+            (rows, isMini, owner) => Task.FromResult(Sent())
         );
 
         viewModel.OffersMiniLabel.Should().BeFalse();
@@ -255,6 +353,107 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
         );
     }
 
+    [Fact]
+    public async Task PrintAsync_ShouldCloseTheWindow_WhenCloseAfterPrintingIsOnAndTheJobWasSent()
+    {
+        var viewModel = await CreateViewModelAsync(
+            [Row("1")],
+            (chosen, isMini, owner) => Task.FromResult(Sent())
+        );
+
+        viewModel.Rows[0].IsSelected = true;
+        viewModel.CloseAfterPrinting = true;
+
+        await viewModel.PrintNormalLabelCommand.ExecuteAsync(null);
+
+        viewModel
+            .Completion.IsCompleted.Should()
+            .BeTrue("the operator asked for the window to close once the labels were printed");
+    }
+
+    [Fact]
+    public async Task PrintAsync_ShouldLeaveTheWindowOpen_WhenCloseAfterPrintingIsOff()
+    {
+        var viewModel = await CreateViewModelAsync(
+            [Row("1")],
+            (chosen, isMini, owner) => Task.FromResult(Sent())
+        );
+
+        viewModel.Rows[0].IsSelected = true;
+
+        viewModel.CloseAfterPrinting.Should().BeFalse("it is an opt-in preference");
+
+        await viewModel.PrintNormalLabelCommand.ExecuteAsync(null);
+
+        viewModel
+            .Completion.IsCompleted.Should()
+            .BeFalse("the next label is usually printed from the same window");
+    }
+
+    [Fact]
+    public async Task PrintAsync_ShouldLeaveTheWindowOpen_WhenThePreviewWasDismissedWithoutPrinting()
+    {
+        var viewModel = await CreateViewModelAsync(
+            [Row("1")],
+            (chosen, isMini, owner) =>
+                Task.FromResult(
+                    new Model_PrintJobResult
+                    {
+                        JobId = "job-test",
+                        Outcome = Enum_PrintJobOutcome.Cancelled,
+                        PrinterName = "Receiving Printer",
+                    }
+                )
+        );
+
+        viewModel.Rows[0].IsSelected = true;
+        viewModel.CloseAfterPrinting = true;
+
+        await viewModel.PrintNormalLabelCommand.ExecuteAsync(null);
+
+        viewModel
+            .Completion.IsCompleted.Should()
+            .BeFalse("nothing was printed, so there is nothing to move on from");
+    }
+
+    [Fact]
+    public async Task CloseAfterPrinting_ShouldBeKeptForTheOperator_WhenItIsTurnedOn()
+    {
+        var settings = new Mock<IService_SettingsCoreFacade>();
+        settings
+            .Setup(facade =>
+                facade.SetSettingAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<int?>()
+                )
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        // The helper's store answers "false" for both preferences, which is the unwritten default.
+        var viewModel = await CreateOperatorViewModelAsync(
+            rows: [Row("mine", operatorNumber: Operator)],
+            showOnlyMyLabels: false,
+            settings: settings
+        );
+
+        viewModel.CloseAfterPrinting.Should().BeFalse("an unwritten preference leaves the default");
+
+        viewModel.CloseAfterPrinting = true;
+
+        settings.Verify(
+            facade =>
+                facade.SetSettingAsync(
+                    ViewModel_Shared_PrintSavedLabels.PreferenceCategory,
+                    ViewModel_Shared_PrintSavedLabels.CloseAfterPrintingKey,
+                    "true",
+                    Operator
+                ),
+            Times.Once
+        );
+    }
+
     private static async Task<ViewModel_Shared_PrintSavedLabels> CreateOperatorViewModelAsync(
         Model_PrintSavedLabelRow[] rows,
         bool? showOnlyMyLabels,
@@ -288,7 +487,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
             Module,
             offersMiniLabel: true,
             cancellationToken => Task.FromResult<IReadOnlyList<Model_PrintSavedLabelRow>>(rows),
-            (chosen, isMini) => Task.FromResult(Sent())
+            (chosen, isMini, owner) => Task.FromResult(Sent())
         );
 
         return viewModel;
@@ -300,7 +499,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
         IReadOnlyList<Model_PrintSavedLabelRow>? opened = null;
         var viewModel = await CreateViewModelAsync(
             [Row("1", requiresLotCode: true), Row("2")],
-            (chosen, isMini) => Task.FromResult(Sent()),
+            (chosen, isMini, owner) => Task.FromResult(Sent()),
             rows =>
             {
                 opened = rows;
@@ -327,7 +526,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
     {
         var viewModel = await CreateViewModelAsync(
             [Row("1"), Row("2")],
-            (chosen, isMini) => Task.FromResult(Sent()),
+            (chosen, isMini, owner) => Task.FromResult(Sent()),
             _ => Task.CompletedTask
         );
 
@@ -346,7 +545,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
 
         var viewModel = await CreateViewModelAsync(
             [Row("1")],
-            (chosen, isMini) =>
+            (chosen, isMini, owner) =>
             {
                 busyWhilePrinting = printing!.IsBusy;
                 saidWhatItWasDoing = printing.BusyText.Contains("Preparing", StringComparison.Ordinal);
@@ -365,13 +564,37 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
         viewModel.IsBusy.Should().BeFalse("the bar goes once the job has been answered");
     }
 
+    [Fact]
+    public async Task PrintAsync_ShouldHandTheControlsOwnWindow_WhenItOpensThePreview()
+    {
+        var ownerSeen = IntPtr.Zero;
+        var viewModel = await CreateViewModelAsync(
+            [Row("1")],
+            (chosen, isMini, owner) =>
+            {
+                ownerSeen = owner;
+                return Task.FromResult(Sent());
+            }
+        );
+
+        var window = new IntPtr(0x2468);
+        viewModel.OwnerWindowHandle = window;
+        viewModel.Rows[0].IsSelected = true;
+
+        await viewModel.PrintNormalLabelCommand.ExecuteAsync(null);
+
+        ownerSeen
+            .Should()
+            .Be(window, "the preview has to be modal over the rows, not over the page behind them");
+    }
+
     private static async Task<ViewModel_Shared_PrintSavedLabels> CreateViewModelAsync(
         params Model_PrintSavedLabelRow[] rows
-    ) => await CreateViewModelAsync(rows, (chosen, isMini) => Task.FromResult(Sent()));
+    ) => await CreateViewModelAsync(rows, (chosen, isMini, owner) => Task.FromResult(Sent()));
 
     private static async Task<ViewModel_Shared_PrintSavedLabels> CreateViewModelAsync(
         Model_PrintSavedLabelRow[] rows,
-        Func<IReadOnlyList<Model_PrintSavedLabelRow>, bool, Task<Model_PrintJobResult>> print,
+        Func<IReadOnlyList<Model_PrintSavedLabelRow>, bool, IntPtr, Task<Model_PrintJobResult>> print,
         Func<IReadOnlyList<Model_PrintSavedLabelRow>, Task>? showLotCodeCards = null
     )
     {
@@ -391,17 +614,24 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
     private static Model_PrintSavedLabelRow Row(
         string id,
         int operatorNumber = Operator,
-        bool requiresLotCode = false
+        bool requiresLotCode = false,
+        string? partId = null,
+        DateOnly? workDate = null,
+        decimal quantity = 10m,
+        string? heatLotNumber = null,
+        string? partDescription = null
     ) =>
         new()
         {
             SourceRowId = id,
             LabelNumber = id,
-            PartId = $"TEST-PART-{id}",
-            Quantity = 10m,
+            PartId = partId ?? $"TEST-PART-{id}",
+            PartDescription = partDescription ?? string.Empty,
+            Quantity = quantity,
             Location = "TEST-LOC",
             PoNumber = "TEST-PO",
-            WorkDate = new DateOnly(2026, 12, 9),
+            HeatLotNumber = heatLotNumber ?? string.Empty,
+            WorkDate = workDate ?? new DateOnly(2026, 12, 9),
             OperatorEmployeeNumber = operatorNumber,
             RequiresLotCode = requiresLotCode,
         };
@@ -414,3 +644,5 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
             PrinterName = "Receiving Printer",
         };
 }
+
+

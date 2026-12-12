@@ -676,7 +676,9 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 "Dunnage",
                 offersMiniLabel: true,
                 LoadSavedLabelRowsAsync,
-                PrintSavedLabelRowsAsync
+                PrintSavedLabelRowsAsync,
+                showLotCodeCards: null,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
             );
         }
         catch (Exception ex)
@@ -721,7 +723,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     /// <summary>Prints the ticked saved rows on the dunnage tag, or its miniature, through the one preview.</summary>
     private async Task<Model_PrintJobResult> PrintSavedLabelRowsAsync(
         IReadOnlyList<Model_PrintSavedLabelRow> rows,
-        bool isMini
+        bool isMini,
+        IntPtr ownerWindowHandle
     )
     {
         var chosen = rows.Select(row => row.SourceRowId).ToHashSet(StringComparer.Ordinal);
@@ -740,7 +743,12 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         }
 
         var tags = Helper_DunnageLabelContent.BuildAll(loads);
-        var owner = GetWindowHandle?.Invoke() ?? IntPtr.Zero;
+
+        // The saved-label window's own handle keeps the preview over the rows rather than over the page.
+        var owner =
+            ownerWindowHandle != IntPtr.Zero
+                ? ownerWindowHandle
+                : GetWindowHandle?.Invoke() ?? IntPtr.Zero;
 
         return isMini
             ? await _labelPrinting!.PreviewDunnageMiniLabelsAsync(tags, owner)

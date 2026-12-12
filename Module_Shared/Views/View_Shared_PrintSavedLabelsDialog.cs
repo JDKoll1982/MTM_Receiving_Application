@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using MTM_Receiving_Application.Module_Core.Helpers.UI;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
+using WinRT.Interop;
 
 namespace MTM_Receiving_Application.Module_Shared.Views;
 
@@ -49,19 +50,37 @@ public sealed class View_Shared_PrintSavedLabelsDialog : Window
     /// <param name="moduleName">The module whose label data table is shown.</param>
     /// <param name="offersMiniLabel">True when the module has a miniature label to offer.</param>
     /// <param name="loadRows">Reads the rows the module has saved.</param>
-    /// <param name="printRows">Prints the chosen rows on the normal label, or the miniature one.</param>
+    /// <param name="printRows">
+    /// Prints the chosen rows on the normal label, or the miniature one. The handle it is given is this
+    /// window's, so the preview it opens is modal over the rows rather than over the page behind them.
+    /// </param>
     /// <param name="showLotCodeCards">
     /// Opens the module's lot code card window for the chosen rows, when the module offers one.
+    /// </param>
+    /// <param name="ownerWindowHandle">
+    /// The window that opened the control. It takes no input until this one has been closed, which is what
+    /// keeps the module's own buttons out of reach while a row is being ticked. A zero leaves the window
+    /// modeless, which is what a caller with no window of its own gets.
     /// </param>
     /// <returns>A task that completes when the window has gone.</returns>
     public async Task ShowAsync(
         string moduleName,
         bool offersMiniLabel,
         Func<CancellationToken, Task<IReadOnlyList<Model_PrintSavedLabelRow>>> loadRows,
-        Func<IReadOnlyList<Model_PrintSavedLabelRow>, bool, Task<Model_PrintJobResult>> printRows,
-        Func<IReadOnlyList<Model_PrintSavedLabelRow>, Task>? showLotCodeCards = null
+        Func<
+            IReadOnlyList<Model_PrintSavedLabelRow>,
+            bool,
+            IntPtr,
+            Task<Model_PrintJobResult>
+        > printRows,
+        Func<IReadOnlyList<Model_PrintSavedLabelRow>, Task>? showLotCodeCards = null,
+        IntPtr ownerWindowHandle = default
     )
     {
+        // A preview opened from here belongs to this window, not to the page underneath it, so the operator
+        // cannot re-tick the rows or page away while the pages are being reviewed.
+        _viewModel.OwnerWindowHandle = WindowNative.GetWindowHandle(this);
+
         await _viewModel.InitializeAsync(
             moduleName,
             offersMiniLabel,
@@ -73,6 +92,8 @@ public sealed class View_Shared_PrintSavedLabelsDialog : Window
         _showCompletion = new TaskCompletionSource<bool>(
             TaskCreationOptions.RunContinuationsAsynchronously
         );
+
+        this.MakeModal(ownerWindowHandle);
 
         Activate();
 
