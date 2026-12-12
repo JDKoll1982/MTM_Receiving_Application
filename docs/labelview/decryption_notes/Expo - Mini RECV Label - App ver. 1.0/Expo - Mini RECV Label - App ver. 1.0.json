@@ -1,5 +1,5 @@
 {
-  "source": "C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\docs\\labelview\\label_files\\4x6_Landscape\\Expo - Mini RECV Label - App ver. 1.0.lbl",
+  "source": "docs/labelview/label_files/4x6_Landscape/Expo - Mini RECV Label - App ver. 1.0.lbl",
   "labelViewVersion": "LABELVIEW 2022 - Pro",
   "fontFamily": "Arial",
   "size": {
@@ -1145,5 +1145,11 @@
         "bottom": 1.358
       }
     }
-  ]
+  ],
+  "validation": {
+    "previewAvailable": true,
+    "checkedObjects": 15,
+    "errors": [],
+    "warnings": []
+  }
 }

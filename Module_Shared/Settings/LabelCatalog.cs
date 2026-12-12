@@ -66,8 +66,8 @@ public static class LabelCatalog
                 VerificationFixture = "LabelReceivingMiniTemplateTests",
                 Assumptions =
                 [
-                    "Text9 was not decodable; it prints the part type, as the sibling receiving label does.",
-                    "The RCK25 transfer warning is drawn in its red box, which the decoder does not carry.",
+                    "Text9's binding is not decoded; it prints the part number, which the label's own preview prints in that band (GENFOAM3).",
+                    "The RCK25 transfer warning is drawn in its red box, carried over from this application's earlier rendering; the decoder states no border.",
                 ],
             },
             new()
@@ -82,7 +82,7 @@ public static class LabelCatalog
                 Assumptions =
                 [
                     "Material Barcode encodes the part id, which its decoded value does not state.",
-                    "WeldImage prints the company logo: the weld graphic lives on a share this application lacks.",
+                    "WeldImage prints the company logo: this tag carries no welded-coil flag, unlike the receiving tag.",
                     "The vendor line is omitted when no vendor is known, rather than printing a bare caption.",
                 ],
             },

@@ -1,6 +1,6 @@
 # Database Object Catalog
 
-Last Updated: 2026-11-15
+Last Updated: 2026-12-11
 
 Generated from `Database/Database_Deployment/Sql_Files` by `SqlObjectCatalogTools.ps1`.
 Every object listed here is deployed idempotently by `MTM_Database_Deployment`; no migration layer is required.
@@ -10,11 +10,11 @@ Every object listed here is deployed idempotently by `MTM_Database_Deployment`; 
 | Category | Objects |
 | --- | --- |
 | schema_file | 51 |
-| seed_file | 6 |
+| seed_file | 7 |
 | stored_procedure_file | 216 |
 | trigger_file | 1 |
 | view_file | 5 |
-| **Total** | **279** |
+| **Total** | **280** |
 
 ## Tables
 
@@ -319,6 +319,7 @@ Every object listed here is deployed idempotently by `MTM_Database_Deployment`; 
 | `04_seed_auth_user_bootstrap_accounts` | `SeedData/04_seed_auth_user_bootstrap_accounts.sql` | 0 | 2 | 0 |
 | `05_seed_software_version` | `SeedData/05_seed_software_version.sql` | 0 | 2 | 0 |
 | `06_seed_module_email_recipients` | `SeedData/06_seed_module_email_recipients.sql` | 0 | 2 | 0 |
+| `07_seed_settings_receiving_heatlot_presets` | `SeedData/07_seed_settings_receiving_heatlot_presets.sql` | 0 | 2 | 0 |
 
 ## Object dependencies
 

@@ -8,6 +8,12 @@ The MTM application currently shells out to LABELVIEW to print. This tool is the
 generating those labels itself: it extracts what the label actually contains, so a native renderer
 can be written against a document instead of against LABELVIEW.
 
+How the decoded files were turned into C# templates, what that process gets wrong, and the checklist
+it should be run with are in
+[`docs/labelview/Label-Reverse-Engineering-Process.md`](../../docs/labelview/Label-Reverse-Engineering-Process.md).
+Read it before rebuilding a label: a red rectangle in a `.variant-*.png` is this parser marking the
+controls a scenario touches, not part of the label.
+
 ## Run
 
 ```powershell

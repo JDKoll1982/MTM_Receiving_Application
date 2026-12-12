@@ -130,7 +130,10 @@ Boxes are in millimetres from the top-left corner of the label, matching the raw
 
 ## Validation
 
-- Not run. Re-run with `--validate` to check the boxes against the preview.
+- Objects checked: 15
+- Errors: 0
+- Warnings: 0
+- Embedded preview decoded: yes
 
 ## Control map
 
