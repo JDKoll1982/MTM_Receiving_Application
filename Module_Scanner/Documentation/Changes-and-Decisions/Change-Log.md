@@ -2,13 +2,26 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-11
 - Quick TOC:
-  - Line 7-9: ## 2026-12-01 - Private field naming
+  - Line 13-21: ## 2026-12-11 - Select All / Select None ticks the boxes in the location-range picker
+  - Line 23-27: ## 2026-12-01 - Private field naming
+  - Line 29-33: ## 2026-12-01 - Part-number padding read through one shared parser
+  - Line 35-47: ## 2026-12-01 - Convention remediation (specs 008, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-11 - Select All / Select None ticks the boxes in the location-range picker
+
+- The parts-by-location picker builds its rows control by control, so its check boxes had no link back from the
+  row: `Select All` set `StockPickRow.IsChecked`, the boxes stayed where they were, and the second click (labelled
+  `Select None`) appeared to do nothing. Each box is now kept beside its row and set with it.
+- Both picker toggles also read their direction from the rows at the moment of the click, so a row ticked by hand
+  cannot leave the button offering the wrong action.
+- Files: `Views/View_Scanner_Workbench.xaml.cs`.
+- No test: the defect is in hand-built UI plumbing, which the suite has no harness for.
 
 ## 2026-12-01 - Private field naming
 
@@ -20,7 +33,8 @@
 
 - `View_Scanner_Workbench` now hands the stored padding JSON to `Model_SharedLookupPrefixPaddingRule.ParseMany` instead of deserialising and re-projecting it locally.
 - Source: `convention-violations.json` rule `mvvm.thin-codebehind`, applied by spec `012-convention-codebehind-thinning`.
-
+
+
 ## 2026-12-01 - Convention remediation (specs 008, 012, 014, 015, 016)
 
 - `xaml.spacing-scale`: 14 finding(s) resolved.

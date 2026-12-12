@@ -2,37 +2,232 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
-- Quick TOC:
-  - Line 36-52: ## 2026-12-10 - The print window is gone: every page prints from its own buttons
-  - Line 54-71: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
-  - Line 55-75: ## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
-  - Line 77-108: ## 2026-12-10 - The print control is a button that opens the one print window
-  - Line 110-129: ## 2026-12-09 - The print control is a window with one Close button
-  - Line 131-148: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
-  - Line 150-170: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
-  - Line 172-191: ## 2026-12-10 - The saved-label control reads like a table, not a form
-  - Line 193-212: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
-  - Line 214-228: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
-  - Line 230-246: ## 2026-12-09 - One control prints labels already saved on a label data table
-  - Line 248-269: ## 2026-12-09 - The preview shows the whole sheet, on paper
-  - Line 271-286: ## 2026-12-09 - The master label dialog filters by the shared date flyout
-  - Line 288-318: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
-  - Line 320-388: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
-  - Line 390-421: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
-  - Line 423-446: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
-  - Line 448-457: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
-  - Line 459-469: ## 2026-12-08 - Shared print stack
-  - Line 471-477: ## 2026-12-07 - Shared master label dialog
-  - Line 479-483: ## 2026-12-04 - Shared date range controls
-  - Line 485-489: ## 2026-12-01 - Private field naming
-  - Line 491-495: ## 2026-12-01 - File-scoped namespaces
-  - Line 497-501: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
-  - Line 504-518: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
+- Last Updated: 2026-12-11
+  - Quick TOC:
+  - Line 46-63: ## 2026-12-11 - One date-range flyout, the same on every page
+  - Line 65-80: ## 2026-12-11 - Printing help moved into the preview, off the print buttons
+  - Line 82-94: ## 2026-12-11 - A preview opened from Print Saved Labels holds the rows, not the page behind them
+  - Line 96-116: ## 2026-12-11 - One search box instead of a filter card, and it searches every column
+  - Line 118-132: ## 2026-12-11 - Print Saved Labels can close itself once the labels are printed
+  - Line 134-148: ## 2026-12-11 - Print Saved Labels and the preview hold the window that opened them
+  - Line 150-182: ## 2026-12-11 - The preview draws its pages, and a status page says what a print is doing
+  - Line 184-199: ## 2026-12-11 - Print Saved Labels is a table, with sorting and filters
+  - Line 201-213: ## 2026-12-11 - The miniature tags pass the pre-print rules
+  - Line 215-229: ## 2026-12-11 - A master label marks a welded coil
+  - Line 231-241: ## 2026-12-10 - The print window is gone: every page prints from its own buttons
+  - Line 243-260: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
+  - Line 262-282: ## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
+  - Line 284-315: ## 2026-12-10 - The print control is a button that opens the one print window
+  - Line 317-336: ## 2026-12-09 - The print control is a window with one Close button
+  - Line 338-355: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
+  - Line 357-377: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
+  - Line 379-398: ## 2026-12-10 - The saved-label control reads like a table, not a form
+  - Line 400-419: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
+  - Line 421-435: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
+  - Line 437-453: ## 2026-12-09 - One control prints labels already saved on a label data table
+  - Line 455-476: ## 2026-12-09 - The preview shows the whole sheet, on paper
+  - Line 478-493: ## 2026-12-09 - The master label dialog filters by the shared date flyout
+  - Line 495-525: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
+  - Line 527-595: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
+  - Line 597-628: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
+  - Line 630-653: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
+  - Line 655-664: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
+  - Line 666-676: ## 2026-12-08 - Shared print stack
+  - Line 678-684: ## 2026-12-07 - Shared master label dialog
+  - Line 686-690: ## 2026-12-04 - Shared date range controls
+  - Line 692-696: ## 2026-12-01 - Private field naming
+  - Line 698-702: ## 2026-12-01 - File-scoped namespaces
+  - Line 704-709: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
+  - Line 711-725: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-11 - One date-range flyout, the same on every page
+
+- **The shared flyout owns the whole shape now.** START DATE and END DATE labels over two edge-to-edge
+  boxes, a row of five quick picks — Today, Yesterday, Week, Quarter, All — spread across the popup, and
+  the apply button across the full width. A pick fills both boxes and leaves the flyout open, so the dates
+  are read before `Apply Date Range` runs; that is the same two steps on every page.
+- **The per-page variations are gone.** The control no longer carries an optional title, an optional
+  footer caption or an optional second button, and with them went Reporting's three-button row,
+  the Material Availability Board's `Use Today` button and its caption, Dunnage's quick-range drop-down,
+  and the two page-set titles. The board's "leave both dates empty to count today's receipts" guidance
+  moved into the button's tooltip, where it still explains the same rule.
+- **The two analytics pages keep their `Date Type` drop-down.** Its list depends on the view mode
+  (history presets look back, incoming presets look forward) and is richer than five picks, so it
+  replaces the standard row through `PresetContent`. Everything else about those flyouts is the shared one.
+- Files: `Views/Controls/Control_Shared_DateRangeFlyout.xaml(.cs)`, and the flyout markup plus the now
+  unused preset handlers in Reporting, Dunnage, Receiving (lot code cards) and the ShipRec tools.
+- Tests: `DateRangeFlyoutUsageTests` — no page sets the off-shape attributes, and the control still offers
+  the five picks and the one accent apply button.
+
+## 2026-12-11 - Printing help moved into the preview, off the print buttons
+
+- **The print control no longer carries a help button.** Every surface that hosts it — Receiving, Dunnage,
+  Volvo, Reporting, Scanner, Reprint and the ShipRec tools — showed a small circled question mark beside
+  its print buttons, which the operator had to guess at before anything was on screen to explain. The
+  control is print only now: its `OnHelpClick` handler, its `help` constructor parameter and
+  `OpenHelpAsync` are gone, and so is `ForSurface`'s `help` argument.
+- **The preview carries it instead.** `View_Shared_PrintPreviewWindow` has a square `HelpButtonStyle`
+  button beside "Print setup...", which the launcher fills with a `Func<XamlRoot, Task>` that opens the
+  same `Printing.PrintControl` topic through `IService_Help`, hosted in the preview's own root. Help is
+  therefore read over the pages it explains, and it is available on every print path because every path
+  goes through the preview.
+- Files: `Views/Controls/Control_Shared_PrintControl.xaml(.cs)`, `ViewModels/ViewModel_Shared_PrintControl.cs`,
+  `Views/View_Shared_PrintPreviewWindow.xaml(.cs)`, `Services/Service_SharedPrintPreviewLauncher.cs`,
+  and the Receiving workflow's construction of the control.
+- Tests: `HelpButtonUsageTests.PrintControl_ShouldOfferNoHelpButton_WhenThePrintingHelpMovedToThePreview`.
+
+## 2026-12-11 - A preview opened from Print Saved Labels holds the rows, not the page behind them
+
+- **The preview's owner is now the window that asked for it.** The saved-label control hands its own window
+  handle to the print delegate (`InitializeAsync` and `ShowAsync` take it into `printRows`), and Receiving,
+  Dunnage and Volvo pass that handle to the preview instead of the module page's. So the modality belongs to
+  the rows being reviewed: the saved-label window is switched off — no re-ticking, no paging, no Close —
+  until the preview has gone, and the page behind it is already off from the first modal hold.
+- **The hold is still counted per window**, so closing the preview returns input to the saved-label window
+  and closing that returns it to the page, in that order, whatever the operator does first.
+- Files: `ViewModels/ViewModel_Shared_PrintSavedLabels.cs` (`OwnerWindowHandle`, three-argument print
+  delegate), `Views/View_Shared_PrintSavedLabelsDialog.cs`, and the three module call sites.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests` — the handle the control was given is the handle its print
+  delegate receives.
+
+## 2026-12-11 - One search box instead of a filter card, and it searches every column
+
+- **The column-filter card is gone.** Five separate boxes (part, location, PO, operator, a day combo) and a
+  Clear filters button took a whole row above the table and still could not reach the columns they did not
+  name. They are removed from the surface, along with their view-model properties and the day-option list,
+  so there is one way to narrow the list rather than two that behaved differently.
+- **The search box now reads the whole row.** It matches label number, part, part description, quantity,
+  location, PO, heat/lot, operator, day and the module's own row id, so a handler who knows the heat lot or
+  the description — neither of which has a column — can reach the row. Everything is matched without regard
+  to case, and the counts above the table still say "x of y saved row(s)".
+- **Clear filters still exists as a command**, now gated on the search box being non-empty, for anything that
+  binds it later; the table's own sorting is untouched.
+- **The tick column is centred and the table fills its frame.** The checkbox column is 44 px with the box
+  padded out of it and centred, and the Part, Location and PO columns are star widths (`2*`, `*`, `*`) with
+  the rest sized to their content, so the columns always fill the grid instead of leaving an empty strip at
+  the right-hand edge.
+- Files: `Views/View_Shared_PrintSavedLabelsPage.xaml` (row 2 removed, the rows below it moved up),
+  `ViewModels/ViewModel_Shared_PrintSavedLabels.cs`.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests` — a row found by heat lot and by part description, a row
+  found by quantity and by day, and clearing the search box restoring every row and switching the command
+  back off.
+
+## 2026-12-11 - Print Saved Labels can close itself once the labels are printed
+
+- **A checkbox in the footer, off by default.** "Close after printing" sits centred in the bottom row and
+  is kept per operator under the user-scoped `Printing:PrintSavedLabels.CloseAfterPrinting` setting
+  (declared in the settings manifest with a default of `false`), so the control stays open for the next
+  label unless this operator asked otherwise.
+- **It acts only on a job that was sent.** The print action returns once its preview has gone, so the
+  window closes after the operator has read the outcome and pressed Print. A preview dismissed without
+  printing sent nothing and leaves the window open — closing then would drop the rows they were working
+  through for no reason.
+- Files: `ViewModels/ViewModel_Shared_PrintSavedLabels.cs`, `Views/View_Shared_PrintSavedLabelsPage.xaml`,
+  `Module_Settings.Core/Defaults/settings.manifest.json`.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests` — the window closes on a sent job when the box is ticked,
+  stays open when it is not, stays open when the preview was dismissed, and the choice is saved per
+  operator with "off" as the unwritten default.
+
+## 2026-12-11 - Print Saved Labels and the preview hold the window that opened them
+
+- **Both windows are modal now.** `Helper_ModalWindow.MakeModal(ownerHandle)` records the calling window as
+  the new window's owner (Win32 `GWLP_HWNDPARENT`, so it stays in front and minimizes with it) and switches
+  that owner off with `EnableWindow` — the input refusal a WinUI 3 `Window` gives no modal flag for. The
+  saved-label control takes the calling window's handle on `ShowAsync`, and the preview uses the owner
+  handle its request already carries, so the page behind cannot be typed into while a print is being
+  reviewed or a saved row ticked.
+- **The switch is counted, not toggled.** A preview opened from the saved-label window sits over the same
+  main window that the saved-label window has already switched off, so `Helper_ModalOwnerLock` counts holds
+  per owner and only the last release switches it back on. A zero or already-closed handle leaves the window
+  modeless rather than disabling a window nobody can reach.
+- Files: `Module_Core/Helpers/UI/Helper_ModalWindow.cs`, `Module_Core/Helpers/UI/Helper_ModalOwnerLock.cs`,
+  `Views/View_Shared_PrintSavedLabelsDialog.cs`, `Services/Service_SharedPrintPreviewLauncher.cs`.
+- Tests: `Helper_ModalOwnerLockTests` — first hold off, last release on, nesting, double dispose, no owner.
+
+## 2026-12-11 - The preview draws its pages, and a status page says what a print is doing
+
+- **The preview was recording a page it then threw away.** A page reached the window as a metafile
+  recorded through the printer driver, and that recording costs about 200 ms a page whatever it holds
+  (thirty empty pages measured 7.0 s). A label page is now drawn straight onto a bitmap at the
+  printer's own sheet geometry — the same printable area, the same 150 dpi — which takes about 5 ms a
+  page: a thirty-label job that spent 7.0 s preparing now spends 0.16 s. The pages are still produced
+  by the same drawing code the printer runs, so what is reviewed is still what prints, and a table
+  job or a printer that cannot be asked falls back to the metafile path unchanged.
+- **Printer facts are read once, not once per page.** Installed printers and a printer's capability,
+  paper and margin facts are cached for thirty seconds per printer name, so opening a preview no
+  longer re-opens the driver for the same answers.
+- **The preview page is the sheet the job prints on, in the sheet's own frame.** A driver states its
+  printable area for the media as it sits in the printer — the Zebra reports 4 x 6 in while the page is
+  6 x 4 in landscape — so the area is swapped into the page's frame from `PageSettings` instead of being
+  read from a device context, which answers in whichever frame that driver prefers. A preview page is a
+  bitmap the size of `DefaultPageSettings.Bounds`, the label fitted into that area exactly as the printer
+  receives it; before this, a mini tag was fitted into a portrait area on a landscape sheet and printed
+  preview half off the page.
+- **A shared status page shows what the print is doing.** `IService_SharedProgressStatus` hands the
+  caller a session that is an `IProgress<Model_SharedProgressStatus>` and an `IAsyncDisposable`: the
+  caller reports a headline and a detail line, and disposing closes the window. The preview reports
+  its preparation steps, and the same surface is shown while a job is being sent (spooling and
+  logging), which used to be a frozen window.
+- Files: `Services/Service_SharedPrintPreviewLauncher.cs`, `Services/Service_SharedPrinterCapabilities.cs`,
+  `Services/Service_SharedProgressStatus.cs`, `Services/Model_SharedProgressSession.cs`,
+  `Contracts/IService_SharedProgressStatus.cs`, `Contracts/ISharedProgressSession.cs`,
+  `Models/Printing/Model_SharedProgressStatus.cs`, `Models/Printing/Model_PrintPreviewRequest.cs`,
+  `ViewModels/ViewModel_Shared_ProgressStatus.cs`, `Views/View_Shared_ProgressStatusPage.xaml(.cs)`,
+  `Views/View_Shared_ProgressStatusWindow.cs`.
+- Tests: the progress session reports, marshals and closes once; the printer caches answer twice from
+  one read; the preview sheet is the sheet's pixel size, the label sits inside the printable area, and
+  a label larger than the area is shrunk into it rather than run off its edge.
+
+## 2026-12-11 - Print Saved Labels is a table, with sorting and filters
+
+- **The rows are a real `DataGrid`.** Column headings sort the table and a second click on the same
+  heading reverses it, columns resize, and grid lines make the rows read as a table instead of cards.
+  The tick that decides what prints is the grid's first column.
+- **Filtering grew up beside the search box.** Part, location, PO, operator and day filters narrow the
+  list as they are typed, the day filter offers only the days the rows actually fall on (newest
+  first), and **Clear filters** restores every row. The counts read "x of y saved row(s)" while
+  anything is narrowing the list, and the current-user switch keeps its own stored preference.
+- **Behaviour that had to stay.** A row keeps its tick through a filter or sort change, the list keeps
+  the module's own newest-first order until a heading is chosen, label numbers sort as numbers ("2"
+  before "10"), and printing still sends exactly the rows that are ticked.
+- Files: `Views/View_Shared_PrintSavedLabelsPage.xaml(.cs)`,
+  `ViewModels/ViewModel_Shared_PrintSavedLabels.cs`.
+- Tests: ascending and descending by a column, numeric label order, the module's order while unsorted,
+  the part and day filters, and clearing every filter at once.
+
+## 2026-12-11 - The miniature tags pass the pre-print rules
+
+- **The Mini Labels rule looked for a control no 6 x 4 template has.** It required a label element named
+  `Part ID`, while the miniature receiving tag prints its part number in the label file's own `Text9`
+  and the miniature dunnage tag identifies itself in `HeaderText`. Every mini print was refused with
+  "Tag 1 has no value for 'Part ID', so the tag would print blank" and never reached the spooler.
+- **The rule now names the value once and the controls that carry it.** `PrintValidationRules` maps each
+  required value to the display name the refusal uses and every element name that satisfies it, so the
+  11 x 8.5 tags still check `Part ID` and the miniatures check `Text9` or `HeaderText`. A tag whose part
+  number is blank is still refused, with the same message.
+- Files: `Settings/PrintValidationRules.cs`.
+- Tests: a miniature receiving tag with a part number passes, a blank one is refused naming Tag 1 and
+  Part ID, and a miniature dunnage tag passes on its header.
+
+## 2026-12-11 - A master label marks a welded coil
+
+- **The master label's right-hand image becomes the weld notice for a welded part**, which is the swap
+  the design's `WeldCheck` expression makes: the welder is drawn where the company logo sits, with
+  `WELDED` under it. `Model_MasterLabelContent` gained `RequiresWeld`, and `Label_MasterTemplate`
+  replaces its `WeldImage` graphic when it is set.
+- **The dialog does not reach into a tool module for the list.** `Module_Shared` must not depend on a
+  feature module, so `ShowAsync`/`InitializeAsync` take an optional `weldedPartsLoader`:
+  `Func<Task<IReadOnlySet<string>?>>`. The Receiving workflow supplies its own
+  `ReadWeldedCoilPartsAsync`; a caller that supplies none prints the logo, which is right for the
+  Dunnage workflow because a dunnage tag has no coil.
+- Files: `ViewModels/ViewModel_Shared_MasterLabelDialog.cs`,
+  `Views/View_Shared_MasterLabelDialog.xaml.cs`, `Settings/LabelCatalog.cs`.
+- Tests: the printed page carries the weld graphic and the caption when the loader names the part, and
+  the catalogue's mini-label assumption now names the part number the band prints.
 
 ## 2026-12-10 - The print window is gone: every page prints from its own buttons
 

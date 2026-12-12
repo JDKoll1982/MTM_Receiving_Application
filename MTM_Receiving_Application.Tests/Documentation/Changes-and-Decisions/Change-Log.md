@@ -2,14 +2,39 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-11
 - Quick TOC:
-  - Line 11-45: ## 2026-12-10 - The nineteen Success Criteria, walked with their evidence
-  - Line 46-58: ## 2026-12-10 - What this change added to the suite, and what it deleted
+  - Line 14-34: ## 2026-12-11 - The XAML scan guards were scanning the wrong folder
+  - Line 36-66: ## 2026-12-10 - The nineteen Success Criteria, walked with their evidence
+  - Line 68-84: ## 2026-12-10 - What this change added to the suite, and what it deleted
+  - Line 86-90: ## 2026-12-07 - Master label tests
+  - Line 92-95: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-11 - The XAML scan guards were scanning the wrong folder
+
+- **`HelpButtonUsageTests` had been passing without scanning a single view.** Its root finder walked up from the
+  test output looking for a `Module_Core` folder, which the test project also has, so the search stopped one
+  level too high and enumerated the *test* project's XAML. The two scanned guards therefore asserted against an
+  empty offender list every run. The finder now uses `MainWindow.xaml`, the marker the other suites already use,
+  and each scan asserts a floor on what it matched (20 help buttons, 9 date-range flyouts) so a broken scan fails
+  instead of passing quietly.
+- **Build output is excluded from both scans.** The XAML compiler leaves copies of every view under `obj\...`,
+  and those stale copies were being read as views: a Dunnage flyout that had already dropped
+  `ApplyButtonText`, and the shared theme file defining `HelpButtonStyle`, were reported from their `obj` copies.
+  The scanners now skip `bin`, `obj`, `artifacts`, `.git`, `.vs`, `node_modules` and `TestResults`.
+- **Two guards were wrong about their own subject.** The "old help glyph" check read every `FontIcon` in the
+  tree, which flagged MainWindow's Documentation navigation icon, so it now looks only inside help buttons; the
+  "own help style" check flagged the one legitimate home, `Module_Core/Themes/HelpButton.xaml`, which is now
+  exempt.
+- **New coverage from the same review:** `DateRangeFlyoutUsageTests` (no page sets the off-shape flyout
+  attributes; the control still offers the five picks and the one accent apply button),
+  `Helper_DateRangePresetDatesTests` (the five picks' dates, at a Sunday week, a quarter that starts in the
+  previous month, and an unknown key) and the print-control help guard.
+- Suite after the fix: **2506 passed, 0 failed, 291 skipped, 2797 total**.
 
 ## 2026-12-10 - The nineteen Success Criteria, walked with their evidence
 

@@ -692,9 +692,14 @@ public sealed partial class View_Scanner_Workbench : Page
         var allRows = groups.SelectMany(group => group.Rows).ToList();
 
         var cardPanel = new StackPanel { Spacing = 4 };
+
+        // Each row's box is kept beside the row: these rows are built by hand, so ticking the model
+        // from Select All has no way of reaching the box without the reference.
+        var pickBoxes = new List<(StockPickRow Row, CheckBox Box)>();
+
         foreach (var group in groups)
         {
-            cardPanel.Children.Add(BuildLocationGroupCard(group.LocationId, group.Rows));
+            cardPanel.Children.Add(BuildLocationGroupCard(group.LocationId, group.Rows, pickBoxes));
         }
 
         var scrollViewer = new ScrollViewer
@@ -711,7 +716,7 @@ public sealed partial class View_Scanner_Workbench : Page
             HorizontalAlignment = HorizontalAlignment.Left,
             Padding = new Thickness(12, 4, 12, 4),
         };
-        WireSelectAll(selectAllButton, allRows);
+        WireSelectAll(selectAllButton, pickBoxes);
 
         var errorText = BuildPickerErrorText();
 
@@ -764,7 +769,11 @@ public sealed partial class View_Scanner_Workbench : Page
     /// One compact card per location: a tight header plus its part rows. Padding and spacing are
     /// deliberately small so a multi-location range still fits without a lot of scrolling.
     /// </summary>
-    private static Border BuildLocationGroupCard(string locationId, IReadOnlyList<StockPickRow> rows)
+    private static Border BuildLocationGroupCard(
+        string locationId,
+        IReadOnlyList<StockPickRow> rows,
+        List<(StockPickRow Row, CheckBox Box)> pickBoxes
+    )
     {
         var content = new StackPanel { Spacing = 2 };
         content.Children.Add(
@@ -779,7 +788,9 @@ public sealed partial class View_Scanner_Workbench : Page
 
         foreach (var row in rows)
         {
-            content.Children.Add(BuildCompactPickRow(row));
+            var (rowGrid, checkBox) = BuildCompactPickRow(row);
+            pickBoxes.Add((row, checkBox));
+            content.Children.Add(rowGrid);
         }
 
         return new Border
@@ -830,12 +841,16 @@ public sealed partial class View_Scanner_Workbench : Page
     /// Builds one picker row with real controls and direct event handlers. No XAML template is
     /// used here so the row stays compact and no runtime {Binding} is introduced.
     /// </summary>
-    private static Grid BuildCompactPickRow(StockPickRow row)
+    private static (Grid Row, CheckBox Box) BuildCompactPickRow(StockPickRow row)
     {
         var grid = new Grid { ColumnSpacing = 8, Padding = new Thickness(2, 1, 2, 1) };
         AddCompactColumns(grid);
 
-        var checkBox = new CheckBox { VerticalAlignment = VerticalAlignment.Center };
+        var checkBox = new CheckBox
+        {
+            IsChecked = row.IsChecked,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         checkBox.Checked += (_, _) => row.IsChecked = true;
         checkBox.Unchecked += (_, _) => row.IsChecked = false;
         Grid.SetColumn(checkBox, 0);
@@ -883,7 +898,7 @@ public sealed partial class View_Scanner_Workbench : Page
         grid.Children.Add(onHandText);
         grid.Children.Add(quantityBox);
         grid.Children.Add(transactionBox);
-        return grid;
+        return (grid, checkBox);
     }
 
     private static TextBlock BuildPickerErrorText()
@@ -915,18 +930,44 @@ public sealed partial class View_Scanner_Workbench : Page
             : null;
     }
 
+    /// <summary>
+    /// Makes the button tick every row, or untick every row when they are all already ticked. The
+    /// direction is read from the rows at the moment of the click, so a row the operator ticked by hand
+    /// sends the next click to "select all" rather than to "clear all".
+    /// </summary>
     private static void WireSelectAll(Button selectAllButton, IReadOnlyList<StockPickRow> pickRows)
     {
-        var allSelected = false;
         selectAllButton.Click += (_, _) =>
         {
-            allSelected = !allSelected;
+            var selectAll = pickRows.Any(row => !row.IsChecked);
             foreach (var row in pickRows)
             {
-                row.IsChecked = allSelected;
+                row.IsChecked = selectAll;
             }
 
-            selectAllButton.Content = allSelected ? "Select None" : "Select All";
+            selectAllButton.Content = selectAll ? "Select None" : "Select All";
+        };
+    }
+
+    /// <summary>
+    /// The same toggle for the location-range picker, whose rows are built control by control: the box
+    /// beside each row is set too, because a hand-built box does not follow its row on its own.
+    /// </summary>
+    private static void WireSelectAll(
+        Button selectAllButton,
+        IReadOnlyList<(StockPickRow Row, CheckBox Box)> pickRows
+    )
+    {
+        selectAllButton.Click += (_, _) =>
+        {
+            var selectAll = pickRows.Any(pick => !pick.Row.IsChecked);
+            foreach (var (row, box) in pickRows)
+            {
+                row.IsChecked = selectAll;
+                box.IsChecked = selectAll;
+            }
+
+            selectAllButton.Content = selectAll ? "Select None" : "Select All";
         };
     }
 

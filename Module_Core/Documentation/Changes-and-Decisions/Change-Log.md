@@ -2,15 +2,68 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
-- Quick TOC:
-  - Line 13-24: ## 2026-12-10 - The shell loses its Overlay chip, and the last HTML helper goes
-  - Line 25-27: ## 2026-12-08 - Structured print job logging
-  - Line 28-30: ## 2026-12-01 - Private field naming
+- Last Updated: 2026-12-11
+  - Quick TOC:
+  - Line 23-41: ## 2026-12-11 - The startup server probe is a real connection, not a bare socket
+  - Line 43-57: ## 2026-12-11 - One help button, everywhere
+  - Line 59-67: ## 2026-12-10 - The shell loses its Overlay chip, and the last HTML helper goes
+  - Line 69-72: ## 2026-12-08 - Structured print job logging
+  - Line 74-80: ## 2026-12-07 - Master label persistence and payload
+  - Line 82-86: ## 2026-12-01 - Private field naming
+  - Line 88-92: ## 2026-12-01 - File-scoped namespaces
+  - Line 94-97: ## 2026-12-01 - Removed two unreferenced converters
+  - Line 99-108: ## 2026-12-01 - Type ramp and spacing scale
+  - Line 110-120: ## 2026-12-01 - Overlay family and chart palette
+  - Line 122-136: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
+  - Line 66-69: ## 2026-12-01 - Removed two unreferenced converters
+  - Line 71-80: ## 2026-12-01 - Type ramp and spacing scale
+  - Line 82-92: ## 2026-12-01 - Overlay family and chart palette
+  - Line 94-108: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 015, 016)
+[DOC-META-END]
+-->
+
+# Change Log
+# Change Log
+
+## 2026-12-11 - The startup server probe is a real connection, not a bare socket
+
+- **A TCP connect to 3306 was costing the workstation its access.** MySQL counts a socket that is opened
+  and closed before the handshake as a connection error toward `max_connect_errors` (100 on the shop
+  server); once a host collects enough, the server refuses it outright until an administrator runs
+  `FLUSH HOSTS`. Measured on the live server: three bare TCP probes moved this PC's
+  `COUNT_HANDSHAKE_ERRORS` from 15 to 18, while a completed handshake leaves `SUM_CONNECT_ERRORS` at 0
+  and the host validated. `Helper_Database_ServerFallback` therefore probes by opening a real connection
+  on the credentials the connection string already carries, with a two-second budget and pooling off.
+- **A server that answers and refuses still counts as answered.** An access denial, a blocked host or a
+  full connection table is a server that is present; the startup check stays the thing that reports why,
+  so the fallback decision is unchanged. Only "could not reach any host" (driver error number 0) sends
+  the resolver on to the spare server.
+- **The same rule now applies to the stored-procedure coverage fixture**, which used to probe the shop
+  server with `TcpClient` on every test run and never made a successful connection to clear the count.
+- Files: `Module_Core/Helpers/Database/Helper_Database_ServerFallback.cs`,
+  `MTM_Receiving_Application.Tests/Integration/Database/StoredProcedureCoverage/StoredProcedureRepository.cs`.
+- Remaining: `MTM_Database_Deployment`'s `Service_MySqlGateway.CanConnectAsync` still probes with a bare
+  socket, but it connects for real immediately afterwards.
+
+## 2026-12-11 - One help button, everywhere
+
+- **The glyph and the box are shared now.** Every page's help button used to be its own markup: some were
+  34 px, some carried padding, some drew the `?` glyph (E946) and the shell drew the circled one (E9CE).
+  `Module_Core/Themes/HelpButton.xaml` now holds the one glyph (`HelpGlyph`) and the one style
+  (`HelpButtonStyle`), which fixes the button at 32 x 32 — the height of a default WinUI button, so it
+  matches the buttons beside it — with no padding and centred content, which makes it a perfect square.
+- **Every help button was moved onto it**, and the local `HelpButtonStyle` copies in the Dunnage dialogs were
+  deleted: the shell action bar, Receiving-less modules (Volvo, Scanner, Reprint, Reporting, ShipRec Tools,
+  Settings, the shared print control and the icon selector). Two buttons that said the word "Help" now show
+  the icon only, which is what makes the square read as an icon button.
+- Files: `Module_Core/Themes/HelpButton.xaml` (new), `App.xaml` (merged), `MainWindow.xaml` and the
+  twenty-one views listed in the module change logs.
+- Tests: none needed — the style is markup; the XAML compiler proves the resource resolves, and every file
+  still parses.
 
 ## 2026-12-10 - The shell loses its Overlay chip, and the last HTML helper goes
 
