@@ -5,6 +5,9 @@
 --              Supports the date range and the Search By / text filters used by the Reprint page.
 --              All parameters are optional; pass NULL / '' to skip a filter.
 
+-- The two search parameters are pinned to utf8mb4_unicode_ci on purpose. A client connection defaults to the
+-- server's collation (utf8mb4_0900_ai_ci on MySQL 8), and comparing that against the schema's
+-- utf8mb4_unicode_ci columns with LIKE raises "Illegal mix of collations" as soon as the Reprint page opens.
 DROP PROCEDURE IF EXISTS `sp_Volvo_GeneratedLabelHistory_GetForReprint`;
 
 DELIMITER $$
@@ -12,8 +15,8 @@ DELIMITER $$
 CREATE PROCEDURE `sp_Volvo_GeneratedLabelHistory_GetForReprint`(
     IN p_start_date  DATE,
     IN p_end_date    DATE,
-    IN p_search_by   VARCHAR(50),
-    IN p_search_text VARCHAR(255)
+    IN p_search_by   VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+    IN p_search_text VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 )
 BEGIN
     SELECT
@@ -39,7 +42,7 @@ BEGIN
             OR p_search_text = ''
             OR (p_search_by = 'part'        AND vgh.part_number LIKE CONCAT('%', p_search_text, '%'))
             OR (p_search_by = 'description' AND vgh.part_description LIKE CONCAT('%', p_search_text, '%'))
-            OR (p_search_by = 'quantity'    AND CAST(vgh.quantity AS CHAR) LIKE CONCAT('%', p_search_text, '%'))
+            OR (p_search_by = 'quantity'    AND CAST(vgh.quantity AS CHAR) COLLATE utf8mb4_unicode_ci LIKE CONCAT('%', p_search_text, '%'))
         )
     ORDER BY vgh.shipment_date DESC, vgh.id DESC;
 END $$

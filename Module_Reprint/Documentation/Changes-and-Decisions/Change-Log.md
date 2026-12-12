@@ -2,22 +2,40 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-11
 - Quick TOC:
-  - Line 14: # Change Log
-  - Line 16-26: ## 2026-12-10 - Nothing on the Reprint pages opens LABELVIEW
-  - Line 27-39: ## 2026-12-10 - The Volvo page prints its own queued tags
-  - Line 40-51: ## 2026-12-10 - The dunnage page prints its own queued tags
-  - Line 52-63: ## 2026-12-09 - Print the queued labels here, and never open a second label copy
-  - Line 64-70: ## 2026-12-07 - The queued label opens the operator's own label file
-  - Line 71-81: ## 2026-12-05 - Location, recency filters and the queued row's owner
-  - Line 82-90: ## 2026-12-04 - Batch handoff and batch-queue flow
-  - Line 91-97: ## 2026-12-01 - Private field naming
+  - Line 22-27: ## 2026-12-11 - One date button on the reprint ribbon
+  - Line 29-36: ## 2026-12-11 - Opening the Reprint page no longer fails on a collation mix
+  - Line 38-51: ## 2026-12-10 - Nothing on the Reprint pages opens LABELVIEW
+  - Line 53-64: ## 2026-12-10 - The Volvo page prints its own queued tags
+  - Line 66-79: ## 2026-12-10 - The dunnage page prints its own queued tags
+  - Line 81-89: ## 2026-12-09 - Print the queued labels here, and never open a second label copy
+  - Line 91-96: ## 2026-12-07 - The queued label opens the operator's own label file
+  - Line 98-107: ## 2026-12-05 - Location, recency filters and the queued row's owner
+  - Line 109-116: ## 2026-12-04 - Batch handoff and batch-queue flow
+  - Line 118-123: ## 2026-12-01 - Private field naming
+  - Line 125-138: ## 2026-12-01 - Convention remediation (specs 008, 011, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
 
+## 2026-12-11 - One date button on the reprint ribbon
+
+- The two date boxes, the "more date ranges" toggle and its preset row are gone. The ribbon has a Date Range
+  button opening the shared flyout, applied through `ReloadCommand`. "All" and the two recency presets stay
+  beside it because they mean something the flyout's picks do not.
+
+
+## 2026-12-11 - Opening the Reprint page no longer fails on a collation mix
+
+- `sp_Dunnage_LabelHistory_GetForReprint` (and its Receiving and Volvo siblings) failed the moment the page
+  opened: "Illegal mix of collations (utf8mb4_0900_ai_ci,IMPLICIT) and (utf8mb4_unicode_ci,IMPLICIT) for
+  operation 'like'". A client connection takes the server's collation, which on MySQL 8 is
+  `utf8mb4_0900_ai_ci`, while the schema's text columns are `utf8mb4_unicode_ci`; a LIKE between the two
+  cannot be resolved, and the OR chain evaluates it whatever the search text is.
+- The three procedures now declare their two search parameters in the schema's collation, and the quantity
+  comparison casts to it as well. **The procedures need deploying** before the running app picks the fix up.
 ## 2026-12-10 - Nothing on the Reprint pages opens LABELVIEW
 
 - The print control on the receiving, dunnage and Volvo pages now offers only the application's own
@@ -103,7 +121,8 @@
 - Renamed 1 private field to the repo naming rule: `_camelCase` for an instance field, `s_camelCase` for a static field.
 - Source: `convention-violations.json` rules `naming.static-field-s` and `naming.private-field-underscore`, applied by spec `008-convention-naming-fields`.
 - Behaviour unchanged. Build and test suite green after the rename.
-
+
+
 ## 2026-12-01 - Convention remediation (specs 008, 011, 012, 014, 015, 016)
 
 - `xaml.no-raw-fontsize`: 12 finding(s) resolved.
