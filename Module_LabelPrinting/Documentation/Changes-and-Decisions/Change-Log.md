@@ -1,6 +1,138 @@
 # Change Log
 
-Last Updated: 2026-12-10
+Last Updated: 2026-12-11
+
+## 2026-12-11 - The saved-label and preview windows are modal
+
+- **A window shown over the page now holds the page.** `Helper_ModalWindow.MakeModal(ownerHandle)` records
+  the calling window as the new window's owner (Win32 `GWLP_HWNDPARENT`, so it stays in front and minimizes
+  with it) and switches the owner off with `EnableWindow`, which is what actually refuses the input WinUI
+  gives no modal flag for. It applies to Print Saved Labels and to the print preview, so a second print
+  cannot be started behind the first.
+- **The switch is counted, not toggled.** A preview opened from the saved-label window sits over the same
+  main window that the saved-label window has already switched off, so `Helper_ModalOwnerLock` counts the
+  holds per owner and only the last release switches it back on; a plain disable/enable pair would have let
+  the main window come back to life when the preview closed. A hold on a zero or closed handle does
+  nothing, so a caller with no window of its own keeps the window modeless instead of locking up a window
+  nobody can reach.
+- Files: `Module_Core/Helpers/UI/Helper_ModalWindow.cs`, `Module_Core/Helpers/UI/Helper_ModalOwnerLock.cs`,
+  `Views/View_Shared_PrintSavedLabelsDialog.cs` (owner handle on `ShowAsync`),
+  `Services/Service_SharedPrintPreviewLauncher.cs`, and the three module call sites that open the
+  saved-label window (Receiving, Dunnage, Volvo).
+- Tests: `Helper_ModalOwnerLockTests` covers the first hold switching the owner off, the last release
+  switching it back on, nesting (a preview over the saved-label window), a double dispose, and no owner.
+
+## 2026-12-11 - The miniature tag's captions line up in two columns
+
+- **Location and vendor sat in from their column.** The decoded label file records `Text12` (location) and
+  `Text14` (vendor) as centred while the other four captions are left-aligned; the label's own rendering
+  puts their ink at the frame's left edge, so the two lines were indented against the column they belong
+  to. Both are left-aligned now, which makes the six captions read as two clean columns.
+- Files: `Labels/ReceivingMini/Label_ReceivingMiniTemplate.cs`.
+- Tests: `LabelReceivingMiniTemplateTests` covers the six captions sharing two left edges.
+
+## 2026-12-11 - The weld notice reads "Requires Welding", and the master tag gets the box too
+
+- **The wording is the instruction, not a claim.** The caption under the welder is now
+  **Requires Welding** instead of WELDED on both the receiving coil tag and the master label: the tag is
+  telling the handler what the coil needs, which the empty box then records. Fit-to-frame shrinks the
+  longer line to the gutter's 50.8 mm width, so it still sits inside the artwork's frame.
+- **The master label now prints the same tick box.** `Label_MasterTemplate` gained the 6.4 mm empty
+  square under the caption, centred on its own gutter axis (x = 253.87) at y 45.8, drawn the same way —
+  a text element with no text and a 0.35 mm border, which the renderer paints as a frame and nothing else.
+- Files: `Labels/Receiving/Label_ReceivingTemplate.cs`, `Labels/Master/Label_MasterTemplate.cs`,
+  `Models/Model_ReceivingLabelContent.cs`, `Models/Model_MasterLabelContent.cs`.
+- Tests: `LabelMasterTemplateTests` covers the box being empty, outlined, square, beneath the word and
+  centred with it, and its absence on a tag that needs no weld.
+
+## 2026-12-11 - The weld notice gains a box to tick
+
+- **Under the weld caption the tag prints an empty square.** It is 6.4 mm, centred on the same axis as
+  the caption and the welder, and deliberately empty: the handler ticks it with a pen once the coil's
+  inner diameter has actually been welded, so a printed tick would be a claim the label cannot make. The
+  box is a text element carrying no text, which is how the renderer draws a bordered frame and nothing
+  else — no new element type, and a tag that needs no weld is untouched. (The caption was **WELDED** when
+  this landed and is now **Requires Welding**; see the entry above for that wording and the master label.)
+- Files: `Labels/Receiving/Label_ReceivingTemplate.cs`.
+- Tests: `Label_ReceivingTemplateTests` covers the box being empty, outlined, square, beneath the word
+  and centred with it, and its absence on a tag that needs no weld.
+
+## 2026-12-11 - A page is drawn once per sheet, and drawn straight to the preview
+
+- **Label artwork is read from disk once.** A job of thirty tags draws the same two images sixty times;
+  the renderer now keeps each image by path and by the file's write time, so an image that is replaced on
+  the share is still picked up but a repeated page costs nothing to open.
+- **A preview page is a bitmap, not a recorded metafile.** `Helper_LabelPageRenderer.RenderFitted` draws
+  one sheet on a bitmap at the printer's own page size and printable area, which is what the shared
+  preview now uses for label jobs. Recording a page through the driver cost about 200 ms whatever was on
+  it, so a thirty-label print spent seven seconds before the window appeared; drawing the same thirty
+  pages takes about 160 ms. The drawing itself is still `DrawFitted`, which is the code the printer runs.
+- Files: `Services/Helper_LabelPageRenderer.cs`, `Contracts/IService_LabelPrinting.cs`,
+  `Services/Service_LabelPrinting.cs`, `Models/Model_PrintPreviewRequest.cs` (progress reporting).
+- Tests: `Helper_LabelPageRendererPreviewSheetTests` (sheet pixel size, the label inside the printable
+  area, an oversized label shrunk rather than run off the edge) and the existing label render tests.
+
+## 2026-12-11 - A welded coil's tag says so
+
+- **The right gutter is the weld notice.** `settings_weldedcoils` (maintained by Extra Tools, Welded Coils)
+  names the coils whose inner diameter has to be welded before they go on the press cradle. A receiving tag
+  for one of those part numbers now draws the welder in its right gutter in place of the company logo, with
+  the word **WELDED** beneath it — the swap the design made with its `WeldCheck` / `WeldedCoil` formulas, and
+  the gap that left a welded coil's tag looking exactly like any other.
+- **The artwork is the label's own.** `Assets/Weld.png` is a copy of
+  `X:\Shipping\Labels - Labelview\SharedData\Images\Weld.png`, the file the design pointed at, so parity no
+  longer depends on a mapped share. The image frame carries the artwork's 219 x 208 ratio and is centred on
+  the logo's own centre, because the renderer stretches an image to its frame.
+- **Which parts count is decided elsewhere.** `Model_ReceivingLabelContent.RequiresWeld` is set by
+  `Helper_ReceivingLabelContent.Build` from the active rows of the welded-coil list, read through
+  `IService_MySQL_Receiving.GetWeldedCoilPartsAsync` (and, for the reprint page,
+  `IService_Reprint_Receiving.GetWeldedCoilPartsAsync`). A part number matching ignores case. A list that
+  cannot be read prints the logo: a weld graphic is an instruction to the handler, so it is only printed for a
+  part the list actually names.
+- Files: `Labels/Receiving/Label_ReceivingTemplate.cs`, `Models/Model_ReceivingLabelContent.cs`, `Assets/Weld.png`.
+- Tests: the welder replacing the right logo and the logo staying for an unwelded part, `WELDED` printing
+  under the middle of the welder, and the helper marking only a part the list names (case-insensitively, and
+  never when the list is unknown).
+
+## 2026-12-11 - The master label says WELDED too
+
+- **The master label's `WeldImage` now honours the design's `WeldCheck`.** `Model_MasterLabelContent`
+  gained `RequiresWeld`; a set tag draws the welder in the right gutter with `WELDED` under it, and an
+  unset one keeps the company logo and its decoded frame (228.47, 12.6, 279.27, 38.0).
+- **Who supplies the list is the caller's decision.** The shared dialog takes an optional
+  `weldedPartsLoader` (`Func<Task<IReadOnlySet<string>?>>`); the Receiving workflow passes
+  `ReadWeldedCoilPartsAsync`, and a caller with none prints the logo.
+- **The dunnage tag is not wired, and the label file says why.** `Expo - Dunnage Label App ver 1.0`
+  defines no `WeldCheck` or `WeldedCoil` variable; its control named `WeldImage` is a still image of the
+  logo. A weld notice there would be an addition to the design, not a reproduction.
+- Files: `Models/Model_MasterLabelContent.cs`, `Labels/Master/Label_MasterTemplate.cs`.
+- Tests: the swap, the caption under the middle of the welder, and the logo staying for an unwelded part.
+
+## 2026-12-11 - The mini receiving tag prints the part number
+
+- **Text9 prints the part id, not the part type.** The label file does not record the binding, so the
+  earlier rebuild assumed the part type; the label's own preview prints a part number in that band
+  (`GENFOAM3`), and the 6 x 4 tag carries no bar code, so the tag was printing with no part identifier
+  at all. That is the one visible change to the miniature.
+- **The PO caption follows the design's own test.** The design prints `value({po_number}) = 0` raw and
+  prefixes everything else with `PO-`, so a number takes the prefix while `PO-…` and a word such as
+  `Customer Supplied` print as stored. The rebuild had used "contains PO-", which invented a prefix on
+  non-numeric orders.
+- **The decode is validated and the notes are refreshed.** Re-running `tools/labelview-parser` with
+  `--validate` over the committed file reports 15 objects, 0 errors, 0 warnings; the notes now record
+  that result instead of "Not run". The header-band reference crop was retaken from the label's own
+  preview so the ink-profile test compares like with like.
+- **Two provenance claims are corrected.** The revision stamp has always printed a quarter turn down
+  the right edge and the renderer does rotate text; the remark claiming otherwise is gone. The RCK25
+  warning's red box is *not* sampled from the label's rendering — the red rectangle in the variant
+  images is `LabelRenderer.MarkParticipatingControls`, the parser marking which controls a scenario
+  touches. The box is kept because this application already prints it, and is listed below as an owner
+  sign-off item rather than presented as decoded.
+- Files: `Labels/ReceivingMini/Label_ReceivingMiniTemplate.cs`, the label's decryption notes,
+  `MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/Labels/LabelReceivingMiniTemplateTests.cs`,
+  `Labels/Fixtures/LabelReceivingMini.HeaderBand.Reference.png`.
+- Tests: the part number in the title band, a blank part id printing an empty band, the three PO states
+  (numeric, already prefixed, word), and the regenerated ink-profile comparison.
 
 ## 2026-12-10 - The lot code card sheet comes back as its own label
 
@@ -141,8 +273,9 @@ Last Updated: 2026-12-10
   both, so the table cannot be trusted for objects the parser did not bind and no stored reference image was
   taken: a picture comparison would have certified our own guess.
 - **Declared difference.** The design's `WeldImage` is conditional — a welded coil gets a weld graphic from
-  `X:\Shipping\Labels - Labelview\SharedData\Images\`, a share this application does not have. The company
-  logo is what prints.
+  `X:\Shipping\Labels - Labelview\SharedData\Images\`. The receiving tag implements that swap (see the
+  2026-12-11 entry); the master tag still prints the company logo, because its content model carries no
+  welded flag yet.
 - **The vendor line.** The design takes it from a user-set customer field this application does not collect
   for a master label, and `Model_InforVisualPart` exposes no vendor, so `Model_MasterLabelContent` takes a
   vendor string and **prints no line at all when it is empty** rather than a dangling `Vendor:`. The one case

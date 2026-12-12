@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
@@ -19,9 +21,18 @@ public static class Helper_ReceivingLabelScrapType
 {
     private static readonly IReadOnlyList<Model_ReceivingLabelContent> s_none = [];
 
+    /// <summary>How many parts are looked up at once, which keeps a large receipt off Infor Visual's queue.</summary>
+    private const int LookupConcurrency = 4;
+
     /// <summary>
     /// Returns the same tags with each one's scrap type filled from the part's Infor Visual record.
     /// </summary>
+    /// <remarks>
+    /// One lookup per distinct part, and the parts are looked up together rather than one after another:
+    /// each is an independent read against Infor Visual, and a receipt of several parts used to wait for
+    /// every query in turn before the preview could open. The results are keyed without regard to case, so
+    /// two spellings of one part share a lookup, and a part that cannot be read simply prints no line.
+    /// </remarks>
     /// <param name="inforVisual">The read-only Infor Visual service; when null the tags are unchanged.</param>
     /// <param name="tags">The tags about to be printed.</param>
     /// <returns>The tags to print, with the scrap line filled where the part carries one.</returns>
@@ -35,24 +46,33 @@ public static class Helper_ReceivingLabelScrapType
             return tags ?? s_none;
         }
 
-        var scrapByPart = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var partIds = tags
+            .Select(tag => tag.PartId?.Trim() ?? string.Empty)
+            .Where(partId => partId.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var scrapByPart = new ConcurrentDictionary<string, string>(
+            StringComparer.OrdinalIgnoreCase
+        );
+
+        await Parallel.ForEachAsync(
+            partIds,
+            new ParallelOptions { MaxDegreeOfParallelism = LookupConcurrency },
+            async (partId, _) =>
+            {
+                scrapByPart[partId] = await ReadScrapTypeAsync(inforVisual, partId);
+            }
+        );
+
         var filled = new List<Model_ReceivingLabelContent>(tags.Count);
 
         foreach (var tag in tags)
         {
             var partId = tag.PartId?.Trim() ?? string.Empty;
-
-            if (partId.Length == 0)
-            {
-                filled.Add(tag);
-                continue;
-            }
-
-            if (!scrapByPart.TryGetValue(partId, out var scrapType))
-            {
-                scrapType = await ReadScrapTypeAsync(inforVisual, partId);
-                scrapByPart[partId] = scrapType;
-            }
+            var scrapType = partId.Length == 0
+                ? string.Empty
+                : scrapByPart.GetValueOrDefault(partId, string.Empty);
 
             filled.Add(
                 string.IsNullOrWhiteSpace(scrapType)

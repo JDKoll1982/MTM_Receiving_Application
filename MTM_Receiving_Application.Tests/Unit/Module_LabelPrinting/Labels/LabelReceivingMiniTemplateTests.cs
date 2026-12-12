@@ -17,11 +17,11 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting.Labels;
 /// have (a barcode, and a lot marking) so a later edit cannot add one by accident (FR-020, FR-021, FR-074).
 /// </summary>
 /// <remarks>
-/// The title band is checked twice over, and neither check claims the glyphs are right. The label file
-/// does not record where that block's text comes from, so the template binds it to the part type by a
-/// stated assumption; the band's *frame* is asserted against the decode, and its *ink* against a crop of
-/// the designer's own thumbnail, measured as a fraction of the frame so the comparison does not depend on
-/// resolution and cannot be satisfied by a plausible-looking wrong string of a different size.
+/// The title band is checked twice over. The label file does not record the binding, but the label's own
+/// preview prints a part number in that band (GENFOAM3) and this tag carries no bar code, so the band is
+/// the tag's only part identifier; the *frame* is asserted against the decode and the band's *ink* against
+/// a crop of the designer's own thumbnail, measured as a fraction of the frame so the comparison does not
+/// depend on resolution.
 /// </remarks>
 public sealed class LabelReceivingMiniTemplateTests
 {
@@ -100,7 +100,7 @@ public sealed class LabelReceivingMiniTemplateTests
     public void Create_ShouldCarryNoLotMarking_WhenTheTagNeedsOne()
     {
         // The lot marking belongs to the full tag. The miniature has no gutter for it, so printing one
-        // here would put a circle over the part type.
+        // here would put a circle over the part number.
         var layout = Label_ReceivingMiniTemplate.Create(
             ReceivingSample.Tag(),
             ReceivingSample.MissingLogoPath
@@ -125,6 +125,40 @@ public sealed class LabelReceivingMiniTemplateTests
         {
             ((Model_LabelTextElement)Element(name)).Style.Colour.Should().Be(Color.Black);
         }
+    }
+
+    [Fact]
+    public void Create_ShouldLineUpTheCaptionColumns_WhenTheSampleIsBuilt()
+    {
+        // Two columns, each reading down the same left edge. The decoder calls Text12 and Text14 centred,
+        // but the label's own rendering puts their ink at the left of their frames like the other four, so
+        // centring them made the location and vendor lines sit in from the column they belong to.
+        string[] leftColumn = ["Text16", "Text14", "Text13"];
+        string[] rightColumn = ["Text12", "Text11", "Text20"];
+
+        foreach (var name in leftColumn.Concat(rightColumn))
+        {
+            ((Model_LabelTextElement)Element(name))
+                .Style.Alignment.Should()
+                .Be(Enum_LabelAlignment.Left, $"{name} starts at its frame's left edge");
+        }
+
+        // The design's own frames differ by a hundredth of a millimetre, which is below the printer's
+        // resolution; what matters is that the three lines start on the same edge.
+        leftColumn
+            .Select(name => Element(name).LeftMillimeters)
+            .Should()
+            .OnlyContain(
+                left => Math.Abs(left - 1.27) < 0.02,
+                "the three lines under the date share one column"
+            );
+        rightColumn
+            .Select(name => Element(name).LeftMillimeters)
+            .Should()
+            .OnlyContain(
+                left => Math.Abs(left - 63.21) < 0.02,
+                "the three lines under the location share one column"
+            );
     }
 
     [Fact]
@@ -164,6 +198,28 @@ public sealed class LabelReceivingMiniTemplateTests
     }
 
     [Fact]
+    public void Create_ShouldLeaveANonNumericPoAlone_WhenTheNumberIsNotANumber()
+    {
+        // The design tests value({po_number}) = 0, so a word in the PO column prints unaltered rather
+        // than taking a prefix it never had.
+        var tag = ReceivingSample.Tag() with { PoNumber = "Customer Supplied" };
+
+        var layout = Label_ReceivingMiniTemplate.Create(tag, ReceivingSample.MissingLogoPath);
+
+        TextOf(layout, "POText").Should().Be("PO Number: Customer Supplied");
+    }
+
+    [Fact]
+    public void Create_ShouldStripThePoToItsCaption_WhenTheNumberIsBlank()
+    {
+        var tag = ReceivingSample.Tag() with { PoNumber = string.Empty };
+
+        var layout = Label_ReceivingMiniTemplate.Create(tag, ReceivingSample.MissingLogoPath);
+
+        TextOf(layout, "POText").Should().Be("PO Number: ");
+    }
+
+    [Fact]
     public void Create_ShouldPrintTheTransferWarningInsteadOfQuantityAndHeat_WhenThePartIsRck25()
     {
         var tag = ReceivingSample.Tag() with { PartId = "RCK25" };
@@ -187,11 +243,9 @@ public sealed class LabelReceivingMiniTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldPrintNothingInTheTitleBand_WhenThePartHasNoType()
+    public void Create_ShouldPrintNothingInTheTitleBand_WhenThePartIdIsBlank()
     {
-        // The label's own design-time value is a real type name, so a tag with no type prints an empty
-        // band rather than a placeholder invented here.
-        var tag = ReceivingSample.Tag() with { PartType = "DEFAULT" };
+        var tag = ReceivingSample.Tag() with { PartId = "  " };
 
         var layout = Label_ReceivingMiniTemplate.Create(tag, ReceivingSample.MissingLogoPath);
 
@@ -199,14 +253,15 @@ public sealed class LabelReceivingMiniTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldPrintThePartTypeInTheTitleBand_WhenThePartHasOne()
+    public void Create_ShouldPrintThePartNumberInTheTitleBand_WhenTheSampleIsBuilt()
     {
-        var layout = Label_ReceivingMiniTemplate.Create(
-            ReceivingSample.Tag(),
-            ReceivingSample.MissingLogoPath
-        );
+        // Evidence: the label's own preview prints a part number in the band (GENFOAM3), and the tag has
+        // no other part identifier because it carries no bar code.
+        var tag = ReceivingSample.Tag() with { PartId = "GENFOAM3" };
 
-        TextOf(layout, "Text9").Should().Be("Coil", "the assumed binding, declared in the module change log");
+        var layout = Label_ReceivingMiniTemplate.Create(tag, ReceivingSample.MissingLogoPath);
+
+        TextOf(layout, "Text9").Should().Be("GENFOAM3");
     }
 
     [Fact]
@@ -228,8 +283,8 @@ public sealed class LabelReceivingMiniTemplateTests
     [Fact]
     public void Create_ShouldDrawTheWarningsRedBox_WhenThePartIsRck25()
     {
-        // The decoded record has no border properties; the box is taken from the label's own rendering,
-        // which the module change log cites.
+        // The decoded record has no border properties and the label's preview never prints the warning, so
+        // the box is carried over from the application's earlier rendering and still awaits sign-off.
         var warning = (Model_LabelTextElement)
             Label_ReceivingMiniTemplate
                 .Create(ReceivingSample.Tag() with { PartId = "RCK25" }, ReceivingSample.MissingLogoPath)
@@ -267,11 +322,13 @@ public sealed class LabelReceivingMiniTemplateTests
     public void TitleBandInk_ShouldSitWhereTheDesignersThumbnailPutsIt_WhenTheSampleIsRendered()
     {
         /*
-         * What this proves and what it does not. The band's text comes from an assumed binding, so the
-         * glyphs are not compared at all. What is compared is where the ink sits inside the frame,
-         * measured as a fraction of the frame on both images: the band's cap height and its centring are
-         * properties of the frame and the font size, not of which words are printed. A band that printed
-         * at the wrong size, sat at the wrong height, or grew to fill the frame would fail here.
+         * What this proves. The label file does not record the band's binding, but the designer's preview
+         * prints a part number there, and this rendering prints the same part number, so the comparison is
+         * between two renders of the same kind of value. What is compared is where the ink sits inside the
+         * frame, measured as a fraction of the frame on both images: the band's cap height and its centring
+         * are properties of the frame and the font size. A band that printed at the wrong size, sat at the
+         * wrong height, or grew to fill the frame would fail here; the glyph shapes are not compared,
+         * because the two renderers use different faces.
          *
          * Tolerance. The reference is the designer's own raster at 93.7 dpi and this rendering is made at
          * the same scale, so a tenth of the frame height is more than a typeface substitution can explain
@@ -299,8 +356,10 @@ public sealed class LabelReceivingMiniTemplateTests
 
     private static Bitmap RenderBand()
     {
+        // The reference crop prints GENFOAM3, so the render uses the same part number: the band's
+        // fit-to-frame sizing depends on the string's length.
         var layout = Label_ReceivingMiniTemplate.Create(
-            ReceivingSample.Tag(),
+            ReceivingSample.Tag() with { PartId = "GENFOAM3" },
             ReceivingSample.MissingLogoPath
         );
 

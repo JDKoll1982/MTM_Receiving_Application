@@ -17,6 +17,12 @@ public sealed class Label_ReceivingTemplateTests
         "no-logo.png"
     );
 
+    private static readonly string s_missingWeld = Path.Combine(
+        Path.GetTempPath(),
+        "mtm-label-tests",
+        "no-weld.png"
+    );
+
     [Fact]
     public void Create_ShouldPrintEveryLineTheDesignPrints_WhenTheTagIsComplete()
     {
@@ -158,6 +164,89 @@ public sealed class Label_ReceivingTemplateTests
         var layout = Label_ReceivingTemplate.Create(SampleTag(), s_missingLogo);
 
         layout.Elements.OfType<Model_LabelLotMarkElement>().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Create_ShouldSwapTheRightLogoForTheWelder_WhenThePartMustBeWelded()
+    {
+        var images = Label_ReceivingTemplate
+            .Create(SampleTag() with { RequiresWeld = true }, s_missingLogo, s_missingWeld)
+            .Elements.OfType<Model_LabelImageElement>()
+            .ToList();
+
+        images.Select(image => image.Name).Should().Equal("LeftLogo", "WeldImage");
+        images.Single(image => image.Name == "WeldImage").ImagePath.Should().Be(s_missingWeld);
+    }
+
+    [Fact]
+    public void Create_ShouldPrintWeldedBeneathTheWelder_WhenThePartMustBeWelded()
+    {
+        var layout = Label_ReceivingTemplate.Create(
+            SampleTag() with { RequiresWeld = true },
+            s_missingLogo,
+            s_missingWeld
+        );
+
+        var caption = Texts(layout)["WeldCaption"];
+        var welder = layout.Elements.OfType<Model_LabelImageElement>().Single(e => e.Name == "WeldImage");
+
+        caption.Text.Should().Be("Requires Welding");
+        caption.Style.Bold.Should().BeTrue();
+        caption.TopMillimeters.Should().BeGreaterThanOrEqualTo(welder.BottomMillimeters);
+
+        var captionCentreX = caption.LeftMillimeters + (caption.WidthMillimeters / 2d);
+        var welderCentreX = welder.LeftMillimeters + (welder.WidthMillimeters / 2d);
+
+        captionCentreX.Should().BeApproximately(
+            welderCentreX,
+            0.01,
+            "the word sits under the middle of the welder"
+        );
+    }
+
+    [Fact]
+    public void Create_ShouldPrintAnEmptyTickBoxBeneathTheWord_WhenThePartMustBeWelded()
+    {
+        var layout = Label_ReceivingTemplate.Create(
+            SampleTag() with { RequiresWeld = true },
+            s_missingLogo,
+            s_missingWeld
+        );
+
+        var caption = Texts(layout)["WeldCaption"];
+        var box = Texts(layout)["WeldCheckBox"];
+
+        box.Text.Should().BeEmpty("the handler ticks it once the coil has been welded");
+        box.BorderColour.Should().NotBeNull("an unticked box is a printed outline");
+        box.TopMillimeters.Should().BeGreaterThanOrEqualTo(caption.BottomMillimeters);
+
+        var boxCentreX = box.LeftMillimeters + (box.WidthMillimeters / 2d);
+        var captionCentreX = caption.LeftMillimeters + (caption.WidthMillimeters / 2d);
+
+        boxCentreX.Should().BeApproximately(captionCentreX, 0.01, "the box sits under the middle of the word");
+        box.WidthMillimeters.Should().BeApproximately(box.HeightMillimeters, 0.01);
+    }
+
+    [Fact]
+    public void Create_ShouldPrintNoTickBox_WhenThePartNeedsNoWeld()
+    {
+        var layout = Label_ReceivingTemplate.Create(SampleTag(), s_missingLogo, s_missingWeld);
+
+        Texts(layout).Should().NotContainKey("WeldCheckBox");
+    }
+
+    [Fact]
+    public void Create_ShouldKeepBothLogos_WhenThePartNeedsNoWeld()
+    {
+        var layout = Label_ReceivingTemplate.Create(SampleTag(), s_missingLogo, s_missingWeld);
+
+        layout
+            .Elements.OfType<Model_LabelImageElement>()
+            .Select(image => image.Name)
+            .Should()
+            .Equal("LeftLogo", "RightLogo");
+
+        Texts(layout).Should().NotContainKey("WeldCaption");
     }
 
     [Fact]

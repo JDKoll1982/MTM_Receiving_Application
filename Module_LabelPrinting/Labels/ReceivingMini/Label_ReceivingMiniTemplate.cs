@@ -12,17 +12,16 @@ namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
 /// <c>Expo - Mini RECV Label - App ver. 1.0.lbl</c>.
 /// </summary>
 /// <remarks>
-/// A 6 x 4 inch landscape tag carrying the part type across the top, then weight, PO, lot, description,
+/// A 6 x 4 inch landscape tag carrying the part number across the top, then weight, PO, lot, description,
 /// and a bottom band of date, location, vendor, employee and the "of" counter. Every frame is the
 /// control's own frame from the label file in millimetres; every cap height is the height the label's
 /// embedded preview showed for that control, converted at that preview's scale.
 /// <para>
-/// Three lines of the original are declared rather than reproduced, because the label file does not
-/// carry enough to build them. Each is recorded in the module change log and waits on the owner's
-/// sign-off: <c>Text9</c>'s binding is assumed to be the part type, the revision stamp
-/// (<c>QFCode - DONT DELETE</c>) is rotated a quarter turn which this renderer does not do, and
-/// <c>RCKFormula</c>'s red warning border is not in the decoded record. The LABELVIEW path stays offered
-/// until that sign-off exists.
+/// Two lines of the original are declared rather than reproduced. The revision stamp is turned a quarter
+/// turn down the right edge, which the renderer honours; and the RCK25 warning's box is kept from the
+/// application's own earlier rendering even though the decoded record carries no border properties — the
+/// only sample of it is the parser's variant annotation, so it stays listed for the owner's sign-off. The
+/// LABELVIEW path stays offered until that sign-off exists.
 /// </para>
 /// </remarks>
 public static class Label_ReceivingMiniTemplate
@@ -37,12 +36,13 @@ public static class Label_ReceivingMiniTemplate
     public const string Revision = "QF840-3-2 Rev. A.";
 
     /// <summary>
-    /// The colour of the box the design draws around the RCK25 warning, sampled from the label's own
-    /// rendering because the decoded record carries no border properties.
+    /// The colour of the box drawn around the RCK25 warning. It is carried over from the application's
+    /// earlier rendering of this tag; the decoded record has no border properties and the label's own
+    /// embedded preview never prints the warning, so the box remains an owner sign-off item.
     /// </summary>
     private static readonly Color s_warningBorderColour = Color.FromArgb(220, 20, 20);
 
-    /// <summary>The thickness of that box, measured from the same rendering.</summary>
+    /// <summary>The thickness of that box, carried over with the colour.</summary>
     private const double WarningBorderWidthMillimeters = 0.27;
 
     /// <summary>The text the RCK25 warning carries, exactly as the label's own expression spells it.</summary>
@@ -105,11 +105,10 @@ public static class Label_ReceivingMiniTemplate
 
         var elements = new List<Model_LabelElement>
         {
-            // Declared assumption: the label's own preview prints a part-type value across the top, and
-            // the label file does not record where it comes from. The sibling receiving label prints the
-            // same value in the same band, so this one prints it too, without the " Tag" suffix the
-            // larger tag adds.
-            Text("Text9", 6.405, 2.815, 139.755, 34.565, TitleCapHeightMillimeters, Enum_LabelAlignment.Center, PartTypeTitle(content)),
+            // The band prints the part number. The label file does not record the binding, but the label's
+            // own preview prints a part number there (GENFOAM3), and this tag carries no bar code, so the
+            // band is the tag's only part identifier.
+            Text("Text9", 6.405, 2.815, 139.755, 34.565, TitleCapHeightMillimeters, Enum_LabelAlignment.Center, content.PartId.Trim()),
 
             Text("QuantityText", 3.1, 37.64, 149.3, 46.25, BodyCapHeightMillimeters, Enum_LabelAlignment.Left, QuantityLine(content, rck25), bold: true),
             Text("POText", 3.1, 49.3, 149.3, 57.91, BodyCapHeightMillimeters, Enum_LabelAlignment.Left, PoNumberLine(content, rck25), bold: true),
@@ -125,10 +124,14 @@ public static class Label_ReceivingMiniTemplate
             Text("DescriptionText", 3.1, 72.62, 149.3, 81.23, BodyCapHeightMillimeters, Enum_LabelAlignment.Left, DescriptionLine(content), bold: true),
             Line("LowLine", 0.0, 82.55, 152.4, 83.05),
 
+            // The six captions are two left-aligned columns. The decoder records Text12 and Text14 as
+            // centred, but the label's own rendering puts their ink at the left edge of their frames — the
+            // same edge as the other four — so a centred box is the decoder's reading, not the design's
+            // layout, and centring them broke the column.
             Text("Text16", 1.27, 84.12, 58.55, 88.31, CaptionCapHeightMillimeters, Enum_LabelAlignment.Left, DateLine(content), colour: s_captionColour),
-            Text("Text14", 1.26, 90.11, 58.54, 94.3, CaptionCapHeightMillimeters, Enum_LabelAlignment.Center, VendorLine(content), colour: s_captionColour),
+            Text("Text14", 1.26, 90.11, 58.54, 94.3, CaptionCapHeightMillimeters, Enum_LabelAlignment.Left, VendorLine(content), colour: s_captionColour),
             Text("Text13", 1.27, 96.14, 58.55, 100.33, CaptionCapHeightMillimeters, Enum_LabelAlignment.Left, PackageLine(content), colour: s_captionColour),
-            Text("Text12", 63.21, 84.1, 120.49, 88.29, CaptionCapHeightMillimeters, Enum_LabelAlignment.Center, LocationLine(content), colour: s_captionColour),
+            Text("Text12", 63.21, 84.1, 120.49, 88.29, CaptionCapHeightMillimeters, Enum_LabelAlignment.Left, LocationLine(content), colour: s_captionColour),
             Text("Text11", 63.22, 90.09, 120.5, 94.28, CaptionCapHeightMillimeters, Enum_LabelAlignment.Left, EmployeeLine(content), colour: s_captionColour),
             Text("Text20", 63.22, 96.11, 120.5, 100.3, CaptionCapHeightMillimeters, Enum_LabelAlignment.Left, LabelNumberLine(content), colour: s_captionColour),
 
@@ -149,21 +152,6 @@ public static class Label_ReceivingMiniTemplate
     /// <summary>True when the tag belongs to the part whose tags carry the transfer warning.</summary>
     private static bool IsRck25Part(Model_ReceivingLabelContent content) =>
         string.Equals(content.PartId.Trim(), Rck25PartId, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// The title band. A part with no type, the type "0" and the type "DEFAULT" all print nothing,
-    /// because the label's own design-time value is a real type name rather than a placeholder.
-    /// </summary>
-    private static string PartTypeTitle(Model_ReceivingLabelContent content)
-    {
-        var partType = content.PartType?.Trim() ?? string.Empty;
-
-        return partType.Length == 0
-            || partType == "0"
-            || string.Equals(partType, "DEFAULT", StringComparison.OrdinalIgnoreCase)
-            ? string.Empty
-            : partType;
-    }
 
     /// <summary>
     /// "Weight:" for a part measured in pounds and "Quantity:" for everything else, so the tag says which
@@ -194,9 +182,10 @@ public static class Label_ReceivingMiniTemplate
             : $"Lot / Heat : {content.HeatLotNumber?.Trim() ?? string.Empty}";
 
     /// <summary>
-    /// The PO line, which supplies its own "PO-" when the number lacks one. A tag carrying the transfer
-    /// warning leaves this line off as well: the warning's box covers the quantity, PO and lot rows, and
-    /// the label's own rendering shows only the warning inside it.
+    /// The PO line. The design tests <c>value({po_number}) = 0</c>: a number takes the "PO-" prefix, and
+    /// anything that is not a number — blank, already prefixed, or a word such as "Customer Supplied" —
+    /// prints exactly as it was stored. A tag carrying the transfer warning leaves this line off: the
+    /// warning's box covers the quantity, PO and lot rows.
     /// </summary>
     private static string PoNumberLine(Model_ReceivingLabelContent content, bool rck25)
     {
@@ -206,16 +195,11 @@ public static class Label_ReceivingMiniTemplate
         }
 
         var po = content.PoNumber?.Trim() ?? string.Empty;
+        var isNumber =
+            decimal.TryParse(po, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
+            && number != 0m;
 
-        if (string.IsNullOrEmpty(po))
-        {
-            return "PO Number: ";
-        }
-
-        var filled =
-            po.Contains("PO-", StringComparison.OrdinalIgnoreCase) ? po : $"PO-{po}";
-
-        return $"PO Number: {filled}";
+        return $"PO Number: {(isNumber ? $"PO-{po}" : po)}";
     }
 
     private static string DescriptionLine(Model_ReceivingLabelContent content) =>

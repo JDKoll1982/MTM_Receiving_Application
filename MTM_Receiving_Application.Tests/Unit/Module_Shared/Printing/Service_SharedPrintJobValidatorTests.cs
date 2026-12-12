@@ -5,7 +5,9 @@ using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
@@ -57,6 +59,63 @@ public sealed class Service_SharedPrintJobValidatorTests
 
         refusal.Should().NotBeNull();
         refusal!.Message.Should().Contain("no labels");
+    }
+
+    [Fact]
+    public void FindRefusal_ShouldAllowTheMiniatureReceivingTag_WhenItCarriesItsPartNumber()
+    {
+        // Regression: the mini rule looked for an element named "Part ID", which the 6 x 4 template has
+        // never had — its part number is the label file's "Text9" — so every mini print was refused.
+        var page = Label_ReceivingMiniTemplate.Create(
+            new Model_ReceivingLabelContent { PartId = "MMC0000887", Quantity = 3180 },
+            s_missingLogo
+        );
+
+        var refusal = CreateValidator().FindRefusal(
+            "job-mini-1",
+            LabelDocument(PrintTypeCatalog.MiniLabelsKey, page),
+            Setup(),
+            6229
+        );
+
+        refusal.Should().BeNull();
+    }
+
+    [Fact]
+    public void FindRefusal_ShouldRefuseTheMiniatureReceivingTag_WhenItsPartNumberIsBlank()
+    {
+        var page = Label_ReceivingMiniTemplate.Create(
+            new Model_ReceivingLabelContent { PartId = string.Empty, Quantity = 1 },
+            s_missingLogo
+        );
+
+        var refusal = CreateValidator().FindRefusal(
+            "job-mini-2",
+            LabelDocument(PrintTypeCatalog.MiniLabelsKey, page),
+            Setup(),
+            6229
+        );
+
+        refusal.Should().NotBeNull();
+        refusal!.Message.Should().Contain("Tag 1").And.Contain("Part ID");
+    }
+
+    [Fact]
+    public void FindRefusal_ShouldAllowTheMiniatureDunnageTag_WhenItsHeaderNamesThePart()
+    {
+        var page = Label_DunnageMiniTemplate.Create(
+            new Model_DunnageLabelContent { PartId = "TEST-DUNNAGE-1", Quantity = 4 },
+            s_missingLogo
+        );
+
+        var refusal = CreateValidator().FindRefusal(
+            "job-mini-3",
+            LabelDocument(PrintTypeCatalog.MiniLabelsKey, page),
+            Setup(),
+            6229
+        );
+
+        refusal.Should().BeNull();
     }
 
     [Fact]

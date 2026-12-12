@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
@@ -22,15 +23,26 @@ public static class PrintValidationRules
     public const int MaximumCopies = 50;
 
     /// <summary>
-    /// The label element that must carry a value on every tag, per print type. A tag whose part number
-    /// is missing would print a blank Standard ID line, so it is refused rather than printed.
+    /// One value every tag must carry: the name the refusal uses for it, and every element name the
+    /// label templates print it in. Each template keeps the label file's own control name, so the same
+    /// value sits in differently named controls: the 11 x 8.5 tags print the part number in an element
+    /// named "Part ID", the miniature receiving tag keeps the label file's "Text9", and the miniature
+    /// dunnage tag identifies itself in "HeaderText".
     /// </summary>
-    private static readonly Dictionary<string, string[]> s_requiredLabelElements = new(
+    /// <param name="DisplayName">What the operator sees in the refusal.</param>
+    /// <param name="ElementNames">The element names that satisfy it; any one carrying a value passes.</param>
+    private sealed record RequiredLabelValue(string DisplayName, params string[] ElementNames);
+
+    /// <summary>
+    /// The values that must be present on every tag, per print type. A tag whose part number is missing
+    /// would print a blank Standard ID line, so it is refused rather than printed.
+    /// </summary>
+    private static readonly Dictionary<string, RequiredLabelValue[]> s_requiredLabelElements = new(
         StringComparer.Ordinal
     )
     {
-        [PrintTypeCatalog.NormalLabelsKey] = ["Part ID"],
-        [PrintTypeCatalog.MiniLabelsKey] = ["Part ID"],
+        [PrintTypeCatalog.NormalLabelsKey] = [new RequiredLabelValue("Part ID", "Part ID")],
+        [PrintTypeCatalog.MiniLabelsKey] = [new RequiredLabelValue("Part ID", "Text9", "HeaderText")],
     };
 
     /// <summary>
@@ -66,18 +78,20 @@ public static class PrintValidationRules
             return "There are no labels to print.";
         }
 
-        var requiredNames = s_requiredLabelElements.GetValueOrDefault(printTypeKey) ?? [];
+        var requiredValues = s_requiredLabelElements.GetValueOrDefault(printTypeKey) ?? [];
 
         for (var tagIndex = 0; tagIndex < pages.Count; tagIndex++)
         {
             var page = pages[tagIndex];
 
-            foreach (var elementName in requiredNames)
+            foreach (var required in requiredValues)
             {
-                if (!CarriesValue(page, elementName))
+                if (required.ElementNames.Any(elementName => CarriesValue(page, elementName)))
                 {
-                    return $"Tag {tagIndex + 1} has no value for '{elementName}', so the tag would print blank. Correct the row and print again.";
+                    continue;
                 }
+
+                return $"Tag {tagIndex + 1} has no value for '{required.DisplayName}', so the tag would print blank. Correct the row and print again.";
             }
 
             var barcodeRefusal = CheckBarcodes(page, tagIndex);

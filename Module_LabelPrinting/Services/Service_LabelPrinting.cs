@@ -102,28 +102,36 @@ public class Service_LabelPrinting : IService_LabelPrinting
     public Task<Model_PrintJobResult> PreviewReceivingLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
         IntPtr ownerHandle,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        IProgress<Model_SharedProgressStatus>? progress = null,
+        Action? previewWindowShown = null
     ) =>
         PreviewAsync(
             BuildReceivingLayouts(tags),
             Label_ReceivingTemplate.LabelKey,
             ownerHandle,
             cancellationToken,
-            setup => RetainedJob = new RetainedLabelJob(tags, setup)
+            setup => RetainedJob = new RetainedLabelJob(tags, setup),
+            progress,
+            previewWindowShown
         );
 
     /// <inheritdoc />
     public Task<Model_PrintJobResult> PreviewReceivingMiniLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
         IntPtr ownerHandle,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        IProgress<Model_SharedProgressStatus>? progress = null,
+        Action? previewWindowShown = null
     ) =>
         PreviewAsync(
             BuildReceivingMiniLayouts(tags),
             Label_ReceivingMiniTemplate.LabelKey,
             ownerHandle,
             cancellationToken,
-            setup => RetainedJob = new RetainedLabelJob(tags, setup)
+            setup => RetainedJob = new RetainedLabelJob(tags, setup),
+            progress,
+            previewWindowShown
         );
 
     /// <inheritdoc />
@@ -204,9 +212,18 @@ public class Service_LabelPrinting : IService_LabelPrinting
         string labelKey,
         IntPtr ownerHandle,
         CancellationToken cancellationToken,
-        Action<Model_PrintSetup>? rememberSetup = null
+        Action<Model_PrintSetup>? rememberSetup = null,
+        IProgress<Model_SharedProgressStatus>? progress = null,
+        Action? previewWindowShown = null
     )
     {
+        progress?.Report(
+            new Model_SharedProgressStatus(
+                "Preparing the printer setup…",
+                $"{layouts.Count} label(s) are waiting to be shown."
+            )
+        );
+
         var prepared = await PrepareAsync(layouts, labelKey, printerName: null);
 
         if (prepared.Refusal is not null)
@@ -216,6 +233,13 @@ public class Service_LabelPrinting : IService_LabelPrinting
 
         try
         {
+            progress?.Report(
+                new Model_SharedProgressStatus(
+                    "Building the pages…",
+                    "The preview draws the same pages the printer will receive."
+                )
+            );
+
             // The surface's ordinary print opens the one preview and prints from there, so the page the
             // operator saw is the page the printer receives (FR-001, FR-002, FR-078).
             var request = new Model_PrintPreviewRequest(
@@ -223,7 +247,9 @@ public class Service_LabelPrinting : IService_LabelPrinting
                 prepared.Document.PrintTypeKey,
                 ownerHandle,
                 RetainedJob: prepared.Document,
-                CancellationToken: cancellationToken
+                CancellationToken: cancellationToken,
+                Progress: progress,
+                PreviewWindowShown: previewWindowShown
             );
 
             _retainedPreview = request;

@@ -28,6 +28,7 @@ public class Service_MySQL_Receiving : IService_MySQL_Receiving
     private readonly IService_UserSessionManager? _sessionManager;
     private readonly IService_UserPrivileges? _userPrivileges;
     private readonly IService_Tool_LotMarking? _lotMarking;
+    private readonly IService_Tool_WeldedCoils? _weldedCoils;
     private readonly IService_ShipRecToolsSettings? _shipRecToolsSettings;
     private readonly IService_InforVisual? _inforVisual;
 
@@ -39,6 +40,7 @@ public class Service_MySQL_Receiving : IService_MySQL_Receiving
         IService_UserSessionManager sessionManager,
         IService_UserPrivileges userPrivileges,
         IService_Tool_LotMarking lotMarking,
+        IService_Tool_WeldedCoils weldedCoils,
         IService_ShipRecToolsSettings shipRecToolsSettings,
         IService_InforVisual inforVisual
     )
@@ -52,6 +54,7 @@ public class Service_MySQL_Receiving : IService_MySQL_Receiving
         _userPrivileges =
             userPrivileges ?? throw new ArgumentNullException(nameof(userPrivileges));
         _lotMarking = lotMarking;
+        _weldedCoils = weldedCoils;
         _shipRecToolsSettings = shipRecToolsSettings;
         _inforVisual = inforVisual;
     }
@@ -66,6 +69,7 @@ public class Service_MySQL_Receiving : IService_MySQL_Receiving
         _sessionManager = null;
         _userPrivileges = null;
         _lotMarking = null;
+        _weldedCoils = null;
         _shipRecToolsSettings = null;
         _inforVisual = null;
     }
@@ -308,6 +312,38 @@ public class Service_MySQL_Receiving : IService_MySQL_Receiving
         }
 
         return Model_Dao_Result_Factory.Success<IReadOnlySet<string>>(enabled);
+    }
+
+    public async Task<Model_Dao_Result<IReadOnlySet<string>>> GetWeldedCoilPartsAsync()
+    {
+        var welded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (_weldedCoils is null)
+        {
+            return Model_Dao_Result_Factory.Success<IReadOnlySet<string>>(welded);
+        }
+
+        var result = await _weldedCoils.GetAllAsync();
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            return Model_Dao_Result_Factory.Failure<IReadOnlySet<string>>(
+                result.ErrorMessage ?? "The welded coil list could not be read."
+            );
+        }
+
+        // An inactive row is a coil the plant no longer welds, so only the active ones claim a weld.
+        foreach (var coil in result.Data.Where(coil => coil.IsActive))
+        {
+            var partId = coil.PartId.Trim();
+
+            if (partId.Length > 0)
+            {
+                welded.Add(partId);
+            }
+        }
+
+        return Model_Dao_Result_Factory.Success<IReadOnlySet<string>>(welded);
     }
 
     public async Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetCurrentLabelDataAsync()

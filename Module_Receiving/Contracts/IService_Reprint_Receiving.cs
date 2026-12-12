@@ -33,4 +33,10 @@ public interface IService_Reprint_Receiving
     /// reprinted tag for a part taken off the list prints without its lot code, as the original would now.
     /// </summary>
     Task<IReadOnlySet<string>> GetEnabledLotMarkingPartsAsync();
+
+    /// <summary>
+    /// The part numbers on the welded-coil list, or an empty set when the list cannot be read. A reprinted tag
+    /// for a welded part prints the weld graphic, as the original would now.
+    /// </summary>
+    Task<IReadOnlySet<string>> GetWeldedCoilPartsAsync();
 }

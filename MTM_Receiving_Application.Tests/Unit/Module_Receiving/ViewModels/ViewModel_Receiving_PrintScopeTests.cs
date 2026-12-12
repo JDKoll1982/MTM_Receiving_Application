@@ -128,7 +128,13 @@ public sealed class ViewModel_Receiving_PrintScopeTests
                 )
             )
             .Returns(
-                (IReadOnlyList<Model_ReceivingLabelContent> tags, IntPtr _, CancellationToken _) =>
+                (
+                    IReadOnlyList<Model_ReceivingLabelContent> tags,
+                    IntPtr _owner,
+                    CancellationToken _token,
+                    IProgress<Model_SharedProgressStatus>? _progress,
+                    Action? _shown
+                ) =>
                 {
                     printed.Add(tags);
                     return Task.FromResult(

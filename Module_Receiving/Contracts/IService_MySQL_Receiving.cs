@@ -95,6 +95,14 @@ public interface IService_MySQL_Receiving
     public Task<Model_Dao_Result<IReadOnlySet<string>>> GetLotMarkingEnabledPartsAsync();
 
     /// <summary>
+    /// The part numbers on the welded-coil list, read from the list Extra Tools, Welded Coils maintains.
+    /// A part the list names prints the weld graphic on its receiving tag so the coil is welded before it
+    /// goes on the press cradle.
+    /// </summary>
+    /// <returns>The welded part numbers, compared without regard to case.</returns>
+    public Task<Model_Dao_Result<IReadOnlySet<string>>> GetWeldedCoilPartsAsync();
+
+    /// <summary>
     /// Checks whether the active receiving label queue currently contains any rows.
     /// </summary>
     public Task<bool> HasActiveLabelDataAsync();

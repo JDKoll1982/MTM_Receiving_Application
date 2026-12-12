@@ -33,11 +33,19 @@ public static class Helper_ReceivingLabelContent
     /// it was given when it was marked, because a disabled part is no longer marked. Pass <c>null</c> when the
     /// list is unknown, which prints whatever the row carries.
     /// </param>
+    /// <param name="weldedParts">
+    /// The part numbers on the welded-coil list, when the caller knows them. A part the list names prints the
+    /// weld graphic instead of the company logo, so the material handler knows the coil's inner diameter has to
+    /// be welded before it goes on the press cradle. Pass <c>null</c> or an empty set when the list is unknown,
+    /// which prints the logo: a graphic claiming a weld is needed is a manufacturing instruction, so it is only
+    /// printed for a part the list names.
+    /// </param>
     /// <returns>The values for each tag.</returns>
     /// <exception cref="ArgumentNullException">The load list is missing.</exception>
     public static IReadOnlyList<Model_ReceivingLabelContent> Build(
         IEnumerable<Model_ReceivingLoad> loads,
-        IReadOnlySet<string>? enabledLotMarkingParts = null
+        IReadOnlySet<string>? enabledLotMarkingParts = null,
+        IReadOnlySet<string>? weldedParts = null
     )
     {
         ArgumentNullException.ThrowIfNull(loads);
@@ -71,6 +79,7 @@ public static class Helper_ReceivingLabelContent
                     PartId = partId,
                     PartDescription = load.PartDescription?.Trim() ?? string.Empty,
                     PartType = load.PartType?.Trim() ?? string.Empty,
+                    RequiresWeld = IsWeldedPart(partId, weldedParts),
                     Quantity = Convert.ToInt32(
                         Math.Round(load.WeightQuantity, 0, MidpointRounding.AwayFromZero)
                     ),
@@ -112,6 +121,15 @@ public static class Helper_ReceivingLabelContent
     /// </summary>
     private static bool IsLotCodeEnabled(string partId, IReadOnlySet<string>? enabledLotMarkingParts) =>
         enabledLotMarkingParts is null || enabledLotMarkingParts.Contains(partId);
+
+    /// <summary>
+    /// Whether the welded-coil list names this part. The list is read as a case-insensitive set, so a part
+    /// number stored lower case still matches. An unreadable list names nothing, so no tag claims a weld.
+    /// </summary>
+    private static bool IsWeldedPart(string partId, IReadOnlySet<string>? weldedParts) =>
+        weldedParts is not null
+        && partId.Length > 0
+        && weldedParts.Contains(partId);
 
     /// <summary>
     /// The palette colour a lot's marking is filled with. A colour code the palette no longer offers still

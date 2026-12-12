@@ -22,6 +22,12 @@ public sealed record Model_ReceivingLabelContent
     /// <summary>The part type, which only changes the tag's title when the label uses a custom one.</summary>
     public string PartType { get; init; } = string.Empty;
 
+    /// <summary>
+    /// True when the part is on the welded-coil list, so the tag prints the weld graphic in its right
+    /// gutter instead of the company logo, with the words "Requires Welding" and an empty tick box beneath it.
+    /// </summary>
+    public bool RequiresWeld { get; init; }
+
     /// <summary>The whole number printed on the Quantity / Weight line.</summary>
     public int Quantity { get; init; }
 

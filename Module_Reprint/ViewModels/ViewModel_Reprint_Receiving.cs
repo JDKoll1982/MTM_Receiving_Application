@@ -178,7 +178,8 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
 
             var tags = Helper_ReceivingLabelContent.Build(
                 loads,
-                await _reprintService.GetEnabledLotMarkingPartsAsync()
+                await _reprintService.GetEnabledLotMarkingPartsAsync(),
+                await _reprintService.GetWeldedCoilPartsAsync()
             );
             tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
 

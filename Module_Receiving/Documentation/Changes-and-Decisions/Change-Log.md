@@ -2,20 +2,85 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-11
 - Quick TOC:
-  - Line 20-61: ## 2026-12-10 - A marked lot's print run offers its cut-out cards
-  - Line 63-74: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
-  - Line 76-97: ## 2026-12-10 - The Label Overlay is gone
-  - Line 99-109: ## 2026-12-08 - The reprint archive keeps the part type
-  - Line 111-118: ## 2026-12-08 - The receiving tag prints its own lot marking
-  - Line 120-135: ## 2026-12-08 - An open label is focused instead of opened twice
-  - Line 137-147: ## 2026-12-08 - Print Label prints from the app on Shift-click
-  - Line 155-161: ## 2026-12-07 - Edit Mode saves only the rows that changed
+  - Line 22-48: ## 2026-12-11 - Heat/Lot presets are a list the operator can add to, and Apply says Apply
+  - Line 49-64: ## 2026-12-11 - The end-of-receipt print buttons say what they are doing, and wait less
+  - Line 65-81: ## 2026-12-11 - A welded coil's receiving tag carries the weld notice
+  - Line 82-124: ## 2026-12-10 - A marked lot's print run offers its cut-out cards
+  - Line 81-93: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+  - Line 94-116: ## 2026-12-10 - The Label Overlay is gone
+  - Line 117-128: ## 2026-12-08 - The reprint archive keeps the part type
+  - Line 129-137: ## 2026-12-08 - The receiving tag prints its own lot marking
+  - Line 138-154: ## 2026-12-08 - An open label is focused instead of opened twice
+  - Line 155-166: ## 2026-12-08 - Print Label prints from the app on Shift-click
+  - Line 173-180: ## 2026-12-07 - Edit Mode saves only the rows that changed
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-11 - Heat/Lot presets are a list the operator can add to, and Apply says Apply
+
+- **The five preset fillers were compiled into the page.** "Refer to Vendor Tag", "N/A", "Old Coil",
+  "Old Flatstock" and "Old Product" were a literal array in `ViewModel_Receiving_HeatLot`, so a sixth
+  name nobody had anticipated could not be added at all. The list now comes from the site-wide setting
+  `Receiving.UiText.HeatLot.PresetFillers` (`settings_universal`, scope `system`) — not a per-user
+  value, because the words written on a heat tag are the same for every operator and a name added at
+  one terminal has to be offered at the next. It is re-read every time the page is entered, not only
+  when the application starts, so another terminal's new name is there without a restart.
+- **A name can be added from the page.** The preset box is editable: type the name, press the plus
+  button, and the name is saved into the list and selected. A name that is already a preset is never
+  stored twice — the box takes the stored spelling instead — and the page reads the list back after
+  saving, so it shows what the next terminal will load rather than what it hoped it stored.
+- **The palette icon is now a button that says what it does.** The glyph gave no hint that it wrote
+  the preset into every load, so it is the word **Apply** with the same tooltip. Adding has its own
+  button with a tooltip of its own (`Tooltip.Button.AddHeatLotPreset`). The row reads as one control
+  strip: the preset box, Apply, the add button and Auto-Fill are all 32 px tall, so their baselines and
+  edges line up instead of each sizing itself to its own padding.
+- **The five original names are seed data now.** `SeedData/07_seed_settings_receiving_heatlot_presets.sql`
+  writes them into `settings_universal` for a database that has no row yet, sets `default_value` so a
+  reset lands on them, and deliberately leaves a list that already holds names alone. It has been run
+  against the live database, where the row already held the five names and is unchanged.
+- Files: `ViewModels/ViewModel_Receiving_HeatLot.cs`, `Views/View_Receiving_HeatLot.xaml`,
+  `Module_Core/Services/Help/Service_Help.cs`,
+  `Database/Database_Deployment/Sql_Files/SeedData/07_seed_settings_receiving_heatlot_presets.sql`.
+- Tests: `ViewModel_Receiving_HeatLotPresetTests` covers adding a name (saved site-wide, in order),
+  the duplicate case, the blank box, the stored list being re-read on entry, and a stored value that
+  is not a list falling back to the five original names.
+
+## 2026-12-11 - The end-of-receipt print buttons say what they are doing, and wait less
+
+- **The finish page's print buttons open a status page, not a frozen window.** Print Receiving Labels and
+  Print Mini Receiving Labels now run inside one shared status window
+  (`IService_SharedProgressStatus`): it names the step being done — reading the welded-coil and lot-marking
+  lists, laying out the tags, rendering the pages, opening the preview — and closes as soon as the preview
+  is on screen, so the operator is told what the wait is for instead of watching an unresponsive page.
+- **The two part lists are read at the same time.** They answer unrelated questions and neither needs the
+  other's answer, so reading them side by side removes one whole round trip from every print.
+- **The per-part scrap lookups run side by side.** A receipt of thirty coils asked Infor Visual thirty
+  times, one after another; the same questions are now asked four at a time, which is the whole reason a
+  multi-coil print felt slower than a single-coil one.
+- Files: `ViewModels/ViewModel_Receiving_Workflow.cs`, `Helpers/Helper_ReceivingLabelScrapType.cs`.
+- Tests: `ViewModel_Receiving_PrintScopeTests` and the scrap-type tests cover the unchanged results — the
+  same tags, the same scrap words, in the same order.
+
+## 2026-12-11 - A welded coil's receiving tag carries the weld notice
+
+- **Every receiving print path now passes the welded-coil list to the tag.** `settings_weldedcoils` is the
+  list the material handlers work from, and the tag built from it draws the welder with **WELDED** under it
+  instead of the company logo. `Helper_ReceivingLabelContent.Build` takes an optional welded-part set;
+  `IService_MySQL_Receiving.GetWeldedCoilPartsAsync` reads the list through the Welded Coils tool's service
+  (active rows only, matched without regard to case), and both the receipt's own print actions and the saved
+  rows pass it. The Reprint page reads the same list through `IService_Reprint_Receiving`.
+- **A list that cannot be read prints the logo.** The weld graphic is an instruction, so a failed read never
+  invents one; the warning names the reason and the tag prints what it printed before.
+- Files: `Helpers/Helper_ReceivingLabelContent.cs`, `Contracts/IService_MySQL_Receiving.cs`,
+  `Contracts/IService_Reprint_Receiving.cs`, `Services/Service_MySQL_Receiving.cs`,
+  `Services/Service_Reprint_Receiving.cs`, `ViewModels/ViewModel_Receiving_Workflow.cs`,
+  `Module_Reprint/ViewModels/ViewModel_Reprint_Receiving.cs`.
+- Tests: `Helper_ReceivingLabelContentTests` covers the case-insensitive match, an unlisted part and an
+  unknown list; `Label_ReceivingTemplateTests` covers the swap and the caption.
 
 ## 2026-12-10 - A marked lot's print run offers its cut-out cards
 

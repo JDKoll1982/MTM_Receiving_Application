@@ -20,8 +20,9 @@ namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
 /// Two things are declared rather than reproduced. The bar code named <c>Material Barcode</c> records
 /// <c>GENFOAM3</c> where its value should be, which is the designer's sample rather than a field name, so
 /// it encodes the part id — the same value the similarly named bar code encodes on the receiving label.
-/// And the design's <c>WeldImage</c> is conditional: a welded coil gets a weld graphic from a network share
-/// this application does not have, and everything else gets the company logo. The logo is what prints.
+/// And the design's <c>WeldImage</c> is conditional: a welded coil gets the weld graphic with "Requires
+/// Welding" under it, and everything else gets the company logo. Callers supply the welded-coil list, so a
+/// label built without one prints the logo.
 /// </para>
 /// </remarks>
 public static class Label_MasterTemplate
@@ -59,6 +60,37 @@ public static class Label_MasterTemplate
     public static string LogoPath { get; } =
         Path.Combine(AppContext.BaseDirectory, "Assets", "MTMLogoTransparent.png");
 
+    /// <summary>The welder the label draws in its right gutter for a part that must be welded.</summary>
+    public static string WeldImagePath { get; } =
+        Path.Combine(AppContext.BaseDirectory, "Assets", "Weld.png");
+
+    /// <summary>The centre of the right gutter, which the weld graphic and its caption share.</summary>
+    private const double RightGutterCentreXMillimeters = 253.87;
+
+    private const double WeldImageTopMillimeters = 12.6;
+
+    private const double WeldImageHeightMillimeters = 25.4;
+
+    /// <summary>
+    /// The width-to-height ratio of <c>Assets/Weld.png</c> (219 x 208 pixels), so the renderer's stretch to
+    /// the frame does not widen the welder into the logo's oval.
+    /// </summary>
+    private const double WeldImageAspectRatio = 219d / 208d;
+
+    private const string WeldCaption = "Requires Welding";
+
+    /// <summary>
+    /// The empty tick box under the weld notice, which the handler ticks once the coil has been welded.
+    /// </summary>
+    private const double WeldCheckBoxSizeMillimeters = 6.4;
+
+    private const double WeldCheckBoxTopMillimeters = 45.8;
+
+    private const double WeldCheckBoxLineWidthMillimeters = 0.35;
+
+    private static double WeldImageWidthMillimeters =>
+        WeldImageHeightMillimeters * WeldImageAspectRatio;
+
     /// <summary>
     /// Cap heights in millimetres, converted from the pixel heights the label's own preview showed at
     /// 794 pixels for the 215.9 mm height of the sheet.
@@ -85,22 +117,31 @@ public static class Label_MasterTemplate
     /// The company logo to draw; the deployed asset when omitted, which lets a caller render the label
     /// where that asset is not on disk.
     /// </param>
+    /// <param name="weldImagePath">
+    /// The welder to draw for a part that must be welded; the deployed asset when omitted.
+    /// </param>
     /// <returns>The label, ready to draw.</returns>
     /// <exception cref="ArgumentNullException">The content is missing.</exception>
     public static Model_LabelLayout Create(
         Model_MasterLabelContent content,
-        string? logoPath = null
+        string? logoPath = null,
+        string? weldImagePath = null
     )
     {
         ArgumentNullException.ThrowIfNull(content);
 
         var logo = logoPath ?? LogoPath;
+        var weld = weldImagePath ?? WeldImagePath;
         var quantity = QuantityValue(content);
 
         var elements = new List<Model_LabelElement>
         {
             Image("Image1", 0.0, 12.7, 50.8, 38.1, logo),
-            Image("WeldImage", 228.47, 12.6, 279.27, 38.0, logo),
+
+            // The design's WeldCheck swaps this graphic for the welder when the coil must be welded.
+            content.RequiresWeld
+                ? Image("WeldImage", RightGutterCentreXMillimeters - (WeldImageWidthMillimeters / 2d), WeldImageTopMillimeters, RightGutterCentreXMillimeters + (WeldImageWidthMillimeters / 2d), WeldImageTopMillimeters + WeldImageHeightMillimeters, weld)
+                : Image("WeldImage", 228.47, 12.6, 279.27, 38.0, logo),
 
             Text("RevisionNumberLabel", 140.41, 0.0, 279.27, 11.73, RevisionCapHeightMillimeters, Enum_LabelAlignment.Left, Revision, colour: s_revisionColour),
             Text("NormalLabelTagText", 50.01, 8.53, 227.68, 42.08, TitleCapHeightMillimeters, Enum_LabelAlignment.Left, TitleText, bold: true, underline: true, colour: s_titleColour),
@@ -132,6 +173,23 @@ public static class Label_MasterTemplate
         {
             elements.Add(
                 Text("Right2TextBox", 5.48, 200.74, 173.76, 213.44, FooterCapHeightMillimeters, Enum_LabelAlignment.Right, vendorLine)
+            );
+        }
+
+        if (content.RequiresWeld)
+        {
+            elements.Add(
+                Text("WeldCaption", 228.47, 38.2, 279.27, 44.9, 5.5, Enum_LabelAlignment.Center, WeldCaption, bold: true)
+            );
+
+            // The handler ticks the box once the inner diameter has been welded, so it is printed empty.
+            elements.Add(
+                CheckBox(
+                    "WeldCheckBox",
+                    RightGutterCentreXMillimeters - (WeldCheckBoxSizeMillimeters / 2d),
+                    WeldCheckBoxTopMillimeters,
+                    WeldCheckBoxSizeMillimeters
+                )
             );
         }
 
@@ -224,6 +282,28 @@ public static class Label_MasterTemplate
                 Underlined = underline,
                 Colour = colour ?? Color.Black,
             },
+        };
+
+    /// <summary>
+    /// An empty box for a handler to tick by hand. The renderer draws a text element's border whether or
+    /// not it carries text, so a bordered element with no text is a rectangle and nothing else.
+    /// </summary>
+    /// <param name="name">The control's name.</param>
+    /// <param name="left">The box's left edge, in millimetres.</param>
+    /// <param name="top">The box's top edge, in millimetres.</param>
+    /// <param name="size">How wide and tall the box is, in millimetres.</param>
+    private static Model_LabelTextElement CheckBox(string name, double left, double top, double size) =>
+        new()
+        {
+            Name = name,
+            LeftMillimeters = left,
+            TopMillimeters = top,
+            RightMillimeters = left + size,
+            BottomMillimeters = top + size,
+            Text = string.Empty,
+            BorderColour = Color.Black,
+            BorderWidthMillimeters = WeldCheckBoxLineWidthMillimeters,
+            Style = new Model_LabelTextStyle { CapHeightMillimeters = size },
         };
 
     private static Model_LabelLineElement Line(

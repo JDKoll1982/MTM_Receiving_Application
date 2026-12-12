@@ -27,6 +27,13 @@ public sealed record Model_MasterLabelContent
     /// </summary>
     public string VendorName { get; init; } = string.Empty;
 
+    /// <summary>
+    /// True when the part is on the welded-coil list, so the tag prints the weld graphic in place of the
+    /// company logo with the words "Requires Welding" and an empty tick box beneath it, exactly as the
+    /// design's <c>WeldCheck</c> asks for the swap.
+    /// </summary>
+    public bool RequiresWeld { get; init; }
+
     /// <summary>The operator who created the label.</summary>
     public int OperatorEmployeeNumber { get; init; }
 

@@ -27,11 +27,15 @@ public interface IService_LabelPrinting
     /// <param name="tags">The tags to preview, in the order they should come off the printer.</param>
     /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
     /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <param name="progress">Where the preparation reports what it is doing, or <c>null</c> when nobody is watching.</param>
+    /// <param name="previewWindowShown">Invoked once the preview window is on screen.</param>
     /// <returns>The job's result, including its identifier; <see cref="Enum_PrintJobOutcome.Cancelled"/> when nothing was sent.</returns>
     public Task<Model_PrintJobResult> PreviewReceivingLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
         IntPtr ownerHandle,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        IProgress<Model_SharedProgressStatus>? progress = null,
+        Action? previewWindowShown = null
     );
 
     /// <summary>
@@ -41,11 +45,15 @@ public interface IService_LabelPrinting
     /// <param name="tags">The tags to preview, in the order they should come off the printer.</param>
     /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
     /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <param name="progress">Where the preparation reports what it is doing, or <c>null</c> when nobody is watching.</param>
+    /// <param name="previewWindowShown">Invoked once the preview window is on screen.</param>
     /// <returns>The job's result, including its identifier; <see cref="Enum_PrintJobOutcome.Cancelled"/> when nothing was sent.</returns>
     public Task<Model_PrintJobResult> PreviewReceivingMiniLabelsAsync(
         IReadOnlyList<Model_ReceivingLabelContent> tags,
         IntPtr ownerHandle,
-        CancellationToken cancellationToken = default
+        CancellationToken cancellationToken = default,
+        IProgress<Model_SharedProgressStatus>? progress = null,
+        Action? previewWindowShown = null
     );
 
     /// <summary>

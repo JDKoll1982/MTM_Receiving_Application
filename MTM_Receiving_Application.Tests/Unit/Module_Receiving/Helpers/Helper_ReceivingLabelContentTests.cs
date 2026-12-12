@@ -170,6 +170,38 @@ public sealed class Helper_ReceivingLabelContentTests
         build.Should().Throw<ArgumentNullException>();
     }
 
+    [Fact]
+    public void Build_ShouldAskForAWeld_WhenThePartIsOnTheWeldedCoilList()
+    {
+        var tags = Helper_ReceivingLabelContent.Build(
+            [CreateLoad("TEST-MMC0000887", 1200m)],
+            weldedParts: new HashSet<string>(["test-mmc0000887"], StringComparer.OrdinalIgnoreCase)
+        );
+
+        tags[0].RequiresWeld.Should().BeTrue("the list is matched without regard to case");
+    }
+
+    [Fact]
+    public void Build_ShouldPrintTheCompanyLogo_WhenThePartIsNotOnTheWeldedCoilList()
+    {
+        var tags = Helper_ReceivingLabelContent.Build(
+            [CreateLoad("TEST-MMC0000887", 1200m)],
+            weldedParts: new HashSet<string>(["TEST-OTHER-PART"], StringComparer.OrdinalIgnoreCase)
+        );
+
+        tags[0].RequiresWeld.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Build_ShouldPrintTheCompanyLogo_WhenTheWeldedCoilListCouldNotBeRead()
+    {
+        var tags = Helper_ReceivingLabelContent.Build([CreateLoad("TEST-MMC0000887", 1200m)]);
+
+        tags[0].RequiresWeld.Should().BeFalse(
+            "the weld graphic is a manufacturing instruction, so only a listed part claims one"
+        );
+    }
+
     private static Model_ReceivingLoad CreateLoad(string partId, decimal quantity) =>
         new()
         {

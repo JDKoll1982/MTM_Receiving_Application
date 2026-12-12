@@ -271,8 +271,13 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
                 )
             )
             .Returns(
-                (IReadOnlyList<Model_ReceivingLabelContent> tags, IntPtr _, CancellationToken _) =>
-                    print?.Invoke(tags) ?? Task.FromResult(SentJob(tags.Count))
+                (
+                    IReadOnlyList<Model_ReceivingLabelContent> tags,
+                    IntPtr _owner,
+                    CancellationToken _token,
+                    IProgress<Model_SharedProgressStatus>? _progress,
+                    Action? _shown
+                ) => print?.Invoke(tags) ?? Task.FromResult(SentJob(tags.Count))
             );
 
         return new ViewModel_Reprint_Receiving(

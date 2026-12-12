@@ -77,4 +77,22 @@ public class Service_Reprint_Receiving : IService_Reprint_Receiving
 
         return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlySet<string>> GetWeldedCoilPartsAsync()
+    {
+        var result = await _receivingService.GetWeldedCoilPartsAsync();
+
+        if (result is { IsSuccess: true, Data: not null })
+        {
+            return result.Data;
+        }
+
+        _logger.LogWarning(
+            "The welded coil list could not be read, so reprinted tags print the company logo.",
+            nameof(Service_Reprint_Receiving)
+        );
+
+        return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    }
 }

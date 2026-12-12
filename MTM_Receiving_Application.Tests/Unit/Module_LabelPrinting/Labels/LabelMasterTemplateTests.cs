@@ -29,6 +29,12 @@ public sealed class LabelMasterTemplateTests
         "no-logo.png"
     );
 
+    private static readonly string s_missingWeldPath = System.IO.Path.Combine(
+        System.IO.Path.GetTempPath(),
+        "mtm-label-tests",
+        "no-weld.png"
+    );
+
     [Fact]
     public void Create_ShouldProduceTheElevenByEightAndAHalfInchSheet_WhenTheSampleIsBuilt()
     {
@@ -230,6 +236,94 @@ public sealed class LabelMasterTemplateTests
         var layout = Label_MasterTemplate.Create(Sample(), s_missingLogoPath);
 
         layout.Elements.Should().NotContain(element => element is Model_LabelLotMarkElement);
+    }
+
+    [Fact]
+    public void Create_ShouldSwapTheRightLogoForTheWelder_WhenThePartMustBeWelded()
+    {
+        var images = Label_MasterTemplate
+            .Create(Sample() with { RequiresWeld = true }, s_missingLogoPath, s_missingWeldPath)
+            .Elements.OfType<Model_LabelImageElement>()
+            .ToList();
+
+        images.Select(image => image.Name).Should().Equal("Image1", "WeldImage");
+        images.Single(image => image.Name == "WeldImage").ImagePath.Should().Be(s_missingWeldPath);
+    }
+
+    [Fact]
+    public void Create_ShouldPrintWeldedBeneathTheWelder_WhenThePartMustBeWelded()
+    {
+        var layout = Label_MasterTemplate.Create(
+            Sample() with { RequiresWeld = true },
+            s_missingLogoPath,
+            s_missingWeldPath
+        );
+
+        var caption = (Model_LabelTextElement)layout.Elements.Single(e => e.Name == "WeldCaption");
+        var welder = layout.Elements.OfType<Model_LabelImageElement>().Single(e => e.Name == "WeldImage");
+
+        caption.Text.Should().Be("Requires Welding");
+        caption.Style.Bold.Should().BeTrue();
+        caption.TopMillimeters.Should().BeGreaterThanOrEqualTo(welder.BottomMillimeters);
+
+        var captionCentreX = caption.LeftMillimeters + (caption.WidthMillimeters / 2d);
+        var welderCentreX = welder.LeftMillimeters + (welder.WidthMillimeters / 2d);
+
+        captionCentreX.Should().BeApproximately(
+            welderCentreX,
+            0.01,
+            "the word sits under the middle of the welder"
+        );
+    }
+
+    [Fact]
+    public void Create_ShouldPrintAnEmptyTickBoxBeneathTheWord_WhenThePartMustBeWelded()
+    {
+        var layout = Label_MasterTemplate.Create(
+            Sample() with { RequiresWeld = true },
+            s_missingLogoPath,
+            s_missingWeldPath
+        );
+
+        var caption = (Model_LabelTextElement)layout.Elements.Single(e => e.Name == "WeldCaption");
+        var box = (Model_LabelTextElement)layout.Elements.Single(e => e.Name == "WeldCheckBox");
+
+        box.Text.Should().BeEmpty("the handler ticks it once the coil has been welded");
+        box.BorderColour.Should().NotBeNull("an unticked box is a printed outline");
+        box.TopMillimeters.Should().BeGreaterThanOrEqualTo(caption.BottomMillimeters);
+
+        var boxCentreX = box.LeftMillimeters + (box.WidthMillimeters / 2d);
+        var captionCentreX = caption.LeftMillimeters + (caption.WidthMillimeters / 2d);
+
+        boxCentreX.Should().BeApproximately(captionCentreX, 0.01, "the box sits under the middle of the word");
+        box.WidthMillimeters.Should().BeApproximately(box.HeightMillimeters, 0.01);
+    }
+
+    [Fact]
+    public void Create_ShouldPrintNoTickBox_WhenThePartNeedsNoWeld()
+    {
+        Layout().Elements.Should().NotContain(element => element.Name == "WeldCheckBox");
+    }
+
+    [Fact]
+    public void Create_ShouldKeepBothLogos_WhenThePartNeedsNoWeld()
+    {
+        var layout = Layout();
+
+        layout
+            .Elements.OfType<Model_LabelImageElement>()
+            .Select(image => image.Name)
+            .Should()
+            .Equal("Image1", "WeldImage");
+
+        layout
+            .Elements.OfType<Model_LabelImageElement>()
+            .Single(image => image.Name == "WeldImage")
+            .ImagePath.Should()
+            .Be(s_missingLogoPath);
+
+        layout.Elements.Should().NotContain(element => element.Name == "WeldCaption");
+        layout.Elements.Should().NotContain(element => element.Name == "WeldCheckBox");
     }
 
     private static Model_LabelLayout Layout() =>

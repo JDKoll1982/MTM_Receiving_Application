@@ -21,6 +21,7 @@ using MTM_Receiving_Application.Module_Receiving.Views;
 using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
+using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
@@ -52,6 +53,7 @@ public partial class ViewModel_Receiving_Workflow
     private readonly Func<View_Receiving_LotCodeCardsWindow>? _lotCodeCardsWindowFactory;
     private readonly Module_LabelPrinting.Contracts.IService_LabelPrinting? _labelPrinting;
     private readonly IService_InforVisual? _inforVisual;
+    private readonly IService_SharedProgressStatus? _progressStatus;
 
     /// <summary>
     /// The loads the last successful save queued. The finish page prints from this snapshot rather
@@ -395,7 +397,8 @@ public partial class ViewModel_Receiving_Workflow
         Module_LabelPrinting.Contracts.IService_LabelPrinting? labelPrinting = null,
         IService_InforVisual? inforVisual = null,
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
-        Func<View_Receiving_LotCodeCardsWindow>? lotCodeCardsWindowFactory = null
+        Func<View_Receiving_LotCodeCardsWindow>? lotCodeCardsWindowFactory = null,
+        IService_SharedProgressStatus? progressStatus = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -418,13 +421,13 @@ public partial class ViewModel_Receiving_Workflow
         _lotCodeCardsWindowFactory = lotCodeCardsWindowFactory;
         _labelPrinting = labelPrinting;
         _inforVisual = inforVisual;
+        _progressStatus = progressStatus;
 
         PrintControl = new ViewModel_Shared_PrintControl(
             PrintTypeCatalog.NormalLabelsKey,
             "This receipt",
             scopeCount: 0,
             labelKey: LabelCatalog.ReceivingKey,
-            help: helpService,
             printAction: PrintReceiptLabelsAsync,
             surfaceItems:
             [
@@ -1019,16 +1022,48 @@ public partial class ViewModel_Receiving_Workflow
 
         try
         {
-            var tags = Helper_ReceivingLabelContent.Build(loads, await ReadEnabledLotMarkingPartsAsync());
-            tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
+            return await PrintWithStatusAsync(
+                "Preparing receiving labels",
+                async (progress, previewWindowShown) =>
+                {
+                    progress?.Report(
+                        new Model_SharedProgressStatus(
+                            "Reading the lot and welded-coil lists…",
+                            $"{loads.Count} saved row(s) are being turned into tags."
+                        )
+                    );
 
-            _logger.LogInfo(
-                $"Receiving: showing {tags.Count} label(s) from the receipt that was just saved for printing."
-            );
+                    // The two lists are independent reads, so they overlap: the receipt's tags wait once
+                    // for both, not twice.
+                    var lotMarkingParts = ReadEnabledLotMarkingPartsAsync();
+                    var weldedParts = ReadWeldedCoilPartsAsync();
 
-            return await _labelPrinting.PreviewReceivingLabelsAsync(
-                tags,
-                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+                    var tags = Helper_ReceivingLabelContent.Build(
+                        loads,
+                        await lotMarkingParts,
+                        await weldedParts
+                    );
+
+                    progress?.Report(
+                        new Model_SharedProgressStatus(
+                            "Looking up scrap types in Infor Visual…",
+                            "One read per part, looked up together."
+                        )
+                    );
+
+                    tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
+
+                    _logger.LogInfo(
+                        $"Receiving: showing {tags.Count} label(s) from the receipt that was just saved for printing."
+                    );
+
+                    return await _labelPrinting.PreviewReceivingLabelsAsync(
+                        tags,
+                        GetWindowHandle?.Invoke() ?? IntPtr.Zero,
+                        progress: progress,
+                        previewWindowShown: previewWindowShown
+                    );
+                }
             );
         }
         catch (Exception ex)
@@ -1049,8 +1084,52 @@ public partial class ViewModel_Receiving_Workflow
         }
     }
 
-    private static Model_PrintJobResult Refused(string reason) =>
-        new()
+    /// <summary>
+    /// Runs one finish-page print with the shared status window over it: the window opens before the work
+    /// starts, shows each step as the work reports it, and closes as soon as the preview is on screen
+    /// (or as soon as the job is refused, when no preview opens at all). A module with no status service,
+    /// such as a headless test, simply runs the work.
+    /// </summary>
+    /// <param name="title">What the status window calls the work.</param>
+    /// <param name="work">
+    /// The work, given the reporter and the callback that says the preview window is on screen.
+    /// </param>
+    /// <returns>The job's result.</returns>
+    private async Task<Model_PrintJobResult> PrintWithStatusAsync(
+        string title,
+        Func<IProgress<Model_SharedProgressStatus>?, Action?, Task<Model_PrintJobResult>> work
+    )
+    {
+        ArgumentNullException.ThrowIfNull(work);
+
+        if (_progressStatus is null)
+        {
+            return await work(null, null);
+        }
+
+        var owner = GetWindowHandle?.Invoke() ?? IntPtr.Zero;
+        var session = await _progressStatus.ShowAsync(title, owner);
+        var previewShown = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+
+        try
+        {
+            var preview = work(session, () => previewShown.TrySetResult());
+
+            // Either the preview opens, which is when the status window has done its job, or the work
+            // finishes without one (a refusal), which is also when the window should go.
+            await Task.WhenAny(preview, previewShown.Task);
+
+            return await preview;
+        }
+        finally
+        {
+            await session.DisposeAsync();
+        }
+    }
+
+    private static Model_PrintJobResult Refused(string reason) =>        new()
         {
             JobId = Guid.NewGuid().ToString("N"),
             Outcome = Enum_PrintJobOutcome.Refused,
@@ -1201,12 +1280,42 @@ public partial class ViewModel_Receiving_Workflow
 
         try
         {
-            var tags = Helper_ReceivingLabelContent.Build(_labelsFromLastSave, await ReadEnabledLotMarkingPartsAsync());
-            tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
+            var result = await PrintWithStatusAsync(
+                "Preparing mini receiving labels",
+                async (progress, previewWindowShown) =>
+                {
+                    progress?.Report(
+                        new Model_SharedProgressStatus(
+                            "Reading the lot and welded-coil lists…",
+                            $"{_labelsFromLastSave.Count} saved row(s) are being turned into tags."
+                        )
+                    );
 
-            var result = await _labelPrinting.PreviewReceivingMiniLabelsAsync(
-                tags,
-                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+                    var lotMarkingParts = ReadEnabledLotMarkingPartsAsync();
+                    var weldedParts = ReadWeldedCoilPartsAsync();
+
+                    var tags = Helper_ReceivingLabelContent.Build(
+                        _labelsFromLastSave,
+                        await lotMarkingParts,
+                        await weldedParts
+                    );
+
+                    progress?.Report(
+                        new Model_SharedProgressStatus(
+                            "Looking up scrap types in Infor Visual…",
+                            "One read per part, looked up together."
+                        )
+                    );
+
+                    tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
+
+                    return await _labelPrinting!.PreviewReceivingMiniLabelsAsync(
+                        tags,
+                        GetWindowHandle?.Invoke() ?? IntPtr.Zero,
+                        progress: progress,
+                        previewWindowShown: previewWindowShown
+                    );
+                }
             );
 
             ShowStatus(
@@ -1294,7 +1403,8 @@ public partial class ViewModel_Receiving_Workflow
                 rows,
                 masterLabelPath,
                 LoadMasterLabelHistoryAsync,
-                LoadMasterLabelPartSuggestionsAsync
+                LoadMasterLabelPartSuggestionsAsync,
+                weldedPartsLoader: ReadWeldedCoilPartsAsync
             );
 
             if (_masterLabelDialog.ViewModel.WantsLabelPathSettings)
@@ -1342,7 +1452,8 @@ public partial class ViewModel_Receiving_Workflow
                 offersMiniLabel: true,
                 LoadSavedLabelRowsAsync,
                 PrintSavedLabelRowsAsync,
-                ShowLotCodeCardsAsync
+                ShowLotCodeCardsAsync,
+                GetWindowHandle?.Invoke() ?? IntPtr.Zero
             );
         }
         catch (Exception ex)
@@ -1374,6 +1485,33 @@ public partial class ViewModel_Receiving_Workflow
         {
             _logger.LogWarning(
                 $"The lot-marking enabled part list could not be read, so tags print the markings their rows carry: {result.ErrorMessage}",
+                nameof(ViewModel_Receiving_Workflow)
+            );
+
+            return null;
+        }
+
+        return result.Data;
+    }
+
+    /// <summary>
+    /// Reads the welded-coil list, or <c>null</c> when it cannot be read. An unreadable list prints the
+    /// company logo, because the weld graphic is an instruction to the material handler: it is only printed
+    /// for a part the list names.
+    /// </summary>
+    private async Task<IReadOnlySet<string>?> ReadWeldedCoilPartsAsync()
+    {
+        if (_mysqlService is null)
+        {
+            return null;
+        }
+
+        var result = await _mysqlService.GetWeldedCoilPartsAsync();
+
+        if (result is not { IsSuccess: true, Data: not null })
+        {
+            _logger.LogWarning(
+                "The welded coil list could not be read, so tags print the company logo.",
                 nameof(ViewModel_Receiving_Workflow)
             );
 
@@ -1469,7 +1607,8 @@ public partial class ViewModel_Receiving_Workflow
     /// </summary>
     private async Task<Model_PrintJobResult> PrintSavedLabelRowsAsync(
         IReadOnlyList<Model_PrintSavedLabelRow> rows,
-        bool isMini
+        bool isMini,
+        IntPtr ownerWindowHandle
     )
     {
         var chosen = rows.Select(row => row.SourceRowId).ToHashSet(StringComparer.Ordinal);
@@ -1482,14 +1621,26 @@ public partial class ViewModel_Receiving_Workflow
             return Refused("No saved row matched what was ticked, so nothing was printed.");
         }
 
-        var tags = Helper_ReceivingLabelContent.Build(loads, await ReadEnabledLotMarkingPartsAsync());
+        var lotMarkingParts = ReadEnabledLotMarkingPartsAsync();
+        var weldedParts = ReadWeldedCoilPartsAsync();
+
+        var tags = Helper_ReceivingLabelContent.Build(
+            loads,
+            await lotMarkingParts,
+            await weldedParts
+        );
 
         if (_inforVisual is not null)
         {
             tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
         }
 
-        var owner = GetWindowHandle?.Invoke() ?? IntPtr.Zero;
+        // The saved-label window hands over its own handle, so the preview is modal over the rows rather
+        // than over the page behind them; a caller with no window falls back to this page's own.
+        var owner =
+            ownerWindowHandle != IntPtr.Zero
+                ? ownerWindowHandle
+                : GetWindowHandle?.Invoke() ?? IntPtr.Zero;
 
         return isMini
             ? await _labelPrinting!.PreviewReceivingMiniLabelsAsync(tags, owner)
