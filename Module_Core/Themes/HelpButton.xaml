@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    The one help button.
+
+    Every page offers help through a square icon button in the corner of its own action row: the same
+    glyph, the same size, the same height as the buttons beside it. The glyph is a resource rather than
+    a literal so all of them change together, and the style fixes the box at one size on the spacing
+    ladder (32, the height of a default WinUI button) so the button is a perfect square rather than
+    whatever its inner icon happened to measure.
+
+    Usage:
+
+        <Button Style="{StaticResource HelpButtonStyle}"
+                AutomationProperties.Name="Help"
+                Click="OnHelpClick"
+                ToolTipService.ToolTip="Help"
+                Style="{StaticResource HelpButtonStyle}">
+            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
+        </Button>
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  Segoe Fluent: StatusCircleQuestionMark, the circled question mark the shell's help button uses.  -->
+    <x:String x:Key="HelpGlyph">&#xE9CE;</x:String>
+
+    <Style x:Key="HelpButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinWidth" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+</ResourceDictionary>

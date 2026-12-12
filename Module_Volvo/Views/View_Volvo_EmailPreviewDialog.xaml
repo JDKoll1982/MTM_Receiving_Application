@@ -22,7 +22,7 @@
     <Grid MaxWidth="1200">
         <ScrollViewer MaxHeight="720" Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
             <StackPanel Spacing="12">
-                
+
                 <Grid VerticalAlignment="Center" HorizontalAlignment="Stretch" ColumnSpacing="8" >
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="50"/>
@@ -59,14 +59,14 @@
                         <ColumnDefinition Width="6*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    
+
                     <TextBlock
                         Grid.Column="0"
                         HorizontalAlignment="Right"
                         HorizontalTextAlignment="Right"
                         VerticalAlignment="Center"
                         Text="CC:" />
-                    
+
                     <TextBox
                         Grid.Column="1"
                         TextAlignment="Left"

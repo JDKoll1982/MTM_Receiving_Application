@@ -12,7 +12,7 @@
         MaxHeight="640"
         Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
         <StackPanel Spacing="16">
-            
+
             <TextBlock
                 Style="{StaticResource BodyStrongTextBlockStyle}"
                 Text="Search options" />

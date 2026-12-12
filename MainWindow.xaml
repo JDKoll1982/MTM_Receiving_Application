@@ -974,8 +974,9 @@
                                     AutomationProperties.Name="{x:Bind ShellActionBar.Help.AccessibilityName, Mode=OneWay}"
                                     Command="{x:Bind ShellActionBar.Help.Command, Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind ShellActionBar.Help.Tooltip, Mode=OneWay}"
-                                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Help.IsVisible), Mode=OneWay}">
-                                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE9CE;" />
+                                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Help.IsVisible), Mode=OneWay}"
+                                    Style="{StaticResource HelpButtonStyle}">
+                                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="{StaticResource HelpGlyph}" />
                                 </Button>
                             </Grid>
                         </Grid>

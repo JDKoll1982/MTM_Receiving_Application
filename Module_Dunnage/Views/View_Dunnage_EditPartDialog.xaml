@@ -12,13 +12,7 @@
         <x:Double x:Key="ContentDialogMinWidth">900</x:Double>
         <x:Double x:Key="ContentDialogMaxHeight">760</x:Double>
         <converters:Converter_EmptyStringToVisibility x:Key="EmptyStringToVisibilityConverter" />
-        <!--  Help Button Style  -->
-        <Style x:Key="HelpButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="8" />
-            <Setter Property="CornerRadius" Value="4" />
-        </Style>
-    </ContentDialog.Resources>
+</ContentDialog.Resources>
     <Grid
         x:Name="RootGrid"
         MinWidth="900"

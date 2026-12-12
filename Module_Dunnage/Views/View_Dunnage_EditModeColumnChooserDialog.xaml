@@ -52,7 +52,7 @@
                             TextWrapping="WrapWholeWords" />
                     </StackPanel>
                 </Border>
-                
+
             </StackPanel>
         </Grid>
 

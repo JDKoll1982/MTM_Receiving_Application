@@ -32,7 +32,8 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     public const string LabelViewFallbackActionKey = "labelview";
 
     /// <summary>
-    /// The printing help topic, opened by key so every host reaches it without its own button (FR-060).
+    /// The printing help topic, opened by key from the preview so no surface needs a printing-help button
+    /// of its own (FR-060).
     /// </summary>
     public const string PrintingHelpKey = "Printing.PrintControl";
 
@@ -42,7 +43,6 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     private readonly Func<Task<Model_PrintJobResult>>? _printAction;
     private readonly IService_SharedPrintSettings? _settings;
     private readonly Func<string, Task>? _surfaceAction;
-    private readonly Module_Core.Contracts.Services.IService_Help? _help;
     private Model_PrintPreviewRequest? _retainedRequest;
 
     /// <summary>
@@ -56,7 +56,6 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     /// <param name="labelViewFallback">Runs the LABELVIEW path for a label that has no native layout yet.</param>
     /// <param name="labelKey">The label this surface prints, when it prints one, so its fallback is offered by name.</param>
     /// <param name="surfaceItems">The actions this surface adds, such as printing its mini label.</param>
-    /// <param name="help">The help service, which opens the printing topic by key.</param>
     /// <param name="printAction">
     /// How this surface prints before the launcher is registered; its result feeds the same strip. Once
     /// the launcher is registered the surface passes <paramref name="buildRequest"/> instead, and repeat
@@ -77,7 +76,6 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         Func<string, Task>? labelViewFallback = null,
         string? labelKey = null,
         IReadOnlyList<Model_PrintControlItem>? surfaceItems = null,
-        Module_Core.Contracts.Services.IService_Help? help = null,
         Func<Task<Model_PrintJobResult>>? printAction = null,
         Func<string, Task>? surfaceAction = null,
         string? primaryLabel = null,
@@ -93,7 +91,6 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         _buildRequest = buildRequest;
         _launcher = launcher;
         _labelViewFallback = labelViewFallback;
-        _help = help;
         _printAction = printAction;
         _surfaceAction = surfaceAction;
         _settings = settings;
@@ -162,18 +159,6 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         }
 
         MenuItems.Insert(insertAt, item);
-    }
-
-    /// <summary>Opens the printing help topic, the same one the Printing settings page shows.</summary>
-    /// <returns>A task that completes when the topic has been asked for.</returns>
-    public async Task OpenHelpAsync()
-    {
-        if (_help is null)
-        {
-            return;
-        }
-
-        await _help.ShowHelpAsync(PrintingHelpKey);
     }
 
     /// <summary>The print type this surface prints as.</summary>
@@ -709,7 +694,6 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     /// <param name="scopeName">What the surface prints, in the operator's words.</param>
     /// <param name="launcher">The one preview, which a repeat re-sends the retained job through.</param>
     /// <param name="settings">The one setup store, for <c>Use printer defaults</c>.</param>
-    /// <param name="help">The help service, which opens the printing topic by key.</param>
     /// <param name="printAction">
     /// How the surface prints, so the control's own action runs the surface's print instead of being inert.
     /// </param>
@@ -719,7 +703,6 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
         string scopeName,
         IService_SharedPrintPreviewLauncher? launcher,
         IService_SharedPrintSettings? settings = null,
-        Module_Core.Contracts.Services.IService_Help? help = null,
         Func<Task<Model_PrintJobResult>>? printAction = null
     ) =>
         new(
@@ -731,7 +714,6 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
             labelViewFallback: null,
             labelKey: null,
             surfaceItems: null,
-            help: help,
             printAction: printAction,
             surfaceAction: null,
             primaryLabel: null,

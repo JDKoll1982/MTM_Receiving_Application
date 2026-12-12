@@ -41,7 +41,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                    
+
                         <Grid Grid.Row="0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -64,7 +64,7 @@
                                 Style="{StaticResource AccentButtonStyle}" />
                         </Grid>
 
-                        
+
                             <controls:DataGrid
                                 Height="500"
                                 Grid.Row="1"

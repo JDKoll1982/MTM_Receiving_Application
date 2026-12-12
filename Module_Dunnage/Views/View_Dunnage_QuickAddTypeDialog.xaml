@@ -15,13 +15,7 @@
         <x:Double x:Key="ContentDialogMaxHeight">760</x:Double>
         <converters:Converter_IconCodeToGlyph x:Key="IconCodeToGlyphConverter" />
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
-        <!--  Help Button Style  -->
-        <Style x:Key="HelpButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="8" />
-            <Setter Property="CornerRadius" Value="4" />
-        </Style>
-    </ContentDialog.Resources>
+</ContentDialog.Resources>
 
     <Grid
         x:Name="RootGrid"
@@ -48,16 +42,10 @@
                 VerticalAlignment="Top"
                 Style="{StaticResource HelpButtonStyle}"
                 ToolTipService.ToolTip="Click for help about non-inventoried types">
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                    <FontIcon
-                        FontSize="{StaticResource FontSizeBody}"
-                        Foreground="{StaticResource DunnageAccentBrush}"
-                        Glyph="&#xE946;" />
-                    <TextBlock
-                        FontSize="{StaticResource FontSizeCaptionLarge}"
-                        Foreground="{StaticResource DunnageAccentBrush}"
-                        Text="Help" />
-                </StackPanel>
+                <FontIcon
+                    FontSize="{StaticResource FontSizeBody}"
+                    Foreground="{StaticResource DunnageAccentBrush}"
+                    Glyph="{StaticResource HelpGlyph}" />
                 <Button.Flyout>
                     <Flyout>
                         <StackPanel
@@ -126,7 +114,7 @@
                                         <FontIcon
                                             FontSize="{StaticResource FontSizeCaptionLarge}"
                                             Foreground="{ThemeResource SystemFillColorAttentionBrush}"
-                                            Glyph="&#xE946;" />
+                                            Glyph="{StaticResource HelpGlyph}" />
                                         <TextBlock
                                             FontSize="{StaticResource FontSizeCaptionLarge}"
                                             FontWeight="SemiBold"

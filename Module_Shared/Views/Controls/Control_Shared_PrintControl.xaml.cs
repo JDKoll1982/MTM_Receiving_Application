@@ -40,9 +40,6 @@ public sealed partial class Control_Shared_PrintControl : UserControl
     private void OnTertiaryPrintClick(object sender, RoutedEventArgs args) =>
         _ = RunAsync(ViewModel?.TertiaryAction?.ActionKey);
 
-    private void OnHelpClick(object sender, RoutedEventArgs args) =>
-        _ = ViewModel?.OpenHelpAsync();
-
     private void OnCtrlPInvoked(
         KeyboardAccelerator sender,
         KeyboardAcceleratorInvokedEventArgs args

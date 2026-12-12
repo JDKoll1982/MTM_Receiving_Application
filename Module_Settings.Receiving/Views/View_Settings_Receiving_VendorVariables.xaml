@@ -7,7 +7,7 @@
     <Page.Resources>
         <converters:Converter_ObjectToBoolean x:Key="ObjectToBooleanConverter" />   
     </Page.Resources>
-    
+
     <ScrollViewer Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
         <Grid Padding="24">
             <StackPanel

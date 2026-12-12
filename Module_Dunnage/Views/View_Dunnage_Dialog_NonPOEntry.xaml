@@ -31,7 +31,7 @@
                 Style="{StaticResource BodyTextBlockStyle}"
                 Text="No PO number was entered. Enter a reference reason below, or pick a saved one. The reference will be stored with this load."
                 TextWrapping="WrapWholeWords" />
-            
+
         </Grid>
 
         <!--  Free-form text entry  -->

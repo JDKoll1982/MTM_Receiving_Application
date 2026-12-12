@@ -21,11 +21,16 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 {
     /// <summary>Creates the window for one job.</summary>
     /// <param name="viewModel">The preview's view model.</param>
-    public View_Shared_PrintPreviewWindow(ViewModel_Shared_PrintPreview viewModel)
+    /// <param name="showHelp">Shows the printing help topic, hosted in this window.</param>
+    public View_Shared_PrintPreviewWindow(
+        ViewModel_Shared_PrintPreview viewModel,
+        Func<XamlRoot, Task>? showHelp = null
+    )
     {
         ArgumentNullException.ThrowIfNull(viewModel);
 
         ViewModel = viewModel;
+        _showHelp = showHelp;
         InitializeComponent();
 
         // The toolbar needs its width: the printer, the range and the setup action share one row, and the
@@ -47,6 +52,8 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 
     /// <summary>The preview's view model.</summary>
     public ViewModel_Shared_PrintPreview ViewModel { get; }
+
+    private readonly Func<XamlRoot, Task>? _showHelp;
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -100,6 +107,14 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
     }
 
     private void OnCloseClick(object sender, RoutedEventArgs args) => ViewModel.Dismiss();
+
+    private async void OnHelpClick(object sender, RoutedEventArgs args)
+    {
+        if (_showHelp is not null)
+        {
+            await _showHelp(Content.XamlRoot);
+        }
+    }
 
     private async void OnExportClick(object sender, RoutedEventArgs args)
     {

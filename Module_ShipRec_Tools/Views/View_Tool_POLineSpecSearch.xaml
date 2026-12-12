@@ -116,17 +116,15 @@
                         Height="24"
                         Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
                     <Button
-                        Width="34"
-                        Height="34"
-                        Padding="0"
                         AutomationProperties.Name="Help"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         Click="OnHelpClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
+                        ToolTipService.ToolTip="Help"
+                        Style="{StaticResource HelpButtonStyle}">
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                     </Button>
                 </StackPanel>
             </Grid>

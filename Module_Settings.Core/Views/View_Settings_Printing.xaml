@@ -115,8 +115,12 @@
 
             <Button
                 Grid.Column="1"
+                AutomationProperties.Name="Help"
                 Click="OnHelpClick"
-                Content="Help" />
+                Style="{StaticResource HelpButtonStyle}"
+                ToolTipService.ToolTip="Help">
+                <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
+            </Button>
             <Button
                 Grid.Column="2"
                 Command="{x:Bind ViewModel.RefreshCommand}"

@@ -28,7 +28,7 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
-                            
+
                             <ToggleSwitch Grid.Column="2" Grid.Row="0"
                             IsOn="{x:Bind ViewModel.IsPaddingEnabled, Mode=TwoWay}"
                             OffContent="Disabled - Part numbers will not be auto-formatted"

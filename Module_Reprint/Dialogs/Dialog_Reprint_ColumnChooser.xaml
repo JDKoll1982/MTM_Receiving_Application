@@ -50,7 +50,7 @@
                             Text="Selection checkbox" />
                     </StackPanel>
                 </Border>
-                
+
             </StackPanel>
         </Grid>
 

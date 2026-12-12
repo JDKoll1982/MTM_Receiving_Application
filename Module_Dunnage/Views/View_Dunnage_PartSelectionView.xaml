@@ -248,10 +248,10 @@
                                    Grid.Column="1"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    Text="Type:"/>
-                        
+
                                 <TextBlock Grid.Row="1"
                                     Grid.Column="2" Text="{x:Bind ViewModel.SelectedTypeName, Mode=OneWay}"/>
-                 
+
 
                         <TextBlock Grid.Row="2"
                                    Grid.Column="1"

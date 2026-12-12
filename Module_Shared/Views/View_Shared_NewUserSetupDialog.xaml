@@ -23,10 +23,10 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        
+
 
         <!--  Main Content - Using Grid for compact two-column layout -->
-        
+
         <Grid
             Grid.Row="0"
             Grid.ColumnSpan="2"

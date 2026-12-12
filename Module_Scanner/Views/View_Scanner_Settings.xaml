@@ -28,10 +28,7 @@
 
         <Button
             Canvas.ZIndex="100"
-            Width="34"
-            Height="34"
             Margin="0,8,16,0"
-            Padding="0"
             HorizontalAlignment="Right"
             VerticalAlignment="Top"
             AutomationProperties.AutomationId="ScannerSettingsHelpButton"
@@ -41,8 +38,9 @@
             BorderThickness="1"
             Click="OnHelpClick"
             CornerRadius="4"
-            ToolTipService.ToolTip="Help">
-            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
+            ToolTipService.ToolTip="Help"
+            Style="{StaticResource HelpButtonStyle}">
+            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
         </Button>
 
         <!-- Profile list -->

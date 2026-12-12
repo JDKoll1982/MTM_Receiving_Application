@@ -415,17 +415,13 @@
                             VerticalAlignment="Center"
                             Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
                         <Button
-                            Width="34"
-                            Height="34"
-                            MinWidth="0"
-                            Padding="0"
                             VerticalAlignment="Center"
                             AutomationProperties.AutomationId="ScannerHelpButton"
                             AutomationProperties.Name="Help"
-                            Style="{StaticResource ScannerActionButtonStyle}"
                             Click="OnHelpClick"
-                            ToolTipService.ToolTip="Help">
-                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
+                            ToolTipService.ToolTip="Help"
+                            Style="{StaticResource HelpButtonStyle}">
+                            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                         </Button>
                     </StackPanel>
                 </Grid>

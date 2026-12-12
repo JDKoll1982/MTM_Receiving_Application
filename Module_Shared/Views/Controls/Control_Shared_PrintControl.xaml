@@ -44,17 +44,5 @@
             Visibility="{x:Bind ViewModel.TertiaryVisibility, Mode=OneWay}">
             <TextBlock Text="{x:Bind ViewModel.TertiaryAction.Label, Mode=OneWay}" />
         </Button>
-        <Button
-            Width="32"
-            Height="32"
-            VerticalAlignment="Center"
-            AutomationProperties.Name="Printing help"
-            Click="OnHelpClick"
-            ToolTipService.ToolTip="Printing help">
-            <FontIcon
-                FontFamily="Segoe Fluent Icons"
-                FontSize="{StaticResource FontSizeBody}"
-                Glyph="&#xE897;" />
-        </Button>
     </StackPanel>
 </UserControl>

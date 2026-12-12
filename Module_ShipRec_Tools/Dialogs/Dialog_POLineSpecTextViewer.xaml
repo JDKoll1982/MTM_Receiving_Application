@@ -23,6 +23,6 @@
             FontFamily="Consolas"
             FontSize="{StaticResource FontSizeBodySmall}"
             TextWrapping="NoWrap" />
-        
+
     </Grid>
 </ContentDialog>

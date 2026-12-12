@@ -48,7 +48,7 @@
                         <TextBlock Text="Clear Label Data" />
                     </StackPanel>
                 </Button>
-                
+
             </StackPanel>
         </Grid>
 

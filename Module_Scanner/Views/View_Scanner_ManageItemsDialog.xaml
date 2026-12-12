@@ -32,7 +32,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        
+
 
         <Grid ColumnSpacing="8">
             <Grid.ColumnDefinitions>

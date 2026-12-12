@@ -15,9 +15,6 @@
     <ScrollViewer Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
         <StackPanel Padding="8,0,8,24" Spacing="{StaticResource SpacingPage}">
             <Button
-                Width="34"
-                Height="34"
-                Padding="0"
                 HorizontalAlignment="Right"
                 AutomationProperties.Name="Help"
                 Background="{ThemeResource LayerFillColorDefaultBrush}"
@@ -25,8 +22,9 @@
                 BorderThickness="1"
                 Click="OnHelpClick"
                 CornerRadius="4"
-                ToolTipService.ToolTip="Help">
-                <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
+                ToolTipService.ToolTip="Help"
+                Style="{StaticResource HelpButtonStyle}">
+                <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
             </Button>
 
             <!--  Tools  -->

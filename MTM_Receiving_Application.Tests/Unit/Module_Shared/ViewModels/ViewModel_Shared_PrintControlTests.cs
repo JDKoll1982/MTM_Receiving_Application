@@ -142,7 +142,6 @@ internal static class PrintControlTestDoubles
             labelViewFallback,
             labelKey,
             surfaceItems,
-            help: null,
             printAction: null,
             surfaceAction: null,
             primaryLabel: null,

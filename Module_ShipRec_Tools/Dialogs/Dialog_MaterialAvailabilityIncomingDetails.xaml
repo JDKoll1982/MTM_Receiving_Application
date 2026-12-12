@@ -25,7 +25,7 @@
         MaxWidth="940">
         <ScrollViewer MaxHeight="720" Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
             <StackPanel Spacing="{StaticResource SpacingRoomy}">
-                
+
                 <Border
                     Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"

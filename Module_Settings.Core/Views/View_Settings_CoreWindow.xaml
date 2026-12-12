@@ -76,9 +76,6 @@
 
                     <Button
                         Grid.Column="1"
-                        Width="36"
-                        Height="36"
-                        Padding="0"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="Help for this settings page"
                         Background="{ThemeResource LayerFillColorDefaultBrush}"
@@ -86,8 +83,9 @@
                         BorderThickness="1"
                         Click="OnHelpClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="Help">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE946;" />
+                        ToolTipService.ToolTip="Help"
+                        Style="{StaticResource HelpButtonStyle}">
+                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                     </Button>
                 </Grid>
             </NavigationView.Header>
