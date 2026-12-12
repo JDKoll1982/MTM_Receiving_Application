@@ -7,6 +7,7 @@ using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Master;
+using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
@@ -346,6 +347,58 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             .Contain(item => item.Label == "Open the label file in LABELVIEW");
     }
 
+    [Fact]
+    public async Task PrintControl_ShouldMarkTheWeld_WhenTheWeldedListNamesTheSavedPart()
+    {
+        var masterLabelData = new Mock<IService_MasterLabelData>();
+        masterLabelData
+            .Setup(service =>
+                service.SaveAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Model_MasterLabel>>())
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(
+                new Model_PrintJobResult
+                {
+                    JobId = "job-test",
+                    Outcome = Enum_PrintJobOutcome.Sent,
+                    PrinterName = "Receiving Printer",
+                    PageCount = 1,
+                }
+            );
+
+        var viewModel = CreateViewModel(
+            masterLabelData: masterLabelData,
+            rows: new[] { CreateRow("1", partId: "TEST-MMC0000887") },
+            printPreviewLauncher: launcher,
+            weldedPartsLoader: () =>
+                Task.FromResult<IReadOnlySet<string>?>(
+                    new HashSet<string>(["test-mmc0000887"], StringComparer.OrdinalIgnoreCase)
+                )
+        );
+
+        viewModel.SourceRows[0].IsSelected = true;
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
+
+        var page = seen.Single().Document.Pages.Should().ContainSingle().Subject;
+
+        page.Elements
+            .OfType<Model_LabelImageElement>()
+            .Single(image => image.Name == "WeldImage")
+            .ImagePath.Should()
+            .EndWith("Weld.png");
+        page.Elements
+            .OfType<Model_LabelTextElement>()
+            .Should()
+            .Contain(element => element.Name == "WeldCaption" && element.Text == "Requires Welding");
+    }
+
     private static ViewModel_Shared_MasterLabelDialog CreateViewModel(
         Mock<IService_MasterLabelData>? masterLabelData = null,
         Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
@@ -357,7 +410,8 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             string?,
             Task<IReadOnlyList<Model_MasterLabelSourceRow>>
         >? historyLoader = null,
-        Mock<IService_SharedPrintPreviewLauncher>? printPreviewLauncher = null
+        Mock<IService_SharedPrintPreviewLauncher>? printPreviewLauncher = null,
+        Func<Task<IReadOnlySet<string>?>>? weldedPartsLoader = null
     )
     {
         var viewModel = new ViewModel_Shared_MasterLabelDialog(
@@ -373,7 +427,8 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
                 rows ?? Array.Empty<Model_MasterLabelSourceRow>(),
                 "C:\\labels\\master.lbl",
                 historyLoader,
-                partSuggestionLoader
+                partSuggestionLoader,
+                weldedPartsLoader
             )
             .GetAwaiter()
             .GetResult();

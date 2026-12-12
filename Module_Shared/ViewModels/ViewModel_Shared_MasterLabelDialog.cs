@@ -57,6 +57,13 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     /// </summary>
     private Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? _partSuggestionLoader;
 
+    /// <summary>
+    /// Reads the welded-coil list, or null when the calling module has no access to it. Null prints the
+    /// company logo on every master label, which is what a module that works in dunnage rather than coils
+    /// wants.
+    /// </summary>
+    private Func<Task<IReadOnlySet<string>?>>? _weldedPartsLoader;
+
     private IReadOnlyList<string> _rangePartSuggestions = Array.Empty<string>();
 
     [ObservableProperty]
@@ -249,7 +256,10 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
 
         try
         {
-            var documents = saved.Select(BuildDocument).ToList();
+            var weldedParts = _weldedPartsLoader is null ? null : await _weldedPartsLoader();
+            var documents = saved
+                .Select(label => BuildDocument(label, weldedParts))
+                .ToList();
             var pages = documents.Sum(document => document.Pages?.Count ?? 0);
 
             // The one preview shows every saved tag in one window, so an operator printing several master
@@ -300,8 +310,14 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
         }
     }
 
-    /// <summary>Draws one saved master label on the application's own layout.</summary>
-    private static Model_PrintDocument BuildDocument(Model_MasterLabel label) =>
+    /// <summary>
+    /// Draws one saved master label on the application's own layout, marking a welded coil when the
+    /// caller's welded-coil list names its part.
+    /// </summary>
+    private static Model_PrintDocument BuildDocument(
+        Model_MasterLabel label,
+        IReadOnlySet<string>? weldedParts
+    ) =>
         new(
             Enum_PrintDocumentKind.Label,
             LabelCatalog.Get(LabelCatalog.MasterKey).LabelName,
@@ -316,6 +332,9 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
                         PoNumber = label.PoNumber ?? string.Empty,
                         OperatorEmployeeNumber = label.OperatorEmployeeNumber,
                         WorkDate = label.WorkDate,
+                        RequiresWeld =
+                            weldedParts is not null
+                            && weldedParts.Contains(label.PartId.Trim()),
                     }
                 ),
             ]
@@ -342,11 +361,13 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             string?,
             Task<IReadOnlyList<Model_MasterLabelSourceRow>>
         >? historyLoader = null,
-        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null
+        Func<DateOnly, DateOnly, Task<IReadOnlyList<string>>>? partSuggestionLoader = null,
+        Func<Task<IReadOnlySet<string>?>>? weldedPartsLoader = null
     )
     {
         _historyLoader = historyLoader;
         _partSuggestionLoader = partSuggestionLoader;
+        _weldedPartsLoader = weldedPartsLoader;
         CanLoadHistory = historyLoader is not null;
         Module = module;
         OperatorEmployeeNumber = operatorEmployeeNumber;
