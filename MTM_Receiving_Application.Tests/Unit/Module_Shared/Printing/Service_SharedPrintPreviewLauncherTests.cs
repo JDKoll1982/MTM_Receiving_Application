@@ -48,7 +48,9 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         launcher
             .Seen.Pages[0]
             .Should()
-            .BeAssignableTo<Metafile>("the preview is a vector page built by the preview controller");
+            .BeAssignableTo<Bitmap>("a label page is drawn on the sheet rather than recorded as a metafile");
+        launcher.Seen.Pages[0].Width.Should().BeGreaterThan(0);
+        launcher.Seen.Pages[0].Height.Should().BeGreaterThan(0);
     }
 
     [SkippableFact]
@@ -193,25 +195,6 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         previewInk.Bottom.Should().BeLessThanOrEqualTo(215.9f + 0.5f);
     }
 
-    /// <summary>
-    /// How far the printer's printable area starts from the sheet's corner, in millimetres. The page a
-    /// preview controller hands back is that area, with its own origin at its corner, so drawing it at
-    /// the sheet's corner would move the tag by this much and compare the tag against the wrong place.
-    /// </summary>
-    private static (float X, float Y) HardMarginMm()
-    {
-        var printerName = DefaultPrinterName()!;
-
-        using var document = new PrintDocument();
-
-        document.PrinterSettings.PrinterName = printerName;
-        document.DefaultPageSettings.Landscape = true;
-
-        var settings = document.DefaultPageSettings;
-
-        return (settings.HardMarginX * 25.4f / 100f, settings.HardMarginY * 25.4f / 100f);
-    }
-
     private const string NoPrinterReason = "No installed printer is available to preview against.";
 
     /// <summary>
@@ -324,7 +307,10 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         }
     }
 
-    /// <summary>Rasterises a preview page at the reference's 300 dpi, placed where the driver puts it.</summary>
+    /// <summary>
+    /// Rasterises a preview page at the reference's 300 dpi. A preview page is the whole sheet now, drawn
+    /// at its own size, so it goes on the canvas at the sheet's corner rather than at a hard margin.
+    /// </summary>
     private static Bitmap Rasterise(Image page)
     {
         const float dpi = 300f;
@@ -335,15 +321,13 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
         bitmap.SetResolution(dpi, dpi);
 
-        var margin = HardMarginMm();
-        var offsetX = margin.X / 25.4f * dpi;
-        var offsetY = margin.Y / 25.4f * dpi;
+        var scale = page.HorizontalResolution > 0 ? dpi / page.HorizontalResolution : 1f;
 
         using var graphics = Graphics.FromImage(bitmap);
         graphics.Clear(Color.White);
         graphics.DrawImage(
             page,
-            new RectangleF(offsetX, offsetY, width, height),
+            new RectangleF(0f, 0f, page.Width * scale, page.Height * scale),
             new RectangleF(0f, 0f, page.Width, page.Height),
             GraphicsUnit.Pixel
         );

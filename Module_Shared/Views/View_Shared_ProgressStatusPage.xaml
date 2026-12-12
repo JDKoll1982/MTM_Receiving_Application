@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="MTM_Receiving_Application.Module_Shared.Views.View_Shared_ProgressStatusPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:MTM_Receiving_Application.Module_Core.Helpers.UI"
+    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid
+        Padding="{StaticResource PaddingCard}"
+        RowSpacing="{StaticResource SpacingDefault}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Style="{StaticResource TitleTextBlockStyle}"
+            Text="{x:Bind ViewModel.Title, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ViewModel.HasTitle), Mode=OneWay}" />
+
+        <TextBlock
+            Grid.Row="1"
+            Style="{StaticResource BodyStrongTextBlockStyle}"
+            Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+            TextWrapping="Wrap" />
+
+        <ProgressBar
+            Grid.Row="2"
+            Height="4"
+            IsIndeterminate="{x:Bind ViewModel.IsIndeterminate, Mode=OneWay}"
+            Maximum="1"
+            Value="{x:Bind ViewModel.Fraction, Mode=OneWay}" />
+
+        <TextBlock
+            Grid.Row="3"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="{x:Bind ViewModel.DetailText, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ViewModel.HasDetail), Mode=OneWay}" />
+
+        <TextBlock
+            Grid.Row="4"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="This window closes by itself when the next step is ready."
+            TextWrapping="Wrap" />
+    </Grid>
+</Page>

@@ -57,6 +57,23 @@ public static class Helper_PrinterGeometry
         );
     }
 
+    /// <summary>
+    /// Resolves the printable area in millimetres from what a printer reports for the sheet itself, in the
+    /// frame the page uses. A driver states its printable area for the media as it sits in the printer, so a
+    /// landscape page has to have the two sides swapped: asking the page settings is what the print preview
+    /// does instead of opening a device context, whose clip can be either frame depending on the driver.
+    /// </summary>
+    /// <param name="printableAreaHundredths">The page settings' printable area, in hundredths of an inch.</param>
+    /// <param name="landscape">Whether the page is turned on its side.</param>
+    /// <returns>The area the printer will mark, in millimetres, measured from the page's own corner.</returns>
+    public static RectangleF ResolvePrintableArea(SizeF printableAreaHundredths, bool landscape)
+    {
+        var width = landscape ? printableAreaHundredths.Height : printableAreaHundredths.Width;
+        var height = landscape ? printableAreaHundredths.Width : printableAreaHundredths.Height;
+
+        return ToMillimeters(new RectangleF(0f, 0f, width, height));
+    }
+
     /// <summary>True when an area is big enough, and finite enough, to draw into.</summary>
     /// <param name="areaMillimeters">The area to test.</param>
     public static bool IsUsable(RectangleF areaMillimeters) =>

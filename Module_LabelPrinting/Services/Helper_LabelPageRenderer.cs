@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -229,6 +230,39 @@ public static class Helper_LabelPageRenderer
         return bitmap;
     }
 
+    /// <summary>
+    /// Renders one sheet of a job: the whole page at the given resolution with the label placed exactly
+    /// where the printer would place it. The print preview uses this instead of recording a metafile per
+    /// page, because recording a page costs about two hundred milliseconds whatever is drawn on it.
+    /// </summary>
+    /// <param name="layout">The label being placed.</param>
+    /// <param name="pageMillimeters">The sheet the job describes, in millimetres.</param>
+    /// <param name="printableAreaMillimeters">The area the printer will mark, in millimetres.</param>
+    /// <param name="dotsPerInch">The resolution to render at.</param>
+    /// <returns>The rendered sheet.</returns>
+    /// <exception cref="ArgumentNullException">A required argument is missing.</exception>
+    public static Bitmap RenderFitted(
+        Model_LabelLayout layout,
+        SizeF pageMillimeters,
+        RectangleF printableAreaMillimeters,
+        float dotsPerInch
+    )
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+
+        var width = Math.Max(1, (int)Math.Round(pageMillimeters.Width / 25.4f * dotsPerInch));
+        var height = Math.Max(1, (int)Math.Round(pageMillimeters.Height / 25.4f * dotsPerInch));
+
+        var bitmap = new Bitmap(width, height);
+        bitmap.SetResolution(dotsPerInch, dotsPerInch);
+
+        using var graphics = Graphics.FromImage(bitmap);
+        graphics.Clear(Color.White);
+        DrawFitted(graphics, layout, printableAreaMillimeters);
+
+        return bitmap;
+    }
+
     private static void DrawText(Graphics graphics, Model_LabelTextElement element)
     {
         var frame = new RectangleF(
@@ -448,12 +482,13 @@ public static class Helper_LabelPageRenderer
 
     private static void DrawImage(Graphics graphics, Model_LabelImageElement element)
     {
-        if (!File.Exists(element.ImagePath))
+        var image = LoadImage(element.ImagePath);
+
+        if (image is null)
         {
             return;
         }
 
-        using var image = Image.FromFile(element.ImagePath);
         graphics.DrawImage(
             image,
             new RectangleF(
@@ -463,6 +498,36 @@ public static class Helper_LabelPageRenderer
                 (float)element.HeightMillimeters
             )
         );
+    }
+
+    /// <summary>
+    /// The graphics a label draws, decoded once per file instead of once per page. A run of twenty tags
+    /// used to decode the logo and the weld graphic forty times; the key carries the file's write time, so
+    /// a replaced logo is picked up on the next render rather than masked by a stale copy.
+    /// </summary>
+    private static readonly ConcurrentDictionary<ImageKey, Image> s_images = new();
+
+    private readonly record struct ImageKey(string Path, long WrittenTicks);
+
+    private static Image? LoadImage(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return null;
+        }
+
+        ImageKey key;
+
+        try
+        {
+            key = new ImageKey(path, File.GetLastWriteTimeUtc(path).Ticks);
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+
+        return s_images.GetOrAdd(key, static entry => Image.FromFile(entry.Path));
     }
 
     private static void DrawBarcode(Graphics graphics, Model_LabelBarcodeElement element)

@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
 using MTM_Receiving_Application.Infrastructure.Configuration;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers.UI;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
@@ -28,6 +29,12 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     private const string LogContext = nameof(Service_SharedPrintPreviewLauncher);
 
     /// <summary>
+    /// The resolution a preview page is drawn at. High enough to read a 2 mm printable character on a
+    /// label shown at about two thirds of its printed size, low enough that thirty pages stay affordable.
+    /// </summary>
+    private const float PreviewDotsPerInch = 150f;
+
+    /// <summary>
     /// The print types with a preview open right now. One surface, one window: a second call for the same
     /// kind of print while the first is still preparing is refused rather than opening a second job.
     /// </summary>
@@ -41,6 +48,8 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     private readonly IService_LoggingUtility _logger;
     private readonly IService_SharedPrintExcelExporter? _exporter;
     private readonly IOptions<ApplicationSettings>? _applicationSettings;
+    private readonly IService_SharedProgressStatus? _progressStatus;
+    private readonly IService_Help? _help;
 
     /// <summary>
     /// Creates the launcher.
@@ -55,6 +64,10 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     /// <param name="applicationSettings">
     /// The application's own settings, for the version the preview states beside its title.
     /// </param>
+    /// <param name="progressStatus">
+    /// The shared status window, shown while a job is being sent, or <c>null</c> where one cannot be shown.
+    /// </param>
+    /// <param name="help">The help service the preview's help button opens the printing topic through.</param>
     public Service_SharedPrintPreviewLauncher(
         IService_SharedPrintSettings settings,
         IService_SharedPrinterCapabilities capabilities,
@@ -63,7 +76,9 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         IService_UserSessionManager sessionManager,
         IService_LoggingUtility logger,
         IService_SharedPrintExcelExporter? exporter = null,
-        IOptions<ApplicationSettings>? applicationSettings = null
+        IOptions<ApplicationSettings>? applicationSettings = null,
+        IService_SharedProgressStatus? progressStatus = null,
+        IService_Help? help = null
     )
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -74,6 +89,8 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _exporter = exporter;
         _applicationSettings = applicationSettings;
+        _progressStatus = progressStatus;
+        _help = help;
     }
 
     /// <inheritdoc />
@@ -107,11 +124,36 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     /// <returns>A task that completes when the window has gone.</returns>
     protected virtual Task ShowWindowAsync(ViewModel_Shared_PrintPreview viewModel)
     {
-        var window = new Views.View_Shared_PrintPreviewWindow(viewModel);
+        var window = new Views.View_Shared_PrintPreviewWindow(viewModel, ShowPrintingHelpAsync);
+
+        // The preview is modal: the window that asked for it takes no input until the operator has read
+        // the pages and dismissed them, so a second print cannot start behind the first.
+        window.MakeModal(viewModel.OwnerWindowHandle);
+
         window.Activate();
         CenterOnOwner(window, viewModel);
 
+        // The caller's status window has done its job now the preview is on screen, so it is told without
+        // waiting for the operator to finish reading the preview.
+        viewModel.WindowShown?.Invoke();
+
         return viewModel.Completion;
+    }
+
+    /// <summary>
+    /// Opens the printing help topic inside the preview window, so the operator reads it over the pages
+    /// they were about to print rather than behind them.
+    /// </summary>
+    /// <param name="xamlRoot">The preview window's root, which hosts the help dialog.</param>
+    /// <returns>A task that completes when the topic has been shown.</returns>
+    private async Task ShowPrintingHelpAsync(Microsoft.UI.Xaml.XamlRoot xamlRoot)
+    {
+        if (_help is null)
+        {
+            return;
+        }
+
+        await _help.ShowHelpAsync(ViewModel_Shared_PrintControl.PrintingHelpKey, xamlRoot);
     }
 
     /// <summary>
@@ -203,6 +245,11 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         Model_PrintOptions? options = null
     )
     {
+        if (RenderLabelPagesAsBitmaps(request.Document, setup) is { } labelPages)
+        {
+            return labelPages;
+        }
+
         using var document = BuildDocument(request.Document, setup, null, options);
         document.PrintController = new PreviewPrintController();
         document.Print();
@@ -213,6 +260,69 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             .GetPreviewPageInfo()
             .Select(page => (Image)page.Image)
             .ToList();
+    }
+
+    /// <summary>
+    /// Draws a label job straight to bitmaps at the printer's own page geometry. Recording a metafile per
+    /// page costs about two hundred milliseconds whatever the page holds, so a thirty-label job spends six
+    /// seconds there; the same pages drawn on a bitmap take a few milliseconds each and look the same.
+    /// </summary>
+    /// <param name="document">The job, which must be one page per label.</param>
+    /// <param name="setup">The setup the job would use, for the sheet and the copies.</param>
+    /// <returns>One image per page, or <c>null</c> when the job is a table or the printer cannot be asked.</returns>
+    private IReadOnlyList<Image>? RenderLabelPagesAsBitmaps(
+        Model_PrintDocument document,
+        Model_PrintSetup setup
+    )
+    {
+        if (document.Blocks is { Count: > 0 } || document.Pages is not { Count: > 0 } pages)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var probe = BuildDocument(document, setup);
+            var settings = probe.DefaultPageSettings;
+
+            // The page settings describe the sheet the job prints on. A driver states its printable area
+            // for the media as it sits in the printer, so a landscape page swaps the sides; a device
+            // context is not asked, because some drivers answer in the other frame and the label then
+            // lands half off the page.
+            var printableArea = Helper_PrinterGeometry.ResolvePrintableArea(
+                new SizeF(settings.PrintableArea.Width, settings.PrintableArea.Height),
+                settings.Landscape
+            );
+
+            var pageMillimeters = Helper_PrinterGeometry.ToMillimeters(settings.Bounds).Size;
+
+            var plan = Helper_PrintPagePlan.Expand(pages, null, setup.ResolveCopies());
+            var images = new List<Image>(plan.Count);
+
+            foreach (var layout in plan)
+            {
+                images.Add(
+                    Module_LabelPrinting.Services.Helper_LabelPageRenderer.RenderFitted(
+                        layout,
+                        pageMillimeters,
+                        printableArea,
+                        PreviewDotsPerInch
+                    )
+                );
+            }
+
+            return images;
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            _logger.LogError(
+                "The labels could not be drawn for the preview, so the job is recorded page by page instead.",
+                exception,
+                LogContext
+            );
+
+            return null;
+        }
     }
 
     private async Task<Model_PrintJobResult> ShowCoreAsync(Model_PrintPreviewRequest request)
@@ -245,8 +355,6 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             return documentRefusal;
         }
 
-        // The printer is not a reason to keep the window shut: the preview opens, selects whatever
-        // printer is usable, says what is wrong and holds Print until it is fixed (FR-006, FR-062).
         // The printer is not a reason to keep the window shut: the preview opens, selects whatever
         // printer is usable, says what is wrong and holds Print until it is fixed (FR-006, FR-062).
         var printerRefusal = _validator.FindPrinterRefusal(
@@ -290,6 +398,13 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
 
         try
         {
+            request.Progress?.Report(
+                new Model_SharedProgressStatus(
+                    $"Rendering {request.Document.Pages?.Count ?? 0} page(s)…",
+                    "Each page is drawn the way the printer will draw it."
+                )
+            );
+
             pages = await Task.Run(
                 () => RenderPreviewPages(request, renderSetup),
                 request.CancellationToken
@@ -329,10 +444,18 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             );
         viewModel.RerenderToken = request.CancellationToken;
         viewModel.RequestPrintSetup = () => ShowSetupDialog(request.OwnerWindowHandle, setup);
+        viewModel.WindowShown = request.PreviewWindowShown;
 
         // The preview sends the job while it is still open, so the operator reads the outcome where the
         // pages are rather than after the window has gone (FR-011).
         viewModel.SendJob = range => SendAsync(request, setup, result, viewModel, range);
+
+        request.Progress?.Report(
+            new Model_SharedProgressStatus(
+                "Opening the print preview…",
+                $"{pages.Count} page(s) are ready to look at."
+            )
+        );
 
         try
         {
@@ -381,6 +504,25 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             return printerRefusal;
         }
 
+        // Sending is spooling every page, which can take a moment for a long run. The status window says
+        // so rather than leaving the operator to wonder whether the click registered.
+        ISharedProgressSession? progress = null;
+
+        if (_progressStatus is not null)
+        {
+            progress = await _progressStatus.ShowAsync(
+                "Sending to the printer",
+                request.OwnerWindowHandle
+            );
+
+            progress.Report(
+                new Model_SharedProgressStatus(
+                    $"Spooling the pages to '{setup.PrinterName}'…",
+                    "The preview stays open until the printer has the job."
+                )
+            );
+        }
+
         try
         {
             await Task.Run(
@@ -417,6 +559,13 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             _jobLogger.Record(failed);
 
             return failed;
+        }
+        finally
+        {
+            if (progress is not null)
+            {
+                await progress.DisposeAsync();
+            }
         }
 
         result.Outcome = Enum_PrintJobOutcome.Sent;

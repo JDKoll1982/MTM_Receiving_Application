@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing.Printing;
@@ -23,24 +24,62 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
     private const string OrientationSettingName = "orientation";
     private const string DriverSettingsSettingName = "driver settings";
 
+    /// <summary>
+    /// How long a printer description is trusted. One print asks the same printer the same questions
+    /// several times — the pre-print checks, the preview render and the window's own printer list — and
+    /// opening a network printer's settings costs hundreds of milliseconds each time. A short window
+    /// collapses that to one open without hiding a printer that was just installed.
+    /// </summary>
+    private static readonly TimeSpan s_capabilitiesLifetime = TimeSpan.FromSeconds(30);
+
+    private static readonly TimeSpan s_installedPrintersLifetime = TimeSpan.FromSeconds(30);
+
+    private readonly ConcurrentDictionary<
+        string,
+        (DateTimeOffset CapturedAt, Model_PrinterCapabilities Value)
+    > _capabilities = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly object _installedPrintersLock = new();
+    private (DateTimeOffset CapturedAt, IReadOnlyList<string> Value)? _installedPrinters;
+
     /// <inheritdoc />
     public IReadOnlyList<string> GetInstalledPrinters()
     {
+        lock (_installedPrintersLock)
+        {
+            if (
+                _installedPrinters is { } cached
+                && DateTimeOffset.UtcNow - cached.CapturedAt < s_installedPrintersLifetime
+            )
+            {
+                return cached.Value;
+            }
+        }
+
+        IReadOnlyList<string> printers;
+
         try
         {
-            var printers = new List<string>();
+            var names = new List<string>();
 
             foreach (string printer in PrinterSettings.InstalledPrinters)
             {
-                printers.Add(printer);
+                names.Add(printer);
             }
 
-            return printers;
+            printers = names;
         }
         catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)
         {
-            return Array.Empty<string>();
+            printers = Array.Empty<string>();
         }
+
+        lock (_installedPrintersLock)
+        {
+            _installedPrinters = (DateTimeOffset.UtcNow, printers);
+        }
+
+        return printers;
     }
 
     /// <inheritdoc />
@@ -68,6 +107,22 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
 
         var name = printerName.Trim();
 
+        if (
+            _capabilities.TryGetValue(name, out var cached)
+            && DateTimeOffset.UtcNow - cached.CapturedAt < s_capabilitiesLifetime
+        )
+        {
+            return cached.Value;
+        }
+
+        var value = ReadCapabilities(name);
+        _capabilities[name] = (DateTimeOffset.UtcNow, value);
+
+        return value;
+    }
+
+    private static Model_PrinterCapabilities ReadCapabilities(string name)
+    {
         try
         {
             var settings = new PrinterSettings { PrinterName = name };

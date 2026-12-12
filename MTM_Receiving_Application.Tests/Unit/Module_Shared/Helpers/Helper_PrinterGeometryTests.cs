@@ -134,6 +134,34 @@ public sealed class Helper_PrinterGeometryTests
         Helper_PrinterGeometry.IsHundredthsOfInch(new RectangleF(0f, 0f, 600f, 400f), s_thermalLabelPageBounds).Should().BeTrue();
     }
 
+    [Theory]
+    [InlineData(1100, 850)]
+    [InlineData(600, 400)]
+    public void ResolvePrintableArea_ShouldSwapTheSides_WhenThePageIsLandscape(
+        int sheetWidthHundredths,
+        int sheetHeightHundredths
+    )
+    {
+        // A driver states its printable area for the media as it sits in the printer, so a landscape page
+        // has to have the sides swapped; without this the label is fitted into a portrait area on a
+        // landscape sheet and half of it falls off the page.
+        var printableArea = new SizeF(sheetHeightHundredths, sheetWidthHundredths);
+
+        var area = Helper_PrinterGeometry.ResolvePrintableArea(printableArea, landscape: true);
+
+        area.Width.Should().BeApproximately(sheetWidthHundredths * Helper_PrinterGeometry.HundredthsOfInchToMillimeters, Tolerance);
+        area.Height.Should().BeApproximately(sheetHeightHundredths * Helper_PrinterGeometry.HundredthsOfInchToMillimeters, Tolerance);
+    }
+
+    [Fact]
+    public void ResolvePrintableArea_ShouldKeepTheSides_WhenThePageIsPortrait()
+    {
+        var area = Helper_PrinterGeometry.ResolvePrintableArea(new SizeF(817f, 1067f), landscape: false);
+
+        area.Width.Should().BeApproximately(207.52f, Tolerance);
+        area.Height.Should().BeApproximately(271.02f, Tolerance);
+    }
+
     [Fact]
     public void ToMillimeters_ShouldConvertHundredthsOfAnInch_WhenTheValueIsAPageWidth()
     {

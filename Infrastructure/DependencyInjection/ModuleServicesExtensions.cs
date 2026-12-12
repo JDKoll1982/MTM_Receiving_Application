@@ -728,6 +728,7 @@ public static class ModuleServicesExtensions
         // job logger for every print surface (FR-046).
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintSettings, Module_Shared.Services.Service_SharedPrintSettings>();
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrinterCapabilities, Module_Shared.Services.Service_SharedPrinterCapabilities>();
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedProgressStatus, Module_Shared.Services.Service_SharedProgressStatus>();
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintPreviewLauncher, Module_Shared.Services.Service_SharedPrintPreviewLauncher>();
         services.AddSingleton<Module_Shared.Contracts.IService_SharedHtmlPrinter, Module_Shared.Services.Service_SharedHtmlPrinter>();
 

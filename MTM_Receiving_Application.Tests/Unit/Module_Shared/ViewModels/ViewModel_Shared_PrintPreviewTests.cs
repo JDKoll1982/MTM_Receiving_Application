@@ -279,6 +279,30 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         preview.SummaryText.Should().Contain("Label B");
     }
 
+    [Fact]
+    public void Grayscale_ShouldKeepThePagesSize_WhenTheOperatorTurnsGreyscaleOn()
+    {
+        // The grey copy is a fresh bitmap. A fresh bitmap is 96 dpi, and the window turns a page's pixels
+        // back into the sheet's size by dividing by its resolution, so a copy that lost the page's
+        // resolution was drawn a third larger than the sheet and its bottom fell out of the view.
+        var preview = CreatePreview();
+        var pageSize = new SizeF(preview.Pages[0].Width, preview.Pages[0].Height);
+
+        preview.ToggleFitToWindowCommand.Execute(null);
+        var widthBefore = preview.PageDisplayWidth;
+        var heightBefore = preview.PageDisplayHeight;
+
+        preview.Grayscale = true;
+
+        preview.CurrentPageImage.Should().NotBeNull();
+        preview.CurrentPageImage!.HorizontalResolution.Should().Be(96f);
+        new SizeF(preview.CurrentPageImage.Width, preview.CurrentPageImage.Height)
+            .Should()
+            .Be(pageSize);
+        preview.PageDisplayWidth.Should().Be(widthBefore);
+        preview.PageDisplayHeight.Should().Be(heightBefore);
+    }
+
     internal static ViewModel_Shared_PrintPreview CreatePreview(
         int pageCount = 3,
         Model_PrintSetup? setup = null,

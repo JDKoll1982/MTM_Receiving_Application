@@ -36,6 +36,32 @@ public sealed class Service_SharedPrinterCapabilitiesTests
     }
 
     [Fact]
+    public void GetCapabilities_ShouldReadThePrinterOnce_WhenItIsAskedTwiceInARow()
+    {
+        // One print asks the same printer the same questions several times — the pre-print checks, the
+        // preview render and the window's own list — and opening a network printer's settings costs
+        // hundreds of milliseconds each time. The cached answer is the same object, which is how the
+        // second ask can be seen to have skipped the driver.
+        var service = new Service_SharedPrinterCapabilities();
+
+        var first = service.GetCapabilities("MTM No Such Printer 0002");
+        var second = service.GetCapabilities("MTM No Such Printer 0002");
+
+        second.Should().BeSameAs(first, "a second ask within the cache window must not re-open the driver");
+    }
+
+    [Fact]
+    public void GetInstalledPrinters_ShouldEnumerateOnce_WhenItIsAskedTwiceInARow()
+    {
+        var service = new Service_SharedPrinterCapabilities();
+
+        var first = service.GetInstalledPrinters();
+        var second = service.GetInstalledPrinters();
+
+        second.Should().BeSameAs(first, "the list is kept for a short window rather than rebuilt per ask");
+    }
+
+    [Fact]
     public void Resolve_ShouldNameThePrinterAndNotApply_WhenTheSavedPrinterNoLongerExists()
     {
         var service = new Service_SharedPrinterCapabilities();

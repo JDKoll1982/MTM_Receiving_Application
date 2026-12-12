@@ -404,6 +404,12 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// </summary>
     public Func<bool>? RequestPrintSetup { get; set; }
 
+    /// <summary>
+    /// Invoked once the preview window is on screen, so whoever opened it can close the status window it
+    /// opened without waiting for the operator to dismiss this one.
+    /// </summary>
+    public Action? WindowShown { get; set; }
+
     /// <summary>The one-line summary shown before Print.</summary>
     [ObservableProperty]
     private string _summaryText = string.Empty;
@@ -663,6 +669,10 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     {
         _setup.Grayscale = value;
         OnPropertyChanged(nameof(CurrentPageImage));
+
+        // The grey copy is a different image object; a page whose resolution it did not keep would be
+        // shown at the wrong size, so the window is told to measure the page again.
+        NotifyPageSizeChanged();
     }
 
     partial void OnSelectedPrinterChanged(string value)
@@ -1007,10 +1017,22 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         }
     }
 
-    /// <summary>Grey copy of one page, for showing what a greyscale job will look like.</summary>
+    /// <summary>
+    /// Grey copy of one page, for showing what a greyscale job will look like.
+    /// </summary>
+    /// <remarks>
+    /// The copy keeps the page's resolution. A fresh bitmap is 96 dpi, and the preview turns a page's pixels
+    /// back into the sheet's size by dividing by that resolution, so a copy that lost it was shown a third
+    /// larger than the sheet and the bottom of the page fell out of the view.
+    /// </remarks>
     private static Image Desaturate(Image page)
     {
         var bitmap = new Bitmap(Math.Max(1, page.Width), Math.Max(1, page.Height));
+
+        if (page.HorizontalResolution > 0 && page.VerticalResolution > 0)
+        {
+            bitmap.SetResolution(page.HorizontalResolution, page.VerticalResolution);
+        }
 
         using var graphics = Graphics.FromImage(bitmap);
         using var attributes = new System.Drawing.Imaging.ImageAttributes();
