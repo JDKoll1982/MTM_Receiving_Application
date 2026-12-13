@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
@@ -519,6 +520,191 @@ public sealed class ViewModel_Reporting_MainTests
             .TotalSelectedSummary.Should()
             .Be("Total Selected: 56 records across 2 areas");
         viewModel.IsAllSelected.Should().BeFalse("one area is no longer ticked");
+    }
+
+    [Fact]
+    public async Task CheckAvailabilityCommand_ShouldEnableOnlyTheAreasWithRecords_WhenTheLookupSucceeds()
+    {
+        var reporting = new Mock<IService_Reporting>();
+        reporting
+            .Setup(service =>
+                service.CheckAvailabilityAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>())
+            )
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new Dictionary<string, int>
+                    {
+                        ["Receiving"] = 40,
+                        ["Dunnage"] = 0,
+                        ["Volvo"] = 2,
+                    }
+                )
+            );
+        var viewModel = CreateViewModel(reportingService: reporting.Object);
+        viewModel.IsDunnageChecked = true;
+
+        await viewModel.CheckAvailabilityCommand.ExecuteAsync(null);
+
+        viewModel.ReceivingCount.Should().Be(40);
+        viewModel.DunnageCount.Should().Be(0);
+        viewModel.VolvoCount.Should().Be(2);
+        viewModel.IsReceivingEnabled.Should().BeTrue();
+        viewModel.IsDunnageEnabled.Should().BeFalse("nothing was recorded in Dunnage");
+        viewModel.IsVolvoEnabled.Should().BeTrue();
+        viewModel.IsDunnageChecked.Should().BeFalse("an area with no records cannot stay ticked");
+        viewModel.StatusMessage.Should().Contain("42 records");
+    }
+
+    [Fact]
+    public async Task CheckAvailabilityCommand_ShouldWarn_WhenNothingWasRecorded()
+    {
+        var reporting = new Mock<IService_Reporting>();
+        reporting
+            .Setup(service =>
+                service.CheckAvailabilityAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>())
+            )
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new Dictionary<string, int>
+                    {
+                        ["Receiving"] = 0,
+                        ["Dunnage"] = 0,
+                        ["Volvo"] = 0,
+                    }
+                )
+            );
+        var viewModel = CreateViewModel(reportingService: reporting.Object);
+
+        await viewModel.CheckAvailabilityCommand.ExecuteAsync(null);
+
+        viewModel.StatusMessage.Should().Be("Nothing was recorded on these dates");
+        viewModel.IsReceivingChecked.Should().BeFalse();
+        viewModel.GenerateReportsCommand.CanExecute(null).Should().BeFalse(
+            "an area with no records cannot produce a report"
+        );
+    }
+
+    [Fact]
+    public async Task CheckAvailabilityCommand_ShouldShowTheFailure_WhenTheLookupCannotBeReached()
+    {
+        var reporting = new Mock<IService_Reporting>();
+        reporting
+            .Setup(service =>
+                service.CheckAvailabilityAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>())
+            )
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Failure<Dictionary<string, int>>(
+                    "The reporting database is not reachable"
+                )
+            );
+        var viewModel = CreateViewModel(reportingService: reporting.Object);
+        viewModel.IsReceivingEnabled = true;
+
+        await viewModel.CheckAvailabilityCommand.ExecuteAsync(null);
+
+        viewModel.StatusMessage.Should().Contain("not reachable");
+        viewModel.IsReceivingEnabled.Should().BeFalse("an area nobody could count is not available");
+        viewModel.ReceivingCount.Should().Be(0);
+    }
+
+    [Fact]
+    public void RowDisplayModeFlags_ShouldFollowTheSelectedMode_WhenEachFlagIsTurnedOn()
+    {
+        var viewModel = CreateViewModel();
+        var modes = new (Func<bool> Get, Action<bool> Set)[]
+        {
+            (() => viewModel.IsRawRowsMode, value => viewModel.IsRawRowsMode = value),
+            (
+                () => viewModel.IsUniquePartNumbersEntireDateRangeMode,
+                value => viewModel.IsUniquePartNumbersEntireDateRangeMode = value
+            ),
+            (
+                () => viewModel.IsUniquePartNumbersAndLotNumbersEntireDateRangeMode,
+                value => viewModel.IsUniquePartNumbersAndLotNumbersEntireDateRangeMode = value
+            ),
+            (
+                () => viewModel.IsUniquePartNumbersPerDayMode,
+                value => viewModel.IsUniquePartNumbersPerDayMode = value
+            ),
+            (
+                () => viewModel.IsUniquePartNumbersAndLotNumbersPerDayMode,
+                value => viewModel.IsUniquePartNumbersAndLotNumbersPerDayMode = value
+            ),
+        };
+
+        foreach (var mode in modes)
+        {
+            mode.Set(true);
+
+            mode.Get().Should().BeTrue();
+            modes
+                .Where(other => !ReferenceEquals(other.Get, mode.Get))
+                .Should()
+                .OnlyContain(other => !other.Get(), "the display mode is one choice, not a set");
+            viewModel.SelectedRowDisplayModeExplanation.Should().NotBeEmpty();
+        }
+    }
+
+    [Fact]
+    public async Task GenerateReportsCommand_ShouldShowTheFailure_WhenATickedAreaCannotBeLoaded()
+    {
+        var reporting = new Mock<IService_Reporting>();
+        reporting
+            .Setup(service =>
+                service.GetReceivingHistoryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>())
+            )
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Failure<List<Model_ReportRow>>(
+                    "The receiving history could not be read"
+                )
+            );
+        var viewModel = CreateViewModel(reportingService: reporting.Object);
+        viewModel.IsReceivingEnabled = true;
+        viewModel.IsReceivingChecked = true;
+
+        await viewModel.GenerateReportsCommand.ExecuteAsync(null);
+
+        viewModel.StatusMessage.Should().Contain("could not be read");
+        viewModel.PreviewSections.Should().BeEmpty();
+        viewModel.CanPrintReport.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task GenerateReportsCommand_ShouldShowTheFailure_WhenTheTotalsCannotBeBuilt()
+    {
+        var reporting = new Mock<IService_Reporting>();
+        reporting
+            .Setup(service =>
+                service.GetReceivingHistoryAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>())
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(new List<Model_ReportRow>()));
+        reporting
+            .Setup(service => service.BuildSummaryTablesAsync(It.IsAny<List<Model_ReportSection>>()))
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Failure<List<Model_ReportSummaryTable>>(
+                    "The totals could not be added up"
+                )
+            );
+        var viewModel = CreateViewModel(reportingService: reporting.Object);
+        viewModel.IsReceivingEnabled = true;
+        viewModel.IsReceivingChecked = true;
+
+        await viewModel.GenerateReportsCommand.ExecuteAsync(null);
+
+        viewModel.StatusMessage.Should().Contain("totals could not be added up");
+        viewModel.PreviewSections.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GenerateReportsCommand_ShouldAskForAnArea_WhenNothingIsTicked()
+    {
+        var reporting = new Mock<IService_Reporting>(MockBehavior.Strict);
+        var viewModel = CreateViewModel(reportingService: reporting.Object);
+
+        await viewModel.GenerateReportsCommand.ExecuteAsync(null);
+
+        viewModel.StatusMessage.Should().Be("Tick at least one area before creating the report.");
+        reporting.VerifyNoOtherCalls();
     }
 
     private static ViewModel_Reporting_Main CreateViewModel(
