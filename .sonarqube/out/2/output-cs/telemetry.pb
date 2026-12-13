@@ -1,1 +1,0 @@
-cRVC:\Users\johnk\Source\repos\MTM_Receiving_Application\MTM_Receiving_Application.csprojòCSharp14
