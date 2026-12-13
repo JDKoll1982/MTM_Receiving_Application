@@ -2,6 +2,7 @@
 using System.Text.RegularExpressions;
 using MTM_Database_Deployment.Models;
 using MTM_Database_Deployment.Services;
+using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MySql.Data.MySqlClient;
 
 namespace MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCoverage;
@@ -247,8 +248,9 @@ internal static partial class StoredProcedureRepository
         }
         catch (MySqlException exception)
         {
-            // Number 0 is the driver's own "could not reach any host"; anything else came from a server.
-            return exception.Number != 0;
+            // Same rule as the app's startup probe, so the fixture and the app agree on which hosts are
+            // present: 1042 (and 0 on older drivers) means nothing answered.
+            return Helper_Database_ServerFallback.CameFromAServer(exception.Number);
         }
         catch (Exception exception) when (exception is InvalidOperationException or TimeoutException)
         {

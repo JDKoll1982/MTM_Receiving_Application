@@ -2,32 +2,40 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-11
+- Last Updated: 2026-12-12
   - Quick TOC:
-  - Line 23-41: ## 2026-12-11 - The startup server probe is a real connection, not a bare socket
-  - Line 43-57: ## 2026-12-11 - One help button, everywhere
-  - Line 59-67: ## 2026-12-10 - The shell loses its Overlay chip, and the last HTML helper goes
-  - Line 69-72: ## 2026-12-08 - Structured print job logging
-  - Line 74-80: ## 2026-12-07 - Master label persistence and payload
-  - Line 82-86: ## 2026-12-01 - Private field naming
-  - Line 88-92: ## 2026-12-01 - File-scoped namespaces
-  - Line 94-97: ## 2026-12-01 - Removed two unreferenced converters
-  - Line 99-108: ## 2026-12-01 - Type ramp and spacing scale
-  - Line 110-120: ## 2026-12-01 - Overlay family and chart palette
-  - Line 122-136: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 015, 016)
+  - Line 24-38: ## 2026-12-12 - The fallback now recognises an unreachable host
+  - Line 40-58: ## 2026-12-11 - The startup server probe is a real connection, not a bare socket
+  - Line 60-74: ## 2026-12-11 - One help button, everywhere
+  - Line 76-84: ## 2026-12-10 - The shell loses its Overlay chip, and the last HTML helper goes
+  - Line 86-89: ## 2026-12-08 - Structured print job logging
+  - Line 91-97: ## 2026-12-07 - Master label persistence and payload
+  - Line 99-103: ## 2026-12-01 - Private field naming
+  - Line 105-109: ## 2026-12-01 - File-scoped namespaces
+  - Line 111-114: ## 2026-12-01 - Removed two unreferenced converters
+  - Line 116-125: ## 2026-12-01 - Type ramp and spacing scale
+  - Line 127-137: ## 2026-12-01 - Overlay family and chart palette
+  - Line 139-153: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
-  - Line 66-69: ## 2026-12-01 - Removed two unreferenced converters
-  - Line 71-80: ## 2026-12-01 - Type ramp and spacing scale
-  - Line 82-92: ## 2026-12-01 - Overlay family and chart palette
-  - Line 94-108: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 015, 016)
-[DOC-META-END]
--->
 
-# Change Log
-# Change Log
+## 2026-12-12 - The fallback now recognises an unreachable host
+
+- **The spare server was never chosen.** `CameFromAServer` treated driver error number 0 as the only
+  "nothing answered" result. MySql.Data 9.7 reports an unreachable host as **1042**, with a socket
+  timeout in the inner exception; measured against a closed port, a host with no listener, and an
+  unroutable address, all three returned 1042. Because every dead primary looked as though it had
+  answered, `Resolve` kept the shop server and never probed the spare, so a PC off the shop network
+  waited on connect timeouts instead of falling back to 127.0.0.1.
+- **1042 and 0 both mean "nothing answered"**; every other number still means a server answered and
+  refused (1045 access denied, 1049 unknown database, 1040 too many connections, 1129 host blocked).
+- **The stored-procedure coverage fixture shares the predicate** instead of repeating `Number != 0`, so
+  the app and the fixture cannot disagree about which hosts are present.
+- Files: `Module_Core/Helpers/Database/Helper_Database_ServerFallback.cs`,
+  `MTM_Receiving_Application.Tests/Unit/Module_Core/Helpers/Database/Helper_Database_ServerFallbackTests.cs`,
+  `MTM_Receiving_Application.Tests/Integration/Database/StoredProcedureCoverage/StoredProcedureRepository.cs`.
 
 ## 2026-12-11 - The startup server probe is a real connection, not a bare socket
 

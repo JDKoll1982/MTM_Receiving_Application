@@ -239,7 +239,8 @@ public sealed class Helper_Database_ServerFallbackTests
     [InlineData(1129, true)]  // host blocked: the server answered and refused the PC
     [InlineData(1040, true)]  // too many connections
     [InlineData(1049, true)]  // unknown database
-    [InlineData(0, false)]    // the driver could not reach any host at all
+    [InlineData(0, false)]    // the driver could not reach any host at all (older drivers)
+    [InlineData(1042, false)] // no host reachable: what MySql.Data 9.7 actually reports
     public void CameFromAServer_ShouldTellARefusalFromAnUnreachableHost_WhenTheDriverReportsANumber(
         int driverErrorNumber,
         bool answered)

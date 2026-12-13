@@ -8,7 +8,8 @@ namespace MTM_Receiving_Application.Module_Core.Helpers.Database;
 
 /// <summary>
 /// Picks the MySQL server the app talks to at startup: the server in
-/// <c>ConnectionStrings:MySql</c> when it answers, otherwise the spare server (172.16.1.104 by default).
+/// <c>ConnectionStrings:MySql</c> when it answers, otherwise the spare server named by
+/// <c>AppSettings:MySqlFallbackServer</c> (127.0.0.1 by default).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -258,8 +259,9 @@ public static class Helper_Database_ServerFallback
         }
         catch (MySqlException exception)
         {
-            // Number 0 is the driver's own "could not reach any host"; anything else came from a server
-            // that answered (access denied, host blocked, too many connections, unknown database).
+            // 1042 (and 0 on older drivers) is the driver's own "could not reach any host"; anything else
+            // came from a server that answered (access denied, host blocked, too many connections,
+            // unknown database).
             return CameFromAServer(exception.Number);
         }
         catch (Exception exception) when (exception is InvalidOperationException or TimeoutException)
@@ -269,10 +271,23 @@ public static class Helper_Database_ServerFallback
     }
 
     /// <summary>
-    /// Whether a driver error number means a server answered. MySql.Data reports "could not reach any
-    /// host" as 0; every other number came back from a MySQL server that was there and said no.
+    /// Driver error number for "could not reach any of the specified hosts".
+    /// </summary>
+    /// <remarks>
+    /// MySql.Data 9.7 reports an unreachable host as 1042 and wraps a socket timeout in the inner
+    /// exception; older drivers used 0. Measured against a closed port, a host with no listener, and an
+    /// unroutable address, all three came back as 1042. Treating 0 as the only "nothing answered" result
+    /// made every dead host look alive, so the spare server was never chosen.
+    /// </remarks>
+    public const int UnreachableHostErrorNumber = 1042;
+
+    /// <summary>
+    /// Whether a driver error number means a server answered. <see cref="UnreachableHostErrorNumber"/>
+    /// (and 0 on older drivers) is the driver's own "could not reach any host"; every other number came
+    /// back from a MySQL server that was there and said no.
     /// </summary>
     /// <param name="driverErrorNumber">The number on the driver's exception.</param>
     /// <returns>True when a server answered, false when nothing was reached.</returns>
-    public static bool CameFromAServer(int driverErrorNumber) => driverErrorNumber != 0;
+    public static bool CameFromAServer(int driverErrorNumber) =>
+        driverErrorNumber is not 0 and not UnreachableHostErrorNumber;
 }
