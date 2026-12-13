@@ -14,7 +14,7 @@ The profile is csharp-xaml-graph.profile.json at the root of the workspace folde
   type, call, attribute or root element the evidence does not show.
 - Read `.github/instructions/csharp-xaml-graph-profile.instructions.md` for every key the profile accepts. Do not write a key that
   file does not name, and do not rename or re-nest one of these.
-- Reply with one JSON object only, in the shape given in `.github/Skills/csharp-xaml-graph-profile/references/reply-shape.md`. Leave out a key
+- Reply with one JSON object only, in the shape given in `.github/skills/csharp-xaml-graph-profile/references/reply-shape.md`. Leave out a key
   you are not sure about: an absent key keeps the built-in convention.
 - When a profile already exists, propose additions only. Every declaration already in the file is
   kept as written, so a key you leave out stays exactly as it is.

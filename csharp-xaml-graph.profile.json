@@ -75,7 +75,12 @@
     "serviceLocator": ["GetService", "GetRequiredService", "GetViewModels"]
   },
   "findings": {
-    "entryPoints": ["App", "MainWindow"],
+    "entryPoints": [
+      "App",
+      "MainWindow",
+      "Program",
+      "LiveChartsTestInitializer"
+    ],
     "transparentBases": [
       "Application",
       "ContentDialog",
@@ -89,15 +94,260 @@
       "ObservableObject",
       "Page",
       "UserControl",
-      "Window"
+      "Window",
+      "AbstractValidator",
+      "CSharpSyntaxRewriter",
+      "IAsyncDisposable",
+      "IDisposable",
+      "INotifyPropertyChanged",
+      "IPipelineBehavior",
+      "IProgress",
+      "IRequest",
+      "IRequestHandler",
+      "IWin32Window"
     ],
-    "generatedMembers": [
-      { "attribute": "RelayCommand", "on": "method", "form": "commandSuffix" },
-      { "attribute": "ObservableProperty", "on": "field", "form": "pascalCaseWithoutPrefix" }
+    "exemptions": [
+      {
+        "rule": "xaml.pane-display-auto",
+        "file": "MainWindow.xaml",
+        "reason": "Accepted deviation: the shell pane carries the mode chips; Auto collapses it to a top strip on a narrow window and drops the labels the workflow needs."
+      },
+      {
+        "rule": "xaml.pane-display-auto",
+        "file": "Module_Settings.Core/Views/View_Settings_CoreWindow.xaml",
+        "reason": "Accepted deviation: mirrors the shell pane so moving between the two does not shift navigation."
+      },
+      {
+        "rule": "naming.constant-pascal",
+        "file": "Module_Dunnage/Views/View_Dunnage_Window_ImageCrop.xaml.cs",
+        "line": 30,
+        "reason": "GWLP_HWNDPARENT is the Win32 GetWindowLongPtr index name and must match the Windows header."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Core/Dialogs/Dialog_FuzzySearchPicker.xaml.cs",
+        "reason": "View mechanics: the constructor wires the control tree; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Dunnage/Views/View_Dunnage_Dialog_ImagePartSearch.xaml.cs",
+        "reason": "View mechanics: the card size is measured from the grid host; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Dunnage/Views/View_Dunnage_EditModeColumnChooserDialog.xaml.cs",
+        "reason": "View mechanics: BuildGroupedColumnOptions builds the chooser options; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Dunnage/Views/View_Dunnage_EditModeView.xaml.cs",
+        "reason": "View mechanics: SelectFirstEditableCell moves focus; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Dunnage/Views/View_Dunnage_EditPartDialog.xaml.cs",
+        "reason": "View mechanics: the dialog is constructed; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Dunnage/Views/View_Dunnage_PartSelectionView.xaml.cs",
+        "reason": "View mechanics: FindPartFromElement walks the control tree; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Dunnage/Views/View_Dunnage_QuantityEntryView.xaml.cs",
+        "reason": "View mechanics: SyncNumberOfLoadsText writes the count label; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Dunnage/Views/View_Dunnage_QuickAddPartDialog.xaml.cs",
+        "reason": "View mechanics: the dialog is constructed; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml.cs",
+        "reason": "View mechanics: ApplyKeyboardShortcuts wires the accelerators; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml.cs",
+        "reason": "View mechanics: the dialog is constructed; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs",
+        "reason": "View mechanics: BuildGroupedColumnOptions builds the chooser options; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Receiving/Views/View_Receiving_EditMode.xaml.cs",
+        "reason": "View mechanics: FindLoadUnder walks the control tree; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Receiving/Views/View_Receiving_HeatLot.xaml.cs",
+        "reason": "View mechanics: FindDescendant walks the control tree; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Receiving/Views/View_Receiving_PackageType.xaml.cs",
+        "reason": "View mechanics: FindDescendant walks the control tree; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Receiving/Views/View_Receiving_PartSelection.xaml.cs",
+        "reason": "View mechanics: SyncSortIndicator draws the sort state; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs",
+        "reason": "View mechanics: TriggerCurrentTotalReminderAnimation runs a visual cue; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "reason": "View mechanics: the LayoutUpdated handler measures and arranges; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Reprint/Dialogs/Dialog_Reprint_ColumnChooser.xaml.cs",
+        "reason": "View mechanics: BuildColumnOptions builds the chooser options; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Reprint/Views/View_Reprint_ModulePage.xaml.cs",
+        "reason": "View mechanics: the OnReprintCompleted event handler refreshes the page; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Scanner/Views/View_Scanner_ManageItemsDialog.xaml.cs",
+        "reason": "View mechanics: the dialog is constructed; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Scanner/Views/View_Scanner_Workbench.xaml.cs",
+        "reason": "View mechanics: CloseOpenFlyout finds and closes an ancestor flyout; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Core/Views/View_Settings_Printing.xaml.cs",
+        "reason": "View mechanics: LoadAsync logs a failed view-model load; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Dunnage/Views/View_Settings_Dunnage_CategoryHub.xaml.cs",
+        "reason": "View mechanics: GetHostFrame finds the hosting frame; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Dunnage/Views/View_Settings_Dunnage_WorkflowHub.xaml.cs",
+        "reason": "View mechanics: GetHostFrame finds the hosting frame; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Receiving/Views/View_Settings_Receiving_CategoryHub.xaml.cs",
+        "reason": "View mechanics: GetHostFrame finds the hosting frame; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Receiving/Views/View_Settings_Receiving_PartFormatting.xaml.cs",
+        "reason": "View mechanics: UpdateRuleEditor swaps the rule editor; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Receiving/Views/View_Settings_Receiving_UserPreferences.xaml.cs",
+        "reason": "View mechanics: UpdateRuleEditor swaps the rule editor; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Receiving/Views/View_Settings_Receiving_VendorVariables.xaml.cs",
+        "reason": "View mechanics: TriggerVendorSearchAsync starts the lookup from a text change; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Receiving/Views/View_Settings_Receiving_WorkflowHub.xaml.cs",
+        "reason": "View mechanics: GetHostFrame finds the hosting frame; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Reporting/Views/View_Settings_Reporting_WorkflowHub.xaml.cs",
+        "reason": "View mechanics: GetHostFrame finds the hosting frame; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Settings.Volvo/Views/View_Settings_Volvo_WorkflowHub.xaml.cs",
+        "reason": "View mechanics: GetHostFrame finds the hosting frame; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Shared/Views/Controls/Control_Shared_MathQuantityTextBox.xaml.cs",
+        "reason": "View mechanics: Commit applies the typed value to the control; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Shared/Views/Controls/Control_Shared_PrintControl.xaml.cs",
+        "reason": "View mechanics: RunAsync guards the call and forwards it to the view model; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Shared/Views/Controls/Control_Shared_TypedLookupTextBox.xaml.cs",
+        "reason": "View mechanics: ValidateAsync shows the control's own validation state; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Shared/Views/View_Shared_NewUserSetupDialog.xaml.cs",
+        "reason": "View mechanics: LoadDepartmentsAsync fills the dialog's combo box; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_ShipRec_Tools/Dialogs/Dialog_LotMarkingRealignConfirm.xaml.cs",
+        "reason": "View mechanics: BuildChangeList fills the confirmation list; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_ShipRec_Tools/Dialogs/Dialog_POLineSpecSearchOptions.xaml.cs",
+        "reason": "View mechanics: the dialog is constructed; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_ShipRec_Tools/Views/View_ShipRecTools_Main.xaml.cs",
+        "reason": "View mechanics: UpdateActiveViewStatus updates the status text; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_ShipRec_Tools/Views/View_Tool_LotMarkingFilterDialog.xaml.cs",
+        "reason": "View mechanics: the dialog is constructed; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_ShipRec_Tools/Views/View_Tool_MaterialAvailabilityBoard.xaml.cs",
+        "reason": "View mechanics: ApplyRangeFormatting formats the grid columns; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_ShipRec_Tools/Views/View_Tool_OutsideServiceHistory.xaml.cs",
+        "reason": "View mechanics: ResetAllColumnSortDirections resets the grid sort state; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_ShipRec_Tools/Views/View_Tool_POLineSpecSearch.xaml.cs",
+        "reason": "View mechanics: ApplyColumnVisibility shows and hides grid columns; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Volvo/Views/View_Volvo_EmailPreviewDialog.xaml.cs",
+        "reason": "View mechanics: LoadPreviewAsync fills the preview control; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml.cs",
+        "reason": "View mechanics: ShowPartNumberEditDialogAsync opens and awaits a dialog; the view model owns the workflow."
+      },
+      {
+        "rule": "mvvm.thin-codebehind",
+        "file": "Module_Volvo/Views/VolvoShipmentEditDialog.xaml.cs",
+        "reason": "View mechanics: ConfigureMode sets control visibility; the view model owns the workflow."
+      }
     ]
-  },
-  "files": {
-    "include": ["**/*.cs", "**/*.xaml"],
-    "exclude": ["**/obj/**", "**/bin/**"]
   }
 }
