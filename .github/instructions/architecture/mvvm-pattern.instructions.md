@@ -7,7 +7,7 @@ applyTo: 'Module_*/ViewModels/**/*.cs,Module_*/Views/**/*.xaml,Module_Shared/**/
 [DOC-META-START]
 - File Name: mvvm-pattern.instructions.md
 - Description: MVVM rules for MTM WinUI 3 views and viewmodels, including binding, layering, command, dependency boundaries, and what belongs in code-behind.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-13
 - Quick TOC:
   - Line 23: # MVVM Pattern
   - Line 27: ## ViewModel Rules
@@ -16,7 +16,7 @@ applyTo: 'Module_*/ViewModels/**/*.cs,Module_*/Views/**/*.xaml,Module_Shared/**/
   - Line 62: ### What must move (string, number and JSON rules; settings reads and transforms; duplicated rules)
   - Line 73: ## Forbidden Patterns
   - Line 80: ## Validation
-- Critical Notes: Never call DAOs from ViewModels; use x:Bind only — no runtime {Binding} in new XAML.
+- Critical Notes: Never call DAOs from ViewModels; use x:Bind only — no runtime {Binding} in new XAML; observable state is a partial property, never a field.
 [DOC-META-END]
 -->
 
@@ -31,6 +31,16 @@ Use this file when changing WinUI views or ViewModels.
 - Inject services, not DAOs, into ViewModels.
 - Keep orchestration in the ViewModel and persistence in services and DAOs.
 - Expose UI actions through commands instead of code-behind event logic.
+- Declare observable state as an `[ObservableProperty]` **partial property**, never as a field:
+
+  ```csharp
+  [ObservableProperty]
+  public partial bool IsBusy { get; set; } = true;
+  ```
+
+  The field form raises `MVVMTK0045` in this WinUI project (not AOT compatible across the WinRT
+  boundary). The property name is PascalCase, and it is the name `{x:Bind}` uses; an initializer stays
+  on the declaration.
 
 ## View Rules
 

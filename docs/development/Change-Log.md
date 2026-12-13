@@ -2,9 +2,10 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
-- Last Updated: 2026-12-13
+- Last Updated: 2026-12-19
 - Quick TOC:
-  - Line 28-38: ## 2026-12-13 - The Problems panel is part of the work
+  - Line 28-47: ## 2026-12-19 - 3,012 compiler warnings cleared at the source
+  - Line 49-59: ## 2026-12-13 - The Problems panel is part of the work
   - Line 40-53: ## 2026-12-13 - A practice database switches the integration suite on
   - Line 55-66: ## 2026-12-13 - Coverage counts the logic, not the screens
   - Line 68-80: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
@@ -24,6 +25,32 @@
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-19 - 3,012 compiler warnings cleared at the source
+
+- **The whole repository moved to partial properties.** 1,366 `[ObservableProperty]` fields in 159
+  files became `public partial T Name { get; set; }` with their initializers intact, which removes
+  `MVVMTK0045` (2,732) and `MVVMTK0034` (44) everywhere rather than one file at a time. The rewrite ran
+  as `tools/observable-property-migration`, a Roslyn tool that preserves attributes, initializers,
+  trivia and renames the type's own references to the field.
+- **Collection expressions reaching a read-only interface carry an array cast.** 264 in the app and 394
+  in the tests now read `(string[])[...]` instead of a bare `[...]`, which removes `CsWinRT1032`
+  (816 in the tests, 236 in the app). `tools/collection-expression-casts` derives every cast from the
+  semantic model's `ConvertedType`, so the element type is the compiler's answer rather than a guess.
+- **Two conversion artifacts were fixed.** `tools/observable-hook-signatures` realigned twelve
+  `OnXChanged`/`OnXChanging` hooks whose `T?` parameter no longer matched their property (`CS8826`), and
+  nine settings view models that re-declared `StatusMessage` or `Title` over `ViewModel_Shared_Base`
+  lost the duplicate (`CS0108`) with the initial value moved into the constructor. The duplicate had
+  been hiding the base property, so the inherited `ShowStatus(...)` could never reach the bound one.
+- **Constructor assignments now run the hooks**, because a property setter calls them where a field
+  assignment did not. Two view models (`ViewModel_SharedPrintColumnRow`, `ViewModel_Shared_PrintPreview`)
+  reorder or guard their constructor assignments behind `_isInitialising`.
+- Result: app and test builds report zero compiler and analyzer warnings. The 66 remaining build
+  warnings are `PRI249` resource-qualifier notices from the WinAppSDK PRI task, unrelated to source
+  code. Full suite: 2,898 passed, 0 failed, 12 skipped.
+- Conventions recorded: `docs/development/Application-Conventions.md` gained the hook-signature and
+  duplicate-member rules under rule 9, and a new **Compiler-enforced conventions** section for the
+  collection-expression cast.
 
 ## 2026-12-13 - The Problems panel is part of the work
 

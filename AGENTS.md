@@ -48,6 +48,8 @@ reason for each, is in `.github/copilot-instructions.md`.
 - Infor Visual SQL Server is read only. Never INSERT/UPDATE/DELETE there.
 - Task-returning methods end with `Async` (MediatR's `Handle` is the exception).
 - A view model method is never `async void`.
+- Observable state is an `[ObservableProperty]` partial property, never a field: the field form raises
+  `MVVMTK0045` in this WinUI project because the generated code is not AOT compatible across WinRT.
 - Every file you open must leave the Problems panel clean for its own findings, task-related or not.
   SonarQube for IDE and the WinUI generators report as you read a file; those findings are part of the
   file's work.

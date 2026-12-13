@@ -2,28 +2,28 @@
 [DOC-META-START]
 - File Name: copilot-instructions.md
 - Description: Repository-wide source of truth for coding agents: MVVM/DAO/DB rules, workflow, module map, build/test commands.
-- Last Updated: 2026-12-13
+- Last Updated: 2026-12-19
 - Quick TOC:
-  - Line 30-32: # MTM Receiving Application Instructions
-  - Line 34-39: ## Reply Style
-  - Line 41-46: ## Directive Priority
-  - Line 48-53: ## Read Order
-  - Line 55-65: ## Non-Negotiables
-  - Line 67-89: ## Convention Guardrails
-  - Line 91-98: ## Major Assumptions
-  - Line 100-107: ## Required Workflow
-  - Line 109-125: ## Problems Panel
-  - Line 127-133: ## Ask User Before
-  - Line 135-139: ## Validation
-  - Line 141-145: ## Key Architecture Rules
-  - Line 147-154: ## Database Rules
-  - Line 156-167: ## Testing Rules
-  - Line 169-183: ## Module Map
-  - Line 185-194: ## Quick Debug Checklist
-  - Line 196-198: ## Docs Maintenance
-  - Line 200-207: ## Build/Test Commands
-  - Line 209-212: ## Environment Notes
-  - Line 214-218: ## Azure Notes
+  - Line 31-33: # MTM Receiving Application Instructions
+  - Line 35-40: ## Reply Style
+  - Line 42-47: ## Directive Priority
+  - Line 49-54: ## Read Order
+  - Line 56-70: ## Non-Negotiables
+  - Line 72-94: ## Convention Guardrails
+  - Line 96-103: ## Major Assumptions
+  - Line 105-112: ## Required Workflow
+  - Line 114-130: ## Problems Panel
+  - Line 132-138: ## Ask User Before
+  - Line 140-144: ## Validation
+  - Line 146-150: ## Key Architecture Rules
+  - Line 152-159: ## Database Rules
+  - Line 161-172: ## Testing Rules
+  - Line 174-188: ## Module Map
+  - Line 190-199: ## Quick Debug Checklist
+  - Line 201-203: ## Docs Maintenance
+  - Line 205-212: ## Build/Test Commands
+  - Line 214-217: ## Environment Notes
+  - Line 219-229: ## Azure Notes
 - Critical Notes: Non-negotiable rules apply to all modules; nine convention rules are guarded by ConventionGuardTests; every file you open must have its Problems findings cleared, task-related or not.
 [DOC-META-END]
 -->
@@ -63,6 +63,10 @@ Repository-wide source of truth for coding agents.
 - MySQL writes must use stored procedures. No raw MySQL SQL in C#.
 - Infor Visual SQL Server is read-only. Never INSERT/UPDATE/DELETE there.
 - Async methods end with Async.
+- Observable state is an `[ObservableProperty]` partial property (PascalCase), never a field; the field
+  form raises `MVVMTK0045` in this WinUI project.
+- A collection expression assigned to `IEnumerable<T>`, `IReadOnlyCollection<T>` or `IReadOnlyList<T>`
+  carries an array cast — `(string[])[a, b]` — because a bare `[...]` raises `CsWinRT1032`.
 - For full ObservableCollection rebuilds, replace collection instance instead of Clear()+Add loop.
 
 ## Convention Guardrails

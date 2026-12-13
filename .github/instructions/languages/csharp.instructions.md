@@ -47,13 +47,22 @@ description: "C# conventions for this WinUI 3 solution: language level, async ru
 
   ```csharp
   [ObservableProperty]
-  public partial string Title { get; set; }
+  public partial string Title { get; set; } = "Batch Edit";
   ```
 
   A field-based `[ObservableProperty]` raises `MVVMTK0045` in this WinUI project, because the generated
-  code is not AOT compatible across the WinRT boundary. A partial property cannot carry an initializer,
-  so give defaults in the constructor. The public surface is unchanged: the generated property has the
-  same name either way.
+  code is not AOT compatible across the WinRT boundary. An initializer **is** allowed on the partial
+  property and the generator moves it into the constructor, so defaults stay beside the declaration.
+  The public surface is unchanged: the generated property has the same name either way.
+- An `OnXChanged` / `OnXChanging` hook repeats the property type **exactly**, nullability included: a
+  `T?` parameter on a non-nullable property is `CS8826`, because the generator declares the hook from
+  the property type verbatim.
+- After the conversion a constructor assignment runs the hooks, where a field assignment did not. Gate
+  a hook that starts async work or resets state behind an `_isInitialising` flag cleared at the end of
+  the constructor.
+- A view model never re-declares `StatusMessage`, `Title`, `IsBusy`, `StatusSeverity` or
+  `IsStatusOpen`; `ViewModel_Shared_Base` owns them. A duplicate hides the base property (`CS0108`) and
+  breaks the inherited `ShowStatus(...)`. Seed the initial value in the constructor instead.
 - A collection expression that lands in WinRT-generated code must have a concrete target type. Prefer
   `(string[])["a", "b"]` or a `List<T>`; a bare `[...]` against an interface such as `IEnumerable<T>`
   raises `CsWinRT1032`.
@@ -63,6 +72,9 @@ description: "C# conventions for this WinUI 3 solution: language level, async ru
 - Follow PascalCase for component names, method names, and public members.
 - Prefix interface names with "I" (e.g., IUserService).
 - A private instance field is `_` followed by camelCase: `_receivingService`, `_isBusy`.
+- An `[ObservableProperty]` member is a **partial property**, so it is PascalCase with no prefix:
+  `public partial bool IsBusy { get; set; } = true;`. The `_camelCase` rule describes real fields only;
+  it is what a property must not look like.
 - A private static field is `s_` followed by camelCase: `s_navRoutes`, `s_defaultBrush`.
 - A thread-static field is `t_` followed by camelCase.
 - A `const` is PascalCase, with no prefix. `const` is not a field, so `s_` does not apply.

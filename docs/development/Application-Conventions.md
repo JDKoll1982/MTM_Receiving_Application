@@ -1,11 +1,12 @@
 # Application Conventions
 
-Last Updated: 2026-12-03
+Last Updated: 2026-12-19
 
 The rules the convention scanner enforces, why each one exists, and where the canonical home for
 each is. Nine of them are now guarded by tests in
 `MTM_Receiving_Application.Tests/Unit/Conventions/ConventionGuardTests.cs`, so breaking one fails the
-build instead of accumulating silently until the next audit.
+build instead of accumulating silently until the next audit. The compiler and SonarQube guard the
+remaining conventions listed under "Compiler-enforced conventions".
 
 ## Why this file exists
 
@@ -58,6 +59,7 @@ mistake in the repository.
   `PrivateInstanceFields_ShouldBePrefixedWithUnderscore_ForEveryInstanceField`.
 - Note: the static guard's regex must require a type token. Without it the pattern silently matches
   nothing and reads green — that exact bug was found and fixed while writing the guard.
+- This rule describes **fields only**. An `[ObservableProperty]` member is not a field; see rule 10.
 
 ### 6. A test name has three underscore parts
 
@@ -84,6 +86,57 @@ invented: a scope form (`_ForEachTwoSegmentLocation`) or a theory form (`_ForEac
 A view model has no event handler, so there is nowhere for the exception to go.
 
 - Guard: `ViewModelMethods_ShouldNotBeAsyncVoid_OutsideAnEventHandler`.
+
+### 9. An observable member is a partial property, not a field
+
+```csharp
+[ObservableProperty]
+public partial bool IsBusy { get; set; } = true;
+```
+
+- Why: the toolkit's field-based generation raises `MVVMTK0045` in this WinUI project — the generated
+  code is not AOT compatible across the WinRT boundary, and it is the single largest warning family in
+  the repository (1,375 fields across 160 files when the migration started).
+- A partial property is PascalCase with no prefix, because it *is* a property; the `_camelCase` rule in
+  rule 5 does not apply to it. The generated property keeps the name the field produced, so call sites
+  and `{x:Bind}` paths are unchanged.
+- An initializer stays on the declaration; the generator moves it into the constructor. Defaults do not
+  need to be re-homed in a hand-written constructor.
+- An `OnXChanged` / `OnXChanging` hook must repeat the property's type *exactly*, nullability included.
+  The generator declares `partial void OnXChanged(T oldValue, T newValue)` from the property type, so a
+  hand-written `T? oldValue` on a non-nullable property is `CS8826`.
+- A constructor assignment now runs the hooks, where a field assignment was silent. When a hook starts
+  async work or resets state, gate it behind an `_isInitialising` flag cleared at the end of the
+  constructor.
+- A view model never re-declares a member `ViewModel_Shared_Base` already offers (`StatusMessage`,
+  `Title`, `IsBusy`, `StatusSeverity`, `IsStatusOpen`). The duplicate hides the base property
+  (`CS0108`) and silently breaks `ShowStatus(...)`, which writes the base member. Set the initial value
+  in the constructor instead.
+- Guidance: `.github/instructions/languages/csharp.instructions.md` and
+  `.github/instructions/architecture/mvvm-pattern.instructions.md`.
+
+## Compiler-enforced conventions
+
+These are not guarded by `ConventionGuardTests`; the C# compiler or a WinRT source generator already
+fails or warns on the shape, so no separate test is needed.
+
+### A collection expression converted to a read-only interface is cast to an array
+
+```csharp
+IReadOnlyList<string> keys = (string[])[ThemeLightOption, ThemeDarkOption];
+```
+
+- Why: `CsWinRT1032`. A collection expression targeting `IEnumerable<T>`, `IReadOnlyCollection<T>` or
+  `IReadOnlyList<T>` has no defined concrete type, which the WinRT generator refuses for AOT and
+  trimming. The array cast pins the concrete type, and an array satisfies all three interfaces.
+- The cast goes on the collection expression, never on the interface:
+  `(IReadOnlyList<string>)[...]` is the same warning with extra noise.
+- Applies to property initializers, method arguments, constructor arguments and return values alike.
+
+### An observable hook repeats its property type exactly
+
+Covered by rule 9. The generated declaration uses the property type verbatim, so `T` and `T?` are not
+interchangeable there.
 
 ## Accepted deviations
 
