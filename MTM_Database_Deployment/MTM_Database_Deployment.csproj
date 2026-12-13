@@ -20,6 +20,11 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <NoWarn>CS1591</NoWarn>
+    <!--
+      This deployment tool is not part of the Receiving application's SonarQube scope (see
+      SonarQube.Analysis.xml), so the scanner must not inject its analyzer into this build either.
+    -->
+    <SonarQubeExclude>true</SonarQubeExclude>
   </PropertyGroup>
 
   <!-- SQL object scripts ship next to the executable so the tool works without the repo. -->

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Analysis scope for the MTM_Receiving_Application SonarQube project.
+
+  The scope is deliberately narrow: only the WinUI application itself
+  (MTM_Receiving_Application.csproj -> App/MainWindow/infrastructure plus the Module_* folders and
+  Assets) is analysed. Everything else in this repository is tooling, documentation, spec-kit
+  scaffolding or a separate project, and analysing it buries real findings in noise.
+
+  Passed to the scanner by Invoke-SonarScan.ps1 with `/s:`. A copy of this value is also stored on
+  the server (Project > Administration > General Settings > Analysis Scope) so the UI shows the same
+  scope; keep the two in step when this list changes.
+
+  To analyse a directory that is excluded here, delete or narrow its entry.
+-->
+<SonarQubeAnalysisProperties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+                             xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
+  <Property Name="sonar.exclusions">docs/**,.specify/**,.github/**,.serena/**,.sonarlint/**,.sonarqube/**,.vscode/**,.playwright-mcp/**,specs/**,Database/**,tools/**,MTM_Database_Deployment/**,artifacts/**,logs/**,node_modules/**,**/bin/**,**/obj/**,**/*.binlog,SonarQube.Analysis.xml</Property>
+</SonarQubeAnalysisProperties>

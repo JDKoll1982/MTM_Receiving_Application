@@ -7,18 +7,18 @@ applyTo: '**'
 [DOC-META-START]
 - File Name: mcp-tooling.instructions.md
 - Description: Tool-selection guidance for MCP and workspace tools (Serena, Context7, Microsoft Learn MCP, WinApp, MSBuild binlog MCP, Semgrep, Trivy, GitHub CLI, terminal).
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-12
 - Quick TOC:
-  - Line 27-27: # MCP Tooling Guidance
-  - Line 29-40: ## Preferred Tool Order
-  - Line 42-47: ## Build Analysis
-  - Line 49-64: ## Security Scanning
-  - Line 66-79: ## MCP Deep-Research Pattern
-  - Line 81-95: ## High-Leverage MCP Features
-  - Line 97-106: ## Rules
-  - Line 108-116: ## Documentation Work
-  - Line 118-160: ## Server Specifics
-- Critical Notes: Preserve SQL files under Database/ as source of truth. Never claim a scan ran when the scanner is absent.
+  - Line 25-25: # MCP Tooling Guidance
+  - Line 27-42: ## Preferred Tool Order
+  - Line 43-54: ## Build Analysis
+  - Line 55-77: ## Security Scanning
+  - Line 78-91: ## MCP Deep-Research Pattern
+  - Line 92-106: ## High-Leverage MCP Features
+  - Line 107-115: ## Rules
+  - Line 116-124: ## Documentation Work
+  - Line 125-156: ## Server Specifics
+- Critical Notes: Preserve SQL files under Database/ as source of truth. Never claim a scan ran when the scanner is absent. SonarQube analysis scope lives in SonarQube.Analysis.xml and covers the application only.
 [DOC-META-END]
 -->
 
@@ -67,8 +67,13 @@ Run these on demand. Do not wire them into every build, and never report a findi
   refuses to run when metrics are disabled, so name a rule pack.
 - Roslynator warnings from `dotnet build` are the code-quality baseline; do not add a second analyzer
   without a measured reason.
-- State the gap when a scanner is not installed (CodeQL, SonarQube, and NDepend are not part of this
-  toolchain).
+- SonarQube server-side analysis, on demand: `pwsh -NoProfile -File Invoke-SonarScan.ps1`.
+  `SonarQube.Analysis.xml` at the repository root holds the analysis scope: only
+  `MTM_Receiving_Application` itself is analysed, and the docs site, spec-kit scaffolding, `Database/`
+  tooling, `tools/` and the separate `MTM_Database_Deployment` project are excluded. The same value is
+  stored on the server (Project > Administration > General Settings > Analysis Scope), so keep the two
+  in step when the scope changes.
+- State the gap when a scanner is not installed (CodeQL and NDepend are not part of this toolchain).
 
 ## MCP Deep-Research Pattern
 

@@ -21,6 +21,11 @@
     file is absent. It is never printed, and it lives outside the repository so no commit can carry
     it into history.
 
+    Analysis scope — which files count as the application — lives in SonarQube.Analysis.xml at the
+    repository root and is passed to `begin` with /s:. Only MTM_Receiving_Application itself is
+    analysed; the docs site, spec-kit scaffolding, database sync tooling and the separate
+    MTM_Database_Deployment project are excluded there.
+
 .PARAMETER ProjectKey
     The SonarQube project to analyse. Defaults to the project this repository already reports to.
 
@@ -70,6 +75,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = $PSScriptRoot
 $reportRelative = 'artifacts/coverage/cobertura.xml'
+$settingsFile = Join-Path $repo 'SonarQube.Analysis.xml'
 
 function Stop-Scan([string]$Message) {
     Write-Host ''
@@ -79,6 +85,10 @@ function Stop-Scan([string]$Message) {
 
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     Stop-Scan 'dotnet is not on PATH, so no phase can run.'
+}
+
+if (-not (Test-Path -LiteralPath $settingsFile)) {
+    Stop-Scan "Analysis settings file not found: $settingsFile. It holds the analysis scope (sonar.exclusions) that keeps tooling and documentation out of the report."
 }
 
 if (-not $TokenFile) {
@@ -139,6 +149,7 @@ $testDirectory = [System.IO.Path]::GetRelativePath($repo, (Split-Path -Parent $T
 $beginArgs = @(
     'begin',
     "/k:$ProjectKey",
+    "/s:$settingsFile",
     "/d:sonar.host.url=$ServerUrl",
     "/d:sonar.token=$token",
     "/d:sonar.cs.cobertura.reportsPaths=$reportRelative"

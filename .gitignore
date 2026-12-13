@@ -104,6 +104,9 @@ build/
 coverage/
 artifacts/
 
+# SonarQube scanner working directory - rewritten by every Invoke-SonarScan.ps1 run, never a source
+.sonarqube/
+
 # Google Cloud service account credentials - NEVER commit real keys
 **/visual-easy-inventory-*.json
 

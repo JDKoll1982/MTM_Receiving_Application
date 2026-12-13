@@ -1,6 +1,6 @@
 # Developer Toolchain Compatibility
 
-Last Updated: 2026-12-10
+Last Updated: 2026-12-12
 
 Compatibility findings for the tools in
 [developer-toolchain-inventory.md](./developer-toolchain-inventory.md), verified against this machine
@@ -26,7 +26,7 @@ Optional / Not Installed.
 | Semgrep extension 1.17.0 | Windows x64 (needs 1.6.2+) | 1.149.1 (engine ^1.86) | n/a | n/a | bundled CLI 1.189.0 | Fully Compatible |
 | Trivy 0.77.0 | Windows x64 | n/a | n/a | n/a | Go binary | Fully Compatible |
 | SonarQube for IDE 6.5.0 | Windows x64 | 1.149.1 (engine ^1.100) | n/a | n/a | Java bundled | Partially Compatible (installed, not adopted; duplicates Roslynator) |
-| SonarQube MCP | Windows (container) | n/a | Copilot CLI | n/a | Docker + SonarQube instance | Optional / Not Installed (no Docker, no instance, token required) |
+| SonarQube MCP | Windows (container) | n/a | Copilot CLI | n/a | Docker + SonarQube Server | Fully Compatible (configured through `sonar integrate copilot`; MCP runtime READY on Docker) |
 | CodeQL 1.17.8 | Windows x64 | 1.149.1 (engine ^1.90) | n/a | C# needs a traced build | CodeQL CLI | Optional / Not Installed (heavy; commercial terms) |
 | GitHub MCP 2.3.0 | Windows (Docker) | n/a | Copilot CLI | n/a | Docker or remote endpoint | Optional / Not Installed (`gh` CLI covers the same ground) |
 | NDepend MCP | Windows x64 | n/a | Copilot CLI | 10.0 SDK | NDepend license | Optional / Not Installed (commercial licence plus evaluation registration) |
@@ -70,8 +70,11 @@ instead of skipping.
   C# Dev Kit, so it must not be installed; the NuGet analyzers are the supported path.
 - **Duplicate MCP registrations** are avoided by leaving `.vscode/mcp.json` empty; the binlog server is
   owned by its extension.
-- **CodeQL, SonarQube, and Semgrep** overlap on security findings. Only Semgrep was adopted, because it
-  runs locally, needs no account for local scans, and adds pattern coverage that Roslynator lacks.
+- **CodeQL, SonarQube, and Semgrep** overlap on security findings. Semgrep and SonarQube are the two
+  in use: Semgrep runs locally with no account needed and covers patterns Roslynator lacks, while
+  SonarQube runs as the on-demand server-side analysis through `Invoke-SonarScan.ps1`. CodeQL is not
+  adopted (heavy, needs a traced build, commercial terms). SonarQube's analysis scope is narrow by
+  design — see `SonarQube.Analysis.xml`.
 
 ## Analyzer configuration finding
 
