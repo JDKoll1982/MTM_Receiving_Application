@@ -4,22 +4,37 @@
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
 - Last Updated: 2026-12-13
 - Quick TOC:
-  - Line 23-40: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
-  - Line 42-71: ## 2026-12-12 - New-code coverage clears the gate, module by module
-  - Line 73-86: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
-  - Line 88-110: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
-  - Line 112-129: ## 2026-12-10 - Developer toolchain audit
-  - Line 131-139: ## 2026-12-10 - The shell hands every print to one preview
-  - Line 141-153: ## 2026-12-01 - Private field naming
-  - Line 155-159: ## 2026-12-01 - File-scoped namespaces
-  - Line 161-165: ## 2026-12-01 - Test method names
-  - Line 167-173: ## 2026-12-01 - Type ramp
-  - Line 175-181: ## 2026-12-01 - Spacing scale
-  - Line 183-189: ## 2026-12-01 - Theme resources for colours
+  - Line 25-37: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
+  - Line 39-56: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
+  - Line 58-87: ## 2026-12-12 - New-code coverage clears the gate, module by module
+  - Line 89-102: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+  - Line 104-126: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+  - Line 128-145: ## 2026-12-10 - Developer toolchain audit
+  - Line 147-155: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 157-169: ## 2026-12-01 - Private field naming
+  - Line 171-175: ## 2026-12-01 - File-scoped namespaces
+  - Line 177-181: ## 2026-12-01 - Test method names
+  - Line 183-189: ## 2026-12-01 - Type ramp
+  - Line 191-197: ## 2026-12-01 - Spacing scale
+  - Line 199-205: ## 2026-12-01 - Theme resources for colours
 [DOC-META-END]
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
+
+- The module stood at 70.0% and is now 72.8%. The services were already covered; what was missing sat in
+  the settings wrapper, the residual model and the converters.
+- `Service_ReconciliationSettings` 0% → 100%: both windows read back, the fallbacks when the read fails or the
+  stored value is not a day count, and a negative write clamped to zero.
+- `Model_ReconciliationSourceResidual` 18.2% → 100%: the difference and agreement rules, plus both
+  disagreement sentences, including the check that the figures stay invariant under a comma-decimal culture.
+- `Converter_ReconciliationOutcomeText` 78.6% → 92%: every pinned string, the empty result for a value that
+  is not an outcome, and the refused conversion back. The one line left is the default arm, which no defined
+  enum value can reach.
+- The outcome **brush** converter stays out of unit tests: constructing a `SolidColorBrush` off the UI thread
+  throws `0x8001010E` (marshalled for a different thread), so only its refused conversion back is asserted.
 
 ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
 
