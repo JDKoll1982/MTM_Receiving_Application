@@ -64,5 +64,5 @@ A rule that would be equally true in a repository with none of this code is in t
 - Use category folders for new files instead of adding new flat files.
 - If a prompt or document references an instruction path, that path must exist.
 - Promoting a file out of this library is a move, never a copy: delete the repository file in the same
-  change and record it in `conventions-manifest.json`. Run the `promote-conventions` prompt to do it
-  properly.
+  change and record it in `conventions-manifest.json`. Run the `github-ai-documentation-overhaul` skill
+  to do it properly.

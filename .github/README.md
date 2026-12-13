@@ -20,8 +20,9 @@ This directory contains the active AI customization surfaces for the repository.
 
 - `copilot-instructions.md` — repository-wide rules and non-negotiable constraints
 - `instructions/` — repository **facts** only. Portable conventions live at user scope
-  (`%USERPROFILE%\.copilot\instructions\`, named `{Platform}_{Convention}`) and are recorded in
-  `conventions-manifest.json`; see `instructions/README.md` for the split
+  (`%USERPROFILE%\.copilot\instructions\`, named `{Platform}_{Convention}` inside category folders)
+  and are recorded in `conventions-manifest.json`; the `github-ai-documentation-overhaul` skill runs
+  the split. See `instructions/README.md`
 - `prompts/` — generated `agent:` selectors only: `speckit.*.prompt.md` from
   `specify integration upgrade copilot` and `csharp-xaml-graph.*.prompt.md` from the C#/XAML graph
   extension. Hand-authored workflows live in `Skills/`
