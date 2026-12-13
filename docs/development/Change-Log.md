@@ -4,24 +4,40 @@
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
 - Last Updated: 2026-12-13
 - Quick TOC:
-  - Line 25-36: ## 2026-12-13 - Coverage counts the logic, not the screens
-  - Line 38-50: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
-  - Line 52-69: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
-  - Line 71-100: ## 2026-12-12 - New-code coverage clears the gate, module by module
-  - Line 102-115: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
-  - Line 117-139: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
-  - Line 141-158: ## 2026-12-10 - Developer toolchain audit
-  - Line 160-168: ## 2026-12-10 - The shell hands every print to one preview
-  - Line 170-182: ## 2026-12-01 - Private field naming
-  - Line 184-188: ## 2026-12-01 - File-scoped namespaces
-  - Line 190-194: ## 2026-12-01 - Test method names
-  - Line 196-202: ## 2026-12-01 - Type ramp
-  - Line 204-210: ## 2026-12-01 - Spacing scale
-  - Line 212-218: ## 2026-12-01 - Theme resources for colours
+  - Line 26-39: ## 2026-12-13 - A practice database switches the integration suite on
+  - Line 41-52: ## 2026-12-13 - Coverage counts the logic, not the screens
+  - Line 54-66: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
+  - Line 68-85: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
+  - Line 87-116: ## 2026-12-12 - New-code coverage clears the gate, module by module
+  - Line 118-131: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+  - Line 133-155: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+  - Line 157-174: ## 2026-12-10 - Developer toolchain audit
+  - Line 176-184: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 186-198: ## 2026-12-01 - Private field naming
+  - Line 200-204: ## 2026-12-01 - File-scoped namespaces
+  - Line 206-210: ## 2026-12-01 - Test method names
+  - Line 212-218: ## 2026-12-01 - Type ramp
+  - Line 220-226: ## 2026-12-01 - Spacing scale
+  - Line 228-234: ## 2026-12-01 - Theme resources for colours
 [DOC-META-END]
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-13 - A practice database switches the integration suite on
+
+- `tools/practice-database/Start-Practice-Database.ps1` starts MySQL 8.0 in a container on 127.0.0.1:3307
+  and deploys `Database/Database_Deployment/Sql_Files` into `mtm_practice` in dependency order with foreign
+  key checks off (four scripts reference a table that ships later). A real local server on 3306 is left
+  alone, and the script is safe to re-run.
+- With `MTM_TEST_MYSQL_CONNECTION_STRING` pointed at it the suite runs **2898 passed / 0 failed / 12
+  skipped**, up from 2618 passed / 292 skipped. The 12 that stay skipped need Infor Visual or a printer.
+- Coverage moved only 42.3% → 42.5%, and that is the useful finding: the 280 tests that switched on drive
+  the stored procedures through SQL, not through the app's DAO classes, so they prove the database but
+  barely execute C#. The harness is now the platform for DAO tests; the 8,270 uncovered `Data/` lines need
+  new tests that call the DAOs.
+- The stale "MySQL 5.7" claim in `AGENTS.md` is corrected: the server on this machine reports 26.10.0 and
+  the practice container runs 8.0.
 
 ## 2026-12-13 - Coverage counts the logic, not the screens
 

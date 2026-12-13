@@ -19,7 +19,8 @@ description: "Entry point for coding agents working in this repository: where th
 # MTM Receiving Application
 
 WinUI 3 (Windows App SDK) desktop application on .NET 10 / C# 14, MVVM via
-CommunityToolkit.Mvvm, MySQL 5.7 for reads and writes, Infor Visual SQL Server read-only,
+CommunityToolkit.Mvvm, MySQL for reads and writes (8.0-compatible; the server on this machine reports
+26.10.0), Infor Visual SQL Server read-only,
 xUnit + FluentAssertions for tests.
 
 ## Where The Rules Live
