@@ -110,7 +110,7 @@ def main() -> int:
         emit(
             'Reminder: for C#/XAML search, dependencies, conventions, or workflow logic, prefer '
             'csharpXamlGraph_* tools.{0} '
-            'For finding validation, use `.github/skills/csharp-xaml-graph-validate/SKILL.md` '
+            'For finding validation, use `.github/Skills/csharp-xaml-graph-validate/SKILL.md` '
             'and report where false findings occur without debugging why.'.format(cli_hint())
         )
     else:
