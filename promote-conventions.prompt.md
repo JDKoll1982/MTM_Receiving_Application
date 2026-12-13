@@ -226,6 +226,11 @@ Then add one entry per promoted artifact to `conventions-manifest.json`:
 `kind` is one of `instruction`, `skill`, `agent`, `prompt`. A skill entry also records a per-file hash
 map, because a skill is a folder.
 
+A rename with no promotion behind it — a file that already lived at user scope under its old name —
+has no `sourcePath` to record. Put it in a top-level `renames` array with the new `userPath` and the
+`from` name, and add `renamedFrom` to its entry when it has one. The manifest also carries a `naming`
+field stating the standard, so the next run does not have to infer it from the filenames.
+
 ## Telling a universal rule from a C#/WinUI repository fact
 
 The test is the same in every stack; only the vocabulary changes. In a C#/WinUI/WinRT repository:
