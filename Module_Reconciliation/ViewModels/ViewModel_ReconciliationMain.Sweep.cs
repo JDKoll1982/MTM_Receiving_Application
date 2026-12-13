@@ -22,12 +22,12 @@ public partial class ViewModel_ReconciliationMain
     /// <summary>The first day of a sweep.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SweepStartDateOffset))]
-    public partial DateOnly SweepStartDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+    public partial DateOnly SweepStartDate { get; set; }
 
     /// <summary>The last day of a sweep.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SweepEndDateOffset))]
-    public partial DateOnly SweepEndDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+    public partial DateOnly SweepEndDate { get; set; }
 
     /// <summary>The sweep start as the date picker understands it.</summary>
     public DateTimeOffset SweepStartDateOffset =>

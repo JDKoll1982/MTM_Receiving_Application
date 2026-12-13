@@ -50,7 +50,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     // True while the constructor runs: the generated setters now raise On…Changed for every assignment,
     // where the fields they replaced did not. Initialisation must stay silent, or a ctor assignment
     // would answer a printer refusal, start a render, or read a member that is set later.
-    private bool _isInitialising = true;
+    private bool _isInitialising;
 
     /// <summary>
     /// Creates the preview for one job.
@@ -86,6 +86,8 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         ArgumentNullException.ThrowIfNull(pages);
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(setup);
+
+        _isInitialising = true;
 
         _pages = pages;
         _setup = setup;
@@ -286,7 +288,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// print type has none saved (FR-006, FR-012).
     /// </summary>
     [ObservableProperty]
-    public partial string SelectedPrinter { get; set; } = string.Empty;
+    public partial string SelectedPrinter { get; set; }
 
     /// <summary>The orientation the job will use; it opens on the saved value.</summary>
     [ObservableProperty]
@@ -298,7 +300,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     /// <summary>Which of all pages, the page on show, or a span the job covers (FR-009).</summary>
     [ObservableProperty]
-    public partial Model_PrintPageRange PageRange { get; set; } = new();
+    public partial Model_PrintPageRange PageRange { get; set; }
 
     /// <summary>The range choice as the window's list shows it: all pages, this page, or a span.</summary>
     public int RangeKindIndex

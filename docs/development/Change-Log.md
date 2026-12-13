@@ -48,9 +48,20 @@
 - Result: app and test builds report zero compiler and analyzer warnings. The 66 remaining build
   warnings are `PRI249` resource-qualifier notices from the WinAppSDK PRI task, unrelated to source
   code. Full suite: 2,898 passed, 0 failed, 12 skipped.
+- `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>` moved into the app project. `CsWinRT1030` — the sibling
+  of `CsWinRT1032` — asks for exactly that whenever an array or generic collection crosses the WinRT
+  ABI, and the Sonar scanner sets `RunAnalyzers=true`, so it surfaced only in the scan. The analysis
+  went from 3,302 to 2,617 code smells on that one setting.
+- The scan's own findings were then cleared: seven `S3604` redundant member initializers (the
+  constructor already assigns them, and `_isInitialising` now starts as the first constructor
+  statement rather than a field initializer) and one `S1192` `"Receiving"` literal in
+  `ViewModel_Reporting_Main`. Quality gate: **OK** — new violations 0, new coverage 82.4%, new
+  duplication 1.85%.
 - Conventions recorded: `docs/development/Application-Conventions.md` gained the hook-signature and
   duplicate-member rules under rule 9, and a new **Compiler-enforced conventions** section for the
   collection-expression cast.
+- `[ObservableProperty]` partial properties may keep their initializer only when no constructor also
+  assigns the member; `S3604` flags the redundant pair, so the constructor assignment wins.
 
 ## 2026-12-13 - The Problems panel is part of the work
 

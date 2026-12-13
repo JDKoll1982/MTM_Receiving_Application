@@ -36,6 +36,9 @@ public partial class ViewModel_Reporting_Main
     private const string TodayDateRangePreset = "Today";
     private const string ThisWeekDateRangePreset = "This Week";
 
+    /// <summary>The module key the reporting shell uses for the receiving selection.</summary>
+    private const string ReceivingModuleName = "Receiving";
+
     private static readonly string[] s_headerStepLabels =
     [
         "Select Date",
@@ -133,7 +136,7 @@ public partial class ViewModel_Reporting_Main
     public partial bool IsRowDisplayModeSettingsExpanded { get; set; }
 
     [ObservableProperty]
-    public partial string SelectedOptionsModuleName { get; set; } = "Receiving";
+    public partial string SelectedOptionsModuleName { get; set; } = ReceivingModuleName;
 
     [ObservableProperty]
     public partial Model_ReportingPreviewModuleCard? ReceivingPreviewModuleCard { get; set; }
@@ -372,7 +375,7 @@ public partial class ViewModel_Reporting_Main
 
             if (result.IsSuccess && result.Data != null)
             {
-                ReceivingCount = result.Data.GetValueOrDefault("Receiving", 0);
+                ReceivingCount = result.Data.GetValueOrDefault(ReceivingModuleName, 0);
                 DunnageCount = result.Data.GetValueOrDefault("Dunnage", 0);
                 VolvoCount = result.Data.GetValueOrDefault("Volvo", 0);
 
@@ -632,12 +635,12 @@ public partial class ViewModel_Reporting_Main
 
     public bool IsOptionsReceivingSelected
     {
-        get => SelectedOptionsModuleName == "Receiving";
+        get => SelectedOptionsModuleName == ReceivingModuleName;
         set
         {
             if (value)
             {
-                SelectedOptionsModuleName = "Receiving";
+                SelectedOptionsModuleName = ReceivingModuleName;
             }
         }
     }
@@ -939,7 +942,7 @@ public partial class ViewModel_Reporting_Main
         if (IsReceivingChecked && IsReceivingEnabled)
         {
             yield return new SelectedModuleRequest(
-                "Receiving",
+                ReceivingModuleName,
                 "Every receiving row for the dates you picked.",
                 () =>
                     _reportingService.GetReceivingHistoryAsync(
@@ -1325,7 +1328,7 @@ public partial class ViewModel_Reporting_Main
     {
         return moduleName switch
         {
-            "Receiving" => new HashSet<string>(StringComparer.Ordinal)
+            ReceivingModuleName => new HashSet<string>(StringComparer.Ordinal)
             {
                 nameof(Model_ReportRow.DisplayPo),
                 nameof(Model_ReportRow.POLineNumber),
@@ -1468,7 +1471,7 @@ public partial class ViewModel_Reporting_Main
     {
         switch (previewModuleCard.ModuleName)
         {
-            case "Receiving":
+            case ReceivingModuleName:
                 ReceivingPreviewModuleCard = previewModuleCard;
                 break;
             case "Dunnage":
@@ -1516,7 +1519,7 @@ public partial class ViewModel_Reporting_Main
     {
         return moduleName switch
         {
-            "Receiving" => (
+            ReceivingModuleName => (
                 new SolidColorBrush(ColorHelper.FromArgb(255, 11, 97, 87)),
                 new SolidColorBrush(Colors.White)
             ),
@@ -1539,7 +1542,7 @@ public partial class ViewModel_Reporting_Main
     {
         return moduleName switch
         {
-            "Receiving" => IsReceivingChecked,
+            ReceivingModuleName => IsReceivingChecked,
             "Dunnage" => IsDunnageChecked,
             "Volvo" => IsVolvoChecked,
             _ => true,
@@ -1559,7 +1562,7 @@ public partial class ViewModel_Reporting_Main
         {
             switch (moduleName)
             {
-                case "Receiving":
+                case ReceivingModuleName:
                     IsReceivingChecked = isIncluded;
                     break;
                 case "Dunnage":
@@ -1808,7 +1811,7 @@ public partial class ViewModel_Reporting_Main
 
     partial void OnIsReceivingCheckedChanged(bool value)
     {
-        SyncPreviewModuleSelection("Receiving", value);
+        SyncPreviewModuleSelection(ReceivingModuleName, value);
         GenerateReportsCommand.NotifyCanExecuteChanged();
         SyncSelectAllFromAreas();
     }

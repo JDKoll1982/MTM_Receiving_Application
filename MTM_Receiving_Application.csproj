@@ -21,6 +21,9 @@
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
+    <!-- CsWinRT1030: arrays and generic collection interfaces crossing the WinRT ABI need generated
+         unsafe code for trimming and AOT. The test project carries the same flag. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <WindowsPackageType>None</WindowsPackageType>
     <UseRidGraph>true</UseRidGraph>
     <NoWarn>CS8012</NoWarn>
