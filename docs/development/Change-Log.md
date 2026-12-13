@@ -4,25 +4,38 @@
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
 - Last Updated: 2026-12-13
 - Quick TOC:
-  - Line 26-39: ## 2026-12-13 - A practice database switches the integration suite on
-  - Line 41-52: ## 2026-12-13 - Coverage counts the logic, not the screens
-  - Line 54-66: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
-  - Line 68-85: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
-  - Line 87-116: ## 2026-12-12 - New-code coverage clears the gate, module by module
-  - Line 118-131: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
-  - Line 133-155: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
-  - Line 157-174: ## 2026-12-10 - Developer toolchain audit
-  - Line 176-184: ## 2026-12-10 - The shell hands every print to one preview
-  - Line 186-198: ## 2026-12-01 - Private field naming
-  - Line 200-204: ## 2026-12-01 - File-scoped namespaces
-  - Line 206-210: ## 2026-12-01 - Test method names
-  - Line 212-218: ## 2026-12-01 - Type ramp
-  - Line 220-226: ## 2026-12-01 - Spacing scale
-  - Line 228-234: ## 2026-12-01 - Theme resources for colours
+  - Line 28-38: ## 2026-12-13 - The Problems panel is part of the work
+  - Line 40-53: ## 2026-12-13 - A practice database switches the integration suite on
+  - Line 55-66: ## 2026-12-13 - Coverage counts the logic, not the screens
+  - Line 68-80: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
+  - Line 82-99: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
+  - Line 101-130: ## 2026-12-12 - New-code coverage clears the gate, module by module
+  - Line 132-145: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+  - Line 147-169: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+  - Line 171-188: ## 2026-12-10 - Developer toolchain audit
+  - Line 190-198: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 200-212: ## 2026-12-01 - Private field naming
+  - Line 214-218: ## 2026-12-01 - File-scoped namespaces
+  - Line 220-224: ## 2026-12-01 - Test method names
+  - Line 226-232: ## 2026-12-01 - Type ramp
+  - Line 234-240: ## 2026-12-01 - Spacing scale
+  - Line 242-248: ## 2026-12-01 - Theme resources for colours
 [DOC-META-END]
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-13 - The Problems panel is part of the work
+
+- Two pre-existing warnings cleared in files opened for other reasons, which is the new standing rule:
+  `MainWindow.Search.cs` typed its command-name collection expression `(string[])` so `CsWinRT1032`
+  stops, and `Model_HelpContent` moved its nine `[ObservableProperty]` fields to partial properties
+  with the defaults in the constructor, so `MVVMTK0045` stops.
+- The rule is written down: `.github/copilot-instructions.md` gained a **Problems Panel** section and a
+  workflow step, `AGENTS.md` repeats it as a non-negotiable, and the C# instructions now require
+  partial properties and a concrete target type for collection expressions reaching WinRT code.
+- The rule covers findings unrelated to the task at hand: opening a file is what surfaces them, so
+  leaving them is a decision to keep them.
 
 ## 2026-12-13 - A practice database switches the integration suite on
 

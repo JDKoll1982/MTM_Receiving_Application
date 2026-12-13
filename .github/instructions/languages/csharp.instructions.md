@@ -7,7 +7,7 @@ description: "C# conventions for this WinUI 3 solution: language level, async ru
 [DOC-META-START]
 - File Name: csharp.instructions.md
 - Description: C# conventions for this WinUI 3 solution — language level, async rules, field and command naming, formatting, nullability, and comment policy.
-- Last Updated: 2026-12-04
+- Last Updated: 2026-12-13
 - Quick TOC:
   - Line 25: # C# Development
   - Line 27: ## C# Instructions
@@ -17,7 +17,7 @@ description: "C# conventions for this WinUI 3 solution: language level, async ru
   - Line 77: ## Nullable Reference Types
   - Line 83: ## Data Access
   - Line 89: ## Related Files
-- Critical Notes: C# 14 on .NET 10. Be sparing with comments — the repo standard is self-explanatory code, with XML docs only on public service and DAO contracts.
+- Critical Notes: C# 14 on .NET 10; `[ObservableProperty]` goes on partial properties, never on fields. Be sparing with comments — the repo standard is self-explanatory code, with XML docs only on public service and DAO contracts.
 [DOC-META-END]
 -->
 
@@ -43,6 +43,20 @@ description: "C# conventions for this WinUI 3 solution: language level, async ru
 - A caller that can await does await. Do not discard from an `async Task` event handler.
 - Renaming a `[RelayCommand]` target from `FooAsync` to `Foo` does not change the generated
   command name: the generator strips a trailing `Async`, so `FooCommand` is stable either way.
+- `[ObservableProperty]` belongs on a **partial property**, not on a field:
+
+  ```csharp
+  [ObservableProperty]
+  public partial string Title { get; set; }
+  ```
+
+  A field-based `[ObservableProperty]` raises `MVVMTK0045` in this WinUI project, because the generated
+  code is not AOT compatible across the WinRT boundary. A partial property cannot carry an initializer,
+  so give defaults in the constructor. The public surface is unchanged: the generated property has the
+  same name either way.
+- A collection expression that lands in WinRT-generated code must have a concrete target type. Prefer
+  `(string[])["a", "b"]` or a `List<T>`; a bare `[...]` against an interface such as `IEnumerable<T>`
+  raises `CsWinRT1032`.
 
 ## Naming Conventions
 

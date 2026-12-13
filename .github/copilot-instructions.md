@@ -2,27 +2,29 @@
 [DOC-META-START]
 - File Name: copilot-instructions.md
 - Description: Repository-wide source of truth for coding agents: MVVM/DAO/DB rules, workflow, module map, build/test commands.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-13
 - Quick TOC:
-  - Line 29-32: # MTM Receiving Application Instructions
-  - Line 33-37: ## Reply Style
-  - Line 38-46: ## Read Order
-  - Line 47-58: ## Non-Negotiables
-  - Line 59-82: ## Convention Guardrails
-  - Line 83-91: ## Major Assumptions
-  - Line 92-99: ## Required Workflow
-  - Line 100-107: ## Ask User Before
-  - Line 108-113: ## Validation
-  - Line 114-119: ## Key Architecture Rules
-  - Line 120-128: ## Database Rules
-  - Line 129-141: ## Testing Rules
-  - Line 142-152: ## Module Map
-  - Line 153-163: ## Quick Debug Checklist
-  - Line 164-167: ## Docs Maintenance
-  - Line 168-172: ## Build/Test Commands
-  - Line 173-177: ## Environment Notes
-  - Line 178-181: ## Azure Notes
-- Critical Notes: Non-negotiable rules apply to all modules; nine convention rules are guarded by ConventionGuardTests.
+  - Line 30-32: # MTM Receiving Application Instructions
+  - Line 34-39: ## Reply Style
+  - Line 41-46: ## Directive Priority
+  - Line 48-53: ## Read Order
+  - Line 55-65: ## Non-Negotiables
+  - Line 67-89: ## Convention Guardrails
+  - Line 91-98: ## Major Assumptions
+  - Line 100-107: ## Required Workflow
+  - Line 109-125: ## Problems Panel
+  - Line 127-133: ## Ask User Before
+  - Line 135-139: ## Validation
+  - Line 141-145: ## Key Architecture Rules
+  - Line 147-154: ## Database Rules
+  - Line 156-167: ## Testing Rules
+  - Line 169-183: ## Module Map
+  - Line 185-194: ## Quick Debug Checklist
+  - Line 196-198: ## Docs Maintenance
+  - Line 200-207: ## Build/Test Commands
+  - Line 209-212: ## Environment Notes
+  - Line 214-218: ## Azure Notes
+- Critical Notes: Non-negotiable rules apply to all modules; nine convention rules are guarded by ConventionGuardTests; every file you open must have its Problems findings cleared, task-related or not.
 [DOC-META-END]
 -->
 
@@ -100,9 +102,28 @@ Pause and ask via chat approval flow when a major assumption is needed, includin
 
 1. Read minimal relevant instructions.
 2. Inspect owning code path before edits.
-3. Make smallest grounded change.
-4. Run narrowest useful validation.
-5. Update active docs/metadata if code change invalidates them.
+3. Clear the Problems panel for every file you open, not only the files you change. See below.
+4. Make smallest grounded change.
+5. Run narrowest useful validation.
+6. Update active docs/metadata if code change invalidates them.
+
+## Problems Panel
+
+SonarQube for IDE (connected mode) and the WinUI source generators report into Problems as soon as a
+file is opened. **Those findings are part of the file's work, even when they have nothing to do with
+the task.** Opening a file is what puts them in front of you; leaving them there is a decision to keep
+broken code.
+
+- Fix every error and warning the file reports before you move on, including ones that were there
+  before your change. A file you opened must be left with an empty Problems list for its own entries.
+- The usual offenders in this repository are `MVVMTK0045` (`[ObservableProperty]` on a field instead of
+  a partial property), `CsWinRT1030`/`CsWinRT1032` (a generic collection crossing generated WinRT
+  marshalling; type the collection concretely), and SonarQube's `S2325`, `S4487` and `S1186`.
+- A finding that is genuinely wrong for this codebase is recorded in
+  `docs/development/Application-Conventions.md` under "Known false findings" or "SonarQube false
+  findings", and marked false positive on the server. It is never left unexplained.
+- When a fix would change behaviour or scope beyond the request, stop and report it instead of leaving
+  the warning silent: say which file, which rule, and what the fix would touch.
 
 ## Ask User Before
 

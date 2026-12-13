@@ -48,6 +48,9 @@ reason for each, is in `.github/copilot-instructions.md`.
 - Infor Visual SQL Server is read only. Never INSERT/UPDATE/DELETE there.
 - Task-returning methods end with `Async` (MediatR's `Handle` is the exception).
 - A view model method is never `async void`.
+- Every file you open must leave the Problems panel clean for its own findings, task-related or not.
+  SonarQube for IDE and the WinUI generators report as you read a file; those findings are part of the
+  file's work.
 - Ask before changing schema or stored procedures, adding a NuGet package, or rewiring the DI host.
 
 ## Commands
