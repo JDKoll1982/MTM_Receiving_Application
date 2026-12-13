@@ -7,6 +7,12 @@
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <NoWarn>WIN2D0001</NoWarn>
+    <!--
+      CsWinRT1030: generic WinRT interfaces (List<T>) reach the generated marshalling code without
+      unsafe, which the generator reports as a warning. Tests never ship, so allowing unsafe here
+      silences the warning for the whole test project instead of at each call site.
+    -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Platform>x64</Platform>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
