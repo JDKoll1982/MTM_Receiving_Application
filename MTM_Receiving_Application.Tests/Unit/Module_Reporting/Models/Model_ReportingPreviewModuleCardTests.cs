@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using FluentAssertions;
 using MTM_Receiving_Application.Module_Core.Models.Reporting;
@@ -390,6 +392,260 @@ public sealed class Model_ReportingPreviewModuleCardTests
         card.PreviewRows.Should().HaveCount(2);
         card.DetailSectionTitle.Should().Be("Detailed Activity");
         card.DetailSectionNote.Should().NotBeNullOrWhiteSpace();
+    }
+
+    public static TheoryData<string> NumericSortKeys =>
+        new()
+        {
+            nameof(Model_ReportRow.WeightLbs),
+            nameof(Model_ReportRow.QtyOrdered),
+            nameof(Model_ReportRow.PartCount),
+            nameof(Model_ReportRow.RemainingQuantity),
+            nameof(Model_ReportRow.PartSkidTotal),
+            nameof(Model_ReportRow.ReceivedSkidCount),
+            nameof(Model_ReportRow.LoadNumber),
+            nameof(Model_ReportRow.LabelNumber),
+            nameof(Model_ReportRow.ShipmentNumber),
+            nameof(Model_ReportRow.PackagesPerLoad),
+            nameof(Model_ReportRow.WeightPerPackage),
+            nameof(Model_ReportRow.QuantityPerSkid),
+        };
+
+    public static TheoryData<string> DateSortKeys =>
+        new()
+        {
+            nameof(Model_ReportRow.CreatedDate),
+            nameof(Model_ReportRow.CreatedAt),
+            nameof(Model_ReportRow.TransactionDate),
+            nameof(Model_ReportRow.PoDueDate),
+        };
+
+    [Theory]
+    [MemberData(nameof(NumericSortKeys))]
+    public void SortOptions_ShouldOrderByTheChosenNumericColumn_ForEveryNumericSortKey(
+        string sortKey
+    )
+    {
+        var low = CreateReportRow("PART-LOW", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001");
+        var high = CreateReportRow("PART-HIGH", "LOT-2", new DateTime(2026, 3, 21), 2m, "PO-1002");
+        AssignNumeric(low, sortKey, 1);
+        AssignNumeric(high, sortKey, 9);
+
+        var card = CreateReceivingPreviewCardWithColumn(sortKey, low, high);
+        card.SelectedSortOptionKey = sortKey;
+
+        card.IsAscendingSortDirection = true;
+        GetPreviewCellValue(card, 0, nameof(Model_ReportRow.PartNumber)).Should().Be("PART-LOW");
+
+        card.IsDescendingSortDirection = true;
+        GetPreviewCellValue(card, 0, nameof(Model_ReportRow.PartNumber)).Should().Be("PART-HIGH");
+    }
+
+    [Theory]
+    [MemberData(nameof(DateSortKeys))]
+    public void SortOptions_ShouldOrderByTheChosenDateColumn_ForEveryDateSortKey(string sortKey)
+    {
+        var early = CreateReportRow("PART-EARLY", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001");
+        var late = CreateReportRow("PART-LATE", "LOT-2", new DateTime(2026, 3, 21), 2m, "PO-1002");
+        AssignDate(early, sortKey, new DateTime(2026, 3, 20));
+        AssignDate(late, sortKey, new DateTime(2026, 3, 25));
+
+        var card = CreateReceivingPreviewCardWithColumn(sortKey, early, late);
+        card.SelectedSortOptionKey = sortKey;
+
+        card.IsAscendingSortDirection = true;
+        GetPreviewCellValue(card, 0, nameof(Model_ReportRow.PartNumber)).Should().Be("PART-EARLY");
+
+        card.IsDescendingSortDirection = true;
+        GetPreviewCellValue(card, 0, nameof(Model_ReportRow.PartNumber)).Should().Be("PART-LATE");
+    }
+
+    private static void AssignNumeric(Model_ReportRow row, string sortKey, int value)
+    {
+        switch (sortKey)
+        {
+            case nameof(Model_ReportRow.WeightLbs):
+                row.WeightLbs = value;
+                break;
+            case nameof(Model_ReportRow.QtyOrdered):
+                row.QtyOrdered = value;
+                break;
+            case nameof(Model_ReportRow.PartCount):
+                row.PartCount = value;
+                break;
+            case nameof(Model_ReportRow.RemainingQuantity):
+                row.RemainingQuantity = value;
+                break;
+            case nameof(Model_ReportRow.PartSkidTotal):
+                row.PartSkidTotal = value;
+                break;
+            case nameof(Model_ReportRow.ReceivedSkidCount):
+                row.ReceivedSkidCount = value;
+                break;
+            case nameof(Model_ReportRow.LoadNumber):
+                row.LoadNumber = value;
+                break;
+            case nameof(Model_ReportRow.LabelNumber):
+                row.LabelNumber = value;
+                break;
+            case nameof(Model_ReportRow.ShipmentNumber):
+                row.ShipmentNumber = value;
+                break;
+            case nameof(Model_ReportRow.PackagesPerLoad):
+                row.PackagesPerLoad = value;
+                break;
+            case nameof(Model_ReportRow.WeightPerPackage):
+                row.WeightPerPackage = value;
+                break;
+            case nameof(Model_ReportRow.QuantityPerSkid):
+                row.QuantityPerSkid = value;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(sortKey), sortKey, "unsupported sort key");
+        }
+    }
+
+    private static void AssignDate(Model_ReportRow row, string sortKey, DateTime value)
+    {
+        switch (sortKey)
+        {
+            case nameof(Model_ReportRow.CreatedDate):
+                row.CreatedDate = value;
+                break;
+            case nameof(Model_ReportRow.CreatedAt):
+                row.CreatedAt = value;
+                break;
+            case nameof(Model_ReportRow.TransactionDate):
+                row.TransactionDate = value;
+                break;
+            case nameof(Model_ReportRow.PoDueDate):
+                row.PoDueDate = value;
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(sortKey), sortKey, "unsupported sort key");
+        }
+    }
+
+    [Fact]
+    public void DisplayState_ShouldDescribeWhatTheCardHas_WhenRowsColumnsAndCardsArePresent()
+    {
+        var card = CreateReceivingPreviewCard(
+            CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001")
+        );
+        card.Description = "Receiving activity";
+        card.SummaryTable.Cards.Add(new Model_ReportSummaryCard());
+        card.RefreshPreviewRows();
+
+        card.HasDescription.Should().BeTrue();
+        card.HasDetailSectionNote.Should().BeFalse("the module groups by part number, so no fallback note applies");
+        card.ShowsSummaryTable.Should().BeTrue("Receiving is the module with a totals table");
+        card.SummaryVisibility.Should().Be(Microsoft.UI.Xaml.Visibility.Visible);
+        card.HasIncludedColumns.Should().BeTrue();
+        card.RecordCount.Should().Be(1);
+        card.ShowsSummaryCards.Should().BeTrue();
+        card.SummaryCardsVisibility.Should().Be(Microsoft.UI.Xaml.Visibility.Visible);
+    }
+
+    [Fact]
+    public void SummaryVisibility_ShouldHideTheTotalsTable_WhenTheModuleIsNotReceiving()
+    {
+        var card = CreatePreviewCard(
+            "Dunnage",
+            CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001", "Dunnage")
+        );
+
+        card.ShowsSummaryTable.Should().BeFalse();
+        card.SummaryVisibility.Should().Be(Microsoft.UI.Xaml.Visibility.Collapsed);
+        card.ShowsSummaryCards.Should().BeFalse();
+        card.SummaryCardsVisibility.Should().Be(Microsoft.UI.Xaml.Visibility.Collapsed);
+        card.HasDescription.Should().BeFalse();
+    }
+
+    [Fact]
+    public void SetAllColumnsIncluded_ShouldSwitchEveryChangeableColumn_WhenTheDialogTogglesThem()
+    {
+        var card = CreateReceivingPreviewCard(
+            CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001")
+        );
+
+        card.SetAllColumnsIncluded(false);
+
+        card.HasAllColumnsIncluded.Should().BeFalse();
+        card.IncludedColumns.Should().BeEmpty();
+
+        card.SetAllColumnsIncluded(true);
+
+        card.HasAllColumnsIncluded.Should().BeTrue();
+        card.IncludedColumns.Should().HaveCount(card.AvailableColumns.Count);
+    }
+
+    [Fact]
+    public void ResetOptionsToDefaults_ShouldRestoreSourceOrderAndEveryColumn_WhenTheOperatorResets()
+    {
+        var card = CreateReceivingPreviewCard(
+            CreateReportRow("PART-B", "LOT-2", new DateTime(2026, 3, 21), 5m, "PO-1002"),
+            CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001")
+        );
+        card.SelectedSortOptionKey = nameof(Model_ReportRow.DisplayQuantity);
+        card.IsDescendingSortDirection = true;
+        card.SetAllColumnsIncluded(false);
+
+        card.ResetOptionsToDefaults();
+
+        card.SelectedSortOptionKey.Should().Be("__source_order");
+        card.IsAscendingSortDirection.Should().BeTrue();
+        card.IsSortDirectionEnabled.Should().BeFalse();
+        card.HasAllColumnsIncluded.Should().BeTrue();
+    }
+
+    [Fact]
+    public void IsSortDirection_ShouldSetOnlyTheDirectionAskedFor_WhenEachFlagIsAssigned()
+    {
+        var card = CreateReceivingPreviewCard(
+            CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001")
+        );
+        card.SelectedSortOptionKey = nameof(Model_ReportRow.PartNumber);
+
+        card.IsAscendingSortDirection = false;
+
+        card.IsAscendingSortDirection.Should().BeTrue("clearing a radio flag is not a direction");
+
+        card.IsDescendingSortDirection = true;
+
+        card.IsDescendingSortDirection.Should().BeTrue();
+        card.IsAscendingSortDirection.Should().BeFalse();
+        card.IsSortDirectionEnabled.Should().BeTrue();
+    }
+
+    private static Model_ReportingPreviewModuleCard CreateReceivingPreviewCardWithColumn(
+        string extraColumnKey,
+        params Model_ReportRow[] rows
+    )
+    {
+        var card = new Model_ReportingPreviewModuleCard
+        {
+            ModuleName = "Receiving",
+            DetailSection = new Model_ReportSection
+            {
+                ModuleName = "Receiving",
+                Rows = new ObservableCollection<Model_ReportRow>(rows),
+            },
+        };
+
+        var columns = CreateColumns();
+        columns.Add(
+            new Model_ReportingPreviewColumnOption
+            {
+                Key = extraColumnKey,
+                Header = extraColumnKey,
+                Width = 90d,
+                IsNumeric = true,
+                IsIncluded = true,
+            }
+        );
+
+        card.InitializeColumns(columns);
+        return card;
     }
 
     private static Model_ReportingPreviewModuleCard CreateReceivingPreviewCard(
