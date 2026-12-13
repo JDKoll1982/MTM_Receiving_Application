@@ -28,7 +28,7 @@ public partial class ViewModel_Receiving_EditMode
 
         if (skids.Count == 0)
         {
-            StatusMessage = ReportText(ReceivingSettingsKeys.BatchEdit.UiText.ReportNoSkids);
+            StatusMessage = ReportText(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportNoSkids);
             return Task.CompletedTask;
         }
 

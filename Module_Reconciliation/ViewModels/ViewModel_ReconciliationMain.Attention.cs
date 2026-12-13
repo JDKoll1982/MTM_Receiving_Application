@@ -22,7 +22,7 @@ public partial class ViewModel_ReconciliationMain
     public event EventHandler? NeedsAttentionRequested;
 
     /// <summary>The current day's unresolved lines, which the window lists.</summary>
-    public IReadOnlyList<Model_ReconciliationFinding> UnresolvedFindings =>
+    public IReadOnlyList<Model_ReconciliationFinding> GetUnresolvedFindings() =>
         Findings
             .Where(finding =>
                 finding.Outcome
@@ -40,7 +40,7 @@ public partial class ViewModel_ReconciliationMain
     /// <summary>Recomputes how many lines still need attention.</summary>
     private void UpdateUnresolvedCount()
     {
-        UnresolvedCount = UnresolvedFindings.Count;
+        UnresolvedCount = GetUnresolvedFindings().Count;
     }
 
     partial void OnUnresolvedCountChanged(int value) =>

@@ -38,60 +38,60 @@ public static class Helper_ReceivingBatchReportPrintDocument
         ArgumentNullException.ThrowIfNull(batch);
         ArgumentNullException.ThrowIfNull(skids);
 
-        var title = Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportTitle);
+        var title = Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportTitle);
         var blocks = new List<Model_PrintBlock>
         {
             new(Enum_PrintBlockKind.Text, Text: title, Style: Enum_PrintTextStyle.Title),
             new(
                 Enum_PrintBlockKind.Text,
-                Text: Section(ReceivingSettingsKeys.BatchEdit.UiText.ReportHeaderSection),
+                Text: Section(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportHeaderSection),
                 Style: Enum_PrintTextStyle.Subtitle
             ),
             PairTable(
                 [
-                    (Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnBatch), batch.BatchId),
+                    (Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportColumnBatch), batch.BatchId),
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnTime),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportColumnTime),
                         FormatTime(batch.CreatedUtc)
                     ),
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnOperator),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportColumnOperator),
                         OperatorName(batch)
                     ),
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnSource),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportColumnSource),
                         SourceModeText(batch.SourceMode)
                     ),
                 ]
             ),
             new(
                 Enum_PrintBlockKind.Text,
-                Text: Section(ReceivingSettingsKeys.BatchEdit.UiText.ReportTransferSection),
+                Text: Section(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportTransferSection),
                 Style: Enum_PrintTextStyle.Subtitle
             ),
             PairTable(
                 [
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportRowFromPart),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportRowFromPart),
                         batch.SourcePartId
                     ),
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportRowToPart),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportRowToPart),
                         batch.TargetPartId
                     ),
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportRowPurchaseOrders),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportRowPurchaseOrders),
                         PurchaseOrders(skids)
                     ),
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ExpectedTotal),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ExpectedTotal),
                         ExpectedTotalText(batch)
                     ),
                 ]
             ),
             new(
                 Enum_PrintBlockKind.Text,
-                Text: Section(ReceivingSettingsKeys.BatchEdit.UiText.ReportChangesSection),
+                Text: Section(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportChangesSection),
                 Style: Enum_PrintTextStyle.Subtitle
             ),
             new(
@@ -100,31 +100,31 @@ public static class Helper_ReceivingBatchReportPrintDocument
                 [
                     new Model_PrintColumn(
                         "location",
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.FieldLocation),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldLocation),
                         38f,
                         false
                     ),
                     new Model_PrintColumn(
                         "heat",
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.FieldHeatLot),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldHeatLot),
                         34f,
                         false
                     ),
                     new Model_PrintColumn(
                         "qty",
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportColumnQty),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportColumnQty),
                         24f,
                         true
                     ),
                     new Model_PrintColumn(
                         "from",
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportRowFromPart),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportRowFromPart),
                         0f,
                         false
                     ),
                     new Model_PrintColumn(
                         "to",
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportRowToPart),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportRowToPart),
                         0f,
                         false
                     ),
@@ -143,20 +143,20 @@ public static class Helper_ReceivingBatchReportPrintDocument
             ),
             new(
                 Enum_PrintBlockKind.Text,
-                Text: Section(ReceivingSettingsKeys.BatchEdit.UiText.ReportReconciliationSection),
+                Text: Section(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportReconciliationSection),
                 Style: Enum_PrintTextStyle.Subtitle
             ),
             PairTable(
                 [
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.SelectedTotal),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectedTotal),
                         FormatQuantity(batch.SelectedTotal)
                     ),
                     (
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.ExpectedTotal),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ExpectedTotal),
                         ExpectedTotalText(batch)
                     ),
-                    (Text(ReceivingSettingsKeys.BatchEdit.UiText.Variance), FormatVariance(batch.Variance)),
+                    (Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.Variance), FormatVariance(batch.Variance)),
                 ]
             ),
             new(
@@ -166,7 +166,7 @@ public static class Helper_ReceivingBatchReportPrintDocument
             ),
             new(
                 Enum_PrintBlockKind.Text,
-                Text: Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportSignatureLine),
+                Text: Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportSignatureLine),
                 Style: Enum_PrintTextStyle.Body
             ),
         };
@@ -202,26 +202,26 @@ public static class Helper_ReceivingBatchReportPrintDocument
         return reconciliation.BalanceState switch
         {
             Enum_ReceivingBatchBalanceState.Neutral => Text(
-                ReceivingSettingsKeys.BatchEdit.UiText.ReportNotChecked
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportNotChecked
             ),
             Enum_ReceivingBatchBalanceState.Balanced => Text(
-                ReceivingSettingsKeys.BatchEdit.UiText.Balanced
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Balanced
             ),
             Enum_ReceivingBatchBalanceState.WithinTolerance =>
-                $"{Text(ReceivingSettingsKeys.BatchEdit.UiText.WithinTolerance)} ({variance})",
+                $"{Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.WithinTolerance)} ({variance})",
             Enum_ReceivingBatchBalanceState.Over =>
-                $"{Text(ReceivingSettingsKeys.BatchEdit.UiText.DoesNotBalance)} "
-                    + $"({Text(ReceivingSettingsKeys.BatchEdit.UiText.Over)} {variance})",
+                $"{Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.DoesNotBalance)} "
+                    + $"({Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.Over)} {variance})",
             _ =>
-                $"{Text(ReceivingSettingsKeys.BatchEdit.UiText.DoesNotBalance)} "
-                    + $"({Text(ReceivingSettingsKeys.BatchEdit.UiText.Short)} {variance})",
+                $"{Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.DoesNotBalance)} "
+                    + $"({Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.Short)} {variance})",
         };
     }
 
     private static string ExpectedTotalText(Model_ReprintBatchHandoff batch) =>
         batch.ExpectedTotal is { } expected
             ? FormatQuantity(expected)
-            : Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportNotChecked);
+            : Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportNotChecked);
 
     private static string PurchaseOrders(IReadOnlyList<Model_ReceivingLoad> skids)
     {

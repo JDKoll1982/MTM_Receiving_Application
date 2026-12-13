@@ -69,7 +69,7 @@ public partial class ViewModel_Receiving_EditMode
         RefreshReconciliation();
         StatusMessage = string.Format(
             System.Globalization.CultureInfo.CurrentCulture,
-            SelectedText(Settings.ReceivingSettingsKeys.BatchEdit.UiText.AppliedInMemory),
+            SelectedText(Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.AppliedInMemory),
             rows.Count,
             rows.Count == 1 ? string.Empty : "s"
         );

@@ -106,7 +106,7 @@ public partial class Model_ReceivingBatchEditField : ObservableObject
         new()
         {
             Key = Enum_ReceivingBatchOperation.Set,
-            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiText.OperationSet,
+            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.OperationSet,
         },
     ];
 
@@ -115,27 +115,27 @@ public partial class Model_ReceivingBatchEditField : ObservableObject
         new()
         {
             Key = Enum_ReceivingBatchOperation.Set,
-            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiText.OperationSet,
+            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.OperationSet,
         },
         new()
         {
             Key = Enum_ReceivingBatchOperation.Add,
-            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiText.OperationAdd,
+            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.OperationAdd,
         },
         new()
         {
             Key = Enum_ReceivingBatchOperation.Subtract,
-            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiText.OperationSubtract,
+            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.OperationSubtract,
         },
         new()
         {
             Key = Enum_ReceivingBatchOperation.ScaleBy,
-            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiText.OperationScaleBy,
+            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.OperationScaleBy,
         },
         new()
         {
             Key = Enum_ReceivingBatchOperation.Distribute,
-            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiText.OperationDistribute,
+            LabelKey = Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.OperationDistribute,
         },
     ];
 

@@ -48,7 +48,7 @@ public sealed class Service_ReceivingBatchReportTests
         texts.Should()
             .Contain(
                 ReceivingSettingsDefaults.StringDefaults[
-                    ReceivingSettingsKeys.BatchEdit.UiText.ReportSignatureLine
+                    ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportSignatureLine
                 ]
             );
     }
@@ -81,13 +81,13 @@ public sealed class Service_ReceivingBatchReportTests
         texts.Should()
             .Contain(
                 ReceivingSettingsDefaults.StringDefaults[
-                    ReceivingSettingsKeys.BatchEdit.UiText.ReportNotChecked
+                    ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportNotChecked
                 ]
             );
         texts.Should()
             .NotContain(
                 ReceivingSettingsDefaults.StringDefaults[
-                    ReceivingSettingsKeys.BatchEdit.UiText.Balanced
+                    ReceivingSettingsKeys.BatchEdit.UiTextKeys.Balanced
                 ]
             );
     }
@@ -106,13 +106,13 @@ public sealed class Service_ReceivingBatchReportTests
         texts.Should()
             .Contain(
                 ReceivingSettingsDefaults.StringDefaults[
-                    ReceivingSettingsKeys.BatchEdit.UiText.Balanced
+                    ReceivingSettingsKeys.BatchEdit.UiTextKeys.Balanced
                 ]
             );
         texts.Should()
             .NotContain(
                 ReceivingSettingsDefaults.StringDefaults[
-                    ReceivingSettingsKeys.BatchEdit.UiText.DoesNotBalance
+                    ReceivingSettingsKeys.BatchEdit.UiTextKeys.DoesNotBalance
                 ]
             );
     }
@@ -131,7 +131,7 @@ public sealed class Service_ReceivingBatchReportTests
             .Contain(text =>
                 text.StartsWith(
                     ReceivingSettingsDefaults.StringDefaults[
-                        ReceivingSettingsKeys.BatchEdit.UiText.WithinTolerance
+                        ReceivingSettingsKeys.BatchEdit.UiTextKeys.WithinTolerance
                     ],
                     StringComparison.Ordinal
                 )

@@ -25,6 +25,14 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 	private static readonly SubclassProcDelegate s_subclassProcedure = SubclassProc;
 	private static Service_ScannerHotkey? s_activeInstance;
 
+	/// <summary>
+	/// The window subclass callback is static, so the currently registered instance has to be
+	/// reachable without an instance reference. Writes go through this single static method instead
+	/// of being scattered across the instance lifetime methods.
+	/// </summary>
+	private static void SetActiveInstance(Service_ScannerHotkey? instance) =>
+	    s_activeInstance = instance;
+
 	private IntPtr _hwnd = IntPtr.Zero;
 	private bool _subclassInstalled;
 	private bool _isRegistered;
@@ -71,7 +79,7 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 			return false;
 		}
 
-		s_activeInstance = this;
+		SetActiveInstance(this);
 		_isRegistered = true;
 		return true;
 	}
@@ -93,7 +101,7 @@ public sealed class Service_ScannerHotkey : IService_ScannerHotkey
 		_isRegistered = false;
 		if (ReferenceEquals(s_activeInstance, this))
 		{
-			s_activeInstance = null;
+			SetActiveInstance(null);
 		}
 	}
 

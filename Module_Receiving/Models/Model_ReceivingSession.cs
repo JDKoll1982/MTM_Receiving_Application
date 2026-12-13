@@ -37,7 +37,7 @@ public class Model_ReceivingSession
     /// <summary>
     /// List of unique part IDs in this session.
     /// </summary>
-    public List<string> UniqueParts =>
+    public List<string> GetUniqueParts() =>
         Loads?.Select(l => l.PartID).Distinct().ToList() ?? new List<string>();
 
     /// <summary>

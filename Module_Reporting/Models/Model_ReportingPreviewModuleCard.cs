@@ -770,8 +770,7 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
 
     private static Enum_ReportingPreviewRowDisplayMode GetEffectiveRowDisplayMode(
         IReadOnlyCollection<Model_ReportRow> rows,
-        Enum_ReportingPreviewRowDisplayMode requestedMode =
-            Enum_ReportingPreviewRowDisplayMode.RawRows
+        Enum_ReportingPreviewRowDisplayMode requestedMode
     )
     {
         if (requestedMode == Enum_ReportingPreviewRowDisplayMode.RawRows)

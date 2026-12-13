@@ -104,7 +104,7 @@ public sealed class ViewModel_Receiving_BatchEditPreviewTests
         );
         viewModel.ChangedOnlyText.Should().Be(
             MTM_Receiving_Application.Module_Receiving.Settings.ReceivingSettingsDefaults.StringDefaults[
-                MTM_Receiving_Application.Module_Receiving.Settings.ReceivingSettingsKeys.BatchEdit.UiText.ChangedOnly
+                MTM_Receiving_Application.Module_Receiving.Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.ChangedOnly
             ]
         );
     }

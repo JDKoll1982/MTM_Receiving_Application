@@ -25,7 +25,6 @@ public class Service_OnStartup_AppLifecycle : IService_OnStartup_AppLifecycle
     private readonly IService_SoftwareVersionMonitor _softwareVersionMonitor;
     private readonly IService_ApplicationShutdown _applicationShutdown;
     private readonly IService_ErrorHandler _errorHandler;
-    private readonly IService_ReceivingLabelData _labelDataService;
     private readonly IService_DunnageImageStorage _dunnageImageStorage;
     private readonly Dao_SettingsCoreRoles _rolesDao;
     private readonly Dao_SettingsCoreUserRoles _userRolesDao;
@@ -78,9 +77,9 @@ public class Service_OnStartup_AppLifecycle : IService_OnStartup_AppLifecycle
         _sessionManager = sessionManager;
         _userLoginCoordinator = userLoginCoordinator;
         _softwareVersionMonitor = softwareVersionMonitor;
+        ArgumentNullException.ThrowIfNull(labelDataService);
         _applicationShutdown = applicationShutdown;
         _errorHandler = errorHandler;
-        _labelDataService = labelDataService;
         _dunnageImageStorage = dunnageImageStorage;
         _rolesDao = rolesDao;
         _userRolesDao = userRolesDao;

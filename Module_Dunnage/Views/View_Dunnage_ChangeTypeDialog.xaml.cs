@@ -20,7 +20,6 @@ namespace MTM_Receiving_Application.Module_Dunnage.Views;
 public sealed partial class View_Dunnage_ChangeTypeDialog : ContentDialog
 {
     private readonly Model_DunnagePart _part;
-    private readonly string _currentTypeName;
     private readonly IService_MySQL_Dunnage _dunnageService;
     private readonly List<Model_DunnageType> _types;
     private readonly List<(string FieldName, Control Control)> _requiredInputs = new();
@@ -42,7 +41,7 @@ public sealed partial class View_Dunnage_ChangeTypeDialog : ContentDialog
     )
     {
         _part = part;
-        _currentTypeName = currentTypeName;
+        ArgumentNullException.ThrowIfNull(currentTypeName);
         _types = types ?? new List<Model_DunnageType>();
         _dunnageService = dunnageService;
 

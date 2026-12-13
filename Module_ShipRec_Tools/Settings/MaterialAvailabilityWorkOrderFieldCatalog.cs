@@ -170,17 +170,17 @@ public static class MaterialAvailabilityWorkOrderFieldCatalog
         ),
     ];
 
-    public static IReadOnlyList<string> DefaultUiVisibleIds =>
+    public static IReadOnlyList<string> GetDefaultUiVisibleIds() =>
         All.Where(definition => definition.DefaultUiVisible)
             .Select(definition => definition.Id)
             .ToList();
 
-    public static IReadOnlyList<string> DefaultPrintVisibleIds =>
+    public static IReadOnlyList<string> GetDefaultPrintVisibleIds() =>
         All.Where(definition => definition.DefaultPrintVisible)
             .Select(definition => definition.Id)
             .ToList();
 
-    public static IReadOnlyList<string> LogicOnlyFieldIds =>
+    public static IReadOnlyList<string> GetLogicOnlyFieldIds() =>
         All.Where(definition => definition.IsLogicOnly)
             .Select(definition => definition.Id)
             .ToList();

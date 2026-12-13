@@ -35,11 +35,11 @@ public sealed class Service_ShipRecToolsSettings : IService_ShipRecToolsSettings
     {
         var uiVisibleIds = await GetFieldIdSetAsync(
             ShipRecToolsSettingsKeys.MaterialAvailability.WorkOrderUiVisibleFieldIds,
-            MaterialAvailabilityWorkOrderFieldCatalog.DefaultUiVisibleIds
+            MaterialAvailabilityWorkOrderFieldCatalog.GetDefaultUiVisibleIds()
         );
         var printVisibleIds = await GetFieldIdSetAsync(
             ShipRecToolsSettingsKeys.MaterialAvailability.WorkOrderPrintVisibleFieldIds,
-            MaterialAvailabilityWorkOrderFieldCatalog.DefaultPrintVisibleIds
+            MaterialAvailabilityWorkOrderFieldCatalog.GetDefaultPrintVisibleIds()
         );
         var isShowAllChipEnabled = await GetBoolAsync(
             ShipRecToolsSettingsKeys.MaterialAvailability.WorkOrderAllowShowAllChip,

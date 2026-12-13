@@ -250,7 +250,7 @@ public static class ReceivingSettingsKeys
         public const string ReconciliationTolerance =
             "Receiving.BatchEdit.ReconciliationTolerance";
 
-        public static class UiText
+        public static class UiTextKeys
         {
             // Selection bar
             public const string Button = "Receiving.UiText.BatchEdit.Button";

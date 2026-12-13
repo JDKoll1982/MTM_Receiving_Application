@@ -16,7 +16,6 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
 {
     private readonly IService_ReceivingWorkflow _workflowService;
     private readonly IService_MySQL_PackagePreferences _preferencesService;
-    private readonly IService_ReceivingValidation _validationService;
     private readonly IService_Help _helpService;
     private readonly IService_ReceivingSettings _receivingSettings;
 
@@ -118,9 +117,9 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
     )
         : base(errorHandler, logger, notificationService)
     {
+        ArgumentNullException.ThrowIfNull(validationService);
         _workflowService = workflowService;
         _preferencesService = preferencesService;
-        _validationService = validationService;
         _helpService = helpService;
         _receivingSettings = receivingSettings;
 

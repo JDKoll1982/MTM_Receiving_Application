@@ -1651,8 +1651,6 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private static SolidColorBrush? ResolveAppBrush(string key) =>
         App.Current.Resources[key] as SolidColorBrush;
 
-    private void ResetHeaderContext() { }
-
     private void UpdateHeader(IViewModel_HeaderTitleProvider viewModel)
     {
         UpdateHeaderText(viewModel.CurrentHeaderTitle);
@@ -1697,11 +1695,6 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         if (!string.IsNullOrWhiteSpace(fallbackTitle))
         {
             UpdateHeaderText(fallbackTitle);
-            ResetHeaderContext();
-        }
-        else
-        {
-            ResetHeaderContext();
         }
     }
 

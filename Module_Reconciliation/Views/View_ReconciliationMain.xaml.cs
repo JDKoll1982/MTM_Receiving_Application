@@ -53,7 +53,7 @@ public sealed partial class View_ReconciliationMain : Page
         try
         {
             var window = new View_ReconciliationNeedsAttentionWindow(App.MainWindow);
-            window.Initialize(ViewModel.UnresolvedFindings);
+            window.Initialize(ViewModel.GetUnresolvedFindings());
             window.Activate();
         }
         catch (Exception ex)

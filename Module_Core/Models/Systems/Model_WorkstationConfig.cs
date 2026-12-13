@@ -64,8 +64,8 @@ public class Model_WorkstationConfig
     /// <summary>
     /// Constructor with computer name detection
     /// </summary>
-    /// <param name="computerName">Computer name (defaults to Environment.MachineName)</param>
-    public Model_WorkstationConfig(string? computerName = null)
+    /// <param name="computerName">Computer name (null falls back to Environment.MachineName)</param>
+    public Model_WorkstationConfig(string? computerName)
     {
         ComputerName = computerName ?? Environment.MachineName;
     }

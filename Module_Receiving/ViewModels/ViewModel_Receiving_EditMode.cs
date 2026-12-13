@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -31,7 +31,6 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     // ------------------------------------------------------------------ services
     private readonly IService_ReceivingWorkflow _workflowService;
     private readonly IService_MySQL_Receiving _mysqlService;
-    private readonly IService_ReceivingLabelData _labelDataService;
     private readonly IService_Pagination _paginationService;
     private readonly IService_Help _helpService;
     private readonly IService_ReceivingSettings _receivingSettings;
@@ -387,9 +386,9 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         : base(errorHandler, logger, notificationService)
     {
         _windowService = windowService;
+        ArgumentNullException.ThrowIfNull(labelDataService);
         _workflowService = workflowService;
         _mysqlService = mysqlService;
-        _labelDataService = labelDataService;
         _paginationService = paginationService;
         _helpService = helpService;
         _receivingSettings = receivingSettings;
@@ -625,72 +624,72 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             );
 
             SelectionSummaryText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.SelectionSummary
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionSummary
             );
             SelectionPartsCountText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.SelectionPartsCount
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionPartsCount
             );
             SelectionLocationsCountText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.SelectionLocationsCount
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionLocationsCount
             );
             SelectAllMatchingText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatching
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectAllMatching
             );
             BatchEditButtonText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.Button
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Button
             );
             PrintReportButtonText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.PrintReport
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.PrintReport
             );
             ReprintLabelsButtonText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.ReprintLabels
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReprintLabels
             );
             ClearSelectionButtonText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.Clear
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Clear
             );
             SelectAllMatchingTitleText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatchingTitle
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectAllMatchingTitle
             );
             CancelText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.Cancel
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Cancel
             );
 
             _shortSaveStatusText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.ShortSaveStatus
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.ShortSaveStatus
             );
             SelectPageAccessibleText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.SelectPageAccessible
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectPageAccessible
             );
 
             ReconciliationExpectedTotalLabel = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.ExpectedTotal
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.ExpectedTotal
             );
             ReconciliationSelectedTotalLabel = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.SelectedTotal
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectedTotal
             );
             ReconciliationVarianceLabel = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.Variance
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Variance
             );
             ReconciliationAcknowledgementLabel = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.Acknowledgement
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Acknowledgement
             );
             ReconciliationWarningText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.OutsideToleranceWarning
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.OutsideToleranceWarning
             );
             ReconciliationBalancedText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.Balanced
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Balanced
             );
             ReconciliationWithinToleranceText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.WithinTolerance
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.WithinTolerance
             );
             ReconciliationOverText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.Over
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Over
             );
             ReconciliationShortText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.Short
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Short
             );
             ReconciliationNotCheckedText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiText.NotChecked
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.NotChecked
             );
 
             await LoadReconciliationToleranceAsync();
@@ -1191,10 +1190,6 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         {
             RecomputeSelectionSummary();
         }
-    }
-
-    partial void OnSelectedLoadChanged(Model_ReceivingLoad? value)
-    {
     }
 
     /// <summary>

@@ -27,7 +27,6 @@ public sealed partial class View_Receiving_POEntry : UserControl, IReceivingWork
     public ViewModel_Receiving_POEntry ViewModel { get; }
     private readonly IService_Focus _focusService;
     private readonly IService_AdaptiveLayout _adaptiveLayout;
-    private readonly IService_ReceivingSettings? _receivingSettings;
     private bool _partPaddingRulesLoaded;
 
     public View_Receiving_POEntry(
@@ -43,7 +42,6 @@ public sealed partial class View_Receiving_POEntry : UserControl, IReceivingWork
         ViewModel = viewModel;
         _focusService = focusService;
         _adaptiveLayout = adaptiveLayout;
-        _receivingSettings = ResolveReceivingSettings();
         DataContext = ViewModel;
         this.InitializeComponent();
 
@@ -205,19 +203,5 @@ public sealed partial class View_Receiving_POEntry : UserControl, IReceivingWork
         }
 
         return dialog.SelectedResult;
-    }
-
-    private static IService_ReceivingSettings? ResolveReceivingSettings()
-    {
-#pragma warning disable CS0618
-        try
-        {
-            return App.GetService<IService_ReceivingSettings>();
-        }
-        catch
-        {
-            return null;
-        }
-#pragma warning restore CS0618
     }
 }

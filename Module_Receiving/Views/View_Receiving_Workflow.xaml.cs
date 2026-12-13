@@ -40,9 +40,7 @@ public sealed partial class View_Receiving_Workflow : Page
     public ViewModel_Receiving_Workflow ViewModel { get; }
     private readonly IService_AdaptiveLayout _adaptiveLayout;
     private readonly IService_ReceivingWorkflow _workflowService;
-    private readonly IService_Help _helpService;
     private readonly IService_ReceivingShortcuts _receivingShortcuts;
-    private readonly IService_Focus _focusService;
     private Model_Settings_ReceivingShortcuts _shortcutSettings =
         Model_Settings_ReceivingShortcuts.CreateDefault();
     private bool _isSimpleNavigationToggleActive;
@@ -86,11 +84,11 @@ public sealed partial class View_Receiving_Workflow : Page
         ArgumentNullException.ThrowIfNull(reviewView);
 
         ViewModel = viewModel;
+        ArgumentNullException.ThrowIfNull(helpService);
+        ArgumentNullException.ThrowIfNull(focusService);
         _adaptiveLayout = adaptiveLayout;
         _workflowService = workflowService;
-        _helpService = helpService;
         _receivingShortcuts = receivingShortcuts;
-        _focusService = focusService;
         this.InitializeComponent();
         AddHandler(KeyDownEvent, new KeyEventHandler(WorkflowPage_KeyDown), true);
         ViewModel.GetWindowHandle = GetMainWindowHandle;

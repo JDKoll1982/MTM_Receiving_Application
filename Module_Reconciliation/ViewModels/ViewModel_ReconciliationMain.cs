@@ -221,7 +221,7 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
     /// pre-filled never enters the cycle and is reached through Needs Attention instead
     /// (FR-046).
     /// </summary>
-    protected IReadOnlyList<Model_ReconciliationFinding> ReviewableFindings =>
+    protected IReadOnlyList<Model_ReconciliationFinding> GetReviewableFindings() =>
         Findings
             .Where(finding => finding.State is Enum_ReconciliationFindingState.Writable)
             .ToList();
@@ -455,7 +455,7 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
     /// <summary>Recomputes the review cycle's position and size.</summary>
     protected void UpdateProgress()
     {
-        IReadOnlyList<Model_ReconciliationFinding> reviewable = ReviewableFindings;
+        IReadOnlyList<Model_ReconciliationFinding> reviewable = GetReviewableFindings();
         TotalLineCount = reviewable.Count;
 
         int index = reviewable

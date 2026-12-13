@@ -22,7 +22,6 @@ public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
     private readonly IService_LoggingUtility _logger;
     private readonly IService_ErrorHandler _errorHandler;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
-    private readonly IService_SettingsCoreFacade _settingsCore;
     private readonly IService_ReceivingValidation _receivingValidation;
     private readonly IService_UserPrivileges _userPrivileges;
     private readonly IService_UserPreferences _userPreferences;
@@ -83,9 +82,9 @@ public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
         _dunnageService = dunnageService;
         _sessionManager = sessionManager;
         _logger = logger;
+        ArgumentNullException.ThrowIfNull(settingsCore);
         _errorHandler = errorHandler;
         _viewModelRegistry = viewModelRegistry;
-        _settingsCore = settingsCore;
         _receivingValidation = receivingValidation;
         _userPrivileges = userPrivileges;
         _userPreferences = userPreferences;

@@ -21,7 +21,6 @@ public sealed partial class ViewModel_Settings_Receiving_VendorVariables : ViewM
 {
     private readonly IService_MySQL_ReceivingVendorVariable _vendorVariableService;
     private readonly IService_InforVisual _inforVisualService;
-    private readonly IService_Notification _notificationService;
 
     [ObservableProperty]
     private string _vendorName = string.Empty;
@@ -52,7 +51,6 @@ public sealed partial class ViewModel_Settings_Receiving_VendorVariables : ViewM
         ArgumentNullException.ThrowIfNull(notificationService);
         _vendorVariableService = vendorVariableService;
         _inforVisualService = inforVisualService;
-        _notificationService = notificationService;
         Title = "Custom Vendor Variables";
         _ = LoadMappingsAsync();
     }

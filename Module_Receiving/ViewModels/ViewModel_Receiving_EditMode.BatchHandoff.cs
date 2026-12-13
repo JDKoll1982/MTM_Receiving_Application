@@ -27,7 +27,7 @@ public partial class ViewModel_Receiving_EditMode
 
     /// <summary>The short-save status, in the operator's words, loaded from settings on activation.</summary>
     private string _shortSaveStatusText = DefaultUiText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.ShortSaveStatus
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.ShortSaveStatus
     );
 
     private static string DefaultUiText(string key) =>

@@ -36,7 +36,7 @@ public class Service_VolvoMasterData : IService_VolvoMasterData
     }
 
     public async Task<Model_Dao_Result<List<Model_VolvoPart>>> GetAllPartsAsync(
-        bool includeInactive
+        bool includeInactive = false
     )
     {
         try

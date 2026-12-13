@@ -25,8 +25,6 @@ public sealed partial class ViewModel_Settings_Receiving_UserPreferences : ViewM
 
     private readonly IService_SettingsCoreFacade _settingsCore;
     private readonly IService_UserSessionManager _sessionManager;
-    private readonly IService_ReceivingValidation _receivingValidation;
-    private readonly IService_InforVisual _inforVisualService;
 
     private int? CurrentUserId => _sessionManager.CurrentSession?.User?.EmployeeNumber;
 
@@ -74,10 +72,8 @@ public sealed partial class ViewModel_Settings_Receiving_UserPreferences : ViewM
         Title = "Receiving User Preferences";
         _settingsCore = settingsCore ?? throw new ArgumentNullException(nameof(settingsCore));
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
-        _receivingValidation =
-            receivingValidation ?? throw new ArgumentNullException(nameof(receivingValidation));
-        _inforVisualService =
-            inforVisualService ?? throw new ArgumentNullException(nameof(inforVisualService));
+        ArgumentNullException.ThrowIfNull(receivingValidation);
+        ArgumentNullException.ThrowIfNull(inforVisualService);
         _prefixRules = new ObservableCollection<Model_PartNumberPrefixRule>();
 
         _ = InitializeAsync();

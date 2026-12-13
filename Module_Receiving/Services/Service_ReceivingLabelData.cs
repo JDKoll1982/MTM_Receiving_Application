@@ -16,8 +16,6 @@ public class Service_ReceivingLabelData : IService_ReceivingLabelData
     private const string NotImplementedMessage =
         "Not implemented yet: spreadsheet workflow is being replaced by MySQL.";
     private readonly IService_LoggingUtility _logger;
-    private readonly IService_UserSessionManager _sessionManager;
-    private readonly IService_SettingsCoreFacade _settingsCore;
 
     public Service_ReceivingLabelData(
         IService_UserSessionManager sessionManager,
@@ -25,10 +23,9 @@ public class Service_ReceivingLabelData : IService_ReceivingLabelData
         IService_SettingsCoreFacade settingsCore
     )
     {
-        _sessionManager =
-            sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
+        ArgumentNullException.ThrowIfNull(sessionManager);
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _settingsCore = settingsCore ?? throw new ArgumentNullException(nameof(settingsCore));
+        ArgumentNullException.ThrowIfNull(settingsCore);
     }
 
     public async Task<Model_LabelDataSaveResult> SaveLabelDataAsync(

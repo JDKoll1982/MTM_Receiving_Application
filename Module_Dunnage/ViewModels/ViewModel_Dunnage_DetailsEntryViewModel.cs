@@ -40,8 +40,6 @@ public partial class ViewModel_Dunnage_DetailsEntry : ViewModel_Shared_Base, IRe
     private readonly IService_Help _helpService;
     private readonly IService_MySQL_Dunnage _dunnageService;
     private readonly IService_Dispatcher _dispatcher;
-    private readonly IService_ReceivingValidation _receivingValidation;
-    private readonly IService_InforVisual _inforVisualService;
     private readonly IService_SettingsCoreFacade _settingsCore;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
@@ -68,8 +66,8 @@ public partial class ViewModel_Dunnage_DetailsEntry : ViewModel_Shared_Base, IRe
         _helpService = helpService;
         _dunnageService = dunnageService;
         _dispatcher = dispatcher;
-        _receivingValidation = receivingValidation;
-        _inforVisualService = inforVisualService;
+        ArgumentNullException.ThrowIfNull(receivingValidation);
+        ArgumentNullException.ThrowIfNull(inforVisualService);
         _settingsCore = settingsCore;
         _sessionManager = sessionManager;
         _viewModelRegistry = viewModelRegistry;

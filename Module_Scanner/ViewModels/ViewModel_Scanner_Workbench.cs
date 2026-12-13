@@ -1000,6 +1000,7 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     public void ShowHeaderError(string message)
     {
         _headerErrorTokenSource?.Cancel();
+        _headerErrorTokenSource?.Dispose();
         _headerErrorTokenSource = new CancellationTokenSource();
         var token = _headerErrorTokenSource.Token;
 
@@ -1012,6 +1013,8 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     public void ClearHeaderError()
     {
         _headerErrorTokenSource?.Cancel();
+        _headerErrorTokenSource?.Dispose();
+        _headerErrorTokenSource = null;
         HeaderErrorText = string.Empty;
         IsHeaderErrorVisible = false;
     }

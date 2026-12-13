@@ -22,7 +22,6 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
 {
     private readonly IService_MySQL_ReceivingVendorVariable _vendorVariableService;
     private readonly IService_ReceivingWorkflow _workflowService;
-    private readonly IService_ReceivingValidation _validationService;
     private readonly IService_Help _helpService;
     private readonly IService_ReceivingSettings _receivingSettings;
 
@@ -120,8 +119,8 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
     )
         : base(errorHandler, logger, notificationService)
     {
+        ArgumentNullException.ThrowIfNull(validationService);
         _workflowService = workflowService;
-        _validationService = validationService;
         _helpService = helpService;
         _receivingSettings = receivingSettings;
         _vendorVariableService = vendorVariableService ?? throw new ArgumentNullException(nameof(vendorVariableService));

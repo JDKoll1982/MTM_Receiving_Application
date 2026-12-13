@@ -26,7 +26,6 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
     );
 
     private readonly IService_SessionManager _sessionManager;
-    private readonly IService_ReceivingLabelData _labelDataService;
     private readonly IService_MySQL_Receiving _mysqlReceiving;
     private readonly IService_ReceivingValidation _validation;
     private readonly IService_QualityHoldWarning _qualityHoldWarning;
@@ -142,8 +141,7 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
     {
         _sessionManager =
             sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
-        _labelDataService =
-            labelDataService ?? throw new ArgumentNullException(nameof(labelDataService));
+        ArgumentNullException.ThrowIfNull(labelDataService);
         _mysqlReceiving =
             mysqlReceiving ?? throw new ArgumentNullException(nameof(mysqlReceiving));
         _validation = validation ?? throw new ArgumentNullException(nameof(validation));

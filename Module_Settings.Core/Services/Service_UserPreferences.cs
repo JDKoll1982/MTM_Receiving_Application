@@ -15,7 +15,6 @@ public class Service_UserPreferences : IService_UserPreferences
 {
     private readonly Dao_User _userDao;
     private readonly IService_LoggingUtility _logger;
-    private readonly IService_ErrorHandler _errorHandler;
 
     public Service_UserPreferences(
         Dao_User userDao,
@@ -25,7 +24,7 @@ public class Service_UserPreferences : IService_UserPreferences
     {
         _userDao = userDao;
         _logger = logger;
-        _errorHandler = errorHandler;
+        ArgumentNullException.ThrowIfNull(errorHandler);
     }
 
     public async Task<Model_Dao_Result<Model_UserPreference>> GetLatestUserPreferenceAsync(

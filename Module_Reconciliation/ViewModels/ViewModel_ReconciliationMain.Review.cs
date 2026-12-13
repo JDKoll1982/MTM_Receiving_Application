@@ -82,7 +82,7 @@ public partial class ViewModel_ReconciliationMain
     private void SelectNextReviewableLine(Model_ReconciliationFinding? resolved)
     {
         SelectedFinding =
-            ReviewableFindings.FirstOrDefault(candidate =>
+            GetReviewableFindings().FirstOrDefault(candidate =>
                 ReferenceEquals(candidate, resolved) is false
             );
 

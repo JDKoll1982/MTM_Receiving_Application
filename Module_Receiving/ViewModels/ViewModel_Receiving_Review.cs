@@ -18,9 +18,7 @@ namespace MTM_Receiving_Application.Module_Receiving.ViewModels;
 public partial class ViewModel_Receiving_Review : ViewModel_Shared_Base
 {
     private readonly IService_ReceivingWorkflow _workflowService;
-    private readonly IService_ReceivingValidation _validationService;
     private readonly IService_Help _helpService;
-    private readonly IService_Window _windowService;
     private readonly IService_ReceivingSettings _receivingSettings;
 private readonly IService_Tool_LotMarking _lotMarking;
 
@@ -214,9 +212,9 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
         : base(errorHandler, logger, notificationService)
     {
         _workflowService = workflowService;
-        _validationService = validationService;
+        ArgumentNullException.ThrowIfNull(validationService);
         _helpService = helpService;
-        _windowService = windowService;
+        ArgumentNullException.ThrowIfNull(windowService);
         _receivingSettings = receivingSettings;
         _lotMarking = lotMarking ?? throw new ArgumentNullException(nameof(lotMarking));
 

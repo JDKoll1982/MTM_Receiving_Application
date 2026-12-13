@@ -19,7 +19,6 @@ namespace MTM_Receiving_Application.Module_Core.Data.InforVisual;
 public class Dao_InforVisualConnection
 {
     private readonly string _connectionString;
-    private readonly string _siteId;
     private readonly IService_LoggingUtility? _logger;
 
     public Dao_InforVisualConnection(
@@ -31,7 +30,7 @@ public class Dao_InforVisualConnection
         ValidateReadOnlyConnection(connectionString);
         _connectionString =
             connectionString ?? throw new ArgumentNullException(nameof(connectionString));
-        _siteId = siteId;
+        ArgumentNullException.ThrowIfNull(siteId);
         _logger = logger;
     }
 

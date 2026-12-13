@@ -25,7 +25,6 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 {
     private readonly Model_PrintSetup _setup;
     private readonly IService_SharedPrintSettings? _settings;
-    private readonly Model_PrintJobResult _result;
     private readonly Dictionary<int, Image> _desaturated = [];
 
     /// <summary>What the window binds to when there is no table: one empty list instead of a missing one.</summary>
@@ -88,11 +87,6 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         _settings = settings;
         _printerRefusal = printerRefusal;
         OwnerWindowHandle = ownerWindowHandle;
-        _result = new Model_PrintJobResult
-        {
-            JobId = Guid.NewGuid().ToString("N"),
-            PrintTypeKey = document.PrintTypeKey,
-        };
 
         Title = document.Title;
         AppVersion = applicationVersion ?? string.Empty;

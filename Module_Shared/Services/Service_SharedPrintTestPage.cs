@@ -26,7 +26,6 @@ public sealed class Service_SharedPrintTestPage : IService_SharedPrintTestPage
 {
     private const string LogContext = "Printing.TestPage";
 
-    private readonly IService_SharedPrintSettings _settings;
     private readonly IService_SharedPrinterCapabilities _capabilities;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_LoggingUtility _logger;
@@ -43,7 +42,7 @@ public sealed class Service_SharedPrintTestPage : IService_SharedPrintTestPage
         IService_LoggingUtility logger
     )
     {
-        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        ArgumentNullException.ThrowIfNull(settings);
         _capabilities = capabilities ?? throw new ArgumentNullException(nameof(capabilities));
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));

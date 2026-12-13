@@ -28,60 +28,60 @@ public partial class ViewModel_Receiving_EditMode
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectionCountText))]
     private string _selectionSummaryText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.SelectionSummary
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionSummary
     );
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectionPartsText))]
     private string _selectionPartsCountText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.SelectionPartsCount
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionPartsCount
     );
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectionLocationsText))]
     private string _selectionLocationsCountText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.SelectionLocationsCount
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionLocationsCount
     );
 
     [ObservableProperty]
     private string _selectAllMatchingText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatching
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectAllMatching
     );
 
     [ObservableProperty]
     private string _batchEditButtonText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.Button
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.Button
     );
 
     [ObservableProperty]
     private string _printReportButtonText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.PrintReport
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.PrintReport
     );
 
     [ObservableProperty]
     private string _reprintLabelsButtonText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.ReprintLabels
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReprintLabels
     );
 
     [ObservableProperty]
     private string _clearSelectionButtonText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.Clear
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.Clear
     );
 
     [ObservableProperty]
     private string _selectAllMatchingTitleText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.SelectAllMatchingTitle
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectAllMatchingTitle
     );
 
     [ObservableProperty]
     private string _cancelText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.Cancel
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.Cancel
     );
 
     /// <summary>The accessible name for the select-page checkbox, from settings.</summary>
     [ObservableProperty]
     private string _selectPageAccessibleText = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiText.SelectPageAccessible
+        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectPageAccessible
     );
 
     /// <summary>True when at least one skid is ticked.</summary>

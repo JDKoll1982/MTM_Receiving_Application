@@ -30,7 +30,6 @@ public sealed partial class View_Receiving_ManualEntry : UserControl
     public ViewModel_Receiving_ManualEntry ViewModel { get; }
     private readonly IService_Focus _focusService;
     private readonly IService_QualityHoldWarning _qualityHoldWarning;
-    private readonly IService_ReceivingSettings _receivingSettings;
     private string? _lastCheckedPartID;
     private Guid? _lastCheckedLoadId;
     private IReadOnlyList<Model_SharedLookupPrefixPaddingRule> _paddingRules = [];
@@ -53,7 +52,6 @@ public sealed partial class View_Receiving_ManualEntry : UserControl
         ViewModel = viewModel;
         _focusService = focusService;
         _qualityHoldWarning = qualityHoldWarning;
-        _receivingSettings = receivingSettings;
         this.DataContext = ViewModel;
         this.InitializeComponent();
         this.Loaded += View_Receiving_ManualEntry_Loaded;

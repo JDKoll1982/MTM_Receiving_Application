@@ -623,7 +623,7 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
 
         return Helper_Tool_LotMarkingPrintDocument.Create(
             Markings,
-            VisibleColumnKeys,
+            GetVisibleColumnKeys(),
             headerLines
         );
     }
@@ -748,7 +748,7 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     }
 
     /// <summary>The column keys currently chosen to show, in display order.</summary>
-    public IReadOnlyList<string> VisibleColumnKeys =>
+    public IReadOnlyList<string> GetVisibleColumnKeys() =>
         Model_Tool_LotMarkingColumnCatalog
             .All.Where(column => IsColumnVisible(column.Key))
             .Select(column => column.Key)
@@ -799,7 +799,6 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         OnPropertyChanged(nameof(ShowPartsColumn));
         OnPropertyChanged(nameof(ShowSkidsColumn));
         OnPropertyChanged(nameof(ShowLastLineColumn));
-        OnPropertyChanged(nameof(VisibleColumnKeys));
     }
 
     /// <summary>
@@ -826,7 +825,7 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         try
         {
             var filter = BuildFilter();
-            var visibleKeys = VisibleColumnKeys;
+            var visibleKeys = GetVisibleColumnKeys();
 
             var saved = await _settings.SaveLotMarkingListFilterAsync(filter);
             if (!saved.IsSuccess)

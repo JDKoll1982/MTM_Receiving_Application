@@ -19,7 +19,6 @@ public class Service_QualityHoldWarning : IService_QualityHoldWarning
     private readonly IService_InforVisualMockDataCatalog _mockDataCatalog;
     private readonly IService_Window _windowService;
     private readonly IService_LoggingUtility _logger;
-    private readonly IService_ReceivingSettings _receivingSettings;
 
     public Service_QualityHoldWarning(
         IService_AppSettings appSettings,
@@ -33,7 +32,7 @@ public class Service_QualityHoldWarning : IService_QualityHoldWarning
         _mockDataCatalog = mockDataCatalog;
         _windowService = windowService;
         _logger = logger;
-        _receivingSettings = receivingSettings;
+        ArgumentNullException.ThrowIfNull(receivingSettings);
     }
 
     /// <inheritdoc/>

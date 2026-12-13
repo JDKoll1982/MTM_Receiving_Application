@@ -91,19 +91,19 @@ public partial class ViewModel_Receiving_BatchReport : ObservableObject
     public Func<IntPtr>? GetWindowHandle { get; set; }
 
     /// <summary>The window title, from settings.</summary>
-    public string DialogTitle => Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportTitle);
+    public string DialogTitle => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportTitle);
 
     /// <summary>The print action's text, from settings.</summary>
-    public string PrintText => Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportPrint);
+    public string PrintText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportPrint);
 
     /// <summary>The PDF action's text, from settings.</summary>
-    public string SaveAsPdfText => Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportSaveAsPdf);
+    public string SaveAsPdfText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportSaveAsPdf);
 
     /// <summary>The retry action's text, from settings.</summary>
-    public string RetryText => Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportRetry);
+    public string RetryText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportRetry);
 
     /// <summary>The close action's text, from settings.</summary>
-    public string CloseText => Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportClose);
+    public string CloseText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportClose);
 
     /// <summary>What went wrong, in the operator's words, empty on success.</summary>
     [ObservableProperty]
@@ -156,7 +156,7 @@ public partial class ViewModel_Receiving_BatchReport : ObservableObject
         catch (Exception ex)
         {
             Document = null;
-            ErrorMessage = Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportBuildFailed);
+            ErrorMessage = Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportBuildFailed);
             _logger.LogError($"Batch {_batch.BatchId}: batch report could not be built", ex);
         }
 
@@ -240,17 +240,17 @@ public partial class ViewModel_Receiving_BatchReport : ObservableObject
     public void NotePdfSaved(string filePath) =>
         StatusMessage = string.Format(
             CultureInfo.CurrentCulture,
-            Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportSavedAsPdf),
+            Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportSavedAsPdf),
             filePath
         );
 
     /// <summary>Records that the PDF could not be saved, and what to try instead.</summary>
     public void NotePdfFailed() =>
-        StatusMessage = Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportPdfFailed);
+        StatusMessage = Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportPdfFailed);
 
     /// <summary>Records that the print could not be opened, and what to try instead.</summary>
     public void NotePrintFailed() =>
-        StatusMessage = Text(ReceivingSettingsKeys.BatchEdit.UiText.ReportPrintFailed);
+        StatusMessage = Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportPrintFailed);
 
     private static string FormatVariance(decimal? variance) =>
         variance is null

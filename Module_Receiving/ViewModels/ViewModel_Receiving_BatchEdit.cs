@@ -32,7 +32,6 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
     private readonly Enum_DataSourceType _sourceMode;
     private readonly IService_InforVisual _inforVisual;
     private readonly IService_QualityHoldWarning _qualityHoldWarning;
-    private readonly IService_ReceivingSettings _receivingSettings;
     private readonly Helper_ReceivingBatchAcknowledgement _acknowledgement = new();
     private Dictionary<Model_ReceivingLoad, List<BatchFieldOutcome>> _outcomes = new();
     private Model_InforVisualPart? _validatedPart;
@@ -59,7 +58,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
         _sourceMode = sourceMode;
         _inforVisual = inforVisual;
         _qualityHoldWarning = qualityHoldWarning;
-        _receivingSettings = receivingSettings;
+        ArgumentNullException.ThrowIfNull(receivingSettings);
 
         Fields = new ObservableCollection<Model_ReceivingBatchEditField>(BuildFields());
         FillOperationLabels();
@@ -68,33 +67,33 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
     }
 
     /// <summary>The Cancel button's text, from settings.</summary>
-    public string CancelText => Text(ReceivingSettingsKeys.BatchEdit.UiText.Cancel);
+    public string CancelText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.Cancel);
 
     /// <summary>The window title, from settings.</summary>
-    public string TitleText => Text(ReceivingSettingsKeys.BatchEdit.UiText.Title);
+    public string TitleText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.Title);
 
     /// <summary>The findings pane heading, from settings.</summary>
-    public string FindingsPaneText => Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingsPane);
+    public string FindingsPaneText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingsPane);
 
     /// <summary>The preview heading, from settings.</summary>
-    public string PreviewText => Text(ReceivingSettingsKeys.BatchEdit.UiText.Preview);
+    public string PreviewText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.Preview);
 
     /// <summary>The acknowledgement label, from settings.</summary>
-    public string AcknowledgementText => Text(ReceivingSettingsKeys.BatchEdit.UiText.Acknowledgement);
+    public string AcknowledgementText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.Acknowledgement);
 
     /// <summary>The show-only-changed option's label, from settings.</summary>
-    public string ChangedOnlyText => Text(ReceivingSettingsKeys.BatchEdit.UiText.ChangedOnly);
+    public string ChangedOnlyText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ChangedOnly);
 
     /// <summary>The accessible name for the field list, from settings.</summary>
     public string FieldsToChangeText =>
-        Text(ReceivingSettingsKeys.BatchEdit.UiText.FieldsToChangeAccessible);
+        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldsToChangeAccessible);
 
     /// <summary>What the lookup failure says, from settings.</summary>
     public string LookupUnavailableText =>
-        Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingLookupUnavailable);
+        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLookupUnavailable);
 
     /// <summary>The retry action's text, from settings.</summary>
-    public string RetryText => Text(ReceivingSettingsKeys.BatchEdit.UiText.Retry);
+    public string RetryText => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.Retry);
 
     private void FillOperationLabels()
     {
@@ -124,12 +123,12 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
         _sourceMode switch
         {
             Enum_DataSourceType.CurrentLabels => Text(
-                ReceivingSettingsKeys.BatchEdit.UiText.SourceModeCurrentLabels
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SourceModeCurrentLabels
             ),
             Enum_DataSourceType.History => Text(
-                ReceivingSettingsKeys.BatchEdit.UiText.SourceModeHistory
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.SourceModeHistory
             ),
-            _ => Text(ReceivingSettingsKeys.BatchEdit.UiText.SourceModeMemory),
+            _ => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.SourceModeMemory),
         };
 
     /// <summary>True when a Block finding exists, which disables Apply.</summary>
@@ -149,7 +148,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
     public string ApplyToSkidsText =>
         string.Format(
             CultureInfo.CurrentCulture,
-            Text(ReceivingSettingsKeys.BatchEdit.UiText.ApplyToSkids),
+            Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ApplyToSkids),
             _rows.Count
         );
 
@@ -193,8 +192,8 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
             AddFinding(
                 Enum_ReceivingBatchSeverity.Block,
                 Enum_ReceivingBatchFieldKey.PartId,
-                ReceivingSettingsKeys.BatchEdit.UiText.FindingNoSelectedSkid,
-                Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingNoSelectedSkid),
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNoSelectedSkid,
+                Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNoSelectedSkid),
                 []
             );
             RebuildPreview();
@@ -327,12 +326,12 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
     private string Render(IReadOnlyList<string> values) =>
         values.Count switch
         {
-            0 => Text(ReceivingSettingsKeys.BatchEdit.UiText.BlankValue),
-            1 when values[0].Length == 0 => Text(ReceivingSettingsKeys.BatchEdit.UiText.BlankValue),
+            0 => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.BlankValue),
+            1 when values[0].Length == 0 => Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.BlankValue),
             1 => values[0],
             _ => string.Format(
                 CultureInfo.CurrentCulture,
-                Text(ReceivingSettingsKeys.BatchEdit.UiText.MixedValues),
+                Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.MixedValues),
                 values.Count
             ),
         };
@@ -421,7 +420,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
                 field.HeaderKey,
                 string.Format(
                     CultureInfo.CurrentCulture,
-                    Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingNumberRequired),
+                    Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNumberRequired),
                     field.Header
                 ),
                 [row.LoadNumber.ToString(CultureInfo.CurrentCulture)]
@@ -441,10 +440,10 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
                 AddFinding(
                     Enum_ReceivingBatchSeverity.Block,
                     field.FieldKey,
-                    ReceivingSettingsKeys.BatchEdit.UiText.FindingDistributeRemainder,
+                    ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingDistributeRemainder,
                     string.Format(
                         CultureInfo.CurrentCulture,
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingDistributeRemainder),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingDistributeRemainder),
                         _rows.Count
                     ),
                     _rows.Select(item => item.LoadNumber.ToString(CultureInfo.CurrentCulture))
@@ -473,10 +472,10 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
             AddFinding(
                 Enum_ReceivingBatchSeverity.Block,
                 field.FieldKey,
-                ReceivingSettingsKeys.BatchEdit.UiText.FindingNegativeQuantity,
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNegativeQuantity,
                 string.Format(
                     CultureInfo.CurrentCulture,
-                    Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingNegativeQuantity),
+                    Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNegativeQuantity),
                     row.LoadNumber
                 ),
                 [row.LoadNumber.ToString(CultureInfo.CurrentCulture)]
@@ -523,8 +522,8 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
             AddFinding(
                 Enum_ReceivingBatchSeverity.Block,
                 field.FieldKey,
-                ReceivingSettingsKeys.BatchEdit.UiText.FindingLookupUnavailable,
-                Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingLookupUnavailable),
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLookupUnavailable,
+                Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLookupUnavailable),
                 _rows.Select(row => row.LoadNumber.ToString(CultureInfo.CurrentCulture)).ToList()
             );
             return;
@@ -543,10 +542,10 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
                 AddFinding(
                     Enum_ReceivingBatchSeverity.Confirm,
                     field.FieldKey,
-                    ReceivingSettingsKeys.BatchEdit.UiText.FindingPartApproximate,
+                    ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingPartApproximate,
                     string.Format(
                         CultureInfo.CurrentCulture,
-                        Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingPartApproximate),
+                        Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingPartApproximate),
                         partId
                     ),
                     _rows.Select(row => row.LoadNumber.ToString(CultureInfo.CurrentCulture)).ToList()
@@ -557,10 +556,10 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
             AddFinding(
                 Enum_ReceivingBatchSeverity.Block,
                 field.FieldKey,
-                ReceivingSettingsKeys.BatchEdit.UiText.FindingPartNoExactMatch,
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingPartNoExactMatch,
                 string.Format(
                     CultureInfo.CurrentCulture,
-                    Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingPartNoExactMatch),
+                    Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingPartNoExactMatch),
                     partId
                 ),
                 _rows.Select(row => row.LoadNumber.ToString(CultureInfo.CurrentCulture)).ToList()
@@ -577,10 +576,10 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
             AddFinding(
                 Enum_ReceivingBatchSeverity.Confirm,
                 field.FieldKey,
-                ReceivingSettingsKeys.BatchEdit.UiText.FindingPartRestricted,
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingPartRestricted,
                 string.Format(
                     CultureInfo.CurrentCulture,
-                    Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingPartRestricted),
+                    Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingPartRestricted),
                     partId
                 ),
                 _rows.Select(row => row.LoadNumber.ToString(CultureInfo.CurrentCulture)).ToList()
@@ -608,8 +607,8 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
             AddFinding(
                 Enum_ReceivingBatchSeverity.Block,
                 field.FieldKey,
-                ReceivingSettingsKeys.BatchEdit.UiText.FindingLookupUnavailable,
-                Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingLookupUnavailable),
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLookupUnavailable,
+                Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLookupUnavailable),
                 _rows.Select(row => row.LoadNumber.ToString(CultureInfo.CurrentCulture)).ToList()
             );
             return;
@@ -620,10 +619,10 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
             AddFinding(
                 Enum_ReceivingBatchSeverity.Block,
                 field.FieldKey,
-                ReceivingSettingsKeys.BatchEdit.UiText.FindingLocationNoExactMatch,
+                ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLocationNoExactMatch,
                 string.Format(
                     CultureInfo.CurrentCulture,
-                    Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingLocationNoExactMatch),
+                    Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLocationNoExactMatch),
                     location
                 ),
                 _rows.Select(row => row.LoadNumber.ToString(CultureInfo.CurrentCulture)).ToList()
@@ -708,7 +707,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
                         ? string.Empty
                         : string.Format(
                             CultureInfo.CurrentCulture,
-                            Text(ReceivingSettingsKeys.BatchEdit.UiText.FindingAffectedSkids),
+                            Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingAffectedSkids),
                             string.Join(", ", affectedLoadNumbers)
                         ),
             }
@@ -737,47 +736,47 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
         Field(
             Enum_ReceivingBatchFieldKey.PartId,
             Enum_ReceivingBatchFieldKind.Text,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldPartId
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldPartId
         ),
         Field(
             Enum_ReceivingBatchFieldKey.HeatLot,
             Enum_ReceivingBatchFieldKind.Text,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldHeatLot
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldHeatLot
         ),
         Field(
             Enum_ReceivingBatchFieldKey.Location,
             Enum_ReceivingBatchFieldKind.Text,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldLocation
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldLocation
         ),
         Field(
             Enum_ReceivingBatchFieldKey.WeightQuantity,
             Enum_ReceivingBatchFieldKind.Decimal,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldWeightQuantity
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldWeightQuantity
         ),
         Field(
             Enum_ReceivingBatchFieldKey.PackagesPerLoad,
             Enum_ReceivingBatchFieldKind.Integer,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldPackagesPerLoad
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldPackagesPerLoad
         ),
         Field(
             Enum_ReceivingBatchFieldKey.PackageType,
             Enum_ReceivingBatchFieldKind.PackageType,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldPackageType
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldPackageType
         ),
         Field(
             Enum_ReceivingBatchFieldKey.PoNumber,
             Enum_ReceivingBatchFieldKind.Text,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldPoNumber
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldPoNumber
         ),
         Field(
             Enum_ReceivingBatchFieldKey.UserSetVariable,
             Enum_ReceivingBatchFieldKind.Text,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldUserSetVariable
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldUserSetVariable
         ),
         Field(
             Enum_ReceivingBatchFieldKey.CustomerVariable,
             Enum_ReceivingBatchFieldKind.Text,
-            ReceivingSettingsKeys.BatchEdit.UiText.FieldCustomerVariable
+            ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldCustomerVariable
         ),
     ];
 

@@ -1089,7 +1089,7 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
 
     public async Task<Model_Dao_Result<List<Model_DunnagePart>>> SearchPartsAsync(
         string searchText,
-        int? typeId
+        int? typeId = null
     )
     {
         try

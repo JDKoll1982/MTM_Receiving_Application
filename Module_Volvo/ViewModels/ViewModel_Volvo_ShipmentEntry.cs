@@ -46,7 +46,6 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
 
     private readonly IService_LabelViewLauncher _labelViewLauncher;
     private readonly Module_LabelPrinting.Contracts.IService_LabelPrinting? _labelPrinting;
-    private readonly IService_ReportingClipboard _reportingClipboard;
     private readonly IService_VolvoRecipientSettings _recipientSettings;
     private readonly Views.View_Volvo_GeneratedLabelDataDialog? _generatedLabelDataDialog;
     private readonly IService_Window _windowService;
@@ -100,8 +99,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             receivingValidation ?? throw new ArgumentNullException(nameof(receivingValidation));
         _labelViewLauncher =
             labelViewLauncher ?? throw new ArgumentNullException(nameof(labelViewLauncher));
-        _reportingClipboard =
-            reportingClipboard ?? throw new ArgumentNullException(nameof(reportingClipboard));
+        ArgumentNullException.ThrowIfNull(reportingClipboard);
         _recipientSettings =
             recipientSettings ?? throw new ArgumentNullException(nameof(recipientSettings));
         _generatedLabelDataDialog = generatedLabelDataDialog;

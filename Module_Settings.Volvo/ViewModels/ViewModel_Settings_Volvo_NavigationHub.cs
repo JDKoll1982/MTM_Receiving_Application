@@ -35,13 +35,28 @@ public sealed partial class ViewModel_Settings_Volvo_NavigationHub
         );
     }
 
-    public void Save() { }
+    public void Save()
+    {
+        // Nothing to save: each step page persists its own settings.
+    }
 
-    public void Reset() { }
+    public void Reset()
+    {
+        // Nothing to reset: each step page resets its own fields.
+    }
 
-    public void Cancel() { }
+    public void Cancel()
+    {
+        // Nothing to cancel: opening a step page does not change hub state.
+    }
 
-    public void Back() { }
+    public void Back()
+    {
+        // Nothing to do: this hub page has no footer back action of its own.
+    }
 
-    public void Next() { }
+    public void Next()
+    {
+        // Nothing to do: this hub page has no footer next action of its own.
+    }
 }
