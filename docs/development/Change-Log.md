@@ -4,23 +4,37 @@
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
 - Last Updated: 2026-12-13
 - Quick TOC:
-  - Line 25-37: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
-  - Line 39-56: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
-  - Line 58-87: ## 2026-12-12 - New-code coverage clears the gate, module by module
-  - Line 89-102: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
-  - Line 104-126: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
-  - Line 128-145: ## 2026-12-10 - Developer toolchain audit
-  - Line 147-155: ## 2026-12-10 - The shell hands every print to one preview
-  - Line 157-169: ## 2026-12-01 - Private field naming
-  - Line 171-175: ## 2026-12-01 - File-scoped namespaces
-  - Line 177-181: ## 2026-12-01 - Test method names
-  - Line 183-189: ## 2026-12-01 - Type ramp
-  - Line 191-197: ## 2026-12-01 - Spacing scale
-  - Line 199-205: ## 2026-12-01 - Theme resources for colours
+  - Line 25-36: ## 2026-12-13 - Coverage counts the logic, not the screens
+  - Line 38-50: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
+  - Line 52-69: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
+  - Line 71-100: ## 2026-12-12 - New-code coverage clears the gate, module by module
+  - Line 102-115: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+  - Line 117-139: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+  - Line 141-158: ## 2026-12-10 - Developer toolchain audit
+  - Line 160-168: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 170-182: ## 2026-12-01 - Private field naming
+  - Line 184-188: ## 2026-12-01 - File-scoped namespaces
+  - Line 190-194: ## 2026-12-01 - Test method names
+  - Line 196-202: ## 2026-12-01 - Type ramp
+  - Line 204-210: ## 2026-12-01 - Spacing scale
+  - Line 212-218: ## 2026-12-01 - Theme resources for colours
 [DOC-META-END]
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-13 - Coverage counts the logic, not the screens
+
+- `SonarQube.Analysis.xml` now carries `sonar.coverage.exclusions` for `**/*.xaml.cs`. Those files stay
+  analysed for issues but leave the coverage percentage: 153 files, 15,485 of their 15,529 lines never run
+  in a test, because a screen only exists once the window is on screen. Counting them measured the UI
+  toolkit rather than the application.
+- Whole-project coverage moved **36.0% → 42.3%** (line 44.3%, branch 36.1%) with no code change. The
+  denominator is now 86,842 lines, of which 48,355 are uncovered.
+- What is left: the `Data/` DAOs (8,270 uncovered of 8,904) need the practice database before they can be
+  measured, and the logic modules follow in size order — Dunnage 11.0k, Receiving 10.6k, Core 8.2k,
+  Volvo 7.1k, Settings.Core 4.8k.
+- Target agreed with the owner: 70% on this pool, biggest gaps first, one module per pass.
 
 ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
 

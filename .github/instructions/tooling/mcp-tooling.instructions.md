@@ -72,7 +72,9 @@ Run these on demand. Do not wire them into every build, and never report a findi
 - SonarQube server-side analysis, on demand: `pwsh -NoProfile -File Invoke-SonarScan.ps1`.
   `SonarQube.Analysis.xml` at the repository root holds the analysis scope: only
   `MTM_Receiving_Application` itself is analysed, and the docs site, spec-kit scaffolding, `Database/`
-  tooling, `tools/` and the separate `MTM_Database_Deployment` project are excluded. The same value is
+  tooling, `tools/` and the separate `MTM_Database_Deployment` project are excluded. The same file sets
+  `sonar.coverage.exclusions` to `**/*.xaml.cs`: XAML code-behind stays analysed for issues but leaves
+  the coverage percentage, because a screen only runs when the window is on screen. The same value is
   stored on the server (Project > Administration > General Settings > Analysis Scope), so keep the two
   in step when the scope changes.
 - State the gap when a scanner is not installed (CodeQL and NDepend are not part of this toolchain).
