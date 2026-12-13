@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-17T08:12:08.1083916-06:00",
+  "generatedAt": "2026-12-12T18:44:12.5273446-06:00",
   "databaseRoot": "Database/Database_Deployment/Sql_Files",
   "entries": [
     {
@@ -1074,6 +1074,27 @@
       "aliasMap": []
     },
     {
+      "relativePath": "Database/Database_Deployment/Sql_Files/Schemas/53_Table_master_label_data.sql",
+      "category": "schema_file",
+      "objectType": "table",
+      "objectName": "master_label_data",
+      "procedureCount": 0,
+      "codebaseReferenceCount": 0,
+      "codebaseReferenceFileCount": 0,
+      "codebaseReferences": [],
+      "parameters": [],
+      "declaredVariables": [],
+      "referencedObjects": [],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [],
+      "variableTokensUsed": [],
+      "aliasMap": []
+    },
+    {
       "relativePath": "Database/Database_Deployment/Sql_Files/SeedData/01_seed_volvo_data.sql",
       "category": "seed_file",
       "objectType": "seed",
@@ -1576,6 +1597,49 @@
             "last_name",
             "recipient_type",
             "email"
+          ]
+        }
+      ],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": []
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/SeedData/07_seed_settings_receiving_heatlot_presets.sql",
+      "category": "seed_file",
+      "objectType": "seed",
+      "objectName": null,
+      "procedureCount": 0,
+      "codebaseReferenceCount": 0,
+      "codebaseReferenceFileCount": 0,
+      "codebaseReferences": [],
+      "parameters": [],
+      "declaredVariables": [],
+      "referencedObjects": [],
+      "qualifiedColumns": [],
+      "insertTargets": [
+        {
+          "table": "settings_universal",
+          "columns": [
+            "category",
+            "setting_key",
+            "setting_name",
+            "description",
+            "setting_value",
+            "default_value",
+            "data_type",
+            "scope",
+            "permission_level",
+            "is_locked",
+            "is_sensitive",
+            "validation_rules",
+            "ui_control_type",
+            "ui_order",
+            "updated_by"
           ]
         }
       ],
@@ -3265,6 +3329,63 @@
         {
           "alias": "dunnage_custom_fields",
           "object": "dunnage_custom_fields"
+        }
+      ]
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Dunnage/sp_Dunnage_History_GetForMasterLabel.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_Dunnage_History_GetForMasterLabel",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Dunnage/Data/Dao_DunnageLoad.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_start_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_end_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_id",
+          "sqlType": "VARCHAR(50)"
+        }
+      ],
+      "declaredVariables": [],
+      "referencedObjects": [
+        "dunnage_history"
+      ],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_start_date",
+        "p_end_date",
+        "p_part_id"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "dunnage_history",
+          "object": "dunnage_history"
         }
       ]
     },
@@ -5042,12 +5163,12 @@
         {
           "direction": "IN",
           "name": "p_search_by",
-          "sqlType": "VARCHAR(50)"
+          "sqlType": "VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         },
         {
           "direction": "IN",
           "name": "p_search_text",
-          "sqlType": "VARCHAR(255)"
+          "sqlType": "VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         }
       ],
       "declaredVariables": [],
@@ -6050,6 +6171,66 @@
       ],
       "temporaryTables": [],
       "aliasMap": []
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Dunnage/sp_Dunnage_MasterLabelParts_GetRange.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_Dunnage_MasterLabelParts_GetRange",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Dunnage/Data/Dao_DunnageLoad.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_start_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_end_date",
+          "sqlType": "DATE"
+        }
+      ],
+      "declaredVariables": [],
+      "referencedObjects": [
+        "dunnage_label_data",
+        "dunnage_history"
+      ],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_start_date",
+        "p_end_date"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "dunnage_label_data",
+          "object": "dunnage_label_data"
+        },
+        {
+          "alias": "dunnage_history",
+          "object": "dunnage_history"
+        },
+        {
+          "alias": "work_date",
+          "object": "__derived__:work_date"
+        }
+      ]
     },
     {
       "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Dunnage/sp_Dunnage_NoLabelParts_GetAll.sql",
@@ -9010,6 +9191,293 @@
       ]
     },
     {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_ClearByOperator.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_MasterLabelData_ClearByOperator",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Core/Data/Dao_MasterLabelData.cs",
+          "count": 1,
+          "patterns": [
+            "MySqlCommand_Constructor"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_module",
+          "sqlType": "VARCHAR(20)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_employee_number",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_clear_all",
+          "sqlType": "TINYINT(1)"
+        },
+        {
+          "direction": "OUT",
+          "name": "p_rows_deleted",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "OUT",
+          "name": "p_status",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "OUT",
+          "name": "p_error_message",
+          "sqlType": "VARCHAR(1000)"
+        }
+      ],
+      "declaredVariables": [
+        {
+          "name": "EXIT",
+          "sqlType": "HANDLER FOR SQLEXCEPTION"
+        }
+      ],
+      "referencedObjects": [
+        "master_label_data"
+      ],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [
+        {
+          "table": "master_label_data"
+        }
+      ],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_module",
+        "p_employee_number",
+        "p_clear_all",
+        "p_rows_deleted",
+        "p_status",
+        "p_error_message"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "master_label_data",
+          "object": "master_label_data"
+        }
+      ]
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_GetByOperator.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_MasterLabelData_GetByOperator",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Core/Data/Dao_MasterLabelData.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_module",
+          "sqlType": "VARCHAR(20)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_operator_employee_number",
+          "sqlType": "INT"
+        }
+      ],
+      "declaredVariables": [],
+      "referencedObjects": [
+        "master_label_data"
+      ],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_module",
+        "p_operator_employee_number"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "master_label_data",
+          "object": "master_label_data"
+        }
+      ]
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Master/sp_MasterLabelData_Insert.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_MasterLabelData_Insert",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Core/Data/Dao_MasterLabelData.cs",
+          "count": 1,
+          "patterns": [
+            "MySqlCommand_Constructor"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_module",
+          "sqlType": "VARCHAR(20)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_operator_employee_number",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_operator_name",
+          "sqlType": "VARCHAR(100)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_work_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_po_number",
+          "sqlType": "VARCHAR(50)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_id",
+          "sqlType": "VARCHAR(50)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_location",
+          "sqlType": "VARCHAR(100)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_piece_quantity",
+          "sqlType": "DECIMAL(18"
+        },
+        {
+          "direction": "IN",
+          "name": "p_source_row_count",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_lot_numbers",
+          "sqlType": "TEXT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_row_data",
+          "sqlType": "TEXT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_label_index",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_created_by",
+          "sqlType": "VARCHAR(100)"
+        },
+        {
+          "direction": "OUT",
+          "name": "p_new_id",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "OUT",
+          "name": "p_status",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "OUT",
+          "name": "p_error_message",
+          "sqlType": "VARCHAR(1000)"
+        }
+      ],
+      "declaredVariables": [
+        {
+          "name": "EXIT",
+          "sqlType": "HANDLER FOR SQLEXCEPTION"
+        }
+      ],
+      "referencedObjects": [],
+      "qualifiedColumns": [],
+      "insertTargets": [
+        {
+          "table": "master_label_data",
+          "columns": [
+            "module",
+            "operator_employee_number",
+            "operator_name",
+            "work_date",
+            "po_number",
+            "part_id",
+            "location",
+            "piece_quantity",
+            "source_row_count",
+            "lot_numbers",
+            "row_data",
+            "label_index",
+            "created_by"
+          ]
+        }
+      ],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_module",
+        "p_operator_employee_number",
+        "p_operator_name",
+        "p_work_date",
+        "p_po_number",
+        "p_part_id",
+        "p_location",
+        "p_piece_quantity",
+        "p_source_row_count",
+        "p_lot_numbers",
+        "p_row_data",
+        "p_label_index",
+        "p_created_by",
+        "p_new_id",
+        "p_status",
+        "p_error_message"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": []
+    },
+    {
       "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_HeatLotKeys_GetAll.sql",
       "category": "stored_procedure_file",
       "objectType": "stored_procedure",
@@ -9130,6 +9598,63 @@
       ]
     },
     {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetForMasterLabel.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_Receiving_History_GetForMasterLabel",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_start_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_end_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_id",
+          "sqlType": "VARCHAR(50)"
+        }
+      ],
+      "declaredVariables": [],
+      "referencedObjects": [
+        "receiving_history"
+      ],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_start_date",
+        "p_end_date",
+        "p_part_id"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "receiving_history",
+          "object": "receiving_history"
+        }
+      ]
+    },
+    {
       "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetForReprint.sql",
       "category": "stored_procedure_file",
       "objectType": "stored_procedure",
@@ -9160,12 +9685,12 @@
         {
           "direction": "IN",
           "name": "p_search_by",
-          "sqlType": "VARCHAR(50)"
+          "sqlType": "VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         },
         {
           "direction": "IN",
           "name": "p_search_text",
-          "sqlType": "VARCHAR(255)"
+          "sqlType": "VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         }
       ],
       "declaredVariables": [],
@@ -9218,6 +9743,26 @@
           "qualifier": "rh",
           "resolvedObject": "receiving_history",
           "column": "heat"
+        },
+        {
+          "qualifier": "rh",
+          "resolvedObject": "receiving_history",
+          "column": "initial_location"
+        },
+        {
+          "qualifier": "rh",
+          "resolvedObject": "receiving_history",
+          "column": "created_at"
+        },
+        {
+          "qualifier": "rld",
+          "resolvedObject": "receiving_label_data",
+          "column": "user_id"
+        },
+        {
+          "qualifier": "rld",
+          "resolvedObject": "receiving_label_data",
+          "column": "created_at"
         },
         {
           "qualifier": "rh",
@@ -9526,6 +10071,11 @@
         {
           "qualifier": "rld",
           "resolvedObject": "receiving_label_data",
+          "column": "part_type"
+        },
+        {
+          "qualifier": "rld",
+          "resolvedObject": "receiving_label_data",
           "column": "po_number"
         },
         {
@@ -9698,6 +10248,7 @@
             "quantity",
             "part_id",
             "part_description",
+            "part_type",
             "po_number",
             "po_line_number",
             "po_vendor",
@@ -11420,6 +11971,66 @@
       ],
       "temporaryTables": [],
       "aliasMap": []
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_MasterLabelParts_GetRange.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_Receiving_MasterLabelParts_GetRange",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_start_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_end_date",
+          "sqlType": "DATE"
+        }
+      ],
+      "declaredVariables": [],
+      "referencedObjects": [
+        "receiving_label_data",
+        "receiving_history"
+      ],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_start_date",
+        "p_end_date"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "receiving_label_data",
+          "object": "receiving_label_data"
+        },
+        {
+          "alias": "receiving_history",
+          "object": "receiving_history"
+        },
+        {
+          "alias": "work_date",
+          "object": "__derived__:work_date"
+        }
+      ]
     },
     {
       "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_NonPO_Delete.sql",
@@ -16236,9 +16847,16 @@
       "objectType": "stored_procedure",
       "objectName": "sp_Settings_WeldedCoils_Delete",
       "procedureCount": 1,
-      "codebaseReferenceCount": 1,
-      "codebaseReferenceFileCount": 1,
+      "codebaseReferenceCount": 2,
+      "codebaseReferenceFileCount": 2,
       "codebaseReferences": [
+        {
+          "relativePath": "Module_Settings.Receiving/Data/Dao_Settings_ReceivingWeldedParts.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        },
         {
           "relativePath": "Module_ShipRec_Tools/Data/Dao_Tool_WeldedCoil.cs",
           "count": 1,
@@ -16314,9 +16932,16 @@
       "objectType": "stored_procedure",
       "objectName": "sp_Settings_WeldedCoils_Insert",
       "procedureCount": 1,
-      "codebaseReferenceCount": 1,
-      "codebaseReferenceFileCount": 1,
+      "codebaseReferenceCount": 2,
+      "codebaseReferenceFileCount": 2,
       "codebaseReferences": [
+        {
+          "relativePath": "Module_Settings.Receiving/Data/Dao_Settings_ReceivingWeldedParts.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        },
         {
           "relativePath": "Module_ShipRec_Tools/Data/Dao_Tool_WeldedCoil.cs",
           "count": 1,
@@ -17486,6 +18111,63 @@
       ]
     },
     {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Volvo/sp_Volvo_GeneratedLabelHistory_GetForMasterLabel.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_Volvo_GeneratedLabelHistory_GetForMasterLabel",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Volvo/Data/Dao_VolvoGeneratedLabelData.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_start_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_end_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_id",
+          "sqlType": "VARCHAR(50)"
+        }
+      ],
+      "declaredVariables": [],
+      "referencedObjects": [
+        "volvo_generated_label_history"
+      ],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_start_date",
+        "p_end_date",
+        "p_part_id"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "volvo_generated_label_history",
+          "object": "volvo_generated_label_history"
+        }
+      ]
+    },
+    {
       "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Volvo/sp_Volvo_GeneratedLabelHistory_GetForReprint.sql",
       "category": "stored_procedure_file",
       "objectType": "stored_procedure",
@@ -17516,12 +18198,12 @@
         {
           "direction": "IN",
           "name": "p_search_by",
-          "sqlType": "VARCHAR(50)"
+          "sqlType": "VARCHAR(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         },
         {
           "direction": "IN",
           "name": "p_search_text",
-          "sqlType": "VARCHAR(255)"
+          "sqlType": "VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
         }
       ],
       "declaredVariables": [],
@@ -17903,6 +18585,66 @@
         {
           "alias": "VolvoLineStatus",
           "object": "__derived__:VolvoLineStatus"
+        }
+      ]
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Volvo/sp_Volvo_MasterLabelParts_GetRange.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_Volvo_MasterLabelParts_GetRange",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Volvo/Data/Dao_VolvoGeneratedLabelData.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_start_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_end_date",
+          "sqlType": "DATE"
+        }
+      ],
+      "declaredVariables": [],
+      "referencedObjects": [
+        "volvo_generated_label_data",
+        "volvo_generated_label_history"
+      ],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_start_date",
+        "p_end_date"
+      ],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "volvo_generated_label_data",
+          "object": "volvo_generated_label_data"
+        },
+        {
+          "alias": "volvo_generated_label_history",
+          "object": "volvo_generated_label_history"
+        },
+        {
+          "alias": "work_date",
+          "object": "__derived__:work_date"
         }
       ]
     },

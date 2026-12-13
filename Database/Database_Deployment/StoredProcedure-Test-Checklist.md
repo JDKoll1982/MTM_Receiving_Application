@@ -1,6 +1,6 @@
 # Stored Procedure Test Checklist
 
-Progress: 171/188 stored procedures covered
+Progress: 172/189 stored procedures covered
 
 Update rule: mark completed procedures every 5 stored-procedure tests finished.
 

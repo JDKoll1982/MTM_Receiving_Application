@@ -1,15 +1,23 @@
 # Resume Here — Heat / Lot Management
 
-**Last updated:** 2026-10-14
-**Status:** COMPLETE. **60 of 60 tasks checked. Build green, 802 of 802 tests pass.**
+**Last updated:** 2026-12-12
+**Status:** COMPLETE. **103 of 103 tasks checked.** Build green, `dotnet test` green at
+**2515 passed, 0 failed, 292 skipped**.
 The spec is at `status: completed`.
 **Feature dir:** `specs/001-heat-lot-management`
 
 ## How to continue
 
-Nothing is outstanding. Both tasks that were blocked are closed: **T059** was unblocked by
-installing PowerShell 7 and regenerating the catalog, and **T045** by adding a shared
-`ViewModel_Receiving_StepBase` for the four guided-step view models.
+Nothing is outstanding. Stories 8 and 9 closed on 2026-12-12:
+
+- **Story 8** — the lot list reports each lot's skid count and its most recent receipt date, in two
+  columns the grid can scroll to, worked out when the list is read and stored nowhere.
+  `sp_Receiving_HeatLotKeys_GetAll` reports `last_line_date` and takes an optional date range.
+- **Story 9** — the reprint insert is a faithful copy of the history row, and
+  `Service_Reprint_Receiving` resolves the lot's marking and writes it onto the queued row after it is
+  queued. The push is gated on the enabled-part list and the system-wide switch, so a part taken off
+  the list prints, and shows in the reprint grid, without a lot marking.
+- The SQL object catalog was regenerated with PowerShell 7 and now counts 291 entries.
 
 The sections below are kept as a record of the blockers and the environment traps that cost time.
 Read them before touching this feature again; the two named tasks are done, not pending.

@@ -50,6 +50,34 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
     }
 
     [Fact]
+    public async Task HistoryRows_ShouldHideTheMarking_WhenThePartIsOffTheEnabledList()
+    {
+        var vm = CreateViewModel(historyRows: MarkedRows);
+
+        await vm.ActivateAsync();
+
+        vm.HistoryRows[0].Row.HeatShapeCode.Should().BeEmpty();
+        vm.HistoryRows[0].Row.HeatColorCode.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task HistoryRows_ShouldKeepTheMarking_WhenThePartIsOnTheEnabledList()
+    {
+        var vm = CreateViewModel(
+            enabledLotMarkingParts: new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "TEST-PART",
+            },
+            historyRows: MarkedRows
+        );
+
+        await vm.ActivateAsync();
+
+        vm.HistoryRows[0].Row.HeatShapeCode.Should().Be("●");
+        vm.HistoryRows[0].Row.HeatColorCode.Should().Be("BLUE");
+    }
+
+    [Fact]
     public async Task CanPrintQueuedLabels_ShouldBeTrue_WhenAReprintQueuedRows()
     {
         var vm = CreateViewModel();
@@ -208,6 +236,21 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
             EmployeeNumber = 1234,
         };
 
+    private static List<Model_ReprintHistoryRow> MarkedRows() =>
+    [
+        new()
+        {
+            HistoryId = "1",
+            LoadId = "load-1",
+            RecordDate = DateTime.Today,
+            Part = "TEST-PART",
+            Quantity = 5,
+            HeatShapeCode = "●",
+            HeatColorCode = "BLUE",
+            AlreadyQueued = false,
+        },
+    ];
+
     private static List<Model_ReprintHistoryRow> TestRows() =>
     [
         new()
@@ -224,7 +267,9 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
     private static ViewModel_Reprint_Receiving CreateViewModel(
         Func<Task<Model_Dao_Result<List<Model_ReceivingLoad>>>>? queuedLoads = null,
         Func<IReadOnlyList<Model_ReceivingLabelContent>, Task<Model_PrintJobResult>>? print = null,
-        bool withLabelPrinting = true
+        bool withLabelPrinting = true,
+        IReadOnlySet<string>? enabledLotMarkingParts = null,
+        Func<List<Model_ReprintHistoryRow>>? historyRows = null
     )
     {
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
@@ -247,7 +292,14 @@ public sealed class ViewModel_Reprint_ReceivingPrintTests
         var reprintService = new Mock<IService_Reprint_Receiving>();
         reprintService
             .Setup(service => service.GetReprintHistoryAsync(It.IsAny<Model_ReprintHistoryFilter>()))
-            .ReturnsAsync(Model_Dao_Result_Factory.Success(TestRows()));
+            .ReturnsAsync(() =>
+                Model_Dao_Result_Factory.Success(historyRows?.Invoke() ?? TestRows())
+            );
+        reprintService
+            .Setup(service => service.GetEnabledLotMarkingPartsAsync())
+            .ReturnsAsync(
+                enabledLotMarkingParts ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            );
         reprintService
             .Setup(service => service.GetQueuedLabelsAsync())
             .Returns(

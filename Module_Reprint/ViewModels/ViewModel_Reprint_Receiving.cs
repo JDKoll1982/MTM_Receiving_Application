@@ -115,9 +115,34 @@ public partial class ViewModel_Reprint_Receiving : ViewModel_Reprint_ModuleBase
         }
     }
 
-    protected override Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>> LoadHistoryAsync(
+    protected override async Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>> LoadHistoryAsync(
         Model_ReprintHistoryFilter filter
-    ) => _reprintService.GetReprintHistoryAsync(filter);
+    )
+    {
+        var result = await _reprintService.GetReprintHistoryAsync(filter);
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            return result;
+        }
+
+        // The grid shows only the marking the label will print, so a part the enabled list no longer
+        // covers shows none. The history row keeps the codes it was recorded with; only what the page
+        // shows is narrowed.
+        var enabledParts = await _reprintService.GetEnabledLotMarkingPartsAsync();
+
+        foreach (
+            var row in result.Data.Where(row =>
+                !enabledParts.Contains(row.Part?.Trim() ?? string.Empty)
+            )
+        )
+        {
+            row.HeatShapeCode = string.Empty;
+            row.HeatColorCode = string.Empty;
+        }
+
+        return result;
+    }
 
     protected override Task<Model_Dao_Result<Model_ReprintBatchResult>> ExecuteReprintAsync(
         IReadOnlyList<string> historyIds

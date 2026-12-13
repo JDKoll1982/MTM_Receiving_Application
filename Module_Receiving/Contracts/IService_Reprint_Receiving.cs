@@ -18,7 +18,10 @@ public interface IService_Reprint_Receiving
 
     /// <summary>
     /// Re-queues the given receiving history ids back into the active label queue, returning a
-    /// per-row outcome (queued / already queued / failed).
+    /// per-row outcome (queued / already queued / failed). Every queued row is given the marking
+    /// recorded for its lot, so a receipt from before the marking feature reprints with its shape
+    /// and color. A row whose part is not on the enabled list, or that already carries a marking,
+    /// is left as it is, and the history row it came from is never changed.
     /// </summary>
     Task<Model_Dao_Result<Model_ReprintBatchResult>> ReprintAsync(IReadOnlyList<string> historyIds);
 

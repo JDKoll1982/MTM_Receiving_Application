@@ -118,6 +118,9 @@ public sealed class ViewModel_Reprint_ModuleBaseScopeTests
             .Setup(service => service.GetReprintHistoryAsync(It.IsAny<Model_ReprintHistoryFilter>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success(Rows()));
         reprintService
+            .Setup(service => service.GetEnabledLotMarkingPartsAsync())
+            .ReturnsAsync(new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        reprintService
             .Setup(service => service.GetQueuedLabelsAsync())
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(

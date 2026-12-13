@@ -459,6 +459,9 @@ public sealed class ViewModel_Reprint_RecencyTests
                         Model_Dao_Result_Factory.Success(new List<Model_ReprintHistoryRow>())
                     )
             );
+        reprintService
+            .Setup(service => service.GetEnabledLotMarkingPartsAsync())
+            .ReturnsAsync(new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 
         return new ViewModel_Reprint_Receiving(
             reprintService.Object,

@@ -288,26 +288,26 @@ Blocks every story. No user-story work begins until this phase is done.
 
 ### Tests
 
-- [ ] **T081** [US8] Add tests for the lot list read: a lot with receiving lines reports the right count and the right most recent date, a lot with none reports zero and no date, and reading the list changes no marking · `MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools/Services/Service_Tool_LotMarkingTests.cs`
+- [x] **T081** [US8] Add tests for the lot list read: a lot with receiving lines reports the right count and the right most recent date, a lot with none reports zero and no date, and reading the list changes no marking · `MTM_Receiving_Application.Tests/Unit/Module_ShipRec_Tools/Services/Service_Tool_LotMarkingTests.cs`
 
 ### Implementation
 
 **Wave 1 — independent (different files):**
 
-- [ ] **T082** [P] [US8] Extend the receiving group read to report the date of each group's most recent line, so the lot list can be built from the read the tool already needs, and leave the ledger's own read untouched because the resolver's probe uses it on every new lot · `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_HeatLotKeys_GetAll.sql`
-- [ ] **T083** [P] [US8] Add the two display fields to the marking model and the ledger read to the service contract · `Module_ShipRec_Tools/Models/Model_Tool_LotMarking.cs`, `Module_ShipRec_Tools/Contracts/IService_Tool_LotMarking.cs`
+- [x] **T082** [P] [US8] Extend the receiving group read to report the date of each group's most recent line, so the lot list can be built from the read the tool already needs, and leave the ledger's own read untouched because the resolver's probe uses it on every new lot · `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_HeatLotKeys_GetAll.sql`
+- [x] **T083** [P] [US8] Add the two display fields to the marking model and the ledger read to the service contract · `Module_ShipRec_Tools/Models/Model_Tool_LotMarking.cs`, `Module_ShipRec_Tools/Contracts/IService_Tool_LotMarking.cs`
 
 **⟶ Wait for the whole of Wave 1 to finish, then:**
 
-- [ ] **T084** [US8] Add the data access method and the service operation for the ledger read, leaving the existing get-all alone because the resolver's probe reads its result on every new lot · `Module_ShipRec_Tools/Data/Dao_Tool_LotMarking.cs`, `Module_ShipRec_Tools/Services/Service_Tool_LotMarking.cs`
+- [x] **T084** [US8] Add the data access method and the service operation for the ledger read, leaving the existing get-all alone because the resolver's probe reads its result on every new lot · `Module_ShipRec_Tools/Data/Dao_Tool_LotMarking.cs`, `Module_ShipRec_Tools/Services/Service_Tool_LotMarking.cs`
 
 **⟶ Wait for T084 to finish, then:**
 
-- [ ] **T085** [US8] Point the list at the ledger read so each row carries its count and its date · `Module_ShipRec_Tools/ViewModels/ViewModel_Tool_LotMarking.cs`
+- [x] **T085** [US8] Point the list at the ledger read so each row carries its count and its date · `Module_ShipRec_Tools/ViewModels/ViewModel_Tool_LotMarking.cs`
 
 **⟶ Wait for T085 to finish, then:**
 
-- [ ] **T086** [US8] Rebuild the lot list so every column stays reachable at any window width, and add the count and date columns · `Module_ShipRec_Tools/Views/View_Tool_LotMarking.xaml`
+- [x] **T086** [US8] Rebuild the lot list so every column stays reachable at any window width, and add the count and date columns · `Module_ShipRec_Tools/Views/View_Tool_LotMarking.xaml`
 
 **Checkpoint**: Story 8 is independently functional. Every column of the lot list can be read, and each lot says how many lines it covers and when it was last seen.
 
@@ -317,14 +317,14 @@ Blocks every story. No user-story work begins until this phase is done.
 
 ### Tests
 
-- [ ] **T087** [US9] Add tests for reprint fidelity: the queued row is given the lot's recorded marking when the history row carries none, an existing marking is not replaced, a row with no lot number stays unmarked, and queuing twice is refused · `MTM_Receiving_Application.Tests/Unit/Module_Reprint/Services/Service_ReprintTests.cs`
+- [x] **T087** [US9] Add tests for reprint fidelity: the queued row is given the lot's recorded marking when the history row carries none, an existing marking is not replaced, a row with no lot number stays unmarked, and queuing twice is refused · `MTM_Receiving_Application.Tests/Unit/Module_Reprint/Services/Service_ReprintTests.cs`
 
 ### Implementation
 
 **Wave 1 — independent (different files):**
 
-- [ ] **T088** [P] [US9] Fix the reprint insert so it carries every column of the history row, stops filling the weight from the quantity, stops discarding the part type, and carries the skid sequence and skid total · `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertFromHistory.sql`
-- [ ] **T089** [P] [US9] Add the marking push to the reprint service: after a row is queued, resolve the marking for its lot number and supplier and write it onto the queued row, leaving the history row untouched · `Module_Receiving/Contracts/IService_Reprint_Receiving.cs`, `Module_Receiving/Services/Service_Reprint_Receiving.cs`
+- [x] **T088** [P] [US9] Fix the reprint insert so it carries every column of the history row, stops filling the weight from the quantity, stops discarding the part type, and carries the skid sequence and skid total · `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertFromHistory.sql`
+- [x] **T089** [P] [US9] Add the marking push to the reprint service: after a row is queued, resolve the marking for its lot number and supplier and write it onto the queued row, leaving the history row untouched · `Module_Receiving/Contracts/IService_Reprint_Receiving.cs`, `Module_Receiving/Services/Service_Reprint_Receiving.cs`
 
 **Checkpoint**: Story 9 is independently functional. A reprinted row matches its history row value for value and carries the lot's marking.
 
@@ -332,13 +332,13 @@ Blocks every story. No user-story work begins until this phase is done.
 
 **Wave 1 — independent (different files):**
 
-- [ ] **T090** [P] Check the hand-maintained procedure test inventory still counts every procedure, since this work extends one rather than adding one · `Database/Database_Deployment/StoredProcedure-Test-Checklist.md`
-- [ ] **T091** [P] Update the module feature document with the two new columns, the reprint fidelity fix and the reprint marking push · `Module_ShipRec_Tools/docs/HeatLotManagement_FeatureUpdate.md`
+- [x] **T090** [P] Check the hand-maintained procedure test inventory still counts every procedure, since this work extends one rather than adding one · `Database/Database_Deployment/StoredProcedure-Test-Checklist.md`
+- [x] **T091** [P] Update the module feature document with the two new columns, the reprint fidelity fix and the reprint marking push · `Module_ShipRec_Tools/docs/HeatLotManagement_FeatureUpdate.md`
 
 **⟶ Wait for Wave 1 to finish, then:**
 
-- [ ] **T092** Regenerate the database object catalog and resolve anything it reports · `Database/Database_Deployment/sql-object-catalog.json`, `docs/database/**`
-- [ ] **T093** Validate: run the build and the focused tests, then load the changed procedures against the test database to confirm they create cleanly, and confirm each measurable outcome for Stories 8 and 9 holds.
+- [x] **T092** Regenerate the database object catalog and resolve anything it reports · `Database/Database_Deployment/sql-object-catalog.json`, `docs/database/**`
+- [x] **T093** Validate: run the build and the focused tests, then load the changed procedures against the test database to confirm they create cleanly, and confirm each measurable outcome for Stories 8 and 9 holds.
 
 ## Dependencies & Execution Order
 

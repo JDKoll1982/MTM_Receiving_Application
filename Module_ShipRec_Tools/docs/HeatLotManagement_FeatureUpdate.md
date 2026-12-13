@@ -826,3 +826,47 @@ it.
 **Tests.** `Service_Tool_LotMarkingTests` gained a case for the reported bug — a lot recorded under the
 vendor name is returned unchanged when the same receipt resolves the vendor to its id, and nothing is
 inserted — and a case for a lot whose rows carry two markings being rewritten in full by Update all lots.
+
+## The lot list says how much a lot holds and when it was last seen (2026-12-12)
+
+The list of recorded markings is the page a person opens to answer questions about a lot, and it said
+nothing about how much material a lot covers or when that lot last came in. It now carries two extra
+columns, **Skids** and **Last received**, and the grid scrolls sideways so no column is ever cut off.
+
+- The count is the number of receiving rows carrying the lot — one row is one skid — across the queue
+  and history together, counting only rows whose part is on the enabled list. A lot whose number was
+  corrected away therefore reports `-` rather than a number that no longer exists.
+- The date is the newest receipt date among the lot's rows, falling back to the time the row was
+  written when a receipt date is missing. It reads `-` when no row carries the lot.
+- Both are worked out when the list is read and stored nowhere, so neither can go stale and reading the
+  list writes nothing. The **Parts** column names the part numbers the lot is carried by, which is also
+  what scopes the list: a lot appears only when at least one enabled part carries it.
+
+`sp_Receiving_HeatLotKeys_GetAll` reports the newest line date for each group and accepts an optional
+date range, so the range filter runs in the database rather than over every row in memory. The service
+checks the same range again, because a database still running the previous version of the procedure
+returns every row and a filter that silently does nothing is worse than one that is out of date.
+
+## A reprinted label carries the marking and comes back complete (2026-12-12)
+
+Reprinting queues a copy of a past receipt. Three things were wrong with that copy, and all three are
+fixed:
+
+- **The copy dropped values.** `sp_Receiving_LabelData_InsertFromHistory` filled the weight from the
+  quantity, discarded the part type, and never carried the skid sequence or the skid total. It now
+  copies every column the history row holds, so a reprinted row matches its source value for value.
+- **A receipt from before markings existed reprinted unmarked.** The insert copies the two marking
+  columns like any other value, and a history row written before the feature carries none. After a row
+  is queued, `Service_Reprint_Receiving` now resolves the marking recorded for its lot number and
+  supplier and writes it onto the queued row. The history row is only read, never changed.
+- **The marking only appears for parts still on the list.** The push is gated on the enabled-part list
+  and on the system-wide switch, the same gate the receiving save path uses, so a part taken off the
+  list prints, and shows in the reprint grid, without a lot marking. A part on the list whose lot has
+  no marking yet is given one, and a row that already carries a marking keeps it — a marking is copied
+  verbatim and never recomputed.
+
+**Tests.** `Service_ReprintTests` gained five cases: the queued row is given the lot's marking when
+the history row carries none, a marking already on the row is not replaced, a part off the enabled list
+gets no marking, a row with no lot number stays unmarked, and an already-queued row writes nothing.
+`ViewModel_Reprint_ReceivingPrintTests` gained two cases pinning that the grid hides the marking for a
+part off the enabled list and keeps it for a part on it.
