@@ -2,13 +2,12 @@
 [DOC-META-START]
 - File Name: README.md
 - Description: Map of active AI customization surfaces under .github (instructions, prompts, agents, archive) and maintenance rules.
-- Last Updated: 2026-08-28
+- Last Updated: 2026-12-13
 - Quick TOC:
-  - Line 16-19: # AI Customization Map
-  - Line 20-28: ## Active Surfaces
-  - Line 29-42: ## Taxonomy
-  - Line 43-49: ## Maintenance Rules
-  - Line 50-53: ## Historical Snapshot
+  - Line 16-18: # AI Customization Map
+  - Line 20-35: ## Active Surfaces
+  - Line 37-49: ## Taxonomy
+  - Line 51-59: ## Maintenance Rules
 - Critical Notes: Keep archive content out of search and active instruction discovery.
 [DOC-META-END]
 -->
@@ -20,7 +19,9 @@ This directory contains the active AI customization surfaces for the repository.
 ## Active Surfaces
 
 - `copilot-instructions.md` — repository-wide rules and non-negotiable constraints
-- `instructions/` — categorized custom instruction files
+- `instructions/` — repository **facts** only. Portable conventions live at user scope
+  (`%USERPROFILE%\.copilot\instructions\`, named `{Platform}_{Convention}`) and are recorded in
+  `conventions-manifest.json`; see `instructions/README.md` for the split
 - `prompts/` — generated `agent:` selectors only: `speckit.*.prompt.md` from
   `specify integration upgrade copilot` and `csharp-xaml-graph.*.prompt.md` from the C#/XAML graph
   extension. Hand-authored workflows live in `Skills/`
@@ -34,14 +35,13 @@ This directory contains the active AI customization surfaces for the repository.
 
 ## Taxonomy
 
-- `instructions/architecture/` — MVVM, DAO, CQRS, dialogs, converters, settings
-- `instructions/database/` — SQL Server and MySQL query rules
-- `instructions/documentation/` — spec, markdown, doc-maintenance, doc-update rules
-- `instructions/languages/` — language-specific guidance
+- `instructions/architecture/` — MVVM, DAO, CQRS, dialogs, converters, and the XAML design system
+- `instructions/database/` — Infor Visual references and the MySQL stored-procedure rules
+- `instructions/documentation/` — spec slices and module doc upkeep
+- `instructions/languages/` — C# as this solution writes it
 - `instructions/quality/` — review, performance, security, style, comments
-- `instructions/testing/` — test-writing and validation strategy
-- `instructions/tooling/` — MCP, WinApp, Serena, skill authoring
-- `instructions/workflow/` — prompts, research, process, and workflow coordination
+- `instructions/tooling/` — MCP, Serena, skill authoring
+- `instructions/workflow/` — writing instruction files
 - `prompts/` — flat and generated only. Every `speckit.*.prompt.md` is written by the specify CLI
   and every `csharp-xaml-graph.*.prompt.md` by the C#/XAML graph extension, so a hand edit is lost
   on the next update. The categorized prompt folders that used to sit here were migrated to
@@ -50,6 +50,9 @@ This directory contains the active AI customization surfaces for the repository.
 ## Maintenance Rules
 
 - Prefer one authoritative file per topic.
+- A portable convention belongs at user scope. This directory holds facts about this repository;
+  promoting a file out of `instructions/` is a move, so delete the repository copy in the same change
+  and record it in `conventions-manifest.json`.
 - If a file becomes historical, delete it or replace it with a smaller active file; this repository
   keeps no archive folder, so anything left here is treated as active guidance.
 - If you move prompt or instruction files, update path references and the relevant README.

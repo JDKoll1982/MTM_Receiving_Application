@@ -7,23 +7,23 @@
   - Line 31-33: # MTM Receiving Application Instructions
   - Line 35-40: ## Reply Style
   - Line 42-47: ## Directive Priority
-  - Line 49-54: ## Read Order
-  - Line 56-70: ## Non-Negotiables
-  - Line 72-94: ## Convention Guardrails
-  - Line 96-103: ## Major Assumptions
-  - Line 105-112: ## Required Workflow
-  - Line 114-130: ## Problems Panel
-  - Line 132-138: ## Ask User Before
-  - Line 140-144: ## Validation
-  - Line 146-150: ## Key Architecture Rules
-  - Line 152-159: ## Database Rules
-  - Line 161-172: ## Testing Rules
-  - Line 174-188: ## Module Map
-  - Line 190-199: ## Quick Debug Checklist
-  - Line 201-203: ## Docs Maintenance
-  - Line 205-212: ## Build/Test Commands
-  - Line 214-217: ## Environment Notes
-  - Line 219-229: ## Azure Notes
+  - Line 49-60: ## Read Order
+  - Line 62-76: ## Non-Negotiables
+  - Line 78-100: ## Convention Guardrails
+  - Line 102-109: ## Major Assumptions
+  - Line 111-118: ## Required Workflow
+  - Line 120-136: ## Problems Panel
+  - Line 138-144: ## Ask User Before
+  - Line 146-150: ## Validation
+  - Line 152-156: ## Key Architecture Rules
+  - Line 158-165: ## Database Rules
+  - Line 167-178: ## Testing Rules
+  - Line 180-194: ## Module Map
+  - Line 196-205: ## Quick Debug Checklist
+  - Line 207-209: ## Docs Maintenance
+  - Line 211-218: ## Build/Test Commands
+  - Line 220-223: ## Environment Notes
+  - Line 225-235: ## Azure Notes
 - Critical Notes: Non-negotiable rules apply to all modules; nine convention rules are guarded by ConventionGuardTests; every file you open must have its Problems findings cleared, task-related or not.
 [DOC-META-END]
 -->
@@ -52,6 +52,12 @@ Repository-wide source of truth for coding agents.
 2. .github/README.md
 3. This file
 4. Only the smallest matching file under .github/instructions/
+
+Portable conventions — language rules, testing strategy, documentation style, review and security
+guidance — are **not** in this repository. They live at user scope, in
+`%USERPROFILE%\.copilot\instructions\`, named `{Platform}_{Convention}` and loaded automatically in
+every repository. `conventions-manifest.json` beside that folder records what came from where. What
+stays under `.github/instructions/` is facts: this module map, this schema, this design system.
 
 ## Non-Negotiables
 
