@@ -23,7 +23,8 @@ internal static class TestSupport_BatchEditViewModelFactory
         bool fuzzyMatch,
         bool locationExists,
         bool lookupFails,
-        Task<Model_Dao_Result<Model_InforVisualPart?>>? pendingPartLookup
+        Task<Model_Dao_Result<Model_InforVisualPart?>>? pendingPartLookup,
+        bool locationLookupFails = false
     )
     {
         var inforVisual = new Mock<IService_InforVisual>();
@@ -68,7 +69,11 @@ internal static class TestSupport_BatchEditViewModelFactory
             .Setup(service =>
                 service.LocationExistsAsync(It.IsAny<string>(), It.IsAny<string>())
             )
-            .ReturnsAsync(Model_Dao_Result_Factory.Success(locationExists));
+            .ReturnsAsync(
+                locationLookupFails
+                    ? Model_Dao_Result_Factory.Failure<bool>("location lookup unavailable")
+                    : Model_Dao_Result_Factory.Success(locationExists)
+            );
 
         return inforVisual.Object;
     }
@@ -115,13 +120,22 @@ internal static class TestSupport_BatchEditViewModelFactory
         bool restrictedPart = false,
         bool locationExists = true,
         bool lookupFails = false,
-        Task<Model_Dao_Result<Model_InforVisualPart?>>? pendingPartLookup = null
+        Task<Model_Dao_Result<Model_InforVisualPart?>>? pendingPartLookup = null,
+        bool locationLookupFails = false,
+        Enum_DataSourceType sourceMode = Enum_DataSourceType.Memory
     )
     {
         return new ViewModel_Receiving_BatchEdit(
             rows,
-            Enum_DataSourceType.Memory,
-            CreateInforVisual(exactPartMatch, fuzzyMatch, locationExists, lookupFails, pendingPartLookup),
+            sourceMode,
+            CreateInforVisual(
+                exactPartMatch,
+                fuzzyMatch,
+                locationExists,
+                lookupFails,
+                pendingPartLookup,
+                locationLookupFails
+            ),
             CreateQualityHold(restrictedPart),
             CreateSettings(),
             new Mock<IService_ErrorHandler>().Object,

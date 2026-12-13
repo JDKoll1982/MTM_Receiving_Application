@@ -139,6 +139,33 @@ public sealed class Service_ReceivingBatchReportTests
     }
 
     [Fact]
+    public void Build_ShouldSayDoesNotBalanceOver_WhenTheSelectionExceedsTheExpectedTotal()
+    {
+        var batch = Batch(DateTime.UtcNow);
+        batch.SelectedTotal = 154600m;
+        batch.Variance = 60m;
+
+        var document = new Service_ReceivingBatchReport().Build(batch, Skids(), 25m);
+
+        Texts(document)
+            .Should()
+            .Contain(text =>
+                text.StartsWith(
+                    ReceivingSettingsDefaults.StringDefaults[
+                        ReceivingSettingsKeys.BatchEdit.UiTextKeys.DoesNotBalance
+                    ],
+                    StringComparison.Ordinal
+                )
+                && text.Contains(
+                    ReceivingSettingsDefaults.StringDefaults[
+                        ReceivingSettingsKeys.BatchEdit.UiTextKeys.Over
+                    ],
+                    StringComparison.Ordinal
+                )
+            );
+    }
+
+    [Fact]
     public void Build_ShouldCarryStoredTextAsData_WhenAHeatLotContainsMarkup()
     {
         var skids = Skids();

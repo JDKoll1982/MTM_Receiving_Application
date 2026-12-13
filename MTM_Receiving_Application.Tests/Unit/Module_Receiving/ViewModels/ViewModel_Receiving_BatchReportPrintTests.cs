@@ -8,6 +8,7 @@ using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Models;
+using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
@@ -150,6 +151,56 @@ public sealed class ViewModel_Receiving_BatchReportPrintTests
         seen.Should().BeEmpty();
     }
 
+    [Fact]
+    public void Labels_ShouldComeFromTheSettingsDefaults_WhenTheDialogIsBuilt()
+    {
+        var viewModel = Create();
+
+        viewModel.DialogTitle.Should().Be(Default(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportTitle));
+        viewModel.PrintText.Should().Be(Default(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportPrint));
+        viewModel
+            .SaveAsPdfText.Should()
+            .Be(Default(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportSaveAsPdf));
+        viewModel.RetryText.Should().Be(Default(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportRetry));
+        viewModel.CloseText.Should().Be(Default(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportClose));
+    }
+
+    [Fact]
+    public void Build_ShouldReportTheFailureAndOfferTheRetry_WhenTheBatchCannotBeDescribed()
+    {
+        // A stale selection hands the dialog a row that is no longer a load, and the builder throws.
+        var viewModel = Create(skids: new List<Model_ReceivingLoad> { null! });
+
+        viewModel.Build();
+
+        viewModel.Document.Should().BeNull("an empty report is worse than a stated failure");
+        viewModel.HasError.Should().BeTrue();
+        viewModel
+            .ErrorMessage.Should()
+            .Be(Default(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportBuildFailed));
+        viewModel.RetryCommand.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void StatusMessages_ShouldComeFromTheSettingsDefaults_WhenAPdfOrPrintStepFails()
+    {
+        var viewModel = Create();
+
+        viewModel.NotePdfFailed();
+
+        viewModel
+            .StatusMessage.Should()
+            .Be(Default(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportPdfFailed));
+
+        viewModel.NotePrintFailed();
+
+        viewModel
+            .StatusMessage.Should()
+            .Be(Default(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportPrintFailed));
+    }
+
+    private static string Default(string key) => ReceivingSettingsDefaults.StringDefaults[key];
+
     private static HashSet<string> HtmlFilesInTemp() =>
         Directory
             .EnumerateFiles(Path.GetTempPath(), "*.html", SearchOption.TopDirectoryOnly)
@@ -157,7 +208,8 @@ public sealed class ViewModel_Receiving_BatchReportPrintTests
 
     private static ViewModel_Receiving_BatchReport Create(
         Mock<IService_SharedPrintPreviewLauncher>? launcher = null,
-        Mock<IService_SharedPrintPdf>? pdf = null
+        Mock<IService_SharedPrintPdf>? pdf = null,
+        IReadOnlyList<Model_ReceivingLoad>? skids = null
     )
     {
         if (launcher is null)
@@ -168,9 +220,9 @@ public sealed class ViewModel_Receiving_BatchReportPrintTests
                 .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
         }
 
-        var skids = new List<Model_ReceivingLoad>
+        skids ??= new List<Model_ReceivingLoad>
         {
-            new()
+            new Model_ReceivingLoad
             {
                 LoadID = Guid.NewGuid(),
                 InitialLocation = "TEST-LOC-1",

@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Models;
+using MTM_Receiving_Application.Module_Receiving.Settings;
 using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
@@ -167,6 +169,96 @@ public sealed class ViewModel_Receiving_BatchEditValidationTests
 
         viewModel.HasLookupError.Should().BeFalse("the late answer belongs to a batch that changed");
         viewModel.Findings.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ValidateAsync_ShouldBlockWithTheHeaderName_WhenANumberFieldHoldsText()
+    {
+        var viewModel = TestSupport_BatchEditViewModelFactory.Create(
+            TestSupport_BatchEditViewModelFactory.Rows()
+        );
+        var weightField = viewModel.Fields.Single(field =>
+            field.FieldKey == Enum_ReceivingBatchFieldKey.WeightQuantity
+        );
+        weightField.IsOverridden = true;
+        weightField.NewValueText = "forty-five thousand";
+
+        await viewModel.ValidateAsync();
+
+        viewModel.Findings.Should().Contain(finding =>
+            finding.Severity == Enum_ReceivingBatchSeverity.Block
+            && finding.FieldKey == Enum_ReceivingBatchFieldKey.WeightQuantity
+            && finding.Message
+                == string.Format(
+                    CultureInfo.CurrentCulture,
+                    ReceivingSettingsDefaults.StringDefaults[
+                        ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNumberRequired
+                    ],
+                    weightField.Header
+                )
+        );
+        viewModel.CanApply.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ValidateAsync_ShouldBlock_WhenTheLocationLookupCannotBeReached()
+    {
+        var viewModel = TestSupport_BatchEditViewModelFactory.Create(
+            TestSupport_BatchEditViewModelFactory.Rows(),
+            locationLookupFails: true
+        );
+        OverrideLocation(viewModel, "V-F1-02");
+
+        await viewModel.ValidateAsync();
+
+        viewModel.HasLookupError.Should().BeTrue();
+        viewModel.Findings.Should().Contain(finding =>
+            finding.Severity == Enum_ReceivingBatchSeverity.Block
+            && finding.FieldKey == Enum_ReceivingBatchFieldKey.Location
+            && finding.Message
+                == ReceivingSettingsDefaults.StringDefaults[
+                    ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLookupUnavailable
+                ]
+        );
+        viewModel.CanApply.Should().BeFalse("a location nobody could look up never counts as valid");
+    }
+
+    [Fact]
+    public async Task ValidateAsync_ShouldBlock_WhenTheLocationHasNoExactMatch()
+    {
+        var viewModel = TestSupport_BatchEditViewModelFactory.Create(
+            TestSupport_BatchEditViewModelFactory.Rows(),
+            locationExists: false
+        );
+        OverrideLocation(viewModel, "V-ZZ-99");
+
+        await viewModel.ValidateAsync();
+
+        viewModel.Findings.Should().Contain(finding =>
+            finding.Severity == Enum_ReceivingBatchSeverity.Block
+            && finding.FieldKey == Enum_ReceivingBatchFieldKey.Location
+            && finding.Message
+                == string.Format(
+                    CultureInfo.CurrentCulture,
+                    ReceivingSettingsDefaults.StringDefaults[
+                        ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingLocationNoExactMatch
+                    ],
+                    "V-ZZ-99"
+                )
+        );
+        viewModel.CanApply.Should().BeFalse();
+    }
+
+    private static void OverrideLocation(
+        MTM_Receiving_Application.Module_Receiving.ViewModels.ViewModel_Receiving_BatchEdit viewModel,
+        string location
+    )
+    {
+        var field = viewModel.Fields.Single(candidate =>
+            candidate.FieldKey == Enum_ReceivingBatchFieldKey.Location
+        );
+        field.IsOverridden = true;
+        field.NewValueText = location;
     }
 
     private static void OverridePart(
