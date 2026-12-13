@@ -84,8 +84,6 @@ public sealed partial class View_Receiving_Workflow : Page
         ArgumentNullException.ThrowIfNull(reviewView);
 
         ViewModel = viewModel;
-        ArgumentNullException.ThrowIfNull(helpService);
-        ArgumentNullException.ThrowIfNull(focusService);
         _adaptiveLayout = adaptiveLayout;
         _workflowService = workflowService;
         _receivingShortcuts = receivingShortcuts;
