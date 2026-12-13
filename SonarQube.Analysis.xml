@@ -11,10 +11,15 @@
   the server (Project > Administration > General Settings > Analysis Scope) so the UI shows the same
   scope; keep the two in step when this list changes.
 
-  To analyse a directory that is excluded here, delete or narrow its entry.
+  Coverage exclusions are separate from analysis: `sonar.coverage.exclusions` keeps the XAML
+  code-behind out of the coverage percentage while it stays analysed for issues. A `*.xaml.cs` file is
+  a screen, dialog or control whose behaviour only exists when the window is on screen, so no unit
+  test can execute it and counting it measures the UI toolkit rather than the application. The logic
+  behind those screens - view models, services, models and helpers - remains in the coverage number.
 -->
 <SonarQubeAnalysisProperties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                              xmlns:xsd="http://www.w3.org/2001/XMLSchema"
                              xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
   <Property Name="sonar.exclusions">docs/**,.specify/**,.github/**,.serena/**,.sonarlint/**,.sonarqube/**,.vscode/**,.playwright-mcp/**,specs/**,Database/**,tools/**,MTM_Database_Deployment/**,artifacts/**,logs/**,node_modules/**,**/bin/**,**/obj/**,**/*.binlog,**/*.html,SonarQube.Analysis.xml</Property>
+  <Property Name="sonar.coverage.exclusions">**/*.xaml.cs</Property>
 </SonarQubeAnalysisProperties>
