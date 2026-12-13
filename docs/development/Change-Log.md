@@ -2,23 +2,43 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
-- Last Updated: 2026-12-12
+- Last Updated: 2026-12-13
 - Quick TOC:
-  - Line 22-51: ## 2026-12-12 - New-code coverage clears the gate, module by module
-  - Line 53-66: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
-  - Line 68-90: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
-  - Line 92-109: ## 2026-12-10 - Developer toolchain audit
-  - Line 111-119: ## 2026-12-10 - The shell hands every print to one preview
-  - Line 121-133: ## 2026-12-01 - Private field naming
-  - Line 135-139: ## 2026-12-01 - File-scoped namespaces
-  - Line 141-145: ## 2026-12-01 - Test method names
-  - Line 147-153: ## 2026-12-01 - Type ramp
-  - Line 155-161: ## 2026-12-01 - Spacing scale
-  - Line 163-169: ## 2026-12-01 - Theme resources for colours
+  - Line 23-40: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
+  - Line 42-71: ## 2026-12-12 - New-code coverage clears the gate, module by module
+  - Line 73-86: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+  - Line 88-110: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+  - Line 112-129: ## 2026-12-10 - Developer toolchain audit
+  - Line 131-139: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 141-153: ## 2026-12-01 - Private field naming
+  - Line 155-159: ## 2026-12-01 - File-scoped namespaces
+  - Line 161-165: ## 2026-12-01 - Test method names
+  - Line 167-173: ## 2026-12-01 - Type ramp
+  - Line 175-181: ## 2026-12-01 - Spacing scale
+  - Line 183-189: ## 2026-12-01 - Theme resources for colours
 [DOC-META-END]
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
+
+- The module stood at 47.7% and is now 60.1%. What is left is a DAO that needs a database, the WinUI views,
+  and the part of the report builder that creates brushes on the UI thread.
+- `Model_ReportingPreviewModuleCard` 57.3% → 75.4%: every numeric and every date sort key now has a
+  data-driven ascending/descending test, and the display state (`ShowsSummaryTable`, the two visibility
+  properties, `RecordCount`, `HasDetailSectionNote`), `SetAllColumnsIncluded`, `ResetOptionsToDefaults` and
+  the sort-direction radio properties are asserted.
+- `Service_ReportingSettings` 0% → 98.1%: what it reads back, the fallbacks for a stored value that cannot be
+  parsed, the short-circuit when the first write fails, the serialised module preferences, and the PDF folder
+  being trimmed or rejected.
+- `Service_Reporting.NormalizePONumber` gained a theory over every stored PO shape: bare digits, padded
+  digits, an existing `PO-` prefix, a lettered part number, and "Customer Supplied".
+- `ViewModel_Reporting_Main` 52.2% → 60.6%: the availability command's success, nothing-recorded and
+  unreachable paths; the report command's load-failure, totals-failure and nothing-ticked paths; and the
+  row-display-mode flags.
+- The report command's happy path stays out of unit tests on purpose: building a preview card creates a
+  `SolidColorBrush`, which needs the UI thread, so that path belongs to the WinUI surface.
 
 ## 2026-12-12 - New-code coverage clears the gate, module by module
 
