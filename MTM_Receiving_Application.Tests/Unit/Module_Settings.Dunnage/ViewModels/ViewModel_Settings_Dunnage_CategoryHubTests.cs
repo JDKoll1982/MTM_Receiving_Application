@@ -13,21 +13,7 @@ public sealed class ViewModel_Settings_Dunnage_CategoryHubTests
     [Fact]
     public void Steps_ShouldOfferSixTitlesIncludingLabelFiles_AndEachTitleShouldResolveThePageItNames()
     {
-        var pagination = new Mock<IService_SettingsPagination>();
-        pagination
-            .Setup(service => service.GetTotalPages(It.IsAny<int>()))
-            .Returns<int>(count => count == 0 ? 0 : 1);
-        pagination.Setup(service => service.ShouldShowPagination(It.IsAny<int>())).Returns(false);
-        pagination
-            .Setup(service => service.GetPageIndices(It.IsAny<int>(), It.IsAny<int>()))
-            .Returns<int, int>((count, _) => Enumerable.Range(0, count).ToArray());
-
-        var viewModel = new ViewModel_Settings_Dunnage_CategoryHub(
-            pagination.Object,
-            new Mock<IService_ErrorHandler>().Object,
-            new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_Notification>().Object
-        );
+        var viewModel = CreateViewModel();
 
         viewModel
             .Steps.Select(step => step.Title)
@@ -54,5 +40,46 @@ public sealed class ViewModel_Settings_Dunnage_CategoryHubTests
 
         var labelFiles = viewModel.Steps.Single(step => step.Title == "Label Files");
         labelFiles.ViewType.Should().Be(typeof(View_Settings_Dunnage_LabelPaths));
+    }
+
+    [Fact]
+    public void FooterActions_ShouldLeaveTheHubUnchanged_WhenEachFooterButtonIsPressed()
+    {
+        var viewModel = CreateViewModel();
+        var titles = viewModel.Steps.Select(step => step.Title).ToList();
+
+        var act = () =>
+        {
+            viewModel.Save();
+            viewModel.Reset();
+            viewModel.Cancel();
+            viewModel.Back();
+            viewModel.Next();
+        };
+
+        act.Should().NotThrow("every step page owns its own fields, so a hub footer press is a no-op");
+        viewModel.NavigationTitle.Should().Be("Non-Inventoried Labels Settings");
+        viewModel.CurrentStepTitle.Should().Be("Non-Inventoried Labels Settings");
+        viewModel.CurrentButtonPage.Should().Be(1);
+        viewModel.Steps.Select(step => step.Title).Should().Equal(titles);
+    }
+
+    private static ViewModel_Settings_Dunnage_CategoryHub CreateViewModel()
+    {
+        var pagination = new Mock<IService_SettingsPagination>();
+        pagination
+            .Setup(service => service.GetTotalPages(It.IsAny<int>()))
+            .Returns<int>(count => count == 0 ? 0 : 1);
+        pagination.Setup(service => service.ShouldShowPagination(It.IsAny<int>())).Returns(false);
+        pagination
+            .Setup(service => service.GetPageIndices(It.IsAny<int>(), It.IsAny<int>()))
+            .Returns<int, int>((count, _) => Enumerable.Range(0, count).ToArray());
+
+        return new ViewModel_Settings_Dunnage_CategoryHub(
+            pagination.Object,
+            new Mock<IService_ErrorHandler>().Object,
+            new Mock<IService_LoggingUtility>().Object,
+            new Mock<IService_Notification>().Object
+        );
     }
 }

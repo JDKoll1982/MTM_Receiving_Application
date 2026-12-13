@@ -30,6 +30,28 @@ public sealed class ViewModel_Settings_Volvo_NavigationHubTests
         labelFiles.ViewType.Should().Be(typeof(View_Settings_Volvo_LabelPaths));
     }
 
+    [Fact]
+    public void FooterActions_ShouldLeaveTheHubUnchanged_WhenEachFooterButtonIsPressed()
+    {
+        var viewModel = CreateViewModel();
+        var titles = viewModel.Steps.Select(step => step.Title).ToList();
+
+        var act = () =>
+        {
+            viewModel.Save();
+            viewModel.Reset();
+            viewModel.Cancel();
+            viewModel.Back();
+            viewModel.Next();
+        };
+
+        act.Should().NotThrow("every step page owns its own fields, so a hub footer press is a no-op");
+        viewModel.NavigationTitle.Should().Be("Volvo Settings");
+        viewModel.CurrentStepTitle.Should().Be("Volvo Settings");
+        viewModel.CurrentButtonPage.Should().Be(1);
+        viewModel.Steps.Select(step => step.Title).Should().Equal(titles);
+    }
+
     private static ViewModel_Settings_Volvo_NavigationHub CreateViewModel()
     {
         var pagination = new Mock<IService_SettingsPagination>();
