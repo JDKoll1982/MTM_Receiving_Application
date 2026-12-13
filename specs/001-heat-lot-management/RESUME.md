@@ -18,6 +18,10 @@ Nothing is outstanding. Stories 8 and 9 closed on 2026-12-12:
   queued. The push is gated on the enabled-part list and the system-wide switch, so a part taken off
   the list prints, and shows in the reprint grid, without a lot marking.
 - The SQL object catalog was regenerated with PowerShell 7 and now counts 291 entries.
+- Story 9 was verified end to end on the local `mtm_receiving_application_test` schema: the reprint copy
+  matched its history row value for value, the marking was written onto the queued row only, the history
+  row stayed unchanged, a second queue was refused, and the disabled-part gate refused the lot. All
+  `TEST-` rows were removed afterwards.
 
 The sections below are kept as a record of the blockers and the environment traps that cost time.
 Read them before touching this feature again; the two named tasks are done, not pending.

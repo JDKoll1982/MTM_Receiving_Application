@@ -870,3 +870,15 @@ the history row carries none, a marking already on the row is not replaced, a pa
 gets no marking, a row with no lot number stays unmarked, and an already-queued row writes nothing.
 `ViewModel_Reprint_ReceivingPrintTests` gained two cases pinning that the grid hides the marking for a
 part off the enabled list and keeps it for a part on it.
+
+**Verified against the test schema (2026-12-12).** On `mtm_receiving_application_test` a `TEST-` history
+row (quantity 7, weight 99.50, part type `COIL`, skid 2 of 5, no marking) was queued through
+`sp_Receiving_LabelData_InsertFromHistory` and read back: one queued row, weight **99.50** rather than the
+quantity, part type `COIL`, skid sequence 2, skid total 5, `is_reprint = 1`, and no marking copied from
+history. `sp_Receiving_LabelData_SetMarking` then wrote the lot's ⭕ BLUE onto the queued row while the
+history row stayed unmarked and unchanged, and `sp_Receiving_HeatLotKeys_GetAll` reported the lot with
+`row_count` 1 and its last line date. Queuing the same history row a second time was refused with
+`ERROR 1644 (45000) This history record is already queued for reprint.` Disabling the part made
+`sp_Receiving_UnmarkedLotMarkings_Apply` refuse the lot with "That part number is not on the enabled
+list, so its lots are not marked", which is the same enabled list the application gate reads. Every
+`TEST-` row was deleted afterwards and all four tables were confirmed at zero residue.
