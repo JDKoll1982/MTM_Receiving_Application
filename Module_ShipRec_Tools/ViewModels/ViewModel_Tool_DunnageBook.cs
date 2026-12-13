@@ -30,30 +30,30 @@ public partial class ViewModel_Tool_DunnageBook : ViewModel_Shared_Base
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasGroups))]
     [NotifyPropertyChangedFor(nameof(FilteredEntryCount))]
-    private ObservableCollection<Model_Tool_DunnageBook_TypeGroup> _filteredGroups = [];
+    public partial ObservableCollection<Model_Tool_DunnageBook_TypeGroup> FilteredGroups { get; set; } = [];
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _selectedTypeFilter = AllTypesFilter;
+    public partial string SelectedTypeFilter { get; set; } = AllTypesFilter;
 
     [ObservableProperty]
-    private ObservableCollection<string> _typeFilterOptions = [AllTypesFilter];
+    public partial ObservableCollection<string> TypeFilterOptions { get; set; } = [AllTypesFilter];
 
     [ObservableProperty]
-    private string _coverTitle = Model_Tool_DunnageBook_Config.DefaultCoverTitle;
+    public partial string CoverTitle { get; set; } = Model_Tool_DunnageBook_Config.DefaultCoverTitle;
 
     [ObservableProperty]
-    private bool _includeCoverPage = true;
+    public partial bool IncludeCoverPage { get; set; } = true;
 
     [ObservableProperty]
-    private bool _includeTableOfContents = true;
+    public partial bool IncludeTableOfContents { get; set; } = true;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelection))]
     [NotifyPropertyChangedFor(nameof(SelectionSummary))]
-    private int _selectedCount;
+    public partial int SelectedCount { get; set; }
 
     public bool HasGroups => FilteredGroups.Count > 0;
 

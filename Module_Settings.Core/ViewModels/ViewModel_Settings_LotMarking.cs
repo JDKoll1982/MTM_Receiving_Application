@@ -32,7 +32,7 @@ public sealed partial class Model_Settings_LotMarkingPaletteOption : ObservableO
     public string DisplayName { get; init; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isEnabled;
+    public partial bool IsEnabled { get; set; }
 }
 
 /// <summary>
@@ -59,21 +59,21 @@ public sealed partial class ViewModel_Settings_LotMarking : ViewModel_Shared_Bas
         Enum.GetNames<Enum_LotMarkingCollisionPolicy>();
 
     [ObservableProperty]
-    private bool _isFeatureEnabled = true;
+    public partial bool IsFeatureEnabled { get; set; } = true;
 
     [ObservableProperty]
-    private string _collisionPolicy = nameof(Enum_LotMarkingCollisionPolicy.Probe);
+    public partial string CollisionPolicy { get; set; } = nameof(Enum_LotMarkingCollisionPolicy.Probe);
 
     [ObservableProperty]
-    private bool _isShapeFirst = true;
+    public partial bool IsShapeFirst { get; set; } = true;
 
     [ObservableProperty]
-    private string _partSearchText = string.Empty;
+    public partial string PartSearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRemovePart))]
     [NotifyPropertyChangedFor(nameof(CanReEnablePart))]
-    private Model_Tool_LotMarkingScope? _selectedPart;
+    public partial Model_Tool_LotMarkingScope? SelectedPart { get; set; }
 
     public bool CanRemovePart => SelectedPart is { IsEnabled: true } && !IsBusy;
 

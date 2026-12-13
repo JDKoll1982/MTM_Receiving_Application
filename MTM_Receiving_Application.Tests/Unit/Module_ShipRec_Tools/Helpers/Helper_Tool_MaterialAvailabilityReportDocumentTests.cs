@@ -18,7 +18,7 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
     public void PartDossier_ShouldStateTheNetPositionWithItsSign_WhenThePartIsShort()
     {
         var document = Helper_Tool_MaterialAvailabilityPartDossier.BuildDocument(
-            [ShortPart()],
+            (Model_Tool_MaterialAvailabilityCard[])[ShortPart()],
             "Location",
             "TEST-LOC-1",
             "002",
@@ -38,7 +38,7 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
     public void PartDossier_ShouldTotalEachTable_WhenThePartHasRows()
     {
         var document = Helper_Tool_MaterialAvailabilityPartDossier.BuildDocument(
-            [ShortPart()],
+            (Model_Tool_MaterialAvailabilityCard[])[ShortPart()],
             "Location",
             "TEST-LOC-1",
             "002",
@@ -54,7 +54,7 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
     public void PartDossier_ShouldStandInForAnEmptyList_WhenThePartHasNothingToShow()
     {
         var document = Helper_Tool_MaterialAvailabilityPartDossier.BuildDocument(
-            [BarePart()],
+            (Model_Tool_MaterialAvailabilityCard[])[BarePart()],
             "Location",
             "TEST-LOC-1",
             "002",
@@ -71,7 +71,7 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
     public void TransactionSheet_ShouldReadInPortrait_WhenTheSheetLeavesSixWriteInLines()
     {
         var document = Helper_Tool_MaterialAvailabilityTransactionSheet.BuildDocument(
-            [ShortPart()],
+            (Model_Tool_MaterialAvailabilityCard[])[ShortPart()],
             "RECV",
             null,
             "12/10/2026"

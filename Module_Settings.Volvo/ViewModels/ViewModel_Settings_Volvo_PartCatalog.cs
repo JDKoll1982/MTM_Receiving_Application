@@ -26,19 +26,19 @@ public partial class ViewModel_Settings_Volvo_PartCatalog : ViewModel_Shared_Bas
     private readonly IService_Window _windowService;
 
     [ObservableProperty]
-    private ObservableCollection<Model_VolvoPart> _parts = new();
+    public partial ObservableCollection<Model_VolvoPart> Parts { get; set; } = new();
 
     [ObservableProperty]
-    private Model_VolvoPart? _selectedPart;
+    public partial Model_VolvoPart? SelectedPart { get; set; }
 
     [ObservableProperty]
-    private bool _showInactive;
+    public partial bool ShowInactive { get; set; }
 
     [ObservableProperty]
-    private int _totalPartsCount;
+    public partial int TotalPartsCount { get; set; }
 
     [ObservableProperty]
-    private int _activePartsCount;
+    public partial int ActivePartsCount { get; set; }
 
     public ViewModel_Settings_Volvo_PartCatalog(
         IMediator mediator,

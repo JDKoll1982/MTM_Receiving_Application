@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -49,56 +49,56 @@ public partial class ViewModel_Receiving_ManualEntry
         };
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReceivingLoad> _loads;
+    public partial ObservableCollection<Model_ReceivingLoad> Loads { get; set; }
 
     [ObservableProperty]
-    private Model_ReceivingLoad? _selectedLoad;
+    public partial Model_ReceivingLoad? SelectedLoad { get; set; }
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
-    private string _manualEntryAddRowText = "Add Row";
+    public partial string ManualEntryAddRowText { get; set; } = "Add Row";
 
     [ObservableProperty]
-    private string _manualEntryAddMultipleText = "Add Multiple";
+    public partial string ManualEntryAddMultipleText { get; set; } = "Add Multiple";
 
     [ObservableProperty]
-    private string _manualEntryRemoveRowText = "Remove Row";
+    public partial string ManualEntryRemoveRowText { get; set; } = "Remove Row";
 
     [ObservableProperty]
-    private string _manualEntryAutoFillText = "Auto-Fill";
+    public partial string ManualEntryAutoFillText { get; set; } = "Auto-Fill";
 
     [ObservableProperty]
-    private string _manualEntrySaveAndFinishText = "Save & Finish";
+    public partial string ManualEntrySaveAndFinishText { get; set; } = "Save & Finish";
 
     [ObservableProperty]
-    private string _manualEntryColumnLoadNumberText = "Load #";
+    public partial string ManualEntryColumnLoadNumberText { get; set; } = "Load #";
 
     [ObservableProperty]
-    private string _manualEntryColumnPoNumberText = "PO #";
+    public partial string ManualEntryColumnPoNumberText { get; set; } = "PO #";
 
     [ObservableProperty]
-    private string _manualEntryColumnNonPoText = "Non-PO?";
+    public partial string ManualEntryColumnNonPoText { get; set; } = "Non-PO?";
 
     [ObservableProperty]
-    private string _manualEntryColumnPartIdText = "Part ID";
+    public partial string ManualEntryColumnPartIdText { get; set; } = "Part ID";
 
     [ObservableProperty]
-    private string _manualEntryColumnWeightQtyText = "Weight/Qty";
+    public partial string ManualEntryColumnWeightQtyText { get; set; } = "Weight/Qty";
 
     [ObservableProperty]
-    private string _manualEntryColumnHeatLotText = "Heat/Lot";
+    public partial string ManualEntryColumnHeatLotText { get; set; } = "Heat/Lot";
 
     [ObservableProperty]
-    private string _manualEntryColumnLocationText = "Location";
+    public partial string ManualEntryColumnLocationText { get; set; } = "Location";
 
     [ObservableProperty]
-    private string _manualEntryColumnPkgTypeText = "Pkg Type";
+    public partial string ManualEntryColumnPkgTypeText { get; set; } = "Pkg Type";
 
     [ObservableProperty]
-    private string _manualEntryColumnPkgsPerLoadText = "Pkgs/Load";
+    public partial string ManualEntryColumnPkgsPerLoadText { get; set; } = "Pkgs/Load";
 
     [ObservableProperty]
-    private string _manualEntryColumnWtPerPkgText = "UOM/Pkg";
+    public partial string ManualEntryColumnWtPerPkgText { get; set; } = "UOM/Pkg";
 
     public bool IsMockLocationMode => _validationService.UseMockLocationList;
 
@@ -135,10 +135,10 @@ public partial class ViewModel_Receiving_ManualEntry
         _helpService = helpService;
         _receivingSettings = receivingSettings;
         _viewModelRegistry = viewModelRegistry;
-        _loads = new ObservableCollection<Model_ReceivingLoad>(
+        Loads = new ObservableCollection<Model_ReceivingLoad>(
             _workflowService.CurrentSession.Loads
         );
-        _loads.CollectionChanged += Loads_CollectionChanged;
+        Loads.CollectionChanged += Loads_CollectionChanged;
         _workflowService.StepChanged += OnStepChanged;
         _viewModelRegistry.Register(this);
 
@@ -1569,8 +1569,7 @@ public partial class ViewModel_Receiving_ManualEntry
     }
 
     partial void OnLoadsChanging(
-        ObservableCollection<Model_ReceivingLoad>? oldValue,
-        ObservableCollection<Model_ReceivingLoad> newValue
+        ObservableCollection<Model_ReceivingLoad> oldValue,        ObservableCollection<Model_ReceivingLoad> newValue
     )
     {
         if (oldValue is null)
@@ -2033,7 +2032,7 @@ public partial class ViewModel_Receiving_ManualEntry
                 )
             )
             {
-                return [];
+                return (Model_SharedLookupPrefixPaddingRule[])[];
             }
 
             return Model_SharedLookupPrefixPaddingRule.ParseMany(
@@ -2044,7 +2043,7 @@ public partial class ViewModel_Receiving_ManualEntry
         }
         catch
         {
-            return [];
+            return (Model_SharedLookupPrefixPaddingRule[])[];
         }
     }
 }

@@ -95,7 +95,7 @@ public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
     [Fact]
     public async Task PrintAsync_ShouldRefuseToSendAndSayWhy_WhenNoPrinterIsInstalled()
     {
-        var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview(printers: []);
+        var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview(printers: (string[])[]);
         var sent = false;
 
         preview.SendJob = _ =>
@@ -119,7 +119,7 @@ public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
     public void Constructor_ShouldSayTheSavedPrinterIsGone_WhenTheMachineNoLongerListsIt()
     {
         var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview(
-            printers: ["Label A", "Label B"],
+            printers: (string[])["Label A", "Label B"],
             setup: new Model_PrintSetup { PrinterName = "Retired Printer", PaperName = "Letter" }
         );
 
@@ -134,7 +134,7 @@ public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
     public void Constructor_ShouldSayNothing_WhenTheSavedPrinterIsTheChosenOne()
     {
         var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview(
-            printers: ["Label A"],
+            printers: (string[])["Label A"],
             setup: new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" }
         );
 
@@ -155,7 +155,7 @@ public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
     public async Task Constructor_ShouldOpenWithPrintHeld_WhenTheLauncherSaysThePrinterIsWrong()
     {
         var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview(
-            printers: ["Label A", "Label B"],
+            printers: (string[])["Label A", "Label B"],
             printerRefusal: "The printer 'Receiving Printer' is not installed on this machine, so nothing was sent."
         );
 

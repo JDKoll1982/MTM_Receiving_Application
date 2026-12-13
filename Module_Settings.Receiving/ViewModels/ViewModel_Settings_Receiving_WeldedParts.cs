@@ -26,27 +26,27 @@ public sealed partial class ViewModel_Settings_Receiving_WeldedParts : ViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAdd))]
-    private string _newPartId = string.Empty;
+    public partial string NewPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFilteredEmpty))]
     [NotifyPropertyChangedFor(nameof(EmptyStateText))]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFilteredEmpty))]
     [NotifyPropertyChangedFor(nameof(EmptyStateText))]
     [NotifyPropertyChangedFor(nameof(TotalCountText))]
-    private ObservableCollection<Model_Settings_ReceivingWeldedPart> _weldedParts = [];
+    public partial ObservableCollection<Model_Settings_ReceivingWeldedPart> WeldedParts { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFilteredEmpty))]
     [NotifyPropertyChangedFor(nameof(EmptyStateText))]
-    private ObservableCollection<Model_Settings_ReceivingWeldedPart> _filteredParts = [];
+    public partial ObservableCollection<Model_Settings_ReceivingWeldedPart> FilteredParts { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanDeleteSelected))]
-    private Model_Settings_ReceivingWeldedPart? _selectedPart;
+    public partial Model_Settings_ReceivingWeldedPart? SelectedPart { get; set; }
 
     /// <summary>True when the Add box holds something to add.</summary>
     public bool CanAdd => !string.IsNullOrWhiteSpace(NewPartId);

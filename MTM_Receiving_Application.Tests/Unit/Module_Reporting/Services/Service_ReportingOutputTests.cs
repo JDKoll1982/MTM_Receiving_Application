@@ -42,7 +42,7 @@ public sealed class Service_ReportingOutputTests : IDisposable
         );
 
         var result = await service.WriteReportPdfAsync(
-            [CreateCard()],
+            (Model_ReportingPreviewModuleCard[])[CreateCard()],
             "End of Day Report for 11-24-2026",
             nestedFolder,
             "End of Day Report for 11-24-2026.pdf",
@@ -64,7 +64,7 @@ public sealed class Service_ReportingOutputTests : IDisposable
         var service = CreateService();
 
         var result = await service.WriteReportPdfAsync(
-            [CreateCard()],
+            (Model_ReportingPreviewModuleCard[])[CreateCard()],
             "End of Day Report",
             folderPath,
             "report.pdf",
@@ -82,7 +82,7 @@ public sealed class Service_ReportingOutputTests : IDisposable
         var service = CreateService();
 
         var result = await service.WriteReportPdfAsync(
-            [CreateCard()],
+            (Model_ReportingPreviewModuleCard[])[CreateCard()],
             "End of Day Report",
             _workingDirectory,
             " ",
@@ -106,7 +106,7 @@ public sealed class Service_ReportingOutputTests : IDisposable
         var service = CreateService();
 
         var result = await service.WriteReportPdfAsync(
-            [CreateCard()],
+            (Model_ReportingPreviewModuleCard[])[CreateCard()],
             "End of Day Report",
             unusableFolder,
             "report.pdf",

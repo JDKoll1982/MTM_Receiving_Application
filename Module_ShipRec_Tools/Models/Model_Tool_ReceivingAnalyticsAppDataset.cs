@@ -10,13 +10,13 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 public class Model_Tool_ReceivingAnalyticsAppDataset
 {
     /// <summary>Activity rows keyed by bucket date, unit, and category.</summary>
-    public IReadOnlyList<Model_Tool_ReceivingAnalyticsAppActivityRow> ActivityRows { get; set; } = [];
+    public IReadOnlyList<Model_Tool_ReceivingAnalyticsAppActivityRow> ActivityRows { get; set; } = (Model_Tool_ReceivingAnalyticsAppActivityRow[])[];
 
     /// <summary>On-time classification rows keyed by bucket date.</summary>
-    public IReadOnlyList<Model_Tool_ReceivingAnalyticsAppOnTimeRow> OnTimeRows { get; set; } = [];
+    public IReadOnlyList<Model_Tool_ReceivingAnalyticsAppOnTimeRow> OnTimeRows { get; set; } = (Model_Tool_ReceivingAnalyticsAppOnTimeRow[])[];
 
     /// <summary>Supplier totals keyed by supplier and unit.</summary>
-    public IReadOnlyList<Model_Tool_ReceivingAnalyticsAppSupplierRow> SupplierRows { get; set; } = [];
+    public IReadOnlyList<Model_Tool_ReceivingAnalyticsAppSupplierRow> SupplierRows { get; set; } = (Model_Tool_ReceivingAnalyticsAppSupplierRow[])[];
 
     /// <summary>Number of completed receipts with no load number.</summary>
     public int MissingLoadNumberCount { get; set; }

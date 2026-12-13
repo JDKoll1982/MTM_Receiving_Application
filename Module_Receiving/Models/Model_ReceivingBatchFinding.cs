@@ -20,14 +20,14 @@ public partial class Model_ReceivingBatchFinding : ObservableObject
     public string Message { get; init; } = string.Empty;
 
     /// <summary>The affected rows, named rather than counted.</summary>
-    public IReadOnlyList<string> AffectedLoadNumbers { get; init; } = [];
+    public IReadOnlyList<string> AffectedLoadNumbers { get; init; } = (string[])[];
 
     /// <summary>The affected rows as one operator-facing line, from settings. Empty when none apply.</summary>
     public string AffectedSkidsText { get; init; } = string.Empty;
 
     /// <summary>Set when the operator acknowledges this finding.</summary>
     [ObservableProperty]
-    private bool _isAcknowledged;
+    public partial bool IsAcknowledged { get; set; }
 
     /// <summary>Exactly one Block finding disables Apply.</summary>
     public bool IsBlocking => Severity == Enum_ReceivingBatchSeverity.Block;

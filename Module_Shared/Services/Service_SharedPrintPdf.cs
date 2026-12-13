@@ -141,7 +141,7 @@ public sealed class Service_SharedPrintPdf : IService_SharedPrintPdf
                 break;
 
             default:
-                DrawCells(container, item.Cells ?? []);
+                DrawCells(container, item.Cells ?? (Model_PrintTableCell[])[]);
                 break;
         }
     }

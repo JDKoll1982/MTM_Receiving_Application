@@ -21,7 +21,7 @@ public sealed class Service_LabelPrintingCancellationTests
         );
 
         var result = await harness.Service.PrintReceivingLabelsAsync(
-            [Service_LabelPrintingTests.SampleTag()],
+            (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_ReceivingLabelContent[])[Service_LabelPrintingTests.SampleTag()],
             cancellationToken: new CancellationToken(canceled: true)
         );
 
@@ -39,7 +39,7 @@ public sealed class Service_LabelPrintingCancellationTests
         );
 
         await harness.Service.PrintReceivingLabelsAsync(
-            [Service_LabelPrintingTests.SampleTag()],
+            (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_ReceivingLabelContent[])[Service_LabelPrintingTests.SampleTag()],
             cancellationToken: new CancellationToken(canceled: true)
         );
 
@@ -54,7 +54,7 @@ public sealed class Service_LabelPrintingCancellationTests
         );
 
         var result = await harness.Service.PrintReceivingLabelsAsync(
-            [Service_LabelPrintingTests.SampleTag()],
+            (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_ReceivingLabelContent[])[Service_LabelPrintingTests.SampleTag()],
             cancellationToken: CancellationToken.None
         );
 

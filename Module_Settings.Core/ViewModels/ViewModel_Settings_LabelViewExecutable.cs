@@ -27,34 +27,31 @@ public partial class ViewModel_Settings_LabelViewExecutable : ViewModel_Shared_B
     private readonly IService_SettingsUserLabelButtons _buttonSettings;
 
     [ObservableProperty]
-    private string _statusMessage = "Loading settings...";
+    public partial string ExecutablePath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _executablePath = string.Empty;
+    public partial ObservableCollection<Model_MainWindowLabelButton> LabelButtons { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_MainWindowLabelButton> _labelButtons = new();
+    public partial Model_MainWindowLabelButton? SelectedLabelButton { get; set; }
 
     [ObservableProperty]
-    private Model_MainWindowLabelButton? _selectedLabelButton;
+    public partial string SelectedButtonLabel { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _selectedButtonLabel = string.Empty;
+    public partial string SelectedButtonPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _selectedButtonPath = string.Empty;
+    public partial bool IsSelectedButtonEnabled { get; set; }
 
     [ObservableProperty]
-    private bool _isSelectedButtonEnabled;
+    public partial MaterialIconKind? SelectedIconKind { get; set; } = MaterialIconKind.PackageVariantClosed;
 
     [ObservableProperty]
-    private MaterialIconKind? _selectedIconKind = MaterialIconKind.PackageVariantClosed;
+    public partial string SelectedAccentOption { get; set; } = nameof(Enum_MainWindowLabelButtonAccent.Neutral);
 
     [ObservableProperty]
-    private string _selectedAccentOption = nameof(Enum_MainWindowLabelButtonAccent.Neutral);
-
-    [ObservableProperty]
-    private ObservableCollection<Model_IconDefinition> _recentlyUsedIcons = new();
+    public partial ObservableCollection<Model_IconDefinition> RecentlyUsedIcons { get; set; } = new();
 
     public IReadOnlyList<string> AccentOptions { get; } = Enum
         .GetNames<Enum_MainWindowLabelButtonAccent>()
@@ -86,6 +83,7 @@ public partial class ViewModel_Settings_LabelViewExecutable : ViewModel_Shared_B
         _buttonSettings = buttonSettings ?? throw new ArgumentNullException(nameof(buttonSettings));
         _labelViewLauncher =
             labelViewLauncher ?? throw new ArgumentNullException(nameof(labelViewLauncher));
+        StatusMessage = "Loading settings...";
         Title = "LabelView Executable";
         _ = LoadSettingsAsync();
     }

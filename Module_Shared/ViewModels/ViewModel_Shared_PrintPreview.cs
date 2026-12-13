@@ -47,6 +47,11 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     private IReadOnlyList<Image> _pages;
     private bool _suspendRerender;
 
+    // True while the constructor runs: the generated setters now raise On…Changed for every assignment,
+    // where the fields they replaced did not. Initialisation must stay silent, or a ctor assignment
+    // would answer a printer refusal, start a render, or read a member that is set later.
+    private bool _isInitialising = true;
+
     /// <summary>
     /// Creates the preview for one job.
     /// </summary>
@@ -87,21 +92,20 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         _settings = settings;
         _printerRefusal = printerRefusal;
         OwnerWindowHandle = ownerWindowHandle;
-
         Title = document.Title;
         AppVersion = applicationVersion ?? string.Empty;
         PrintType = PrintTypeCatalog.Get(document.PrintTypeKey);
         _printersKnown = printers is not null;
-        PrinterNames = printers ?? [];
+        PrinterNames = printers ?? (string[])[];
         var savedPrinter = setup.PrinterName;
-        _selectedPrinter = ResolvePrinter(PrinterNames, savedPrinter);
-        _setup.PrinterName = _selectedPrinter;
-        _printerMessage = string.IsNullOrWhiteSpace(printerRefusal)
-            ? DescribePrinter(_printersKnown, PrinterNames, savedPrinter, _selectedPrinter)
+        SelectedPrinter = ResolvePrinter(PrinterNames, savedPrinter);
+        _setup.PrinterName = SelectedPrinter;
+        PrinterMessage = string.IsNullOrWhiteSpace(printerRefusal)
+            ? DescribePrinter(_printersKnown, PrinterNames, savedPrinter, SelectedPrinter)
             : printerRefusal;
-        _landscape = setup.Landscape;
-        _grayscale = setup.Grayscale;
-        _pageRange = new Model_PrintPageRange();
+        Landscape = setup.Landscape;
+        Grayscale = setup.Grayscale;
+        PageRange = new Model_PrintPageRange();
         PrintOptions = new Model_PrintOptions
         {
             Landscape = setup.Landscape,
@@ -128,6 +132,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
             Table.PropertyChanged += OnTablePropertyChanged;
         }
 
+        _isInitialising = false;
         RefreshSummary();
     }
 
@@ -166,7 +171,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     public IReadOnlyList<Image> Pages => _pages;
 
     /// <summary>The page on show, counted from one, for the "page x of y" indicator.</summary>
-    public int PageNumber => _pages.Count == 0 ? 0 : _currentPageIndex + 1;
+    public int PageNumber => _pages.Count == 0 ? 0 : CurrentPageIndex + 1;
 
     /// <summary>The page indicator text.</summary>
     public string PageIndicator => $"Page {PageNumber} of {PageCount}";
@@ -183,10 +188,10 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
                 return page;
             }
 
-            if (!_desaturated.TryGetValue(_currentPageIndex, out var grey))
+            if (!_desaturated.TryGetValue(CurrentPageIndex, out var grey))
             {
                 grey = Desaturate(page);
-                _desaturated[_currentPageIndex] = grey;
+                _desaturated[CurrentPageIndex] = grey;
             }
 
             return grey;
@@ -194,17 +199,17 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     }
 
     private Image? RawPage =>
-        _pages.Count == 0 || _currentPageIndex < 0 || _currentPageIndex >= _pages.Count
+        _pages.Count == 0 || CurrentPageIndex < 0 || CurrentPageIndex >= _pages.Count
             ? null
-            : _pages[_currentPageIndex];
+            : _pages[CurrentPageIndex];
 
     /// <summary>The page being shown, counted from zero.</summary>
     [ObservableProperty]
-    private int _currentPageIndex;
+    public partial int CurrentPageIndex { get; set; }
 
     /// <summary>True while zoom is fit to window; false when the page is shown at its own size.</summary>
     [ObservableProperty]
-    private bool _isFitToWindow = true;
+    public partial bool IsFitToWindow { get; set; } = true;
 
     /// <summary>
     /// The printers that can be chosen, in the order the machine lists them (FR-006).
@@ -216,7 +221,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// none is installed, or that the saved one is gone and which one was chosen instead (FR-006).
     /// </summary>
     [ObservableProperty]
-    private string _printerMessage = string.Empty;
+    public partial string PrinterMessage { get; set; } = string.Empty;
 
     /// <summary>Whether the printer line is worth showing.</summary>
     public Microsoft.UI.Xaml.Visibility PrinterMessageVisibility =>
@@ -240,7 +245,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     /// <summary>True from the moment the operator presses Print until the spooler has answered.</summary>
     [ObservableProperty]
-    private bool _isSending;
+    public partial bool IsSending { get; set; }
 
     partial void OnIsSendingChanged(bool value)
     {
@@ -281,19 +286,19 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// print type has none saved (FR-006, FR-012).
     /// </summary>
     [ObservableProperty]
-    private string _selectedPrinter = string.Empty;
+    public partial string SelectedPrinter { get; set; } = string.Empty;
 
     /// <summary>The orientation the job will use; it opens on the saved value.</summary>
     [ObservableProperty]
-    private bool _landscape;
+    public partial bool Landscape { get; set; }
 
     /// <summary>Colour or greyscale, applied to the job and only desaturated in the preview (FR-008).</summary>
     [ObservableProperty]
-    private bool _grayscale;
+    public partial bool Grayscale { get; set; }
 
     /// <summary>Which of all pages, the page on show, or a span the job covers (FR-009).</summary>
     [ObservableProperty]
-    private Model_PrintPageRange _pageRange = new();
+    public partial Model_PrintPageRange PageRange { get; set; } = new();
 
     /// <summary>The range choice as the window's list shows it: all pages, this page, or a span.</summary>
     public int RangeKindIndex
@@ -406,18 +411,18 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     /// <summary>The one-line summary shown before Print.</summary>
     [ObservableProperty]
-    private string _summaryText = string.Empty;
+    public partial string SummaryText { get; set; } = string.Empty;
 
     /// <summary>
     /// Where the job goes and in what form — printer, paper, orientation, copies — for the header line
     /// under the title, which states the page count in the pager instead.
     /// </summary>
     [ObservableProperty]
-    private string _destinationText = string.Empty;
+    public partial string DestinationText { get; set; } = string.Empty;
 
     /// <summary>The sentence the strip shows once the job is sent.</summary>
     [ObservableProperty]
-    private string _resultText = string.Empty;
+    public partial string ResultText { get; set; } = string.Empty;
 
     /// <summary>Whether there is an outcome to read, so the strip takes no room before a job is sent.</summary>
     public Microsoft.UI.Xaml.Visibility ResultTextVisibility =>
@@ -544,7 +549,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// big they want it.
     /// </summary>
     [ObservableProperty]
-    private double _zoomPercent = 100;
+    public partial double ZoomPercent { get; set; } = 100;
 
     /// <summary>The zoom, as the readout beside the slider words it.</summary>
     public string ZoomPercentText => $"{ZoomPercent:0}%";
@@ -624,10 +629,10 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     public Task<bool> Completion => _completion.Task;
 
     /// <summary>True while there is an earlier page to move to.</summary>
-    public bool CanGoPrevious => _currentPageIndex > 0;
+    public bool CanGoPrevious => CurrentPageIndex > 0;
 
     /// <summary>True while there is a later page to move to.</summary>
-    public bool CanGoNext => _currentPageIndex < _pages.Count - 1;
+    public bool CanGoNext => CurrentPageIndex < _pages.Count - 1;
 
     partial void OnCurrentPageIndexChanged(int value)
     {
@@ -654,6 +659,11 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     partial void OnLandscapeChanged(bool value)
     {
+        if (_isInitialising)
+        {
+            return;
+        }
+
         _setup.Landscape = value;
         RefreshSummary();
         _ = RerenderIfPossibleAsync();
@@ -661,6 +671,11 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     partial void OnGrayscaleChanged(bool value)
     {
+        if (_isInitialising)
+        {
+            return;
+        }
+
         _setup.Grayscale = value;
         OnPropertyChanged(nameof(CurrentPageImage));
 
@@ -671,7 +686,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     partial void OnSelectedPrinterChanged(string value)
     {
-        if (string.IsNullOrWhiteSpace(value))
+        // The constructor's own printer resolution is not the operator choosing a printer: it must not
+        // answer a caller's refusal or start a render before the surface exists.
+        if (_isInitialising || string.IsNullOrWhiteSpace(value))
         {
             return;
         }
@@ -709,9 +726,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         }
 
         _suspendRerender = true;
-        _selectedPrinter = _setup.PrinterName;
-        _landscape = _setup.Landscape;
-        _grayscale = _setup.Grayscale;
+        SelectedPrinter = _setup.PrinterName;
+        Landscape = _setup.Landscape;
+        Grayscale = _setup.Grayscale;
         _suspendRerender = false;
 
         OnPropertyChanged(nameof(SelectedPrinter));
@@ -862,7 +879,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
         _pages = pages;
         _desaturated.Clear();
-        _currentPageIndex = Math.Clamp(_currentPageIndex, 0, Math.Max(0, pages.Count - 1));
+        CurrentPageIndex = Math.Clamp(CurrentPageIndex, 0, Math.Max(0, pages.Count - 1));
 
         OnPropertyChanged(nameof(Pages));
         OnPropertyChanged(nameof(PageCount));

@@ -33,22 +33,22 @@ public partial class ViewModel_Volvo_History : ViewModel_Shared_Base
     #region Observable Properties
 
     [ObservableProperty]
-    private ObservableCollection<Model_VolvoShipment> _history = new();
+    public partial ObservableCollection<Model_VolvoShipment> History { get; set; } = new();
 
     [ObservableProperty]
-    private Model_VolvoShipment? _selectedShipment;
+    public partial Model_VolvoShipment? SelectedShipment { get; set; }
 
     [ObservableProperty]
-    private DateTimeOffset? _startDate = DateTimeOffset.Now.AddDays(-30);
+    public partial DateTimeOffset? StartDate { get; set; } = DateTimeOffset.Now.AddDays(-30);
 
     [ObservableProperty]
-    private DateTimeOffset? _endDate = DateTimeOffset.Now;
+    public partial DateTimeOffset? EndDate { get; set; } = DateTimeOffset.Now;
 
     [ObservableProperty]
-    private string _statusFilter = "All";
+    public partial string StatusFilter { get; set; } = "All";
 
     [ObservableProperty]
-    private ObservableCollection<string> _statusOptions = new()
+    public partial ObservableCollection<string> StatusOptions { get; set; } = new()
     {
         VolvoShipmentStatus.AllDisplayName,
         VolvoShipmentStatus.PendingPoDisplayName,

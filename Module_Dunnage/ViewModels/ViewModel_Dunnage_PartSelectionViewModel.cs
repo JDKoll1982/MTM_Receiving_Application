@@ -112,35 +112,35 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
     #region Observable Properties
 
     [ObservableProperty]
-    private ObservableCollection<Model_DunnagePart> _availableParts = new();
+    public partial ObservableCollection<Model_DunnagePart> AvailableParts { get; set; } = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPartSelected))]
     [NotifyPropertyChangedFor(nameof(CanDeleteSelectedPart))]
-    private Model_DunnagePart? _selectedPart;
+    public partial Model_DunnagePart? SelectedPart { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DeletePartCommand))]
     [NotifyPropertyChangedFor(nameof(CanDeleteSelectedPart))]
-    private bool _canManageDefinitions;
+    public partial bool CanManageDefinitions { get; set; }
 
     [ObservableProperty]
-    private bool _isInventoryNotificationVisible;
+    public partial bool IsInventoryNotificationVisible { get; set; }
 
     [ObservableProperty]
-    private string _inventoryMethod = "Adjust In";
+    public partial string InventoryMethod { get; set; } = "Adjust In";
 
     [ObservableProperty]
-    private string _selectedTypeName = string.Empty;
+    public partial string SelectedTypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedTypeIconKind))]
-    private string _selectedTypeIcon = "Help";
+    public partial string SelectedTypeIcon { get; set; } = "Help";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedTypeImage))]
     [NotifyPropertyChangedFor(nameof(SelectedTypeImageSource))]
-    private string? _selectedTypeImagePath;
+    public partial string? SelectedTypeImagePath { get; set; }
 
     /// <summary>
     /// Gets the MaterialIconKind for the selected type
@@ -161,17 +161,17 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
     }
 
     [ObservableProperty]
-    private int _selectedTypeId;
+    public partial int SelectedTypeId { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<string> _selectedPartSpecSummaries = new();
+    public partial ObservableCollection<string> SelectedPartSpecSummaries { get; set; } = new();
 
     [ObservableProperty]
-    private bool _hasSelectedPartSpecs;
+    public partial bool HasSelectedPartSpecs { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DisplayFormatToggleTooltip))]
-    private bool _isImageDisplayPreferred;
+    public partial bool IsImageDisplayPreferred { get; set; }
 
     /// <summary>
     /// Tooltip for the display-format toggle that describes what clicking it will do.

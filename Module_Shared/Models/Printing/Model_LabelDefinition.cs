@@ -33,5 +33,5 @@ public sealed class Model_LabelDefinition
     /// What this label's layout had to assume, one line each, so the owner can settle them on the tag and
     /// on paper. Empty for a label whose decode settled everything.
     /// </summary>
-    public IReadOnlyList<string> Assumptions { get; set; } = [];
+    public IReadOnlyList<string> Assumptions { get; set; } = (string[])[];
 }

@@ -28,7 +28,7 @@ public sealed class Helper_ReceivingLabelScrapTypeTests
 
         var tags = await Helper_ReceivingLabelScrapType.ApplyAsync(
             inforVisual.Object,
-            [Tag("961614")]
+            (Model_ReceivingLabelContent[])[Tag("961614")]
         );
 
         tags[0].ScrapType.Should().Be("No Lube Oil");
@@ -48,7 +48,7 @@ public sealed class Helper_ReceivingLabelScrapTypeTests
 
         var tags = await Helper_ReceivingLabelScrapType.ApplyAsync(
             inforVisual.Object,
-            [Tag("961614"), Tag("961614"), Tag("961614")]
+            (Model_ReceivingLabelContent[])[Tag("961614"), Tag("961614"), Tag("961614")]
         );
 
         tags.Should().OnlyContain(tag => tag.ScrapType == "No Lube Oil");
@@ -69,7 +69,7 @@ public sealed class Helper_ReceivingLabelScrapTypeTests
 
         var tags = await Helper_ReceivingLabelScrapType.ApplyAsync(
             inforVisual.Object,
-            [Tag("961614")]
+            (Model_ReceivingLabelContent[])[Tag("961614")]
         );
 
         tags[0].ScrapType.Should().BeEmpty();
@@ -85,7 +85,7 @@ public sealed class Helper_ReceivingLabelScrapTypeTests
 
         var tags = await Helper_ReceivingLabelScrapType.ApplyAsync(
             inforVisual.Object,
-            [Tag("TEST-961614")]
+            (Model_ReceivingLabelContent[])[Tag("TEST-961614")]
         );
 
         tags.Should().ContainSingle();

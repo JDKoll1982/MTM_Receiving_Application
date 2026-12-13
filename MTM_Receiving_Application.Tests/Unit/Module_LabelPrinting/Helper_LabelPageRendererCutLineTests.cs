@@ -65,7 +65,7 @@ public sealed class Helper_LabelPageRendererCutLineTests
 
     private static Bitmap Render(Model_LabelLineElement rule) =>
         Helper_LabelPageRenderer.Render(
-            new Model_LabelLayout("Cut", new Model_LabelPage(100, 100), [rule]),
+            new Model_LabelLayout("Cut", new Model_LabelPage(100, 100), (Model_LabelElement[])[rule]),
             150f
         );
 

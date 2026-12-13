@@ -45,7 +45,7 @@ public static class Model_LotMarkingPalette
     /// tables) when printing.
     /// </remarks>
     public static IReadOnlyList<Model_LotMarkingShape> Shapes { get; } =
-    [
+    (Model_LotMarkingShape[])[
         new("⚡", "Lightning Bolt", 1),
         new("💗", "Heart", 2),
         new("🌙", "Crescent Moon", 3),
@@ -67,7 +67,7 @@ public static class Model_LotMarkingPalette
     /// palette value rather than a fixed border, or one of the two disappears on one theme.
     /// </remarks>
     public static IReadOnlyList<Model_LotMarkingColor> Colors { get; } =
-    [
+    (Model_LotMarkingColor[])[
         new("BLUE", "Blue", "#1E6FD9", 1),
         new("RED", "Red", "#D93025", 2),
         new("GREEN", "Green", "#1E8E3E", 3),

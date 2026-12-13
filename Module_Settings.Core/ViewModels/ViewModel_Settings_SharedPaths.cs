@@ -20,10 +20,7 @@ public partial class ViewModel_Settings_SharedPaths : ViewModel_Shared_Base
     private readonly IService_SettingsCoreFacade _settingsCore;
 
     [ObservableProperty]
-    private string _statusMessage = "Loading settings...";
-
-    [ObservableProperty]
-    private string _exportRootPath = string.Empty;
+    public partial string ExportRootPath { get; set; } = string.Empty;
 
     public ViewModel_Settings_SharedPaths(
         IService_SettingsCoreFacade settingsCore,
@@ -34,6 +31,7 @@ public partial class ViewModel_Settings_SharedPaths : ViewModel_Shared_Base
         : base(errorHandler, logger, notificationService)
     {
         _settingsCore = settingsCore;
+        StatusMessage = "Loading settings...";
         _ = LoadSettingsAsync();
     }
 

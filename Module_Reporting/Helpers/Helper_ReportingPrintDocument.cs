@@ -74,7 +74,7 @@ public static class Helper_ReportingPrintDocument
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Table,
                     Columns:
-                    [
+                    (Model_PrintColumn[])[
                         new Model_PrintColumn("part", "Part", 34f, false),
                         new Model_PrintColumn("description", "Description", 0f, false),
                         new Model_PrintColumn("quantity", "Quantity", 22f, true),
@@ -113,7 +113,7 @@ public static class Helper_ReportingPrintDocument
     }
 
     private static IReadOnlyList<string> RowCells(Model_ReportRow row) =>
-        [
+        (string[])[
             row.PartNumber ?? string.Empty,
             row.PartDescription ?? string.Empty,
             row.Quantity?.ToString("0.##") ?? string.Empty,

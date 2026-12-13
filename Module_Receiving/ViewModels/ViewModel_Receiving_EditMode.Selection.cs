@@ -22,65 +22,64 @@ namespace MTM_Receiving_Application.Module_Receiving.ViewModels;
 public partial class ViewModel_Receiving_EditMode
 {
     [ObservableProperty]
-    private Model_ReceivingBatchSelectionSummary _selectionSummary =
-        Model_ReceivingBatchSelectionSummary.Empty;
+    public partial Model_ReceivingBatchSelectionSummary SelectionSummary { get; set; } = Model_ReceivingBatchSelectionSummary.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectionCountText))]
-    private string _selectionSummaryText = DefaultText(
+    public partial string SelectionSummaryText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionSummary
     );
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectionPartsText))]
-    private string _selectionPartsCountText = DefaultText(
+    public partial string SelectionPartsCountText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionPartsCount
     );
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectionLocationsText))]
-    private string _selectionLocationsCountText = DefaultText(
+    public partial string SelectionLocationsCountText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectionLocationsCount
     );
 
     [ObservableProperty]
-    private string _selectAllMatchingText = DefaultText(
+    public partial string SelectAllMatchingText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectAllMatching
     );
 
     [ObservableProperty]
-    private string _batchEditButtonText = DefaultText(
+    public partial string BatchEditButtonText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.Button
     );
 
     [ObservableProperty]
-    private string _printReportButtonText = DefaultText(
+    public partial string PrintReportButtonText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.PrintReport
     );
 
     [ObservableProperty]
-    private string _reprintLabelsButtonText = DefaultText(
+    public partial string ReprintLabelsButtonText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReprintLabels
     );
 
     [ObservableProperty]
-    private string _clearSelectionButtonText = DefaultText(
+    public partial string ClearSelectionButtonText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.Clear
     );
 
     [ObservableProperty]
-    private string _selectAllMatchingTitleText = DefaultText(
+    public partial string SelectAllMatchingTitleText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectAllMatchingTitle
     );
 
     [ObservableProperty]
-    private string _cancelText = DefaultText(
+    public partial string CancelText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.Cancel
     );
 
     /// <summary>The accessible name for the select-page checkbox, from settings.</summary>
     [ObservableProperty]
-    private string _selectPageAccessibleText = DefaultText(
+    public partial string SelectPageAccessibleText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectPageAccessible
     );
 

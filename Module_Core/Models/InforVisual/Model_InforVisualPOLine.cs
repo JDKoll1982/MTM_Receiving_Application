@@ -11,53 +11,53 @@ namespace MTM_Receiving_Application.Module_Core.Models.InforVisual;
 public partial class Model_InforVisualPOLine : ObservableObject
 {
     [ObservableProperty]
-    private string _poNumber = string.Empty;
+    public partial string PoNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _poLine;
+    public partial int PoLine { get; set; }
 
     [ObservableProperty]
-    private string _partNumber = string.Empty;
+    public partial string PartNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _partDescription = string.Empty;
+    public partial string PartDescription { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private decimal _orderedQty;
+    public partial decimal OrderedQty { get; set; }
 
     [ObservableProperty]
-    private decimal _receivedQty;
+    public partial decimal ReceivedQty { get; set; }
 
     [ObservableProperty]
-    private decimal _remainingQty;
+    public partial decimal RemainingQty { get; set; }
 
     [ObservableProperty]
-    private string _unitOfMeasure = InforVisualDefaults.DefaultUom;
+    public partial string UnitOfMeasure { get; set; } = InforVisualDefaults.DefaultUom;
 
     [ObservableProperty]
-    private DateTime? _dueDate;
+    public partial DateTime? DueDate { get; set; }
 
     [ObservableProperty]
-    private DateTime? _headerPromiseDate;
+    public partial DateTime? HeaderPromiseDate { get; set; }
 
     [ObservableProperty]
-    private DateTime? _headerDesiredReceiveDate;
+    public partial DateTime? HeaderDesiredReceiveDate { get; set; }
 
     [ObservableProperty]
-    private string _freeOnBoard = string.Empty;
+    public partial string FreeOnBoard { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _vendorCode = string.Empty;
+    public partial string VendorCode { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _vendorName = string.Empty;
+    public partial string VendorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _poStatus = string.Empty;
+    public partial string PoStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _siteId = InforVisualDefaults.DefaultSiteId;
+    public partial string SiteId { get; set; } = InforVisualDefaults.DefaultSiteId;
 
     [ObservableProperty]
-    private string _defaultLocationId = string.Empty;
+    public partial string DefaultLocationId { get; set; } = string.Empty;
 }

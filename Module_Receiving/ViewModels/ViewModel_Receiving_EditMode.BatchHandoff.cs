@@ -20,10 +20,10 @@ public partial class ViewModel_Receiving_EditMode
     private string? _pendingBatchId;
     private string _pendingSourcePartId = string.Empty;
     private string _pendingTargetPartId = string.Empty;
-    private IReadOnlyList<Model_ReceivingLoad> _pendingBatchRows = [];
+    private IReadOnlyList<Model_ReceivingLoad> _pendingBatchRows = (Model_ReceivingLoad[])[];
 
     /// <summary>The rows the last save actually wrote, so the handoff names those and no others.</summary>
-    private IReadOnlyList<Model_ReceivingLoad> _lastSavedRows = [];
+    private IReadOnlyList<Model_ReceivingLoad> _lastSavedRows = (Model_ReceivingLoad[])[];
 
     /// <summary>The short-save status, in the operator's words, loaded from settings on activation.</summary>
     private string _shortSaveStatusText = DefaultUiText(
@@ -57,7 +57,7 @@ public partial class ViewModel_Receiving_EditMode
     private void DiscardPendingBatch()
     {
         _pendingBatchId = null;
-        _pendingBatchRows = [];
+        _pendingBatchRows = (Model_ReceivingLoad[])[];
         _pendingSourcePartId = string.Empty;
         _pendingTargetPartId = string.Empty;
     }
@@ -174,7 +174,7 @@ public partial class ViewModel_Receiving_EditMode
         );
 
         _pendingBatchId = null;
-        _pendingBatchRows = [];
+        _pendingBatchRows = (Model_ReceivingLoad[])[];
         _pendingSourcePartId = string.Empty;
         _pendingTargetPartId = string.Empty;
     }

@@ -21,28 +21,28 @@ public partial class ViewModel_Scanner_History : ViewModel_Shared_Base
     private readonly IService_ScannerWorkflow _workflowService;
 
     [ObservableProperty]
-    private ObservableCollection<Model_ScannerHistoryEntry> _entries = [];
+    public partial ObservableCollection<Model_ScannerHistoryEntry> Entries { get; set; } = [];
 
     [ObservableProperty]
-    private ObservableCollection<Model_ScannerHistoryItem> _selectedEntryItems = [];
+    public partial ObservableCollection<Model_ScannerHistoryItem> SelectedEntryItems { get; set; } = [];
 
     [ObservableProperty]
-    private Model_ScannerHistoryEntry? _selectedEntry;
+    public partial Model_ScannerHistoryEntry? SelectedEntry { get; set; }
 
     [ObservableProperty]
-    private string _ownerUserId = Environment.UserName;
+    public partial string OwnerUserId { get; set; } = Environment.UserName;
 
     [ObservableProperty]
-    private DateTimeOffset _dateFromUtc = DateTimeOffset.UtcNow.AddDays(-30);
+    public partial DateTimeOffset DateFromUtc { get; set; } = DateTimeOffset.UtcNow.AddDays(-30);
 
     [ObservableProperty]
-    private DateTimeOffset _dateToUtc = DateTimeOffset.UtcNow;
+    public partial DateTimeOffset DateToUtc { get; set; } = DateTimeOffset.UtcNow;
 
     [ObservableProperty]
-    private Enum_ScannerSessionStatus? _statusFilter;
+    public partial Enum_ScannerSessionStatus? StatusFilter { get; set; }
 
     [ObservableProperty]
-    private double _maxResults = 100;
+    public partial double MaxResults { get; set; } = 100;
 
     public ObservableCollection<Enum_ScannerSessionStatus?> StatusOptions { get; } =
     [

@@ -85,7 +85,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         return new Model_Tool_ReceivingAnalyticsAppDataset
         {
             ActivityRows =
-            [
+            (Model_Tool_ReceivingAnalyticsAppActivityRow[])[
                 new()
                 {
                     BucketDate = start,
@@ -115,7 +115,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
                 },
             ],
             OnTimeRows =
-            [
+            (Model_Tool_ReceivingAnalyticsAppOnTimeRow[])[
                 new()
                 {
                     BucketDate = start,
@@ -124,7 +124,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
                 },
             ],
             SupplierRows =
-            [
+            (Model_Tool_ReceivingAnalyticsAppSupplierRow[])[
                 new()
                 {
                     VendorName = "TEST SUPPLIER",
@@ -262,7 +262,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         var dataset = new Model_Tool_ReceivingAnalyticsAppDataset
         {
             ActivityRows =
-            [
+            (Model_Tool_ReceivingAnalyticsAppActivityRow[])[
                 Activity(start, "STANDARD", "LB", 60m),
                 Activity(start, "STANDARD", "EA", 40m),
             ],
@@ -446,7 +446,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         return new Model_Tool_ReceivingAnalyticsAppDataset
         {
             ActivityRows =
-            [
+            (Model_Tool_ReceivingAnalyticsAppActivityRow[])[
                 new()
                 {
                     BucketDate = start,
@@ -575,7 +575,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
             }
         }
 
-        return [];
+        return (double[])[];
     }
 
     private static IReadOnlyList<double> SeriesValuesAt(IReadOnlyList<ISeries> series, int index) =>
@@ -614,7 +614,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         return new Model_Tool_ReceivingAnalyticsAppDataset
         {
             ActivityRows =
-            [
+            (Model_Tool_ReceivingAnalyticsAppActivityRow[])[
                 new()
                 {
                     BucketDate = start,
@@ -787,8 +787,8 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
     ) =>
         new()
         {
-            AppCoverageSeries = [new(date, appCount)],
-            ErpCoverageSeries = [new(date, erpCount)],
+            AppCoverageSeries = (Model_Tool_ReceivingAnalyticsAppComparison.CoveragePoint[])[new(date, appCount)],
+            ErpCoverageSeries = (Model_Tool_ReceivingAnalyticsAppComparison.CoveragePoint[])[new(date, erpCount)],
             ErpCategoryTotals = erpTotals,
             AppCategoryTotals = appTotals ?? new Dictionary<string, int>(),
         };
@@ -830,8 +830,8 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         var first = s_millTestStart;
         var comparison = new Model_Tool_ReceivingAnalyticsAppComparison
         {
-            AppCoverageSeries = [new(first, 5), new(first.AddDays(2), 3)],
-            ErpCoverageSeries = [new(first.AddDays(1), 7)],
+            AppCoverageSeries = (Model_Tool_ReceivingAnalyticsAppComparison.CoveragePoint[])[new(first, 5), new(first.AddDays(2), 3)],
+            ErpCoverageSeries = (Model_Tool_ReceivingAnalyticsAppComparison.CoveragePoint[])[new(first.AddDays(1), 7)],
         };
 
         var viewModel = CreateViewModel(CreateServiceMock(SampleDataset(), comparison));
@@ -850,7 +850,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         var start = s_millTestStart;
         var dataset = new Model_Tool_ReceivingAnalyticsAppDataset
         {
-            ActivityRows = [Activity(start, "STANDARD", "LB", 60m, receipts: 2)],
+            ActivityRows = (Model_Tool_ReceivingAnalyticsAppActivityRow[])[Activity(start, "STANDARD", "LB", 60m, receipts: 2)],
         };
         var comparison = ComparisonWithErpTotals(
             start,
@@ -899,7 +899,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         var start = s_millTestStart;
         var dataset = new Model_Tool_ReceivingAnalyticsAppDataset
         {
-            ActivityRows = [Activity(start, "STANDARD", "LB", 40m, receipts: 3)],
+            ActivityRows = (Model_Tool_ReceivingAnalyticsAppActivityRow[])[Activity(start, "STANDARD", "LB", 40m, receipts: 3)],
         };
         var comparison = ComparisonWithErpTotals(
             start,
@@ -931,7 +931,7 @@ public sealed class ViewModel_Tool_ReceivingAnalyticsAppTests
         var start = s_millTestStart;
         var dataset = new Model_Tool_ReceivingAnalyticsAppDataset
         {
-            ActivityRows = [Activity(start, "STANDARD", "LB", 10m)],
+            ActivityRows = (Model_Tool_ReceivingAnalyticsAppActivityRow[])[Activity(start, "STANDARD", "LB", 10m)],
         };
         var comparison = ComparisonWithErpTotals(
             start,

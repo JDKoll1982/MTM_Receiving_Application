@@ -45,13 +45,13 @@ public partial class ViewModel_Shared_PrintTableOptions : ObservableObject
 
         // The controls open on what the options already hold, so a surface that pre-sorts a report keeps
         // the sort it set.
-        _sortColumnKey = options.SortColumnKey;
-        _sortDescending = options.SortDescending;
-        _includeCorrectionsColumn = options.IncludeCorrectionsColumn;
+        SortColumnKey = options.SortColumnKey;
+        SortDescending = options.SortDescending;
+        IncludeCorrectionsColumn = options.IncludeCorrectionsColumn;
 
         var block = TableBlock();
 
-        foreach (var column in block?.Columns ?? [])
+        foreach (var column in block?.Columns ?? (Model_PrintColumn[])[])
         {
             Columns.Add(
                 new ViewModel_SharedPrintColumnRow(
@@ -81,19 +81,19 @@ public partial class ViewModel_Shared_PrintTableOptions : ObservableObject
 
     /// <summary>The column the rows sort by, or <c>null</c> for the document's own order.</summary>
     [ObservableProperty]
-    private string? _sortColumnKey;
+    public partial string? SortColumnKey { get; set; }
 
     /// <summary>True to sort from the top down.</summary>
     [ObservableProperty]
-    private bool _sortDescending;
+    public partial bool SortDescending { get; set; }
 
     /// <summary>True to append the empty corrections column.</summary>
     [ObservableProperty]
-    private bool _includeCorrectionsColumn;
+    public partial bool IncludeCorrectionsColumn { get; set; }
 
     /// <summary>The sentence the controls show after an export.</summary>
     [ObservableProperty]
-    private string _resultText = string.Empty;
+    public partial string ResultText { get; set; } = string.Empty;
 
     /// <summary>
     /// What to tell the host after a change: the pages have to be redrawn, because the columns, the
@@ -246,7 +246,7 @@ public partial class ViewModel_Shared_PrintTableOptions : ObservableObject
 
         foreach (var column in visible)
         {
-            var model = (TableBlock()?.Columns ?? []).FirstOrDefault(candidate =>
+            var model = (TableBlock()?.Columns ?? (Model_PrintColumn[])[]).FirstOrDefault(candidate =>
                 candidate.Key == column.Key
             );
 
@@ -262,7 +262,7 @@ public partial class ViewModel_Shared_PrintTableOptions : ObservableObject
             && visible.All(column => column.Key != SortColumnKey)
         )
         {
-            _sortColumnKey = visible.Count > 0 ? visible[0].Key : null;
+            SortColumnKey = visible.Count > 0 ? visible[0].Key : null;
             OnPropertyChanged(nameof(SortColumnKey));
         }
     }
@@ -280,7 +280,7 @@ public partial class ViewModel_Shared_PrintTableOptions : ObservableObject
     }
 
     private Model_PrintBlock? TableBlock() =>
-        (_document.Blocks ?? []).FirstOrDefault(block => block.Kind == Enum_PrintBlockKind.Table);
+        (_document.Blocks ?? (Model_PrintBlock[])[]).FirstOrDefault(block => block.Kind == Enum_PrintBlockKind.Table);
 
     /// <summary>Reloads the page count and the export wording after an outside change.</summary>
     [RelayCommand]

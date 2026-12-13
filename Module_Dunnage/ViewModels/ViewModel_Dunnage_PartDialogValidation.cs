@@ -6,18 +6,18 @@ public partial class ViewModel_Dunnage_PartDialogValidation : ObservableObject
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsValid))]
-    private string _partId = string.Empty;
+    public partial string PartId { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsValid))]
-    private int _typeId;
+    public partial int TypeId { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsValid))]
-    private string _inventoryType = string.Empty;
+    public partial string InventoryType { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _validationMessage = string.Empty;
+    public partial string ValidationMessage { get; set; } = string.Empty;
 
     public bool IsValid =>
         string.IsNullOrWhiteSpace(PartId) is false

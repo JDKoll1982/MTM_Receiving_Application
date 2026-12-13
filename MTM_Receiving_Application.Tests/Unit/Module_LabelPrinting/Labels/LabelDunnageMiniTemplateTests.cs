@@ -94,7 +94,7 @@ public sealed class LabelDunnageMiniTemplateTests
         var content = Sample() with
         {
             Udcs =
-            [
+            (Model_DunnageUdc[])[
                 new(1, "One", "first"),
                 new(2, "Two", "second"),
                 new(3, "Three", "third"),

@@ -30,7 +30,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
         ViewModel_ReconciliationNeedsAttention viewModel = Build();
 
         viewModel.Load(
-            [
+            (Model_ReconciliationFinding[])[
                 Finding(Enum_ReconciliationOutcome.NotEnough, 40m),
                 Finding(Enum_ReconciliationOutcome.ExtraSurplus, 15m),
                 Finding(Enum_ReconciliationOutcome.Unchanged, null),
@@ -47,7 +47,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
     {
         ViewModel_ReconciliationNeedsAttention viewModel = Build();
 
-        viewModel.Load([Finding(Enum_ReconciliationOutcome.NotEnough, 40m)]);
+        viewModel.Load((Model_ReconciliationFinding[])[Finding(Enum_ReconciliationOutcome.NotEnough, 40m)]);
 
         Model_ReconciliationAttentionItem item = viewModel.Items[0];
         item.Reason.Should().NotBeNullOrWhiteSpace();
@@ -76,7 +76,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
             );
 
         ViewModel_ReconciliationNeedsAttention viewModel = Build();
-        viewModel.Load([finding, Finding(Enum_ReconciliationOutcome.ExtraSurplus, 15m)]);
+        viewModel.Load((Model_ReconciliationFinding[])[finding, Finding(Enum_ReconciliationOutcome.ExtraSurplus, 15m)]);
 
         viewModel.Items[0].LocationInput = "R-04";
         await viewModel.SubmitAsync(viewModel.Items[0]);
@@ -100,7 +100,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
             .ReturnsAsync(Model_Dao_Result_Factory.Success(first));
 
         ViewModel_ReconciliationNeedsAttention viewModel = Build();
-        viewModel.Load([first, second]);
+        viewModel.Load((Model_ReconciliationFinding[])[first, second]);
 
         viewModel.Items[0].LocationInput = "R-04";
         await viewModel.SubmitAsync(viewModel.Items[0]);
@@ -130,7 +130,7 @@ public sealed class ViewModel_ReconciliationNeedsAttentionTests
             );
 
         ViewModel_ReconciliationNeedsAttention viewModel = Build();
-        viewModel.Load([finding]);
+        viewModel.Load((Model_ReconciliationFinding[])[finding]);
 
         viewModel.Items[0].LocationInput = "R-04";
         await viewModel.SubmitAsync(viewModel.Items[0]);

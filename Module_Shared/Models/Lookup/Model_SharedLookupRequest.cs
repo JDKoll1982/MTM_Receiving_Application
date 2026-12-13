@@ -14,7 +14,7 @@ public sealed class Model_SharedLookupRequest
 
     public string WarehouseCode { get; init; } = "002";
 
-    public IReadOnlyList<Model_SharedLookupPrefixPaddingRule> PrefixPaddingRules { get; init; } = [];
+    public IReadOnlyList<Model_SharedLookupPrefixPaddingRule> PrefixPaddingRules { get; init; } = (Model_SharedLookupPrefixPaddingRule[])[];
 
     public bool AutoResolveFuzzyMatches { get; init; } = true;
 }

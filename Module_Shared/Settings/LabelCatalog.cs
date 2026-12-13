@@ -65,7 +65,7 @@ public static class LabelCatalog
                 OffersLabelViewFallback = true,
                 VerificationFixture = "LabelReceivingMiniTemplateTests",
                 Assumptions =
-                [
+                (string[])[
                     "Text9's binding is not decoded; it prints the part number, which the label's own preview prints in that band (GENFOAM3).",
                     "The RCK25 transfer warning is drawn in its red box, carried over from this application's earlier rendering; the decoder states no border.",
                 ],
@@ -80,7 +80,7 @@ public static class LabelCatalog
                 OffersLabelViewFallback = true,
                 VerificationFixture = "LabelMasterTemplateTests",
                 Assumptions =
-                [
+                (string[])[
                     "Material Barcode encodes the part id, which its decoded value does not state.",
                     "WeldImage prints the company logo: this tag carries no welded-coil flag, unlike the receiving tag.",
                     "The vendor line is omitted when no vendor is known, rather than printing a bare caption.",
@@ -96,7 +96,7 @@ public static class LabelCatalog
                 OffersLabelViewFallback = true,
                 VerificationFixture = "LabelDunnageTemplateTests",
                 Assumptions =
-                [
+                (string[])[
                     "ODC3 binds a slot the label never defines, so it prints the third user field.",
                     "Three alignments follow the designer's rendering over the decode's alignment flags.",
                 ],
@@ -111,7 +111,7 @@ public static class LabelCatalog
                 OffersLabelViewFallback = true,
                 VerificationFixture = "LabelDunnageMiniTemplateTests",
                 Assumptions =
-                [
+                (string[])[
                     "ODC3 binds a slot the label never defines, so it prints the third user field.",
                     "The two status controls decoded below the sheet's edge are not drawn.",
                 ],
@@ -126,7 +126,7 @@ public static class LabelCatalog
                 OffersLabelViewFallback = true,
                 VerificationFixture = "LabelVolvoTemplateTests",
                 Assumptions =
-                [
+                (string[])[
                     "NormalLabel is the company name, which the decode leaves empty and the design prints.",
                     "The label number line is centred, as the design draws it, not right-aligned as decoded.",
                 ],
@@ -141,7 +141,7 @@ public static class LabelCatalog
                 OffersLabelViewFallback = false,
                 VerificationFixture = "LabelLotCodeCardTemplateTests",
                 Assumptions =
-                [
+                (string[])[
                     "The card sheet is drawn by this application rather than decoded from a label file: the cut-out sheet was removed with the overlay pass, so its geometry is the note in the change log.",
                 ],
             },

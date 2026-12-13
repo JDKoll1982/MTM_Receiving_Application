@@ -17,32 +17,32 @@ namespace MTM_Receiving_Application.Module_Dunnage.Models;
 public partial class Model_DunnageLoad : ObservableObject
 {
     [ObservableProperty]
-    private int _queueRowId;
+    public partial int QueueRowId { get; set; }
 
     [ObservableProperty]
-    private Guid _loadUuid;
+    public partial Guid LoadUuid { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PartIdButtonDisplayText))]
-    private string _partId = string.Empty;
+    public partial string PartId { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QuantityWholeNumber))]
     [NotifyPropertyChangedFor(nameof(QuantityDisplay))]
-    private decimal _quantity;
+    public partial decimal Quantity { get; set; }
 
     [ObservableProperty]
-    private string _quantityType = "Quantity";
+    public partial string QuantityType { get; set; } = "Quantity";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EditablePoNumber))]
-    private string _poNumber = string.Empty;
+    public partial string PoNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _dunnageType = string.Empty;
+    public partial string DunnageType { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int? _typeId;
+    public partial int? TypeId { get; set; }
 
     private readonly string?[] _udcValues = new string?[10];
 
@@ -70,32 +70,32 @@ public partial class Model_DunnageLoad : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SpecSummaryDisplay))]
-    private IReadOnlyList<Model_CustomFieldDefinition>? _udcFields;
+    public partial IReadOnlyList<Model_CustomFieldDefinition>? UdcFields { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LocationButtonDisplayText))]
-    private string? _location = string.Empty;
+    public partial string? Location { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string? _homeLocation = string.Empty;
+    public partial string? HomeLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TypeButtonDisplayText))]
-    private string _typeName = string.Empty;
+    public partial string TypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TypeIconKind))]
-    private string _typeIcon = "Help";
+    public partial string TypeIcon { get; set; } = "Help";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTypeImagePath))]
     [NotifyPropertyChangedFor(nameof(TypeImageSource))]
-    private string? _typeImagePath;
+    public partial string? TypeImagePath { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPartImagePath))]
     [NotifyPropertyChangedFor(nameof(PartImageSource))]
-    private string? _partImagePath;
+    public partial string? PartImagePath { get; set; }
 
     /// <summary>
     /// Gets the MaterialIconKind for the dunnage type
@@ -126,42 +126,42 @@ public partial class Model_DunnageLoad : ObservableObject
         Helper_DunnageImagePaths.CreateImageSource(PartImagePath);
 
     [ObservableProperty]
-    private string _inventoryMethod = "Adjust In";
+    public partial string InventoryMethod { get; set; } = "Adjust In";
 
     [ObservableProperty]
-    private DateTime _receivedDate = DateTime.Now;
+    public partial DateTime ReceivedDate { get; set; } = DateTime.Now;
 
     [ObservableProperty]
-    private string _createdBy = string.Empty;
+    public partial string CreatedBy { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int? _employeeNumber;
+    public partial int? EmployeeNumber { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CreatedDateDisplay))]
     [NotifyPropertyChangedFor(nameof(CreatedTimeDisplay))]
-    private DateTime _createdDate = DateTime.Now;
+    public partial DateTime CreatedDate { get; set; } = DateTime.Now;
 
     [ObservableProperty]
-    private string? _modifiedBy;
+    public partial string? ModifiedBy { get; set; }
 
     [ObservableProperty]
-    private DateTime? _modifiedDate;
+    public partial DateTime? ModifiedDate { get; set; }
 
     [ObservableProperty]
-    private string? _labelNumber;
+    public partial string? LabelNumber { get; set; }
 
     [ObservableProperty]
-    private int? _partSkidSequence;
+    public partial int? PartSkidSequence { get; set; }
 
     [ObservableProperty]
-    private int? _partSkidTotal;
+    public partial int? PartSkidTotal { get; set; }
 
     [ObservableProperty]
-    private int _loadNumber;
+    public partial int LoadNumber { get; set; }
 
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     /// <summary>
     /// Gets the text shown for the Type selector button.

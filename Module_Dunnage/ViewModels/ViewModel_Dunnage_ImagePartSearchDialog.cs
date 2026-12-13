@@ -60,25 +60,25 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
     }
 
     [ObservableProperty]
-    private string _filterText = string.Empty;
+    public partial string FilterText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<Model_DunnagePart> _displayedParts = new();
+    public partial ObservableCollection<Model_DunnagePart> DisplayedParts { get; set; } = new();
 
     [ObservableProperty]
-    private string _emptyStateMessage = "Loading parts with images...";
+    public partial string EmptyStateMessage { get; set; } = "Loading parts with images...";
 
     [ObservableProperty]
-    private bool _showPartsWithoutImages;
+    public partial bool ShowPartsWithoutImages { get; set; }
 
     [ObservableProperty]
-    private int _currentPage = 1;
+    public partial int CurrentPage { get; set; } = 1;
 
     [ObservableProperty]
-    private int _selectedPageIndex;
+    public partial int SelectedPageIndex { get; set; }
 
     [ObservableProperty]
-    private int _totalPages = 1;
+    public partial int TotalPages { get; set; } = 1;
 
     public bool HasNoResults => DisplayedParts.Count == 0;
 

@@ -18,7 +18,7 @@ public partial class ViewModel_ReconciliationMain
 {
     /// <summary>The destination the operator may change before accepting the line.</summary>
     [ObservableProperty]
-    private string _destinationField = string.Empty;
+    public partial string DestinationField { get; set; } = string.Empty;
 
     /// <summary>The authenticated operator recorded on every write.</summary>
     public string OperatorUserId { get; set; } = Environment.UserName;

@@ -73,7 +73,7 @@ public static class Helper_Tool_MaterialAvailabilityPrintDocument
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Table,
                     Columns:
-                    [
+                    (Model_PrintColumn[])[
                         new Model_PrintColumn("po", "PO", 28f, false),
                         new Model_PrintColumn("line", "Line", 16f, false),
                         new Model_PrintColumn("vendor", "Vendor", 0f, false),
@@ -83,8 +83,7 @@ public static class Helper_Tool_MaterialAvailabilityPrintDocument
                         new Model_PrintColumn("received", "Received", 20f, true),
                     ],
                     Rows: card
-                        .IncomingLines.Select(line => (IReadOnlyList<string>)
-                            [
+                        .IncomingLines.Select(line => (string[])[
                                 line.PONumber,
                                 line.POLineNumber,
                                 line.VendorName,
@@ -138,7 +137,7 @@ public static class Helper_Tool_MaterialAvailabilityPrintDocument
             ),
         };
 
-        foreach (var section in sections ?? [])
+        foreach (var section in sections ?? (Model_Tool_MaterialAvailabilityDetailSection[])[])
         {
             blocks.Add(Section(section.Title));
 
@@ -146,12 +145,12 @@ public static class Helper_Tool_MaterialAvailabilityPrintDocument
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Table,
                     Columns:
-                    [
+                    (Model_PrintColumn[])[
                         new Model_PrintColumn("label", "Field", 60f, false),
                         new Model_PrintColumn("value", "Value", 0f, false),
                     ],
                     Rows: section
-                        .Fields.Select(field => (IReadOnlyList<string>)[field.Label, field.Value])
+                        .Fields.Select(field => (string[])[field.Label, field.Value])
                         .ToList()
                 )
             );

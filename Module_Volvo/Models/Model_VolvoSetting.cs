@@ -10,32 +10,32 @@ namespace MTM_Receiving_Application.Module_Volvo.Models;
 public partial class Model_VolvoSetting : ObservableObject
 {
     [ObservableProperty]
-    private string _settingKey = string.Empty;
+    public partial string SettingKey { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _settingValue = string.Empty;
+    public partial string SettingValue { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _settingType = string.Empty;
+    public partial string SettingType { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _category = string.Empty;
+    public partial string Category { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string? _description;
+    public partial string? Description { get; set; }
 
     [ObservableProperty]
-    private string _defaultValue = string.Empty;
+    public partial string DefaultValue { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int? _minValue;
+    public partial int? MinValue { get; set; }
 
     [ObservableProperty]
-    private int? _maxValue;
+    public partial int? MaxValue { get; set; }
 
     [ObservableProperty]
-    private DateTime _modifiedDate = DateTime.Now;
+    public partial DateTime ModifiedDate { get; set; } = DateTime.Now;
 
     [ObservableProperty]
-    private string? _modifiedBy;
+    public partial string? ModifiedBy { get; set; }
 }

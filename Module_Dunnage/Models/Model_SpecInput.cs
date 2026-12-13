@@ -9,20 +9,20 @@ namespace MTM_Receiving_Application.Module_Dunnage.Models;
 public partial class Model_SpecInput : ObservableObject
 {
     [ObservableProperty]
-    private string _specName = string.Empty;
+    public partial string SpecName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _specType = "text"; // "text", "number", "boolean"
+    public partial string SpecType { get; set; } = "text"; // "text", "number", "boolean"
 
     [ObservableProperty]
-    private object? _value;
+    public partial object? Value { get; set; }
 
     [ObservableProperty]
-    private string? _unit;
+    public partial string? Unit { get; set; }
 
     [ObservableProperty]
-    private bool _isRequired;
+    public partial bool IsRequired { get; set; }
 
     [ObservableProperty]
-    private List<string> _choices = new();
+    public partial List<string> Choices { get; set; } = new();
 }

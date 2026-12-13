@@ -41,17 +41,17 @@ public partial class ViewModel_Settings_Users : ViewModel_Shared_Base
     // ====================================================================
 
     [ObservableProperty]
-    private ObservableCollection<Model_User> _users = new();
+    public partial ObservableCollection<Model_User> Users { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<ViewModel_SettingsUserRoleRow> _userRows = new();
+    public partial ObservableCollection<ViewModel_SettingsUserRoleRow> UserRows { get; set; } = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedUser))]
     [NotifyPropertyChangedFor(nameof(SelectedUserIsActive))]
     [NotifyPropertyChangedFor(nameof(CanToggleSelectedUser))]
     [NotifyPropertyChangedFor(nameof(ToggleSelectedUserButtonText))]
-    private ViewModel_SettingsUserRoleRow? _selectedUserRow;
+    public partial ViewModel_SettingsUserRoleRow? SelectedUserRow { get; set; }
 
     private string _searchText = string.Empty;
 
@@ -59,19 +59,19 @@ public partial class ViewModel_Settings_Users : ViewModel_Shared_Base
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(VisualPasswordMask))]
-    private Model_User? _editingUser;
+    public partial Model_User? EditingUser { get; set; }
 
     [ObservableProperty]
-    private bool _isEditing;
+    public partial bool IsEditing { get; set; }
 
     [ObservableProperty]
-    private bool _isAddingNew;
+    public partial bool IsAddingNew { get; set; }
 
     [ObservableProperty]
-    private List<string> _departments = new();
+    public partial List<string> Departments { get; set; } = new();
 
     [ObservableProperty]
-    private string _pinPlaceholderText = "Leave blank to keep the current PIN when editing.";
+    public partial string PinPlaceholderText { get; set; } = "Leave blank to keep the current PIN when editing.";
 
     /// <summary>Required to host ContentDialogs from the ViewModel.</summary>
     public XamlRoot? XamlRoot { get; set; }

@@ -92,7 +92,7 @@ public sealed class Service_ReconciliationGroupResolver : IService_Reconciliatio
                 );
             }
 
-            groups.AddRange(nonPurchaseOrderGroups.Data ?? []);
+            groups.AddRange(nonPurchaseOrderGroups.Data ?? (Model_ReconciliationGroup[])[]);
         }
 
         return Model_Dao_Result_Factory.Success<IReadOnlyList<Model_ReconciliationGroup>>(

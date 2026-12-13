@@ -39,7 +39,7 @@ public sealed class ViewModel_Reprint_VolvoPrintTests
     public async Task ActivateAsync_ShouldNameTheSharedQueueCount_WhenOtherOperatorsHaveTagsWaiting()
     {
         var vm = CreateViewModel(
-            queued: [Row(s_operatorEmployeeNumber, 1), Row(9999, 2), Row(9999, 3)]
+            queued: (Model_VolvoGeneratedLabelData[])[Row(s_operatorEmployeeNumber, 1), Row(9999, 2), Row(9999, 3)]
         );
 
         await vm.ActivateAsync();
@@ -53,7 +53,7 @@ public sealed class ViewModel_Reprint_VolvoPrintTests
     {
         IReadOnlyList<Model_VolvoLabelContent>? printed = null;
         var vm = CreateViewModel(
-            queued: [Row(s_operatorEmployeeNumber, 1), Row(9999, 2)],
+            queued: (Model_VolvoGeneratedLabelData[])[Row(s_operatorEmployeeNumber, 1), Row(9999, 2)],
             print: tags =>
             {
                 printed = tags;
@@ -74,7 +74,7 @@ public sealed class ViewModel_Reprint_VolvoPrintTests
     {
         var printCalled = false;
         var vm = CreateViewModel(
-            queued: [Row(9999, 1)],
+            queued: (Model_VolvoGeneratedLabelData[])[Row(9999, 1)],
             print: _ =>
             {
                 printCalled = true;
@@ -93,7 +93,7 @@ public sealed class ViewModel_Reprint_VolvoPrintTests
     public async Task PrintQueuedLabelsNativelyAsync_ShouldReportTheReason_WhenThePrinterRefusesTheJob()
     {
         var vm = CreateViewModel(
-            queued: [Row(s_operatorEmployeeNumber, 1)],
+            queued: (Model_VolvoGeneratedLabelData[])[Row(s_operatorEmployeeNumber, 1)],
             print: _ => Task.FromResult(FailedJob("No printer installed."))
         );
 
@@ -153,7 +153,7 @@ public sealed class ViewModel_Reprint_VolvoPrintTests
             .Returns(() =>
                 Task.FromResult(
                     Model_Dao_Result_Factory.Success(new List<Model_VolvoGeneratedLabelData>(
-                        queued ?? []
+                        queued ?? (Model_VolvoGeneratedLabelData[])[]
                     ))
                 )
             );

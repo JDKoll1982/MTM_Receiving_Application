@@ -229,7 +229,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
     }
 
     [Fact]
-    public void PendingLabel_ShouldNotExposePayloadStrings_WhenRowsAreAssigned()
+    public async Task PendingLabel_ShouldNotExposePayloadStrings_WhenRowsAreAssigned()
     {
         var rows = new[]
         {
@@ -239,7 +239,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
         var viewModel = CreateViewModel(rows: rows);
         viewModel.SourceRows[0].IsSelected = true;
         viewModel.SourceRows[1].IsSelected = true;
-        viewModel.AddMasterLabelCommand.ExecuteAsync(null).GetAwaiter().GetResult();
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
 
         var pending = viewModel.PendingLabels[0];
         pending.LotNumbersDisplay.Should().Be("LOT-A, LOT-B");

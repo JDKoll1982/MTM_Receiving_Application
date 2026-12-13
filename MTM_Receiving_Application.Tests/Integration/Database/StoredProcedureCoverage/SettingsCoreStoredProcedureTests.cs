@@ -57,7 +57,7 @@ public sealed class SettingsCoreStoredProcedureTests : StoredProcedureTestBase, 
         var tables = await QueryAsync("sp_SettingsCore_Meta_GetTables");
         tables.Rows.Cast<System.Data.DataRow>()
             .Select(row => row["table_name"].ToString())
-            .Should().Contain(["settings_universal", "settings_personal", "settings_activity"]);
+            .Should().Contain((string[])["settings_universal", "settings_personal", "settings_activity"]);
 
         var procedures = await QueryAsync("sp_SettingsCore_Meta_GetStoredProcedures");
         var names = procedures.Rows.Cast<System.Data.DataRow>()

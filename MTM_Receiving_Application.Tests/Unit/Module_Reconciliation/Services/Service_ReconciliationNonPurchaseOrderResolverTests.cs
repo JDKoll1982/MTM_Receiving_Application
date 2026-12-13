@@ -30,7 +30,7 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     public void Resolve_ShouldGroup_ByPartDayAndVendor()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [
+            (Model_ReconciliationRow[])[
                 NonPurchaseOrderRow("ACME STEEL", 500),
                 NonPurchaseOrderRow("ACME STEEL", 500),
                 NonPurchaseOrderRow("OTHER MILL", 500),
@@ -47,7 +47,7 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     public void Resolve_ShouldGroupARow_WithoutAVendorUnderAnEmptyVendorKey()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [NonPurchaseOrderRow(string.Empty, 500)]
+            (Model_ReconciliationRow[])[NonPurchaseOrderRow(string.Empty, 500)]
         );
 
         result.Data.Should().ContainSingle();
@@ -59,7 +59,7 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     public void Resolve_ShouldNeverSkipARow_ForLackingAPurchaseOrder()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [NonPurchaseOrderRow("ACME STEEL", 500)]
+            (Model_ReconciliationRow[])[NonPurchaseOrderRow("ACME STEEL", 500)]
         );
 
         result.Data!.SelectMany(group => group.Rows).Should().ContainSingle();
@@ -73,7 +73,7 @@ public sealed class Service_ReconciliationNonPurchaseOrderResolverTests
     public void Resolve_ShouldProduceGroupsOfTheSameShape_AsThePurchaseOrderResolver()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [NonPurchaseOrderRow("ACME STEEL", 500)]
+            (Model_ReconciliationRow[])[NonPurchaseOrderRow("ACME STEEL", 500)]
         );
 
         Model_ReconciliationGroup group = result.Data![0];

@@ -15,16 +15,16 @@ public sealed partial class ViewModel_Settings_Dunnage_Workflow : ViewModel_Shar
     private readonly IService_DunnageSettings _dunnageSettings;
 
     [ObservableProperty]
-    private bool _showTypeImagesOnTypeSelection = true;
+    public partial bool ShowTypeImagesOnTypeSelection { get; set; } = true;
 
     [ObservableProperty]
-    private bool _showPartImagesOnPartSelection = true;
+    public partial bool ShowPartImagesOnPartSelection { get; set; } = true;
 
     [ObservableProperty]
-    private bool _showImagesOnReview = true;
+    public partial bool ShowImagesOnReview { get; set; } = true;
 
     [ObservableProperty]
-    private bool _fallbackToTypeImageWhenPartMissing = true;
+    public partial bool FallbackToTypeImageWhenPartMissing { get; set; } = true;
 
     public ViewModel_Settings_Dunnage_Workflow(
         IService_DunnageSettings dunnageSettings,

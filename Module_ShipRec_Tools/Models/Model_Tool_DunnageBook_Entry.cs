@@ -10,10 +10,10 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 public partial class Model_Tool_DunnageBook_Entry : ObservableObject
 {
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     [ObservableProperty]
-    private bool _isVisible = true;
+    public partial bool IsVisible { get; set; } = true;
 
     /// <summary>
     /// The owning type group. Set when the entry is attached to a group so that individual
@@ -27,7 +27,7 @@ public partial class Model_Tool_DunnageBook_Entry : ObservableObject
     /// Resolved custom UDC field label/value pairs (labels come from dunnage_custom_fields).
     /// </summary>
     public IReadOnlyList<Model_Tool_DunnageBook_FieldValue> CustomFieldValues { get; internal set; } =
-        [];
+        (Model_Tool_DunnageBook_FieldValue[])[];
 
     public Model_Tool_DunnageBook_Entry(Model_DunnagePart part)
     {

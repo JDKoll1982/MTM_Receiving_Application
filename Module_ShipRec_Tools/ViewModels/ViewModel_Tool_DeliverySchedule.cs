@@ -40,78 +40,78 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDateRange))]
-    private DateTimeOffset? _fromDate = DateTimeOffset.Now.Date.AddDays(-7);
+    public partial DateTimeOffset? FromDate { get; set; } = DateTimeOffset.Now.Date.AddDays(-7);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDateRange))]
-    private DateTimeOffset? _toDate = DateTimeOffset.Now.Date;
+    public partial DateTimeOffset? ToDate { get; set; } = DateTimeOffset.Now.Date;
 
     [ObservableProperty]
-    private string _partSearch = string.Empty;
+    public partial string PartSearch { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _poSearch = string.Empty;
+    public partial string PoSearch { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _supplierSearch = string.Empty;
+    public partial string SupplierSearch { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _carrierSearch = string.Empty;
+    public partial string CarrierSearch { get; set; } = string.Empty;
 
     /// <summary>
     /// Single quick-search term that searches PO, part, supplier, and carrier at
     /// once (mapped to the four per-field search terms + SearchAll in the filter).
     /// </summary>
     [ObservableProperty]
-    private string _quickSearch = string.Empty;
+    public partial string QuickSearch { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _searchAll;
+    public partial bool SearchAll { get; set; }
 
     [ObservableProperty]
-    private bool _scopeParts = true;
+    public partial bool ScopeParts { get; set; } = true;
 
     [ObservableProperty]
-    private bool _scopeCoils = true;
+    public partial bool ScopeCoils { get; set; } = true;
 
     [ObservableProperty]
-    private bool _scopeFlat = true;
+    public partial bool ScopeFlat { get; set; } = true;
 
     [ObservableProperty]
-    private bool _scopeOutside = true;
+    public partial bool ScopeOutside { get; set; } = true;
 
     [ObservableProperty]
-    private bool _scopeUninventoried = true;
+    public partial bool ScopeUninventoried { get; set; } = true;
 
     /// <summary>True = only show PARTIAL lines whose received/order percentage is BELOW the threshold.</summary>
     [ObservableProperty]
-    private bool _showNearFilled;
+    public partial bool ShowNearFilled { get; set; }
 
     /// <summary>Percentage threshold text (1-99) for the near-filled filter. Default "90".</summary>
     [ObservableProperty]
-    private string _nearFillPctText = "90";
+    public partial string NearFillPctText { get; set; } = "90";
 
     /// <summary>Parsed near-filled threshold, clamped to 1-99 (falls back to 90 on invalid input).</summary>
     public int NearFillPctValue =>
         int.TryParse(NearFillPctText, out var pct) ? Math.Clamp(pct, 1, 99) : 90;
 
     [ObservableProperty]
-    private bool _showOpen = true;
+    public partial bool ShowOpen { get; set; } = true;
 
     [ObservableProperty]
-    private bool _showClosed = true;
+    public partial bool ShowClosed { get; set; } = true;
 
     [ObservableProperty]
-    private bool _showOnTime = true;
+    public partial bool ShowOnTime { get; set; } = true;
 
     [ObservableProperty]
-    private bool _showLate = true;
+    public partial bool ShowLate { get; set; } = true;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     [NotifyPropertyChangedFor(nameof(EmptyStateText))]
     [NotifyPropertyChangedFor(nameof(ResultCountText))]
-    private ObservableCollection<Model_Tool_DeliveryScheduleLine> _rows = [];
+    public partial ObservableCollection<Model_Tool_DeliveryScheduleLine> Rows { get; set; } = [];
 
     /// <summary>True when a date range is present (used by the View to enable the date controls).</summary>
     public bool HasDateRange => FromDate is not null && ToDate is not null;
@@ -284,7 +284,7 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
             new(
                 Enum_PrintBlockKind.Table,
                 Columns:
-                [
+                (Model_PrintColumn[])[
                     new("po", "PO Number", 22f, false),
                     new("vendor", "Vendor", 22f, false),
                     new("poDesired", "PO Desired", 13f, false),
@@ -300,8 +300,7 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
                     new("receivedBy", "Received By", 12f, false),
                 ],
                 Rows: Rows.Select(row =>
-                        (IReadOnlyList<string>)
-                            [
+                        (string[])[
                                 row.PoNumber,
                                 row.VendorName,
                                 row.PoDesiredDateText,

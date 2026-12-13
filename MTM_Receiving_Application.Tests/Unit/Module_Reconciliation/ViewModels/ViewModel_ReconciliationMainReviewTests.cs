@@ -99,8 +99,8 @@ public sealed class ViewModel_ReconciliationMainReviewTests
             null,
             Enum_ReconciliationFindingState.Writable
         );
-        day.Findings = [.. day.Findings, extra];
-        day.Rows = [.. day.Rows, extra.Row];
+        day.Findings = (Model_ReconciliationFinding[])[.. day.Findings, extra];
+        day.Rows = (Model_ReconciliationRow[])[.. day.Rows, extra.Row];
 
         _preview.Setup(preview => preview.PreviewDayAsync(s_today))
             .ReturnsAsync(Model_Dao_Result_Factory.Success(day));
@@ -215,8 +215,8 @@ public sealed class ViewModel_ReconciliationMainReviewTests
             null,
             Enum_ReconciliationFindingState.Writable
         );
-        day.Findings = [.. day.Findings, extra];
-        day.Rows = [.. day.Rows, extra.Row];
+        day.Findings = (Model_ReconciliationFinding[])[.. day.Findings, extra];
+        day.Rows = (Model_ReconciliationRow[])[.. day.Rows, extra.Row];
 
         _preview.Setup(preview => preview.PreviewDayAsync(s_today))
             .ReturnsAsync(Model_Dao_Result_Factory.Success(day));
@@ -290,8 +290,8 @@ public sealed class ViewModel_ReconciliationMainReviewTests
         {
             Date = s_today,
             HasActivity = true,
-            Rows = [finding.Row],
-            Findings = [finding],
+            Rows = (Model_ReconciliationRow[])[finding.Row],
+            Findings = (Model_ReconciliationFinding[])[finding],
             State = Enum_ReconciliationDayState.Previewed,
             Summary = new Model_ReconciliationDaySummary { Scanned = 1 },
         };

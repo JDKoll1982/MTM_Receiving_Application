@@ -172,7 +172,7 @@ public sealed class LabelReferenceBandTests
             LabelTotal = 1,
             PartInventoryStatus = "Not Inventoried",
             Udcs =
-            [
+            (Model_DunnageUdc[])[
                 new Model_DunnageUdc(1, "TEST-Quantity Type", "Crates"),
                 new Model_DunnageUdc(2, "TEST-Size", "48 x 40"),
                 new Model_DunnageUdc(3, "TEST-Weight", "650"),

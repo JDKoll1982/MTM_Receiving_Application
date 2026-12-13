@@ -12,8 +12,8 @@ public partial class Model_Settings_MaterialAvailabilityFieldOption : Observable
     public string DisplayName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isVisibleInUi;
+    public partial bool IsVisibleInUi { get; set; }
 
     [ObservableProperty]
-    private bool _isVisibleInPrint;
+    public partial bool IsVisibleInPrint { get; set; }
 }

@@ -73,48 +73,48 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
 
     /// <summary>The rows the module reports, newest first, narrowed to the operator while that is on.</summary>
     [ObservableProperty]
-    private ObservableCollection<Model_PrintSavedLabelRowViewModel> _rows = [];
+    public partial ObservableCollection<Model_PrintSavedLabelRowViewModel> Rows { get; set; } = [];
 
     /// <summary>The module whose label data table is shown, in the operator's words.</summary>
     [ObservableProperty]
-    private string _moduleName = string.Empty;
+    public partial string ModuleName { get; set; } = string.Empty;
 
     /// <summary>True when this module has a miniature label to offer as well.</summary>
     [ObservableProperty]
-    private bool _offersMiniLabel = true;
+    public partial bool OffersMiniLabel { get; set; } = true;
 
     /// <summary>The sentence under the list: what is being read, or what the last job did.</summary>
     [ObservableProperty]
-    private string _statusMessage = string.Empty;
+    public partial string StatusMessage { get; set; } = string.Empty;
 
     /// <summary>True while the rows are being read or a job is being sent.</summary>
     [ObservableProperty]
-    private bool _isBusy;
+    public partial bool IsBusy { get; set; }
 
     /// <summary>
     /// What the control is doing while it is busy, in the operator's words. The window shows it under a
     /// progress bar, because preparing the pages takes a moment before the preview can open.
     /// </summary>
     [ObservableProperty]
-    private string _busyText = string.Empty;
+    public partial string BusyText { get; set; } = string.Empty;
 
     /// <summary>How many rows the operator has ticked.</summary>
     [ObservableProperty]
-    private int _selectedCount;
+    public partial int SelectedCount { get; set; }
 
     /// <summary>
     /// Whether only the signed-in operator's rows are listed. On by default and kept per operator, because
     /// an operator printing their own work is the ordinary case (FR-057).
     /// </summary>
     [ObservableProperty]
-    private bool _showOnlyMyLabels = true;
+    public partial bool ShowOnlyMyLabels { get; set; } = true;
 
     /// <summary>
     /// Whether the window closes once a job has been sent and its preview has gone. Off by default and kept
     /// per operator, so the control stays open for the next label unless this operator asked otherwise.
     /// </summary>
     [ObservableProperty]
-    private bool _closeAfterPrinting;
+    public partial bool CloseAfterPrinting { get; set; }
 
     /// <summary>The operator the filter keeps, or zero when nobody is signed in.</summary>
     public int OperatorEmployeeNumber { get; private set; }
@@ -192,7 +192,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     /// description finds the row it belongs to.
     /// </summary>
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     /// <summary>The column tags the table's headings carry, which is how a sort request names a column.</summary>
     public const string LabelColumnKey = "Label";
@@ -211,11 +211,11 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
 
     /// <summary>The column the rows are sorted by, or empty while they keep the module's own order.</summary>
     [ObservableProperty]
-    private string _sortColumn = string.Empty;
+    public partial string SortColumn { get; set; } = string.Empty;
 
     /// <summary>True when the chosen column sorts ascending.</summary>
     [ObservableProperty]
-    private bool _sortAscending = true;
+    public partial bool SortAscending { get; set; } = true;
 
     /// <summary>True when the search box is narrowing the list.</summary>
     public bool HasActiveFilters => SearchText.Length > 0;
@@ -596,7 +596,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
             DetachRows();
             _allRows.Clear();
 
-            foreach (var row in loaded ?? [])
+            foreach (var row in loaded ?? (Model_PrintSavedLabelRow[])[])
             {
                 var line = new Model_PrintSavedLabelRowViewModel(row)
                 {

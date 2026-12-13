@@ -34,7 +34,7 @@ public static class Helper_DunnageNoLabelParts
             return (needsLabel, noLabel);
         }
 
-        var flagged = (noLabelPartIds ?? [])
+        var flagged = (noLabelPartIds ?? (string[])[])
             .Where(partId => !string.IsNullOrWhiteSpace(partId))
             .Select(partId => partId.Trim())
             .ToHashSet(StringComparer.OrdinalIgnoreCase);

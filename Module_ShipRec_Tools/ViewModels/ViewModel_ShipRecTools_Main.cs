@@ -24,36 +24,36 @@ public partial class ViewModel_ShipRecTools_Main
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
-    private string _currentToolTitle = "Extra Tools";
+    public partial string CurrentToolTitle { get; set; } = "Extra Tools";
 
     public string CurrentHeaderTitle => CurrentToolTitle;
 
     [ObservableProperty]
-    private bool _isToolSelectionVisible = true;
+    public partial bool IsToolSelectionVisible { get; set; } = true;
 
     [ObservableProperty]
-    private bool _isOutsideServiceHistoryVisible;
+    public partial bool IsOutsideServiceHistoryVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isMaterialAvailabilityBoardVisible;
+    public partial bool IsMaterialAvailabilityBoardVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isPOLineSpecSearchVisible;
+    public partial bool IsPOLineSpecSearchVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isDunnageBookVisible;
+    public partial bool IsDunnageBookVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isWeldedCoilsVisible;
+    public partial bool IsWeldedCoilsVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isReceivingAnalyticsVisible;
+    public partial bool IsReceivingAnalyticsVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isDeliveryScheduleVisible;
+    public partial bool IsDeliveryScheduleVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isHeatLotManagementVisible;
+    public partial bool IsHeatLotManagementVisible { get; set; }
 
     public ViewModel_ShipRecTools_Main(
         IService_ShipRecTools_Navigation navigationService,

@@ -12,13 +12,13 @@ public partial class ViewModel_SettingsUserRoleRow : ObservableObject
     public required Model_User User { get; init; }
 
     [ObservableProperty]
-    private string _currentRoleName = "User";
+    public partial string CurrentRoleName { get; set; } = "User";
 
     [ObservableProperty]
-    private string _selectedRoleName = "User";
+    public partial string SelectedRoleName { get; set; } = "User";
 
     [ObservableProperty]
-    private bool _canEditRole;
+    public partial bool CanEditRole { get; set; }
 
     public ObservableCollection<string> AvailableRoleNames { get; } = new();
 

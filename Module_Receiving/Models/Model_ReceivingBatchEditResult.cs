@@ -35,7 +35,7 @@ public sealed class Model_ReceivingBatchRowPreview
     /// <summary>The skid's own location, which an untoggled location field leaves alone.</summary>
     public string Location { get; init; } = string.Empty;
 
-    public IReadOnlyList<Model_ReceivingBatchFieldChange> Changes { get; init; } = [];
+    public IReadOnlyList<Model_ReceivingBatchFieldChange> Changes { get; init; } = (Model_ReceivingBatchFieldChange[])[];
 }
 
 /// <summary>
@@ -43,12 +43,12 @@ public sealed class Model_ReceivingBatchRowPreview
 /// </summary>
 public sealed class Model_ReceivingBatchEditResult
 {
-    public IReadOnlyList<Model_ReceivingLoad> AppliedRows { get; init; } = [];
+    public IReadOnlyList<Model_ReceivingLoad> AppliedRows { get; init; } = (Model_ReceivingLoad[])[];
 
     /// <summary>
     /// Every before and after value per skid and field.
     /// </summary>
-    public IReadOnlyList<Model_ReceivingBatchRowPreview> BeforeAndAfter { get; init; } = [];
+    public IReadOnlyList<Model_ReceivingBatchRowPreview> BeforeAndAfter { get; init; } = (Model_ReceivingBatchRowPreview[])[];
 
     /// <summary>The batch identity the apply was logged under, carried to the save.</summary>
     public string BatchId { get; init; } = string.Empty;

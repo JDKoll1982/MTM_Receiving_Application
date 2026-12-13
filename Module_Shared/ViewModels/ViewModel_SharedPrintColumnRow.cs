@@ -15,6 +15,9 @@ public partial class ViewModel_SharedPrintColumnRow : ObservableObject
     private readonly Action<string> _moveUp;
     private readonly Action<string> _moveDown;
 
+    // The list owns the row's membership, so the initial tick must not report itself back as a change.
+    private bool _isInitialising;
+
     /// <summary>Creates a row for one column.</summary>
     /// <param name="key">The column's stable key.</param>
     /// <param name="header">The heading it prints.</param>
@@ -35,11 +38,20 @@ public partial class ViewModel_SharedPrintColumnRow : ObservableObject
     {
         Key = key;
         Header = header;
-        _isVisible = isVisible;
         _show = show ?? throw new ArgumentNullException(nameof(show));
         _hide = hide ?? throw new ArgumentNullException(nameof(hide));
         _moveUp = moveUp ?? throw new ArgumentNullException(nameof(moveUp));
         _moveDown = moveDown ?? throw new ArgumentNullException(nameof(moveDown));
+
+        _isInitialising = true;
+        try
+        {
+            IsVisible = isVisible;
+        }
+        finally
+        {
+            _isInitialising = false;
+        }
     }
 
     /// <summary>The column's stable key.</summary>
@@ -50,10 +62,15 @@ public partial class ViewModel_SharedPrintColumnRow : ObservableObject
 
     /// <summary>Whether the column prints.</summary>
     [ObservableProperty]
-    private bool _isVisible;
+    public partial bool IsVisible { get; set; }
 
     partial void OnIsVisibleChanged(bool value)
     {
+        if (_isInitialising)
+        {
+            return;
+        }
+
         if (value)
         {
             _show(Key);
@@ -73,14 +90,14 @@ public partial class ViewModel_SharedPrintColumnRow : ObservableObject
             return;
         }
 
-        _isVisible = visible;
+        IsVisible = visible;
         OnPropertyChanged(nameof(IsVisible));
     }
 
     /// <summary>Refreshes the tick to what the list decided, after a refused hide.</summary>
     public void RestoreVisibility()
     {
-        _isVisible = true;
+        IsVisible = true;
         OnPropertyChanged(nameof(IsVisible));
     }
 

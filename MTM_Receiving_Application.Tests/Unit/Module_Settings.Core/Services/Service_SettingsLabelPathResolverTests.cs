@@ -37,7 +37,7 @@ public sealed class Service_SettingsLabelPathResolverTests
     {
         var resolver = CreateResolver(
             buttons:
-            [
+            (Model_MainWindowLabelButton[])[
                 Button("dunnage", "Dunnage", ButtonFile),
                 Button("generated", "Mini Dunnage Label", UserFile),
             ],
@@ -54,7 +54,7 @@ public sealed class Service_SettingsLabelPathResolverTests
     public async Task ResolveAsync_ShouldMatchButtonByLabel_WhenTheButtonHasAGeneratedId()
     {
         var resolver = CreateResolver(
-            buttons: [Button("generated", "Mini Dunnage Label", ButtonFile)],
+            buttons: (Model_MainWindowLabelButton[])[Button("generated", "Mini Dunnage Label", ButtonFile)],
             userValue: string.Empty,
             systemValue: string.Empty
         );
@@ -68,7 +68,7 @@ public sealed class Service_SettingsLabelPathResolverTests
     public async Task ResolveAsync_ShouldReturnUserPath_WhenNoButtonHoldsAValidFile()
     {
         var resolver = CreateResolver(
-            buttons: [Button("dunnage", "Dunnage", @"\\server\labels\not-a-label-file.txt")],
+            buttons: (Model_MainWindowLabelButton[])[Button("dunnage", "Dunnage", @"\\server\labels\not-a-label-file.txt")],
             userValue: UserFile,
             systemValue: SystemFile
         );
@@ -82,7 +82,7 @@ public sealed class Service_SettingsLabelPathResolverTests
     public async Task ResolveAsync_ShouldReturnSystemPath_WhenNeitherButtonNorUserHoldsAValidFile()
     {
         var resolver = CreateResolver(
-            buttons: [],
+            buttons: (Model_MainWindowLabelButton[])[],
             userValue: string.Empty,
             systemValue: SystemFile
         );
@@ -95,7 +95,7 @@ public sealed class Service_SettingsLabelPathResolverTests
     [Fact]
     public async Task ResolveAsync_ShouldReturnEmpty_WhenNoStoreHoldsAPath()
     {
-        var resolver = CreateResolver(buttons: [], userValue: string.Empty, systemValue: string.Empty);
+        var resolver = CreateResolver(buttons: (Model_MainWindowLabelButton[])[], userValue: string.Empty, systemValue: string.Empty);
 
         var path = await resolver.ResolveAsync(s_source);
 

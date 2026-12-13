@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -23,29 +23,29 @@ public partial class ViewModel_Tool_WeldedCoils : ViewModel_Tool_Base
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAdd))]
-    private string _newPartId = string.Empty;
+    public partial string NewPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFilteredEmpty))]
-    private string _searchText = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFilteredEmpty))]
-    [NotifyPropertyChangedFor(nameof(EmptyStateText))]
-    private ObservableCollection<Model_Tool_WeldedCoil> _coils = [];
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFilteredEmpty))]
     [NotifyPropertyChangedFor(nameof(EmptyStateText))]
-    private ObservableCollection<Model_Tool_WeldedCoil> _filteredCoils = [];
+    public partial ObservableCollection<Model_Tool_WeldedCoil> Coils { get; set; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFilteredEmpty))]
+    [NotifyPropertyChangedFor(nameof(EmptyStateText))]
+    public partial ObservableCollection<Model_Tool_WeldedCoil> FilteredCoils { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanDeleteSelected))]
-    private Model_Tool_WeldedCoil? _selectedCoil;
+    public partial Model_Tool_WeldedCoil? SelectedCoil { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TotalCountText))]
-    private int _totalCount;
+    public partial int TotalCount { get; set; }
 
     /// <summary>True when the Add box has a non-empty part number.</summary>
     public bool CanAdd => !string.IsNullOrWhiteSpace(NewPartId);

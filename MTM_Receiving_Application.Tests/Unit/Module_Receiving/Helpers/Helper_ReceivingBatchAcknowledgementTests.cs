@@ -43,9 +43,9 @@ public sealed class Helper_ReceivingBatchAcknowledgementTests
         );
         var acknowledgement = new Helper_ReceivingBatchAcknowledgement();
 
-        acknowledgement.AcknowledgeAll([acknowledgedFinding]);
+        acknowledgement.AcknowledgeAll((Model_ReceivingBatchFinding[])[acknowledgedFinding]);
 
-        acknowledgement.IsSatisfied([acknowledgedFinding, laterFinding]).Should().BeFalse();
+        acknowledgement.IsSatisfied((Model_ReceivingBatchFinding[])[acknowledgedFinding, laterFinding]).Should().BeFalse();
     }
 
     [Fact]
@@ -57,16 +57,16 @@ public sealed class Helper_ReceivingBatchAcknowledgementTests
             FieldKey = Enum_ReceivingBatchFieldKey.PartId,
             MessageKey = "Part.NoExactMatch",
             Message = "Part MMC999999 has no exact match.",
-            AffectedLoadNumbers = ["1"],
+            AffectedLoadNumbers = (string[])["1"],
         };
         var confirm = Confirm(Enum_ReceivingBatchFieldKey.PartId, "Part.Approximate");
         var acknowledgement = new Helper_ReceivingBatchAcknowledgement();
 
-        acknowledgement.AcknowledgeAll([block, confirm]);
+        acknowledgement.AcknowledgeAll((Model_ReceivingBatchFinding[])[block, confirm]);
 
         block.IsAcknowledged.Should().BeFalse();
-        Helper_ReceivingBatchAcknowledgement.HasBlocking([block, confirm]).Should().BeTrue();
-        acknowledgement.IsSatisfied([block, confirm]).Should().BeFalse();
+        Helper_ReceivingBatchAcknowledgement.HasBlocking((Model_ReceivingBatchFinding[])[block, confirm]).Should().BeTrue();
+        acknowledgement.IsSatisfied((Model_ReceivingBatchFinding[])[block, confirm]).Should().BeFalse();
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class Helper_ReceivingBatchAcknowledgementTests
     [Fact]
     public void IsSatisfied_ShouldBeTrue_WhenThereIsNothingToAcknowledge()
     {
-        new Helper_ReceivingBatchAcknowledgement().IsSatisfied([]).Should().BeTrue();
+        new Helper_ReceivingBatchAcknowledgement().IsSatisfied((Model_ReceivingBatchFinding[])[]).Should().BeTrue();
     }
 
     private static Model_ReceivingBatchFinding Confirm(
@@ -100,6 +100,6 @@ public sealed class Helper_ReceivingBatchAcknowledgementTests
             FieldKey = fieldKey,
             MessageKey = messageKey,
             Message = "Confirm this.",
-            AffectedLoadNumbers = ["1", "2"],
+            AffectedLoadNumbers = (string[])["1", "2"],
         };
 }

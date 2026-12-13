@@ -15,16 +15,13 @@ public partial class ViewModel_Settings_Receiving_LabelPaths : ViewModel_Shared_
     private readonly IService_ReceivingUserLabelSettings _userLabelSettings;
 
     [ObservableProperty]
-    private string _statusMessage = "Loading settings...";
+    public partial string ReceivingLabelPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _receivingLabelPath = string.Empty;
+    public partial string MiniReceivingLabelPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _miniReceivingLabelPath = string.Empty;
-
-    [ObservableProperty]
-    private string _masterLabelPath = string.Empty;
+    public partial string MasterLabelPath { get; set; } = string.Empty;
 
     public ViewModel_Settings_Receiving_LabelPaths(
         IService_ReceivingUserLabelSettings userLabelSettings,
@@ -39,6 +36,7 @@ public partial class ViewModel_Settings_Receiving_LabelPaths : ViewModel_Shared_
             userLabelSettings ?? throw new ArgumentNullException(nameof(userLabelSettings));
         _labelViewLauncher =
             labelViewLauncher ?? throw new ArgumentNullException(nameof(labelViewLauncher));
+        StatusMessage = "Loading settings...";
         Title = "Receiving Label Paths";
         _ = LoadSettingsAsync();
     }

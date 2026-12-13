@@ -42,35 +42,31 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
     };
 
     [ObservableProperty]
-    private ObservableCollection<Model_SettingsDefinition> _definitions;
+    public partial ObservableCollection<Model_SettingsDefinition> Definitions { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_SystemSettingInfoRow> _nonSettableSettings = new();
+    public partial ObservableCollection<Model_SystemSettingInfoRow> NonSettableSettings { get; set; } = new();
 
     [ObservableProperty]
-    private bool _canManageSystemSettings;
+    public partial bool CanManageSystemSettings { get; set; }
 
     [ObservableProperty]
-    private string _statusMessage = "Loading system settings...";
+    public partial string SelectedTheme { get; set; } = "System";
 
     [ObservableProperty]
-    private string _selectedTheme = "System";
+    public partial string SelectedLoggingLevel { get; set; } = "Information";
 
     [ObservableProperty]
-    private string _selectedLoggingLevel = "Information";
+    public partial string InactivityTimeoutMinutes { get; set; } = "30";
 
     [ObservableProperty]
-    private string _inactivityTimeoutMinutes = "30";
+    public partial string SelectedLabelButtonRows { get; set; } = "1";
 
     [ObservableProperty]
-    private string _selectedLabelButtonRows = "1";
+    public partial string TimerCheckIntervalDisplay { get; set; } = "60 seconds (application constant)";
 
     [ObservableProperty]
-    private string _timerCheckIntervalDisplay = "60 seconds (application constant)";
-
-    [ObservableProperty]
-    private string _workstationDefaultTimeoutsDisplay =
-        $"Shared terminal: {WorkstationDefaults.SharedTerminalTimeoutMinutes} min, personal workstation: {WorkstationDefaults.PersonalWorkstationTimeoutMinutes} min";
+    public partial string WorkstationDefaultTimeoutsDisplay { get; set; } = $"Shared terminal: {WorkstationDefaults.SharedTerminalTimeoutMinutes} min, personal workstation: {WorkstationDefaults.PersonalWorkstationTimeoutMinutes} min";
 
     public IReadOnlyList<string> ThemeChoices => s_themeOptions;
     public IReadOnlyList<string> LoggingLevelChoices => s_loggingLevelOptions;
@@ -91,6 +87,7 @@ public partial class ViewModel_Settings_System : ViewModel_Shared_Base
         _registry = registry;
         _sessionManager = sessionManager;
         _userPrivileges = userPrivileges;
+        StatusMessage = "Loading system settings...";
 
         Definitions = new ObservableCollection<Model_SettingsDefinition>(
             _registry.GetAll().Where(d => d.Scope == Enum_SettingsScope.System)

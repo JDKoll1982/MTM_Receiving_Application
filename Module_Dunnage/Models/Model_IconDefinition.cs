@@ -11,19 +11,19 @@ namespace MTM_Receiving_Application.Module_Dunnage.Models;
 public partial class Model_IconDefinition : ObservableObject
 {
     [ObservableProperty]
-    private MaterialIconKind _kind;
+    public partial MaterialIconKind Kind { get; set; }
 
     [ObservableProperty]
-    private string _name = string.Empty;
+    public partial string Name { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _category = string.Empty;
+    public partial string Category { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _usageCount;
+    public partial int UsageCount { get; set; }
 
     [ObservableProperty]
-    private bool _isRecentlyUsed;
+    public partial bool IsRecentlyUsed { get; set; }
 
     private static readonly Dictionary<string, MaterialIconKind> s_legacyMapping = new()
     {

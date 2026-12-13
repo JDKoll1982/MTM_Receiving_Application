@@ -131,8 +131,8 @@ public sealed class Service_ReconciliationWriteServiceTests
     public async Task Accept_ShouldRefuseAProposalWhoseBucketNoLongerPassesTheProof_WhenTheBucketFailsTheProof()
     {
         (Model_ReconciliationFinding finding, Model_ReconciliationGroup group) = WritableFinding();
-        finding.ProofContext!.Allocations = [];
-        group.Allocations = [];
+        finding.ProofContext!.Allocations = (Model_ReconciliationAllocation[])[];
+        group.Allocations = (Model_ReconciliationAllocation[])[];
 
         Model_Dao_Result<Model_ReconciliationFinding> result = await Service().AcceptAsync(
             finding,
@@ -234,15 +234,15 @@ public sealed class Service_ReconciliationWriteServiceTests
         var group = new Model_ReconciliationGroup
         {
             Key = new Model_ReconciliationGroupKey("PO-066868", "MMC0001000", s_workingDay, string.Empty),
-            Rows = [row],
+            Rows = (Model_ReconciliationRow[])[row],
             SourceLocations = new HashSet<string>(StringComparer.Ordinal) { "RECV" },
             ReceivingLocation = "RECV",
-            Buckets = [bucket],
-            Balances = [],
+            Buckets = (Model_ReconciliationDestinationBucket[])[bucket],
+            Balances = (Model_ReconciliationLocationBalance[])[],
         };
 
         group.Allocations =
-        [
+        (Model_ReconciliationAllocation[])[
             new Model_ReconciliationAllocation
             {
                 Row = row,

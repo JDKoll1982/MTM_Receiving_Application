@@ -30,109 +30,107 @@ public partial class ViewModel_DatabaseDeployment : ObservableObject
     private Model_DeploymentPlan? _plan;
 
     [ObservableProperty]
-    private string _preferredServer = string.Empty;
+    public partial string PreferredServer { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _fallbackServer = string.Empty;
+    public partial string FallbackServer { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private double _port = 3306;
+    public partial double Port { get; set; } = 3306;
 
     [ObservableProperty]
-    private string _database = string.Empty;
+    public partial string Database { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _databaseIndex;
+    public partial int DatabaseIndex { get; set; }
 
     [ObservableProperty]
-    private string _userName = string.Empty;
+    public partial string UserName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _password = string.Empty;
+    public partial string Password { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _stepIndex;
+    public partial int StepIndex { get; set; }
 
     [ObservableProperty]
-    private string _stepTitle = "Step 1 of 3 - Connect to the database";
+    public partial string StepTitle { get; set; } = "Step 1 of 3 - Connect to the database";
 
     [ObservableProperty]
-    private string _stepHint =
-        "This tool brings the MTM database up to date. It only adds what is missing - it never removes "
+    public partial string StepHint { get; set; } = "This tool brings the MTM database up to date. It only adds what is missing - it never removes "
         + "your records.";
 
     [ObservableProperty]
-    private bool _isBusy;
+    public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
-    private bool _isConnected;
+    public partial bool IsConnected { get; set; }
 
     [ObservableProperty]
-    private bool _hasChecked;
+    public partial bool HasChecked { get; set; }
 
     [ObservableProperty]
-    private string _connectionHeadline = "Not connected yet";
+    public partial string ConnectionHeadline { get; set; } = "Not connected yet";
 
     [ObservableProperty]
-    private string _connectionDetail =
-        "Press Connect and we will check the database for you. You do not need to change anything on this page.";
+    public partial string ConnectionDetail { get; set; } = "Press Connect and we will check the database for you. You do not need to change anything on this page.";
 
     [ObservableProperty]
-    private string _changeHeadline = "Nothing checked yet";
+    public partial string ChangeHeadline { get; set; } = "Nothing checked yet";
 
     [ObservableProperty]
-    private string _changeDetail = "Connect first, then press Check the database.";
+    public partial string ChangeDetail { get; set; } = "Connect first, then press Check the database.";
 
     [ObservableProperty]
-    private string _safetyLine = "Your records are kept. Nothing is deleted.";
+    public partial string SafetyLine { get; set; } = "Your records are kept. Nothing is deleted.";
 
     [ObservableProperty]
-    private bool _removeDatabaseOnlyObjects;
+    public partial bool RemoveDatabaseOnlyObjects { get; set; }
 
     [ObservableProperty]
-    private bool _confirmRebuild;
+    public partial bool ConfirmRebuild { get; set; }
 
     [ObservableProperty]
-    private int _modeIndex;
+    public partial int ModeIndex { get; set; }
 
     [ObservableProperty]
-    private string _resultHeadline = string.Empty;
+    public partial string ResultHeadline { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _resultDetail = string.Empty;
+    public partial string ResultDetail { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _resultGlyph = GlyphCheck;
+    public partial string ResultGlyph { get; set; } = GlyphCheck;
 
     [ObservableProperty]
-    private bool _hasResult;
+    public partial bool HasResult { get; set; }
 
     [ObservableProperty]
-    private bool _resultIsFailure;
+    public partial bool ResultIsFailure { get; set; }
 
     [ObservableProperty]
-    private string _progressMessage = string.Empty;
+    public partial string ProgressMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _technicalDetails = string.Empty;
+    public partial string TechnicalDetails { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _logText = string.Empty;
+    public partial string LogText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _reportPath = string.Empty;
+    public partial string ReportPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _serverDetail = string.Empty;
+    public partial string ServerDetail { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _signInMessage = "Not checked yet.";
+    public partial string SignInMessage { get; set; } = "Not checked yet.";
 
     [ObservableProperty]
-    private string _signInGlyph = GlyphLock;
+    public partial string SignInGlyph { get; set; } = GlyphLock;
 
     [ObservableProperty]
-    private string _signInSummary = "Sign in";
+    public partial string SignInSummary { get; set; } = "Sign in";
 
     public ObservableCollection<Model_ChangeGroup> ChangeGroups { get; } = new();
 

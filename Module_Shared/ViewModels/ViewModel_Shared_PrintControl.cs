@@ -236,37 +236,37 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     /// set, so a second activation cannot submit a second job (FR-070).
     /// </summary>
     [ObservableProperty]
-    private bool _isPrintActive;
+    public partial bool IsPrintActive { get; set; }
 
     /// <summary>What the surface shows while a job is active, so the disabled state has a reason.</summary>
     public string BusyText => "A print job is active.";
 
     /// <summary>The operator's sentence for the last job.</summary>
     [ObservableProperty]
-    private string _resultText = string.Empty;
+    public partial string ResultText { get; set; } = string.Empty;
 
     /// <summary>True once there is a result to show.</summary>
     [ObservableProperty]
-    private bool _hasResult;
+    public partial bool HasResult { get; set; }
 
     /// <summary>True when the last job was sent, so it can be repeated.</summary>
     [ObservableProperty]
-    private bool _canPrintAgain;
+    public partial bool CanPrintAgain { get; set; }
 
     /// <summary>Whether the surface holds something printable; an empty surface leaves print disabled.</summary>
     [ObservableProperty]
-    private bool _hasPrintableContent = true;
+    public partial bool HasPrintableContent { get; set; } = true;
 
     /// <summary>The last job's result, kept so its detail can be read after the sentence is shown.</summary>
     private Model_PrintJobResult? _lastResult;
 
     /// <summary>True while the diagnostic detail behind the strip is open.</summary>
     [ObservableProperty]
-    private bool _isDetailsOpen;
+    public partial bool IsDetailsOpen { get; set; }
 
     /// <summary>Which page of the retained job the single-label replacement reprints, counted from one.</summary>
     [ObservableProperty]
-    private double _singleLabelNumber = 1;
+    public partial double SingleLabelNumber { get; set; } = 1;
 
     /// <summary>Whether the control's action can run now.</summary>
     public bool IsActionEnabled => !IsPrintActive && HasPrintableContent;
@@ -504,7 +504,7 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
             _retainedRequest.Document.Kind,
             _retainedRequest.Document.Title,
             _retainedRequest.Document.PrintTypeKey,
-            Pages: [pages[pageIndex]]
+            Pages: (Module_LabelPrinting.Models.Model_LabelLayout[])[pages[pageIndex]]
         );
 
         IsPrintActive = true;

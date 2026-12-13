@@ -21,7 +21,7 @@ public partial class Model_Tool_MaterialAvailabilityLocationGroup : ObservableOb
     /// operator's expand/collapse choice survives a card being added or the board refreshing.
     /// </summary>
     [ObservableProperty]
-    private bool _isExpanded = true;
+    public partial bool IsExpanded { get; set; } = true;
 
     /// <summary>Header caption, for example "V-D0-02  •  17 part(s)".</summary>
     public string LocationHeaderText => $"{LocationId}  •  {Cards.Count} part(s)";

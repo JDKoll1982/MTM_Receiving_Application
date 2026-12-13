@@ -58,7 +58,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     /// Part-number prefix padding rules loaded from the same Receiving setting the Scanner
     /// Workbench lookup uses, so both boxes format a typed part number identically.
     /// </summary>
-    private IReadOnlyList<Model_SharedLookupPrefixPaddingRule> _partNumberPaddingRules = [];
+    private IReadOnlyList<Model_SharedLookupPrefixPaddingRule> _partNumberPaddingRules = (Model_SharedLookupPrefixPaddingRule[])[];
 
     private bool _partNumberPaddingRulesLoaded;
 
@@ -71,10 +71,10 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     [NotifyPropertyChangedFor(nameof(IsLocationRangeToggleVisible))]
     [NotifyPropertyChangedFor(nameof(IsLocationRangeInputVisible))]
     [NotifyPropertyChangedFor(nameof(IsSingleLocationSearchVisible))]
-    private bool _isSearchByLocationMode = true;
+    public partial bool IsSearchByLocationMode { get; set; } = true;
 
     [ObservableProperty]
-    private string _searchTerm = string.Empty;
+    public partial string SearchTerm { get; set; } = string.Empty;
 
     /// <summary>
     /// When on, the single warehouse-location box is swapped for the Start/Stop range inputs.
@@ -83,19 +83,19 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLocationRangeInputVisible))]
     [NotifyPropertyChangedFor(nameof(IsSingleLocationSearchVisible))]
-    private bool _isLocationRangeEnabled;
+    public partial bool IsLocationRangeEnabled { get; set; }
 
     [ObservableProperty]
-    private string _rangeStartLocation = string.Empty;
+    public partial string RangeStartLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _rangeStopLocation = string.Empty;
+    public partial string RangeStopLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCards))]
     [NotifyPropertyChangedFor(nameof(ShowFlatCards))]
     [NotifyPropertyChangedFor(nameof(ShowGroupedCards))]
-    private ObservableCollection<Model_Tool_MaterialAvailabilityCard> _cards = new();
+    public partial ObservableCollection<Model_Tool_MaterialAvailabilityCard> Cards { get; set; } = new();
 
     /// <summary>
     /// Collapsible per-location sections. Populated only when the board was loaded from a
@@ -104,10 +104,10 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowFlatCards))]
     [NotifyPropertyChangedFor(nameof(ShowGroupedCards))]
-    private ObservableCollection<Model_Tool_MaterialAvailabilityLocationGroup> _cardGroups = new();
+    public partial ObservableCollection<Model_Tool_MaterialAvailabilityLocationGroup> CardGroups { get; set; } = new();
 
     [ObservableProperty]
-    private string _selectedLookAheadOption = "30";
+    public partial string SelectedLookAheadOption { get; set; } = "30";
 
     /// <summary>
     /// First day of the receipt window used for the skids / packages count printed on the
@@ -116,13 +116,13 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasReceiptDateRange))]
     [NotifyPropertyChangedFor(nameof(ReceiptDateRangeButtonLabel))]
-    private DateTimeOffset? _receiptsFromDate;
+    public partial DateTimeOffset? ReceiptsFromDate { get; set; }
 
     /// <summary>Last day of the receipt window; also defaults to today when unset.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasReceiptDateRange))]
     [NotifyPropertyChangedFor(nameof(ReceiptDateRangeButtonLabel))]
-    private DateTimeOffset? _receiptsToDate;
+    public partial DateTimeOffset? ReceiptsToDate { get; set; }
 
     public Func<
         IReadOnlyList<Model_FuzzySearchResult>,
@@ -145,7 +145,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         Task
     >? ShowWorkOrderDetailsDialogAsync { get; set; }
 
-    public IReadOnlyList<string> LookAheadOptions { get; } = ["30", "60", "90", "All"];
+    public IReadOnlyList<string> LookAheadOptions { get; } = (string[])["30", "60", "90", "All"];
 
     public bool IsSearchByLocation => IsSearchByLocationMode;
 
@@ -934,7 +934,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
                 ) is false
             )
             {
-                _partNumberPaddingRules = [];
+                _partNumberPaddingRules = (Model_SharedLookupPrefixPaddingRule[])[];
                 return;
             }
 
@@ -950,7 +950,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
                 "Failed to load part number padding rules for the material availability board.",
                 ex
             );
-            _partNumberPaddingRules = [];
+            _partNumberPaddingRules = (Model_SharedLookupPrefixPaddingRule[])[];
         }
     }
 

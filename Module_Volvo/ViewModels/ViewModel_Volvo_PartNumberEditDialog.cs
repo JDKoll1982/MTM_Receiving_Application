@@ -13,19 +13,19 @@ public partial class ViewModel_Volvo_PartNumberEditDialog : ObservableObject
     private HashSet<string> _existingPartNumbers = new(StringComparer.OrdinalIgnoreCase);
 
     [ObservableProperty]
-    private string _currentPartNumber = string.Empty;
+    public partial string CurrentPartNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<Model_VolvoPart> _filteredParts = new();
+    public partial ObservableCollection<Model_VolvoPart> FilteredParts { get; set; } = new();
 
     [ObservableProperty]
-    private Model_VolvoPart? _selectedPart;
+    public partial Model_VolvoPart? SelectedPart { get; set; }
 
     [ObservableProperty]
-    private string _errorMessage = string.Empty;
+    public partial string ErrorMessage { get; set; } = string.Empty;
 
     public bool HasErrorMessage => !string.IsNullOrWhiteSpace(ErrorMessage);
 

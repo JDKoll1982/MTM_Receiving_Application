@@ -44,9 +44,9 @@ public partial class ViewModel_SettingsPrintingRow : ObservableObject
 
         PrintType = printType;
         Setup = setup;
-        PrinterNames = printers ?? [];
-        _selectedPrinter = setup.PrinterName;
-        _landscape = setup.Landscape;
+        PrinterNames = printers ?? (string[])[];
+        SelectedPrinter = setup.PrinterName;
+        Landscape = setup.Landscape;
 
         LoadTrays(setup.PrinterName);
     }
@@ -74,22 +74,22 @@ public partial class ViewModel_SettingsPrintingRow : ObservableObject
 
     /// <summary>The printer this print type goes to.</summary>
     [ObservableProperty]
-    private string _selectedPrinter = string.Empty;
+    public partial string SelectedPrinter { get; set; } = string.Empty;
 
     /// <summary>Whether this print type prints a quarter turn.</summary>
     [ObservableProperty]
-    private bool _landscape;
+    public partial bool Landscape { get; set; }
 
     /// <summary>The trays the chosen printer offers, or none when no printer is chosen yet.</summary>
     [ObservableProperty]
-    private IReadOnlyList<string> _trayNames = [];
+    public partial IReadOnlyList<string> TrayNames { get; set; } = (string[])[];
 
     /// <summary>
     /// The tray this print type feeds from, or empty to let the printer use its own. A label that does
     /// not print on sheet stock never resolves a tray, so its choice is neither offered nor saved.
     /// </summary>
     [ObservableProperty]
-    private string _selectedTray = string.Empty;
+    public partial string SelectedTray { get; set; } = string.Empty;
 
     /// <summary>
     /// True when the operator may choose a tray: the print type uses sheet stock, a printer is chosen, and
@@ -148,7 +148,7 @@ public partial class ViewModel_SettingsPrintingRow : ObservableObject
 
         if (offered.Count == 0)
         {
-            _selectedTray = string.Empty;
+            SelectedTray = string.Empty;
         }
         else
         {
@@ -161,7 +161,7 @@ public partial class ViewModel_SettingsPrintingRow : ObservableObject
                 );
 
             Setup.PaperSourceName = match ?? string.Empty;
-            _selectedTray = match ?? DefaultTrayOption;
+            SelectedTray = match ?? DefaultTrayOption;
         }
 
         OnPropertyChanged(nameof(SelectedTray));

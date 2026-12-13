@@ -31,7 +31,7 @@ public static class Model_Tool_LotMarkingColumnCatalog
 
     /// <summary>Every column, in the order the list shows them.</summary>
     public static IReadOnlyList<Model_Tool_LotMarkingColumn> All { get; } =
-    [
+    (Model_Tool_LotMarkingColumn[])[
         new(Shape, "Shape"),
         new(Color, "Color"),
         new(Heat, "Heat / lot number"),

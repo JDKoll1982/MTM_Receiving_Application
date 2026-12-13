@@ -87,15 +87,15 @@ public partial class ViewModel_Receiving_LotCodeCards : ObservableObject
 
     /// <summary>Whether the Heat / Lot Markings report goes out after the cards.</summary>
     [ObservableProperty]
-    private bool _printReport;
+    public partial bool PrintReport { get; set; }
 
     /// <summary>The first day the report covers, or <c>null</c> for no start.</summary>
     [ObservableProperty]
-    private DateTimeOffset? _reportFromDate;
+    public partial DateTimeOffset? ReportFromDate { get; set; }
 
     /// <summary>The last day the report covers, or <c>null</c> for no end.</summary>
     [ObservableProperty]
-    private DateTimeOffset? _reportToDate;
+    public partial DateTimeOffset? ReportToDate { get; set; }
 
     /// <summary>
     /// The report's range as the button words it, so the operator reads which days the sheet will cover
@@ -118,11 +118,11 @@ public partial class ViewModel_Receiving_LotCodeCards : ObservableObject
 
     /// <summary>The sentence under the list: what the cards need, or what the last run did.</summary>
     [ObservableProperty]
-    private string _statusMessage = string.Empty;
+    public partial string StatusMessage { get; set; } = string.Empty;
 
     /// <summary>True while a job is being prepared or sent.</summary>
     [ObservableProperty]
-    private bool _isBusy;
+    public partial bool IsBusy { get; set; }
 
     /// <summary>True when there is a sentence to read under the list.</summary>
     public bool HasStatusMessage => !string.IsNullOrWhiteSpace(StatusMessage);

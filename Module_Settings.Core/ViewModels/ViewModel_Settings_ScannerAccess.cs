@@ -26,17 +26,17 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
     private List<ViewModel_SettingsScannerAccessRow> _allRows = new();
 
     [ObservableProperty]
-    private ObservableCollection<ViewModel_SettingsScannerAccessRow> _users = new();
+    public partial ObservableCollection<ViewModel_SettingsScannerAccessRow> Users { get; set; } = new();
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _showInactiveUsers;
+    public partial bool ShowInactiveUsers { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccessSummary))]
-    private int _allowedUserCount;
+    public partial int AllowedUserCount { get; set; }
 
     /// <summary>
     /// True while no allow-list has been saved, meaning the legacy developer-only rule still
@@ -44,7 +44,7 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AccessSummary))]
-    private bool _usesLegacyDeveloperRule;
+    public partial bool UsesLegacyDeveloperRule { get; set; }
 
     public ViewModel_Settings_ScannerAccess(
         IService_SettingsUserDirectory userDirectory,

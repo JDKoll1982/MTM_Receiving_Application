@@ -103,7 +103,7 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
             return Model_Dao_Result_Factory.Success(day);
         }
 
-        IReadOnlyList<Model_ReconciliationGroup> groups = groupsResult.Data ?? [];
+        IReadOnlyList<Model_ReconciliationGroup> groups = groupsResult.Data ?? (Model_ReconciliationGroup[])[];
 
         foreach (Model_ReconciliationGroup group in groups)
         {
@@ -487,14 +487,14 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
                 $"Reconciliation run {runId}: Infor Visual receipt read failed for group "
                     + $"{group.Key.DisplayText}. {receipts?.ErrorMessage}"
             );
-            return [];
+            return (Model_ReconciliationReceipt[])[];
         }
 
         IReadOnlyList<Model_ReconciliationReceipt> found = receipts.Data ?? [];
 
         if (found.Count == 0)
         {
-            return [];
+            return (Model_ReconciliationReceipt[])[];
         }
 
         var allowedPurchaseOrderKeys = new HashSet<string>(

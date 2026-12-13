@@ -21,10 +21,7 @@ public partial class ViewModel_Settings_Reporting_PdfOutput : ViewModel_Shared_B
     private readonly IService_ReportingSettings _reportingSettings;
 
     [ObservableProperty]
-    private string _pdfSaveFolder = string.Empty;
-
-    [ObservableProperty]
-    private string _statusMessage = "Loading settings...";
+    public partial string PdfSaveFolder { get; set; } = string.Empty;
 
     public ViewModel_Settings_Reporting_PdfOutput(
         IService_ReportingSettings reportingSettings,
@@ -36,6 +33,7 @@ public partial class ViewModel_Settings_Reporting_PdfOutput : ViewModel_Shared_B
     {
         _reportingSettings =
             reportingSettings ?? throw new ArgumentNullException(nameof(reportingSettings));
+        StatusMessage = "Loading settings...";
         Title = "Report PDF Output";
 
         _ = LoadSettingsAsync();

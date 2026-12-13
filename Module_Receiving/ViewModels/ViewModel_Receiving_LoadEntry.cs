@@ -27,13 +27,13 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
     private readonly IService_ReceivingLocationReconciliation _locationReconciliationService;
 
     [ObservableProperty]
-    private int _numberOfLoads = 1;
+    public partial int NumberOfLoads { get; set; } = 1;
 
     [ObservableProperty]
-    private string _selectedPartId = string.Empty;
+    public partial string SelectedPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _selectedPartDescription = string.Empty;
+    public partial string SelectedPartDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// PO number for the current guided entry, shown in the step card identity row. Kept
@@ -41,54 +41,50 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPoNumber))]
-    private string _currentPoNumber = string.Empty;
+    public partial string CurrentPoNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _location = string.Empty;
+    public partial string Location { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QtyRemainingOnLineDisplay))]
-    private decimal _qtyRemainingOnLine;
+    public partial decimal QtyRemainingOnLine { get; set; }
 
     [ObservableProperty]
-    private bool _showQtyRemainingOnLine;
+    public partial bool ShowQtyRemainingOnLine { get; set; }
 
     [ObservableProperty]
-    private bool _isMockLocationMode;
+    public partial bool IsMockLocationMode { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRecommendedLocations))]
-    private ObservableCollection<Model_ReceivingRecommendedLocation> _recommendedLocations =
-        new();
+    public partial ObservableCollection<Model_ReceivingRecommendedLocation> RecommendedLocations { get; set; } = new();
 
     [ObservableProperty]
-    private bool _isRecommendedLocationsLoading;
+    public partial bool IsRecommendedLocationsLoading { get; set; }
 
     [ObservableProperty]
-    private string _recommendedLocationsMessage =
-        "Current stock recommendations appear after a guided part is selected.";
+    public partial string RecommendedLocationsMessage { get; set; } = "Current stock recommendations appear after a guided part is selected.";
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
-    private string _loadEntryHeaderText = "Number of Labels (1-99)";
+    public partial string LoadEntryHeaderText { get; set; } = "Number of Labels (1-99)";
 
     [ObservableProperty]
-    private string _loadEntryInstructionText =
-        "Enter the total number of skids/loads for this part.";
+    public partial string LoadEntryInstructionText { get; set; } = "Enter the total number of skids/loads for this part.";
 
     [ObservableProperty]
-    private string _loadEntryLocationHeaderText = "Location (Optional)";
+    public partial string LoadEntryLocationHeaderText { get; set; } = "Location (Optional)";
 
     [ObservableProperty]
-    private string _loadEntryLocationInstructionText =
-        "Leave blank to save as Nothing Entered.";
+    public partial string LoadEntryLocationInstructionText { get; set; } = "Leave blank to save as Nothing Entered.";
 
     [ObservableProperty]
-    private string _qtyRemainingOnLineLabelText = "Qty Remaining on Line";
+    public partial string QtyRemainingOnLineLabelText { get; set; } = "Qty Remaining on Line";
 
     // Accessibility Properties
     [ObservableProperty]
-    private string _numberOfLoadsAccessibilityName = "Number of Labels";
+    public partial string NumberOfLoadsAccessibilityName { get; set; } = "Number of Labels";
 
     public ObservableCollection<string> PresetLocations { get; } = new();
 

@@ -24,7 +24,7 @@ public abstract partial class ViewModel_Receiving_StepBase : ViewModel_Shared_Ba
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasReceiptLotMarkings))]
     [NotifyPropertyChangedFor(nameof(ReceiptLotMarkingsText))]
-    private ObservableCollection<string> _receiptLotMarkings = new();
+    public partial ObservableCollection<string> ReceiptLotMarkings { get; set; } = new();
 
     /// <summary>True when the receipt carries at least one marking, which shows the header row.</summary>
     public bool HasReceiptLotMarkings => ReceiptLotMarkings.Count > 0;
@@ -47,7 +47,7 @@ public abstract partial class ViewModel_Receiving_StepBase : ViewModel_Shared_Ba
     {
         var markings = new List<string>();
 
-        foreach (var load in loads ?? [])
+        foreach (var load in loads ?? (Model_ReceivingLoad[])[])
         {
             if (
                 string.IsNullOrWhiteSpace(load.HeatShapeCode)

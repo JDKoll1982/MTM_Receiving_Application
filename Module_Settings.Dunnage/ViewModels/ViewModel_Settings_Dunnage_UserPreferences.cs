@@ -32,16 +32,16 @@ public sealed partial class ViewModel_Settings_Dunnage_UserPreferences : ViewMod
     private readonly IService_InforVisual _inforVisualService;
 
     [ObservableProperty]
-    private string _defaultLocation = FallbackDefaultLocation;
+    public partial string DefaultLocation { get; set; } = FallbackDefaultLocation;
 
     [ObservableProperty]
-    private int _preferredThumbnailSize = 96;
+    public partial int PreferredThumbnailSize { get; set; } = 96;
 
     [ObservableProperty]
-    private string _defaultImageLocation = string.Empty;
+    public partial string DefaultImageLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _preferPartImages = true;
+    public partial bool PreferPartImages { get; set; } = true;
 
     public ViewModel_Settings_Dunnage_UserPreferences(
         IService_SettingsCoreFacade settingsCore,

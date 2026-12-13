@@ -12,7 +12,7 @@ public partial class ViewModel_SettingsScannerAccessRow : ObservableObject
     public ViewModel_SettingsScannerAccessRow(Model_User user, bool isAllowed)
     {
         User = user ?? throw new ArgumentNullException(nameof(user));
-        _isAllowed = isAllowed;
+        IsAllowed = isAllowed;
     }
 
     public Model_User User { get; }
@@ -31,5 +31,5 @@ public partial class ViewModel_SettingsScannerAccessRow : ObservableObject
 
     /// <summary>True when this user is on the plant-wide Scanner allow-list.</summary>
     [ObservableProperty]
-    private bool _isAllowed;
+    public partial bool IsAllowed { get; set; }
 }

@@ -13,84 +13,84 @@ public partial class Model_VolvoShipmentLine : ObservableObject
     /// Auto-increment primary key
     /// </summary>
     [ObservableProperty]
-    private int _id;
+    public partial int Id { get; set; }
 
     /// <summary>
     /// Foreign key to parent shipment
     /// </summary>
     [ObservableProperty]
-    private int _shipmentId;
+    public partial int ShipmentId { get; set; }
 
     /// <summary>
     /// Volvo part number (from volvo_masterdata)
     /// Example: V-EMB-500, V-EMB-750
     /// </summary>
     [ObservableProperty]
-    private string _partNumber = string.Empty;
+    public partial string PartNumber { get; set; } = string.Empty;
 
     /// <summary>
     /// Optional part description shown in the card header.
     /// </summary>
     [ObservableProperty]
-    private string? _partDescription;
+    public partial string? PartDescription { get; set; }
 
     /// <summary>
     /// Warehouse location for this part line.
     /// Auto-populated from Infor Visual when available.
     /// </summary>
     [ObservableProperty]
-    private string _location = string.Empty;
+    public partial string Location { get; set; } = string.Empty;
 
     /// <summary>
     /// PO status used for Volvo card styling.
     /// </summary>
     [ObservableProperty]
-    private string _poStatus = VolvoLinePoStatus.Pending;
+    public partial string PoStatus { get; set; } = VolvoLinePoStatus.Pending;
 
     /// <summary>
     /// Quantity per skid for this part (cached for recalculation)
     /// </summary>
     [ObservableProperty]
-    private int _quantityPerSkid;
+    public partial int QuantityPerSkid { get; set; }
 
     /// <summary>
     /// Number of skids actually received (user-entered count)
     /// </summary>
     [ObservableProperty]
-    private int _receivedSkidCount;
+    public partial int ReceivedSkidCount { get; set; }
 
     /// <summary>
     /// Calculated piece count from component explosion
     /// IMPORTANT: Stored at creation time (historical integrity - doesn't change if master data updates)
     /// </summary>
     [ObservableProperty]
-    private int _calculatedPieceCount;
+    public partial int CalculatedPieceCount { get; set; }
 
     /// <summary>
     /// Flag indicating if there is a discrepancy between expected and received quantities
     /// If true, ExpectedSkidCount and DiscrepancyNote are populated
     /// </summary>
     [ObservableProperty]
-    private bool _hasDiscrepancy = false;
+    public partial bool HasDiscrepancy { get; set; } = false;
 
     /// <summary>
     /// Expected skid count from Volvo packlist (NULL if no discrepancy)
     /// Used to calculate difference: ReceivedSkidCount - ExpectedSkidCount
     /// </summary>
     [ObservableProperty]
-    private double? _expectedSkidCount;
+    public partial double? ExpectedSkidCount { get; set; }
 
     /// <summary>
     /// User's note about the discrepancy (NULL if no discrepancy)
     /// </summary>
     [ObservableProperty]
-    private string? _discrepancyNote;
+    public partial string? DiscrepancyNote { get; set; }
 
     /// <summary>
     /// Tracks whether the row card is currently expanded.
     /// </summary>
     [ObservableProperty]
-    private bool _isExpanded;
+    public partial bool IsExpanded { get; set; }
 
     /// <summary>
     /// Fallback-safe description display for the card header.

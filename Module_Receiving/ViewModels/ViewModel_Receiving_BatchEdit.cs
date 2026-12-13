@@ -154,13 +154,13 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
 
     /// <summary>True when the operator asked to see only the fields that actually change.</summary>
     [ObservableProperty]
-    private bool _showOnlyChanged = true;
+    public partial bool ShowOnlyChanged { get; set; } = true;
 
     partial void OnShowOnlyChangedChanged(bool value) => RebuildPreview();
 
     /// <summary>True when a lookup could not be reached, so Apply stays blocked rather than guessing.</summary>
     [ObservableProperty]
-    private bool _hasLookupError;
+    public partial bool HasLookupError { get; set; }
 
     /// <summary>True when the batch has no selected skid and therefore cannot be applied.</summary>
     public bool HasNoSelectedSkid => _rows.Count == 0;
@@ -194,7 +194,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
                 Enum_ReceivingBatchFieldKey.PartId,
                 ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNoSelectedSkid,
                 Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNoSelectedSkid),
-                []
+                (string[])[]
             );
             RebuildPreview();
             NotifyApplyStateChanged();
@@ -390,7 +390,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
                 field.FieldKey,
                 field.HeaderKey,
                 error,
-                [row.LoadNumber.ToString(CultureInfo.CurrentCulture)]
+                (string[])[row.LoadNumber.ToString(CultureInfo.CurrentCulture)]
             );
             return false;
         }
@@ -423,7 +423,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
                     Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNumberRequired),
                     field.Header
                 ),
-                [row.LoadNumber.ToString(CultureInfo.CurrentCulture)]
+                (string[])[row.LoadNumber.ToString(CultureInfo.CurrentCulture)]
             );
             return false;
         }
@@ -478,7 +478,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
                     Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FindingNegativeQuantity),
                     row.LoadNumber
                 ),
-                [row.LoadNumber.ToString(CultureInfo.CurrentCulture)]
+                (string[])[row.LoadNumber.ToString(CultureInfo.CurrentCulture)]
             );
             return false;
         }
@@ -732,7 +732,7 @@ public partial class ViewModel_Receiving_BatchEdit : ViewModel_Shared_Base
             : string.Empty;
 
     private static IEnumerable<Model_ReceivingBatchEditField> BuildFields() =>
-    [
+    (Model_ReceivingBatchEditField[])[
         Field(
             Enum_ReceivingBatchFieldKey.PartId,
             Enum_ReceivingBatchFieldKind.Text,

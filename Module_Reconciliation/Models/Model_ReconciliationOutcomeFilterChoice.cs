@@ -25,7 +25,7 @@ public sealed record Model_ReconciliationOutcomeFilterChoice(
 {
     /// <summary>Every named outcome in declared order, behind the line that clears the filter.</summary>
     public static IReadOnlyList<Model_ReconciliationOutcomeFilterChoice> All { get; } =
-    [
+    (Model_ReconciliationOutcomeFilterChoice[])[
         new(null, "All outcomes"),
         .. Enum.GetValues<Enum_ReconciliationOutcome>()
             .Select(outcome => new Model_ReconciliationOutcomeFilterChoice(

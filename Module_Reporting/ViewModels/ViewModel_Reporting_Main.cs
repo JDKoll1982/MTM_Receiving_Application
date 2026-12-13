@@ -72,99 +72,98 @@ public partial class ViewModel_Reporting_Main
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DateRangeButtonText))]
-    private DateTimeOffset? _startDate = DateTimeOffset.Now.AddDays(-7);
+    public partial DateTimeOffset? StartDate { get; set; } = DateTimeOffset.Now.AddDays(-7);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DateRangeButtonText))]
-    private DateTimeOffset? _endDate = DateTimeOffset.Now;
+    public partial DateTimeOffset? EndDate { get; set; } = DateTimeOffset.Now;
 
     [ObservableProperty]
-    private string _selectedDateRangePreset = CustomDateRangePreset;
+    public partial string SelectedDateRangePreset { get; set; } = CustomDateRangePreset;
 
     [ObservableProperty]
-    private bool _isReceivingChecked;
+    public partial bool IsReceivingChecked { get; set; }
 
     [ObservableProperty]
-    private bool _isDunnageChecked;
+    public partial bool IsDunnageChecked { get; set; }
 
     [ObservableProperty]
-    private bool _isVolvoChecked;
+    public partial bool IsVolvoChecked { get; set; }
 
     [ObservableProperty]
-    private bool _isAllSelected;
+    public partial bool IsAllSelected { get; set; }
 
     [ObservableProperty]
-    private bool _isReceivingEnabled = true;
+    public partial bool IsReceivingEnabled { get; set; } = true;
 
     [ObservableProperty]
-    private bool _isDunnageEnabled = true;
+    public partial bool IsDunnageEnabled { get; set; } = true;
 
     [ObservableProperty]
-    private bool _isVolvoEnabled = true;
+    public partial bool IsVolvoEnabled { get; set; } = true;
 
     [ObservableProperty]
-    private int _receivingCount;
+    public partial int ReceivingCount { get; set; }
 
     [ObservableProperty]
-    private int _dunnageCount;
+    public partial int DunnageCount { get; set; }
 
     [ObservableProperty]
-    private int _volvoCount;
+    public partial int VolvoCount { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReportSection> _previewSections = [];
+    public partial ObservableCollection<Model_ReportSection> PreviewSections { get; set; } = [];
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReportSummaryTable> _previewSummaryTables = [];
+    public partial ObservableCollection<Model_ReportSummaryTable> PreviewSummaryTables { get; set; } = [];
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReportingPreviewModuleCard> _previewModuleCards = [];
+    public partial ObservableCollection<Model_ReportingPreviewModuleCard> PreviewModuleCards { get; set; } = [];
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReportingPreviewModuleCard> _includedPreviewModuleCards = [];
+    public partial ObservableCollection<Model_ReportingPreviewModuleCard> IncludedPreviewModuleCards { get; set; } = [];
 
     [ObservableProperty]
-    private Enum_ReportingPreviewRowDisplayMode _selectedRowDisplayMode =
-        Enum_ReportingPreviewRowDisplayMode.RawRows;
+    public partial Enum_ReportingPreviewRowDisplayMode SelectedRowDisplayMode { get; set; } = Enum_ReportingPreviewRowDisplayMode.RawRows;
 
     [ObservableProperty]
-    private bool _isOptionsOpen;
+    public partial bool IsOptionsOpen { get; set; }
 
     [ObservableProperty]
-    private bool _isRowDisplayModeSettingsExpanded;
+    public partial bool IsRowDisplayModeSettingsExpanded { get; set; }
 
     [ObservableProperty]
-    private string _selectedOptionsModuleName = "Receiving";
+    public partial string SelectedOptionsModuleName { get; set; } = "Receiving";
 
     [ObservableProperty]
-    private Model_ReportingPreviewModuleCard? _receivingPreviewModuleCard;
+    public partial Model_ReportingPreviewModuleCard? ReceivingPreviewModuleCard { get; set; }
 
     [ObservableProperty]
-    private Model_ReportingPreviewModuleCard? _dunnagePreviewModuleCard;
+    public partial Model_ReportingPreviewModuleCard? DunnagePreviewModuleCard { get; set; }
 
     [ObservableProperty]
-    private Model_ReportingPreviewModuleCard? _volvoPreviewModuleCard;
+    public partial Model_ReportingPreviewModuleCard? VolvoPreviewModuleCard { get; set; }
 
     [ObservableProperty]
-    private string _previewSummaryTitle = string.Empty;
+    public partial string PreviewSummaryTitle { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private double _previewCardWidth = 1320d;
+    public partial double PreviewCardWidth { get; set; } = 1320d;
 
     [ObservableProperty]
-    private double _previewTableViewportWidth = 1260d;
+    public partial double PreviewTableViewportWidth { get; set; } = 1260d;
 
     [ObservableProperty]
-    private bool _hasIncludedPreviewModuleCards;
+    public partial bool HasIncludedPreviewModuleCards { get; set; }
 
     [ObservableProperty]
-    private string _toRecipients = string.Empty;
+    public partial string ToRecipients { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _ccRecipients = string.Empty;
+    public partial string CcRecipients { get; set; } = string.Empty;
 
     public IReadOnlyList<string> DateRangePresetOptions { get; } =
-    [
+    (string[])[
         CustomDateRangePreset,
         YesterdayDateRangePreset,
         TodayDateRangePreset,
@@ -172,7 +171,7 @@ public partial class ViewModel_Reporting_Main
     ];
 
     public IReadOnlyList<Model_ReportingPreviewRowDisplayModeOption> RowDisplayModeOptions { get; } =
-    [
+    (Model_ReportingPreviewRowDisplayModeOption[])[
         new() { Value = Enum_ReportingPreviewRowDisplayMode.RawRows, Label = "Every row as recorded" },
         new()
         {

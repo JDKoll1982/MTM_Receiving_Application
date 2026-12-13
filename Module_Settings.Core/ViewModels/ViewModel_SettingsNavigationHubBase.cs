@@ -26,10 +26,10 @@ public abstract partial class ViewModel_SettingsNavigationHubBase : ViewModel_Sh
     private bool _isResetVisible;
 
     [ObservableProperty]
-    private ObservableCollection<Model_SettingsNavigationStep> _steps = new();
+    public partial ObservableCollection<Model_SettingsNavigationStep> Steps { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_SettingsNavigationStep> _visibleSteps = new();
+    public partial ObservableCollection<Model_SettingsNavigationStep> VisibleSteps { get; set; } = new();
 
     protected ViewModel_SettingsNavigationHubBase(
         IService_SettingsPagination pagination,

@@ -86,45 +86,45 @@ public partial class ViewModel_Dunnage_Review : ViewModel_Shared_Base, IResettab
     #region Observable Properties
 
     [ObservableProperty]
-    private ObservableCollection<Model_DunnageLoad> _sessionLoads = new();
+    public partial ObservableCollection<Model_DunnageLoad> SessionLoads { get; set; } = new();
 
     [ObservableProperty]
-    private Model_DunnageLoad? _currentLoad;
+    public partial Model_DunnageLoad? CurrentLoad { get; set; }
 
     [ObservableProperty]
-    private int _currentEntryIndex = 1;
+    public partial int CurrentEntryIndex { get; set; } = 1;
 
     [ObservableProperty]
-    private int _loadCount;
+    public partial int LoadCount { get; set; }
 
     [ObservableProperty]
-    private bool _canSave = true;
+    public partial bool CanSave { get; set; } = true;
 
     [ObservableProperty]
-    private bool _isSuccessMessageVisible;
+    public partial bool IsSuccessMessageVisible { get; set; }
 
     [ObservableProperty]
-    private string _successMessage = string.Empty;
+    public partial string SuccessMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isSingleView = true;
+    public partial bool IsSingleView { get; set; } = true;
 
     [ObservableProperty]
-    private bool _isTableView;
+    public partial bool IsTableView { get; set; }
 
     [ObservableProperty]
-    private bool _canGoBack;
+    public partial bool CanGoBack { get; set; }
 
     [ObservableProperty]
-    private bool _canGoNext;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasCurrentVendorState))]
-    private string _currentVendorName = string.Empty;
+    public partial bool CanGoNext { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCurrentVendorState))]
-    private string _currentVendorErrorMessage = string.Empty;
+    public partial string CurrentVendorName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCurrentVendorState))]
+    public partial string CurrentVendorErrorMessage { get; set; } = string.Empty;
 
     public bool HasCurrentVisual => CurrentVisualSource is not null;
 

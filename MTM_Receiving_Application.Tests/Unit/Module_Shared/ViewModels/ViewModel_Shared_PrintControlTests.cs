@@ -80,7 +80,7 @@ public sealed class ViewModel_Shared_PrintControlTests
         var mini = new Model_PrintControlItem("Print Mini Label", "mini", IsPrimaryAction: false);
 
         PrintControlTestDoubles
-            .CreateControl(surfaceItems: [mini])
+            .CreateControl(surfaceItems: (Model_PrintControlItem[])[mini])
             .MenuItems.Should()
             .Contain(item => item.Label == "Print Mini Label");
     }

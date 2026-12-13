@@ -45,22 +45,22 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
 
     // ── Entry fields ─────────────────────────────────────────────────────────────
     [ObservableProperty]
-    private string _newPartId = string.Empty;
+    public partial string NewPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _newFromWarehouse = "002";
+    public partial string NewFromWarehouse { get; set; } = "002";
 
     [ObservableProperty]
-    private string _newToWarehouse = "002";
+    public partial string NewToWarehouse { get; set; } = "002";
 
     // ── Input states ─────────────────────────────────────────────────────────────
     /// <summary>Part Number is always editable unless automation is running.</summary>
     [ObservableProperty]
-    private bool _isPartEditable = true;
+    public partial bool IsPartEditable { get; set; } = true;
 
     /// <summary>Search mode toggle: false = by part number, true = by location.</summary>
     [ObservableProperty]
-    private bool _isLocationModeEnabled;
+    public partial bool IsLocationModeEnabled { get; set; }
 
     public Enum_ScannerSearchMode SearchMode =>
         IsLocationModeEnabled ? Enum_ScannerSearchMode.Location : Enum_ScannerSearchMode.PartNumber;
@@ -79,13 +79,13 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     /// meaningful in Location mode; switching the search-by toggle back to Part clears it.
     /// </summary>
     [ObservableProperty]
-    private bool _isLocationRangeEnabled;
+    public partial bool IsLocationRangeEnabled { get; set; }
 
     [ObservableProperty]
-    private string _rangeStartLocation = string.Empty;
+    public partial string RangeStartLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _rangeStopLocation = string.Empty;
+    public partial string RangeStopLocation { get; set; } = string.Empty;
 
     /// <summary>True when the range toggle itself should be offered (Location mode only).</summary>
     public bool IsLocationRangeToggleVisible => IsLocationModeEnabled;
@@ -126,30 +126,30 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
 
     // ── Header error area (non-blocking, 5-second auto-clear) ────────────────────
     [ObservableProperty]
-    private string _headerErrorText = string.Empty;
+    public partial string HeaderErrorText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isHeaderErrorVisible;
+    public partial bool IsHeaderErrorVisible { get; set; }
 
     private CancellationTokenSource? _headerErrorTokenSource;
 
     // ── Current list ─────────────────────────────────────────────────────────────
     [ObservableProperty]
-    private Model_ScannerBatchSession? _currentSession;
+    public partial Model_ScannerBatchSession? CurrentSession { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_ScannerBatchItem> _sessionItems = [];
+    public partial ObservableCollection<Model_ScannerBatchItem> SessionItems { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedSessionItem))]
     [NotifyPropertyChangedFor(nameof(IsRemoveSelectedEnabled))]
     [NotifyPropertyChangedFor(nameof(IsSendEnabled))]
-    private Model_ScannerBatchItem? _selectedSessionItem;
+    public partial Model_ScannerBatchItem? SelectedSessionItem { get; set; }
 
     // ── Send confirmation ────────────────────────────────────────────────────────
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSendEnabled))]
-    private bool _isSendPromptVisible;
+    public partial bool IsSendPromptVisible { get; set; }
 
     private Model_ScannerBatchItem? _pendingSendItem;
 
@@ -160,7 +160,7 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     /// it on, because it is the setting that writes in Infor Visual without a second click.
     /// </summary>
     [ObservableProperty]
-    private bool _isAutoModeEnabled;
+    public partial bool IsAutoModeEnabled { get; set; }
 
     /// <summary>Guards the save path while the stored value is being applied on page load.</summary>
     private bool _isApplyingAutoMode;
@@ -306,7 +306,7 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsInventoryWindowClosed))]
     [NotifyPropertyChangedFor(nameof(IsSendEnabled))]
-    private bool _isInventoryWindowOpen;
+    public partial bool IsInventoryWindowOpen { get; set; }
 
     /// <summary>True when the last poll found the Infor Visual Inventory Transfers window closed.</summary>
     public bool IsInventoryWindowClosed => !IsInventoryWindowOpen;

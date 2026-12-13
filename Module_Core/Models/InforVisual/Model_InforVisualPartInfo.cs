@@ -11,55 +11,55 @@ public partial class Model_InforVisualPartInfo : ObservableObject
 {
     /// <summary>Part Number (unique identifier)</summary>
     [ObservableProperty]
-    private string _partNumber = string.Empty;
+    public partial string PartNumber { get; set; } = string.Empty;
 
     /// <summary>Part Description</summary>
     [ObservableProperty]
-    private string _description = string.Empty;
+    public partial string Description { get; set; } = string.Empty;
 
     /// <summary>Part Type (PURCHASED, MANUFACTURED, etc.)</summary>
     [ObservableProperty]
-    private string _partType = string.Empty;
+    public partial string PartType { get; set; } = string.Empty;
 
     /// <summary>Standard Unit Cost</summary>
     [ObservableProperty]
-    private decimal _unitCost;
+    public partial decimal UnitCost { get; set; }
 
     /// <summary>Primary Unit of Measure</summary>
     [ObservableProperty]
-    private string _primaryUom = InforVisualDefaults.DefaultUom;
+    public partial string PrimaryUom { get; set; } = InforVisualDefaults.DefaultUom;
 
     /// <summary>On-Hand Quantity at Warehouse 002</summary>
     [ObservableProperty]
-    private decimal _onHandQty;
+    public partial decimal OnHandQty { get; set; }
 
     /// <summary>Allocated Quantity (reserved for orders)</summary>
     [ObservableProperty]
-    private decimal _allocatedQty;
+    public partial decimal AllocatedQty { get; set; }
 
     /// <summary>Available Quantity (OnHandQty - AllocatedQty)</summary>
     [ObservableProperty]
-    private decimal _availableQty;
+    public partial decimal AvailableQty { get; set; }
 
     /// <summary>Default Warehouse/Site</summary>
     [ObservableProperty]
-    private string _defaultSite = InforVisualDefaults.DefaultSiteId;
+    public partial string DefaultSite { get; set; } = InforVisualDefaults.DefaultSiteId;
 
     /// <summary>Default receiving location for the default site.</summary>
     [ObservableProperty]
-    private string _defaultLocationId = string.Empty;
+    public partial string DefaultLocationId { get; set; } = string.Empty;
 
     /// <summary>Part Status (ACTIVE, OBSOLETE, etc.)</summary>
     [ObservableProperty]
-    private string _partStatus = InforVisualDefaults.DefaultPartStatus;
+    public partial string PartStatus { get; set; } = InforVisualDefaults.DefaultPartStatus;
 
     /// <summary>Product Line/Category</summary>
     [ObservableProperty]
-    private string _productLine = string.Empty;
+    public partial string ProductLine { get; set; } = string.Empty;
 
     /// <summary>
     /// The part's free-form <c>USER_8</c> value, which the receiving label prints as the scrap type.
     /// </summary>
     [ObservableProperty]
-    private string _scrapType = string.Empty;
+    public partial string ScrapType { get; set; } = string.Empty;
 }

@@ -55,7 +55,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     private readonly Func<Module_Shared.Views.View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
 
     /// <summary>Rows read for the saved-label print control, kept so a tick maps back to its queued row.</summary>
-    private IReadOnlyList<Model_VolvoGeneratedLabelData> _savedLabelRows = [];
+    private IReadOnlyList<Model_VolvoGeneratedLabelData> _savedLabelRows = (Model_VolvoGeneratedLabelData[])[];
 
     private static readonly Model_LabelPathSource s_volvoLabelSource = new()
     {
@@ -116,56 +116,56 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     #region Observable Properties
 
     [ObservableProperty]
-    private DateTimeOffset? _shipmentDate = DateTimeOffset.Now;
+    public partial DateTimeOffset? ShipmentDate { get; set; } = DateTimeOffset.Now;
 
     [ObservableProperty]
-    private int _shipmentNumber = 1;
+    public partial int ShipmentNumber { get; set; } = 1;
 
     [ObservableProperty]
-    private string _notes = string.Empty;
+    public partial string Notes { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<Model_VolvoShipmentLine> _parts = new();
+    public partial ObservableCollection<Model_VolvoShipmentLine> Parts { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_VolvoPart> _availableParts = new();
+    public partial ObservableCollection<Model_VolvoPart> AvailableParts { get; set; } = new();
 
     private List<Model_VolvoPart> _allParts = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_VolvoPart> _suggestedParts = new();
+    public partial ObservableCollection<Model_VolvoPart> SuggestedParts { get; set; } = new();
 
     [ObservableProperty]
-    private Model_VolvoShipmentLine? _selectedPart;
+    public partial Model_VolvoShipmentLine? SelectedPart { get; set; }
 
     public bool HasSelectedPart => SelectedPart != null;
 
     [ObservableProperty]
-    private Model_VolvoPart? _selectedPartToAdd;
+    public partial Model_VolvoPart? SelectedPartToAdd { get; set; }
 
     [ObservableProperty]
-    private string _partSearchText = string.Empty;
+    public partial string PartSearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _receivedSkidsToAdd = string.Empty;
+    public partial string ReceivedSkidsToAdd { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _canSave = false;
+    public partial bool CanSave { get; set; } = false;
 
     [ObservableProperty]
-    private bool _isSuccessMessageVisible = false;
+    public partial bool IsSuccessMessageVisible { get; set; } = false;
 
     [ObservableProperty]
-    private string _successMessage = string.Empty;
+    public partial string SuccessMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _hasPendingShipment = false;
+    public partial bool HasPendingShipment { get; set; } = false;
 
     [ObservableProperty]
-    private bool _hasActiveQueueRows;
+    public partial bool HasActiveQueueRows { get; set; }
 
     [ObservableProperty]
-    private bool _isAutoSaveInProgress;
+    public partial bool IsAutoSaveInProgress { get; set; }
 
     private int? _currentShipmentId;
     private string _lastGeneratedShipmentFingerprint = string.Empty;
@@ -2719,8 +2719,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     }
 
     partial void OnPartsChanging(
-        ObservableCollection<Model_VolvoShipmentLine>? oldValue,
-        ObservableCollection<Model_VolvoShipmentLine> newValue
+        ObservableCollection<Model_VolvoShipmentLine> oldValue,        ObservableCollection<Model_VolvoShipmentLine> newValue
     )
     {
         DetachPartsCollectionHandlers(oldValue);

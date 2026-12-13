@@ -32,7 +32,7 @@ public partial class ViewModel_Tool_OutsideServiceHistory : ViewModel_Shared_Bas
     [NotifyPropertyChangedFor(nameof(IsSearchByPart))]
     [NotifyPropertyChangedFor(nameof(IsSearchByVendor))]
     [NotifyPropertyChangedFor(nameof(CanAggregateVendorNames))]
-    private bool _isSearchByPartMode = true;
+    public partial bool IsSearchByPartMode { get; set; } = true;
 
     /// <summary>True when searching by Part Number (default mode).</summary>
     public bool IsSearchByPart => IsSearchByPartMode;
@@ -46,14 +46,14 @@ public partial class ViewModel_Tool_OutsideServiceHistory : ViewModel_Shared_Bas
     // ─── Search Input & Results ─────────────────────────────────────────────
 
     [ObservableProperty]
-    private string _searchTerm = string.Empty;
+    public partial string SearchTerm { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAggregateVendorNames))]
-    private bool _aggregateVendorNames;
+    public partial bool AggregateVendorNames { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_OutsideServiceHistory> _results = new();
+    public partial ObservableCollection<Model_OutsideServiceHistory> Results { get; set; } = new();
 
     private List<Model_OutsideServiceHistory> _sourceResults = new();
     private List<Model_OutsideServiceHistory> _allResults = new();

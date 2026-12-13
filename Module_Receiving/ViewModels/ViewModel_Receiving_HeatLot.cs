@@ -26,50 +26,50 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
     private readonly IService_ReceivingSettings _receivingSettings;
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReceivingLoad> _loads = new();
+    public partial ObservableCollection<Model_ReceivingLoad> Loads { get; set; } = new();
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
-    private string _heatLotHeaderText = "Load Entries";
+    public partial string HeatLotHeaderText { get; set; } = "Load Entries";
 
     [ObservableProperty]
-    private string _heatLotAutoFillText = "Auto-Fill";
+    public partial string HeatLotAutoFillText { get; set; } = "Auto-Fill";
 
     [ObservableProperty]
-    private string _heatLotAutoFillTooltipText = "Fill blank heat numbers from rows above";
+    public partial string HeatLotAutoFillTooltipText { get; set; } = "Fill blank heat numbers from rows above";
 
     [ObservableProperty]
-    private string _heatLotLoadPrefixText = "Load #{0}";
+    public partial string HeatLotLoadPrefixText { get; set; } = "Load #{0}";
 
     [ObservableProperty]
-    private string _heatLotFieldHeaderText = "Heat/Lot Number (Optional)";
+    public partial string HeatLotFieldHeaderText { get; set; } = "Heat/Lot Number (Optional)";
 
     [ObservableProperty]
-    private string _heatLotFieldPlaceholderText = "Enter Heat or Lot Number";
+    public partial string HeatLotFieldPlaceholderText { get; set; } = "Enter Heat or Lot Number";
 
     [ObservableProperty]
-    private ObservableCollection<string> _heatLotPresetFillers = new();
+    public partial ObservableCollection<string> HeatLotPresetFillers { get; set; } = new();
 
     [ObservableProperty]
-    private string _selectedHeatLotPresetFiller = string.Empty;
+    public partial string SelectedHeatLotPresetFiller { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private Visibility _userSetVariableFieldVisibility = Visibility.Collapsed;
+    public partial Visibility UserSetVariableFieldVisibility { get; set; } = Visibility.Collapsed;
 
     [ObservableProperty]
-    private string _userSetVariableFieldHeaderText = "User Set Variable";
+    public partial string UserSetVariableFieldHeaderText { get; set; } = "User Set Variable";
 
     [ObservableProperty]
-    private string _userSetVariableFieldPlaceholderText = "Enter variable value";
+    public partial string UserSetVariableFieldPlaceholderText { get; set; } = "Enter variable value";
 
     [ObservableProperty]
-    private string _userSetVariableAccessibilityName = "User Set Variable";
+    public partial string UserSetVariableAccessibilityName { get; set; } = "User Set Variable";
 
     private Model_ReceivingVendorVariableMapping? _activeVendorVariableMapping;
 
     // Accessibility Properties
     [ObservableProperty]
-    private string _heatLotAccessibilityName = "Heat Lot Number";
+    public partial string HeatLotAccessibilityName { get; set; } = "Heat Lot Number";
 
     private string _currentPartId = string.Empty;
 
@@ -388,7 +388,7 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
     private static IReadOnlyList<string> GetDefaultHeatLotPresetFillers()
     {
         return
-        [
+        (string[])[
             "Refer to Vendor Tag",
             "N/A",
             "Old Coil",

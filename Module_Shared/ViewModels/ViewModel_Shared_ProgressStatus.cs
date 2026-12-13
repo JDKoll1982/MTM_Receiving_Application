@@ -13,24 +13,24 @@ public partial class ViewModel_Shared_ProgressStatus : ObservableObject
     /// <summary>What the work is, shown as the window's own heading.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasTitle))]
-    private string _title = string.Empty;
+    public partial string Title { get; set; } = string.Empty;
 
     /// <summary>What is happening now.</summary>
     [ObservableProperty]
-    private string _statusText = "Starting…";
+    public partial string StatusText { get; set; } = "Starting…";
 
     /// <summary>A sentence under the status, such as what the step covers.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDetail))]
-    private string _detailText = string.Empty;
+    public partial string DetailText { get; set; } = string.Empty;
 
     /// <summary>True while the step cannot say how much of itself is done.</summary>
     [ObservableProperty]
-    private bool _isIndeterminate = true;
+    public partial bool IsIndeterminate { get; set; } = true;
 
     /// <summary>How much of the step is done, from 0 to 1, when it can say.</summary>
     [ObservableProperty]
-    private double _fraction;
+    public partial double Fraction { get; set; }
 
     /// <summary>True when there is a heading to show.</summary>
     public bool HasTitle => Title.Length > 0;

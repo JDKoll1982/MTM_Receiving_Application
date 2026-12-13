@@ -88,7 +88,7 @@ public sealed class LabelDunnageTemplateTests
         var content = Sample() with
         {
             Udcs =
-            [
+            (Model_DunnageUdc[])[
                 new(1, "One", "first"),
                 new(2, "Two", "second"),
                 new(3, "Three", "third"),
@@ -109,7 +109,7 @@ public sealed class LabelDunnageTemplateTests
         var content = Sample() with
         {
             Udcs =
-            [
+            (Model_DunnageUdc[])[
                 new(1, "Shape", "Double Walled"),
                 new(2, "Two", "second"),
                 new(3, "Three", "third"),
@@ -130,7 +130,7 @@ public sealed class LabelDunnageTemplateTests
         var content = Sample() with
         {
             Udcs =
-            [
+            (Model_DunnageUdc[])[
                 new(1, "Shape", "Walled"),
                 new(2, "Wall", "Single Wall"),
             ],
@@ -151,7 +151,7 @@ public sealed class LabelDunnageTemplateTests
     public void Create_ShouldPrintNoLine_WhenTheSlotBelongsToTheCustomer()
     {
         // The label suppresses a line whose field name is the customer's, because it is printed elsewhere.
-        var content = Sample() with { Udcs = [new(2, "Customer Part", "abc")] };
+        var content = Sample() with { Udcs = (Model_DunnageUdc[])[new(2, "Customer Part", "abc")] };
 
         var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);
 
@@ -164,7 +164,7 @@ public sealed class LabelDunnageTemplateTests
         var content = Sample() with
         {
             PartId = "TEST-FALLBACK-PART",
-            Udcs = [new(7, "Label Text", "TEST-HEADER-FROM-SLOT")],
+            Udcs = (Model_DunnageUdc[])[new(7, "Label Text", "TEST-HEADER-FROM-SLOT")],
         };
 
         var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);
@@ -178,7 +178,7 @@ public sealed class LabelDunnageTemplateTests
         // The fallback is mechanical and runs from slot 1 to slot 10, so the earlier slot wins.
         var content = Sample() with
         {
-            Udcs = [new(9, "Label Text", "TEST-NINTH"), new(3, "Label Text", "TEST-THIRD")],
+            Udcs = (Model_DunnageUdc[])[new(9, "Label Text", "TEST-NINTH"), new(3, "Label Text", "TEST-THIRD")],
         };
 
         var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);
@@ -202,7 +202,7 @@ public sealed class LabelDunnageTemplateTests
     {
         var content = Sample() with
         {
-            Udcs = [new(2, "Label Text", "  "), new(5, "Label Text", "TEST-FIFTH")],
+            Udcs = (Model_DunnageUdc[])[new(2, "Label Text", "  "), new(5, "Label Text", "TEST-FIFTH")],
         };
 
         var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);

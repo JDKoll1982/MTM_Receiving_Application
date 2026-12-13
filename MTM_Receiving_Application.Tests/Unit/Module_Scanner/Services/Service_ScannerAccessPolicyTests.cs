@@ -144,7 +144,7 @@ public sealed class Service_ScannerAccessPolicyTests
             new Mock<IService_LoggingUtility>().Object
         );
 
-        var result = await service.SaveAllowedEmployeeNumbersAsync([9, 7, 7, 0, -3]);
+        var result = await service.SaveAllowedEmployeeNumbersAsync((int[])[9, 7, 7, 0, -3]);
 
         result.Success.Should().BeTrue();
         capturedValue.Should().Be("[7,9]");

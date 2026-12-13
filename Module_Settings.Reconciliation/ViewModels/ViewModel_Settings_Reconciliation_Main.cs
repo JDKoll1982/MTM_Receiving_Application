@@ -35,15 +35,15 @@ public sealed partial class ViewModel_Settings_Reconciliation_Main : ViewModel_S
 
     /// <summary>Days either side of the receipt date used to discover movements.</summary>
     [ObservableProperty]
-    private int _discoveryWindowDays;
+    public partial int DiscoveryWindowDays { get; set; }
 
     /// <summary>Days after the receipt date used for strict validation.</summary>
     [ObservableProperty]
-    private int _strictWindowDays;
+    public partial int StrictWindowDays { get; set; }
 
     /// <summary>Shown when a window is negative.</summary>
     [ObservableProperty]
-    private string _validationMessage = string.Empty;
+    public partial string ValidationMessage { get; set; } = string.Empty;
 
     /// <summary>Reads both windows.</summary>
     [RelayCommand]

@@ -13,13 +13,13 @@ public partial class Model_Tool_DunnageBook_TypeGroup : ObservableObject
     private bool _isUpdatingSelection;
 
     [ObservableProperty]
-    private int _typeId;
+    public partial int TypeId { get; set; }
 
     [ObservableProperty]
-    private string _typeName = string.Empty;
+    public partial string TypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isTypeSelected;
+    public partial bool IsTypeSelected { get; set; }
 
     public ObservableCollection<Model_Tool_DunnageBook_Entry> Entries { get; } = [];
 

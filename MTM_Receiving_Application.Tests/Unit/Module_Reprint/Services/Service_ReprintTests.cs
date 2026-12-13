@@ -45,7 +45,7 @@ public sealed class Service_ReprintTests
             new Mock<IService_LoggingUtility>().Object
         );
 
-        var result = await service.ReprintAsync(["1", "2", "3", "1"]);
+        var result = await service.ReprintAsync((string[])["1", "2", "3", "1"]);
 
         result.IsSuccess.Should().BeTrue();
         result.Data.Should().NotBeNull();
@@ -77,7 +77,7 @@ public sealed class Service_ReprintTests
             new Mock<IService_LoggingUtility>().Object
         );
 
-        var result = await service.ReprintAsync(["load-1", "load-2"]);
+        var result = await service.ReprintAsync((string[])["load-1", "load-2"]);
 
         result.Data.Should().NotBeNull();
         result.Data!.QueuedCount.Should().Be(1);
@@ -106,7 +106,7 @@ public sealed class Service_ReprintTests
             new Mock<IService_LoggingUtility>().Object
         );
 
-        var result = await service.ReprintAsync(["1", "2"]);
+        var result = await service.ReprintAsync((string[])["1", "2"]);
 
         generatedLabelDao.Verify(d => d.InsertFromHistoryAsync(1, It.IsAny<string>(), It.IsAny<int>()));
         result.Data.Should().NotBeNull();
@@ -170,7 +170,7 @@ public sealed class Service_ReprintTests
             EnabledMarkingSettings().Object
         );
 
-        await service.ReprintAsync(["1"]);
+        await service.ReprintAsync((string[])["1"]);
 
         lotMarking.Verify(m =>
             m.ApplyMarkingToQueueRowAsync(queuedRow.LoadID.ToString(), "●", "BLUE")
@@ -204,7 +204,7 @@ public sealed class Service_ReprintTests
             EnabledMarkingSettings().Object
         );
 
-        await service.ReprintAsync(["1"]);
+        await service.ReprintAsync((string[])["1"]);
 
         lotMarking.Verify(
             m =>
@@ -260,7 +260,7 @@ public sealed class Service_ReprintTests
             EnabledMarkingSettings().Object
         );
 
-        await service.ReprintAsync(["1"]);
+        await service.ReprintAsync((string[])["1"]);
 
         lotMarking.Verify(
             m =>
@@ -306,7 +306,7 @@ public sealed class Service_ReprintTests
             EnabledMarkingSettings().Object
         );
 
-        await service.ReprintAsync(["1"]);
+        await service.ReprintAsync((string[])["1"]);
 
         lotMarking.Verify(
             m =>
@@ -343,7 +343,7 @@ public sealed class Service_ReprintTests
             EnabledMarkingSettings().Object
         );
 
-        var result = await service.ReprintAsync(["1"]);
+        var result = await service.ReprintAsync((string[])["1"]);
 
         result.Data!.AlreadyQueuedCount.Should().Be(1);
         receivingService.Verify(s => s.GetCurrentLabelDataAsync(), Times.Once);

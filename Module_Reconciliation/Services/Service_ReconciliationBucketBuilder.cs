@@ -18,7 +18,7 @@ public sealed class Service_ReconciliationBucketBuilder : IService_Reconciliatio
     /// <inheritdoc />
     public IReadOnlyList<Model_ReconciliationDestinationBucket> Build(
         IReadOnlyList<Model_ReconciliationMovement> movements
-    ) => Build(movements, [], string.Empty);
+    ) => Build(movements, (Model_ReconciliationReceipt[])[], string.Empty);
 
     /// <inheritdoc />
     public IReadOnlyList<Model_ReconciliationDestinationBucket> Build(

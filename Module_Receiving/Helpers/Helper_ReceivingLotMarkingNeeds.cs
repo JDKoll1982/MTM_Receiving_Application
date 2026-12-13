@@ -19,7 +19,7 @@ namespace MTM_Receiving_Application.Module_Receiving.Helpers;
 /// </remarks>
 public static class Helper_ReceivingLotMarkingNeeds
 {
-    private static readonly IReadOnlyList<Model_ReceivingLotMarkingNeed> s_none = [];
+    private static readonly IReadOnlyList<Model_ReceivingLotMarkingNeed> s_none = (Model_ReceivingLotMarkingNeed[])[];
 
     /// <summary>
     /// Builds the reminder list from a receipt and the enabled part list, read from the lot marking tool.

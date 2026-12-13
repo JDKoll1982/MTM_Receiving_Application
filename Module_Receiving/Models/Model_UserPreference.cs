@@ -7,33 +7,33 @@ public partial class Model_UserPreference : ObservableObject
 {
     /// <summary>Unique identifier (auto-increment)</summary>
     [ObservableProperty]
-    private int _preferenceId;
+    public partial int PreferenceId { get; set; }
 
     /// <summary>Username (Windows username or PIN-authenticated user)</summary>
     [ObservableProperty]
-    private string _username = string.Empty;
+    public partial string Username { get; set; } = string.Empty;
 
     /// <summary>Preferred package type: "Package" or "Pallet"</summary>
     [ObservableProperty]
-    private string _preferredPackageType = "Package";
+    public partial string PreferredPackageType { get; set; } = "Package";
 
     /// <summary>Timestamp when preference was last updated</summary>
     [ObservableProperty]
-    private DateTime _lastUpdated;
+    public partial DateTime LastUpdated { get; set; }
 
     /// <summary>Workstation identifier (for shared terminals)</summary>
     [ObservableProperty]
-    private string _workstation = string.Empty;
+    public partial string Workstation { get; set; } = string.Empty;
 
     /// <summary>Default general mode</summary>
     [ObservableProperty]
-    private string? _defaultMode;
+    public partial string? DefaultMode { get; set; }
 
     /// <summary>Default receiving workflow mode</summary>
     [ObservableProperty]
-    private string? _defaultReceivingMode;
+    public partial string? DefaultReceivingMode { get; set; }
 
     /// <summary>Default dunnage workflow mode</summary>
     [ObservableProperty]
-    private string? _defaultDunnageMode;
+    public partial string? DefaultDunnageMode { get; set; }
 }

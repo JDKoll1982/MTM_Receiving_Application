@@ -21,10 +21,10 @@ public partial class ViewModel_Volvo_GeneratedLabelDataDialog : ViewModel_Shared
     private readonly IMediator _mediator;
 
     [ObservableProperty]
-    private ObservableCollection<Model_VolvoGeneratedLabelData> _rows = new();
+    public partial ObservableCollection<Model_VolvoGeneratedLabelData> Rows { get; set; } = new();
 
     [ObservableProperty]
-    private string _summaryText = string.Empty;
+    public partial string SummaryText { get; set; } = string.Empty;
 
     public bool HasRows => Rows.Count > 0;
 

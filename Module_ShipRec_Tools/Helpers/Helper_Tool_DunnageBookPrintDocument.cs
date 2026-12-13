@@ -111,7 +111,7 @@ public static class Helper_Tool_DunnageBookPrintDocument
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Table,
                     Columns:
-                    [
+                    (Model_PrintColumn[])[
                         new Model_PrintColumn("section", "Section", 24f, false),
                         new Model_PrintColumn("name", "Dunnage type", 0f, false),
                         new Model_PrintColumn("parts", "Parts", 22f, true),
@@ -159,7 +159,7 @@ public static class Helper_Tool_DunnageBookPrintDocument
                     new Model_PrintBlock(
                         Enum_PrintBlockKind.Table,
                         Columns:
-                        [
+                        (Model_PrintColumn[])[
                             new Model_PrintColumn("field", "Field", 45f, false),
                             new Model_PrintColumn("value", "Value", 0f, false),
                         ],

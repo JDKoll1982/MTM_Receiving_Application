@@ -28,11 +28,11 @@ public partial class ViewModel_Tool_ReceivingAnalyticsTopDays : ViewModel_Tool_B
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FromDateSelection))]
-    private DateTimeOffset _fromDate = new(DateTime.Today.AddDays(-89));
+    public partial DateTimeOffset FromDate { get; set; } = new(DateTime.Today.AddDays(-89));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ToDateSelection))]
-    private DateTimeOffset _toDate = new(DateTime.Today);
+    public partial DateTimeOffset ToDate { get; set; } = new(DateTime.Today);
 
     /// <summary>
     /// The start of the range as the shared date flyout holds it. The flyout can clear a box, and this
@@ -66,10 +66,10 @@ public partial class ViewModel_Tool_ReceivingAnalyticsTopDays : ViewModel_Tool_B
     /// <summary>0=5, 1=10, 2=20.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TopCount))]
-    private int _selectedTopCountIndex = 1;
+    public partial int SelectedTopCountIndex { get; set; } = 1;
 
     /// <summary>How many days each item-type list keeps.</summary>
-    public IReadOnlyList<int> TopCountOptions { get; } = [5, 10, 20];
+    public IReadOnlyList<int> TopCountOptions { get; } = (int[])[5, 10, 20];
 
     public int TopCount =>
         SelectedTopCountIndex >= 0 && SelectedTopCountIndex < TopCountOptions.Count
@@ -78,19 +78,19 @@ public partial class ViewModel_Tool_ReceivingAnalyticsTopDays : ViewModel_Tool_B
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCoilDays))]
-    private ObservableCollection<Model_Tool_ReceivingAnalyticsAppTopDayRow> _coilDays = [];
+    public partial ObservableCollection<Model_Tool_ReceivingAnalyticsAppTopDayRow> CoilDays { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFlatStockDays))]
-    private ObservableCollection<Model_Tool_ReceivingAnalyticsAppTopDayRow> _flatStockDays = [];
+    public partial ObservableCollection<Model_Tool_ReceivingAnalyticsAppTopDayRow> FlatStockDays { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasOtherDays))]
-    private ObservableCollection<Model_Tool_ReceivingAnalyticsAppTopDayRow> _otherDays = [];
+    public partial ObservableCollection<Model_Tool_ReceivingAnalyticsAppTopDayRow> OtherDays { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasBusiestDays))]
-    private ObservableCollection<Model_Tool_ReceivingAnalyticsAppBusiestDayRow> _busiestDays = [];
+    public partial ObservableCollection<Model_Tool_ReceivingAnalyticsAppBusiestDayRow> BusiestDays { get; set; } = [];
 
     public bool HasCoilDays => CoilDays.Count > 0;
 

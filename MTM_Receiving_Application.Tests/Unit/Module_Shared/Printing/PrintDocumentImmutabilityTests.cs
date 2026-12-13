@@ -77,12 +77,12 @@ public sealed class PrintDocumentImmutabilityTests
         var table = new Model_PrintBlock(
             Enum_PrintBlockKind.Table,
             Columns:
-            [
+            (Model_PrintColumn[])[
                 new Model_PrintColumn("part", "Part", 0f, AlignRight: false),
                 new Model_PrintColumn("quantity", "Quantity", 30f, AlignRight: true),
             ],
             Rows:
-            [
+            (IReadOnlyList<string>[])[
                 new List<string> { "TEST-961614", "2400" },
                 new List<string> { "TEST-961615", "12" },
             ],
@@ -94,7 +94,7 @@ public sealed class PrintDocumentImmutabilityTests
             "Batch report",
             PrintTypeCatalog.NormalPrintPaperKey,
             Blocks:
-            [
+            (Model_PrintBlock[])[
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Text,
                     Text: "TEST-Batch report",

@@ -579,7 +579,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
                 service.GetLocationsWithStockAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>())
             )
             .ReturnsAsync(
-                Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>([])
+                Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>((Model_InforVisualMaterialLocationRow[])[])
             );
 
         var viewModel = CreateWorkbenchViewModel(workflow.Object, validation.Object);
@@ -619,7 +619,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                    [
+                    (Model_InforVisualMaterialLocationRow[])[
                         new Model_InforVisualMaterialLocationRow
                         {
                             LocationId = "V-A1-01",
@@ -633,7 +633,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         var viewModel = CreateWorkbenchViewModel(workflow.Object, validation.Object);
         viewModel.FromLocationInventoryPickerRequested += (_, _, _) =>
             Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>(
-                [new Model_ScannerStockPick { Location = "V-A1-01", Quantity = "25", OnHand = 25m }]
+                (Model_ScannerStockPick[])[new Model_ScannerStockPick { Location = "V-A1-01", Quantity = "25", OnHand = 25m }]
             );
 
         await viewModel.EnsureCurrentSessionAsync();
@@ -665,13 +665,13 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                    [new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m }]
+                    (Model_InforVisualMaterialLocationRow[])[new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m }]
                 )
             );
 
         var viewModel = CreateWorkbenchViewModel(workflow.Object, validation.Object);
         viewModel.FromLocationInventoryPickerRequested += (_, _, _) =>
-            Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>([]);
+            Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>((Model_ScannerStockPick[])[]);
         var clearRaised = false;
         viewModel.PartIdClearRequested += () => clearRaised = true;
 
@@ -711,7 +711,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                    [
+                    (Model_InforVisualMaterialLocationRow[])[
                         new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m },
                         new Model_InforVisualMaterialLocationRow { LocationId = "V-F0-02", Quantity = 10m },
                     ]
@@ -733,7 +733,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         var viewModel = CreateWorkbenchViewModel(workflow.Object, validation.Object);
         viewModel.FromLocationInventoryPickerRequested += (_, _, _) =>
             Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>(
-                [
+                (Model_ScannerStockPick[])[
                     new Model_ScannerStockPick { Location = "V-A1-01", Quantity = "25", TransactionCount = 1 },
                     new Model_ScannerStockPick { Location = "V-F0-02", Quantity = "10", TransactionCount = 2 },
                 ]
@@ -787,7 +787,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                    [
+                    (Model_InforVisualMaterialLocationRow[])[
                         new Model_InforVisualMaterialLocationRow
                         {
                             PartId = "MMC0000650",
@@ -801,7 +801,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         var viewModel = CreateWorkbenchViewModel(workflow.Object, validation.Object);
         viewModel.LocationPartsPickerRequested += (_, _) =>
             Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>(
-                [new Model_ScannerStockPick { PartId = "MMC0000650", OnHand = 25m, Quantity = "25" }]
+                (Model_ScannerStockPick[])[new Model_ScannerStockPick { PartId = "MMC0000650", OnHand = 25m, Quantity = "25" }]
             );
 
         await viewModel.EnsureCurrentSessionAsync();
@@ -1235,7 +1235,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                    [new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m }]
+                    (Model_InforVisualMaterialLocationRow[])[new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m }]
                 )
             );
 
@@ -1244,7 +1244,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         viewModel.SessionItems = [.. session.Items];
         viewModel.FromLocationInventoryPickerRequested += (_, _, _) =>
             Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>(
-                [new Model_ScannerStockPick { Location = "V-A1-01", Quantity = "25", OnHand = 25m }]
+                (Model_ScannerStockPick[])[new Model_ScannerStockPick { Location = "V-A1-01", Quantity = "25", OnHand = 25m }]
             );
         viewModel.DuplicateAddConfirmationRequested += _ => Task.FromResult(false);
 
@@ -1283,7 +1283,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                    [new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m }]
+                    (Model_InforVisualMaterialLocationRow[])[new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m }]
                 )
             );
 
@@ -1292,7 +1292,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         viewModel.SessionItems = [.. session.Items];
         viewModel.FromLocationInventoryPickerRequested += (_, _, _) =>
             Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>(
-                [new Model_ScannerStockPick { Location = "V-A1-01", Quantity = "25", OnHand = 25m }]
+                (Model_ScannerStockPick[])[new Model_ScannerStockPick { Location = "V-A1-01", Quantity = "25", OnHand = 25m }]
             );
         viewModel.DuplicateAddConfirmationRequested += _ => Task.FromResult(true);
 
@@ -1315,7 +1315,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                    [new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m }]
+                    (Model_InforVisualMaterialLocationRow[])[new Model_InforVisualMaterialLocationRow { LocationId = "V-A1-01", Quantity = 25m }]
                 )
             );
 
@@ -1331,7 +1331,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         // A second trigger while the first is in flight must be ignored entirely.
         await viewModel.PartValidationCompletedAsync("MMC0000650");
 
-        pickerGate.SetResult([]);
+        pickerGate.SetResult((Model_ScannerStockPick[])[]);
         await firstRun;
 
         validation.Verify(
@@ -1719,7 +1719,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             .ReturnsAsync(
                 (string locationId, string warehouseCode, CancellationToken _) =>
                     Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                        [
+                        (Model_InforVisualMaterialLocationRow[])[
                             new Model_InforVisualMaterialLocationRow
                             {
                                 PartId = "MMC0000650",
@@ -1759,7 +1759,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         );
         viewModel.LocationRangePartsPickerRequested += (_, _) =>
             Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>(
-                [
+                (Model_ScannerStockPick[])[
                     new Model_ScannerStockPick
                     {
                         PartId = "MMC0000650",
@@ -1819,7 +1819,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         viewModel.LocationRangePartsPickerRequested += (_, _) =>
         {
             pickerRequested = true;
-            return Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>([]);
+            return Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>((Model_ScannerStockPick[])[]);
         };
 
         await viewModel.LocationRangeValidationCompletedAsync("V-A0-01", "V-A0-05");
@@ -1871,7 +1871,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success<IReadOnlyList<Model_InforVisualMaterialLocationRow>>(
-                    [new Model_InforVisualMaterialLocationRow { PartId = "MMC0000650", LocationId = "V-A0-01", Quantity = 5m }]
+                    (Model_InforVisualMaterialLocationRow[])[new Model_InforVisualMaterialLocationRow { PartId = "MMC0000650", LocationId = "V-A0-01", Quantity = 5m }]
                 )
             );
 
@@ -1903,7 +1903,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         viewModel.CurrentSession = session;
         viewModel.SessionItems = [];
         viewModel.LocationRangePartsPickerRequested += (_, _) =>
-            Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>([]);
+            Task.FromResult<IReadOnlyList<Model_ScannerStockPick>>((Model_ScannerStockPick[])[]);
 
         await viewModel.LocationRangeValidationCompletedAsync("V-A0-01", "V-A0-01");
 
@@ -1928,7 +1928,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
         settingsCore
             .Setup(service =>
-                service.SetSettingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>())
+                service.SetSettingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())
             )
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
@@ -1977,7 +1977,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
                 service.SetSettingAsync(
                     It.IsAny<string>(),
                     It.IsAny<string>(),
-                    It.IsAny<string?>()
+                    It.IsAny<string>()
                 ),
             Times.Never,
             "loading the stored value must not write it straight back"
@@ -2167,7 +2167,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
         settingsCore
             .Setup(service =>
-                service.SetSettingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>())
+                service.SetSettingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())
             )
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 

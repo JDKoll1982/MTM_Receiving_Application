@@ -11,7 +11,7 @@ public sealed class Helper_DunnageNoLabelPartsTests
     {
         var loads = new[] { Load("TEST-A"), Load("TEST-B") };
 
-        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(loads, []);
+        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(loads, (string[])[]);
 
         needsLabel.Should().BeEquivalentTo(loads);
         noLabel.Should().BeEmpty();
@@ -22,7 +22,7 @@ public sealed class Helper_DunnageNoLabelPartsTests
     {
         var loads = new[] { Load("TEST-A"), Load("TEST-B"), Load("TEST-C") };
 
-        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(loads, ["TEST-B"]);
+        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(loads, (string[])["TEST-B"]);
 
         needsLabel.Select(load => load.PartId).Should().Equal("TEST-A", "TEST-C");
         noLabel.Select(load => load.PartId).Should().Equal("TEST-B");
@@ -35,7 +35,7 @@ public sealed class Helper_DunnageNoLabelPartsTests
 
         var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(
             loads,
-            [" Test-A", "test-b "]
+            (string[])[" Test-A", "test-b "]
         );
 
         needsLabel.Select(load => load.PartId).Should().Equal("TEST-C");
@@ -47,7 +47,7 @@ public sealed class Helper_DunnageNoLabelPartsTests
     {
         var loads = new[] { Load("TEST-A"), Load(string.Empty) };
 
-        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(loads, ["  ", ""]);
+        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(loads, (string[])["  ", ""]);
 
         needsLabel.Should().HaveCount(2);
         noLabel.Should().BeEmpty();
@@ -56,7 +56,7 @@ public sealed class Helper_DunnageNoLabelPartsTests
     [Fact]
     public void Split_ShouldReturnTwoEmptyLists_WhenThereAreNoLoads()
     {
-        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split([], ["TEST-A"]);
+        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split((Model_DunnageLoad[])[], (string[])["TEST-A"]);
 
         needsLabel.Should().BeEmpty();
         noLabel.Should().BeEmpty();
@@ -65,7 +65,7 @@ public sealed class Helper_DunnageNoLabelPartsTests
     [Fact]
     public void Split_ShouldReturnTwoEmptyLists_WhenLoadsAreNull()
     {
-        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(null, ["TEST-A"]);
+        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(null, (string[])["TEST-A"]);
 
         needsLabel.Should().BeEmpty();
         noLabel.Should().BeEmpty();
@@ -87,7 +87,7 @@ public sealed class Helper_DunnageNoLabelPartsTests
     {
         var loads = new[] { Load("TEST-A") };
 
-        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(loads, ["TEST-Z"]);
+        var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(loads, (string[])["TEST-Z"]);
 
         needsLabel.Should().ContainSingle().Which.PartId.Should().Be("TEST-A");
         noLabel.Should().BeEmpty();
@@ -100,7 +100,7 @@ public sealed class Helper_DunnageNoLabelPartsTests
 
         var (needsLabel, noLabel) = Helper_DunnageNoLabelParts.Split(
             loads,
-            ["TEST-A", "TEST-B"]
+            (string[])["TEST-A", "TEST-B"]
         );
 
         needsLabel.Should().BeEmpty();

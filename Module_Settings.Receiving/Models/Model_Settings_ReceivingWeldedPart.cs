@@ -12,8 +12,8 @@ namespace MTM_Receiving_Application.Module_Settings.Receiving.Models;
 public partial class Model_Settings_ReceivingWeldedPart : ObservableObject
 {
     [ObservableProperty]
-    private int _id;
+    public partial int Id { get; set; }
 
     [ObservableProperty]
-    private string _partId = string.Empty;
+    public partial string PartId { get; set; } = string.Empty;
 }

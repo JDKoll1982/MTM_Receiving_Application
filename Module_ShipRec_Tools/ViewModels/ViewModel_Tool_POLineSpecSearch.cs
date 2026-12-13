@@ -21,14 +21,14 @@ public partial class ViewModel_Tool_POLineSpecSearch : ViewModel_Shared_Base
     private static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> s_poStatusAliases =
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase)
         {
-            ["Firmed"] = ["F", "FIRMED"],
-            ["Released"] = ["R", "RELEASED"],
-            ["Closed"] = ["C", "CLOSED"],
-            ["Cancelled/Void"] = ["V", "VOID", "CANCELLED", "CANCELED"],
-            ["F"] = ["F", "FIRMED"],
-            ["R"] = ["R", "RELEASED"],
-            ["C"] = ["C", "CLOSED"],
-            ["V"] = ["V", "VOID", "CANCELLED", "CANCELED"],
+            ["Firmed"] = (string[])["F", "FIRMED"],
+            ["Released"] = (string[])["R", "RELEASED"],
+            ["Closed"] = (string[])["C", "CLOSED"],
+            ["Cancelled/Void"] = (string[])["V", "VOID", "CANCELLED", "CANCELED"],
+            ["F"] = (string[])["F", "FIRMED"],
+            ["R"] = (string[])["R", "RELEASED"],
+            ["C"] = (string[])["C", "CLOSED"],
+            ["V"] = (string[])["V", "VOID", "CANCELLED", "CANCELED"],
         };
 
     private readonly IService_Tool_POLineSpecSearch _service;
@@ -38,21 +38,21 @@ public partial class ViewModel_Tool_POLineSpecSearch : ViewModel_Shared_Base
     private Model_Tool_POLineSpecSearchOptions _options = new();
 
     [ObservableProperty]
-    private string _searchTerm = string.Empty;
+    public partial string SearchTerm { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _searchModeDisplay = Model_Tool_POLineSpecSearchOptions.DefaultSearchMode;
+    public partial string SearchModeDisplay { get; set; } = Model_Tool_POLineSpecSearchOptions.DefaultSearchMode;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPoStatusFilter))]
-    private string _poStatusFilterDisplay = "All";
+    public partial string PoStatusFilterDisplay { get; set; } = "All";
 
     [ObservableProperty]
-    private int _visibleLines = Model_Tool_POLineSpecSearchOptions.DefaultVisibleLines;
+    public partial int VisibleLines { get; set; } = Model_Tool_POLineSpecSearchOptions.DefaultVisibleLines;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasResults))]
-    private ObservableCollection<Model_Tool_POLineSpecSearchResult> _results = new();
+    public partial ObservableCollection<Model_Tool_POLineSpecSearchResult> Results { get; set; } = new();
 
     public bool HasResults => Results.Count > 0;
 

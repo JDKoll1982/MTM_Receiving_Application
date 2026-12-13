@@ -13,30 +13,30 @@ namespace MTM_Receiving_Application.Module_Dunnage.Models;
 public partial class Model_DunnageType : ObservableObject
 {
     [ObservableProperty]
-    private int _id;
+    public partial int Id { get; set; }
 
     [ObservableProperty]
-    private string _typeName = string.Empty;
+    public partial string TypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _icon = "\uDB81\uDF20"; // Default to box icon (Fluent System Icons)
+    public partial string Icon { get; set; } = "\uDB81\uDF20"; // Default to box icon (Fluent System Icons)
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasImagePath))]
     [NotifyPropertyChangedFor(nameof(ImageSource))]
-    private string? _imagePath;
+    public partial string? ImagePath { get; set; }
 
     [ObservableProperty]
-    private string _createdBy = string.Empty;
+    public partial string CreatedBy { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private DateTime _createdDate = DateTime.Now;
+    public partial DateTime CreatedDate { get; set; } = DateTime.Now;
 
     [ObservableProperty]
-    private string? _modifiedBy;
+    public partial string? ModifiedBy { get; set; }
 
     [ObservableProperty]
-    private DateTime? _modifiedDate;
+    public partial DateTime? ModifiedDate { get; set; }
 
     // Aliases for ViewModel compatibility (spec 010-dunnage-complete)
 

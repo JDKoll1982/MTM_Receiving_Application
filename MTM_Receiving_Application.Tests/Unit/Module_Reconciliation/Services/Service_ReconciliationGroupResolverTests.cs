@@ -60,7 +60,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     public void Resolve_ShouldMake_OneGroupOfOnePurchaseOrderAndPartOnOneDay()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [Row("PO-066868", 1_000), Row("PO-066868", 2_000)]
+            (Model_ReconciliationRow[])[Row("PO-066868", 1_000), Row("PO-066868", 2_000)]
         );
 
         result.IsSuccess.Should().BeTrue();
@@ -73,7 +73,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     public void Resolve_ShouldMakeTwoGroups_WhenThePurchaseOrderDiffersOnTheSameDay()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [Row("PO-066868", 1_000), Row("PO-066914", 1_000)]
+            (Model_ReconciliationRow[])[Row("PO-066868", 1_000), Row("PO-066914", 1_000)]
         );
 
         result.Data.Should().HaveCount(2);
@@ -83,7 +83,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     public void Resolve_ShouldMakeTwoGroups_WhenTheDayDiffers()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [
+            (Model_ReconciliationRow[])[
                 Row("PO-066868", 1_000),
                 Row("PO-066868", 1_000, day: s_workingDay.AddDays(-1)),
             ]
@@ -96,7 +96,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     public void Resolve_ShouldReconcileCurrentLabelAndHistoryRows_Together()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [
+            (Model_ReconciliationRow[])[
                 Row("PO-066868", 1_000, rowSource: Enum_ReconciliationRowSource.CurrentLabel),
                 Row("PO-066868", 1_000, rowSource: Enum_ReconciliationRowSource.History),
             ]
@@ -110,7 +110,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     public void Resolve_ShouldRouteNonPurchaseOrderRowsToThe_InjectedResolver()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [Row("PO-066868", 1_000), NonPurchaseOrderRow("ACME STEEL")]
+            (Model_ReconciliationRow[])[Row("PO-066868", 1_000), NonPurchaseOrderRow("ACME STEEL")]
         );
 
         result.Data.Should().HaveCount(2);
@@ -125,7 +125,7 @@ public sealed class Service_ReconciliationGroupResolverTests
     public void Resolve_Should_NotGroupARowThatFailsCandidacy()
     {
         Model_Dao_Result<IReadOnlyList<Model_ReconciliationGroup>> result = _resolver.Resolve(
-            [Row("PO-066868", 1_000), Row("NOT-A-PO", 1_000)]
+            (Model_ReconciliationRow[])[Row("PO-066868", 1_000), Row("NOT-A-PO", 1_000)]
         );
 
         result.Data.Should().ContainSingle();

@@ -23,16 +23,16 @@ public partial class Model_ReceivingLoad : ObservableObject
     private static readonly HashSet<string> s_heatLotPresetFillers = BuildHeatLotPresetFillers();
 
     [ObservableProperty]
-    private Guid _loadID = Guid.NewGuid();
+    public partial Guid LoadID { get; set; } = Guid.NewGuid();
 
     [ObservableProperty]
-    private int? _labelDataRecordID;
+    public partial int? LabelDataRecordID { get; set; }
 
     [ObservableProperty]
-    private int? _historyRecordID;
+    public partial int? HistoryRecordID { get; set; }
 
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     /// <summary>
     /// True when a batch apply has written a value onto this row and the change has not reached
@@ -41,31 +41,31 @@ public partial class Model_ReceivingLoad : ObservableObject
     /// </summary>
     [ObservableProperty]
     [JsonIgnore]
-    private bool _hasPendingBatchChange;
+    public partial bool HasPendingBatchChange { get; set; }
 
     [ObservableProperty]
-    private string _partID = string.Empty;
+    public partial string PartID { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _partType = string.Empty;
+    public partial string PartType { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string? _poNumber; // Nullable for non-PO items
+    public partial string? PoNumber { get; set; } // Nullable for non-PO items
 
     [ObservableProperty]
-    private string _poLineNumber = string.Empty;
+    public partial string PoLineNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _selectedPartSourcePONumber = string.Empty;
+    public partial string SelectedPartSourcePONumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _loadNumber;
+    public partial int LoadNumber { get; set; }
 
     [ObservableProperty]
-    private decimal _weightQuantity = 0;
+    public partial decimal WeightQuantity { get; set; } = 0;
 
     [ObservableProperty]
-    private string _heatLotNumber = string.Empty; // Default to empty, set to "Nothing Entered" on save if blank
+    public partial string HeatLotNumber { get; set; } = string.Empty; // Default to empty, set to "Nothing Entered" on save if blank
 
     /// <summary>
     /// The lot's marking shape emoji, recorded when the lot was first seen. Empty when the
@@ -73,37 +73,37 @@ public partial class Model_ReceivingLoad : ObservableObject
     /// Persisted, so it is deliberately not ignored during session restore.
     /// </summary>
     [ObservableProperty]
-    private string _heatShapeCode = string.Empty;
+    public partial string HeatShapeCode { get; set; } = string.Empty;
 
     /// <summary>
     /// The lot's marking color code. Always set and cleared together with the shape.
     /// </summary>
     [ObservableProperty]
-    private string _heatColorCode = string.Empty;
+    public partial string HeatColorCode { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _initialLocation = string.Empty; // Optional, validated only when populated
+    public partial string InitialLocation { get; set; } = string.Empty; // Optional, validated only when populated
 
     [ObservableProperty]
-    private int _remainingQuantity;
+    public partial int RemainingQuantity { get; set; }
 
     [ObservableProperty]
-    private int _packagesPerLoad = 0; // Default to 0 (blank)
+    public partial int PackagesPerLoad { get; set; } = 0; // Default to 0 (blank)
 
     [ObservableProperty]
-    private string _packageTypeName = nameof(Enum_PackageType.Skid);
+    public partial string PackageTypeName { get; set; } = nameof(Enum_PackageType.Skid);
 
     [ObservableProperty]
-    private Enum_PackageType _packageType = Enum_PackageType.Skid;
+    public partial Enum_PackageType PackageType { get; set; } = Enum_PackageType.Skid;
 
     [ObservableProperty]
-    private decimal _weightPerPackage;
+    public partial decimal WeightPerPackage { get; set; }
 
     [ObservableProperty]
-    private bool _isNonPOItem;
+    public partial bool IsNonPOItem { get; set; }
 
     [ObservableProperty]
-    private DateTime _receivedDate = DateTime.Now;
+    public partial DateTime ReceivedDate { get; set; } = DateTime.Now;
 
     /// <summary>
     /// Persistence timestamp for the row: the label-queue insert time for current labels and
@@ -112,66 +112,66 @@ public partial class Model_ReceivingLoad : ObservableObject
     /// </summary>
     [ObservableProperty]
     [JsonIgnore]
-    private DateTime? _createdAt;
+    public partial DateTime? CreatedAt { get; set; }
 
     [ObservableProperty]
-    private string? _userId;
+    public partial string? UserId { get; set; }
 
     [ObservableProperty]
-    private string _userSetCustomerName = string.Empty;
+    public partial string UserSetCustomerName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _userSetVariable = string.Empty;
-
-    [ObservableProperty]
-    [JsonIgnore]
-    private Visibility _userSetVariableFieldVisibility = Visibility.Collapsed;
+    public partial string UserSetVariable { get; set; } = string.Empty;
 
     [ObservableProperty]
     [JsonIgnore]
-    private string _userSetVariableFieldHeaderText = "User Set Variable";
+    public partial Visibility UserSetVariableFieldVisibility { get; set; } = Visibility.Collapsed;
 
     [ObservableProperty]
     [JsonIgnore]
-    private string _userSetVariableFieldPlaceholderText = "Enter variable value";
+    public partial string UserSetVariableFieldHeaderText { get; set; } = "User Set Variable";
 
     [ObservableProperty]
     [JsonIgnore]
-    private string _userSetVariableAccessibilityName = "User Set Variable";
+    public partial string UserSetVariableFieldPlaceholderText { get; set; } = "Enter variable value";
 
     [ObservableProperty]
-    private int _employeeNumber;
+    [JsonIgnore]
+    public partial string UserSetVariableAccessibilityName { get; set; } = "User Set Variable";
 
     [ObservableProperty]
-    private bool _isQualityHoldRequired;
+    public partial int EmployeeNumber { get; set; }
 
     [ObservableProperty]
-    private bool _isQualityHoldAcknowledged;
+    public partial bool IsQualityHoldRequired { get; set; }
 
     [ObservableProperty]
-    private bool _isReprint;
+    public partial bool IsQualityHoldAcknowledged { get; set; }
 
     [ObservableProperty]
-    private string _qualityHoldRestrictionType = string.Empty;
+    public partial bool IsReprint { get; set; }
+
+    [ObservableProperty]
+    public partial string QualityHoldRestrictionType { get; set; } = string.Empty;
 
     // Additional fields from Infor Visual / PO data
     [ObservableProperty]
-    private string _partDescription = string.Empty;
+    public partial string PartDescription { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _unitOfMeasure = "EA";
+    public partial string UnitOfMeasure { get; set; } = "EA";
 
     [ObservableProperty]
-    private decimal _qtyOrdered;
+    public partial decimal QtyOrdered { get; set; }
 
     [ObservableProperty]
-    private string _poVendor = string.Empty;
+    public partial string PoVendor { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _poStatus = string.Empty;
+    public partial string PoStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private DateTime? _poDueDate;
+    public partial DateTime? PoDueDate { get; set; }
 
     public string PackageTypeDisplayName =>
         string.IsNullOrWhiteSpace(PackageTypeName) ? PackageType.ToString() : PackageTypeName;

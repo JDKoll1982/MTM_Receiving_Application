@@ -390,7 +390,7 @@ public class Service_InforVisualConnect : IService_InforVisual
             var normalizedLine = string.IsNullOrWhiteSpace(poLineNumber)
                 ? string.Empty
                 : poLineNumber.Trim();
-            var candidateTransactions = (_mockDataCatalog.GetReceivingTransactions() ?? [])
+            var candidateTransactions = (_mockDataCatalog.GetReceivingTransactions() ?? (Model_InforVisualMockReceivingTransaction[])[])
                 .Where(transaction =>
                     string.Equals(
                         transaction.PONumber,

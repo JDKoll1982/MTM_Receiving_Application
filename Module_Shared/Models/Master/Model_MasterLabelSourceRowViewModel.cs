@@ -12,11 +12,11 @@ namespace MTM_Receiving_Application.Module_Shared.Models.Master;
 public partial class Model_MasterLabelSourceRowViewModel : ObservableObject
 {
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSelect))]
-    private bool _isAssigned;
+    public partial bool IsAssigned { get; set; }
 
     public Model_MasterLabelSourceRowViewModel(Model_MasterLabelSourceRow sourceRow)
     {

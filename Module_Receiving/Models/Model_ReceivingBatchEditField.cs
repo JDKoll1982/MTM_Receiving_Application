@@ -57,38 +57,38 @@ public partial class Model_ReceivingBatchEditField : ObservableObject
 
     /// <summary>The header shown to the operator, read from <see cref="HeaderKey"/>.</summary>
     [ObservableProperty]
-    private string _header = string.Empty;
+    public partial string Header { get; set; } = string.Empty;
 
     /// <summary>The apply toggle. Off means every selected skid keeps its own value.</summary>
     [ObservableProperty]
-    private bool _isOverridden;
+    public partial bool IsOverridden { get; set; }
 
     /// <summary>What to do with <see cref="NewValueText"/>; only meaningful for numeric fields.</summary>
     [ObservableProperty]
-    private Enum_ReceivingBatchOperation _operation = Enum_ReceivingBatchOperation.Set;
+    public partial Enum_ReceivingBatchOperation Operation { get; set; } = Enum_ReceivingBatchOperation.Set;
 
     /// <summary>The operand. Ignored when the operation is Distribute, which splits the value.</summary>
     [ObservableProperty]
-    private decimal? _operationValue;
+    public partial decimal? OperationValue { get; set; }
 
     /// <summary>
     /// The single shared value, or the mixed literal when the selected skids disagree, or the blank
     /// literal. Never the first skid's value.
     /// </summary>
     [ObservableProperty]
-    private string _currentValueText = string.Empty;
+    public partial string CurrentValueText { get; set; } = string.Empty;
 
     /// <summary>How many distinct values the selection holds, with blank counted separately.</summary>
     [ObservableProperty]
-    private int _distinctValueCount;
+    public partial int DistinctValueCount { get; set; }
 
     /// <summary>What the operator typed, kept as text so a bad value can be shown back unchanged.</summary>
     [ObservableProperty]
-    private string _newValueText = string.Empty;
+    public partial string NewValueText { get; set; } = string.Empty;
 
     /// <summary>Mirrors the lookup control so the window has one busy concept.</summary>
     [ObservableProperty]
-    private bool _isValidationInProgress;
+    public partial bool IsValidationInProgress { get; set; }
 
     /// <summary>Every finding for this field, in severity order.</summary>
     public ObservableCollection<Model_ReceivingBatchFinding> Findings { get; } = new();
@@ -102,7 +102,7 @@ public partial class Model_ReceivingBatchEditField : ObservableObject
         IsNumeric ? s_numericOperations : s_setOnly;
 
     private static readonly IReadOnlyList<Model_ReceivingBatchOperationOption> s_setOnly =
-    [
+    (Model_ReceivingBatchOperationOption[])[
         new()
         {
             Key = Enum_ReceivingBatchOperation.Set,
@@ -111,7 +111,7 @@ public partial class Model_ReceivingBatchEditField : ObservableObject
     ];
 
     private static readonly IReadOnlyList<Model_ReceivingBatchOperationOption> s_numericOperations =
-    [
+    (Model_ReceivingBatchOperationOption[])[
         new()
         {
             Key = Enum_ReceivingBatchOperation.Set,

@@ -120,7 +120,7 @@ public sealed class ViewModel_Receiving_BatchEditValidationTests
     [Fact]
     public async Task CanApply_ShouldBeFalse_WhenTheSelectionIsEmpty()
     {
-        var viewModel = TestSupport_BatchEditViewModelFactory.Create([]);
+        var viewModel = TestSupport_BatchEditViewModelFactory.Create((Model_ReceivingLoad[])[]);
         OverridePart(viewModel, "MMC000767");
 
         await viewModel.ValidateAsync();

@@ -8,19 +8,19 @@ namespace MTM_Receiving_Application.Module_Core.Models.Core;
 public partial class Model_KeyboardShortcutBinding : ObservableObject
 {
     [ObservableProperty]
-    private string _key = string.Empty;
+    public partial string Key { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isCtrlEnabled;
+    public partial bool IsCtrlEnabled { get; set; }
 
     [ObservableProperty]
-    private bool _isShiftEnabled;
+    public partial bool IsShiftEnabled { get; set; }
 
     [ObservableProperty]
-    private bool _isAltEnabled;
+    public partial bool IsAltEnabled { get; set; }
 
     [ObservableProperty]
-    private bool _isWindowsEnabled;
+    public partial bool IsWindowsEnabled { get; set; }
 
     /// <summary>
     /// Creates a deep copy so callers can safely edit settings without mutating shared instances.

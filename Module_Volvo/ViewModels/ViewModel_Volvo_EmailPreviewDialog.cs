@@ -21,25 +21,25 @@ public partial class ViewModel_Volvo_EmailPreviewDialog : ViewModel_Shared_Base
     private Model_FormattedReportDocument _formattedEmailDocument = new();
 
     [ObservableProperty]
-    private string _dialogTitle = "PO Requisition Email Preview";
+    public partial string DialogTitle { get; set; } = "PO Requisition Email Preview";
 
     [ObservableProperty]
-    private string _toRecipients = string.Empty;
+    public partial string ToRecipients { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _ccRecipients = string.Empty;
+    public partial string CcRecipients { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _subject = string.Empty;
+    public partial string Subject { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string? _additionalNotes;
+    public partial string? AdditionalNotes { get; set; }
 
     [ObservableProperty]
-    private string _previewHtmlDocument = string.Empty;
+    public partial string PreviewHtmlDocument { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _plainTextPreview = string.Empty;
+    public partial string PlainTextPreview { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets a value indicating whether additional notes should be shown.

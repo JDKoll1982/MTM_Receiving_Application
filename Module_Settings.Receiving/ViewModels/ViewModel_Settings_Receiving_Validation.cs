@@ -20,40 +20,40 @@ public sealed partial class ViewModel_Settings_Receiving_Validation
     private readonly IService_UserSessionManager _sessionManager;
 
     [ObservableProperty]
-    private bool _requirePoNumber;
+    public partial bool RequirePoNumber { get; set; }
 
     [ObservableProperty]
-    private bool _requireQuantity;
+    public partial bool RequireQuantity { get; set; }
 
     [ObservableProperty]
-    private bool _requireHeatLot;
+    public partial bool RequireHeatLot { get; set; }
 
     [ObservableProperty]
-    private bool _allowNegativeQuantity;
+    public partial bool AllowNegativeQuantity { get; set; }
 
     [ObservableProperty]
-    private bool _validatePoExists;
+    public partial bool ValidatePoExists { get; set; }
 
     [ObservableProperty]
-    private bool _validatePartExists;
+    public partial bool ValidatePartExists { get; set; }
 
     [ObservableProperty]
-    private bool _warnOnQuantityExceedsPo;
+    public partial bool WarnOnQuantityExceedsPo { get; set; }
 
     [ObservableProperty]
-    private bool _warnOnSameDayReceiving;
+    public partial bool WarnOnSameDayReceiving { get; set; }
 
     [ObservableProperty]
-    private string _minLoadCount = string.Empty;
+    public partial string MinLoadCount { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _maxLoadCount = string.Empty;
+    public partial string MaxLoadCount { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _minQuantity = string.Empty;
+    public partial string MinQuantity { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _maxQuantity = string.Empty;
+    public partial string MaxQuantity { get; set; } = string.Empty;
 
     public ViewModel_Settings_Receiving_Validation(
         IService_SettingsCoreFacade settingsCore,

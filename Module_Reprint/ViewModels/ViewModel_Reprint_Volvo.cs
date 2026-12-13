@@ -61,7 +61,7 @@ public partial class ViewModel_Reprint_Volvo : ViewModel_Reprint_ModuleBase
     }
 
     protected override IReadOnlyList<Model_ReprintSearchByOption> BuildSearchByOptions() =>
-    [
+    (Model_ReprintSearchByOption[])[
         new() { Key = "part", Label = "Part Number" },
         new() { Key = "description", Label = "Part Description" },
         new() { Key = "quantity", Label = "Quantity" },

@@ -13,16 +13,16 @@ namespace MTM_Receiving_Application.Module_Volvo.ViewModels;
 public partial class ViewModel_Volvo_ShipmentHistoryDetailDialog : ViewModel_Shared_Base
 {
     [ObservableProperty]
-    private string _windowTitle = string.Empty;
+    public partial string WindowTitle { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private Model_VolvoShipment _shipment = new();
+    public partial Model_VolvoShipment Shipment { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_VolvoShipmentLine> _lines = new();
+    public partial ObservableCollection<Model_VolvoShipmentLine> Lines { get; set; } = new();
 
     [ObservableProperty]
-    private string _lineSummaryText = string.Empty;
+    public partial string LineSummaryText { get; set; } = string.Empty;
 
     public bool HasLines => Lines.Count > 0;
 

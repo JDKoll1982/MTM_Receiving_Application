@@ -20,10 +20,10 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
 {
     /// <summary>The text the document draws, for the assertions that look for content.</summary>
     private static List<string> Texts(Model_PrintDocument document) =>
-        (document.Blocks ?? [])
+        (document.Blocks ?? (Model_PrintBlock[])[])
             .Select(block => block.Text ?? string.Empty)
             .Concat(
-                (document.Blocks ?? [])
+                (document.Blocks ?? (Model_PrintBlock[])[])
                     .Where(block => block.Rows is not null)
                     .SelectMany(block => block.Rows!)
                     .SelectMany(row => row)

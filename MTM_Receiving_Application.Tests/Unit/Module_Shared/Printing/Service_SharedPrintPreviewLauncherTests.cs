@@ -285,7 +285,7 @@ public sealed class Service_SharedPrintPreviewLauncherTests
             Enum_PrintDocumentKind.Label,
             "Receiving labels",
             PrintTypeCatalog.NormalLabelsKey,
-            Pages: [layout]
+            Pages: (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_LabelLayout[])[layout]
         );
 
         return new Model_PrintPreviewRequest(document, document.PrintTypeKey, IntPtr.Zero);

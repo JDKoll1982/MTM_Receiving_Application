@@ -50,92 +50,92 @@ public partial class ViewModel_Receiving_ReceiverSelection
     private bool _hasLoaded;
 
     [ObservableProperty]
-    private ObservableCollection<Model_InforVisualReceiverRow> _rows = new();
+    public partial ObservableCollection<Model_InforVisualReceiverRow> Rows { get; set; } = new();
 
     [ObservableProperty]
-    private Model_InforVisualReceiverRow? _selectedRow;
+    public partial Model_InforVisualReceiverRow? SelectedRow { get; set; }
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _pageSize = 50;
+    public partial int PageSize { get; set; } = 50;
 
     [ObservableProperty]
-    private bool _isFailed;
+    public partial bool IsFailed { get; set; }
 
     [ObservableProperty]
-    private bool _isEmpty;
+    public partial bool IsEmpty { get; set; }
 
     [ObservableProperty]
-    private bool _isChosen;
+    public partial bool IsChosen { get; set; }
 
     [ObservableProperty]
-    private string _errorMessage = string.Empty;
+    public partial string ErrorMessage { get; set; } = string.Empty;
 
     // UI text, loaded from settings so every string on the screen has one owner.
     [ObservableProperty]
-    private string _searchPlaceholderText = "Search by receiver number";
+    public partial string SearchPlaceholderText { get; set; } = "Search by receiver number";
 
     [ObservableProperty]
-    private string _rowsPerPageText = "Rows per page";
+    public partial string RowsPerPageText { get; set; } = "Rows per page";
 
     [ObservableProperty]
-    private string _refreshText = "Refresh";
+    public partial string RefreshText { get; set; } = "Refresh";
 
     [ObservableProperty]
-    private string _previousPageText = "Previous page";
+    public partial string PreviousPageText { get; set; } = "Previous page";
 
     [ObservableProperty]
-    private string _nextPageText = "Next page";
+    public partial string NextPageText { get; set; } = "Next page";
 
     [ObservableProperty]
-    private string _pageIndicatorText = "Page {0} of {1}";
+    public partial string PageIndicatorText { get; set; } = "Page {0} of {1}";
 
     [ObservableProperty]
-    private string _emptyMessageText = "No receiver matched the search.";
+    public partial string EmptyMessageText { get; set; } = "No receiver matched the search.";
 
     [ObservableProperty]
-    private string _failureMessageText = "The recent receivers could not be loaded.";
+    public partial string FailureMessageText { get; set; } = "The recent receivers could not be loaded.";
 
     [ObservableProperty]
-    private string _retryText = "Retry";
+    public partial string RetryText { get; set; } = "Retry";
 
     [ObservableProperty]
-    private string _columnReceiverNumberText = "Receiver Number";
+    public partial string ColumnReceiverNumberText { get; set; } = "Receiver Number";
 
     [ObservableProperty]
-    private string _columnPoNumberText = "PO #";
+    public partial string ColumnPoNumberText { get; set; } = "PO #";
 
     [ObservableProperty]
-    private string _columnLineNumberText = "Line #";
+    public partial string ColumnLineNumberText { get; set; } = "Line #";
 
     [ObservableProperty]
-    private string _columnPartNumberText = "Part Number";
+    public partial string ColumnPartNumberText { get; set; } = "Part Number";
 
     [ObservableProperty]
-    private string _columnVendorText = "Vendor";
+    public partial string ColumnVendorText { get; set; } = "Vendor";
 
     [ObservableProperty]
-    private string _columnLocationReceivedToText = "Location Received to";
+    public partial string ColumnLocationReceivedToText { get; set; } = "Location Received to";
 
     [ObservableProperty]
-    private string _columnQtyReceivedText = "Qty Received";
+    public partial string ColumnQtyReceivedText { get; set; } = "Qty Received";
 
     [ObservableProperty]
-    private string _columnQtyOrderedText = "Qty Ordered";
+    public partial string ColumnQtyOrderedText { get; set; } = "Qty Ordered";
 
     [ObservableProperty]
-    private string _columnQtyRemainingText = "Qty Remaining on Line";
+    public partial string ColumnQtyRemainingText { get; set; } = "Qty Remaining on Line";
 
     [ObservableProperty]
-    private string _searchAccessibilityName = "Receiver number search";
+    public partial string SearchAccessibilityName { get; set; } = "Receiver number search";
 
     [ObservableProperty]
-    private string _rowsPerPageAccessibilityName = "Rows per page";
+    public partial string RowsPerPageAccessibilityName { get; set; } = "Rows per page";
 
     [ObservableProperty]
-    private string _listAccessibilityName = "Recent receivers";
+    public partial string ListAccessibilityName { get; set; } = "Recent receivers";
 
     /// <summary>
     /// Gets the row counts the page-size control offers, in the order it shows them.

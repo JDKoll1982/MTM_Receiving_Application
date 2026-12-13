@@ -21,7 +21,7 @@ public sealed partial class Model_Settings_MaterialAvailabilityFieldGroup : Obse
     [];
 
     [ObservableProperty]
-    private bool _isExpanded;
+    public partial bool IsExpanded { get; set; }
 
     /// <summary>
     /// Selection counts surfaced in the always-visible header so collapsed groups still report

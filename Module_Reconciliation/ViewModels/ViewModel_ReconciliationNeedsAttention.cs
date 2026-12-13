@@ -41,7 +41,7 @@ public sealed partial class ViewModel_ReconciliationNeedsAttention : ViewModel_S
 
     /// <summary>How many lines are still unresolved.</summary>
     [ObservableProperty]
-    private int _unresolvedCount;
+    public partial int UnresolvedCount { get; set; }
 
     /// <summary>The authenticated operator recorded on every write.</summary>
     public string OperatorUserId { get; set; } = Environment.UserName;

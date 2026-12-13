@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -32,7 +32,7 @@ public sealed partial class View_Receiving_ManualEntry : UserControl
     private readonly IService_QualityHoldWarning _qualityHoldWarning;
     private string? _lastCheckedPartID;
     private Guid? _lastCheckedLoadId;
-    private IReadOnlyList<Model_SharedLookupPrefixPaddingRule> _paddingRules = [];
+    private IReadOnlyList<Model_SharedLookupPrefixPaddingRule> _paddingRules = (Model_SharedLookupPrefixPaddingRule[])[];
     private bool _isDialogTransitionActive;
     private readonly Dictionary<Control_Shared_TypedLookupTextBox, string> _lookupStartValues =
         new();

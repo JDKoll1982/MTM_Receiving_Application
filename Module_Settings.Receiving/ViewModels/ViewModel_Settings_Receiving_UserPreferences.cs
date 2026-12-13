@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -29,34 +29,33 @@ public sealed partial class ViewModel_Settings_Receiving_UserPreferences : ViewM
     private int? CurrentUserId => _sessionManager.CurrentSession?.User?.EmployeeNumber;
 
     [ObservableProperty]
-    private bool _isPaddingEnabled;
+    public partial bool IsPaddingEnabled { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_PartNumberPrefixRule> _prefixRules;
+    public partial ObservableCollection<Model_PartNumberPrefixRule> PrefixRules { get; set; }
 
     [ObservableProperty]
-    private Model_PartNumberPrefixRule? _selectedRule;
+    public partial Model_PartNumberPrefixRule? SelectedRule { get; set; }
 
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReceivingVendorVariableMapping> _vendorVariableMappings =
-        new();
+    public partial ObservableCollection<Model_ReceivingVendorVariableMapping> VendorVariableMappings { get; set; } = new();
 
     [ObservableProperty]
-    private Model_ReceivingVendorVariableMapping? _selectedVendorVariableMapping;
+    public partial Model_ReceivingVendorVariableMapping? SelectedVendorVariableMapping { get; set; }
 
     [ObservableProperty]
-    private string _pendingVendorName = string.Empty;
+    public partial string PendingVendorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _pendingVariableName = string.Empty;
+    public partial string PendingVariableName { get; set; } = string.Empty;
 
     // Test input/output
     [ObservableProperty]
-    private string _testInput = string.Empty;
+    public partial string TestInput { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _testOutput = string.Empty;
+    public partial string TestOutput { get; set; } = string.Empty;
 
     public ViewModel_Settings_Receiving_UserPreferences(
         IService_SettingsCoreFacade settingsCore,
@@ -74,7 +73,7 @@ public sealed partial class ViewModel_Settings_Receiving_UserPreferences : ViewM
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         ArgumentNullException.ThrowIfNull(receivingValidation);
         ArgumentNullException.ThrowIfNull(inforVisualService);
-        _prefixRules = new ObservableCollection<Model_PartNumberPrefixRule>();
+        PrefixRules = new ObservableCollection<Model_PartNumberPrefixRule>();
 
         _ = InitializeAsync();
     }

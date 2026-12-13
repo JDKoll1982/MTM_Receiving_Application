@@ -30,13 +30,13 @@ public sealed partial class ViewModel_Settings_Dunnage_PersonalDefaults : ViewMo
     private readonly IService_InforVisual _inforVisualService;
 
     [ObservableProperty]
-    private string _defaultLocation = FallbackDefaultLocation;
+    public partial string DefaultLocation { get; set; } = FallbackDefaultLocation;
 
     [ObservableProperty]
-    private int _preferredThumbnailSize = 96;
+    public partial int PreferredThumbnailSize { get; set; } = 96;
 
     [ObservableProperty]
-    private bool _preferPartImages = true;
+    public partial bool PreferPartImages { get; set; } = true;
 
     public ViewModel_Settings_Dunnage_PersonalDefaults(
         IService_SettingsCoreFacade settingsCore,

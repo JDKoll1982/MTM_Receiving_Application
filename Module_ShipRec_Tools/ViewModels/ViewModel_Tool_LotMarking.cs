@@ -89,22 +89,22 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     // ─── Feature switch and palette legend ──────────────────────────────────
 
     [ObservableProperty]
-    private bool _isFeatureEnabled = true;
+    public partial bool IsFeatureEnabled { get; set; } = true;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PaletteSummary))]
-    private ObservableCollection<Model_LotMarkingShape> _legendShapes = [];
+    public partial ObservableCollection<Model_LotMarkingShape> LegendShapes { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PaletteSummary))]
-    private ObservableCollection<Model_LotMarkingColor> _legendColors = [];
+    public partial ObservableCollection<Model_LotMarkingColor> LegendColors { get; set; } = [];
 
     /// <summary>
     /// True when a marking reads shape first, then color. Only changes how a marking is written
     /// out; the stored shape and color are unaffected.
     /// </summary>
     [ObservableProperty]
-    private bool _isShapeFirst = true;
+    public partial bool IsShapeFirst { get; set; } = true;
 
     /// <summary>How many shape and color combinations the palette can hand out.</summary>
     public string PaletteSummary => $"{LegendShapes.Count} shape(s) × {LegendColors.Count} color(s)";
@@ -117,19 +117,19 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MarkingListEmptyText))]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsMarkingListEmpty))]
     [NotifyPropertyChangedFor(nameof(HasMarkings))]
-    private ObservableCollection<Model_Tool_LotMarking> _markings = [];
+    public partial ObservableCollection<Model_Tool_LotMarking> Markings { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedMarking))]
     [NotifyPropertyChangedFor(nameof(CanChangeSelectedMarking))]
     [NotifyPropertyChangedFor(nameof(CanChangeMarking))]
     [NotifyPropertyChangedFor(nameof(SelectedMarkingSummary))]
-    private Model_Tool_LotMarking? _selectedMarking;
+    public partial Model_Tool_LotMarking? SelectedMarking { get; set; }
 
     /// <summary>True when no marking row is shown, whether from no data or no match.</summary>
     public bool IsMarkingListEmpty => Markings.Count == 0;
@@ -180,11 +180,11 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanChangeMarking))]
-    private string _overrideShape = string.Empty;
+    public partial string OverrideShape { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanChangeMarking))]
-    private string _overrideColor = string.Empty;
+    public partial string OverrideColor { get; set; } = string.Empty;
 
     /// <summary>
     /// Why the marking is being replaced. The procedure requires it, so Save stays disabled
@@ -193,7 +193,7 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanChangeMarking))]
     [NotifyCanExecuteChangedFor(nameof(SaveOverrideCommand))]
-    private string _overrideReason = string.Empty;
+    public partial string OverrideReason { get; set; } = string.Empty;
 
     /// <summary>
     /// True when a lot is selected and a shape, a color and a reason have all been supplied.
@@ -208,17 +208,17 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     // ─── Enabled-part list ──────────────────────────────────────────────────
 
     [ObservableProperty]
-    private string _partSearchText = string.Empty;
+    public partial string PartSearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPartListEmpty))]
-    private ObservableCollection<Model_Tool_LotMarkingScope> _parts = [];
+    public partial ObservableCollection<Model_Tool_LotMarkingScope> Parts { get; set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRemovePart))]
     [NotifyPropertyChangedFor(nameof(CanReEnablePart))]
     [NotifyPropertyChangedFor(nameof(CanFillUnmarkedLots))]
-    private Model_Tool_LotMarkingScope? _selectedPart;
+    public partial Model_Tool_LotMarkingScope? SelectedPart { get; set; }
 
     /// <summary>True when the list has no rows at all.</summary>
     public bool IsPartListEmpty => Parts.Count == 0;
@@ -656,22 +656,21 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FilterSummary))]
-    private DateTimeOffset? _fromDate;
+    public partial DateTimeOffset? FromDate { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FilterSummary))]
-    private DateTimeOffset? _toDate;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FilterSummary))]
-    [NotifyPropertyChangedFor(nameof(SortDirectionLabel))]
-    private Model_Tool_LotMarkingSortOption _selectedSortOption =
-        Model_Tool_LotMarkingSortOption.All[0];
+    public partial DateTimeOffset? ToDate { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FilterSummary))]
     [NotifyPropertyChangedFor(nameof(SortDirectionLabel))]
-    private bool _isSortDescending = true;
+    public partial Model_Tool_LotMarkingSortOption SelectedSortOption { get; set; } = Model_Tool_LotMarkingSortOption.All[0];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FilterSummary))]
+    [NotifyPropertyChangedFor(nameof(SortDirectionLabel))]
+    public partial bool IsSortDescending { get; set; } = true;
 
     /// <summary>True when the list is limited by date rather than reading every recorded lot.</summary>
     public bool HasActiveDateRange => FromDate is not null || ToDate is not null;

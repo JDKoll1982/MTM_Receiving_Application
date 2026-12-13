@@ -21,10 +21,10 @@ public sealed partial class ViewModel_Settings_Dunnage_ImageAssets : ViewModel_S
     private readonly IService_DunnageImageStorage _imageStorage;
 
     [ObservableProperty]
-    private string _defaultImageLocation = string.Empty;
+    public partial string DefaultImageLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _maximumImageFileSizeKb = 512;
+    public partial int MaximumImageFileSizeKb { get; set; } = 512;
 
     public ViewModel_Settings_Dunnage_ImageAssets(
         IService_SettingsCoreFacade settingsCore,

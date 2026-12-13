@@ -770,7 +770,7 @@ public class Service_Reporting : IService_Reporting
     {
         return BuildCategorySummaryTable(
             section,
-            [],
+            (string[])[],
             _ => string.Empty,
             amountHeaderSuffix: "Qty/Lbs",
             titlePrefix: "Summary"

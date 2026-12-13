@@ -15,7 +15,7 @@ public partial class ViewModel_Shared_MainWindow : ViewModel_Shared_Base
     public IService_Notification NotificationService { get; }
 
     [ObservableProperty]
-    private string _userDisplayText = "Not Logged In";
+    public partial string UserDisplayText { get; set; } = "Not Logged In";
 
     public ViewModel_Shared_MainWindow(
         IService_UserSessionManager sessionManager,

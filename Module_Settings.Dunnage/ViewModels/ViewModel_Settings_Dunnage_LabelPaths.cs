@@ -15,16 +15,13 @@ public partial class ViewModel_Settings_Dunnage_LabelPaths : ViewModel_Shared_Ba
     private readonly IService_LabelViewLauncher _labelViewLauncher;
 
     [ObservableProperty]
-    private string _statusMessage = "Loading settings...";
+    public partial string DunnageLabelPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _dunnageLabelPath = string.Empty;
+    public partial string MasterLabelPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _masterLabelPath = string.Empty;
-
-    [ObservableProperty]
-    private string _miniDunnageLabelPath = string.Empty;
+    public partial string MiniDunnageLabelPath { get; set; } = string.Empty;
 
     public ViewModel_Settings_Dunnage_LabelPaths(
         IService_DunnageUserLabelSettings userLabelSettings,
@@ -39,6 +36,7 @@ public partial class ViewModel_Settings_Dunnage_LabelPaths : ViewModel_Shared_Ba
             userLabelSettings ?? throw new ArgumentNullException(nameof(userLabelSettings));
         _labelViewLauncher =
             labelViewLauncher ?? throw new ArgumentNullException(nameof(labelViewLauncher));
+        StatusMessage = "Loading settings...";
         Title = "Non-Inventoried Label Paths";
         _ = LoadSettingsAsync();
     }

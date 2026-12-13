@@ -180,7 +180,7 @@ public sealed class ViewModel_Reporting_MainTests
         columns
             .Select(column => column.Header)
             .Should()
-            .NotContain([
+            .NotContain((string[])[
                 "PO / Line",
                 "PO Line #",
                 "Part / Dunnage",
@@ -221,7 +221,7 @@ public sealed class ViewModel_Reporting_MainTests
         columns
             .Select(column => column.Header)
             .Should()
-            .NotContain([
+            .NotContain((string[])[
                 "Part / Dunnage",
                 "Raw Quantity",
                 "Created At",
@@ -243,7 +243,7 @@ public sealed class ViewModel_Reporting_MainTests
         columns
             .Select(column => column.Header)
             .Should()
-            .NotContain([
+            .NotContain((string[])[
                 "PO / Line",
                 "Part / Dunnage",
                 "Raw Quantity",

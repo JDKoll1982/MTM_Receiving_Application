@@ -55,77 +55,77 @@ public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
     // Default window mirrors the WIP app's analytics queue: -1 year (history) to
     // +6 months (incoming forecast). Keeps both View Mode datasets populated by default.
     [ObservableProperty]
-    private DateTimeOffset _fromDate = DateTimeOffset.Now.Date.AddYears(-1);
+    public partial DateTimeOffset FromDate { get; set; } = DateTimeOffset.Now.Date.AddYears(-1);
 
     [ObservableProperty]
-    private DateTimeOffset _toDate = DateTimeOffset.Now.Date.AddMonths(6);
+    public partial DateTimeOffset ToDate { get; set; } = DateTimeOffset.Now.Date.AddMonths(6);
 
     /// <summary>0=History, 1=Incoming/Forecast. Kept in sync with <see cref="ViewMode"/>.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ViewMode))]
     [NotifyPropertyChangedFor(nameof(ViewModeLabel))]
-    private int _selectedViewModeIndex;
+    public partial int SelectedViewModeIndex { get; set; }
 
     /// <summary>"History" or "Incoming".</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ViewModeLabel))]
     [NotifyPropertyChangedFor(nameof(IsHistoryViewMode))]
     [NotifyPropertyChangedFor(nameof(IsIncomingViewMode))]
-    private string _viewMode = "History";
+    public partial string ViewMode { get; set; } = "History";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PeriodLabel))]
-    private string _viewPeriod = "Day";
+    public partial string ViewPeriod { get; set; } = "Day";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PeriodLabel))]
-    private string _chartType = "Line";
+    public partial string ChartType { get; set; } = "Line";
 
     /// <summary>0=Day, 1=Week, 2=Month (kept in sync with <see cref="ViewPeriod"/>).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ViewPeriod))]
-    private int _selectedPeriodIndex;
+    public partial int SelectedPeriodIndex { get; set; }
 
     /// <summary>0=Line, 1=Bar, 2=Stacked (kept in sync with <see cref="ChartType"/>).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ChartType))]
-    private int _selectedChartTypeIndex;
+    public partial int SelectedChartTypeIndex { get; set; }
 
     [ObservableProperty]
-    private bool _scopeParts = true;
+    public partial bool ScopeParts { get; set; } = true;
 
     [ObservableProperty]
-    private bool _scopeCoils = true;
+    public partial bool ScopeCoils { get; set; } = true;
 
     [ObservableProperty]
-    private bool _scopeFlat = true;
+    public partial bool ScopeFlat { get; set; } = true;
 
     [ObservableProperty]
-    private bool _scopeOutside = true;
+    public partial bool ScopeOutside { get; set; } = true;
 
     [ObservableProperty]
-    private bool _scopeUninventoried = true;
+    public partial bool ScopeUninventoried { get; set; } = true;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TotalLinesText))]
-    private int _totalLines;
+    public partial int TotalLines { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AvgPerDayText))]
-    private double _avgPerDay;
+    public partial double AvgPerDay { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PeakDayText))]
-    private int _peakDay;
+    public partial int PeakDay { get; set; }
 
     [ObservableProperty]
-    private IReadOnlyList<ISeries> _series = [];
+    public partial IReadOnlyList<ISeries> Series { get; set; } = (ISeries[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _xAxes = [];
+    public partial IEnumerable<ICartesianAxis> XAxes { get; set; } = (ICartesianAxis[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _yAxes = [];
+    public partial IEnumerable<ICartesianAxis> YAxes { get; set; } = (ICartesianAxis[])[];
 
     /// <summary>Display label for the current view period (Day/Week/Month).</summary>
     public string PeriodLabel => $"View Period: {ViewPeriod}";
@@ -415,7 +415,7 @@ public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
         TotalLines = 0;
         AvgPerDay = 0;
         PeakDay = 0;
-        Series = [];
+        Series = (ISeries[])[];
     }
 
     [RelayCommand]
@@ -705,7 +705,7 @@ public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
         }
 
         XAxes =
-        [
+        (ICartesianAxis[])[
             new Axis
             {
                 Labels = labels,
@@ -717,7 +717,7 @@ public partial class ViewModel_Tool_ReceivingAnalytics : ViewModel_Tool_Base
         ];
 
         YAxes =
-        [
+        (ICartesianAxis[])[
             new Axis
             {
                 Labeler = value => ((int)value).ToString(),

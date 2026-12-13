@@ -236,7 +236,7 @@ public class Service_Tool_DunnageBook : IService_Tool_DunnageBook
 
         if (partsByType.TryGetValue(0, out var unassignedParts))
         {
-            groups.Add(CreateGroup(0, "Unassigned", unassignedParts, []));
+            groups.Add(CreateGroup(0, "Unassigned", unassignedParts, (Model_CustomFieldDefinition[])[]));
         }
 
         return groups;

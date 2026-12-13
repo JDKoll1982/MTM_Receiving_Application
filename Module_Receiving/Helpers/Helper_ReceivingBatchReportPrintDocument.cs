@@ -48,7 +48,7 @@ public static class Helper_ReceivingBatchReportPrintDocument
                 Style: Enum_PrintTextStyle.Subtitle
             ),
             PairTable(
-                [
+                ((string Label, string Value)[])[
                     (Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportColumnBatch), batch.BatchId),
                     (
                         Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportColumnTime),
@@ -70,7 +70,7 @@ public static class Helper_ReceivingBatchReportPrintDocument
                 Style: Enum_PrintTextStyle.Subtitle
             ),
             PairTable(
-                [
+                ((string Label, string Value)[])[
                     (
                         Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.ReportRowFromPart),
                         batch.SourcePartId
@@ -97,7 +97,7 @@ public static class Helper_ReceivingBatchReportPrintDocument
             new(
                 Enum_PrintBlockKind.Table,
                 Columns:
-                [
+                (Model_PrintColumn[])[
                     new Model_PrintColumn(
                         "location",
                         Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.FieldLocation),
@@ -147,7 +147,7 @@ public static class Helper_ReceivingBatchReportPrintDocument
                 Style: Enum_PrintTextStyle.Subtitle
             ),
             PairTable(
-                [
+                ((string Label, string Value)[])[
                     (
                         Text(ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectedTotal),
                         FormatQuantity(batch.SelectedTotal)
@@ -183,7 +183,7 @@ public static class Helper_ReceivingBatchReportPrintDocument
         new(
             Enum_PrintBlockKind.Table,
             Columns:
-            [
+            (Model_PrintColumn[])[
                 new Model_PrintColumn("label", "Field", 62f, false),
                 new Model_PrintColumn("value", "Value", 0f, false),
             ],

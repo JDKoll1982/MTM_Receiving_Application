@@ -15,10 +15,10 @@ public class Model_Tool_ReceivingAnalyticsAppComparison
     public sealed record CoveragePoint(DateTime Date, int Count);
 
     /// <summary>One coverage point per date for the app side.</summary>
-    public IReadOnlyList<CoveragePoint> AppCoverageSeries { get; set; } = [];
+    public IReadOnlyList<CoveragePoint> AppCoverageSeries { get; set; } = (CoveragePoint[])[];
 
     /// <summary>One coverage point per date for the ERP side.</summary>
-    public IReadOnlyList<CoveragePoint> ErpCoverageSeries { get; set; } = [];
+    public IReadOnlyList<CoveragePoint> ErpCoverageSeries { get; set; } = (CoveragePoint[])[];
 
     /// <summary>
     /// Category shares for the app side, keyed by the five ERP names from

@@ -57,7 +57,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
 
     /// <summary>Rows read for the saved-label print control, kept so a tick maps back to its load.</summary>
-    private IReadOnlyList<Model_DunnageLoad> _savedLabelRows = [];
+    private IReadOnlyList<Model_DunnageLoad> _savedLabelRows = (Model_DunnageLoad[])[];
 
     private static readonly Model_LabelPathSource s_dunnageLabelSource = new()
     {
@@ -116,7 +116,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _workflowService.CurrentSession.PropertyChanged += OnCurrentSessionPropertyChanged;
 
         DunnageLines = new ObservableCollection<Model_DunnageLine>();
-        _currentLine = new Model_DunnageLine();
+        CurrentLine = new Model_DunnageLine();
         IsNavigationLocked = _workflowService.IsNavigationLocked;
 
         // Start the workflow - it will check for default mode and navigate accordingly
@@ -148,30 +148,30 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     public ObservableCollection<Model_DunnageLine> DunnageLines { get; }
 
     [ObservableProperty]
-    private Model_DunnageLine _currentLine;
+    public partial Model_DunnageLine CurrentLine { get; set; }
 
     #region Step Visibility Properties
 
     [ObservableProperty]
-    private bool _isTypeSelectionVisible;
+    public partial bool IsTypeSelectionVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isPartSelectionVisible;
+    public partial bool IsPartSelectionVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isQuantityEntryVisible;
+    public partial bool IsQuantityEntryVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isDetailsEntryVisible;
+    public partial bool IsDetailsEntryVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isReviewVisible;
+    public partial bool IsReviewVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isEditModeVisible;
+    public partial bool IsEditModeVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isImagePartSearchVisible;
+    public partial bool IsImagePartSearchVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
@@ -179,14 +179,14 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     [NotifyPropertyChangedFor(nameof(CurrentHeaderContextSubtitle))]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderContextImageSource))]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderContextIconKind))]
-    private string _currentStepTitle = "Non-Inventoried Labels - Select Type";
+    public partial string CurrentStepTitle { get; set; } = "Non-Inventoried Labels - Select Type";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanNavigate))]
-    private bool _isNavigationLocked;
+    public partial bool IsNavigationLocked { get; set; }
 
     [ObservableProperty]
-    private bool _canClearLabelData;
+    public partial bool CanClearLabelData { get; set; }
 
     public string CurrentHeaderTitle => CurrentStepTitle;
     public string? CurrentHeaderContextTitle => GetHeaderContextTitle();

@@ -122,7 +122,7 @@ public static class Helper_SharedPartNumberFormat
     {
         if (string.IsNullOrWhiteSpace(rulesJson))
         {
-            return [];
+            return (Model_SharedLookupPrefixPaddingRule[])[];
         }
 
         PaddingRuleJson[]? configured;
@@ -132,12 +132,12 @@ public static class Helper_SharedPartNumberFormat
         }
         catch (JsonException)
         {
-            return [];
+            return (Model_SharedLookupPrefixPaddingRule[])[];
         }
 
         if (configured is null)
         {
-            return [];
+            return (Model_SharedLookupPrefixPaddingRule[])[];
         }
 
         var rules = new List<Model_SharedLookupPrefixPaddingRule>(configured.Length);

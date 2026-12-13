@@ -15,19 +15,19 @@ public sealed partial class ViewModel_Settings_Dunnage_UiUx : ViewModel_Shared_B
     private readonly IService_DunnageSettings _dunnageSettings;
 
     [ObservableProperty]
-    private bool _enableTypeImages = true;
+    public partial bool EnableTypeImages { get; set; } = true;
 
     [ObservableProperty]
-    private bool _enablePartImages = true;
+    public partial bool EnablePartImages { get; set; } = true;
 
     [ObservableProperty]
-    private int _defaultThumbnailSize = 96;
+    public partial int DefaultThumbnailSize { get; set; } = 96;
 
     [ObservableProperty]
-    private int _maximumImageFileSizeKb = 512;
+    public partial int MaximumImageFileSizeKb { get; set; } = 512;
 
     [ObservableProperty]
-    private string _defaultVisualSource = "Part , Type then Icon";
+    public partial string DefaultVisualSource { get; set; } = "Part , Type then Icon";
 
     public ViewModel_Settings_Dunnage_UiUx(
         IService_DunnageSettings dunnageSettings,

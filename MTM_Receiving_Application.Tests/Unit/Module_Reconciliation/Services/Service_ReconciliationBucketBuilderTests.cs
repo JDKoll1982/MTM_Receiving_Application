@@ -134,7 +134,7 @@ public sealed class Service_ReconciliationBucketBuilderTests
         var receipts = new List<Model_ReconciliationReceipt> { Receipt("RECV", 47_076m) };
 
         IReadOnlyList<Model_ReconciliationDestinationBucket> buckets = _builder.Build(
-            [],
+            (Model_ReconciliationMovement[])[],
             receipts,
             "RECV"
         );

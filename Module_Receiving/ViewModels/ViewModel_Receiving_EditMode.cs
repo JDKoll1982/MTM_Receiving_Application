@@ -72,14 +72,14 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
     // ------------------------------------------------------------------ bindable collections
     [ObservableProperty]
-    private ObservableCollection<Model_ReceivingLoad> _loads;
+    public partial ObservableCollection<Model_ReceivingLoad> Loads { get; set; }
 
     /// <summary>
     /// The distinct lot markings on the loaded rows, one entry per unique shape and color
     /// pair, shape first. Empty when nothing loaded carries a marking.
     /// </summary>
     [ObservableProperty]
-    private ObservableCollection<string> _receiptLotMarkings = new();
+    public partial ObservableCollection<string> ReceiptLotMarkings { get; set; } = new();
 
     /// <summary>All column definitions, in order. Driven by column-chooser dialog.</summary>
     public ObservableCollection<Model_EditModeColumn> ColumnSettings { get; } = new();
@@ -96,20 +96,20 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
     // ------------------------------------------------------------------ selection
     [ObservableProperty]
-    private Model_ReceivingLoad? _selectedLoad;
+    public partial Model_ReceivingLoad? SelectedLoad { get; set; }
 
     [ObservableProperty]
-    private Enum_DataSourceType _currentDataSource = Enum_DataSourceType.Memory;
+    public partial Enum_DataSourceType CurrentDataSource { get; set; } = Enum_DataSourceType.Memory;
 
     [ObservableProperty]
-    private string _selectAllButtonText = "Select All";
+    public partial string SelectAllButtonText { get; set; } = "Select All";
 
     // ------------------------------------------------------------------ search
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _searchByColumnKey = Helper_ReceivingLoadSearch.AllFieldsKey;
+    public partial string SearchByColumnKey { get; set; } = Helper_ReceivingLoadSearch.AllFieldsKey;
 
     partial void OnSearchTextChanged(string value)
     {
@@ -128,13 +128,13 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
     // ------------------------------------------------------------------ result summary
     [ObservableProperty]
-    private string _resultSummary = string.Empty;
+    public partial string ResultSummary { get; set; } = string.Empty;
 
     // ------------------------------------------------------------------ empty state
     private bool _hasLoadedData;
 
     [ObservableProperty]
-    private string _emptyStateMessage = string.Empty;
+    public partial string EmptyStateMessage { get; set; } = string.Empty;
 
     /// <summary>
     /// True when a load has completed but there are no rows to show (empty source, or the
@@ -159,17 +159,17 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
     // ------------------------------------------------------------------ sort
     [ObservableProperty]
-    private string _sortColumn = string.Empty;
+    public partial string SortColumn { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _sortAscending = true;
+    public partial bool SortAscending { get; set; } = true;
 
     // ------------------------------------------------------------------ page size
     /// <summary>Choices available in the per-page ComboBox.</summary>
     public ObservableCollection<int> PageSizeOptions { get; } = [20, 50, 100, 200];
 
     [ObservableProperty]
-    private int _selectedPageSize = 20;
+    public partial int SelectedPageSize { get; set; } = 20;
 
     partial void OnSelectedPageSizeChanged(int value)
     {
@@ -191,7 +191,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     public ObservableCollection<Model_EditModeBatch> BatchFilters { get; } = new();
 
     [ObservableProperty]
-    private Model_EditModeBatch? _selectedBatchFilter;
+    public partial Model_EditModeBatch? SelectedBatchFilter { get; set; }
 
     private bool _isRefreshingBatchFilters;
 
@@ -207,23 +207,23 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
     // ------------------------------------------------------------------ date filter
     [ObservableProperty]
-    private DateTimeOffset _filterStartDate = DateTimeOffset.Now.AddDays(-7);
+    public partial DateTimeOffset FilterStartDate { get; set; } = DateTimeOffset.Now.AddDays(-7);
 
     [ObservableProperty]
-    private DateTimeOffset _filterEndDate = DateTimeOffset.Now;
+    public partial DateTimeOffset FilterEndDate { get; set; } = DateTimeOffset.Now;
 
     private DateFilterPreset _activeDateFilter = DateFilterPreset.None;
 
     private bool _isApplyingPresetFilter;
 
     [ObservableProperty]
-    private string _thisMonthButtonText = DateTime.Now.ToString("MMMM");
+    public partial string ThisMonthButtonText { get; set; } = DateTime.Now.ToString("MMMM");
 
     [ObservableProperty]
-    private string _thisQuarterButtonText = GetQuarterText(DateTime.Now);
+    public partial string ThisQuarterButtonText { get; set; } = GetQuarterText(DateTime.Now);
 
     [ObservableProperty]
-    private bool _datePresetsExpanded;
+    public partial bool DatePresetsExpanded { get; set; }
 
     public string DatePresetsToggleGlyph => DatePresetsExpanded ? "\uE76B" : "\uE76C";
 
@@ -237,80 +237,80 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
     // ------------------------------------------------------------------ pagination
     [ObservableProperty]
-    private int _currentPage = 1;
+    public partial int CurrentPage { get; set; } = 1;
 
     [ObservableProperty]
-    private int _totalPages = 1;
+    public partial int TotalPages { get; set; } = 1;
 
     [ObservableProperty]
-    private int _gotoPageNumber = 1;
+    public partial int GotoPageNumber { get; set; } = 1;
 
     // ------------------------------------------------------------------ UI text (loaded from settings)
     [ObservableProperty]
-    private string _editModeLoadDataFromText = "Load Data From:";
+    public partial string EditModeLoadDataFromText { get; set; } = "Load Data From:";
 
     [ObservableProperty]
-    private string _editModeCurrentMemoryText = "Current Memory";
+    public partial string EditModeCurrentMemoryText { get; set; } = "Current Memory";
 
     [ObservableProperty]
-    private string _editModeCurrentLabelsText = "Current Labels";
+    public partial string EditModeCurrentLabelsText { get; set; } = "Current Labels";
 
     [ObservableProperty]
-    private string _editModeHistoryText = "History";
+    public partial string EditModeHistoryText { get; set; } = "History";
 
     [ObservableProperty]
-    private string _editModeFilterDateText = "Filter Date:";
+    public partial string EditModeFilterDateText { get; set; } = "Filter Date:";
 
     [ObservableProperty]
-    private string _editModeToText = "to";
+    public partial string EditModeToText { get; set; } = "to";
 
     [ObservableProperty]
-    private string _editModeLastWeekText = "Last Week";
+    public partial string EditModeLastWeekText { get; set; } = "Last Week";
 
     [ObservableProperty]
-    private string _editModeTodayText = "Today";
+    public partial string EditModeTodayText { get; set; } = "Today";
 
     [ObservableProperty]
-    private string _editModeThisWeekText = "This Week";
+    public partial string EditModeThisWeekText { get; set; } = "This Week";
 
     [ObservableProperty]
-    private string _editModeShowAllText = "Show All";
+    public partial string EditModeShowAllText { get; set; } = "Show All";
 
     [ObservableProperty]
-    private string _editModePageText = "Page";
+    public partial string EditModePageText { get; set; } = "Page";
 
     [ObservableProperty]
-    private string _editModeOfText = "of";
+    public partial string EditModeOfText { get; set; } = "of";
 
     [ObservableProperty]
-    private string _editModeGoText = "Go";
+    public partial string EditModeGoText { get; set; } = "Go";
 
     [ObservableProperty]
-    private string _editModeSaveAndFinishText = "Save & Finish";
+    public partial string EditModeSaveAndFinishText { get; set; } = "Save & Finish";
 
     [ObservableProperty]
-    private string _editModeRemoveRowText = "Remove Row";
+    public partial string EditModeRemoveRowText { get; set; } = "Remove Row";
 
     [ObservableProperty]
-    private string _editModeColumnLoadNumberText = "Load #";
+    public partial string EditModeColumnLoadNumberText { get; set; } = "Load #";
 
     [ObservableProperty]
-    private string _editModeColumnPartIdText = "Part ID";
+    public partial string EditModeColumnPartIdText { get; set; } = "Part ID";
 
     [ObservableProperty]
-    private string _editModeColumnWeightQtyText = "Weight/Qty";
+    public partial string EditModeColumnWeightQtyText { get; set; } = "Weight/Qty";
 
     [ObservableProperty]
-    private string _editModeColumnHeatLotText = "Heat/Lot";
+    public partial string EditModeColumnHeatLotText { get; set; } = "Heat/Lot";
 
     [ObservableProperty]
-    private string _editModeColumnPkgTypeText = "Pkg Type";
+    public partial string EditModeColumnPkgTypeText { get; set; } = "Pkg Type";
 
     [ObservableProperty]
-    private string _editModeColumnPkgsPerLoadText = "Pkgs/Load";
+    public partial string EditModeColumnPkgsPerLoadText { get; set; } = "Pkgs/Load";
 
     [ObservableProperty]
-    private string _editModeColumnWtPerPkgText = "UOM/Pkg";
+    public partial string EditModeColumnWtPerPkgText { get; set; } = "UOM/Pkg";
 
     private static readonly Brush s_activeFilterButtonBrush = new SolidColorBrush(
         Colors.DodgerBlue
@@ -403,8 +403,8 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         _printPreviewLauncher = printPreviewLauncher;
         _printPdf = printPdf;
 
-        _loads = new ObservableCollection<Model_ReceivingLoad>();
-        _loads.CollectionChanged += Loads_CollectionChanged;
+        Loads = new ObservableCollection<Model_ReceivingLoad>();
+        Loads.CollectionChanged += Loads_CollectionChanged;
 
         _paginationService.PageChanged += OnPageChanged;
         _paginationService.PageSize = 20;
@@ -755,7 +755,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
             if (int.TryParse(savedPageSize, out int ps) && PageSizeOptions.Contains(ps))
             {
-                _selectedPageSize = ps; // bypass partial callback — no data yet
+                SelectedPageSize = ps; // bypass partial callback — no data yet
                 _paginationService.PageSize = ps;
                 OnPropertyChanged(nameof(SelectedPageSize));
             }
@@ -853,7 +853,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
     // ------------------------------------------------------------------ column definitions
     private static IEnumerable<Model_EditModeColumn> BuildAllColumns() =>
-        [
+        (Model_EditModeColumn[])[
             new()
             {
                 Key = "LoadNumber",
@@ -1236,8 +1236,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     }
 
     partial void OnLoadsChanging(
-        ObservableCollection<Model_ReceivingLoad>? oldValue,
-        ObservableCollection<Model_ReceivingLoad> newValue
+        ObservableCollection<Model_ReceivingLoad> oldValue,        ObservableCollection<Model_ReceivingLoad> newValue
     )
     {
         if (oldValue is null)
@@ -2505,7 +2504,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             );
             if (!isEnabled)
             {
-                return [];
+                return (Model_SharedLookupPrefixPaddingRule[])[];
             }
 
             var rulesJson = await _receivingSettings.GetStringAsync(
@@ -2513,14 +2512,14 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             );
             if (string.IsNullOrWhiteSpace(rulesJson))
             {
-                return [];
+                return (Model_SharedLookupPrefixPaddingRule[])[];
             }
 
             return Model_SharedLookupPrefixPaddingRule.ParseMany(rulesJson);
         }
         catch
         {
-            return [];
+            return (Model_SharedLookupPrefixPaddingRule[])[];
         }
     }
 }

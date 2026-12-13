@@ -53,130 +53,130 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
 }
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReceivingLoad> _loads = new();
+    public partial ObservableCollection<Model_ReceivingLoad> Loads { get; set; } = new();
 
     /// <summary>
     /// The receipt's distinct lot markings, one entry per unique shape and color pair, shape
     /// first. Empty when no line on the receipt carries a marking.
     /// </summary>
     [ObservableProperty]
-    private ObservableCollection<string> _receiptLotMarkings = new();
+    public partial ObservableCollection<string> ReceiptLotMarkings { get; set; } = new();
 
     [ObservableProperty]
-    private bool _isSingleView = true; // Default to single entry view
+    public partial bool IsSingleView { get; set; } = true; // Default to single entry view
 
     [ObservableProperty]
-    private int _currentEntryIndex = 0;
+    public partial int CurrentEntryIndex { get; set; } = 0;
 
     [ObservableProperty]
-    private Model_ReceivingLoad? _currentEntry;
+    public partial Model_ReceivingLoad? CurrentEntry { get; set; }
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
-    private string _reviewEntryLabelText = "Entry";
+    public partial string ReviewEntryLabelText { get; set; } = "Entry";
 
     [ObservableProperty]
-    private string _reviewOfLabelText = "of";
+    public partial string ReviewOfLabelText { get; set; } = "of";
 
     [ObservableProperty]
-    private string _reviewLoadNumberText = "Load Number";
+    public partial string ReviewLoadNumberText { get; set; } = "Load Number";
 
     [ObservableProperty]
-    private string _reviewPurchaseOrderNumberText = "Purchase Order Number";
+    public partial string ReviewPurchaseOrderNumberText { get; set; } = "Purchase Order Number";
 
     [ObservableProperty]
-    private string _reviewPartIdText = "Part ID";
+    public partial string ReviewPartIdText { get; set; } = "Part ID";
 
     [ObservableProperty]
-    private string _reviewRemainingQuantityText = "Remaining Quantity";
+    public partial string ReviewRemainingQuantityText { get; set; } = "Remaining Quantity";
 
     [ObservableProperty]
-    private string _reviewWeightQuantityText = "Weight/Quantity";
+    public partial string ReviewWeightQuantityText { get; set; } = "Weight/Quantity";
 
     [ObservableProperty]
-    private string _reviewHeatLotNumberText = "Heat/Lot Number";
+    public partial string ReviewHeatLotNumberText { get; set; } = "Heat/Lot Number";
 
     [ObservableProperty]
-    private string _reviewHeatShapeText = "Shape";
+    public partial string ReviewHeatShapeText { get; set; } = "Shape";
 
     [ObservableProperty]
-    private string _reviewHeatColorText = "Color";
+    public partial string ReviewHeatColorText { get; set; } = "Color";
 
     [ObservableProperty]
-    private string _reviewLocationText = "Location";
+    public partial string ReviewLocationText { get; set; } = "Location";
 
     [ObservableProperty]
-    private string _reviewPackagesPerLoadText = "Packages Per Load";
+    public partial string ReviewPackagesPerLoadText { get; set; } = "Packages Per Load";
 
     [ObservableProperty]
-    private string _reviewPackageTypeText = "Package Type";
+    public partial string ReviewPackageTypeText { get; set; } = "Package Type";
 
     [ObservableProperty]
-    private string _reviewPreviousLabelText = "Previous";
+    public partial string ReviewPreviousLabelText { get; set; } = "Previous";
 
     [ObservableProperty]
-    private string _reviewNextLabelText = "Next";
+    public partial string ReviewNextLabelText { get; set; } = "Next";
 
     [ObservableProperty]
-    private string _reviewTableViewLabelText = "Table View";
+    public partial string ReviewTableViewLabelText { get; set; } = "Table View";
 
     [ObservableProperty]
-    private string _reviewSingleViewLabelText = "Single View";
+    public partial string ReviewSingleViewLabelText { get; set; } = "Single View";
 
     [ObservableProperty]
-    private string _reviewSaveToDatabaseText = "Save to Database";
+    public partial string ReviewSaveToDatabaseText { get; set; } = "Save to Database";
 
     [ObservableProperty]
-    private string _reviewColumnLoadNumberText = "Load #";
+    public partial string ReviewColumnLoadNumberText { get; set; } = "Load #";
 
     [ObservableProperty]
-    private string _reviewColumnPoNumberText = "PO Number";
+    public partial string ReviewColumnPoNumberText { get; set; } = "PO Number";
 
     [ObservableProperty]
-    private string _reviewColumnPartIdText = "Part ID";
+    public partial string ReviewColumnPartIdText { get; set; } = "Part ID";
 
     [ObservableProperty]
-    private string _reviewColumnRemainingQtyText = "Remaining Qty";
+    public partial string ReviewColumnRemainingQtyText { get; set; } = "Remaining Qty";
 
     [ObservableProperty]
-    private string _reviewColumnWeightQtyText = "Weight/Qty";
+    public partial string ReviewColumnWeightQtyText { get; set; } = "Weight/Qty";
 
     [ObservableProperty]
-    private string _reviewColumnHeatLotText = "Heat/Lot #";
+    public partial string ReviewColumnHeatLotText { get; set; } = "Heat/Lot #";
 
     [ObservableProperty]
-    private string _reviewColumnHeatShapeText = "Shape";
+    public partial string ReviewColumnHeatShapeText { get; set; } = "Shape";
 
     [ObservableProperty]
-    private string _reviewColumnHeatColorText = "Color";
+    public partial string ReviewColumnHeatColorText { get; set; } = "Color";
 
     [ObservableProperty]
-    private string _reviewColumnLocationText = "Location";
+    public partial string ReviewColumnLocationText { get; set; } = "Location";
 
     [ObservableProperty]
-    private string _reviewColumnPkgsText = "Pkgs";
+    public partial string ReviewColumnPkgsText { get; set; } = "Pkgs";
 
     [ObservableProperty]
-    private string _reviewColumnPkgTypeText = "Pkg Type";
+    public partial string ReviewColumnPkgTypeText { get; set; } = "Pkg Type";
 
     // Accessibility Properties
     [ObservableProperty]
-    private string _reviewPreviousEntryAccessibilityName = "Previous Entry";
+    public partial string ReviewPreviousEntryAccessibilityName { get; set; } = "Previous Entry";
 
     [ObservableProperty]
-    private string _reviewNextEntryAccessibilityName = "Next Entry";
+    public partial string ReviewNextEntryAccessibilityName { get; set; } = "Next Entry";
 
     [ObservableProperty]
-    private string _reviewSwitchToTableAccessibilityName = "Switch to Table View";
+    public partial string ReviewSwitchToTableAccessibilityName { get; set; } = "Switch to Table View";
 
     [ObservableProperty]
-    private string _reviewSwitchToSingleAccessibilityName = "Switch to Single View";
+    public partial string ReviewSwitchToSingleAccessibilityName { get; set; } = "Switch to Single View";
 
     [ObservableProperty]
-    private string _reviewEntriesTableAccessibilityName = "Receiving Entries Table";
+    public partial string ReviewEntriesTableAccessibilityName { get; set; } = "Receiving Entries Table";
 
     [ObservableProperty]
-    private string _reviewSaveToDatabaseAccessibilityName = "Save to Database";
+    public partial string ReviewSaveToDatabaseAccessibilityName { get; set; } = "Save to Database";
 
     /// <summary>
     /// Display index (1-based) for UI

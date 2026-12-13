@@ -41,7 +41,7 @@ public sealed class ViewModel_Dunnage_ShellPrimaryActionTests
             .Where(command => command is not null)
             .ToArray();
 
-        foreach (var toolbarCommand in pageCommands.Except([editMode.SaveAllCommand]))
+        foreach (var toolbarCommand in pageCommands.Except((ICommand[])[editMode.SaveAllCommand]))
         {
             slotCommands
                 .Should()

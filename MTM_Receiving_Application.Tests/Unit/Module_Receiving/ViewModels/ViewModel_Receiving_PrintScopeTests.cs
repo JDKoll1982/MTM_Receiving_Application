@@ -46,7 +46,7 @@ public sealed class ViewModel_Receiving_PrintScopeTests
     [Fact]
     public async Task PrintReceiptLabelsAsync_ShouldNameThisReceiptWithItsCount_WhenTheSaveQueuedThem()
     {
-        var viewModel = Create([Load("TEST-LOAD-1")], []);
+        var viewModel = Create((Model_ReceivingLoad[])[Load("TEST-LOAD-1")], []);
 
         await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
 
@@ -61,7 +61,7 @@ public sealed class ViewModel_Receiving_PrintScopeTests
     {
         // FR-068: printing leaves the queue exactly as it was, so a printed tag is still queued until
         // something else removes it and never silently disappears from another operator's list.
-        var workflow = CreateWorkflow([Load("TEST-LOAD-1")]);
+        var workflow = CreateWorkflow((Model_ReceivingLoad[])[Load("TEST-LOAD-1")]);
 
         var viewModel = Create(workflow, []);
 

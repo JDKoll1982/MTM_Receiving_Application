@@ -19,7 +19,7 @@ namespace MTM_Receiving_Application.Module_Receiving.Helpers;
 /// </remarks>
 public static class Helper_ReceivingLabelScrapType
 {
-    private static readonly IReadOnlyList<Model_ReceivingLabelContent> s_none = [];
+    private static readonly IReadOnlyList<Model_ReceivingLabelContent> s_none = (Model_ReceivingLabelContent[])[];
 
     /// <summary>How many parts are looked up at once, which keeps a large receipt off Infor Visual's queue.</summary>
     private const int LookupConcurrency = 4;

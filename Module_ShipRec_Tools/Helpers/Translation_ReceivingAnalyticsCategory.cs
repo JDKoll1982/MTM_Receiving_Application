@@ -28,7 +28,7 @@ public static class Translation_ReceivingAnalyticsCategory
     /// The five ERP category names, in display order.
     /// </summary>
     public static readonly IReadOnlyList<string> ErpCategories =
-    [
+    (string[])[
         ErpParts,
         ErpMmcCoils,
         ErpMmfFlat,
@@ -40,7 +40,7 @@ public static class Translation_ReceivingAnalyticsCategory
     /// The three application category names, in display order.
     /// </summary>
     public static readonly IReadOnlyList<string> AppCategories =
-    [
+    (string[])[
         AppStandard,
         AppCoil,
         AppSheet,

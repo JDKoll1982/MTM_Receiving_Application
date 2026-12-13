@@ -37,7 +37,7 @@ public static class MaterialAvailabilityWorkOrderFieldCatalog
     public const string DrawingRevision = "drawing-revision";
 
     public static IReadOnlyList<Model_Tool_MaterialAvailabilityFieldDefinition> All { get; } =
-    [
+    (Model_Tool_MaterialAvailabilityFieldDefinition[])[
         Create(WorkOrderDisplay, "Work Order", "Job Summary", true, true, false, 10),
         Create(WorkOrderStatus, "Work Order Status", "Job Summary", true, true, false, 20),
         Create(

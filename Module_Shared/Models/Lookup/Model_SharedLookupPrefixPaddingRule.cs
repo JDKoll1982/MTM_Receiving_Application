@@ -38,7 +38,7 @@ public sealed class Model_SharedLookupPrefixPaddingRule
     {
         if (string.IsNullOrWhiteSpace(rulesJson))
         {
-            return [];
+            return (Model_SharedLookupPrefixPaddingRule[])[];
         }
 
         try
@@ -46,7 +46,7 @@ public sealed class Model_SharedLookupPrefixPaddingRule
             using var document = System.Text.Json.JsonDocument.Parse(rulesJson);
             if (document.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array)
             {
-                return [];
+                return (Model_SharedLookupPrefixPaddingRule[])[];
             }
 
             var rules = new List<Model_SharedLookupPrefixPaddingRule>();
@@ -83,7 +83,7 @@ public sealed class Model_SharedLookupPrefixPaddingRule
         }
         catch (System.Text.Json.JsonException)
         {
-            return [];
+            return (Model_SharedLookupPrefixPaddingRule[])[];
         }
     }
 

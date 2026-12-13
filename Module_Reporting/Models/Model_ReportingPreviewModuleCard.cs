@@ -22,18 +22,16 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
     private bool _isApplyingColumnRules;
 
     [ObservableProperty]
-    private bool _isIncluded = true;
+    public partial bool IsIncluded { get; set; } = true;
 
     [ObservableProperty]
-    private Enum_ReportingPreviewRowDisplayMode _rowDisplayMode =
-        Enum_ReportingPreviewRowDisplayMode.RawRows;
+    public partial Enum_ReportingPreviewRowDisplayMode RowDisplayMode { get; set; } = Enum_ReportingPreviewRowDisplayMode.RawRows;
 
     [ObservableProperty]
-    private string _selectedSortOptionKey = SourceOrderSortKey;
+    public partial string SelectedSortOptionKey { get; set; } = SourceOrderSortKey;
 
     [ObservableProperty]
-    private Enum_ReportingPreviewSortDirection _selectedSortDirection =
-        Enum_ReportingPreviewSortDirection.Ascending;
+    public partial Enum_ReportingPreviewSortDirection SelectedSortDirection { get; set; } = Enum_ReportingPreviewSortDirection.Ascending;
 
     public string ModuleName { get; set; } = string.Empty;
 
@@ -233,7 +231,7 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
             : AvailableColumns.Where(column => column.IsIncluded).ToList();
         if (columns.Count == 0)
         {
-            return [];
+            return (Model_ReportingPreviewImageCard[])[];
         }
 
         var partGroups = Rows
@@ -1214,7 +1212,7 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
         public static PreviewRowSource CreateRaw(Model_ReportRow row, int sourceIndex)
         {
             return new PreviewRowSource(
-                [row],
+                (Model_ReportRow[])[row],
                 NormalizeGroupValue(row.PartNumber, NoPartNumberLabel),
                 NormalizeGroupValue(row.HeatLotNumber, NoLotLabel),
                 row.CreatedDate.Date,

@@ -11,17 +11,17 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 public partial class Model_Tool_LotMarkingScope : ObservableObject
 {
     [ObservableProperty]
-    private int _id;
+    public partial int Id { get; set; }
 
     [ObservableProperty]
-    private string _partId = string.Empty;
+    public partial string PartId { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isEnabled;
+    public partial bool IsEnabled { get; set; }
 
     [ObservableProperty]
-    private string _addedBy = string.Empty;
+    public partial string AddedBy { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private DateTime? _addedAt;
+    public partial DateTime? AddedAt { get; set; }
 }

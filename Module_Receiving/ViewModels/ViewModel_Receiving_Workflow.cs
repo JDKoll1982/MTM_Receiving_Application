@@ -60,18 +60,18 @@ public partial class ViewModel_Receiving_Workflow
     /// than from the session, because the save clears the session and the operator asked for the tags
     /// that save created, never every load the session ever held.
     /// </summary>
-    private IReadOnlyList<Model_ReceivingLoad> _labelsFromLastSave = [];
+    private IReadOnlyList<Model_ReceivingLoad> _labelsFromLastSave = (Model_ReceivingLoad[])[];
 
     /// <summary>
     /// The rows read for the saved-label print control, kept so a tick can be turned back into the load it
     /// names when the operator prints.
     /// </summary>
-    private IReadOnlyList<Model_ReceivingLoad> _savedLabelRows = [];
+    private IReadOnlyList<Model_ReceivingLoad> _savedLabelRows = (Model_ReceivingLoad[])[];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderContextSubtitle))]
-    private string _currentStepTitle = "Receiving";
+    public partial string CurrentStepTitle { get; set; } = "Receiving";
 
     public string CurrentHeaderTitle => CurrentStepTitle;
     public string? CurrentHeaderContextSubtitle =>
@@ -114,70 +114,70 @@ public partial class ViewModel_Receiving_Workflow
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isManualEntryVisible;
+    public partial bool IsManualEntryVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isEditModeVisible;
+    public partial bool IsEditModeVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isPOEntryVisible;
+    public partial bool IsPOEntryVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isReceiverSelectionVisible;
+    public partial bool IsReceiverSelectionVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isPartSelectionVisible;
+    public partial bool IsPartSelectionVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isLoadEntryVisible;
+    public partial bool IsLoadEntryVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isWeightQuantityEntryVisible;
+    public partial bool IsWeightQuantityEntryVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isHeatLotEntryVisible;
+    public partial bool IsHeatLotEntryVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isPackageTypeEntryVisible;
+    public partial bool IsPackageTypeEntryVisible { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowBackButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNextButton))]
     [NotifyPropertyChangedFor(nameof(ShowWorkflowNavigationButtons))]
-    private bool _isReviewVisible;
+    public partial bool IsReviewVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isSavingVisible;
+    public partial bool IsSavingVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isCompleteVisible;
+    public partial bool IsCompleteVisible { get; set; }
 
     [ObservableProperty]
-    private Model_SaveResult? _lastSaveResult;
+    public partial Model_SaveResult? LastSaveResult { get; set; }
 
     /// <summary>
     /// True on the finish page once the save queued the labels, so the optional Print Labels action
@@ -192,7 +192,7 @@ public partial class ViewModel_Receiving_Workflow
         OnPropertyChanged(nameof(CanPrintLabels));
 
     [ObservableProperty]
-    private string _saveProgressMessage = "Initializing...";
+    public partial string SaveProgressMessage { get; set; } = "Initializing...";
 
     private bool _isNextButtonEnabled = true;
 
@@ -287,86 +287,86 @@ public partial class ViewModel_Receiving_Workflow
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
-    private string _workflowHelpText = "Help";
+    public partial string WorkflowHelpText { get; set; } = "Help";
 
     [ObservableProperty]
-    private string _workflowBackText = "Back";
+    public partial string WorkflowBackText { get; set; } = "Back";
 
     [ObservableProperty]
-    private string _workflowNextText = "Next";
+    public partial string WorkflowNextText { get; set; } = "Next";
 
     [ObservableProperty]
-    private string _workflowResetLabelDataText = "Clear Label Data";
+    public partial string WorkflowResetLabelDataText { get; set; } = "Clear Label Data";
 
     [ObservableProperty]
-    private string _shellGuidedText = "Guided";
+    public partial string ShellGuidedText { get; set; } = "Guided";
 
     [ObservableProperty]
-    private string _shellByReceiverText = "By Receiver";
+    public partial string ShellByReceiverText { get; set; } = "By Receiver";
 
     [ObservableProperty]
-    private string _shellManualText = "Manual";
+    public partial string ShellManualText { get; set; } = "Manual";
 
     [ObservableProperty]
-    private string _shellEditText = "Edit";
+    public partial string ShellEditText { get; set; } = "Edit";
 
 
     [ObservableProperty]
-    private string _shellGuidedDefaultTooltipText = "make Guided my default";
+    public partial string ShellGuidedDefaultTooltipText { get; set; } = "make Guided my default";
 
     [ObservableProperty]
-    private string _shellByReceiverDefaultTooltipText = "make By Receiver my default";
+    public partial string ShellByReceiverDefaultTooltipText { get; set; } = "make By Receiver my default";
 
     [ObservableProperty]
-    private string _shellManualDefaultTooltipText = "make Manual my default";
+    public partial string ShellManualDefaultTooltipText { get; set; } = "make Manual my default";
 
     [ObservableProperty]
-    private string _shellEditDefaultTooltipText = "make Edit my default";
+    public partial string ShellEditDefaultTooltipText { get; set; } = "make Edit my default";
 
     [ObservableProperty]
-    private string _shellDefaultBadgeText = "Default";
+    public partial string ShellDefaultBadgeText { get; set; } = "Default";
 
     [ObservableProperty]
-    private bool _canClearLabelData;
+    public partial bool CanClearLabelData { get; set; }
 
     [ObservableProperty]
-    private string _completionSuccessTitleText = "Success!";
+    public partial string CompletionSuccessTitleText { get; set; } = "Success!";
 
     [ObservableProperty]
-    private string _completionFailureTitleText = "Save Failed";
+    public partial string CompletionFailureTitleText { get; set; } = "Save Failed";
 
     [ObservableProperty]
-    private string _completionLoadsSavedSuffixText = " loads saved successfully.";
+    public partial string CompletionLoadsSavedSuffixText { get; set; } = " loads saved successfully.";
 
     [ObservableProperty]
-    private string _completionSaveDetailsTitleText = "Save Details:";
+    public partial string CompletionSaveDetailsTitleText { get; set; } = "Save Details:";
 
     [ObservableProperty]
-    private string _completionLabelQueueLabelText = "Label Queue:";
+    public partial string CompletionLabelQueueLabelText { get; set; } = "Label Queue:";
 
     [ObservableProperty]
-    private string _completionArchiveQueueLabelText = "Archive Queue:";
+    public partial string CompletionArchiveQueueLabelText { get; set; } = "Archive Queue:";
 
     [ObservableProperty]
-    private string _completionLabelDataLabelText = "Label Data:";
+    public partial string CompletionLabelDataLabelText { get; set; } = "Label Data:";
 
     [ObservableProperty]
-    private string _completionDatabaseLabelText = "Database:";
+    public partial string CompletionDatabaseLabelText { get; set; } = "Database:";
 
     [ObservableProperty]
-    private string _completionSavedText = "Saved";
+    public partial string CompletionSavedText { get; set; } = "Saved";
 
     [ObservableProperty]
-    private string _completionFailedText = "Failed";
+    public partial string CompletionFailedText { get; set; } = "Failed";
 
     [ObservableProperty]
-    private string _completionStartNewEntryText = "Start New Entry";
+    public partial string CompletionStartNewEntryText { get; set; } = "Start New Entry";
 
     [ObservableProperty]
-    private double _saveProgressValue = 0;
+    public partial double SaveProgressValue { get; set; } = 0;
 
     [ObservableProperty]
-    private Microsoft.UI.Xaml.UIElement? _helpContent;
+    public partial Microsoft.UI.Xaml.UIElement? HelpContent { get; set; }
 
     private bool _isSaving = false;
     private readonly IService_Dispatcher _dispatcherService;
@@ -430,7 +430,7 @@ public partial class ViewModel_Receiving_Workflow
             labelKey: LabelCatalog.ReceivingKey,
             printAction: PrintReceiptLabelsAsync,
             surfaceItems:
-            [
+            (Model_PrintControlItem[])[
                 new Model_PrintControlItem(
                     "Print Mini Receiving Label(s)",
                     MiniLabelActionKey,
@@ -588,7 +588,7 @@ public partial class ViewModel_Receiving_Workflow
         // A new receipt starts at PO entry, so the last receipt's labels are no longer printable.
         if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.POEntry)
         {
-            _labelsFromLastSave = [];
+            _labelsFromLastSave = (Model_ReceivingLoad[])[];
             SetReceiptScope(0);
             PrintControl.SetSurfaceItem(LotCodeCardsChoice, false);
         }
@@ -907,7 +907,7 @@ public partial class ViewModel_Receiving_Workflow
             var savedLoads = _workflowService.CurrentSession?.Loads.ToList() ?? [];
 
             // Nothing is printable until this save finishes, so a stale receipt cannot be reprinted.
-            _labelsFromLastSave = [];
+            _labelsFromLastSave = (Model_ReceivingLoad[])[];
             PrintControl.SetSurfaceItem(LotCodeCardsChoice, false);
 
             LastSaveResult = await _workflowService.SaveSessionAsync(
@@ -967,8 +967,7 @@ public partial class ViewModel_Receiving_Workflow
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReceiptScopeText))]
     [NotifyPropertyChangedFor(nameof(HasReceiptScopeText))]
-    private Model_ReceivingQueueScopeCounts _queueScopeCounts =
-        Model_ReceivingQueueScopeCounts.Empty;
+    public partial Model_ReceivingQueueScopeCounts QueueScopeCounts { get; set; } = Model_ReceivingQueueScopeCounts.Empty;
 
     /// <summary>The named scope with its count, for the queue panel.</summary>
     public string ReceiptScopeText => QueueScopeCounts.ThisReceiptText;

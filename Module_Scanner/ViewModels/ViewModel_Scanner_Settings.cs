@@ -21,58 +21,58 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
     private readonly IService_ScannerWorkflow _workflowService;
 
     [ObservableProperty]
-    private ObservableCollection<Model_ScannerProfile> _profiles = [];
+    public partial ObservableCollection<Model_ScannerProfile> Profiles { get; set; } = [];
 
     [ObservableProperty]
-    private Model_ScannerProfile? _selectedProfile;
+    public partial Model_ScannerProfile? SelectedProfile { get; set; }
 
     [ObservableProperty]
-    private string _ownerUserId = Environment.UserName;
+    public partial string OwnerUserId { get; set; } = Environment.UserName;
 
     [ObservableProperty]
-    private string _profileName = "Default";
+    public partial string ProfileName { get; set; } = "Default";
 
     [ObservableProperty]
-    private string _targetExecutableName = "VMINVENT.exe";
+    public partial string TargetExecutableName { get; set; } = "VMINVENT.exe";
 
     [ObservableProperty]
-    private string _appWindowTitle = "Inventory Transfers";
+    public partial string AppWindowTitle { get; set; } = "Inventory Transfers";
 
     [ObservableProperty]
-    private string _targetChildWindowTitle = "Inventory Transfers";
+    public partial string TargetChildWindowTitle { get; set; } = "Inventory Transfers";
 
     [ObservableProperty]
-    private string _appWindowClass = string.Empty;
+    public partial string AppWindowClass { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _fromWarehouseDefault = "002";
+    public partial string FromWarehouseDefault { get; set; } = "002";
 
     [ObservableProperty]
-    private string _toWarehouseDefault = "002";
+    public partial string ToWarehouseDefault { get; set; } = "002";
 
     [ObservableProperty]
-    private bool _requireExactTitleMatch;
+    public partial bool RequireExactTitleMatch { get; set; }
 
     [ObservableProperty]
-    private double _activationDelayMs = 250;
+    public partial double ActivationDelayMs { get; set; } = 250;
 
     [ObservableProperty]
-    private double _delayBetweenFieldsMs = 50;
+    public partial double DelayBetweenFieldsMs { get; set; } = 50;
 
     [ObservableProperty]
-    private double _pauseAfterItemMs = 150;
+    public partial double PauseAfterItemMs { get; set; } = 150;
 
     [ObservableProperty]
-    private double _popupTimeoutMs = 1500;
+    public partial double PopupTimeoutMs { get; set; } = 1500;
 
     [ObservableProperty]
-    private double _popupCloseTimeoutMs = 1500;
+    public partial double PopupCloseTimeoutMs { get; set; } = 1500;
 
     [ObservableProperty]
-    private string _sendShortcutChord = "Ctrl+Alt+M";
+    public partial string SendShortcutChord { get; set; } = "Ctrl+Alt+M";
 
     [ObservableProperty]
-    private bool _allowAdvancedTiming;
+    public partial bool AllowAdvancedTiming { get; set; }
 
     public ViewModel_Scanner_Settings(
         IService_ScannerNavigation navigationService,

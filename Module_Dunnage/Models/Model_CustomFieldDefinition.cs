@@ -11,46 +11,46 @@ namespace MTM_Receiving_Application.Module_Dunnage.Models;
 public partial class Model_CustomFieldDefinition : ObservableObject
 {
     [ObservableProperty]
-    private int _id;
+    public partial int Id { get; set; }
 
     [ObservableProperty]
-    private int _dunnageTypeId;
+    public partial int DunnageTypeId { get; set; }
 
     [ObservableProperty]
-    private string _fieldName = string.Empty;
+    public partial string FieldName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _fieldType = "Text";
+    public partial string FieldType { get; set; } = "Text";
 
     [ObservableProperty]
-    private int _displayOrder;
+    public partial int DisplayOrder { get; set; }
 
     [ObservableProperty]
-    private bool _isRequired;
+    public partial bool IsRequired { get; set; }
 
     [ObservableProperty]
-    private string? _unit;
+    public partial string? Unit { get; set; }
 
     [ObservableProperty]
-    private decimal? _minValue;
+    public partial decimal? MinValue { get; set; }
 
     [ObservableProperty]
-    private decimal? _maxValue;
+    public partial decimal? MaxValue { get; set; }
 
     [ObservableProperty]
-    private string? _defaultValue;
+    public partial string? DefaultValue { get; set; }
 
     [ObservableProperty]
-    private string? _validationRules;
+    public partial string? ValidationRules { get; set; }
 
     [ObservableProperty]
-    private List<string> _choices = new();
+    public partial List<string> Choices { get; set; } = new();
 
     [ObservableProperty]
-    private DateTime _createdDate = DateTime.Now;
+    public partial DateTime CreatedDate { get; set; } = DateTime.Now;
 
     [ObservableProperty]
-    private string _createdBy = string.Empty;
+    public partial string CreatedBy { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets the udc slot column name (udc1..udc10) that backs this field.

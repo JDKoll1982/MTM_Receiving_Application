@@ -34,43 +34,43 @@ public partial class ViewModel_Dunnage_PartInfoModal : ViewModel_Shared_Base
     }
 
     [ObservableProperty]
-    private string _heading = "Non-Inventoried Part Details";
+    public partial string Heading { get; set; } = "Non-Inventoried Part Details";
 
     [ObservableProperty]
-    private string _partId = string.Empty;
+    public partial string PartId { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _dunnageTypeName = string.Empty;
+    public partial string DunnageTypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _homeLocation = string.Empty;
+    public partial string HomeLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _inventoryType = "Not inventoried";
+    public partial string InventoryType { get; set; } = "Not inventoried";
 
     [ObservableProperty]
-    private string _loadType = "Not configured";
+    public partial string LoadType { get; set; } = "Not configured";
 
     [ObservableProperty]
-    private string _imagePath = string.Empty;
+    public partial string ImagePath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _createdBy = string.Empty;
+    public partial string CreatedBy { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _createdDate = string.Empty;
+    public partial string CreatedDate { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _modifiedBy = string.Empty;
+    public partial string ModifiedBy { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _modifiedDate = string.Empty;
+    public partial string ModifiedDate { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<Model_DunnageDisplayField> _specValues = new();
+    public partial ObservableCollection<Model_DunnageDisplayField> SpecValues { get; set; } = new();
 
     [ObservableProperty]
-    private ImageSource? _imageSource;
+    public partial ImageSource? ImageSource { get; set; }
 
     public bool HasImage => ImageSource is not null;
 

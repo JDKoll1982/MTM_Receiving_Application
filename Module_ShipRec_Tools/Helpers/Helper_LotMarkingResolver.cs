@@ -65,7 +65,7 @@ public static class Helper_LotMarkingResolver
 
         var normalizedHeat = Helper_LotNumberNormalizer.Normalize(heatNumber);
         var supplier = NormalizeSupplier(supplierId);
-        var markings = existingMarkings ?? [];
+        var markings = existingMarkings ?? (Model_Tool_LotMarking[])[];
 
         foreach (var marking in markings)
         {

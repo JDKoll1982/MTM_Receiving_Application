@@ -156,7 +156,7 @@ public sealed class ViewModel_Shared_PrintPreviewTableBindingTests
         }
 
         return new ViewModel_Shared_PrintPreview(
-            [bitmap],
+            (Image[])[bitmap],
             document,
             new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter" },
             settings: null,
@@ -171,20 +171,20 @@ public sealed class ViewModel_Shared_PrintPreviewTableBindingTests
             "Shipments",
             PrintTypeCatalog.NormalPrintPaperKey,
             Blocks:
-            [
+            (Model_PrintBlock[])[
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Table,
                     Columns:
-                    [
+                    (Model_PrintColumn[])[
                         new Model_PrintColumn("part", "Part", 40f, false),
                         new Model_PrintColumn("qty", "Qty", 20f, true),
                         new Model_PrintColumn("date", "Date", 30f, false),
                     ],
                     Rows:
-                    [
-                        ["B-200", "10", "2026-12-01"],
-                        ["A-100", "30", "2026-12-02"],
-                        ["C-300", "20", "2026-12-03"],
+                    (IReadOnlyList<string>[])[
+                        (string[])["B-200", "10", "2026-12-01"],
+                        (string[])["A-100", "30", "2026-12-02"],
+                        (string[])["C-300", "20", "2026-12-03"],
                     ]
                 ),
             ]
@@ -196,7 +196,7 @@ public sealed class ViewModel_Shared_PrintPreviewTableBindingTests
             "Receiving analytics",
             PrintTypeCatalog.NormalPrintPaperKey,
             Blocks:
-            [
+            (Model_PrintBlock[])[
                 new Model_PrintBlock(Enum_PrintBlockKind.Text, Text: "Receiving analytics"),
                 new Model_PrintBlock(Enum_PrintBlockKind.Text, Text: "12 loads today"),
             ]

@@ -23,19 +23,19 @@ public sealed partial class ViewModel_Settings_Receiving_VendorVariables : ViewM
     private readonly IService_InforVisual _inforVisualService;
 
     [ObservableProperty]
-    private string _vendorName = string.Empty;
+    public partial string VendorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _variableName = string.Empty;
+    public partial string VariableName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isEditingExisting;
+    public partial bool IsEditingExisting { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReceivingVendorVariableMapping> _mappings = [];
+    public partial ObservableCollection<Model_ReceivingVendorVariableMapping> Mappings { get; set; } = [];
 
     [ObservableProperty]
-    private Model_ReceivingVendorVariableMapping? _selectedMapping;
+    public partial Model_ReceivingVendorVariableMapping? SelectedMapping { get; set; }
 
     public ViewModel_Settings_Receiving_VendorVariables(
         IService_MySQL_ReceivingVendorVariable vendorVariableService,
@@ -285,7 +285,7 @@ public sealed partial class ViewModel_Settings_Receiving_VendorVariables : ViewM
         {
             if (string.IsNullOrWhiteSpace(searchTerm))
             {
-                return [];
+                return (Module_Core.Models.InforVisual.Model_FuzzySearchResult[])[];
             }
 
             var result = await _inforVisualService.FuzzySearchVendorsAsync(searchTerm);
@@ -299,7 +299,7 @@ public sealed partial class ViewModel_Settings_Receiving_VendorVariables : ViewM
                 Enum_ErrorSeverity.Error,
                 ex
             );
-            return [];
+            return (Module_Core.Models.InforVisual.Model_FuzzySearchResult[])[];
         }
     }
 }

@@ -57,8 +57,8 @@ public sealed class Service_ReconciliationQuantityProofTests
     public async Task Verify_ShouldFailTheResidual_WhenTheBalanceDiffers()
     {
         Model_ReconciliationGroup group = Group(
-            [Row(41_000)],
-            [Movement("RECV", "SHIP", 9_000m, 1, 2)],
+            (Model_ReconciliationRow[])[Row(41_000)],
+            (Model_ReconciliationMovement[])[Movement("RECV", "SHIP", 9_000m, 1, 2)],
             onHand: 40_999m
         );
 
@@ -73,8 +73,8 @@ public sealed class Service_ReconciliationQuantityProofTests
     public async Task Verify_ShouldFailABucketThatRanNegative_WhenTheBucketWentNegative()
     {
         Model_ReconciliationDestinationBucket negativeBucket = Bucket("SHIP", 100m, ranNegative: true);
-        Model_ReconciliationGroup group = Group([Row(100)], [], onHand: 0m);
-        group.Buckets = [negativeBucket];
+        Model_ReconciliationGroup group = Group((Model_ReconciliationRow[])[Row(100)], (Model_ReconciliationMovement[])[], onHand: 0m);
+        group.Buckets = (Model_ReconciliationDestinationBucket[])[negativeBucket];
 
         var allocations = new List<Model_ReconciliationAllocation>
         {
@@ -92,8 +92,8 @@ public sealed class Service_ReconciliationQuantityProofTests
     public async Task Verify_ShouldUseExactArithmeticWithNo_Tolerance()
     {
         Model_ReconciliationDestinationBucket bucket = Bucket("SHIP", 100m);
-        Model_ReconciliationGroup group = Group([Row(100)], [], onHand: 0m);
-        group.Buckets = [bucket];
+        Model_ReconciliationGroup group = Group((Model_ReconciliationRow[])[Row(100)], (Model_ReconciliationMovement[])[], onHand: 0m);
+        group.Buckets = (Model_ReconciliationDestinationBucket[])[bucket];
 
         var allocations = new List<Model_ReconciliationAllocation>
         {
@@ -110,10 +110,10 @@ public sealed class Service_ReconciliationQuantityProofTests
     [Fact]
     public async Task Verify_ShouldFail_WhenNoBalanceWasReturnedForTheReceivingLocation()
     {
-        Model_ReconciliationGroup group = Group([Row(41_000)], [], onHand: 41_000m);
-        group.Balances = [];
+        Model_ReconciliationGroup group = Group((Model_ReconciliationRow[])[Row(41_000)], (Model_ReconciliationMovement[])[], onHand: 41_000m);
+        group.Balances = (Model_ReconciliationLocationBalance[])[];
 
-        Model_ReconciliationProofResult result = await Verify(group, []);
+        Model_ReconciliationProofResult result = await Verify(group, (Model_ReconciliationAllocation[])[]);
 
         result.Residual.BalanceAsOf.Should().BeNull();
         result.Residual.Agrees.Should().BeFalse();
@@ -169,7 +169,7 @@ public sealed class Service_ReconciliationQuantityProofTests
             Movements = movements,
             Buckets = buckets,
             Balances =
-            [
+            (Model_ReconciliationLocationBalance[])[
                 new Model_ReconciliationLocationBalance
                 {
                     PartId = "MMC0001000",

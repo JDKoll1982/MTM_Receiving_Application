@@ -16,7 +16,7 @@ public partial class ViewModel_ReconciliationMain
 {
     /// <summary>How many lines are still unresolved.</summary>
     [ObservableProperty]
-    private int _unresolvedCount;
+    public partial int UnresolvedCount { get; set; }
 
     /// <summary>Raised when the operator asks for the Needs Attention window.</summary>
     public event EventHandler? NeedsAttentionRequested;

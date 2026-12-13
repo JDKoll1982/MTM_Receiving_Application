@@ -204,7 +204,7 @@ public sealed class ViewModel_Reprint_ModuleBaseTests
         protected override string ModuleDisplayName => "Test";
 
         protected override IReadOnlyList<Model_ReprintSearchByOption> BuildSearchByOptions() =>
-            [new() { Key = "part", Label = "Part Number" }];
+            (Model_ReprintSearchByOption[])[new() { Key = "part", Label = "Part Number" }];
 
         protected override Task<Model_Dao_Result<List<Model_ReprintHistoryRow>>> LoadHistoryAsync(
             Model_ReprintHistoryFilter filter

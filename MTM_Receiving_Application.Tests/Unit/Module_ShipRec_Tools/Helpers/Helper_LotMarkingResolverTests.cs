@@ -20,9 +20,9 @@ public sealed class Helper_LotMarkingResolverTests
     [Fact]
     public void TryResolve_ShouldReturnTheSameMarking_WhenTheSameLotIsResolvedTwice()
     {
-        var first = ResolveForMarking("TEST-HEAT-1001", "TEST-VENDOR-A", []);
+        var first = ResolveForMarking("TEST-HEAT-1001", "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
 
-        var second = ResolveForMarking("TEST-HEAT-1001", "TEST-VENDOR-A", []);
+        var second = ResolveForMarking("TEST-HEAT-1001", "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
 
         second.Should().Be(first, UniformPolicy);
     }
@@ -30,9 +30,9 @@ public sealed class Helper_LotMarkingResolverTests
     [Fact]
     public void TryResolve_ShouldReturnOneMarking_WhenTheHeatNumberIsSpelledDifferently()
     {
-        var canonical = ResolveForMarking("ABC-123", "TEST-VENDOR-A", []);
-        var runTogether = ResolveForMarking("abc123", "TEST-VENDOR-A", []);
-        var spaced = ResolveForMarking("ABC 123", "TEST-VENDOR-A", []);
+        var canonical = ResolveForMarking("ABC-123", "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
+        var runTogether = ResolveForMarking("abc123", "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
+        var spaced = ResolveForMarking("ABC 123", "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
 
         runTogether.Should().Be(canonical, UniformPolicy);
         spaced.Should().Be(canonical, UniformPolicy);
@@ -51,7 +51,7 @@ public sealed class Helper_LotMarkingResolverTests
         var resolved = Helper_LotMarkingResolver.TryResolve(
             heatNumber,
             "TEST-VENDOR-A",
-            [],
+            (Model_Tool_LotMarking[])[],
             Enum_LotMarkingCollisionPolicy.Probe,
             out var shapeCode,
             out var colorCode
@@ -68,7 +68,7 @@ public sealed class Helper_LotMarkingResolverTests
         var resolved = Helper_LotMarkingResolver.TryResolve(
             null,
             "TEST-VENDOR-A",
-            [],
+            (Model_Tool_LotMarking[])[],
             Enum_LotMarkingCollisionPolicy.Probe,
             out var shapeCode,
             out var colorCode
@@ -85,7 +85,7 @@ public sealed class Helper_LotMarkingResolverTests
         var resolved = Helper_LotMarkingResolver.TryResolve(
             Helper_LotNumberNormalizer.BlankHeatSentinel,
             "TEST-VENDOR-A",
-            [],
+            (Model_Tool_LotMarking[])[],
             Enum_LotMarkingCollisionPolicy.Probe,
             out _,
             out _
@@ -99,7 +99,7 @@ public sealed class Helper_LotMarkingResolverTests
     public void TryResolve_ShouldKeepTwoSuppliersApart_WhenTheyShareAHeatNumber()
     {
         var heatNumber = "TEST-HEAT-3003";
-        var firstSupplier = ResolveForMarking(heatNumber, "TEST-VENDOR-A", []);
+        var firstSupplier = ResolveForMarking(heatNumber, "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
 
         var seedForFirst = Helper_LotMarkingResolver.ComputeSeed(
             Helper_LotNumberNormalizer.Normalize(heatNumber),
@@ -121,7 +121,7 @@ public sealed class Helper_LotMarkingResolverTests
         var secondSupplier = ResolveForMarking(
             heatNumber,
             "TEST-VENDOR-B",
-            [markingOfFirstSupplier]
+            (Model_Tool_LotMarking[])[markingOfFirstSupplier]
         );
 
         secondSupplier
@@ -157,7 +157,7 @@ public sealed class Helper_LotMarkingResolverTests
     public void TryResolve_ShouldAdvancePastATakenMarking_WhenThePolicyIsProbe()
     {
         var heatNumber = "TEST-HEAT-5005";
-        var seeded = ResolveForMarking(heatNumber, "TEST-VENDOR-A", []);
+        var seeded = ResolveForMarking(heatNumber, "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
 
         var heldByAnotherLot = CreateMarking(
             "TEST-HEAT-9999",
@@ -166,13 +166,13 @@ public sealed class Helper_LotMarkingResolverTests
             seeded.ColorCode
         );
 
-        var probed = ResolveForMarking(heatNumber, "TEST-VENDOR-A", [heldByAnotherLot]);
+        var probed = ResolveForMarking(heatNumber, "TEST-VENDOR-A", (Model_Tool_LotMarking[])[heldByAnotherLot]);
 
         probed
             .Should()
             .NotBe(seeded, "probing must advance past the marking another live lot already holds");
         Helper_LotMarkingResolver
-            .IsTaken([heldByAnotherLot], probed.ShapeCode, probed.ColorCode)
+            .IsTaken((Model_Tool_LotMarking[])[heldByAnotherLot], probed.ShapeCode, probed.ColorCode)
             .Should()
             .BeFalse();
     }
@@ -181,7 +181,7 @@ public sealed class Helper_LotMarkingResolverTests
     public void TryResolve_ShouldAcceptATakenMarking_WhenThePolicyIsAllow()
     {
         var heatNumber = "TEST-HEAT-6006";
-        var seeded = ResolveForMarking(heatNumber, "TEST-VENDOR-A", []);
+        var seeded = ResolveForMarking(heatNumber, "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
 
         var heldByAnotherLot = CreateMarking(
             "TEST-HEAT-9998",
@@ -193,7 +193,7 @@ public sealed class Helper_LotMarkingResolverTests
         var accepted = ResolveForMarking(
             heatNumber,
             "TEST-VENDOR-A",
-            [heldByAnotherLot],
+            (Model_Tool_LotMarking[])[heldByAnotherLot],
             Enum_LotMarkingCollisionPolicy.Allow
         );
 
@@ -204,7 +204,7 @@ public sealed class Helper_LotMarkingResolverTests
     public void TryResolve_ShouldReturnAMarkingUntouched_WhenTheLotAlreadyHasALockedOne()
     {
         var heatNumber = "TEST-HEAT-7007";
-        var seeded = ResolveForMarking(heatNumber, "TEST-VENDOR-A", []);
+        var seeded = ResolveForMarking(heatNumber, "TEST-VENDOR-A", (Model_Tool_LotMarking[])[]);
 
         var lockedShape = Model_LotMarkingPalette.Shapes.First(shape => shape.Glyph != seeded.ShapeCode);
         var lockedColor = Model_LotMarkingPalette.Colors.First(color => color.Code != seeded.ColorCode);
@@ -216,7 +216,7 @@ public sealed class Helper_LotMarkingResolverTests
         );
         locked.IsLocked = true;
 
-        var resolved = ResolveForMarking(heatNumber, "TEST-VENDOR-A", [locked]);
+        var resolved = ResolveForMarking(heatNumber, "TEST-VENDOR-A", (Model_Tool_LotMarking[])[locked]);
 
         resolved
             .Should()

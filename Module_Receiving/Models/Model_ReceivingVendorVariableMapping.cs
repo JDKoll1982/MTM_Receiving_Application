@@ -6,10 +6,10 @@ namespace MTM_Receiving_Application.Module_Receiving.Models;
 public partial class Model_ReceivingVendorVariableMapping : ObservableObject
 {
     [ObservableProperty]
-    private string _vendorName = string.Empty;
+    public partial string VendorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _variableName = string.Empty;
+    public partial string VariableName { get; set; } = string.Empty;
 
     public string DisplayName => $"{VendorName} -> {VariableName}";
 

@@ -33,7 +33,7 @@ public static class Helper_DateRangePresets
 
     /// <summary>Every preset, in menu order.</summary>
     public static IReadOnlyList<Model_DateRangePreset> All { get; } =
-    [
+    (Model_DateRangePreset[])[
         new(Last7Days, "Last 7 Days"),
         new(Last30Days, "Last 30 Days"),
         new(Last90Days, "Last 90 Days"),

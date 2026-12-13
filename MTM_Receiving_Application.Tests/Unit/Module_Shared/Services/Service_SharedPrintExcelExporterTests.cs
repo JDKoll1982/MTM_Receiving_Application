@@ -30,7 +30,7 @@ public sealed class Service_SharedPrintExcelExporterTests
                 Document(),
                 new Model_PrintOptions
                 {
-                    VisibleColumns = ["date", "part"],
+                    VisibleColumns = (string[])["date", "part"],
                     SortColumnKey = "date",
                 }
             );
@@ -61,7 +61,7 @@ public sealed class Service_SharedPrintExcelExporterTests
 
         var result = await new Service_SharedPrintExcelExporter().ExportAsync(
             path,
-            Document(rows: []),
+            Document(rows: (IReadOnlyList<string>[])[]),
             new Model_PrintOptions()
         );
 
@@ -79,7 +79,7 @@ public sealed class Service_SharedPrintExcelExporterTests
             Enum_PrintDocumentKind.Table,
             "Receiving analytics",
             "normal-print-paper",
-            Blocks: [new Model_PrintBlock(Enum_PrintBlockKind.Text, Text: "12 loads today")]
+            Blocks: (Model_PrintBlock[])[new Model_PrintBlock(Enum_PrintBlockKind.Text, Text: "12 loads today")]
         );
 
         var result = await new Service_SharedPrintExcelExporter().ExportAsync(
@@ -100,19 +100,19 @@ public sealed class Service_SharedPrintExcelExporterTests
             "Shipments",
             "normal-print-paper",
             Blocks:
-            [
+            (Model_PrintBlock[])[
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Table,
                     Columns:
-                    [
+                    (Model_PrintColumn[])[
                         new Model_PrintColumn("part", "Part", 40f, false),
                         new Model_PrintColumn("qty", "Qty", 20f, true),
                         new Model_PrintColumn("date", "Date", 30f, false),
                     ],
                     Rows: rows
-                        ?? [
-                            ["B-200", "10", "2026-12-01"],
-                            ["A-100", "30", "2026-12-02"],
+                        ?? (IReadOnlyList<string>[])[
+                            (string[])["B-200", "10", "2026-12-01"],
+                            (string[])["A-100", "30", "2026-12-02"],
                         ]
                 ),
             ]

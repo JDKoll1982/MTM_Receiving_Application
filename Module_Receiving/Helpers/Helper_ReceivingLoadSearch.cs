@@ -86,33 +86,33 @@ public static class Helper_ReceivingLoadSearch
     private static IEnumerable<string> ValuesFor(Model_ReceivingLoad load, string? columnKey) =>
         (columnKey?.Trim() ?? string.Empty) switch
         {
-            "Part ID" => [load.PartID],
-            "Part Description" => [load.PartDescription],
-            "Part Type" => [load.PartType],
-            "PO Number" => [load.PoNumber ?? string.Empty],
-            "PO Line" => [load.PoLineNumber],
-            "PO Status" => [load.PoStatus],
+            "Part ID" => (string[])[load.PartID],
+            "Part Description" => (string[])[load.PartDescription],
+            "Part Type" => (string[])[load.PartType],
+            "PO Number" => (string[])[load.PoNumber ?? string.Empty],
+            "PO Line" => (string[])[load.PoLineNumber],
+            "PO Status" => (string[])[load.PoStatus],
             "PO Due Date" => Dates(load.PoDueDate),
             "Qty Ordered" => Number(load.QtyOrdered),
-            "Unit of Measure" => [load.UnitOfMeasure],
-            "Vendor" => [load.PoVendor],
-            "Heat/Lot" => [load.HeatLotNumber],
-            "Heat Shape" => [load.HeatShapeCode],
-            "Heat Color" => [load.HeatColorCode],
-            "Location" => [load.InitialLocation],
+            "Unit of Measure" => (string[])[load.UnitOfMeasure],
+            "Vendor" => (string[])[load.PoVendor],
+            "Heat/Lot" => (string[])[load.HeatLotNumber],
+            "Heat Shape" => (string[])[load.HeatShapeCode],
+            "Heat Color" => (string[])[load.HeatColorCode],
+            "Location" => (string[])[load.InitialLocation],
             "Load #" => Number(load.LoadNumber),
             "Weight/Qty" => Number(load.WeightQuantity),
             "Remaining Qty" => Number(load.RemainingQuantity),
             "Packages/Load" => Number(load.PackagesPerLoad),
             "Weight/Package" => Number(load.WeightPerPackage),
-            "Package Type" => [load.PackageTypeName, load.PackageType.ToString()],
+            "Package Type" => (string[])[load.PackageTypeName, load.PackageType.ToString()],
             "Received Date" => Dates(load.ReceivedDate),
             "Created At" => Dates(load.CreatedAt),
-            "User" => [load.UserId ?? string.Empty],
+            "User" => (string[])[load.UserId ?? string.Empty],
             "Employee #" => Number(load.EmployeeNumber),
             "Quality Hold Required" => YesNo(load.IsQualityHoldRequired),
             "Quality Hold Acknowledged" => YesNo(load.IsQualityHoldAcknowledged),
-            "Hold Restriction" => [load.QualityHoldRestrictionType],
+            "Hold Restriction" => (string[])[load.QualityHoldRestrictionType],
             _ => EveryColumn(load),
         };
 
@@ -124,22 +124,22 @@ public static class Helper_ReceivingLoadSearch
     private static IEnumerable<string> Dates(DateTime? value) =>
         value is { } moment
             ?
-            [
+            (string[])[
                 moment.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                 moment.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture),
             ]
-            : [string.Empty];
+            : (string[])[string.Empty];
 
     private static IEnumerable<string> Dates(DateTime value) => Dates((DateTime?)value);
 
     private static IEnumerable<string> Number(decimal value) =>
-        [
+        (string[])[
             value.ToString("0.##", CultureInfo.InvariantCulture),
             value.ToString("0.00", CultureInfo.InvariantCulture),
         ];
 
     private static IEnumerable<string> Number(int value) =>
-        [value.ToString(CultureInfo.InvariantCulture)];
+        (string[])[value.ToString(CultureInfo.InvariantCulture)];
 
-    private static IEnumerable<string> YesNo(bool value) => [value ? "yes" : "no"];
+    private static IEnumerable<string> YesNo(bool value) => (string[])[value ? "yes" : "no"];
 }

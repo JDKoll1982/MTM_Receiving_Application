@@ -52,7 +52,7 @@ public sealed class Service_SharedPrintJobValidatorTests
             Enum_PrintDocumentKind.Label,
             "Receiving labels",
             PrintTypeCatalog.NormalLabelsKey,
-            Pages: []
+            Pages: (Model_LabelLayout[])[]
         );
 
         var refusal = CreateValidator().FindRefusal("job-2", document, Setup(), 6229);
@@ -197,8 +197,8 @@ public sealed class Service_SharedPrintJobValidatorTests
             "Batch report",
             new Model_PrintBlock(
                 Enum_PrintBlockKind.Table,
-                Columns: [new Model_PrintColumn("part", "Part", 0f, false)],
-                Rows: []
+                Columns: (Model_PrintColumn[])[new Model_PrintColumn("part", "Part", 0f, false)],
+                Rows: (IReadOnlyList<string>[])[]
             )
         );
 
@@ -215,8 +215,8 @@ public sealed class Service_SharedPrintJobValidatorTests
             "   ",
             new Model_PrintBlock(
                 Enum_PrintBlockKind.Table,
-                Columns: [new Model_PrintColumn("part", "Part", 0f, false)],
-                Rows: [new List<string> { "TEST-961614" }]
+                Columns: (Model_PrintColumn[])[new Model_PrintColumn("part", "Part", 0f, false)],
+                Rows: (IReadOnlyList<string>[])[new List<string> { "TEST-961614" }]
             )
         );
 
@@ -248,7 +248,7 @@ public sealed class Service_SharedPrintJobValidatorTests
             .Returns(
                 new Model_PrintResolution(
                     false,
-                    ["printer", "tray"],
+                    (string[])["printer", "tray"],
                     PaperName: null,
                     PaperSourceName: null
                 )
@@ -317,7 +317,7 @@ public sealed class Service_SharedPrintJobValidatorTests
 
         capabilities
             .Setup(service => service.Resolve(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
-            .Returns(new Model_PrintResolution(true, []));
+            .Returns(new Model_PrintResolution(true, (string[])[]));
 
         capabilities
             .Setup(service => service.GetCapabilities(It.IsAny<string>()))
@@ -325,8 +325,8 @@ public sealed class Service_SharedPrintJobValidatorTests
                 new Model_PrinterCapabilities(
                     "Receiving Printer",
                     true,
-                    ["Letter"],
-                    ["Tray 1"],
+                    (string[])["Letter"],
+                    (string[])["Tray 1"],
                     true,
                     270.9f,
                     207.4f
@@ -349,7 +349,7 @@ public sealed class Service_SharedPrintJobValidatorTests
         );
 
     private static Model_PrintDocument LabelDocument(string printTypeKey, Model_LabelLayout page) =>
-        new(Enum_PrintDocumentKind.Label, "Receiving labels", printTypeKey, Pages: [page]);
+        new(Enum_PrintDocumentKind.Label, "Receiving labels", printTypeKey, Pages: (Model_LabelLayout[])[page]);
 
     private static Model_PrintDocument TableDocument(string title, params Model_PrintBlock[] blocks) =>
         new(

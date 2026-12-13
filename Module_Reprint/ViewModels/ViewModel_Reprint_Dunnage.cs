@@ -62,7 +62,7 @@ public partial class ViewModel_Reprint_Dunnage : ViewModel_Reprint_ModuleBase
     }
 
     protected override IReadOnlyList<Model_ReprintSearchByOption> BuildSearchByOptions() =>
-    [
+    (Model_ReprintSearchByOption[])[
         new() { Key = "part", Label = "Part Number" },
         new() { Key = "po", Label = "PO Number" },
         new() { Key = "type", Label = "Type" },

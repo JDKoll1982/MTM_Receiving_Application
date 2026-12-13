@@ -156,7 +156,7 @@ public sealed class Service_ReceivingWorkflowMockDataTests
                 service.SaveReceivingLoadsAsync(It.IsAny<List<Model_ReceivingLoad>>())
             )
             .ReturnsAsync(2);
-        mockCatalog.Setup(service => service.GetLocations()).Returns(["W-K0-10", "W-K0-11"]);
+        mockCatalog.Setup(service => service.GetLocations()).Returns((string[])["W-K0-10", "W-K0-11"]);
         mockCatalog
             .Setup(service => service.GetCatalog())
             .Returns(
@@ -207,7 +207,7 @@ public sealed class Service_ReceivingWorkflowMockDataTests
         );
 
         await service.StartWorkflowAsync();
-        service.CurrentSession.Loads.AddRange([
+        service.CurrentSession.Loads.AddRange((Model_ReceivingLoad[])[
             new Model_ReceivingLoad
             {
                 LoadID = Guid.Parse("11111111-1111-1111-1111-111111111111"),

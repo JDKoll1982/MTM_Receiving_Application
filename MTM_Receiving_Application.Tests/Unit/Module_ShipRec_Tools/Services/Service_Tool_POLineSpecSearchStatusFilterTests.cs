@@ -134,7 +134,7 @@ public sealed class Service_Tool_POLineSpecSearchStatusFilterTests
     public void BuildPoStatusFilter_ShouldKeepTheOptionOrder_RegardlessOfTickOrder()
     {
         var stored = Model_Tool_POLineSpecSearchOptions.BuildPoStatusFilter(
-            ["Released", "Firmed"]
+            (string[])["Released", "Firmed"]
         );
 
         stored.Should().Be("Firmed,Released");

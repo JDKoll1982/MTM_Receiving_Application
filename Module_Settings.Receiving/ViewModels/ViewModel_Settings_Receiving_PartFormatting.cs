@@ -29,19 +29,19 @@ public sealed partial class ViewModel_Settings_Receiving_PartFormatting : ViewMo
     private int? CurrentUserId => _sessionManager.CurrentSession?.User?.EmployeeNumber;
 
     [ObservableProperty]
-    private bool _isPaddingEnabled;
+    public partial bool IsPaddingEnabled { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_PartNumberPrefixRule> _prefixRules;
+    public partial ObservableCollection<Model_PartNumberPrefixRule> PrefixRules { get; set; }
 
     [ObservableProperty]
-    private Model_PartNumberPrefixRule? _selectedRule;
+    public partial Model_PartNumberPrefixRule? SelectedRule { get; set; }
 
     [ObservableProperty]
-    private string _testInput = string.Empty;
+    public partial string TestInput { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _testOutput = string.Empty;
+    public partial string TestOutput { get; set; } = string.Empty;
 
     public ViewModel_Settings_Receiving_PartFormatting(
         IService_SettingsCoreFacade settingsCore,
@@ -59,7 +59,7 @@ public sealed partial class ViewModel_Settings_Receiving_PartFormatting : ViewMo
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         ArgumentNullException.ThrowIfNull(receivingValidation);
         ArgumentNullException.ThrowIfNull(inforVisualService);
-        _prefixRules = new ObservableCollection<Model_PartNumberPrefixRule>();
+        PrefixRules = new ObservableCollection<Model_PartNumberPrefixRule>();
         _ = InitializeAsync();
     }
 

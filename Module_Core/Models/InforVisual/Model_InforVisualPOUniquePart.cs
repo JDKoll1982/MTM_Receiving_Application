@@ -13,49 +13,49 @@ namespace MTM_Receiving_Application.Module_Core.Models.InforVisual;
 public partial class Model_InforVisualPOUniquePart : ObservableObject
 {
     [ObservableProperty]
-    private string _poNumber = string.Empty;
+    public partial string PoNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _poStatus = string.Empty;
+    public partial string PoStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _vendorName = string.Empty;
+    public partial string VendorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private DateTime? _headerPromiseDate;
+    public partial DateTime? HeaderPromiseDate { get; set; }
 
     [ObservableProperty]
-    private DateTime? _headerDesiredReceiveDate;
+    public partial DateTime? HeaderDesiredReceiveDate { get; set; }
 
     [ObservableProperty]
-    private string _freeOnBoard = string.Empty;
+    public partial string FreeOnBoard { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _partNumber = string.Empty;
+    public partial string PartNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _poLineNumber = string.Empty;
+    public partial string PoLineNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _partDescription = string.Empty;
+    public partial string PartDescription { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private decimal _onHandQty;
+    public partial decimal OnHandQty { get; set; }
 
     /// <summary>
     /// Ordered minus received, summed across every line of the PO that carries this part. This is
     /// the quantity the clerk can still receive against the PO.
     /// </summary>
     [ObservableProperty]
-    private decimal _remainingQty;
+    public partial decimal RemainingQty { get; set; }
 
     [ObservableProperty]
-    private string _location = string.Empty;
+    public partial string Location { get; set; } = string.Empty;
 
     /// <summary>
     /// When this part was last actually received, taken as the latest receipt across the PO lines
     /// that carry it. Null when no line on the PO has been received yet.
     /// </summary>
     [ObservableProperty]
-    private DateTime? _lastReceivedDate;
+    public partial DateTime? LastReceivedDate { get; set; }
 }

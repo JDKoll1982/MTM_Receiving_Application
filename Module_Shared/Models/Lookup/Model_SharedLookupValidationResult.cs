@@ -29,7 +29,7 @@ public sealed class Model_SharedLookupValidationResult
 
     public string Message { get; init; } = string.Empty;
 
-    public IReadOnlyList<Model_FuzzySearchResult> FuzzyCandidates { get; init; } = [];
+    public IReadOnlyList<Model_FuzzySearchResult> FuzzyCandidates { get; init; } = (Model_FuzzySearchResult[])[];
 
     /// <summary>
     /// The value to commit for this lookup: the resolved value when it holds something, otherwise

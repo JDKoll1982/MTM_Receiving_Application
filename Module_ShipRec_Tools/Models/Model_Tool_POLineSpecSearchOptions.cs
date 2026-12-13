@@ -13,10 +13,10 @@ public sealed class Model_Tool_POLineSpecSearchOptions
 
     public const string DefaultSearchMode = "Weighted Ranking";
 
-    public static readonly IReadOnlyList<int> VisibleLinesOptions = [20, 50, 100, 200, 500, 1000];
+    public static readonly IReadOnlyList<int> VisibleLinesOptions = (int[])[20, 50, 100, 200, 500, 1000];
 
     public static readonly IReadOnlyList<string> PoStatusFilterOptions =
-    [
+    (string[])[
         "Firmed",
         "Released",
         "Closed",
@@ -24,14 +24,14 @@ public sealed class Model_Tool_POLineSpecSearchOptions
     ];
 
     public static readonly IReadOnlyList<string> SearchModeOptions =
-    [
+    (string[])[
         "Exact Phrase",
         "Tokenized Partial",
         "Weighted Ranking",
     ];
 
     public static readonly IReadOnlyList<string> DefaultVisibleColumnKeys =
-    [
+    (string[])[
         "PONumber",
         "POLineNumber",
         "PartId",
@@ -41,7 +41,7 @@ public sealed class Model_Tool_POLineSpecSearchOptions
     ];
 
     public static readonly IReadOnlyList<string> AvailableColumnKeys =
-    [
+    (string[])[
         "PONumber",
         "POLineNumber",
         "PartId",
@@ -78,7 +78,7 @@ public sealed class Model_Tool_POLineSpecSearchOptions
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            return [];
+            return (string[])[];
         }
 
         var selected = new List<string>();

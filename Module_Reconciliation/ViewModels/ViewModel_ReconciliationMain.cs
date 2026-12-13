@@ -56,44 +56,44 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
 
     /// <summary>The finding currently selected in the grid.</summary>
     [ObservableProperty]
-    private Model_ReconciliationFinding? _selectedFinding;
+    public partial Model_ReconciliationFinding? SelectedFinding { get; set; }
 
     /// <summary>The working day.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SelectedDateOffset))]
     [NotifyPropertyChangedFor(nameof(DayHeaderText))]
-    private DateOnly _selectedDate;
+    public partial DateOnly SelectedDate { get; set; }
 
     /// <summary>Filters the grid to a part or purchase order fragment.</summary>
     [ObservableProperty]
-    private string _textFilter = string.Empty;
+    public partial string TextFilter { get; set; } = string.Empty;
 
     /// <summary>Filters the grid to one outcome, or null for every outcome.</summary>
     [ObservableProperty]
-    private Enum_ReconciliationOutcome? _outcomeFilter;
+    public partial Enum_ReconciliationOutcome? OutcomeFilter { get; set; }
 
     /// <summary>The day's counts.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SummaryLineText))]
     [NotifyPropertyChangedFor(nameof(ResidualDisagreementText))]
     [NotifyPropertyChangedFor(nameof(HasResidualDisagreement))]
-    private Model_ReconciliationDaySummary _summary = new();
+    public partial Model_ReconciliationDaySummary Summary { get; set; } = new();
 
     /// <summary>The day's lifecycle state.</summary>
     [ObservableProperty]
-    private Enum_ReconciliationDayState _dayState = Enum_ReconciliationDayState.NotLoaded;
+    public partial Enum_ReconciliationDayState DayState { get; set; } = Enum_ReconciliationDayState.NotLoaded;
 
     /// <summary>A page-level reason for an empty day, or an empty string.</summary>
     [ObservableProperty]
-    private string _emptyStateMessage = string.Empty;
+    public partial string EmptyStateMessage { get; set; } = string.Empty;
 
     /// <summary>A page-level failure reason, or an empty string.</summary>
     [ObservableProperty]
-    private string _failureMessage = string.Empty;
+    public partial string FailureMessage { get; set; } = string.Empty;
 
     /// <summary>True while the inline Infor Visual retry banner is shown.</summary>
     [ObservableProperty]
-    private bool _isVisualUnavailable;
+    public partial bool IsVisualUnavailable { get; set; }
 
     /// <summary>
     /// The run identifier the summary strip shows and the copy action writes to the
@@ -101,35 +101,35 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRunIdentifier))]
-    private string _runIdentifier = string.Empty;
+    public partial string RunIdentifier { get; set; } = string.Empty;
 
     /// <summary>The Infor Visual user attribution the summary strip shows.</summary>
     [ObservableProperty]
-    private string _visualUserText = string.Empty;
+    public partial string VisualUserText { get; set; } = string.Empty;
 
     /// <summary>The run duration, formatted for display.</summary>
     [ObservableProperty]
-    private string _runDurationText = string.Empty;
+    public partial string RunDurationText { get; set; } = string.Empty;
 
     /// <summary>The position of the selected line in the review cycle.</summary>
     [ObservableProperty]
-    private int _currentLineIndex;
+    public partial int CurrentLineIndex { get; set; }
 
     /// <summary>The number of lines the review cycle covers.</summary>
     [ObservableProperty]
-    private int _totalLineCount;
+    public partial int TotalLineCount { get; set; }
 
     /// <summary>Accepted lines for this session.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CyclePositionText))]
     [NotifyPropertyChangedFor(nameof(RunProvenanceText))]
-    private int _acceptedCount;
+    public partial int AcceptedCount { get; set; }
 
     /// <summary>Skipped lines for this session.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CyclePositionText))]
     [NotifyPropertyChangedFor(nameof(RunProvenanceText))]
-    private int _skippedCount;
+    public partial int SkippedCount { get; set; }
 
     /// <summary>Every finding the loaded day produced.</summary>
     public ObservableCollection<Model_ReconciliationFinding> Findings { get; } = [];

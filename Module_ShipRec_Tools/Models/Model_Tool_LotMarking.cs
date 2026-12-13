@@ -11,19 +11,19 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 public partial class Model_Tool_LotMarking : ObservableObject
 {
     [ObservableProperty]
-    private int _id;
+    public partial int Id { get; set; }
 
     /// <summary>
     /// The heat number exactly as it was first captured. Never rewritten by normalization.
     /// </summary>
     [ObservableProperty]
-    private string _heatNumber = string.Empty;
+    public partial string HeatNumber { get; set; } = string.Empty;
 
     /// <summary>
     /// The matching key. Two heat values that normalize to the same key share one marking.
     /// </summary>
     [ObservableProperty]
-    private string _heatNumberNormalized = string.Empty;
+    public partial string HeatNumberNormalized { get; set; } = string.Empty;
 
     /// <summary>
     /// The supplier group. The official supplier id when it could be resolved, otherwise the
@@ -32,14 +32,14 @@ public partial class Model_Tool_LotMarking : ObservableObject
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SupplierText))]
-    private string _supplierId = string.Empty;
+    public partial string SupplierId { get; set; } = string.Empty;
 
     /// <summary>
     /// The supplier name as it appeared on the receipt, kept for display and audit.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SupplierText))]
-    private string _supplierName = string.Empty;
+    public partial string SupplierName { get; set; } = string.Empty;
 
     /// <summary>
     /// The supplier as a person reads it: the name the receipt carried, and the group key only when the
@@ -54,40 +54,40 @@ public partial class Model_Tool_LotMarking : ObservableObject
     /// marking recorded today keeps its exact appearance no matter how the palette list changes.
     /// </summary>
     [ObservableProperty]
-    private string _shapeCode = string.Empty;
+    public partial string ShapeCode { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _colorCode = string.Empty;
+    public partial string ColorCode { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _markingSource = string.Empty;
+    public partial string MarkingSource { get; set; } = string.Empty;
 
     /// <summary>
     /// When set, the resolver returns this marking untouched and probes nothing.
     /// </summary>
     [ObservableProperty]
-    private bool _isLocked;
+    public partial bool IsLocked { get; set; }
 
     [ObservableProperty]
-    private string _firstSeenPartNumber = string.Empty;
+    public partial string FirstSeenPartNumber { get; set; } = string.Empty;
 
     /// <summary>
     /// Why the marking was replaced by hand. Required on a manual change.
     /// </summary>
     [ObservableProperty]
-    private string _changeReason = string.Empty;
+    public partial string ChangeReason { get; set; } = string.Empty;
 
     /// <summary>
     /// The user who last resolved or changed the marking.
     /// </summary>
     [ObservableProperty]
-    private string _resolvedBy = string.Empty;
+    public partial string ResolvedBy { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private DateTime? _resolvedAt;
+    public partial DateTime? ResolvedAt { get; set; }
 
     [ObservableProperty]
-    private string _notes = string.Empty;
+    public partial string Notes { get; set; } = string.Empty;
 
     /// <summary>
     /// How many receiving lines carry this lot, across the queue and history. Filled in when the list
@@ -95,7 +95,7 @@ public partial class Model_Tool_LotMarking : ObservableObject
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LineCountText))]
-    private int _lineCount;
+    public partial int LineCount { get; set; }
 
     /// <summary>
     /// When this lot was last seen on a receiving line. Null when no line carries the lot, which is
@@ -103,7 +103,7 @@ public partial class Model_Tool_LotMarking : ObservableObject
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(LastLineText))]
-    private DateTime? _lastLineDate;
+    public partial DateTime? LastLineDate { get; set; }
 
     /// <summary>The line count as it is shown in the list, using a dash when the lot has no lines.</summary>
     public string LineCountText =>
@@ -115,7 +115,7 @@ public partial class Model_Tool_LotMarking : ObservableObject
     /// the lots recorded before the enabled part list was consulted.
     /// </summary>
     [ObservableProperty]
-    private string _partsText = "-";
+    public partial string PartsText { get; set; } = "-";
 
     /// <summary>The most recent line's date as it is shown in the list, using a dash when there is none.</summary>
     public string LastLineText =>

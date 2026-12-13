@@ -12,7 +12,7 @@ public sealed partial class Model_ReconciliationAttentionItem : ObservableObject
 {
     /// <summary>The location the operator is setting for this line.</summary>
     [ObservableProperty]
-    private string _locationInput = string.Empty;
+    public partial string LocationInput { get; set; } = string.Empty;
 
     /// <summary>The unresolved finding.</summary>
     public Model_ReconciliationFinding Finding { get; init; } = null!;

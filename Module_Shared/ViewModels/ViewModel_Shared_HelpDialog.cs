@@ -16,19 +16,19 @@ public partial class ViewModel_Shared_HelpDialog : ViewModel_Shared_Base
     private readonly IService_Help _helpService;
 
     [ObservableProperty]
-    private Model_HelpContent? _helpContent;
+    public partial Model_HelpContent? HelpContent { get; set; }
 
     [ObservableProperty]
-    private bool _isRelatedHelpAvailable;
+    public partial bool IsRelatedHelpAvailable { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_HelpContent> _relatedTopics = new();
+    public partial ObservableCollection<Model_HelpContent> RelatedTopics { get; set; } = new();
 
     [ObservableProperty]
-    private bool _canDismiss;
+    public partial bool CanDismiss { get; set; }
 
     [ObservableProperty]
-    private bool _isDismissed;
+    public partial bool IsDismissed { get; set; }
 
     public ViewModel_Shared_HelpDialog(
         IService_Help helpService,

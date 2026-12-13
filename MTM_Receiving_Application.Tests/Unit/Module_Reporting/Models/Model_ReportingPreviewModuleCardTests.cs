@@ -224,7 +224,7 @@ public sealed class Model_ReportingPreviewModuleCardTests
         secondRow.TransactionDate = new DateTime(2026, 3, 22);
 
         var card = CreateReceivingPreviewCard(firstRow, secondRow);
-        card.InitializeColumns([
+        card.InitializeColumns((Model_ReportingPreviewColumnOption[])[
             new Model_ReportingPreviewColumnOption
             {
                 Key = nameof(Model_ReportRow.PartNumber),
@@ -271,7 +271,7 @@ public sealed class Model_ReportingPreviewModuleCardTests
         secondRow.ReceiverNumber = "RCV-2";
 
         var card = CreateReceivingPreviewCard(firstRow, secondRow);
-        card.InitializeColumns([
+        card.InitializeColumns((Model_ReportingPreviewColumnOption[])[
             new Model_ReportingPreviewColumnOption
             {
                 Key = nameof(Model_ReportRow.PartNumber),

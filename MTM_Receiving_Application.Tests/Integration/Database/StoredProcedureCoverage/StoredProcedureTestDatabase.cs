@@ -38,7 +38,7 @@ public sealed class StoredProcedureTestDatabase : IAsyncLifetime
     /// <summary>
     /// Procedure scripts the fixture attempted to deploy.
     /// </summary>
-    public IReadOnlyList<Model_SqlObject> ProcedureScripts { get; private set; } = [];
+    public IReadOnlyList<Model_SqlObject> ProcedureScripts { get; private set; } = (Model_SqlObject[])[];
 
     public async Task InitializeAsync()
     {
@@ -151,7 +151,7 @@ public sealed class StoredProcedureTestDatabase : IAsyncLifetime
     {
         if (ConnectionString is null)
         {
-            return [];
+            return (string[])[];
         }
 
         await using var connection = new MySqlConnection(ConnectionString);

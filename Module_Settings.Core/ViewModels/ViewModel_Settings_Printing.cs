@@ -47,7 +47,7 @@ public partial class ViewModel_Settings_Printing : ObservableObject
 
     /// <summary>The sentence the page shows in place after an action.</summary>
     [ObservableProperty]
-    private string _resultText = string.Empty;
+    public partial string ResultText { get; set; } = string.Empty;
 
     /// <summary>
     /// Fills the page: every print type the application prints, once, on the setup it is saved with.
@@ -84,11 +84,11 @@ public partial class ViewModel_Settings_Printing : ObservableObject
     {
         try
         {
-            return _capabilities.GetCapabilities(printerName)?.PaperSources ?? [];
+            return _capabilities.GetCapabilities(printerName)?.PaperSources ?? (string[])[];
         }
         catch (Exception)
         {
-            return [];
+            return (string[])[];
         }
     }
 

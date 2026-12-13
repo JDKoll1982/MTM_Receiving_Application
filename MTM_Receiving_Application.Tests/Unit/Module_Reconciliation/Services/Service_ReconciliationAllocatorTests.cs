@@ -23,8 +23,8 @@ public sealed class Service_ReconciliationAllocatorTests
         Model_ReconciliationRow row = Row(2_500, savedLocation: "V-C0-01");
 
         IReadOnlyList<Model_ReconciliationAllocation> allocations = Allocate(
-            [row],
-            [otherBucket, savedBucket]
+            (Model_ReconciliationRow[])[row],
+            (Model_ReconciliationDestinationBucket[])[otherBucket, savedBucket]
         );
 
         allocations.Should().ContainSingle();
@@ -40,8 +40,8 @@ public sealed class Service_ReconciliationAllocatorTests
         Model_ReconciliationRow row = Row(5, savedLocation: "RECV");
 
         IReadOnlyList<Model_ReconciliationAllocation> allocations = Allocate(
-            [row],
-            [largeBucket, exactBucket]
+            (Model_ReconciliationRow[])[row],
+            (Model_ReconciliationDestinationBucket[])[largeBucket, exactBucket]
         );
 
         allocations.Should().ContainSingle();
@@ -58,8 +58,8 @@ public sealed class Service_ReconciliationAllocatorTests
         Model_ReconciliationRow row = Row(5, savedLocation: "RECV");
 
         IReadOnlyList<Model_ReconciliationAllocation> allocations = Allocate(
-            [row],
-            [largerBucket, smallerSufficient]
+            (Model_ReconciliationRow[])[row],
+            (Model_ReconciliationDestinationBucket[])[largerBucket, smallerSufficient]
         );
 
         allocations.Should().ContainSingle();
@@ -75,8 +75,8 @@ public sealed class Service_ReconciliationAllocatorTests
         Model_ReconciliationRow lowerLoadNumber = Row(50, loadNumber: 1, loadId: Guid.Parse("00000000-0000-0000-0000-000000000002"));
 
         IReadOnlyList<Model_ReconciliationAllocation> allocations = Allocate(
-            [higherLoadNumber, lowerLoadNumber],
-            [bucket]
+            (Model_ReconciliationRow[])[higherLoadNumber, lowerLoadNumber],
+            (Model_ReconciliationDestinationBucket[])[bucket]
         );
 
         allocations.Should().ContainSingle();
@@ -91,8 +91,8 @@ public sealed class Service_ReconciliationAllocatorTests
         Model_ReconciliationRow each = Row(0, unitOfMeasure: "EA");
 
         IReadOnlyList<Model_ReconciliationAllocation> allocations = Allocate(
-            [pounds, each],
-            [bucket]
+            (Model_ReconciliationRow[])[pounds, each],
+            (Model_ReconciliationDestinationBucket[])[bucket]
         );
 
         allocations.Should().ContainSingle();
@@ -106,8 +106,8 @@ public sealed class Service_ReconciliationAllocatorTests
         Model_ReconciliationRow tooLarge = Row(50);
 
         IReadOnlyList<Model_ReconciliationAllocation> allocations = Allocate(
-            [tooLarge],
-            [bucket]
+            (Model_ReconciliationRow[])[tooLarge],
+            (Model_ReconciliationDestinationBucket[])[bucket]
         );
 
         allocations.Should().BeEmpty();
@@ -120,8 +120,8 @@ public sealed class Service_ReconciliationAllocatorTests
         var bucket = Bucket("SHIP", 30m);
 
         IReadOnlyList<Model_ReconciliationAllocation> allocations = Allocate(
-            [Row(20), Row(20), Row(10)],
-            [bucket]
+            (Model_ReconciliationRow[])[Row(20), Row(20), Row(10)],
+            (Model_ReconciliationDestinationBucket[])[bucket]
         );
 
         bucket.RemainingQuantity.Should().Be(0m);
@@ -136,7 +136,7 @@ public sealed class Service_ReconciliationAllocatorTests
         var result = _allocator.Allocate(rows, buckets);
         result.IsSuccess.Should().BeTrue();
 
-        return result.Data ?? [];
+        return result.Data ?? (Model_ReconciliationAllocation[])[];
     }
 
     private static Model_ReconciliationDestinationBucket Bucket(string location, decimal quantity) =>

@@ -258,8 +258,8 @@ public sealed class ViewModel_Settings_PrintingTests
                 new Model_PrinterCapabilities(
                     "Label A",
                     true,
-                    ["Letter"],
-                    ["Tray1", "Tray2"],
+                    (string[])["Letter"],
+                    (string[])["Tray1", "Tray2"],
                     false
                 )
             );

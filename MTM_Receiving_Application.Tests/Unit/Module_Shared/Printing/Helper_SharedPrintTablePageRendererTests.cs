@@ -84,7 +84,7 @@ public sealed class Helper_SharedPrintTablePageRendererTests
             "Dunnage book",
             "normal-print-paper",
             Blocks:
-            [
+            (Model_PrintBlock[])[
                 new Model_PrintBlock(Enum_PrintBlockKind.Text, Text: "Cover"),
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Text,
@@ -112,7 +112,7 @@ public sealed class Helper_SharedPrintTablePageRendererTests
             "Receiving analytics",
             "normal-print-paper",
             Blocks:
-            [
+            (Model_PrintBlock[])[
                 new Model_PrintBlock(Enum_PrintBlockKind.Text, Text: "Receiving analytics"),
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Image,
@@ -147,7 +147,7 @@ public sealed class Helper_SharedPrintTablePageRendererTests
             "Report",
             "normal-print-paper",
             Blocks:
-            [
+            (Model_PrintBlock[])[
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Image,
                     Image: Png(),
@@ -224,7 +224,7 @@ public sealed class Helper_SharedPrintTablePageRendererTests
             Enum_PrintDocumentKind.Table,
             "Shipments",
             "normal-print-paper",
-            Blocks: [block]
+            Blocks: (Model_PrintBlock[])[block]
         );
 
     private static byte[] Png()

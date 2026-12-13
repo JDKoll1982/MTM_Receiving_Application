@@ -59,7 +59,7 @@ public sealed class Helper_LabelPageRendererLotMarkGlyphTests
             new Model_LabelLayout(
                 "Shape",
                 new Model_LabelPage(100, 100),
-                [
+                (Model_LabelElement[])[
                     new Model_LabelLotMarkElement
                     {
                         Name = "Mark",

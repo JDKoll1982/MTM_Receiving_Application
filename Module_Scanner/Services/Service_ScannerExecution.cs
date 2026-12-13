@@ -61,11 +61,11 @@ public sealed partial class Service_ScannerExecution : ObservableObject, IServic
 	/// inverse of this value so operator edits are blocked during automation.
 	/// </summary>
 	[ObservableProperty]
-	private bool _isAutomationRunning;
+	public partial bool IsAutomationRunning { get; set; }
 
 	/// <inheritdoc />
 	[ObservableProperty]
-	private bool _isAutoModeEnabled;
+	public partial bool IsAutoModeEnabled { get; set; }
 
 	public Service_ScannerExecution(
 		IService_ScannerInputEngine engine,

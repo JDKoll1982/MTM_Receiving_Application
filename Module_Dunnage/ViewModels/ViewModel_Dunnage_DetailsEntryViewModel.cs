@@ -112,69 +112,69 @@ public partial class ViewModel_Dunnage_DetailsEntry : ViewModel_Shared_Base, IRe
     #region Observable Properties
 
     [ObservableProperty]
-    private string _poNumber = string.Empty;
+    public partial string PoNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanProceedToNextStep))]
-    private string _location = string.Empty;
+    public partial string Location { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<Model_SpecInput> _specInputs = new();
+    public partial ObservableCollection<Model_SpecInput> SpecInputs { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_SpecInput> _textSpecs = new();
+    public partial ObservableCollection<Model_SpecInput> TextSpecs { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_SpecInput> _numberSpecs = new();
+    public partial ObservableCollection<Model_SpecInput> NumberSpecs { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_SpecInput> _booleanSpecs = new();
+    public partial ObservableCollection<Model_SpecInput> BooleanSpecs { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_SpecInput> _choiceSpecs = new();
+    public partial ObservableCollection<Model_SpecInput> ChoiceSpecs { get; set; } = new();
 
     [ObservableProperty]
-    private bool _hasTextSpecs = false;
+    public partial bool HasTextSpecs { get; set; } = false;
 
     [ObservableProperty]
-    private bool _hasNumberSpecs = false;
+    public partial bool HasNumberSpecs { get; set; } = false;
 
     [ObservableProperty]
-    private bool _hasBooleanSpecs = false;
+    public partial bool HasBooleanSpecs { get; set; } = false;
 
     [ObservableProperty]
-    private bool _hasChoiceSpecs = false;
+    public partial bool HasChoiceSpecs { get; set; } = false;
 
     [ObservableProperty]
-    private bool _isInventoryNotificationVisible = false;
+    public partial bool IsInventoryNotificationVisible { get; set; } = false;
 
     [ObservableProperty]
-    private string _inventoryNotificationMessage = string.Empty;
+    public partial string InventoryNotificationMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _inventoryMethod = "Adjust In";
+    public partial string InventoryMethod { get; set; } = "Adjust In";
 
     [ObservableProperty]
-    private string _currentTypeName = string.Empty;
+    public partial string CurrentTypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _currentPartId = string.Empty;
+    public partial string CurrentPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHomeLocationDisplay))]
-    private string _currentHomeLocation = string.Empty;
+    public partial string CurrentHomeLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _currentQuantityType = "Quantity";
+    public partial string CurrentQuantityType { get; set; } = "Quantity";
 
     [ObservableProperty]
-    private int _currentLoadCount;
+    public partial int CurrentLoadCount { get; set; }
 
     [ObservableProperty]
-    private string _currentTotal = "0";
+    public partial string CurrentTotal { get; set; } = "0";
 
     [ObservableProperty]
-    private ImageSource? _currentVisualSource;
+    public partial ImageSource? CurrentVisualSource { get; set; }
 
     /// <summary>
     /// Gets a value indicating whether the part or type carries an image to show in the summary card.

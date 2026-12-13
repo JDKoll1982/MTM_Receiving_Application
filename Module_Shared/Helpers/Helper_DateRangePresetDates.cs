@@ -26,7 +26,7 @@ public static class Helper_DateRangePresetDates
     public const string All = "All";
 
     /// <summary>Every pick, in the order the flyout shows them.</summary>
-    public static IReadOnlyList<string> Keys { get; } = [Today, Yesterday, Week, Quarter, All];
+    public static IReadOnlyList<string> Keys { get; } = (string[])[Today, Yesterday, Week, Quarter, All];
 
     /// <summary>
     /// The first and last day a pick covers, both inclusive, read against the day it is asked about. An

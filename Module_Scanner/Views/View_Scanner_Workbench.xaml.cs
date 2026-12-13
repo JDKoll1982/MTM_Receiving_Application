@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -364,7 +364,7 @@ public sealed partial class View_Scanner_Workbench : Page
     {
         if (_isPickerOpen)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         _isPickerOpen = true;
@@ -373,7 +373,7 @@ public sealed partial class View_Scanner_Workbench : Page
             var rowsResult = await ViewModel.GetFromInventoryLocationsAsync();
             if (!rowsResult.Success || rowsResult.Data is null || rowsResult.Data.Count == 0)
             {
-                return [];
+                return (Model_ScannerStockPick[])[];
             }
 
             return await ShowStockPickerDialogAsync(partId, warehouseCode, rowsResult.Data);
@@ -391,7 +391,7 @@ public sealed partial class View_Scanner_Workbench : Page
     {
         if (_isPickerOpen)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         _isPickerOpen = true;
@@ -400,7 +400,7 @@ public sealed partial class View_Scanner_Workbench : Page
             var partsResult = await ViewModel.GetPartsAtLocationForPickerAsync(location, warehouseCode);
             if (!partsResult.Success || partsResult.Data is null || partsResult.Data.Count == 0)
             {
-                return [];
+                return (Model_ScannerStockPick[])[];
             }
 
             return await ShowLocationPartsPickerDialogAsync(location, warehouseCode, partsResult.Data);
@@ -420,7 +420,7 @@ public sealed partial class View_Scanner_Workbench : Page
         var xamlRoot = XamlRoot ?? this.XamlRoot;
         if (xamlRoot is null)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         var listView = new ListView
@@ -469,7 +469,7 @@ public sealed partial class View_Scanner_Workbench : Page
         var result = await dialog.ShowAsync();
         if (result != ContentDialogResult.Primary)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         return pickRows
@@ -493,7 +493,7 @@ public sealed partial class View_Scanner_Workbench : Page
         var xamlRoot = XamlRoot ?? this.XamlRoot;
         if (xamlRoot is null)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         var listView = new ListView
@@ -542,7 +542,7 @@ public sealed partial class View_Scanner_Workbench : Page
         var result = await dialog.ShowAsync();
         if (result != ContentDialogResult.Primary)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         return pickRows
@@ -640,7 +640,7 @@ public sealed partial class View_Scanner_Workbench : Page
     {
         if (_isPickerOpen)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         _isPickerOpen = true;
@@ -662,7 +662,7 @@ public sealed partial class View_Scanner_Workbench : Page
         var xamlRoot = XamlRoot ?? this.XamlRoot;
         if (xamlRoot is null)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         // Group by location so every location gets its own card, and keep the order the
@@ -749,7 +749,7 @@ public sealed partial class View_Scanner_Workbench : Page
         var result = await dialog.ShowAsync();
         if (result != ContentDialogResult.Primary)
         {
-            return [];
+            return (Model_ScannerStockPick[])[];
         }
 
         return allRows
@@ -1493,7 +1493,7 @@ public sealed partial class View_Scanner_Workbench : Page
         public int TransactionCount { get; set; } = 1;
 
         [ObservableProperty]
-        private bool _isChecked;
+        public partial bool IsChecked { get; set; }
 
         /// <summary>Value shown in the first column: the part in location mode, else the location.</summary>
         public string DisplayValue => string.IsNullOrEmpty(PartId) ? LocationId : PartId;

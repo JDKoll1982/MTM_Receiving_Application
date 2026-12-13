@@ -21,7 +21,7 @@ public class Service_SharedLookupWorkflowTests
             ValidateRawInputOverride = _ => Model_Dao_Result_Factory.Failure("Part number is required."),
         };
 
-        var service = new Service_SharedLookupWorkflow([strategy]);
+        var service = new Service_SharedLookupWorkflow((ISharedLookupStrategy[])[strategy]);
 
         var result = await service.ValidateAsync(new Model_SharedLookupRequest
         {
@@ -50,7 +50,7 @@ public class Service_SharedLookupWorkflowTests
                 Task.FromResult(Model_Dao_Result_Factory.Success(true)),
         };
 
-        var service = new Service_SharedLookupWorkflow([strategy]);
+        var service = new Service_SharedLookupWorkflow((ISharedLookupStrategy[])[strategy]);
 
         var result = await service.ValidateAsync(new Model_SharedLookupRequest
         {
@@ -81,7 +81,7 @@ public class Service_SharedLookupWorkflowTests
                 Task.FromResult(Model_Dao_Result_Factory.Success(true)),
         };
 
-        var service = new Service_SharedLookupWorkflow([strategy]);
+        var service = new Service_SharedLookupWorkflow((ISharedLookupStrategy[])[strategy]);
 
         var result = await service.ValidateAsync(new Model_SharedLookupRequest
         {
@@ -116,7 +116,7 @@ public class Service_SharedLookupWorkflowTests
             SelectBestFuzzyResultOverride = (_, candidates) => candidates[0].Label,
         };
 
-        var service = new Service_SharedLookupWorkflow([strategy]);
+        var service = new Service_SharedLookupWorkflow((ISharedLookupStrategy[])[strategy]);
 
         var result = await service.ValidateAsync(new Model_SharedLookupRequest
         {
@@ -142,7 +142,7 @@ public class Service_SharedLookupWorkflowTests
             SelectBestFuzzyResultOverride = (_, _) => string.Empty,
         };
 
-        var service = new Service_SharedLookupWorkflow([strategy]);
+        var service = new Service_SharedLookupWorkflow((ISharedLookupStrategy[])[strategy]);
 
         var result = await service.ValidateAsync(new Model_SharedLookupRequest
         {

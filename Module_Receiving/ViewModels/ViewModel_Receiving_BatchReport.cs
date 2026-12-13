@@ -108,7 +108,7 @@ public partial class ViewModel_Receiving_BatchReport : ObservableObject
     /// <summary>What went wrong, in the operator's words, empty on success.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
-    private string _errorMessage = string.Empty;
+    public partial string ErrorMessage { get; set; } = string.Empty;
 
     /// <summary>True when the document could not be built and the retry is offered.</summary>
     public bool HasError => ErrorMessage.Length > 0;
@@ -127,7 +127,7 @@ public partial class ViewModel_Receiving_BatchReport : ObservableObject
 
     /// <summary>One line under the report: where the PDF went, or what to try instead.</summary>
     [ObservableProperty]
-    private string _statusMessage = string.Empty;
+    public partial string StatusMessage { get; set; } = string.Empty;
 
     /// <summary>What the dialog says the report holds before it is printed.</summary>
     public string SummaryText =>

@@ -13,9 +13,9 @@ public sealed class Model_ReceivingBatchSelectionSummary
     /// <summary>The combined weight or quantity. A zero-weight skid counts and contributes zero.</summary>
     public decimal CombinedTotal { get; init; }
 
-    public IReadOnlyList<string> DistinctParts { get; init; } = [];
+    public IReadOnlyList<string> DistinctParts { get; init; } = (string[])[];
 
-    public IReadOnlyList<string> DistinctLocations { get; init; } = [];
+    public IReadOnlyList<string> DistinctLocations { get; init; } = (string[])[];
 
     /// <summary>How many distinct values the selection holds for each field, blank included.</summary>
     public IReadOnlyDictionary<Enum_ReceivingBatchFieldKey, int> DistinctValueCounts { get; init; } =

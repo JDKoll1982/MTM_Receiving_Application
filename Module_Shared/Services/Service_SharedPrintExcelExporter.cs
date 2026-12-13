@@ -37,7 +37,7 @@ public sealed class Service_SharedPrintExcelExporter : IService_SharedPrintExcel
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
 
-        var block = (document.Blocks ?? []).FirstOrDefault(candidate =>
+        var block = (document.Blocks ?? (Model_PrintBlock[])[]).FirstOrDefault(candidate =>
             candidate.Kind == Enum_PrintBlockKind.Table
         );
 

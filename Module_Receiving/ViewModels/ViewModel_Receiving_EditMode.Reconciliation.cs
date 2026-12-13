@@ -30,49 +30,48 @@ public partial class ViewModel_Receiving_EditMode
     private string _reconciliationSelection = string.Empty;
 
     [ObservableProperty]
-    private Model_ReceivingBatchReconciliation _reconciliation =
-        Helper_ReceivingBatchReconciliation.Compute(0m, null, 25m);
+    public partial Model_ReceivingBatchReconciliation Reconciliation { get; set; } = Helper_ReceivingBatchReconciliation.Compute(0m, null, 25m);
 
     /// <summary>What the operator typed. Kept as text so a bad value is shown back unchanged.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasExpectedTotal))]
-    private string _expectedTotalText = string.Empty;
+    public partial string ExpectedTotalText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReconciliationBalanceText))]
-    private string _reconciliationExpectedTotalLabel = string.Empty;
+    public partial string ReconciliationExpectedTotalLabel { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _reconciliationSelectedTotalLabel = string.Empty;
+    public partial string ReconciliationSelectedTotalLabel { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _reconciliationVarianceLabel = string.Empty;
+    public partial string ReconciliationVarianceLabel { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _reconciliationAcknowledgementLabel = string.Empty;
+    public partial string ReconciliationAcknowledgementLabel { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _reconciliationWarningText = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ReconciliationBalanceText))]
-    private string _reconciliationBalancedText = string.Empty;
+    public partial string ReconciliationWarningText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReconciliationBalanceText))]
-    private string _reconciliationWithinToleranceText = string.Empty;
+    public partial string ReconciliationBalancedText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReconciliationBalanceText))]
-    private string _reconciliationOverText = string.Empty;
+    public partial string ReconciliationWithinToleranceText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReconciliationBalanceText))]
-    private string _reconciliationShortText = string.Empty;
+    public partial string ReconciliationOverText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReconciliationBalanceText))]
-    private string _reconciliationNotCheckedText = string.Empty;
+    public partial string ReconciliationShortText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReconciliationBalanceText))]
+    public partial string ReconciliationNotCheckedText { get; set; } = string.Empty;
 
     /// <summary>True when the operator has typed an expected total.</summary>
     public bool HasExpectedTotal => !string.IsNullOrWhiteSpace(ExpectedTotalText);

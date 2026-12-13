@@ -5,10 +5,10 @@ namespace MTM_Receiving_Application.Module_Reporting.Models;
 public partial class Model_ReportingPreviewColumnOption : ObservableObject
 {
     [ObservableProperty]
-    private bool _isIncluded = true;
+    public partial bool IsIncluded { get; set; } = true;
 
     [ObservableProperty]
-    private bool _canChangeInOptions = true;
+    public partial bool CanChangeInOptions { get; set; } = true;
 
     public string Key { get; init; } = string.Empty;
 

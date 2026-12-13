@@ -111,7 +111,7 @@ public sealed class ViewModel_Volvo_LabelPrintTests
 
         var viewModel = CreateViewModel(
             labelPrinting: labelPrinting,
-            queued: [Row(9999)]
+            queued: (Model_VolvoGeneratedLabelData[])[Row(9999)]
         );
 
         await viewModel.OpenVolvoLabelCommand.ExecuteAsync(null);
@@ -160,7 +160,7 @@ public sealed class ViewModel_Volvo_LabelPrintTests
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(
                     new List<Model_VolvoGeneratedLabelData>(
-                        queued ?? [Row(s_operatorEmployeeNumber)]
+                        queued ?? (Model_VolvoGeneratedLabelData[])[Row(s_operatorEmployeeNumber)]
                     )
                 )
             );

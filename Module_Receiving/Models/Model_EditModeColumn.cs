@@ -21,5 +21,5 @@ public partial class Model_EditModeColumn : ObservableObject
     public bool IsAlwaysVisible { get; init; }
 
     [ObservableProperty]
-    private bool _isVisible;
+    public partial bool IsVisible { get; set; }
 }

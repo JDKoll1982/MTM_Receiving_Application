@@ -32,7 +32,7 @@ public static class Helper_PrintPagePlan
     {
         if (pages.Count == 0)
         {
-            return [];
+            return (Model_LabelLayout[])[];
         }
 
         var perCopy = Math.Clamp(copies, 1, Model_PrintSetup.MaximumCopies);

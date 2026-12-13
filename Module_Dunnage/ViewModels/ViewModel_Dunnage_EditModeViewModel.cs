@@ -141,19 +141,19 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
     #region Observable Properties
 
     [ObservableProperty]
-    private ObservableCollection<Model_DunnageLoad> _filteredLoads = new();
+    public partial ObservableCollection<Model_DunnageLoad> FilteredLoads { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<Model_DunnageLoad> _selectedLoads = new();
+    public partial ObservableCollection<Model_DunnageLoad> SelectedLoads { get; set; } = new();
 
     [ObservableProperty]
-    private Model_DunnageLoad? _focusedLoad;
+    public partial Model_DunnageLoad? FocusedLoad { get; set; }
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private DateTimeOffset? _fromDate;
+    public partial DateTimeOffset? FromDate { get; set; }
 
     partial void OnFromDateChanged(DateTimeOffset? value)
     {
@@ -166,7 +166,7 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
     }
 
     [ObservableProperty]
-    private DateTimeOffset? _toDate;
+    public partial DateTimeOffset? ToDate { get; set; }
 
     partial void OnToDateChanged(DateTimeOffset? value)
     {
@@ -185,7 +185,7 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
     public ObservableCollection<int> PageSizeOptions { get; } = [20, 50, 100, 200];
 
     [ObservableProperty]
-    private int _selectedPageSize = PAGE_SIZE;
+    public partial int SelectedPageSize { get; set; } = PAGE_SIZE;
 
     partial void OnSelectedPageSizeChanged(int value)
     {
@@ -194,19 +194,19 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
     }
 
     [ObservableProperty]
-    private int _currentPage = 1;
+    public partial int CurrentPage { get; set; } = 1;
 
     [ObservableProperty]
-    private int _totalPages = 1;
+    public partial int TotalPages { get; set; } = 1;
 
     [ObservableProperty]
-    private int _totalRecords = 0;
+    public partial int TotalRecords { get; set; } = 0;
 
     [ObservableProperty]
-    private bool _canSave = false;
+    public partial bool CanSave { get; set; } = false;
 
     [ObservableProperty]
-    private bool _canNavigate = false;
+    public partial bool CanNavigate { get; set; } = false;
 
     private List<Model_DunnageLoad> _allLoads = new();
     private readonly Dictionary<Guid, Model_DunnageLoadSnapshot> _originalLoadSnapshots = new();
@@ -217,7 +217,7 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
     private bool _hasLoadedData;
 
     [ObservableProperty]
-    private string _emptyStateMessage = string.Empty;
+    public partial string EmptyStateMessage { get; set; } = string.Empty;
 
     /// <summary>
     /// True when a load has completed but there are no rows to show (empty source, or the

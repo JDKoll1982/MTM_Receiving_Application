@@ -77,31 +77,31 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     public event EventHandler<Model_ReprintBatchResult>? ReprintCompleted;
 
     [ObservableProperty]
-    private DateTimeOffset? _startDate = DateTimeOffset.Now;
+    public partial DateTimeOffset? StartDate { get; set; } = DateTimeOffset.Now;
 
     [ObservableProperty]
-    private DateTimeOffset? _endDate = DateTimeOffset.Now;
+    public partial DateTimeOffset? EndDate { get; set; } = DateTimeOffset.Now;
 
     [ObservableProperty]
-    private bool _datePresetsExpanded;
+    public partial bool DatePresetsExpanded { get; set; }
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private Model_ReprintSearchByOption? _selectedSearchBy;
+    public partial Model_ReprintSearchByOption? SelectedSearchBy { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReprintSelectableRow> _historyRows = [];
+    public partial ObservableCollection<Model_ReprintSelectableRow> HistoryRows { get; set; } = [];
 
     [ObservableProperty]
-    private bool _hasRows;
+    public partial bool HasRows { get; set; }
 
     [ObservableProperty]
-    private bool? _isSelectAllChecked;
+    public partial bool? IsSelectAllChecked { get; set; }
 
     [ObservableProperty]
-    private int _selectedCount;
+    public partial int SelectedCount { get; set; }
 
     public ObservableCollection<Model_ReprintSearchByOption> SearchByOptions { get; } = [];
 
@@ -141,7 +141,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
 
         IReadOnlyList<Model_PrintControlItem>? surfaceItems = offersMiniLabelPrint
             ?
-            [
+            (Model_PrintControlItem[])[
                 new Model_PrintControlItem(
                     "Print Mini Label",
                     PrintMiniLabelActionKey,
@@ -817,7 +817,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
             : TextOrDefault(ReprintSettingsKeys.UiText.SummaryModeSelection);
 
     [ObservableProperty]
-    private string _batchNotice = string.Empty;
+    public partial string BatchNotice { get; set; } = string.Empty;
 
     /// <summary>The footer label, carrying the number of skids in the batch.</summary>
     public string PrintBatchLabel => FormatText(ReprintSettingsKeys.UiText.PrintBatch, _batch?.SkidCount ?? SelectedCount);
@@ -846,8 +846,7 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SharedQueueScopeText))]
     [NotifyPropertyChangedFor(nameof(HasSharedQueueScope))]
-    private Model_ReceivingQueueScopeCounts _queueScopeCounts =
-        Model_ReceivingQueueScopeCounts.Empty;
+    public partial Model_ReceivingQueueScopeCounts QueueScopeCounts { get; set; } = Model_ReceivingQueueScopeCounts.Empty;
 
     /// <summary>The shared queue, named and counted, for the queue panel.</summary>
     public string SharedQueueScopeText => QueueScopeCounts.SharedQueueText;
@@ -1006,11 +1005,11 @@ public abstract partial class ViewModel_Reprint_ModuleBase : ViewModel_Shared_Ba
 
     /// <summary>The three outcomes, reported separately and never as printed.</summary>
     [ObservableProperty]
-    private string _queueSummary = string.Empty;
+    public partial string QueueSummary { get; set; } = string.Empty;
 
     /// <summary>What is being queued while a queue runs, so the page reports progress (FR-056).</summary>
     [ObservableProperty]
-    private string _queueProgressText = string.Empty;
+    public partial string QueueProgressText { get; set; } = string.Empty;
 
     [RelayCommand]
     private async Task ClearBatchFilterAsync()

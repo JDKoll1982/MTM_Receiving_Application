@@ -22,12 +22,12 @@ public partial class ViewModel_ReconciliationMain
     /// <summary>The first day of a sweep.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SweepStartDateOffset))]
-    private DateOnly _sweepStartDate = DateOnly.FromDateTime(DateTime.Today);
+    public partial DateOnly SweepStartDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
 
     /// <summary>The last day of a sweep.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SweepEndDateOffset))]
-    private DateOnly _sweepEndDate = DateOnly.FromDateTime(DateTime.Today);
+    public partial DateOnly SweepEndDate { get; set; } = DateOnly.FromDateTime(DateTime.Today);
 
     /// <summary>The sweep start as the date picker understands it.</summary>
     public DateTimeOffset SweepStartDateOffset =>
@@ -39,15 +39,15 @@ public partial class ViewModel_ReconciliationMain
 
     /// <summary>Per-day progress, or an empty string when no sweep has run.</summary>
     [ObservableProperty]
-    private string _sweepProgressText = string.Empty;
+    public partial string SweepProgressText { get; set; } = string.Empty;
 
     /// <summary>True while a sweep is running.</summary>
     [ObservableProperty]
-    private bool _isSweepRunning;
+    public partial bool IsSweepRunning { get; set; }
 
     /// <summary>True when the day on the page completed in this session.</summary>
     [ObservableProperty]
-    private bool _isSelectedDayCompleted;
+    public partial bool IsSelectedDayCompleted { get; set; }
 
     /// <summary>True when the given day completed earlier in this session.</summary>
     /// <param name="date">The day to test.</param>

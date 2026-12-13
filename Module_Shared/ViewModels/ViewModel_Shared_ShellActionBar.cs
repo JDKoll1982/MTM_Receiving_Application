@@ -21,61 +21,61 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
     private bool _isProjecting;
 
     [ObservableProperty]
-    private bool _isVisible;
+    public partial bool IsVisible { get; set; }
 
     [ObservableProperty]
-    private bool _showModeGroup;
+    public partial bool ShowModeGroup { get; set; }
 
     [ObservableProperty]
-    private Model_ShellModeAction _guided = Model_ShellModeAction.Hidden;
+    public partial Model_ShellModeAction Guided { get; set; } = Model_ShellModeAction.Hidden;
 
     [ObservableProperty]
-    private Model_ShellModeAction _byReceiver = Model_ShellModeAction.Hidden;
+    public partial Model_ShellModeAction ByReceiver { get; set; } = Model_ShellModeAction.Hidden;
 
     [ObservableProperty]
-    private Model_ShellModeAction _manual = Model_ShellModeAction.Hidden;
+    public partial Model_ShellModeAction Manual { get; set; } = Model_ShellModeAction.Hidden;
 
     [ObservableProperty]
-    private Model_ShellModeAction _edit = Model_ShellModeAction.Hidden;
+    public partial Model_ShellModeAction Edit { get; set; } = Model_ShellModeAction.Hidden;
 
 
     [ObservableProperty]
-    private Model_ShellModeAction _imageSearch = Model_ShellModeAction.Hidden;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowDividerAfterBack))]
-    private Model_ShellActionSlot _back = Model_ShellActionSlot.Hidden;
+    public partial Model_ShellModeAction ImageSearch { get; set; } = Model_ShellModeAction.Hidden;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowDividerAfterBack))]
-    private Model_ShellActionSlot _next = Model_ShellActionSlot.Hidden;
+    public partial Model_ShellActionSlot Back { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
-    private Model_ShellActionSlot _masterLabel = Model_ShellActionSlot.Hidden;
+    [NotifyPropertyChangedFor(nameof(ShowDividerAfterBack))]
+    public partial Model_ShellActionSlot Next { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
-    private Model_ShellActionSlot _printSavedLabels = Model_ShellActionSlot.Hidden;
+    public partial Model_ShellActionSlot MasterLabel { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
-    private Model_ShellActionSlot _clearLabelData = Model_ShellActionSlot.Hidden;
+    public partial Model_ShellActionSlot PrintSavedLabels { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
-    private Model_ShellActionSlot _help = Model_ShellActionSlot.Hidden;
+    public partial Model_ShellActionSlot ClearLabelData { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
-    private bool? _isGuidedDefault;
+    public partial Model_ShellActionSlot Help { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
-    private bool? _isByReceiverDefault;
+    public partial bool? IsGuidedDefault { get; set; }
 
     [ObservableProperty]
-    private bool? _isManualDefault;
+    public partial bool? IsByReceiverDefault { get; set; }
 
     [ObservableProperty]
-    private bool? _isEditDefault;
+    public partial bool? IsManualDefault { get; set; }
 
     [ObservableProperty]
-    private bool? _isImageSearchDefault;
+    public partial bool? IsEditDefault { get; set; }
+
+    [ObservableProperty]
+    public partial bool? IsImageSearchDefault { get; set; }
 
     /// <summary>
     /// Gets a value indicating whether the divider between Back and Next is shown. Without both

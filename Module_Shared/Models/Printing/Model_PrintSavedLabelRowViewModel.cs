@@ -45,5 +45,5 @@ public partial class Model_PrintSavedLabelRowViewModel : ObservableObject
 
     /// <summary>Whether the operator ticked this row for printing.</summary>
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 }

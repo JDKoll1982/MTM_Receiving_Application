@@ -30,7 +30,7 @@ public sealed partial class ViewModel_Settings_MaterialAvailabilityBoardFields
     [];
 
     [ObservableProperty]
-    private bool _isShowAllChipEnabled;
+    public partial bool IsShowAllChipEnabled { get; set; }
 
     public string SelectAllButtonText => AreAllFieldsSelected ? "Deselect All" : "Select All";
 

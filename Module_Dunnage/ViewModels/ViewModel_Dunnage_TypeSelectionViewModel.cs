@@ -93,35 +93,35 @@ public partial class ViewModel_dunnage_typeselection : ViewModel_Shared_Base, IR
     #region Observable Properties
 
     [ObservableProperty]
-    private ObservableCollection<Model_DunnageType> _displayedTypes = new();
+    public partial ObservableCollection<Model_DunnageType> DisplayedTypes { get; set; } = new();
 
     [ObservableProperty]
-    private Model_DunnageType? _selectedType;
+    public partial Model_DunnageType? SelectedType { get; set; }
 
     [ObservableProperty]
-    private int _currentPage = 1;
+    public partial int CurrentPage { get; set; } = 1;
 
     [ObservableProperty]
-    private int _selectedPageIndex;
+    public partial int SelectedPageIndex { get; set; }
 
     [ObservableProperty]
-    private int _totalPages = 1;
+    public partial int TotalPages { get; set; } = 1;
 
     [ObservableProperty]
-    private bool _canGoNext;
+    public partial bool CanGoNext { get; set; }
 
     [ObservableProperty]
-    private bool _canGoPrevious;
+    public partial bool CanGoPrevious { get; set; }
 
     [ObservableProperty]
-    private string _pageInfo = "Page 1 of 1";
+    public partial string PageInfo { get; set; } = "Page 1 of 1";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DeleteTypeCommand))]
-    private bool _canManageDefinitions;
+    public partial bool CanManageDefinitions { get; set; }
 
     [ObservableProperty]
-    private string _selectedSortOption = SortByNameOption;
+    public partial string SelectedSortOption { get; set; } = SortByNameOption;
 
     #endregion
 

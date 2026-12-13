@@ -167,8 +167,8 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     public void VersionText_ShouldStateTheBuild_WhenTheCallerSuppliesTheVersion()
     {
         var preview = new ViewModel_Shared_PrintPreview(
-            [new Bitmap(110, 85)],
-            new Model_PrintDocument(Enum_PrintDocumentKind.Label, "Receiving labels", PrintTypeCatalog.NormalLabelsKey, Pages: []),
+            (Image[])[new Bitmap(110, 85)],
+            new Model_PrintDocument(Enum_PrintDocumentKind.Label, "Receiving labels", PrintTypeCatalog.NormalLabelsKey, Pages: (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_LabelLayout[])[]),
             new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter" },
             applicationVersion: "6.0.0"
         );
@@ -180,7 +180,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     public void Constructor_ShouldOpenOnTheSavedPrinter_WhenTheMachineStillListsIt()
     {
         var preview = CreatePreview(
-            printers: ["Label A", "Receiving Printer"],
+            printers: (string[])["Label A", "Receiving Printer"],
             setup: new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter" }
         );
 
@@ -192,7 +192,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     public void Constructor_ShouldNotOfferAPrinterTheMachineNoLongerHas_WhenOneIsSaved()
     {
         var preview = CreatePreview(
-            printers: ["Label A", "Label B"],
+            printers: (string[])["Label A", "Label B"],
             setup: new Model_PrintSetup { PrinterName = "Retired Printer", PaperName = "Letter" }
         );
 
@@ -203,7 +203,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     [Fact]
     public void SelectedPrinter_ShouldFollowTheChoiceIntoTheSummary_WhenAnotherIsPicked()
     {
-        var preview = CreatePreview(printers: ["Label A", "Label B"]);
+        var preview = CreatePreview(printers: (string[])["Label A", "Label B"]);
 
         preview.SelectedPrinter = "Label B";
 
@@ -262,7 +262,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     public void ShowPrintSetup_ShouldAdoptWhatTheDialogLeft_WhenTheOperatorAccepted()
     {
         var setup = new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" };
-        var preview = CreatePreview(printers: ["Label A", "Label B"], setup: setup);
+        var preview = CreatePreview(printers: (string[])["Label A", "Label B"], setup: setup);
 
         preview.RequestPrintSetup = () =>
         {
@@ -331,7 +331,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
             Enum_PrintDocumentKind.Label,
             "Receiving labels",
             printTypeKey,
-            Pages: [],
+            Pages: (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_LabelLayout[])[],
             Blocks: blocks
         );
 

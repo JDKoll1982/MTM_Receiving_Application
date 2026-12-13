@@ -10,7 +10,7 @@ namespace MTM_Receiving_Application.Module_Scanner.Services;
 public partial class Service_ScannerNavigation : ObservableObject, IService_ScannerNavigation
 {
     [ObservableProperty]
-    private Enum_ScannerPage _currentPage = Enum_ScannerPage.Workbench;
+    public partial Enum_ScannerPage CurrentPage { get; set; } = Enum_ScannerPage.Workbench;
 
     /// <inheritdoc />
     public void ShowWorkbench()

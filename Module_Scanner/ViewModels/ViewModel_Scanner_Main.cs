@@ -21,16 +21,16 @@ public partial class ViewModel_Scanner_Main
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
-    private string _currentPageTitle = "Scanner - Workbench";
+    public partial string CurrentPageTitle { get; set; } = "Scanner - Workbench";
 
     [ObservableProperty]
-    private bool _isWorkbenchVisible = true;
+    public partial bool IsWorkbenchVisible { get; set; } = true;
 
     [ObservableProperty]
-    private bool _isHistoryVisible;
+    public partial bool IsHistoryVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isSettingsVisible;
+    public partial bool IsSettingsVisible { get; set; }
 
     public string CurrentHeaderTitle => CurrentPageTitle;
 

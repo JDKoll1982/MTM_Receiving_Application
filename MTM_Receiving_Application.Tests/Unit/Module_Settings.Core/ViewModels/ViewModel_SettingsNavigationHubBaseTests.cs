@@ -83,7 +83,7 @@ public sealed class ViewModel_SettingsNavigationHubBaseTests
         {
             if (totalCount <= 0 || pageNumber <= 0)
             {
-                return [];
+                return (int[])[];
             }
 
             var startIndex = (pageNumber - 1) * PageSize;

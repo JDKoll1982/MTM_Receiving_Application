@@ -64,13 +64,13 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
 
         StubGroup(
             "MMC0001000",
-            [
+            (Model_ReconciliationMovement[])[
                 Movement("MMC0001000", "PO-066868", "SHIP", 5_000m, 1, 2),
                 Movement("MMC0001000", "PO-066868", "V-C0-01", 2_500m, 3, 4),
             ]
         );
-        StubGroup("MMC0002000", [Movement("MMC0002000", "PO-066914", "SHIP", 1_000m, 5, 6)]);
-        StubGroup("MMC0003000", [Movement("MMC0003000", "", "SHIP", 700m, 7, 8)]);
+        StubGroup("MMC0002000", (Model_ReconciliationMovement[])[Movement("MMC0002000", "PO-066914", "SHIP", 1_000m, 5, 6)]);
+        StubGroup("MMC0003000", (Model_ReconciliationMovement[])[Movement("MMC0003000", "", "SHIP", 700m, 7, 8)]);
 
         Model_ReconciliationDay previewed = await PreviewAsync(day);
 
@@ -140,7 +140,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         );
 
         _inforVisual.FailingParts.Add("MMC0001000");
-        StubGroup("MMC0002000", [Movement("MMC0002000", "PO-066914", "SHIP", 1_000m, 5, 6)]);
+        StubGroup("MMC0002000", (Model_ReconciliationMovement[])[Movement("MMC0002000", "PO-066914", "SHIP", 1_000m, 5, 6)]);
 
         Model_ReconciliationDay previewed = await PreviewAsync(day);
         Guid runId = previewed.Run!.RunId;
@@ -234,7 +234,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
 
         StubGroup(
             "MMC0001000",
-            [
+            (Model_ReconciliationMovement[])[
                 Movement("MMC0001000", "PO-066868", "SHIP", 5_000m, 1, 2, userId: "vuser"),
                 Movement("MMC0001000", "PO-066868", "V-C0-01", 2_500m, 3, 4, userId: "VUSER"),
             ],
@@ -242,12 +242,12 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         );
         StubGroup(
             "MMC0002000",
-            [Movement("MMC0002000", "PO-066914", "SHIP", 1_000m, 5, 6, userId: "vuser2")],
+            (Model_ReconciliationMovement[])[Movement("MMC0002000", "PO-066914", "SHIP", 1_000m, 5, 6, userId: "vuser2")],
             onHand: 0m
         );
         StubGroup(
             "MMC0003000",
-            [Movement("MMC0003000", "PO-066999", "SHIP", 700m, 7, 8, userId: "")],
+            (Model_ReconciliationMovement[])[Movement("MMC0003000", "PO-066999", "SHIP", 700m, 7, 8, userId: "")],
             onHand: 0m
         );
 
@@ -261,7 +261,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     {
         StubGroup(
             "MMC0001000",
-            [Movement("MMC0001000", "PO-066868", "SHIP", 7_500m, 1, 2)],
+            (Model_ReconciliationMovement[])[Movement("MMC0001000", "PO-066868", "SHIP", 7_500m, 1, 2)],
             onHand: 0m
         );
 
@@ -357,7 +357,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
 
         StubGroup(
             "MMC0000746",
-            [
+            (Model_ReconciliationMovement[])[
                 Movement("MMC0000746", "067736", "V-B0-00", 7_888m, 3_895_575, 3_895_576),
                 Movement("MMC0000746", "067736", "V-D0-05", 39_188m, 3_895_589, 3_895_590),
             ],
@@ -387,7 +387,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         Model_ReconciliationDay day = DayOf(
             Row("MMF0008050", "072689", 3_063, 1, savedLocation: "S-00")
         );
-        StubGroup("MMF0008050", []);
+        StubGroup("MMF0008050", (Model_ReconciliationMovement[])[]);
         _inforVisual.ReceiptsByPart["MMF0008050"] =
         [
             Receipt("MMF0008050", "S-00", 3_063m, "PO-072689"),
@@ -409,7 +409,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         Model_ReconciliationDay day = DayOf(
             Row("MMF0008050", "072689", 3_063, 1, savedLocation: "S-99")
         );
-        StubGroup("MMF0008050", []);
+        StubGroup("MMF0008050", (Model_ReconciliationMovement[])[]);
         _inforVisual.ReceiptsByPart["MMF0008050"] =
         [
             Receipt("MMF0008050", "S-00", 3_063m, "PO-072689"),
@@ -427,7 +427,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         Model_ReconciliationDay day = DayOf(
             Row("MMF0008050", "072689", 3_063, 1, savedLocation: "S-00")
         );
-        StubGroup("MMF0008050", []);
+        StubGroup("MMF0008050", (Model_ReconciliationMovement[])[]);
 
         Model_ReconciliationDay previewed = await PreviewAsync(day);
 
@@ -446,7 +446,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
 
         StubGroup(
             "MMC0000652",
-            [Movement("MMC0000652", "071776", "S-00", 121_950m, 1, 2)],
+            (Model_ReconciliationMovement[])[Movement("MMC0000652", "071776", "S-00", 121_950m, 1, 2)],
             onHand: 121_950m
         );
 

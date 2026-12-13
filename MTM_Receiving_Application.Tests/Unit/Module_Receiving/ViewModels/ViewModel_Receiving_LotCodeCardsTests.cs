@@ -31,7 +31,7 @@ public sealed class ViewModel_Receiving_LotCodeCardsTests
     {
         var viewModel = CreateViewModel();
 
-        viewModel.Initialize([Load("MMC0000848", "XRC123"), Load("MMC0000848", "XRC123"), Load("MMC0000900", "XRC999")]);
+        viewModel.Initialize((Model_ReceivingLoad[])[Load("MMC0000848", "XRC123"), Load("MMC0000848", "XRC123"), Load("MMC0000900", "XRC999")]);
 
         viewModel.Rows.Should().HaveCount(2);
         viewModel.LotCountText.Should().Be("2 lot(s)");
@@ -44,7 +44,7 @@ public sealed class ViewModel_Receiving_LotCodeCardsTests
     {
         var viewModel = CreateViewModel();
 
-        viewModel.Initialize([Load("MMC0000848", "XRC123")]);
+        viewModel.Initialize((Model_ReceivingLoad[])[Load("MMC0000848", "XRC123")]);
 
         viewModel.ReportFromDate!.Value.Date.Should().Be(new DateTime(2026, 12, 9));
         viewModel.ReportToDate!.Value.Date.Should().Be(new DateTime(2026, 12, 9));
@@ -99,7 +99,7 @@ public sealed class ViewModel_Receiving_LotCodeCardsTests
             .ReturnsAsync(Result(Enum_PrintJobOutcome.Sent));
 
         var viewModel = CreateViewModel(printing);
-        viewModel.Initialize([Load("MMC0000848", "XRC123")]);
+        viewModel.Initialize((Model_ReceivingLoad[])[Load("MMC0000848", "XRC123")]);
         viewModel.Rows[0].Sheets = 3;
 
         await viewModel.PrintAsync();
@@ -147,7 +147,7 @@ public sealed class ViewModel_Receiving_LotCodeCardsTests
             .ReturnsAsync(Result(Enum_PrintJobOutcome.Sent));
 
         var viewModel = CreateViewModel(printing, lotMarking, launcher);
-        viewModel.Initialize([Load("MMC0000848", "XRC123")]);
+        viewModel.Initialize((Model_ReceivingLoad[])[Load("MMC0000848", "XRC123")]);
         viewModel.PrintReport = true;
 
         await viewModel.PrintAsync();
@@ -180,7 +180,7 @@ public sealed class ViewModel_Receiving_LotCodeCardsTests
         var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
 
         var viewModel = CreateViewModel(printing, launcher: launcher);
-        viewModel.Initialize([Load("MMC0000848", "XRC123")]);
+        viewModel.Initialize((Model_ReceivingLoad[])[Load("MMC0000848", "XRC123")]);
         viewModel.PrintReport = true;
 
         await viewModel.PrintAsync();

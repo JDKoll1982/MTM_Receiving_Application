@@ -23,11 +23,11 @@ public sealed class Service_LabelPrintingSetupRefusalTests
             capabilities: mock =>
                 mock
                     .Setup(service => service.Resolve(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
-                    .Returns(new Model_PrintResolution(false, ["printer"]))
+                    .Returns(new Model_PrintResolution(false, (string[])["printer"]))
         );
 
         var result = await harness.Service.PrintReceivingLabelsAsync(
-            [Service_LabelPrintingTests.SampleTag()]
+            (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_ReceivingLabelContent[])[Service_LabelPrintingTests.SampleTag()]
         );
 
         result.Outcome.Should().Be(Enum_PrintJobOutcome.Refused);
@@ -45,10 +45,10 @@ public sealed class Service_LabelPrintingSetupRefusalTests
             capabilities: mock =>
                 mock
                     .Setup(service => service.Resolve(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
-                    .Returns(new Model_PrintResolution(false, ["tray"]))
+                    .Returns(new Model_PrintResolution(false, (string[])["tray"]))
         );
 
-        await harness.Service.PrintReceivingLabelsAsync([Service_LabelPrintingTests.SampleTag()]);
+        await harness.Service.PrintReceivingLabelsAsync((MTM_Receiving_Application.Module_LabelPrinting.Models.Model_ReceivingLabelContent[])[Service_LabelPrintingTests.SampleTag()]);
 
         harness
             .Settings.Verify(
@@ -66,11 +66,11 @@ public sealed class Service_LabelPrintingSetupRefusalTests
             capabilities: mock =>
                 mock
                     .Setup(service => service.Resolve(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
-                    .Returns(new Model_PrintResolution(false, ["printer"]))
+                    .Returns(new Model_PrintResolution(false, (string[])["printer"]))
         );
 
         var result = await harness.Service.PrintReceivingLabelsAsync(
-            [Service_LabelPrintingTests.SampleTag()]
+            (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_ReceivingLabelContent[])[Service_LabelPrintingTests.SampleTag()]
         );
 
         result.PrinterName.Should().Be("MTM No Such Printer 0001");

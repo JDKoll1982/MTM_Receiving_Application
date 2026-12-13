@@ -16,17 +16,14 @@ public partial class ViewModel_Settings_Theme : ViewModel_Shared_Base
     private bool _isInitializing;
 
     [ObservableProperty]
-    private string _selectedTheme = ThemeSystemDefaultOption;
-
-    [ObservableProperty]
-    private string _statusMessage = "Choose a light or dark theme for your session.";
+    public partial string SelectedTheme { get; set; } = ThemeSystemDefaultOption;
 
     public const string ThemeLightOption = "Light";
     public const string ThemeDarkOption = "Dark";
     public const string ThemeSystemDefaultOption = "System Default";
 
     public IReadOnlyList<string> ThemeOptions { get; } =
-    [ThemeLightOption, ThemeDarkOption, ThemeSystemDefaultOption];
+    (string[])[ThemeLightOption, ThemeDarkOption, ThemeSystemDefaultOption];
 
     public ViewModel_Settings_Theme(
         IService_ThemeManager themeManager,
@@ -38,6 +35,7 @@ public partial class ViewModel_Settings_Theme : ViewModel_Shared_Base
     {
         _themeManager =
             themeManager ?? throw new System.ArgumentNullException(nameof(themeManager));
+        StatusMessage = "Choose a light or dark theme for your session.";
         _ = InitializeAsync();
     }
 

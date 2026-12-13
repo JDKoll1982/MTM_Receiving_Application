@@ -604,7 +604,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         }
 
         var labelPages =
-            document.Pages ?? (IReadOnlyList<Module_LabelPrinting.Models.Model_LabelLayout>)[];
+            document.Pages ?? (Module_LabelPrinting.Models.Model_LabelLayout[])[];
         var flowsBlocks = labelPages.Count == 0 && (document.Blocks?.Count ?? 0) > 0;
 
         var order = Helper_PrintPagePlan.Expand(

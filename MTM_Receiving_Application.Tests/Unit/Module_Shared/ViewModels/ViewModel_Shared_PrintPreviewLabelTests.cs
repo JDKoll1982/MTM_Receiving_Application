@@ -50,7 +50,7 @@ public sealed class ViewModel_Shared_PrintPreviewLabelTests
         var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview(
             printTypeKey: PrintTypeCatalog.NormalPrintPaperKey,
             blocks:
-            [
+            (Model_PrintBlock[])[
                 new Model_PrintBlock(
                     Enum_PrintBlockKind.Text,
                     Text: "Receiving analytics",
@@ -70,16 +70,16 @@ public sealed class ViewModel_Shared_PrintPreviewLabelTests
     }
 
     private static IReadOnlyList<Model_PrintBlock> TableBlocks() =>
-        [
+        (Model_PrintBlock[])[
             new Model_PrintBlock(
                 Enum_PrintBlockKind.Table,
                 Columns:
-                [
+                (Model_PrintColumn[])[
                     new Model_PrintColumn("part", "Part", 40f, false),
                     new Model_PrintColumn("qty", "Qty", 20f, true),
                     new Model_PrintColumn("date", "Date", 30f, false),
                 ],
-                Rows: [["A-100", "30", "2026-12-02"]]
+                Rows: (IReadOnlyList<string>[])[(string[])["A-100", "30", "2026-12-02"]]
             ),
         ];
 }

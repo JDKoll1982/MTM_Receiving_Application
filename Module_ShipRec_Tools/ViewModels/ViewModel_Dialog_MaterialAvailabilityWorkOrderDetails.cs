@@ -32,7 +32,7 @@ public sealed partial class ViewModel_Dialog_MaterialAvailabilityWorkOrderDetail
     private readonly Model_Tool_MaterialAvailabilityFieldSettings _fieldSettings;
 
     [ObservableProperty]
-    private bool _isShowingAllFields;
+    public partial bool IsShowingAllFields { get; set; }
 
     /// <summary>
     /// Supplies the window a print is parented to, set by the dialog so the preview belongs to it.

@@ -41,7 +41,7 @@ public static class Helper_ReceivingLotCodeCards
 
         if (wanted.Count == 0)
         {
-            return [];
+            return (Model_LotCodeCardContent[])[];
         }
 
         // The label content already resolves the palette colour and the words for a lot, so building it is

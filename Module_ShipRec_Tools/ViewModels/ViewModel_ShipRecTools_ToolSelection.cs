@@ -19,7 +19,7 @@ public partial class ViewModel_ShipRecTools_ToolSelection : ViewModel_Shared_Bas
     private readonly IService_ShipRecTools_Navigation _navigationService;
 
     [ObservableProperty]
-    private ObservableCollection<Model_ToolDefinition> _allTools = new();
+    public partial ObservableCollection<Model_ToolDefinition> AllTools { get; set; } = new();
 
     /// <summary>
     /// Raised when the user selects a tool. The string value is the ToolKey.

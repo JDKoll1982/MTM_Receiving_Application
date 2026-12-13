@@ -44,7 +44,7 @@ public partial class Model_ReceivingLotCodeCardRow : ObservableObject
     /// what a <c>NumberBox</c> hands back, and an empty box arrives as NaN rather than as a number.
     /// </summary>
     [ObservableProperty]
-    private double _sheets = MinimumSheets;
+    public partial double Sheets { get; set; } = MinimumSheets;
 
     partial void OnSheetsChanged(double value)
     {

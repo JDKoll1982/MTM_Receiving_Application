@@ -22,7 +22,7 @@ public sealed record Model_Tool_LotMarkingSortOption(
 {
     /// <summary>Every sort choice, in menu order.</summary>
     public static IReadOnlyList<Model_Tool_LotMarkingSortOption> All { get; } =
-    [
+    (Model_Tool_LotMarkingSortOption[])[
         new(
             Enum_LotMarkingSortField.LastReceiptDate,
             "Most recently received",
@@ -69,5 +69,5 @@ public sealed partial class Model_Tool_LotMarkingColumnOption : ObservableObject
     public string DisplayName { get; }
 
     [ObservableProperty]
-    private bool _isVisible;
+    public partial bool IsVisible { get; set; }
 }

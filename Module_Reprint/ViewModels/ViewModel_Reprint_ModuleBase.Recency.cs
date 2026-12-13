@@ -26,11 +26,11 @@ public partial class ViewModel_Reprint_ModuleBase
 
     /// <summary>The 24-hour preset's caption, from settings.</summary>
     [ObservableProperty]
-    private string _recent24HoursText = string.Empty;
+    public partial string Recent24HoursText { get; set; } = string.Empty;
 
     /// <summary>The 7-day preset's caption, from settings.</summary>
     [ObservableProperty]
-    private string _recent7DaysText = string.Empty;
+    public partial string Recent7DaysText { get; set; } = string.Empty;
 
     /// <summary>
     /// True for a module whose history rows carry a location and a heat or lot. Dunnage and Volvo rows

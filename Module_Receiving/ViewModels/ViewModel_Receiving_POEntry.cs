@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -38,79 +38,79 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
     );
 
     [ObservableProperty]
-    private string _poNumber = string.Empty;
+    public partial string PoNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _partID = string.Empty;
+    public partial string PartID { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    private bool _isNonPOItem;
+    public partial bool IsNonPOItem { get; set; }
 
     [ObservableProperty]
-    private bool _isLoadPOEnabled = false;
+    public partial bool IsLoadPOEnabled { get; set; } = false;
 
     [ObservableProperty]
-    private string _poValidationMessage = string.Empty;
+    public partial string PoValidationMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<Model_InforVisualPart> _parts = new();
+    public partial ObservableCollection<Model_InforVisualPart> Parts { get; set; } = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedPart))]
-    private Model_InforVisualPart? _selectedPart;
+    public partial Model_InforVisualPart? SelectedPart { get; set; }
 
     [ObservableProperty]
-    private string _packageType = "Skids"; // Default package type
+    public partial string PackageType { get; set; } = "Skids"; // Default package type
 
     [ObservableProperty]
-    private string _poStatus = string.Empty;
+    public partial string PoStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _poStatusDescription = string.Empty;
+    public partial string PoStatusDescription { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isPOClosed = false;
+    public partial bool IsPOClosed { get; set; } = false;
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
-    private string _poNumberHeaderText = "Purchase Order Number";
+    public partial string PoNumberHeaderText { get; set; } = "Purchase Order Number";
 
     [ObservableProperty]
-    private string _poStatusLabelText = "Status:";
+    public partial string PoStatusLabelText { get; set; } = "Status:";
 
     [ObservableProperty]
-    private string _loadPoButtonText = "Load PO";
+    public partial string LoadPoButtonText { get; set; } = "Load PO";
 
     [ObservableProperty]
-    private string _switchToNonPoButtonText = "Switch to Non-PO";
+    public partial string SwitchToNonPoButtonText { get; set; } = "Switch to Non-PO";
 
     [ObservableProperty]
-    private string _partIdentifierHeaderText = "Part Identifier";
+    public partial string PartIdentifierHeaderText { get; set; } = "Part Identifier";
 
     [ObservableProperty]
-    private string _packageTypeAutoHeaderText = "Package Type (Auto-detected)";
+    public partial string PackageTypeAutoHeaderText { get; set; } = "Package Type (Auto-detected)";
 
     [ObservableProperty]
-    private string _lookupPartButtonText = "Look Up Part";
+    public partial string LookupPartButtonText { get; set; } = "Look Up Part";
 
     [ObservableProperty]
-    private string _switchToPoButtonText = "Switch to PO Entry";
+    public partial string SwitchToPoButtonText { get; set; } = "Switch to PO Entry";
 
     // Accessibility Properties
     [ObservableProperty]
-    private string _poNumberAccessibilityName = "Purchase Order Number";
+    public partial string PoNumberAccessibilityName { get; set; } = "Purchase Order Number";
 
     [ObservableProperty]
-    private string _loadPoAccessibilityName = "Load Purchase Order";
+    public partial string LoadPoAccessibilityName { get; set; } = "Load Purchase Order";
 
     [ObservableProperty]
-    private string _partIdAccessibilityName = "Part Identifier";
+    public partial string PartIdAccessibilityName { get; set; } = "Part Identifier";
 
     [ObservableProperty]
-    private string _lookupPartAccessibilityName = "Look Up Part";
+    public partial string LookupPartAccessibilityName { get; set; } = "Look Up Part";
 
     /// <summary>
     /// Gets a value indicating whether a part is currently selected for guided PO entry.
@@ -596,7 +596,7 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
         PartID = part.PartID.Trim();
         _currentPoHeaderPromiseDate = null;
         _workflowService.CurrentPODueDate = null;
-        ReplaceParts([part], part);
+        ReplaceParts((Model_InforVisualPart[])[part], part);
 
         var message = await _receivingSettings.FormatAsync(
             ReceivingSettingsKeys.Messages.InfoPartFound,
@@ -1000,7 +1000,7 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
                 )
             )
             {
-                return [];
+                return (Model_SharedLookupPrefixPaddingRule[])[];
             }
 
             var stored = Model_SharedLookupPrefixPaddingRule.ParseMany(

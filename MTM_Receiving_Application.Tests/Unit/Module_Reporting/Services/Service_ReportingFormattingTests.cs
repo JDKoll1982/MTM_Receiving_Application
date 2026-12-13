@@ -57,7 +57,7 @@ public sealed class Service_ReportingFormattingTests
             },
         };
 
-        previewModuleCard.InitializeColumns([
+        previewModuleCard.InitializeColumns((Model_ReportingPreviewColumnOption[])[
             new Model_ReportingPreviewColumnOption
             {
                 Key = nameof(Model_ReportRow.PartNumber),
@@ -143,7 +143,7 @@ public sealed class Service_ReportingFormattingTests
             },
         };
 
-        previewModuleCard.InitializeColumns([
+        previewModuleCard.InitializeColumns((Model_ReportingPreviewColumnOption[])[
             new Model_ReportingPreviewColumnOption
             {
                 Key = nameof(Model_ReportRow.PartNumber),
@@ -235,7 +235,7 @@ public sealed class Service_ReportingFormattingTests
             },
         };
 
-        previewModuleCard.InitializeColumns([
+        previewModuleCard.InitializeColumns((Model_ReportingPreviewColumnOption[])[
             new Model_ReportingPreviewColumnOption
             {
                 Key = nameof(Model_ReportRow.PartNumber),
@@ -310,7 +310,7 @@ public sealed class Service_ReportingFormattingTests
             },
         };
 
-        previewModuleCard.InitializeColumns([
+        previewModuleCard.InitializeColumns((Model_ReportingPreviewColumnOption[])[
             new Model_ReportingPreviewColumnOption
             {
                 Key = nameof(Model_ReportRow.PartNumber),

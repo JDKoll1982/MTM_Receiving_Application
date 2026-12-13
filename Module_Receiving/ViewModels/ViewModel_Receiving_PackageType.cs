@@ -20,10 +20,10 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
     private readonly IService_ReceivingSettings _receivingSettings;
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReceivingLoad> _loads = new();
+    public partial ObservableCollection<Model_ReceivingLoad> Loads { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<string> _packageTypes = new()
+    public partial ObservableCollection<string> PackageTypes { get; set; } = new()
     {
         "Coils",
         "Sheets",
@@ -32,33 +32,33 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
     };
 
     [ObservableProperty]
-    private string _selectedPackageType = string.Empty;
+    public partial string SelectedPackageType { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _customPackageTypeName = string.Empty;
+    public partial string CustomPackageTypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isCustomTypeVisible;
+    public partial bool IsCustomTypeVisible { get; set; }
 
     [ObservableProperty]
-    private bool _isSaveAsDefault;
+    public partial bool IsSaveAsDefault { get; set; }
 
     /// <summary>
     /// Part identity for the card header row. This step has no part fields of its own, so the
     /// values come from the guided workflow rather than user input.
     /// </summary>
     [ObservableProperty]
-    private string _currentPartId = string.Empty;
+    public partial string CurrentPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _currentPartDescription = string.Empty;
+    public partial string CurrentPartDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// PO number for the current guided entry, shown in the step card identity row.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPoNumber))]
-    private string _currentPoNumber = string.Empty;
+    public partial string CurrentPoNumber { get; set; } = string.Empty;
 
     /// <summary>True when a PO number exists, which drives the PO segment's visibility.</summary>
     public bool HasPoNumber => !string.IsNullOrWhiteSpace(CurrentPoNumber);
@@ -68,42 +68,41 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
-    private string _packageTypeHeaderText = "Package Type:";
+    public partial string PackageTypeHeaderText { get; set; } = "Package Type:";
 
     [ObservableProperty]
-    private string _packageTypeComboHeaderText = "Type";
+    public partial string PackageTypeComboHeaderText { get; set; } = "Type";
 
     [ObservableProperty]
-    private string _packageTypeCustomHeaderText = "Custom Name";
+    public partial string PackageTypeCustomHeaderText { get; set; } = "Custom Name";
 
     [ObservableProperty]
-    private string _packageTypeAutoFillText = "Auto-Fill";
+    public partial string PackageTypeAutoFillText { get; set; } = "Auto-Fill";
 
     [ObservableProperty]
-    private string _packageTypeAutoFillTooltipText =
-        "Fill blank package counts from rows above";
+    public partial string PackageTypeAutoFillTooltipText { get; set; } = "Fill blank package counts from rows above";
 
     [ObservableProperty]
-    private string _packageTypeSaveAsDefaultText = "Save as default for this part";
+    public partial string PackageTypeSaveAsDefaultText { get; set; } = "Save as default for this part";
 
     [ObservableProperty]
-    private string _packageTypeLoadNumberPrefixText = "#{0}";
+    public partial string PackageTypeLoadNumberPrefixText { get; set; } = "#{0}";
 
     [ObservableProperty]
-    private string _packageTypePackagesPerLoadText = "Packages per Load";
+    public partial string PackageTypePackagesPerLoadText { get; set; } = "Packages per Load";
 
     [ObservableProperty]
-    private string _packageTypeWeightPerPackageText = "Weight per Package";
+    public partial string PackageTypeWeightPerPackageText { get; set; } = "Weight per Package";
 
     // Accessibility Properties
     [ObservableProperty]
-    private string _packageTypeComboAccessibilityName = "Package Type";
+    public partial string PackageTypeComboAccessibilityName { get; set; } = "Package Type";
 
     [ObservableProperty]
-    private string _packageTypeCustomAccessibilityName = "Custom Package Name";
+    public partial string PackageTypeCustomAccessibilityName { get; set; } = "Custom Package Name";
 
     [ObservableProperty]
-    private string _packageTypePackagesPerLoadAccessibilityName = "Packages per Load";
+    public partial string PackageTypePackagesPerLoadAccessibilityName { get; set; } = "Packages per Load";
 
     public ViewModel_Receiving_PackageType(
         IService_ReceivingWorkflow workflowService,

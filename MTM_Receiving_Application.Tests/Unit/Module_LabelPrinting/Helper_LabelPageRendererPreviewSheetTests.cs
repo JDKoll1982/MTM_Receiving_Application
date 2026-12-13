@@ -74,7 +74,7 @@ public sealed class Helper_LabelPageRendererPreviewSheetTests
         new(
             "Sheet",
             new Model_LabelPage(200, 150),
-            [
+            (Model_LabelElement[])[
                 new Model_LabelTextElement
                 {
                     Name = "Face",

@@ -54,7 +54,7 @@ public sealed record Model_DunnageLabelContent
     public string PartInventoryStatus { get; init; } = string.Empty;
 
     /// <summary>Every user-defined slot the dunnage type offers, with its value.</summary>
-    public IReadOnlyList<Model_DunnageUdc> Udcs { get; init; } = [];
+    public IReadOnlyList<Model_DunnageUdc> Udcs { get; init; } = (Model_DunnageUdc[])[];
 
     /// <summary>The name of one slot, or empty when the dunnage type has no field in it.</summary>
     /// <param name="slot">The slot number, 1 to 10.</param>

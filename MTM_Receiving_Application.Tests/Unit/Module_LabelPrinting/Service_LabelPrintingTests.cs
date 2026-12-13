@@ -56,7 +56,7 @@ public sealed class Service_LabelPrintingTests
             launcher: launcher
         );
 
-        await harness.Service.PreviewReceivingLabelsAsync([SampleTag()], IntPtr.Zero);
+        await harness.Service.PreviewReceivingLabelsAsync((Model_ReceivingLabelContent[])[SampleTag()], IntPtr.Zero);
 
         seen.Should().ContainSingle("the preview is the only way a label reaches a printer");
         seen[0].Document.Kind.Should().Be(Enum_PrintDocumentKind.Label);
@@ -75,7 +75,7 @@ public sealed class Service_LabelPrintingTests
             }
         );
 
-        var result = await harness.Service.PrintReceivingLabelsAsync([SampleTag()]);
+        var result = await harness.Service.PrintReceivingLabelsAsync((Model_ReceivingLabelContent[])[SampleTag()]);
 
         result.Outcome.Should().Be(Enum_PrintJobOutcome.Sent);
         harness.AppliedSetup.Should().NotBeNull("the capability service owns applying the setup");
@@ -91,7 +91,7 @@ public sealed class Service_LabelPrintingTests
             new Model_PrintSetup { PrinterName = "Receiving Printer", Copies = 2 }
         );
 
-        var result = await harness.Service.PrintReceivingLabelsAsync([SampleTag(), SampleTag()]);
+        var result = await harness.Service.PrintReceivingLabelsAsync((Model_ReceivingLabelContent[])[SampleTag(), SampleTag()]);
 
         result.JobId.Should().NotBeNullOrWhiteSpace();
         result.PrinterName.Should().Be("Receiving Printer");
@@ -107,7 +107,7 @@ public sealed class Service_LabelPrintingTests
             new Model_PrintSetup { PrinterName = "Receiving Printer", Copies = 2 }
         );
 
-        await harness.Service.PrintReceivingLabelsAsync([SampleTag()]);
+        await harness.Service.PrintReceivingLabelsAsync((Model_ReceivingLabelContent[])[SampleTag()]);
 
         harness
             .Settings.Verify(
@@ -128,7 +128,7 @@ public sealed class Service_LabelPrintingTests
         );
         var callerThread = Environment.CurrentManagedThreadId;
 
-        await harness.Service.PrintReceivingLabelsAsync([SampleTag()]);
+        await harness.Service.PrintReceivingLabelsAsync((Model_ReceivingLabelContent[])[SampleTag()]);
 
         harness.SpoolThreadId.Should().NotBe(callerThread, "the caller's thread must stay free");
     }
@@ -138,7 +138,7 @@ public sealed class Service_LabelPrintingTests
     {
         var harness = LabelPrintingHarness.Create(new Model_PrintSetup { PrinterName = "Receiving Printer" });
 
-        var result = await harness.Service.PrintReceivingLabelsAsync([]);
+        var result = await harness.Service.PrintReceivingLabelsAsync((Model_ReceivingLabelContent[])[]);
 
         result.Outcome.Should().Be(Enum_PrintJobOutcome.Refused);
         result.Message.Should().Contain("no queued labels");
@@ -272,15 +272,15 @@ internal sealed class LabelPrintingHarness
         var capabilityMock = new Mock<IService_SharedPrinterCapabilities>();
         capabilityMock
             .Setup(service => service.GetInstalledPrinters())
-            .Returns(["Receiving Printer"]);
+            .Returns((string[])["Receiving Printer"]);
         capabilityMock
             .Setup(service => service.GetCapabilities(It.IsAny<string>()))
             .Returns(
                 new Model_PrinterCapabilities(
                     "Receiving Printer",
                     true,
-                    ["Letter"],
-                    ["Tray 1"],
+                    (string[])["Letter"],
+                    (string[])["Tray 1"],
                     true,
                     270.9f,
                     207.4f
@@ -288,7 +288,7 @@ internal sealed class LabelPrintingHarness
             );
         capabilityMock
             .Setup(service => service.Resolve(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
-            .Returns(new Model_PrintResolution(true, []));
+            .Returns(new Model_PrintResolution(true, (string[])[]));
 
         InspectingLabelPrinting? service = null;
 

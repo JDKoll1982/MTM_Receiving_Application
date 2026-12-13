@@ -58,11 +58,11 @@ public static class Helper_SharedPrintTablePageRenderer
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(options);
 
-        var blocks = document.Blocks ?? [];
+        var blocks = document.Blocks ?? (Model_PrintBlock[])[];
 
         if (blocks.Count == 0 || area.Width <= 0f || area.Height <= 0f)
         {
-            return new Model_PrintTablePlan([]);
+            return new Model_PrintTablePlan((Model_PrintTablePage[])[]);
         }
 
         var pages = new List<Model_PrintTablePage>();
@@ -293,14 +293,14 @@ public static class Helper_SharedPrintTablePageRenderer
         ArgumentNullException.ThrowIfNull(block);
         ArgumentNullException.ThrowIfNull(options);
 
-        var all = block.Columns ?? [];
+        var all = block.Columns ?? (Model_PrintColumn[])[];
 
         if (all.Count == 0)
         {
-            return [];
+            return (Model_PrintColumn[])[];
         }
 
-        var visible = options.VisibleColumns ?? [];
+        var visible = options.VisibleColumns ?? (string[])[];
         var chosen = new List<Model_PrintColumn>();
 
         if (visible.Count == 0)
@@ -356,8 +356,8 @@ public static class Helper_SharedPrintTablePageRenderer
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(columns);
 
-        var source = block.Rows ?? [];
-        var all = block.Columns ?? [];
+        var source = block.Rows ?? (IReadOnlyList<string>[])[];
+        var all = block.Columns ?? (Model_PrintColumn[])[];
         var corrections = options.IncludeCorrectionsColumn;
 
         var projected = new List<IReadOnlyList<string>>(source.Count);

@@ -256,7 +256,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
         await viewModel.InitializeAsync(
             "Volvo",
             offersMiniLabel: false,
-            _ => Task.FromResult<IReadOnlyList<Model_PrintSavedLabelRow>>([Row("1")]),
+            _ => Task.FromResult<IReadOnlyList<Model_PrintSavedLabelRow>>((Model_PrintSavedLabelRow[])[Row("1")]),
             (rows, isMini, owner) => Task.FromResult(Sent())
         );
 

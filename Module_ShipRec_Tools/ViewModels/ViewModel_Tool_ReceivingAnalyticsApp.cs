@@ -39,21 +39,21 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
     /// Which panel the navbar shows: 0 = Activity, 1 = On Time, 2 = Suppliers, 3 = Coverage.
     /// </summary>
     [ObservableProperty]
-    private int _selectedPanelIndex;
+    public partial int SelectedPanelIndex { get; set; }
 
     [ObservableProperty]
-    private DateTimeOffset _fromDate = new(DateTime.Today.AddDays(-29));
+    public partial DateTimeOffset FromDate { get; set; } = new(DateTime.Today.AddDays(-29));
 
     [ObservableProperty]
-    private DateTimeOffset _toDate = new(DateTime.Today);
+    public partial DateTimeOffset ToDate { get; set; } = new(DateTime.Today);
 
     /// <summary>"Day", "Week" or "Month".</summary>
     [ObservableProperty]
-    private string _period = "Day";
+    public partial string Period { get; set; } = "Day";
 
     /// <summary>0=Day, 1=Week, 2=Month (kept in sync with <see cref="Period"/>).</summary>
     [ObservableProperty]
-    private int _selectedPeriodIndex;
+    public partial int SelectedPeriodIndex { get; set; }
 
     /// <summary>
     /// Unit the quantity totals are summed in. Blank when two units tie, and the quantity panel
@@ -61,47 +61,47 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QuantityLabel))]
-    private string _selectedUnit = string.Empty;
+    public partial string SelectedUnit { get; set; } = string.Empty;
 
     /// <summary>Units the loaded range actually contains.</summary>
     [ObservableProperty]
-    private IReadOnlyList<string> _unitOptions = [];
+    public partial IReadOnlyList<string> UnitOptions { get; set; } = (string[])[];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowComparison))]
     [NotifyPropertyChangedFor(nameof(ShowErpUnavailable))]
-    private bool _isEmpty = true;
+    public partial bool IsEmpty { get; set; } = true;
 
     [ObservableProperty]
-    private IReadOnlyList<ISeries> _loadsLabelsSeries = [];
+    public partial IReadOnlyList<ISeries> LoadsLabelsSeries { get; set; } = (ISeries[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _loadsLabelsXAxes = [];
+    public partial IEnumerable<ICartesianAxis> LoadsLabelsXAxes { get; set; } = (ICartesianAxis[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _loadsLabelsYAxes = [];
+    public partial IEnumerable<ICartesianAxis> LoadsLabelsYAxes { get; set; } = (ICartesianAxis[])[];
 
     [ObservableProperty]
-    private IReadOnlyList<ISeries> _quantitySeries = [];
+    public partial IReadOnlyList<ISeries> QuantitySeries { get; set; } = (ISeries[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _quantityXAxes = [];
+    public partial IEnumerable<ICartesianAxis> QuantityXAxes { get; set; } = (ICartesianAxis[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _quantityYAxes = [];
+    public partial IEnumerable<ICartesianAxis> QuantityYAxes { get; set; } = (ICartesianAxis[])[];
 
     /// <summary>How many completed receipts in range carry no load number.</summary>
     [ObservableProperty]
-    private string _missingLoadNumberText = string.Empty;
+    public partial string MissingLoadNumberText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private IReadOnlyList<ISeries> _onTimeSeries = [];
+    public partial IReadOnlyList<ISeries> OnTimeSeries { get; set; } = (ISeries[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _onTimeXAxes = [];
+    public partial IEnumerable<ICartesianAxis> OnTimeXAxes { get; set; } = (ICartesianAxis[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _onTimeYAxes = [];
+    public partial IEnumerable<ICartesianAxis> OnTimeYAxes { get; set; } = (ICartesianAxis[])[];
 
     /// <summary>
     /// Early plus on-time over the receipts that carry a due date, as a percentage. Null when no
@@ -110,7 +110,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowTargetedPercentage))]
     [NotifyPropertyChangedFor(nameof(ShowPlainPercentage))]
-    private decimal? _onTimePercentage;
+    public partial decimal? OnTimePercentage { get; set; }
 
     /// <summary>The target in force, read from settings on every load. Null means none is configured.</summary>
     [ObservableProperty]
@@ -118,17 +118,17 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
     [NotifyPropertyChangedFor(nameof(OnTimeTargetText))]
     [NotifyPropertyChangedFor(nameof(ShowTargetedPercentage))]
     [NotifyPropertyChangedFor(nameof(ShowPlainPercentage))]
-    private decimal? _onTimeTarget;
+    public partial decimal? OnTimeTarget { get; set; }
 
     [ObservableProperty]
-    private bool _isOnTimeBelowTarget;
+    public partial bool IsOnTimeBelowTarget { get; set; }
 
     [ObservableProperty]
-    private string _onTimePercentText = string.Empty;
+    public partial string OnTimePercentText { get; set; } = string.Empty;
 
     /// <summary>The receipts that carry no PO due date, which are never counted as on time.</summary>
     [ObservableProperty]
-    private string _noDueDateText = string.Empty;
+    public partial string NoDueDateText { get; set; } = string.Empty;
 
     /// <summary>True when a target is configured, so the percentage can be marked pass or fail.</summary>
     public bool HasTarget => OnTimeTarget.HasValue;
@@ -167,59 +167,59 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
 
     /// <summary>"Labels", "Quantity" or "Loads".</summary>
     [ObservableProperty]
-    private string _supplierMeasure = "Labels";
+    public partial string SupplierMeasure { get; set; } = "Labels";
 
     /// <summary>0=Labels, 1=Quantity, 2=Loads (kept in sync with <see cref="SupplierMeasure"/>).</summary>
     [ObservableProperty]
-    private int _selectedSupplierMeasureIndex;
+    public partial int SelectedSupplierMeasureIndex { get; set; }
 
     /// <summary>The ranked suppliers, with the tail grouped into one remainder entry.</summary>
     [ObservableProperty]
-    private IReadOnlyList<SupplierRankingEntry> _supplierRankings = [];
+    public partial IReadOnlyList<SupplierRankingEntry> SupplierRankings { get; set; } = (SupplierRankingEntry[])[];
 
     [ObservableProperty]
-    private IReadOnlyList<ISeries> _supplierSeries = [];
+    public partial IReadOnlyList<ISeries> SupplierSeries { get; set; } = (ISeries[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _supplierXAxes = [];
+    public partial IEnumerable<ICartesianAxis> SupplierXAxes { get; set; } = (ICartesianAxis[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _supplierYAxes = [];
+    public partial IEnumerable<ICartesianAxis> SupplierYAxes { get; set; } = (ICartesianAxis[])[];
 
     /// <summary>What the leading suppliers add up to, for example <c>of labels</c>.</summary>
     [ObservableProperty]
-    private string _supplierLeadShareText = string.Empty;
+    public partial string SupplierLeadShareText { get; set; } = string.Empty;
 
     /// <summary>Two coverage lines over one set of dates: the app's receipts and the ERP's.</summary>
     [ObservableProperty]
-    private IReadOnlyList<ISeries> _coverageSeries = [];
+    public partial IReadOnlyList<ISeries> CoverageSeries { get; set; } = (ISeries[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _coverageXAxes = [];
+    public partial IEnumerable<ICartesianAxis> CoverageXAxes { get; set; } = (ICartesianAxis[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _coverageYAxes = [];
+    public partial IEnumerable<ICartesianAxis> CoverageYAxes { get; set; } = (ICartesianAxis[])[];
 
     /// <summary>The app's share of receipts per ERP category.</summary>
     [ObservableProperty]
-    private IReadOnlyList<ISeries> _mixAppSeries = [];
+    public partial IReadOnlyList<ISeries> MixAppSeries { get; set; } = (ISeries[])[];
 
     /// <summary>The ERP's share of receipt lines per ERP category.</summary>
     [ObservableProperty]
-    private IReadOnlyList<ISeries> _mixErpSeries = [];
+    public partial IReadOnlyList<ISeries> MixErpSeries { get; set; } = (ISeries[])[];
 
     /// <summary>The five ERP category names, shared by both sides of the mix panel.</summary>
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _mixXAxes = [];
+    public partial IEnumerable<ICartesianAxis> MixXAxes { get; set; } = (ICartesianAxis[])[];
 
     [ObservableProperty]
-    private IEnumerable<ICartesianAxis> _mixYAxes = [];
+    public partial IEnumerable<ICartesianAxis> MixYAxes { get; set; } = (ICartesianAxis[])[];
 
     /// <summary>True when the ERP half could not be read, which empties the comparison panel only.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowComparison))]
     [NotifyPropertyChangedFor(nameof(ShowErpUnavailable))]
-    private bool _isErpUnavailable = true;
+    public partial bool IsErpUnavailable { get; set; } = true;
 
     /// <summary>Every quantity total is named by its unit, for example <c>Quantity (LB)</c>.</summary>
     public string QuantityLabel => $"Quantity ({NormalizeUnit(SelectedUnit)})";
@@ -586,13 +586,13 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
         }
 
         OnTimeSeries =
-        [
+        (ISeries[])[
             BuildOnTimeSeries("Early", buckets, bucket => bucket.Early, SKColors.MediumSeaGreen),
             BuildOnTimeSeries("OnTime", buckets, bucket => bucket.OnTime, SKColors.DodgerBlue),
             BuildOnTimeSeries("Late", buckets, bucket => bucket.Late, SKColors.IndianRed),
         ];
-        OnTimeXAxes = [BuildCategoryAxis(bucketLabels)];
-        OnTimeYAxes = [BuildCountAxis()];
+        OnTimeXAxes = (ICartesianAxis[])[BuildCategoryAxis(bucketLabels)];
+        OnTimeYAxes = (ICartesianAxis[])[BuildCountAxis()];
 
         var early = buckets.Sum(bucket => bucket.Early);
         var onTime = buckets.Sum(bucket => bucket.OnTime);
@@ -690,10 +690,10 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
         var total = ranked.Sum(entry => entry.Measure);
         if (total <= 0)
         {
-            SupplierRankings = [];
-            SupplierSeries = [];
-            SupplierXAxes = [];
-            SupplierYAxes = [];
+            SupplierRankings = (SupplierRankingEntry[])[];
+            SupplierSeries = (ISeries[])[];
+            SupplierXAxes = (ICartesianAxis[])[];
+            SupplierYAxes = (ICartesianAxis[])[];
             SupplierLeadShareText = "No supplier activity in this range.";
             return;
         }
@@ -729,7 +729,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
 
         SupplierRankings = entries;
         SupplierSeries =
-        [
+        (ISeries[])[
             new ColumnSeries<double>
             {
                 Name = measure switch
@@ -743,7 +743,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
             },
         ];
         SupplierXAxes =
-        [
+        (ICartesianAxis[])[
             new Axis
             {
                 Labels = entries.ConvertAll(entry => entry.VendorName),
@@ -751,7 +751,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
                 TextSize = 11,
             },
         ];
-        SupplierYAxes = [BuildCountAxis()];
+        SupplierYAxes = (ICartesianAxis[])[BuildCountAxis()];
 
         var leadingCount = entries.Count - (tail.Count > 0 ? 1 : 0);
         var leadingShare = entries[leadingCount - 1].CumulativeShare;
@@ -816,12 +816,12 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
         }
 
         CoverageSeries =
-        [
+        (ISeries[])[
             BuildCoverageLine("App", appValues, SKColors.DodgerBlue),
             BuildCoverageLine("ERP", erpValues, SKColors.DarkOrange),
         ];
-        CoverageXAxes = [BuildCategoryAxis(labels)];
-        CoverageYAxes = [BuildCountAxis()];
+        CoverageXAxes = (ICartesianAxis[])[BuildCategoryAxis(labels)];
+        CoverageYAxes = (ICartesianAxis[])[BuildCountAxis()];
     }
 
     private static LineSeries<double> BuildCoverageLine(
@@ -870,7 +870,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
         }
 
         MixAppSeries =
-        [
+        (ISeries[])[
             new ColumnSeries<double>
             {
                 Name = AppMixLabel,
@@ -879,7 +879,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
             },
         ];
         MixErpSeries =
-        [
+        (ISeries[])[
             new ColumnSeries<double>
             {
                 Name = "ERP receipts",
@@ -888,7 +888,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
             },
         ];
         MixXAxes =
-        [
+        (ICartesianAxis[])[
             new Axis
             {
                 Labels = Translation_ReceivingAnalyticsCategory.ErpCategories.ToList(),
@@ -897,7 +897,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
             },
         ];
         MixYAxes =
-        [
+        (ICartesianAxis[])[
             new Axis
             {
                 Labeler = value => $"{value:N0}%",
@@ -955,7 +955,7 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
         }
 
         LoadsLabelsSeries =
-        [
+        (ISeries[])[
             new LineSeries<double>
             {
                 Name = "Loads",
@@ -974,8 +974,8 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
             },
         ];
 
-        LoadsLabelsXAxes = [BuildCategoryAxis(bucketLabels)];
-        LoadsLabelsYAxes = [BuildCountAxis()];
+        LoadsLabelsXAxes = (ICartesianAxis[])[BuildCategoryAxis(bucketLabels)];
+        LoadsLabelsYAxes = (ICartesianAxis[])[BuildCountAxis()];
     }
 
     private void BuildQuantityStack(List<Bucket> buckets, List<string> bucketLabels)
@@ -1062,8 +1062,8 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
         }
 
         QuantitySeries = series;
-        QuantityXAxes = [BuildCategoryAxis(bucketLabels)];
-        QuantityYAxes = [BuildCountAxis()];
+        QuantityXAxes = (ICartesianAxis[])[BuildCategoryAxis(bucketLabels)];
+        QuantityYAxes = (ICartesianAxis[])[BuildCountAxis()];
     }
 
     private void ClearPanels()
@@ -1075,38 +1075,38 @@ public partial class ViewModel_Tool_ReceivingAnalyticsApp : ViewModel_Tool_Base
         OnTimePercentText = string.Empty;
         NoDueDateText = string.Empty;
         IsOnTimeBelowTarget = false;
-        SupplierRankings = [];
+        SupplierRankings = (SupplierRankingEntry[])[];
         SupplierLeadShareText = string.Empty;
-        UnitOptions = [];
+        UnitOptions = (string[])[];
         ClearSeries();
     }
 
     private void ClearSeries()
     {
-        LoadsLabelsSeries = [];
-        LoadsLabelsXAxes = [];
-        LoadsLabelsYAxes = [];
-        QuantitySeries = [];
-        QuantityXAxes = [];
-        QuantityYAxes = [];
-        OnTimeSeries = [];
-        OnTimeXAxes = [];
-        OnTimeYAxes = [];
-        SupplierSeries = [];
-        SupplierXAxes = [];
-        SupplierYAxes = [];
+        LoadsLabelsSeries = (ISeries[])[];
+        LoadsLabelsXAxes = (ICartesianAxis[])[];
+        LoadsLabelsYAxes = (ICartesianAxis[])[];
+        QuantitySeries = (ISeries[])[];
+        QuantityXAxes = (ICartesianAxis[])[];
+        QuantityYAxes = (ICartesianAxis[])[];
+        OnTimeSeries = (ISeries[])[];
+        OnTimeXAxes = (ICartesianAxis[])[];
+        OnTimeYAxes = (ICartesianAxis[])[];
+        SupplierSeries = (ISeries[])[];
+        SupplierXAxes = (ICartesianAxis[])[];
+        SupplierYAxes = (ICartesianAxis[])[];
         ClearComparisonSeries();
     }
 
     private void ClearComparisonSeries()
     {
-        CoverageSeries = [];
-        CoverageXAxes = [];
-        CoverageYAxes = [];
-        MixAppSeries = [];
-        MixErpSeries = [];
-        MixXAxes = [];
-        MixYAxes = [];
+        CoverageSeries = (ISeries[])[];
+        CoverageXAxes = (ICartesianAxis[])[];
+        CoverageYAxes = (ICartesianAxis[])[];
+        MixAppSeries = (ISeries[])[];
+        MixErpSeries = (ISeries[])[];
+        MixXAxes = (ICartesianAxis[])[];
+        MixYAxes = (ICartesianAxis[])[];
     }
 
     private static string BuildMissingLoadNumberText(int count) =>

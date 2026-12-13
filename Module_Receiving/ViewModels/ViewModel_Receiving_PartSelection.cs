@@ -73,44 +73,44 @@ public partial class ViewModel_Receiving_PartSelection
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasParts))]
     [NotifyPropertyChangedFor(nameof(ShowEmptyState))]
-    private ObservableCollection<Model_InforVisualPart> _parts = [];
+    public partial ObservableCollection<Model_InforVisualPart> Parts { get; set; } = [];
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     /// <summary>The column the list is ordered by. One of the <see cref="ReceivingPartSortKeys"/> values.</summary>
     [ObservableProperty]
-    private string _sortColumn = ReceivingPartSortKeys.ReceiveDate;
+    public partial string SortColumn { get; set; } = ReceivingPartSortKeys.ReceiveDate;
 
     /// <summary>False for the default newest-first order, true once the header has been clicked twice.</summary>
     [ObservableProperty]
-    private bool _sortAscending;
+    public partial bool SortAscending { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     [NotifyPropertyChangedFor(nameof(ActiveFilterCount))]
-    private bool _onHandOnly;
+    public partial bool OnHandOnly { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     [NotifyPropertyChangedFor(nameof(ActiveFilterCount))]
-    private bool _qualityHoldOnly;
+    public partial bool QualityHoldOnly { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasActiveFilters))]
     [NotifyPropertyChangedFor(nameof(ActiveFilterCount))]
-    private string _selectedLocation = AllLocationsOption;
+    public partial string SelectedLocation { get; set; } = AllLocationsOption;
 
     /// <summary>The location list the filter offers: every location on this PO's parts, plus "all".</summary>
     [ObservableProperty]
-    private ObservableCollection<string> _availableLocations = [AllLocationsOption];
+    public partial ObservableCollection<string> AvailableLocations { get; set; } = [AllLocationsOption];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedPart))]
     [NotifyPropertyChangedFor(nameof(SelectedPartSummaryText))]
     [NotifyPropertyChangedFor(nameof(HasQualityHold))]
     [NotifyPropertyChangedFor(nameof(QualityHoldText))]
-    private Model_InforVisualPart? _selectedPart;
+    public partial Model_InforVisualPart? SelectedPart { get; set; }
 
     public ViewModel_Receiving_PartSelection(
         IService_ReceivingWorkflow workflowService,

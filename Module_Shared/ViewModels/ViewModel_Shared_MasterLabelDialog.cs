@@ -67,19 +67,19 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     private IReadOnlyList<string> _rangePartSuggestions = Array.Empty<string>();
 
     [ObservableProperty]
-    private string _module = string.Empty;
+    public partial string Module { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _operatorEmployeeNumber;
+    public partial int OperatorEmployeeNumber { get; set; }
 
     [ObservableProperty]
-    private string _operatorName = string.Empty;
+    public partial string OperatorName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _masterLabelPath = string.Empty;
+    public partial string MasterLabelPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private ObservableCollection<Model_MasterLabelSourceRowViewModel> _sourceRows = new();
+    public partial ObservableCollection<Model_MasterLabelSourceRowViewModel> SourceRows { get; set; } = new();
 
     /// <summary>
     /// Every row the dialog was given. <see cref="SourceRows"/> is the filtered view of this, so a
@@ -88,22 +88,22 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     private readonly List<Model_MasterLabelSourceRowViewModel> _allRows = new();
 
     [ObservableProperty]
-    private string _filterPart = string.Empty;
+    public partial string FilterPart { get; set; } = string.Empty;
 
     /// <summary>
     /// Part numbers the search box offers while the operator types, drawn from the rows already
     /// loaded so the suggestion list can never name a part with nothing behind it.
     /// </summary>
     [ObservableProperty]
-    private ObservableCollection<string> _partSuggestions = new();
+    public partial ObservableCollection<string> PartSuggestions { get; set; } = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DateRangeText))]
-    private DateTimeOffset? _filterFrom;
+    public partial DateTimeOffset? FilterFrom { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DateRangeText))]
-    private DateTimeOffset? _filterTo;
+    public partial DateTimeOffset? FilterTo { get; set; }
 
     /// <summary>
     /// The range the list is showing, written on the button that opens the shared date flyout: both ends
@@ -115,25 +115,25 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             : "Any date";
 
     [ObservableProperty]
-    private ObservableCollection<Model_MasterLabelPendingViewModel> _pendingLabels = new();
+    public partial ObservableCollection<Model_MasterLabelPendingViewModel> PendingLabels { get; set; } = new();
 
     [ObservableProperty]
-    private int _unassignedCount;
+    public partial int UnassignedCount { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPendingLabels))]
     [NotifyPropertyChangedFor(nameof(HasNoPendingLabels))]
     [NotifyPropertyChangedFor(nameof(CanSaveAndPrint))]
-    private int _pendingCount;
+    public partial int PendingCount { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAddMasterLabel))]
-    private int _selectedCount;
+    public partial int SelectedCount { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSaveAndPrint))]
     [NotifyPropertyChangedFor(nameof(CanAddMasterLabel))]
-    private bool _isSaving;
+    public partial bool IsSaving { get; set; }
 
     /// <summary>True while no save is in flight and at least one label is waiting to be printed.</summary>
     public bool CanSaveAndPrint => !IsSaving && PendingCount > 0;
@@ -149,28 +149,28 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
 
     /// <summary>Shows the row list, which the no-match note replaces when a filter hides everything.</summary>
     [ObservableProperty]
-    private bool _hasVisibleRows;
+    public partial bool HasVisibleRows { get; set; }
 
     /// <summary>Shows the note that says the filter matched nothing.</summary>
     [ObservableProperty]
-    private bool _hasNoVisibleRows;
+    public partial bool HasNoVisibleRows { get; set; }
 
     /// <summary>True when the calling module can supply archived rows, which shows the load action.</summary>
     [ObservableProperty]
-    private bool _canLoadHistory;
+    public partial bool CanLoadHistory { get; set; }
 
     [ObservableProperty]
-    private string _statusMessage = GuidanceText;
+    public partial string StatusMessage { get; set; } = GuidanceText;
 
     [ObservableProperty]
-    private Enum_MasterLabelStatus _statusTone = Enum_MasterLabelStatus.Guidance;
+    public partial Enum_MasterLabelStatus StatusTone { get; set; } = Enum_MasterLabelStatus.Guidance;
 
     /// <summary>
     /// The footer's dismiss label. It reads Cancel until something is saved, then Close, because
     /// there is nothing left to discard.
     /// </summary>
     [ObservableProperty]
-    private string _closeButtonText = "Cancel";
+    public partial string CloseButtonText { get; set; } = "Cancel";
 
     /// <summary>
     /// The next label index for this session. It only ever moves forward, so removing a card
@@ -198,7 +198,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             primaryLabel: "Print Master Label",
             printAction: SaveAndPrintForControlAsync,
             surfaceItems:
-            [
+            (Model_PrintControlItem[])[
                 new("Open the label file in LABELVIEW", LabelViewActionKey, IsPrimaryAction: false, IsFallback: true),
             ],
             surfaceAction: RunSurfaceActionAsync
@@ -269,7 +269,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
                     Enum_PrintDocumentKind.Label,
                     LabelCatalog.Get(LabelCatalog.MasterKey).LabelName,
                     PrintTypeCatalog.NormalLabelsKey,
-                    Pages: documents.SelectMany(document => document.Pages ?? []).ToList()
+                    Pages: documents.SelectMany(document => document.Pages ?? (Model_LabelLayout[])[]).ToList()
                 ),
                 PrintTypeCatalog.NormalLabelsKey,
                 OwnerWindowHandle(),
@@ -323,7 +323,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             LabelCatalog.Get(LabelCatalog.MasterKey).LabelName,
             PrintTypeCatalog.NormalLabelsKey,
             Pages:
-            [
+            (Model_LabelLayout[])[
                 Label_MasterTemplate.Create(
                     new Model_MasterLabelContent
                     {
@@ -625,7 +625,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
     /// because that page belongs to the module, not to this shared dialog.
     /// </summary>
     [ObservableProperty]
-    private bool _wantsLabelPathSettings;
+    public partial bool WantsLabelPathSettings { get; set; }
 
     /// <summary>
     /// Shows the warning toast for a missing master label file with a button that asks for the

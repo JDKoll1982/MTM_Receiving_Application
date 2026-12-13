@@ -27,25 +27,25 @@ public partial class ViewModel_Settings_DatabaseConfig : ViewModel_Shared_Base
     public ObservableCollection<Model_DatabaseTarget> ConnectionTargets { get; } = new();
 
     [ObservableProperty]
-    private Model_DatabaseTarget? _selectedConnectionTarget;
+    public partial Model_DatabaseTarget? SelectedConnectionTarget { get; set; }
 
     [ObservableProperty]
-    private string _currentDatabaseDisplay = "(loading...)";
+    public partial string CurrentDatabaseDisplay { get; set; } = "(loading...)";
 
     [ObservableProperty]
-    private string _currentServerDisplay = string.Empty;
+    public partial string CurrentServerDisplay { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _selectedConnectionTargetSummary = string.Empty;
+    public partial string SelectedConnectionTargetSummary { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _pendingStateText = string.Empty;
+    public partial string PendingStateText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isRestartPending;
+    public partial bool IsRestartPending { get; set; }
 
     [ObservableProperty]
-    private string _databaseListStatusText = string.Empty;
+    public partial string DatabaseListStatusText { get; set; } = string.Empty;
 
     public ViewModel_Settings_DatabaseConfig(
         IService_DatabaseTargetManager targetManager,

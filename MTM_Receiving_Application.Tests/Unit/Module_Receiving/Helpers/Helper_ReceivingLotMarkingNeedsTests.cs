@@ -39,7 +39,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
             Load("OTHER-PART", "999999", 2),
         };
 
-        var needs = Helper_ReceivingLotMarkingNeeds.Build(loads, ["MMC0000848"]);
+        var needs = Helper_ReceivingLotMarkingNeeds.Build(loads, (string[])["MMC0000848"]);
 
         needs.Should().HaveCount(1);
         needs[0].PartId.Should().Be("MMC0000848");
@@ -51,8 +51,8 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     public void NeedsMarking_ShouldMatchThePartWhateverTheCaseOrSpacing_WhenThePartIdsDifferInCaseAndSpacing()
     {
         var needs = Helper_ReceivingLotMarkingNeeds.Build(
-            [Load("MMC0000848", "L1", 1)],
-            ["MMC0000848"]
+            (Model_ReceivingLoad[])[Load("MMC0000848", "L1", 1)],
+            (string[])["MMC0000848"]
         );
 
         Helper_ReceivingLotMarkingNeeds.NeedsMarking(needs, " mmc0000848 ").Should().BeTrue();
@@ -62,8 +62,8 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     public void NeedsMarking_ShouldBeFalse_ForAPartThatIsNotOnTheList()
     {
         var needs = Helper_ReceivingLotMarkingNeeds.Build(
-            [Load("MMC0000848", "L1", 1)],
-            ["MMC0000848"]
+            (Model_ReceivingLoad[])[Load("MMC0000848", "L1", 1)],
+            (string[])["MMC0000848"]
         );
 
         // The reviewing page hides the shape and color cards on this answer.
@@ -78,7 +78,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
         var loads = new List<Model_ReceivingLoad> { Load(" mmc0000848 ", "L1", 1) };
 
         Helper_ReceivingLotMarkingNeeds
-            .Build(loads, ["MMC0000848"])
+            .Build(loads, (string[])["MMC0000848"])
             .Should()
             .ContainSingle("the enabled list and the receipt are keyed on different screens");
     }
@@ -89,7 +89,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
         var loads = new List<Model_ReceivingLoad> { Load("MMC0000848", "L1", 1, "⭐", "BLUE") };
 
         Helper_ReceivingLotMarkingNeeds
-            .Build(loads, ["MMC0000848"])
+            .Build(loads, (string[])["MMC0000848"])
             .Single()
             .MarkingText.Should()
             .Be("⭐ BLUE");
@@ -101,7 +101,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
         var loads = new List<Model_ReceivingLoad> { Load("MMC0000848", "L1", 1) };
 
         Helper_ReceivingLotMarkingNeeds
-            .Build(loads, ["MMC0000848"])
+            .Build(loads, (string[])["MMC0000848"])
             .Single()
             .MarkingText.Should()
             .BeEmpty("a marking is resolved when the receipt is saved");
@@ -111,7 +111,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     public void Build_ShouldReturnNothing_WhenTheEnabledListIsEmpty()
     {
         Helper_ReceivingLotMarkingNeeds
-            .Build([Load("MMC0000848", "L1", 1)], [])
+            .Build((Model_ReceivingLoad[])[Load("MMC0000848", "L1", 1)], (string[])[])
             .Should()
             .BeEmpty();
     }
@@ -120,7 +120,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     public void Build_ShouldSkipLoads_WithNoPartNumber()
     {
         Helper_ReceivingLotMarkingNeeds
-            .Build([Load("   ", "L1", 1)], ["MMC0000848"])
+            .Build((Model_ReceivingLoad[])[Load("   ", "L1", 1)], (string[])["MMC0000848"])
             .Should()
             .BeEmpty();
     }
@@ -128,8 +128,8 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     [Fact]
     public void Build_ShouldSurviveMissing_Inputs()
     {
-        Helper_ReceivingLotMarkingNeeds.Build(null, ["MMC0000848"]).Should().BeEmpty();
-        Helper_ReceivingLotMarkingNeeds.Build([Load("MMC0000848", "L1", 1)], null).Should().BeEmpty();
+        Helper_ReceivingLotMarkingNeeds.Build(null, (string[])["MMC0000848"]).Should().BeEmpty();
+        Helper_ReceivingLotMarkingNeeds.Build((Model_ReceivingLoad[])[Load("MMC0000848", "L1", 1)], null).Should().BeEmpty();
     }
 
     [Fact]
@@ -142,10 +142,10 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
         };
 
         Helper_ReceivingLotMarkingNeeds
-            .Build(loads, ["MMC0000848"])
+            .Build(loads, (string[])["MMC0000848"])
             .Select(need => need.LabelNumber)
             .Should()
-            .BeEquivalentTo([1, 2]);
+            .BeEquivalentTo((int[])[1, 2]);
     }
 
     [Fact]
@@ -168,7 +168,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     public void Summarize_ShouldSayLotInTheSingular_WhenThePartHasOneLot()
     {
         Helper_ReceivingLotMarkingNeeds
-            .Summarize([Need("MMC0000848", "XRC123")])
+            .Summarize((Model_ReceivingLotMarkingNeed[])[Need("MMC0000848", "XRC123")])
             .Should()
             .Be("MMC0000848 · lot XRC123");
     }
@@ -176,7 +176,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     [Fact]
     public void Summarize_ShouldNameThePartAlone_WhenTheLoadCarriedNoLot()
     {
-        Helper_ReceivingLotMarkingNeeds.Summarize([Need("MMC0000848", "")]).Should().Be("MMC0000848");
+        Helper_ReceivingLotMarkingNeeds.Summarize((Model_ReceivingLotMarkingNeed[])[Need("MMC0000848", "")]).Should().Be("MMC0000848");
     }
 
     [Fact]
@@ -214,7 +214,7 @@ public sealed class Helper_ReceivingLotMarkingNeedsTests
     public void Summarize_ShouldReturnNothing_WhenThereIsNothingToName()
     {
         Helper_ReceivingLotMarkingNeeds.Summarize(null).Should().BeEmpty();
-        Helper_ReceivingLotMarkingNeeds.Summarize([]).Should().BeEmpty();
+        Helper_ReceivingLotMarkingNeeds.Summarize((Model_ReceivingLotMarkingNeed[])[]).Should().BeEmpty();
     }
 
     private static Model_ReceivingLotMarkingNeed Need(string partId, string heatLot) =>

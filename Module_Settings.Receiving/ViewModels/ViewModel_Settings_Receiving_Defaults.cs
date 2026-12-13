@@ -23,7 +23,7 @@ public sealed partial class ViewModel_Settings_Receiving_Defaults
     private readonly IService_SettingsErrorHandler _settingsErrorHandler;
 
     [ObservableProperty]
-    private string _defaultLocation = string.Empty;
+    public partial string DefaultLocation { get; set; } = string.Empty;
 
     public ViewModel_Settings_Receiving_Defaults(
         IService_SettingsCoreFacade settingsCore,

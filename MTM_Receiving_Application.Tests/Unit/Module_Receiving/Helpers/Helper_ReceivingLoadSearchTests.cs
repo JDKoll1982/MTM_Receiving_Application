@@ -106,7 +106,7 @@ public sealed class Helper_ReceivingLoadSearchTests
         Helper_ReceivingLoadSearch
             .ColumnKeys.Should()
             .Contain(
-                [
+                (string[])[
                     "Part ID",
                     "Part Description",
                     "Part Type",

@@ -15,19 +15,19 @@ public abstract partial class ViewModel_Shared_Base : ObservableObject
     protected readonly IService_LoggingUtility _logger;
 
     [ObservableProperty]
-    private bool _isBusy;
+    public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
-    private string _statusMessage = string.Empty;
+    public partial string StatusMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private InfoBarSeverity _statusSeverity = InfoBarSeverity.Informational;
+    public partial InfoBarSeverity StatusSeverity { get; set; } = InfoBarSeverity.Informational;
 
     [ObservableProperty]
-    private bool _isStatusOpen;
+    public partial bool IsStatusOpen { get; set; }
 
     [ObservableProperty]
-    private string _title = string.Empty;
+    public partial string Title { get; set; } = string.Empty;
 
     private readonly IService_Notification _notificationService;
 

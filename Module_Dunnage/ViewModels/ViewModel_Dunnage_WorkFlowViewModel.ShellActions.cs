@@ -41,43 +41,43 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
     private bool _isAdvanceInProgress;
 
     [ObservableProperty]
-    private string _shellBackText = string.Empty;
+    public partial string ShellBackText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellNextText = string.Empty;
+    public partial string ShellNextText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellHelpText = string.Empty;
+    public partial string ShellHelpText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellClearAllLabelsText = string.Empty;
+    public partial string ShellClearAllLabelsText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellReviewText = string.Empty;
+    public partial string ShellReviewText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellSaveText = string.Empty;
+    public partial string ShellSaveText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellGuidedText = string.Empty;
+    public partial string ShellGuidedText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellEditText = string.Empty;
+    public partial string ShellEditText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellImageSearchText = string.Empty;
+    public partial string ShellImageSearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellDefaultText = string.Empty;
+    public partial string ShellDefaultText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellGuidedDefaultTooltipText = string.Empty;
+    public partial string ShellGuidedDefaultTooltipText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellEditDefaultTooltipText = string.Empty;
+    public partial string ShellEditDefaultTooltipText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shellImageSearchDefaultTooltipText = string.Empty;
+    public partial string ShellImageSearchDefaultTooltipText { get; set; } = string.Empty;
 
     /// <summary>
     /// Gets the snapshot the shared shell action bar renders.
@@ -173,7 +173,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
         await SwitchModeAsync(
             GuidedModeValue,
             Enum_DunnageWorkflowStep.TypeSelection,
-            _shellGuidedText
+            ShellGuidedText
         );
     }
 
@@ -185,7 +185,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
             return;
         }
 
-        await SwitchModeAsync(EditModeValue, Enum_DunnageWorkflowStep.EditMode, _shellEditText);
+        await SwitchModeAsync(EditModeValue, Enum_DunnageWorkflowStep.EditMode, ShellEditText);
     }
 
     [RelayCommand]
@@ -204,7 +204,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
         var switched = await SwitchModeAsync(
             ImageSearchModeValue,
             Enum_DunnageWorkflowStep.ImagePartSearch,
-            _shellImageSearchText
+            ShellImageSearchText
         );
 
         if (switched)

@@ -10,19 +10,19 @@ namespace MTM_Receiving_Application.Module_Receiving.Models;
 public partial class Model_PartNumberPrefixRule : ObservableObject
 {
     [ObservableProperty]
-    private string _name = string.Empty;
+    public partial string Name { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _prefix = string.Empty;
+    public partial string Prefix { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _maxLength = 10;
+    public partial int MaxLength { get; set; } = 10;
 
     [ObservableProperty]
-    private char _padChar = '0';
+    public partial char PadChar { get; set; } = '0';
 
     [ObservableProperty]
-    private bool _isEnabled = true;
+    public partial bool IsEnabled { get; set; } = true;
 
     /// <summary>
     /// Gets the status indicator color based on enabled state.

@@ -220,7 +220,7 @@ public sealed class LabelVolvoTemplateTests
         var second = Row();
         second.SkidNumber = 2;
 
-        var contents = Helper_VolvoLabelContent.BuildAll([Row(), second]);
+        var contents = Helper_VolvoLabelContent.BuildAll((Model_VolvoGeneratedLabelData[])[Row(), second]);
 
         contents.Should().HaveCount(2);
         contents[0].SkidNumber.Should().Be(1);

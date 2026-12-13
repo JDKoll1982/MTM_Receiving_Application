@@ -162,7 +162,7 @@ public sealed class Service_SharedPrintPdfTests
             new(
                 Enum_PrintBlockKind.Table,
                 Columns:
-                [
+                (Model_PrintColumn[])[
                     new Model_PrintColumn("part", "Part", 40f, false),
                     new Model_PrintColumn("qty", "Qty", 20f, true),
                 ],

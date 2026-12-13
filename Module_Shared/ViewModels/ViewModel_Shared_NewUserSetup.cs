@@ -20,42 +20,42 @@ public partial class ViewModel_Shared_NewUserSetup : ViewModel_Shared_Base
     // ====================================================================
 
     [ObservableProperty]
-    private string _windowsUsername = string.Empty;
+    public partial string WindowsUsername { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _employeeNumber = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FullName))]
-    private string _firstName = string.Empty;
+    public partial string EmployeeNumber { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FullName))]
-    private string _lastName = string.Empty;
+    public partial string FirstName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _department = string.Empty;
+    [NotifyPropertyChangedFor(nameof(FullName))]
+    public partial string LastName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _shift = string.Empty;
+    public partial string Department { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _pin = string.Empty;
+    public partial string Shift { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _errorMessage = string.Empty;
+    public partial string Pin { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _showCustomDepartment = false;
+    public partial string ErrorMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string? _visualUsername;
+    public partial bool ShowCustomDepartment { get; set; } = false;
 
     [ObservableProperty]
-    private string? _visualPassword;
+    public partial string? VisualUsername { get; set; }
 
     [ObservableProperty]
-    private ObservableCollection<string> _departments = new();
+    public partial string? VisualPassword { get; set; }
+
+    [ObservableProperty]
+    public partial ObservableCollection<string> Departments { get; set; } = new();
 
     public string FullName => CombineFullName(FirstName, LastName);
 

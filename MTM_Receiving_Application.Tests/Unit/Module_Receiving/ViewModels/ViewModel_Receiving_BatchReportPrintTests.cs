@@ -35,7 +35,7 @@ public sealed class ViewModel_Receiving_BatchReportPrintTests
         viewModel
             .Document.Blocks!.SelectMany(block =>
                 new[] { block.Text ?? string.Empty }.Concat(
-                    block.Rows?.SelectMany(row => row) ?? []
+                    block.Rows?.SelectMany(row => row) ?? (string[])[]
                 )
             )
             .Should()

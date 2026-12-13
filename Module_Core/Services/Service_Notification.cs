@@ -12,19 +12,19 @@ public partial class Service_Notification : ObservableObject, IService_Notificat
     private Func<Task>? _statusAction;
 
     [ObservableProperty]
-    private string _statusMessage = string.Empty;
+    public partial string StatusMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private InfoBarSeverity _statusSeverity = InfoBarSeverity.Informational;
+    public partial InfoBarSeverity StatusSeverity { get; set; } = InfoBarSeverity.Informational;
 
     [ObservableProperty]
-    private bool _isStatusOpen;
+    public partial bool IsStatusOpen { get; set; }
 
     [ObservableProperty]
-    private string _statusActionLabel = string.Empty;
+    public partial string StatusActionLabel { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _isStatusActionVisible;
+    public partial bool IsStatusActionVisible { get; set; }
 
     public Service_Notification(IService_Dispatcher dispatcher)
     {

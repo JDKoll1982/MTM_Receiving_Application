@@ -35,7 +35,7 @@ public sealed class Helper_ReceivingLotCodeCardsTests
     public void Build_ShouldNameEveryPart_WhenOneLotCoversTwoParts()
     {
         var cards = Helper_ReceivingLotCodeCards.Build(
-            [CreateLoad("AAA111", "XRC123"), CreateLoad("BBB222", "XRC123")]
+            (Model_ReceivingLoad[])[CreateLoad("AAA111", "XRC123"), CreateLoad("BBB222", "XRC123")]
         );
 
         cards.Should().ContainSingle();
@@ -49,7 +49,7 @@ public sealed class Helper_ReceivingLotCodeCardsTests
         load.HeatShapeCode = "\u25CF";
         load.HeatColorCode = "BLUE";
 
-        var card = Helper_ReceivingLotCodeCards.Build([load]).Single();
+        var card = Helper_ReceivingLotCodeCards.Build((Model_ReceivingLoad[])[load]).Single();
 
         card.HasLotMark.Should().BeTrue();
         card.LotMarkGlyph.Should().Be("\u25CF");
@@ -59,7 +59,7 @@ public sealed class Helper_ReceivingLotCodeCardsTests
     [Fact]
     public void Build_ShouldLeaveTheLotOut_WhenTheRowCarriesNoLotNumber()
     {
-        var cards = Helper_ReceivingLotCodeCards.Build([CreateLoad("MMC0000848", "  ")]);
+        var cards = Helper_ReceivingLotCodeCards.Build((Model_ReceivingLoad[])[CreateLoad("MMC0000848", "  ")]);
 
         cards.Should().BeEmpty("a card without a lot number names nothing");
     }

@@ -49,7 +49,7 @@ public sealed class Model_DatabaseServerResolution
     public bool UsedFallback { get; init; }
 
     /// <summary>Every host that was asked, in the order it was asked.</summary>
-    public IReadOnlyList<Model_DatabaseServerAttempt> Attempts { get; init; } = [];
+    public IReadOnlyList<Model_DatabaseServerAttempt> Attempts { get; init; } = (Model_DatabaseServerAttempt[])[];
 
     /// <summary>True when some host answered.</summary>
     public bool Succeeded => !string.IsNullOrWhiteSpace(SelectedServer);

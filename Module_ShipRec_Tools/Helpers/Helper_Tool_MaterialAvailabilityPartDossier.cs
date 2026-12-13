@@ -235,7 +235,7 @@ public static class Helper_Tool_MaterialAvailabilityPartDossier
 
             PlaceTable(
                 "Locations on hand",
-                ["Location", "Qty"],
+                (string[])["Location", "Qty"],
                 card
                     .CurrentLocations.OrderBy(
                         location => location.LocationId,
@@ -247,13 +247,13 @@ public static class Helper_Tool_MaterialAvailabilityPartDossier
                     .ToList(),
                 "Total on hand",
                 Number(card.TotalPositiveQuantity),
-                [false, true],
+                (bool[])[false, true],
                 "No on-hand locations."
             );
 
             PlaceTable(
                 "Inbound supply",
-                ["Due", "Document", "Vendor", "Open"],
+                (string[])["Due", "Document", "Vendor", "Open"],
                 card
                     .IncomingLines.OrderBy(line => line.Date ?? DateTime.MaxValue)
                     .ThenBy(line => line.PONumber, StringComparer.OrdinalIgnoreCase)
@@ -270,13 +270,13 @@ public static class Helper_Tool_MaterialAvailabilityPartDossier
                     .ToList(),
                 "Total inbound",
                 Number(card.IncomingRollup.RemainingQty),
-                [false, false, false, true],
+                (bool[])[false, false, false, true],
                 "No open inbound supply."
             );
 
             PlaceTable(
                 "Associated runs",
-                ["Run / WO", "Parent part", "Status", "Need date", "Balance"],
+                (string[])["Run / WO", "Parent part", "Status", "Need date", "Balance"],
                 card
                     .AssociatedPartRuns.OrderBy(run => run.NextDueToRunDate ?? DateTime.MaxValue)
                     .ThenBy(run => run.WorkOrderDisplay, StringComparer.OrdinalIgnoreCase)
@@ -293,7 +293,7 @@ public static class Helper_Tool_MaterialAvailabilityPartDossier
                     .ToList(),
                 "Total run demand",
                 Number(card.AssociatedPartRuns.Sum(run => run.RequiredPartsQuantity)),
-                [false, false, false, false, true],
+                (bool[])[false, false, false, false, true],
                 "No associated runs."
             );
         }

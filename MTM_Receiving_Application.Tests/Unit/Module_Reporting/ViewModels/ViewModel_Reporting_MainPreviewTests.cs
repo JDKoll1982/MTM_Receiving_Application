@@ -62,7 +62,7 @@ public sealed class ViewModel_Reporting_MainPreviewTests
     {
         var document = Helper_ReportingPrintDocument.Create(
             "Report",
-            [new Model_ReportSection { ModuleName = "Volvo", Title = "Volvo Activity" }]
+            (Model_ReportSection[])[new Model_ReportSection { ModuleName = "Volvo", Title = "Volvo Activity" }]
         );
 
         document

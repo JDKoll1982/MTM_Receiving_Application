@@ -99,7 +99,7 @@ public sealed class Service_Tool_ReceivingAnalyticsTests
     {
         var service = CreateService(CreateInforVisualMock());
 
-        var stats = await service.ComputeStatsAsync([]);
+        var stats = await service.ComputeStatsAsync((Model_Tool_ReceivingAnalyticsPoint[])[]);
 
         stats.TotalLines.Should().Be(0);
         stats.PeakDay.Should().Be(0);

@@ -15,13 +15,10 @@ public partial class ViewModel_Settings_Volvo_LabelPaths : ViewModel_Shared_Base
     private readonly IService_VolvoUserLabelSettings _userLabelSettings;
 
     [ObservableProperty]
-    private string _statusMessage = "Loading settings...";
+    public partial string VolvoLabelPath { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _volvoLabelPath = string.Empty;
-
-    [ObservableProperty]
-    private string _masterLabelPath = string.Empty;
+    public partial string MasterLabelPath { get; set; } = string.Empty;
 
 
     public ViewModel_Settings_Volvo_LabelPaths(
@@ -37,6 +34,7 @@ public partial class ViewModel_Settings_Volvo_LabelPaths : ViewModel_Shared_Base
             userLabelSettings ?? throw new ArgumentNullException(nameof(userLabelSettings));
         _labelViewLauncher =
             labelViewLauncher ?? throw new ArgumentNullException(nameof(labelViewLauncher));
+        StatusMessage = "Loading settings...";
         Title = "Volvo Label Paths";
         _ = LoadSettingsAsync();
     }

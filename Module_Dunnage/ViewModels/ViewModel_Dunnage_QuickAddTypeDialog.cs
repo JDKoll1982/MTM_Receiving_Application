@@ -18,28 +18,28 @@ namespace MTM_Receiving_Application.Module_Dunnage.ViewModels;
 public partial class ViewModel_Dunnage_QuickAddTypeDialog : ViewModel_Shared_Base
 {
     [ObservableProperty]
-    private string _dialogTitle = "Add New Non-Inventoried Type";
+    public partial string DialogTitle { get; set; } = "Add New Non-Inventoried Type";
 
     [ObservableProperty]
-    private string _dialogDescription = "Enter details for the new non-inventoried type.";
+    public partial string DialogDescription { get; set; } = "Enter details for the new non-inventoried type.";
 
     [ObservableProperty]
-    private string _primaryButtonText = "Add Type";
+    public partial string PrimaryButtonText { get; set; } = "Add Type";
 
     [ObservableProperty]
-    private string _typeName = string.Empty;
+    public partial string TypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _validationMessage = string.Empty;
+    public partial string ValidationMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private MaterialIconKind _selectedIconKind = MaterialIconKind.PackageVariantClosed;
+    public partial MaterialIconKind SelectedIconKind { get; set; } = MaterialIconKind.PackageVariantClosed;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSelectedImage))]
     [NotifyPropertyChangedFor(nameof(SelectedImageSource))]
     [NotifyPropertyChangedFor(nameof(SelectedImagePathForSave))]
-    private string? _selectedImagePath;
+    public partial string? SelectedImagePath { get; set; }
 
     private bool _isImageMode;
 
@@ -58,40 +58,40 @@ public partial class ViewModel_Dunnage_QuickAddTypeDialog : ViewModel_Shared_Bas
     }
 
     [ObservableProperty]
-    private ObservableCollection<Model_SpecItem> _specs = new();
+    public partial ObservableCollection<Model_SpecItem> Specs { get; set; } = new();
 
     [ObservableProperty]
-    private ObservableCollection<string> _currentChoices = new();
+    public partial ObservableCollection<string> CurrentChoices { get; set; } = new();
 
     [ObservableProperty]
-    private string _newSpecName = string.Empty;
+    public partial string NewSpecName { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowNumberOptions))]
     [NotifyPropertyChangedFor(nameof(ShowChoicesOptions))]
-    private string _newSpecType = "Text";
+    public partial string NewSpecType { get; set; } = "Text";
 
     [ObservableProperty]
-    private bool _newSpecRequired;
+    public partial bool NewSpecRequired { get; set; }
 
     [ObservableProperty]
-    private string _newSpecUnit = string.Empty;
+    public partial string NewSpecUnit { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private double _newSpecMinValue = double.NaN;
+    public partial double NewSpecMinValue { get; set; } = double.NaN;
 
     [ObservableProperty]
-    private double _newSpecMaxValue = double.NaN;
+    public partial double NewSpecMaxValue { get; set; } = double.NaN;
 
     [ObservableProperty]
-    private string _newSpecChoice = string.Empty;
+    public partial string NewSpecChoice { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _newSpecDefaultValue = string.Empty;
+    public partial string NewSpecDefaultValue { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSpecEditorError))]
-    private string _specEditorError = string.Empty;
+    public partial string SpecEditorError { get; set; } = string.Empty;
 
     public ViewModel_Dunnage_QuickAddTypeDialog(
         IService_ErrorHandler errorHandler,

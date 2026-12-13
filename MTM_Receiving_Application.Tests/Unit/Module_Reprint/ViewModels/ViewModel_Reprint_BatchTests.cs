@@ -243,7 +243,7 @@ public sealed class ViewModel_Reprint_BatchTests
         var handoff = Handoff();
         IReadOnlyList<string>? requested = null;
         var result = new Model_ReprintBatchResult();
-        result.AlreadyQueued.AddRange(["1", "2"]);
+        result.AlreadyQueued.AddRange((string[])["1", "2"]);
 
         var viewModel = CreateViewModel(
             handoff,
@@ -335,7 +335,7 @@ public sealed class ViewModel_Reprint_BatchTests
         var handoff = Handoff(affectedHistoryIds: ["1", "2", "3"], affectedLoadIds: ["L1", "L2", "L3"]);
         IReadOnlyList<string>? requested = null;
         var result = new Model_ReprintBatchResult();
-        result.Queued.AddRange(["1", "3"]);
+        result.Queued.AddRange((string[])["1", "3"]);
         result.Failed.Add("2");
 
         var viewModel = CreateViewModel(
@@ -550,7 +550,7 @@ public sealed class ViewModel_Reprint_BatchTests
         protected override string ModuleDisplayName => "Test";
 
         protected override IReadOnlyList<Model_ReprintSearchByOption> BuildSearchByOptions() =>
-            [
+            (Model_ReprintSearchByOption[])[
                 new() { Key = "part", Label = "Part Number" },
                 new() { Key = "heat", Label = "Heat / Lot" },
             ];

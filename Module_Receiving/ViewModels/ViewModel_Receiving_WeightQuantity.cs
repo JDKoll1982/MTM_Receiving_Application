@@ -23,13 +23,13 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
     private readonly IService_ReceivingSettings _receivingSettings;
 
     [ObservableProperty]
-    private ObservableCollection<Model_ReceivingLoad> _loads = new();
+    public partial ObservableCollection<Model_ReceivingLoad> Loads { get; set; } = new();
 
     [ObservableProperty]
-    private string _warningMessage = string.Empty;
+    public partial string WarningMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _hasWarning;
+    public partial bool HasWarning { get; set; }
 
     private string _currentTotal = string.Empty;
 
@@ -49,37 +49,37 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
     }
 
     [ObservableProperty]
-    private string _currentPartId = string.Empty;
+    public partial string CurrentPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _currentPartDescription = string.Empty;
+    public partial string CurrentPartDescription { get; set; } = string.Empty;
 
     /// <summary>
     /// PO number for the current guided entry, shown in the step card identity row.
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPoNumber))]
-    private string _currentPoNumber = string.Empty;
+    public partial string CurrentPoNumber { get; set; } = string.Empty;
 
     /// <summary>True when a PO number exists, which drives the PO segment's visibility.</summary>
     public bool HasPoNumber => !string.IsNullOrWhiteSpace(CurrentPoNumber);
 
     [ObservableProperty]
-    private int _currentNumberOfLoads;
+    public partial int CurrentNumberOfLoads { get; set; }
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
-    private string _weightQuantityHeaderText = "Weight/Quantity";
+    public partial string WeightQuantityHeaderText { get; set; } = "Weight/Quantity";
 
     [ObservableProperty]
-    private string _weightQuantityPlaceholderText = "Enter whole number";
+    public partial string WeightQuantityPlaceholderText { get; set; } = "Enter whole number";
 
     [ObservableProperty]
-    private string _weightQuantityAutoFillText = "Auto Fill";
+    public partial string WeightQuantityAutoFillText { get; set; } = "Auto Fill";
 
     // Accessibility Properties
     [ObservableProperty]
-    private string _weightQuantityAccessibilityName = "Weight Quantity";
+    public partial string WeightQuantityAccessibilityName { get; set; } = "Weight Quantity";
 
     public ViewModel_Receiving_WeightQuantity(
         IService_ReceivingWorkflow workflowService,
@@ -274,8 +274,7 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
     }
 
     partial void OnLoadsChanging(
-        ObservableCollection<Model_ReceivingLoad>? oldValue,
-        ObservableCollection<Model_ReceivingLoad> newValue
+        ObservableCollection<Model_ReceivingLoad> oldValue,        ObservableCollection<Model_ReceivingLoad> newValue
     )
     {
         if (oldValue is not null)

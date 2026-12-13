@@ -49,7 +49,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
         await viewModel.ViewPreferencesLoaded;
         viewModel.Parts.Should().BeEmpty();
 
-        liveEntries.Add(CreatePoEntry(workflow, [Part("TEST-A")]));
+        liveEntries.Add(CreatePoEntry(workflow, (Model_InforVisualPart[])[Part("TEST-A")]));
         viewModel.Refresh();
 
         viewModel.Parts.Select(part => part.PartID).Should().Equal("TEST-A");
@@ -116,7 +116,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
             out _,
             out _,
             parts:
-            [
+            (Model_InforVisualPart[])[
                 Part("MMFTEST001", new DateTime(2026, 1, 5)),
                 Part("MMFTEST002", new DateTime(2026, 3, 9)),
                 Part("MMFTEST003", new DateTime(2025, 12, 1)),
@@ -136,7 +136,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
             out _,
             out _,
             parts:
-            [
+            (Model_InforVisualPart[])[
                 Part("TEST-UNDATED"),
                 Part("MMFTEST001", new DateTime(2026, 1, 5)),
                 Part("MMFTEST002", new DateTime(2026, 2, 1)),
@@ -157,7 +157,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
             out _,
             out _,
             parts:
-            [
+            (Model_InforVisualPart[])[
                 Part("MMFTEST001", new DateTime(2026, 1, 5)),
                 Part("MMFTEST002", new DateTime(2026, 3, 9)),
             ]
@@ -175,7 +175,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
         var viewModel = CreateViewModel(
             out _,
             out _,
-            parts: [Part("TEST-C"), Part("TEST-A"), Part("TEST-B")]
+            parts: (Model_InforVisualPart[])[Part("TEST-C"), Part("TEST-A"), Part("TEST-B")]
         );
         await viewModel.ViewPreferencesLoaded;
 
@@ -193,7 +193,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
         var viewModel = CreateViewModel(
             out _,
             out _,
-            parts: [Part("TEST-STOCKED", onHand: 12.5m), Part("TEST-EMPTY")]
+            parts: (Model_InforVisualPart[])[Part("TEST-STOCKED", onHand: 12.5m), Part("TEST-EMPTY")]
         );
         await viewModel.ViewPreferencesLoaded;
 
@@ -211,7 +211,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
             out _,
             out _,
             parts:
-            [
+            (Model_InforVisualPart[])[
                 Part("TEST-HOLD", qualityHold: true),
                 Part("TEST-FREE"),
             ]
@@ -229,7 +229,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
         var viewModel = CreateViewModel(
             out _,
             out _,
-            parts: [Part("TEST-A", location: "002-A"), Part("TEST-B", location: "002-B")]
+            parts: (Model_InforVisualPart[])[Part("TEST-A", location: "002-A"), Part("TEST-B", location: "002-B")]
         );
         await viewModel.ViewPreferencesLoaded;
 
@@ -237,13 +237,13 @@ public sealed class ViewModel_Receiving_PartSelectionTests
 
         viewModel.Parts.Select(part => part.PartID).Should().Equal("TEST-B");
         viewModel.ActiveFilterCount.Should().Be(1);
-        viewModel.AvailableLocations.Should().Contain(["All locations", "002-A", "002-B"]);
+        viewModel.AvailableLocations.Should().Contain((string[])["All locations", "002-A", "002-B"]);
     }
 
     [Fact]
     public async Task ResetFilters_ShouldClearEveryFilter_AndKeepTheChosenSort()
     {
-        var viewModel = CreateViewModel(out _, out _, parts: [Part("TEST-A", onHand: 5m)]);
+        var viewModel = CreateViewModel(out _, out _, parts: (Model_InforVisualPart[])[Part("TEST-A", onHand: 5m)]);
         await viewModel.ViewPreferencesLoaded;
         viewModel.SortBy(ReceivingPartSortKeys.PartId, ascending: true);
         viewModel.OnHandOnly = true;
@@ -260,7 +260,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     [Fact]
     public async Task EmptyStateText_ShouldBlameTheFilters_WhenOnlyFiltersHideEveryPart()
     {
-        var viewModel = CreateViewModel(out _, out _, parts: [Part("TEST-A")]);
+        var viewModel = CreateViewModel(out _, out _, parts: (Model_InforVisualPart[])[Part("TEST-A")]);
         await viewModel.ViewPreferencesLoaded;
 
         viewModel.OnHandOnly = true;
@@ -275,7 +275,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     public async Task FilterChange_ShouldSaveTheFilter_ForTheUser()
     {
         var saved = new TaskCompletionSource<string>();
-        var viewModel = CreateViewModel(out _, out var settings, parts: [Part("TEST-A", onHand: 3m)]);
+        var viewModel = CreateViewModel(out _, out var settings, parts: (Model_InforVisualPart[])[Part("TEST-A", onHand: 3m)]);
         settings
             .Setup(service =>
                 service.SaveStringAsync(
@@ -299,7 +299,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
         var viewModel = CreateViewModel(
             out _,
             out var settings,
-            parts: [Part("TEST-A", location: "002-A"), Part("TEST-B", location: "002-B")],
+            parts: (Model_InforVisualPart[])[Part("TEST-A", location: "002-A"), Part("TEST-B", location: "002-B")],
             storedSettings: new Dictionary<string, string>
             {
                 [ReceivingSettingsKeys.UiText.PartSelectionSortColumn] =
@@ -330,7 +330,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     [Fact]
     public async Task SelectPartAndAdvance_ShouldMoveTheWalkOn_WhenAPartIsChosen()
     {
-        var viewModel = CreateViewModel(out var workflow, out _, parts: [Part("TEST-A")]);
+        var viewModel = CreateViewModel(out var workflow, out _, parts: (Model_InforVisualPart[])[Part("TEST-A")]);
         await viewModel.ViewPreferencesLoaded;
         workflow
             .Setup(service => service.AdvanceToNextStepAsync())
@@ -345,7 +345,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
     [Fact]
     public async Task SelectPartAndAdvance_ShouldDoNothing_WhenNoRowIsChosen()
     {
-        var viewModel = CreateViewModel(out var workflow, out _, parts: [Part("TEST-A")]);
+        var viewModel = CreateViewModel(out var workflow, out _, parts: (Model_InforVisualPart[])[Part("TEST-A")]);
         await viewModel.ViewPreferencesLoaded;
 
         await viewModel.SelectPartAndAdvanceCommand.ExecuteAsync(null);
@@ -361,7 +361,7 @@ public sealed class ViewModel_Receiving_PartSelectionTests
         var viewModel = CreateViewModel(
             out var workflow,
             out _,
-            parts: [Part("MMFSR0001", qualityHold: true)],
+            parts: (Model_InforVisualPart[])[Part("MMFSR0001", qualityHold: true)],
             declineQualityHold: true
         );
         await viewModel.ViewPreferencesLoaded;
@@ -437,8 +437,8 @@ public sealed class ViewModel_Receiving_PartSelectionTests
                 .Setup(service => service.GetViewModels<ViewModel_Receiving_POEntry>())
                 .Returns(
                     parts is null
-                        ? []
-                        : [CreatePoEntry(workflow, parts, declineQualityHold)]
+                        ? (ViewModel_Receiving_POEntry[])[]
+                        : (ViewModel_Receiving_POEntry[])[CreatePoEntry(workflow, parts, declineQualityHold)]
                 );
         }
 

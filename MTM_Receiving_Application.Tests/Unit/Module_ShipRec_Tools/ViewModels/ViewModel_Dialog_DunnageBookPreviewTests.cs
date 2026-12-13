@@ -154,9 +154,9 @@ public sealed class ViewModel_Dialog_DunnageBookPreviewTests
 
     private static Model_PrintDocument Build(Model_Tool_DunnageBook_Config config) =>
         Helper_Tool_DunnageBookPrintDocument.Create(
-            [
-                ("Steel Coil", [Entry("TEST-COIL-1"), Entry("TEST-COIL-2")]),
-                ("Nesting", [Entry("TEST-NEST-1")]),
+            ((string TypeName, IReadOnlyList<Model_Tool_DunnageBook_Entry> Entries)[])[
+                ("Steel Coil", (Model_Tool_DunnageBook_Entry[])[Entry("TEST-COIL-1"), Entry("TEST-COIL-2")]),
+                ("Nesting", (Model_Tool_DunnageBook_Entry[])[Entry("TEST-NEST-1")]),
             ],
             config,
             logo: null,

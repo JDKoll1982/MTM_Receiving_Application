@@ -19,16 +19,16 @@ public partial class ViewModel_Shared_SharedTerminalLogin : ViewModel_Shared_Bas
     // ====================================================================
 
     [ObservableProperty]
-    private string _username = string.Empty;
+    public partial string Username { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _pin = string.Empty;
+    public partial string Pin { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _attemptCount = 0;
+    public partial int AttemptCount { get; set; } = 0;
 
     [ObservableProperty]
-    private string _errorMessage = string.Empty;
+    public partial string ErrorMessage { get; set; } = string.Empty;
 
     /// <summary>
     /// Indicates if the user was locked out after 3 failed attempts

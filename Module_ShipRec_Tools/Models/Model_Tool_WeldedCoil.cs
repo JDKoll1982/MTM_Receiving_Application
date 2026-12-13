@@ -10,15 +10,15 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 public partial class Model_Tool_WeldedCoil : ObservableObject
 {
     [ObservableProperty]
-    private int _id;
+    public partial int Id { get; set; }
 
     [ObservableProperty]
-    private string _partId = string.Empty;
+    public partial string PartId { get; set; } = string.Empty;
 
     /// <summary>
     /// Retained so the table mapping stays complete. The tool no longer deactivates
     /// rows, so this value is never surfaced or changed by the UI.
     /// </summary>
     [ObservableProperty]
-    private bool _isActive;
+    public partial bool IsActive { get; set; }
 }

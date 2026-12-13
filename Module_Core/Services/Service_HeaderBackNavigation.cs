@@ -13,10 +13,10 @@ public partial class Service_HeaderBackNavigation : ObservableObject, IService_H
     private Func<Task>? _backAction;
 
     [ObservableProperty]
-    private bool _isBackButtonVisible;
+    public partial bool IsBackButtonVisible { get; set; }
 
     [ObservableProperty]
-    private string _backButtonToolTip = "Back";
+    public partial string BackButtonToolTip { get; set; } = "Back";
 
     public void RegisterBackAction(Func<Task> action, string toolTip = "Back")
     {

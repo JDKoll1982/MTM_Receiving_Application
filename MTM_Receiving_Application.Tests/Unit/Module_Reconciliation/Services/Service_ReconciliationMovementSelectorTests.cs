@@ -34,7 +34,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [reachable, unrelated]
+            (Model_ReconciliationMovement[])[reachable, unrelated]
         );
 
         selected.Should().ContainSingle().Which.Should().BeSameAs(reachable);
@@ -56,7 +56,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [byPurchaseOrder]
+            (Model_ReconciliationMovement[])[byPurchaseOrder]
         );
 
         selected.Should().ContainSingle().Which.Should().BeSameAs(byPurchaseOrder);
@@ -72,7 +72,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [thirdLeg, secondLeg, firstLeg]
+            (Model_ReconciliationMovement[])[thirdLeg, secondLeg, firstLeg]
         );
 
         selected.Should().HaveCount(3);
@@ -87,7 +87,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [sameLocation]
+            (Model_ReconciliationMovement[])[sameLocation]
         );
 
         selected.Should().BeEmpty();
@@ -116,7 +116,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [later, earlier]
+            (Model_ReconciliationMovement[])[later, earlier]
         );
 
         selected.Should().ContainInOrder(earlier, later);
@@ -138,7 +138,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [arrived]
+            (Model_ReconciliationMovement[])[arrived]
         );
 
         selected.Should().ContainSingle().Which.Should().BeSameAs(arrived);
@@ -169,7 +169,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [secondLeg, firstLeg]
+            (Model_ReconciliationMovement[])[secondLeg, firstLeg]
         );
 
         selected.Should().HaveCount(2);
@@ -204,7 +204,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [delivery, unrelatedInflow]
+            (Model_ReconciliationMovement[])[delivery, unrelatedInflow]
         );
 
         selected.Should().ContainSingle().Which.Should().BeSameAs(delivery);
@@ -226,7 +226,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [unrelated]
+            (Model_ReconciliationMovement[])[unrelated]
         );
 
         selected.Should().BeEmpty();
@@ -250,7 +250,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [earlierByAnotherUser]
+            (Model_ReconciliationMovement[])[earlierByAnotherUser]
         );
 
         selected.Should().BeEmpty();
@@ -274,7 +274,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [afterReceipt]
+            (Model_ReconciliationMovement[])[afterReceipt]
         );
 
         selected.Should().ContainSingle().Which.Should().BeSameAs(afterReceipt);
@@ -291,7 +291,7 @@ public sealed class Service_ReconciliationMovementSelectorTests
 
         IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
             group,
-            [dateOnly]
+            (Model_ReconciliationMovement[])[dateOnly]
         );
 
         selected.Should().ContainSingle().Which.Should().BeSameAs(dateOnly);

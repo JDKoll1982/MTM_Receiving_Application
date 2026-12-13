@@ -378,7 +378,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             printPreviewLauncher: launcher,
             weldedPartsLoader: () =>
                 Task.FromResult<IReadOnlySet<string>?>(
-                    new HashSet<string>(["test-mmc0000887"], StringComparer.OrdinalIgnoreCase)
+                    new HashSet<string>((string[])["test-mmc0000887"], StringComparer.OrdinalIgnoreCase)
                 )
         );
 

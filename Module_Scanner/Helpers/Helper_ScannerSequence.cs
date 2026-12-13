@@ -21,7 +21,7 @@ public static class Helper_ScannerSequence
 		ArgumentNullException.ThrowIfNull(item);
 
 		return
-		[
+		(string[])[
 			item.PayloadPartId,
 			item.PayloadQuantity,
 			item.PayloadFromWarehouse,
@@ -43,7 +43,7 @@ public static class Helper_ScannerSequence
 		ArgumentNullException.ThrowIfNull(item);
 
 		return
-		[
+		((string Value, int TabsAfter)[])[
 			(item.PayloadPartId, 1),
 			(item.PayloadQuantity, 2),
 			(item.PayloadFromWarehouse, 1),

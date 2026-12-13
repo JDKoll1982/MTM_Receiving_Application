@@ -74,13 +74,13 @@ public sealed partial class ShippedSchemaDriftGuardTests
         var sqlRoot = StoredProcedureRepository.ResolveSqlRoot();
         if (sqlRoot is null)
         {
-            return [];
+            return (string[])[];
         }
 
         var directory = Path.Combine(sqlRoot, folder);
         if (!Directory.Exists(directory))
         {
-            return [];
+            return (string[])[];
         }
 
         return Directory

@@ -70,42 +70,42 @@ public partial class ViewModel_Dunnage_QuantityEntry : ViewModel_Shared_Base, IR
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsValid))]
-    private int _numberOfLoads = 1;
+    public partial int NumberOfLoads { get; set; } = 1;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsValid))]
-    private int _quantity = 1;
+    public partial int Quantity { get; set; } = 1;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsValid))]
-    private ObservableCollection<Model_DunnageLoad> _loads = new();
+    public partial ObservableCollection<Model_DunnageLoad> Loads { get; set; } = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsValid))]
-    private string _validationMessage = string.Empty;
+    public partial string ValidationMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _currentTypeName = string.Empty;
+    public partial string CurrentTypeName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _currentPartId = string.Empty;
+    public partial string CurrentPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHomeLocationDisplay))]
-    private string _currentHomeLocation = string.Empty;
+    public partial string CurrentHomeLocation { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _currentQuantityType = "Quantity";
+    public partial string CurrentQuantityType { get; set; } = "Quantity";
 
     [ObservableProperty]
-    private int _currentLoadCount;
+    public partial int CurrentLoadCount { get; set; }
 
     [ObservableProperty]
-    private string _currentTotal = "0";
+    public partial string CurrentTotal { get; set; } = "0";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCurrentVisual))]
-    private ImageSource? _currentVisualSource;
+    public partial ImageSource? CurrentVisualSource { get; set; }
 
     /// <summary>
     /// Gets a value indicating whether the part or type carries an image to show in the summary card.

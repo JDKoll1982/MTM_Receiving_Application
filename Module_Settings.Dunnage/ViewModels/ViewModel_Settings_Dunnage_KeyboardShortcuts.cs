@@ -24,28 +24,28 @@ public sealed partial class ViewModel_Settings_Dunnage_KeyboardShortcuts : ViewM
     private bool _isPersistingToggle;
 
     [ObservableProperty]
-    private Model_KeyboardShortcutBinding _clearLabelDataShortcut = new();
+    public partial Model_KeyboardShortcutBinding ClearLabelDataShortcut { get; set; } = new();
 
     [ObservableProperty]
-    private Model_KeyboardShortcutBinding _nextStepShortcut = new();
+    public partial Model_KeyboardShortcutBinding NextStepShortcut { get; set; } = new();
 
     [ObservableProperty]
-    private Model_KeyboardShortcutBinding _backStepShortcut = new();
+    public partial Model_KeyboardShortcutBinding BackStepShortcut { get; set; } = new();
 
     [ObservableProperty]
-    private Model_KeyboardShortcutBinding _helpShortcut = new();
+    public partial Model_KeyboardShortcutBinding HelpShortcut { get; set; } = new();
 
     [ObservableProperty]
-    private bool _isToggleSimpleNavigationEnabled = true;
+    public partial bool IsToggleSimpleNavigationEnabled { get; set; } = true;
 
     [ObservableProperty]
-    private string _nextStepCurrentShortcutText = string.Empty;
+    public partial string NextStepCurrentShortcutText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _backStepCurrentShortcutText = string.Empty;
+    public partial string BackStepCurrentShortcutText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _simpleNavigationNoteText = string.Empty;
+    public partial string SimpleNavigationNoteText { get; set; } = string.Empty;
 
     public ViewModel_Settings_Dunnage_KeyboardShortcuts(
         IService_DunnageShortcuts dunnageShortcuts,
@@ -65,16 +65,14 @@ public sealed partial class ViewModel_Settings_Dunnage_KeyboardShortcuts : ViewM
         Helper_Settings_KeyboardShortcutOptions.CommonKeys;
 
     partial void OnClearLabelDataShortcutChanged(
-        Model_KeyboardShortcutBinding? oldValue,
-        Model_KeyboardShortcutBinding newValue
+        Model_KeyboardShortcutBinding oldValue,        Model_KeyboardShortcutBinding newValue
     )
     {
         ReplaceBindingSubscription(oldValue, newValue);
     }
 
     partial void OnNextStepShortcutChanged(
-        Model_KeyboardShortcutBinding? oldValue,
-        Model_KeyboardShortcutBinding newValue
+        Model_KeyboardShortcutBinding oldValue,        Model_KeyboardShortcutBinding newValue
     )
     {
         ReplaceBindingSubscription(oldValue, newValue);
@@ -82,8 +80,7 @@ public sealed partial class ViewModel_Settings_Dunnage_KeyboardShortcuts : ViewM
     }
 
     partial void OnBackStepShortcutChanged(
-        Model_KeyboardShortcutBinding? oldValue,
-        Model_KeyboardShortcutBinding newValue
+        Model_KeyboardShortcutBinding oldValue,        Model_KeyboardShortcutBinding newValue
     )
     {
         ReplaceBindingSubscription(oldValue, newValue);
@@ -91,8 +88,7 @@ public sealed partial class ViewModel_Settings_Dunnage_KeyboardShortcuts : ViewM
     }
 
     partial void OnHelpShortcutChanged(
-        Model_KeyboardShortcutBinding? oldValue,
-        Model_KeyboardShortcutBinding newValue
+        Model_KeyboardShortcutBinding oldValue,        Model_KeyboardShortcutBinding newValue
     )
     {
         ReplaceBindingSubscription(oldValue, newValue);

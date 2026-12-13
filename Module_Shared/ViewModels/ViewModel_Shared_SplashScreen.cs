@@ -12,10 +12,10 @@ namespace MTM_Receiving_Application.Module_Shared.ViewModels;
 public partial class ViewModel_Shared_SplashScreen : ViewModel_Shared_Base
 {
     [ObservableProperty]
-    private double _progressPercentage;
+    public partial double ProgressPercentage { get; set; }
 
     [ObservableProperty]
-    private bool _isIndeterminate = false;
+    public partial bool IsIndeterminate { get; set; } = false;
 
     /// <summary>
     /// How far through the current step this is, from 0 to 100. The main bar keeps showing the whole
@@ -23,15 +23,15 @@ public partial class ViewModel_Shared_SplashScreen : ViewModel_Shared_Base
     /// is not one unchanging message.
     /// </summary>
     [ObservableProperty]
-    private double _stepProgressPercentage;
+    public partial double StepProgressPercentage { get; set; }
 
     /// <summary>What the current step is doing right now, e.g. "Saving your settings (12 of 49)".</summary>
     [ObservableProperty]
-    private string _stepStatusMessage = string.Empty;
+    public partial string StepStatusMessage { get; set; } = string.Empty;
 
     /// <summary>Whether a step is running, which is when the second bar is shown at all.</summary>
     [ObservableProperty]
-    private bool _isStepVisible;
+    public partial bool IsStepVisible { get; set; }
 
     public string AppVersion { get; }
 

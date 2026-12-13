@@ -57,7 +57,7 @@ public sealed class Helper_DunnageLabelContentTests
     {
         var load = Load();
         load.UdcFields =
-        [
+        (Model_CustomFieldDefinition[])[
             new Model_CustomFieldDefinition { DisplayOrder = 2, FieldName = "TEST-FIELD" },
         ];
         load.Udc2 = "TEST-VALUE";
@@ -73,7 +73,7 @@ public sealed class Helper_DunnageLabelContentTests
     [Fact]
     public void BuildAll_ShouldNumberTheTags_WhenSeveralLoadsArePrintedTogether()
     {
-        var contents = Helper_DunnageLabelContent.BuildAll([Load(), Load(), Load()]);
+        var contents = Helper_DunnageLabelContent.BuildAll((Model_DunnageLoad[])[Load(), Load(), Load()]);
 
         contents.Should().HaveCount(3);
         contents[0].LabelSequence.Should().Be(1);

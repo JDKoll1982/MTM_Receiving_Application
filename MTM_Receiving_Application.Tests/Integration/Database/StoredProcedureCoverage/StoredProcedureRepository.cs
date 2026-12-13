@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using MTM_Database_Deployment.Models;
 using MTM_Database_Deployment.Services;
@@ -51,7 +51,7 @@ internal static partial class StoredProcedureRepository
     public static IReadOnlyList<Model_SqlObject> LoadSqlObjects()
     {
         var sqlRoot = ResolveSqlRoot();
-        return sqlRoot is null ? [] : new Service_ObjectCatalog(sqlRoot).LoadObjects();
+        return sqlRoot is null ? (Model_SqlObject[])[] : new Service_ObjectCatalog(sqlRoot).LoadObjects();
     }
 
     /// <summary>
@@ -87,13 +87,13 @@ internal static partial class StoredProcedureRepository
         var root = ResolveRepositoryRoot();
         if (root is null)
         {
-            return [];
+            return (string[])[];
         }
 
         var testProject = Path.Combine(root, "MTM_Receiving_Application.Tests");
         if (!Directory.Exists(testProject))
         {
-            return [];
+            return (string[])[];
         }
 
         return Directory

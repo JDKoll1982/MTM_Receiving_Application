@@ -194,7 +194,7 @@ public sealed class Service_SettingsCoreFacadeSeedTests
         registry
             .Setup(x => x.GetAll())
             .Returns(
-                [
+                (Model_SettingsDefinition[])[
                     Define("TEST", "TEST.System.A", Enum_SettingsScope.System),
                     Define("TEST", "TEST.System.B", Enum_SettingsScope.System),
                 ]

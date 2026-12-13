@@ -38,7 +38,7 @@ public sealed class Service_SharedLookupWorkflow : IService_SharedLookupWorkflow
                 wasFormatted: false,
                 hasExactMatch: false,
                 usedFuzzyFallback: false,
-                fuzzyCandidates: [],
+                fuzzyCandidates: (Model_FuzzySearchResult[])[],
                 message: $"No shared lookup strategy is registered for {request.LookupType}."
             );
         }
@@ -53,7 +53,7 @@ public sealed class Service_SharedLookupWorkflow : IService_SharedLookupWorkflow
                 wasFormatted: false,
                 hasExactMatch: false,
                 usedFuzzyFallback: false,
-                fuzzyCandidates: [],
+                fuzzyCandidates: (Model_FuzzySearchResult[])[],
                 message: validation.ErrorMessage
             );
         }
@@ -76,7 +76,7 @@ public sealed class Service_SharedLookupWorkflow : IService_SharedLookupWorkflow
                 formatting.WasFormatted,
                 hasExactMatch: false,
                 usedFuzzyFallback: false,
-                fuzzyCandidates: [],
+                fuzzyCandidates: (Model_FuzzySearchResult[])[],
                 message: exactMatchResult.ErrorMessage
             );
         }
@@ -106,7 +106,7 @@ public sealed class Service_SharedLookupWorkflow : IService_SharedLookupWorkflow
                 HasExactMatch = true,
                 UsedFuzzyFallback = false,
                 Message = "Exact match found.",
-                FuzzyCandidates = [],
+                FuzzyCandidates = (Model_FuzzySearchResult[])[],
             };
         }
 
@@ -120,7 +120,7 @@ public sealed class Service_SharedLookupWorkflow : IService_SharedLookupWorkflow
                 formatting.WasFormatted,
                 hasExactMatch: false,
                 usedFuzzyFallback: false,
-                fuzzyCandidates: [],
+                fuzzyCandidates: (Model_FuzzySearchResult[])[],
                 message: fuzzyResult.ErrorMessage
             );
         }
@@ -135,7 +135,7 @@ public sealed class Service_SharedLookupWorkflow : IService_SharedLookupWorkflow
                 formatting.WasFormatted,
                 hasExactMatch: false,
                 usedFuzzyFallback: false,
-                fuzzyCandidates: [],
+                fuzzyCandidates: (Model_FuzzySearchResult[])[],
                 message: "No fuzzy matches were found."
             );
         }

@@ -14,44 +14,44 @@ public partial class Model_ReprintSelectableRow : ObservableObject
     private static readonly SolidColorBrush s_alreadyQueuedBackground = new(Microsoft.UI.Colors.LightCoral);
 
     [ObservableProperty]
-    private bool _isSelected;
+    public partial bool IsSelected { get; set; }
 
     [ObservableProperty]
-    private bool _showDateColumn = true;
+    public partial bool ShowDateColumn { get; set; } = true;
 
     [ObservableProperty]
-    private bool _showPartColumn = true;
+    public partial bool ShowPartColumn { get; set; } = true;
 
     [ObservableProperty]
-    private bool _showQtyColumn = true;
+    public partial bool ShowQtyColumn { get; set; } = true;
 
     [ObservableProperty]
-    private bool _showReferenceColumn = true;
+    public partial bool ShowReferenceColumn { get; set; } = true;
 
     /// <summary>
     /// Location is visible by default, because "which skid was in V-F0-07" is the question asked
     /// after the fact.
     /// </summary>
     [ObservableProperty]
-    private bool _showLocationColumn = true;
+    public partial bool ShowLocationColumn { get; set; } = true;
 
     /// <summary>Heat/Lot is hidden by default and available from the column chooser.</summary>
     [ObservableProperty]
-    private bool _showHeatLotColumn;
+    public partial bool ShowHeatLotColumn { get; set; }
 
     /// <summary>
     /// Who queued an already-queued row and when, in the operator's words, or empty when the row is
     /// not queued. Composed by the view model so the text comes from settings.
     /// </summary>
     [ObservableProperty]
-    private string _queuedDetailText = string.Empty;
+    public partial string QueuedDetailText { get; set; } = string.Empty;
 
     /// <summary>
     /// True when this row's queue record belongs to the batch driving the page, which is what
     /// distinguishes it from a row queued by an earlier run (FR-052).
     /// </summary>
     [ObservableProperty]
-    private bool _isQueuedByCurrentBatch;
+    public partial bool IsQueuedByCurrentBatch { get; set; }
 
     public Model_ReprintSelectableRow(Model_ReprintHistoryRow row)
     {

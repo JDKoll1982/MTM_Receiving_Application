@@ -29,7 +29,7 @@ public sealed class Helper_ReceivingLabelContentTests
     [Fact]
     public void Build_ShouldRoundTheQuantity_WhenTheLoadCarriesAFraction()
     {
-        var tags = Helper_ReceivingLabelContent.Build([CreateLoad("961614", 2400.5m)]);
+        var tags = Helper_ReceivingLabelContent.Build((Model_ReceivingLoad[])[CreateLoad("961614", 2400.5m)]);
 
         tags[0].Quantity.Should().Be(2401);
     }
@@ -40,7 +40,7 @@ public sealed class Helper_ReceivingLabelContentTests
         var load = CreateLoad("961614", 2400m);
         load.ReceivedDate = new DateTime(2026, 12, 8, 8, 15, 0);
 
-        var tags = Helper_ReceivingLabelContent.Build([load]);
+        var tags = Helper_ReceivingLabelContent.Build((Model_ReceivingLoad[])[load]);
 
         tags[0].TransactionDate.Should().Be(new DateTime(2026, 12, 8));
     }
@@ -51,7 +51,7 @@ public sealed class Helper_ReceivingLabelContentTests
         var load = CreateLoad("961614", 2400m);
         load.InitialLocation = "   ";
 
-        var tags = Helper_ReceivingLabelContent.Build([load]);
+        var tags = Helper_ReceivingLabelContent.Build((Model_ReceivingLoad[])[load]);
 
         tags[0].InitialLocation.Should().Be("Nothing Entered");
     }
@@ -68,7 +68,7 @@ public sealed class Helper_ReceivingLabelContentTests
         load.PackagesPerLoad = 2;
         load.PackageTypeName = "Boxes";
 
-        var tags = Helper_ReceivingLabelContent.Build([load]);
+        var tags = Helper_ReceivingLabelContent.Build((Model_ReceivingLoad[])[load]);
 
         tags[0].PartId.Should().Be("961614");
         tags[0].PartDescription.Should().Be("Nut, Weld M8");
@@ -88,7 +88,7 @@ public sealed class Helper_ReceivingLabelContentTests
         load.HeatShapeCode = "⭕";
         load.HeatColorCode = "BLUE";
 
-        var tags = Helper_ReceivingLabelContent.Build([load]);
+        var tags = Helper_ReceivingLabelContent.Build((Model_ReceivingLoad[])[load]);
 
         tags[0].HasLotMark.Should().BeTrue();
         tags[0].LotMarkGlyph.Should().Be("⭕");
@@ -99,7 +99,7 @@ public sealed class Helper_ReceivingLabelContentTests
     [Fact]
     public void Build_ShouldLeaveTheTagUnmarked_WhenThePartIsNotOnTheLotMarkingList()
     {
-        var tags = Helper_ReceivingLabelContent.Build([CreateLoad("TEST-961614", 2400m)]);
+        var tags = Helper_ReceivingLabelContent.Build((Model_ReceivingLoad[])[CreateLoad("TEST-961614", 2400m)]);
 
         tags[0].HasLotMark.Should().BeFalse();
         tags[0].LotMarkCaption.Should().BeEmpty();
@@ -115,7 +115,7 @@ public sealed class Helper_ReceivingLabelContentTests
         load.HeatShapeCode = "⭕";
         load.HeatColorCode = "BLUE";
 
-        var tags = Helper_ReceivingLabelContent.Build([load]);
+        var tags = Helper_ReceivingLabelContent.Build((Model_ReceivingLoad[])[load]);
 
         var marked = tags.Should().ContainSingle().Subject;
         marked.HasLotMark.Should().BeTrue();
@@ -136,8 +136,8 @@ public sealed class Helper_ReceivingLabelContentTests
         load.HeatColorCode = "PURPLE";
 
         var tags = Helper_ReceivingLabelContent.Build(
-            [load],
-            new HashSet<string>(["TEST-OTHER-PART"], StringComparer.OrdinalIgnoreCase)
+            (Model_ReceivingLoad[])[load],
+            new HashSet<string>((string[])["TEST-OTHER-PART"], StringComparer.OrdinalIgnoreCase)
         );
 
         tags[0].HasLotMark.Should().BeFalse();
@@ -154,8 +154,8 @@ public sealed class Helper_ReceivingLabelContentTests
         load.HeatColorCode = "PURPLE";
 
         var tags = Helper_ReceivingLabelContent.Build(
-            [load],
-            new HashSet<string>(["test-mmc0000651"], StringComparer.OrdinalIgnoreCase)
+            (Model_ReceivingLoad[])[load],
+            new HashSet<string>((string[])["test-mmc0000651"], StringComparer.OrdinalIgnoreCase)
         );
 
         tags[0].HasLotMark.Should().BeTrue("the list is matched without regard to case");
@@ -174,8 +174,8 @@ public sealed class Helper_ReceivingLabelContentTests
     public void Build_ShouldAskForAWeld_WhenThePartIsOnTheWeldedCoilList()
     {
         var tags = Helper_ReceivingLabelContent.Build(
-            [CreateLoad("TEST-MMC0000887", 1200m)],
-            weldedParts: new HashSet<string>(["test-mmc0000887"], StringComparer.OrdinalIgnoreCase)
+            (Model_ReceivingLoad[])[CreateLoad("TEST-MMC0000887", 1200m)],
+            weldedParts: new HashSet<string>((string[])["test-mmc0000887"], StringComparer.OrdinalIgnoreCase)
         );
 
         tags[0].RequiresWeld.Should().BeTrue("the list is matched without regard to case");
@@ -185,8 +185,8 @@ public sealed class Helper_ReceivingLabelContentTests
     public void Build_ShouldPrintTheCompanyLogo_WhenThePartIsNotOnTheWeldedCoilList()
     {
         var tags = Helper_ReceivingLabelContent.Build(
-            [CreateLoad("TEST-MMC0000887", 1200m)],
-            weldedParts: new HashSet<string>(["TEST-OTHER-PART"], StringComparer.OrdinalIgnoreCase)
+            (Model_ReceivingLoad[])[CreateLoad("TEST-MMC0000887", 1200m)],
+            weldedParts: new HashSet<string>((string[])["TEST-OTHER-PART"], StringComparer.OrdinalIgnoreCase)
         );
 
         tags[0].RequiresWeld.Should().BeFalse();
@@ -195,7 +195,7 @@ public sealed class Helper_ReceivingLabelContentTests
     [Fact]
     public void Build_ShouldPrintTheCompanyLogo_WhenTheWeldedCoilListCouldNotBeRead()
     {
-        var tags = Helper_ReceivingLabelContent.Build([CreateLoad("TEST-MMC0000887", 1200m)]);
+        var tags = Helper_ReceivingLabelContent.Build((Model_ReceivingLoad[])[CreateLoad("TEST-MMC0000887", 1200m)]);
 
         tags[0].RequiresWeld.Should().BeFalse(
             "the weld graphic is a manufacturing instruction, so only a listed part claims one"

@@ -34,7 +34,7 @@ public sealed class Service_ReportingPdfTests : IDisposable
         var filePath = Path.Combine(_workingDirectory, "report.pdf");
 
         var result = await service.CreateReportPdfAsync(
-            [CreateReceivingCard()],
+            (Model_ReportingPreviewModuleCard[])[CreateReceivingCard()],
             "End of Day Report for 11/24/2026",
             new DateTime(2026, 11, 24, 8, 30, 0),
             "jkoll",
@@ -58,7 +58,7 @@ public sealed class Service_ReportingPdfTests : IDisposable
         var filePath = Path.Combine(_workingDirectory, "dunnage-report.pdf");
 
         var result = await service.CreateReportPdfAsync(
-            [CreateDunnageCard(imagePath)],
+            (Model_ReportingPreviewModuleCard[])[CreateDunnageCard(imagePath)],
             "End of Day Report for 11/24/2026",
             new DateTime(2026, 11, 24, 8, 30, 0),
             "jkoll",
@@ -75,7 +75,7 @@ public sealed class Service_ReportingPdfTests : IDisposable
         var service = new Service_ReportingPdf(new Mock<IService_LoggingUtility>().Object);
 
         var result = await service.CreateReportPdfAsync(
-            [CreateReceivingCard()],
+            (Model_ReportingPreviewModuleCard[])[CreateReceivingCard()],
             "End of Day Report",
             DateTime.Now,
             "jkoll",

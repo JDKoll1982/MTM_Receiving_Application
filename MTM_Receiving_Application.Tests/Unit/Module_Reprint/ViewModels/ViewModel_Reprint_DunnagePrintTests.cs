@@ -128,7 +128,7 @@ public sealed class ViewModel_Reprint_DunnagePrintTests
 
         printed.Should().NotBeNull();
         printed!.Should().HaveCount(2);
-        printed.Select(tag => tag.LabelSequence).Should().BeEquivalentTo([1, 2]);
+        printed.Select(tag => tag.LabelSequence).Should().BeEquivalentTo((int[])[1, 2]);
         printed.Select(tag => tag.LabelTotal).Should().OnlyContain(total => total == 2);
     }
 

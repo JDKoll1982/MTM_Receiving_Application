@@ -14,13 +14,13 @@ public abstract partial class ViewModel_Tool_Base : ViewModel_Shared_Base
     /// Display name for the tool, shown in headers when the tool is active.
     /// </summary>
     [ObservableProperty]
-    private string _toolTitle = string.Empty;
+    public partial string ToolTitle { get; set; } = string.Empty;
 
     /// <summary>
     /// Short description visible in the active tool's header area.
     /// </summary>
     [ObservableProperty]
-    private string _toolDescription = string.Empty;
+    public partial string ToolDescription { get; set; } = string.Empty;
 
     protected ViewModel_Tool_Base(
         IService_ErrorHandler errorHandler,

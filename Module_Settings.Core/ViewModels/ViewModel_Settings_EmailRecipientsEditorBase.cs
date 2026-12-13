@@ -21,25 +21,25 @@ public abstract partial class ViewModel_Settings_EmailRecipientsEditorBase : Vie
     private bool _isEmailCustomized;
 
     [ObservableProperty]
-    private ObservableCollection<Model_EmailRecipientSetting> _toRecipients = [];
+    public partial ObservableCollection<Model_EmailRecipientSetting> ToRecipients { get; set; } = [];
 
     [ObservableProperty]
-    private ObservableCollection<Model_EmailRecipientSetting> _ccRecipients = [];
+    public partial ObservableCollection<Model_EmailRecipientSetting> CcRecipients { get; set; } = [];
 
     [ObservableProperty]
-    private int _editingRecipientId;
+    public partial int EditingRecipientId { get; set; }
 
     [ObservableProperty]
-    private string _firstName = string.Empty;
+    public partial string FirstName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _lastName = string.Empty;
+    public partial string LastName { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _email = string.Empty;
+    public partial string Email { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _recipientType = "To";
+    public partial string RecipientType { get; set; } = "To";
 
     protected ViewModel_Settings_EmailRecipientsEditorBase(
         IService_EmailRecipientSettingsOperations recipientSettingsService,
@@ -56,7 +56,7 @@ public abstract partial class ViewModel_Settings_EmailRecipientsEditorBase : Vie
         _ = LoadRecipientsAsync();
     }
 
-    public IReadOnlyList<string> RecipientTypeOptions { get; } = ["To", "CC"];
+    public IReadOnlyList<string> RecipientTypeOptions { get; } = (string[])["To", "CC"];
 
     public bool HasRecipients => ToRecipients.Count > 0 || CcRecipients.Count > 0;
 

@@ -13,43 +13,43 @@ public sealed partial class Model_ReconciliationFinding : ObservableObject
 {
     /// <summary>Exactly one outcome (FR-032).</summary>
     [ObservableProperty]
-    private Enum_ReconciliationOutcome _outcome;
+    public partial Enum_ReconciliationOutcome Outcome { get; set; }
 
     /// <summary>The location the module proposes, or empty when nothing is proposed.</summary>
     [ObservableProperty]
-    private string _proposedLocation;
+    public partial string ProposedLocation { get; set; }
 
     /// <summary>Whether the proposed destination was derived or typed by an operator.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DestinationSourceText))]
-    private Enum_ReconciliationDestinationSource _destinationSource;
+    public partial Enum_ReconciliationDestinationSource DestinationSource { get; set; }
 
     /// <summary>A plain sentence explaining the outcome.</summary>
     [ObservableProperty]
-    private string _reason;
+    public partial string Reason { get; set; }
 
     /// <summary>The raw divergence. Present for the surplus and shortfall outcomes.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(DifferenceText))]
-    private decimal? _difference;
+    public partial decimal? Difference { get; set; }
 
     /// <summary>The evidence bucket, when one applies.</summary>
     [ObservableProperty]
-    private Model_ReconciliationDestinationBucket? _bucket;
+    public partial Model_ReconciliationDestinationBucket? Bucket { get; set; }
 
     /// <summary>The latest movement time shown as pane evidence.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MovementTimeText))]
-    private DateTime? _movementAt;
+    public partial DateTime? MovementAt { get; set; }
 
     /// <summary>The Visual user shown as pane evidence.</summary>
     [ObservableProperty]
-    private string _movementUserId = string.Empty;
+    public partial string MovementUserId { get; set; } = string.Empty;
 
     /// <summary>The finding's lifecycle state.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsWritable))]
-    private Enum_ReconciliationFindingState _state;
+    public partial Enum_ReconciliationFindingState State { get; set; }
 
     /// <summary>
     /// Builds a finding and rejects the one shape the spec calls a defect: a
@@ -93,23 +93,23 @@ public sealed partial class Model_ReconciliationFinding : ObservableObject
 
         Row = row;
         SavedLocation = savedLocation;
-        _outcome = outcome;
-        _proposedLocation = proposedLocation;
-        _destinationSource = destinationSource;
-        _reason = reason;
-        _difference = difference;
-        _bucket = bucket;
+        Outcome = outcome;
+        ProposedLocation = proposedLocation;
+        DestinationSource = destinationSource;
+        Reason = reason;
+        Difference = difference;
+        Bucket = bucket;
 
         // The bucket carries the move the pane names as evidence, so every finding
         // that has a bucket reports it - not just the writable ones. A bucket with no
         // posting time leaves the pane blank rather than inventing a date.
         if (bucket is not null)
         {
-            _movementAt = bucket.LatestMovementAt == default ? null : bucket.LatestMovementAt;
-            _movementUserId = bucket.TransactionUserId;
+            MovementAt = bucket.LatestMovementAt == default ? null : bucket.LatestMovementAt;
+            MovementUserId = bucket.TransactionUserId;
         }
 
-        _state =
+        State =
             requiresDifference
                 ? Enum_ReconciliationFindingState.Unresolved
                 : Enum_ReconciliationFindingState.Proposed;

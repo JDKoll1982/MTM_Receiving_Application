@@ -24,22 +24,22 @@ public sealed partial class ViewModel_Settings_Receiving_WorkflowDefaults : View
     private readonly IService_UserPrivileges _userPrivileges;
 
     [ObservableProperty]
-    private string _defaultModeOnStartup = string.Empty;
+    public partial string DefaultModeOnStartup { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private bool _confirmModeChange;
+    public partial bool ConfirmModeChange { get; set; }
 
     [ObservableProperty]
-    private bool _showReviewTableByDefault;
+    public partial bool ShowReviewTableByDefault { get; set; }
 
     [ObservableProperty]
-    private bool _useInforVisualMockData;
+    public partial bool UseInforVisualMockData { get; set; }
 
     [ObservableProperty]
-    private Visibility _mockDataToggleVisibility = Visibility.Collapsed;
+    public partial Visibility MockDataToggleVisibility { get; set; } = Visibility.Collapsed;
 
     public IReadOnlyList<ReceivingWorkflowDefaultOption> DefaultModeOptions { get; } =
-    [
+    (ReceivingWorkflowDefaultOption[])[
         new("Guided Wizard", "Guided"),
         new("By Receiver", "by-receiver"),
         new("Manual Entry", nameof(Enum_ReceivingWorkflowStep.ManualEntry)),
