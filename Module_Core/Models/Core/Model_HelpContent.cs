@@ -13,31 +13,44 @@ namespace MTM_Receiving_Application.Module_Core.Models.Core;
 public partial class Model_HelpContent : ObservableObject
 {
     [ObservableProperty]
-    private string _key = string.Empty;
+    public partial string Key { get; set; }
 
     [ObservableProperty]
-    private string _title = string.Empty;
+    public partial string Title { get; set; }
 
     [ObservableProperty]
-    private string _content = string.Empty;
+    public partial string Content { get; set; }
 
     [ObservableProperty]
-    private string _category = string.Empty;
+    public partial string Category { get; set; }
 
     [ObservableProperty]
-    private Enum_HelpType _helpType = Enum_HelpType.Info;
+    public partial Enum_HelpType HelpType { get; set; }
 
     [ObservableProperty]
-    private string _icon = "HelpCircle";
+    public partial string Icon { get; set; }
 
     [ObservableProperty]
-    private Enum_HelpSeverity _severity = Enum_HelpSeverity.Info;
+    public partial Enum_HelpSeverity Severity { get; set; }
 
     [ObservableProperty]
-    private List<string> _relatedKeys = new();
+    public partial List<string> RelatedKeys { get; set; }
 
     [ObservableProperty]
-    private DateTime _lastUpdated = DateTime.Now;
+    public partial DateTime LastUpdated { get; set; }
+
+    public Model_HelpContent()
+    {
+        Key = string.Empty;
+        Title = string.Empty;
+        Content = string.Empty;
+        Category = string.Empty;
+        HelpType = Enum_HelpType.Info;
+        Icon = "HelpCircle";
+        Severity = Enum_HelpSeverity.Info;
+        RelatedKeys = [];
+        LastUpdated = DateTime.Now;
+    }
 
     /// <summary>
     /// Gets the MaterialIconKind enum for displaying the icon

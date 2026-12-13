@@ -135,19 +135,20 @@ public sealed partial class MainWindow
             .ToDictionary(destination => destination.Key, StringComparer.Ordinal);
 
     private static readonly HashSet<string> s_searchCommandNames = new(
-        [
-            "/all",
-            "/apps",
-            "/settings",
-            "/help",
-            "/labels",
-            "/tools",
-            "/receiving",
-            "/dunnage",
-            "/volvo",
-            "/reporting",
-            "/docs",
-        ],
+        (string[])
+            [
+                "/all",
+                "/apps",
+                "/settings",
+                "/help",
+                "/labels",
+                "/tools",
+                "/receiving",
+                "/dunnage",
+                "/volvo",
+                "/reporting",
+                "/docs",
+            ],
         StringComparer.OrdinalIgnoreCase
     );
 
