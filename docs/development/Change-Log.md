@@ -4,20 +4,52 @@
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
 - Last Updated: 2026-12-12
 - Quick TOC:
-  - Line 22-35: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
-  - Line 37-59: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
-  - Line 61-78: ## 2026-12-10 - Developer toolchain audit
-  - Line 80-88: ## 2026-12-10 - The shell hands every print to one preview
-  - Line 90-102: ## 2026-12-01 - Private field naming
-  - Line 104-108: ## 2026-12-01 - File-scoped namespaces
-  - Line 110-114: ## 2026-12-01 - Test method names
-  - Line 116-122: ## 2026-12-01 - Type ramp
-  - Line 124-130: ## 2026-12-01 - Spacing scale
-  - Line 132-138: ## 2026-12-01 - Theme resources for colours
+  - Line 22-51: ## 2026-12-12 - New-code coverage clears the gate, module by module
+  - Line 53-66: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+  - Line 68-90: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+  - Line 92-109: ## 2026-12-10 - Developer toolchain audit
+  - Line 111-119: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 121-133: ## 2026-12-01 - Private field naming
+  - Line 135-139: ## 2026-12-01 - File-scoped namespaces
+  - Line 141-145: ## 2026-12-01 - Test method names
+  - Line 147-153: ## 2026-12-01 - Type ramp
+  - Line 155-161: ## 2026-12-01 - Spacing scale
+  - Line 163-169: ## 2026-12-01 - Theme resources for colours
 [DOC-META-END]
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-12 - New-code coverage clears the gate, module by module
+
+- The failing condition was `new_coverage` at 69.9%: 92 of the 303 lines in the new-code period were
+  uncovered, and almost all of them were the previous refactor's churn rather than new behaviour.
+- **Module_Settings**: the five hubs' footer actions (`Save`, `Reset`, `Cancel`, `Back`, `Next`) are now
+  exercised. They are the targets of the view code-behind handlers and no test had ever called them.
+  Added test files for the Dunnage navigation hub and the Reporting navigation hub; the Receiving,
+  Dunnage and Volvo hub tests gained the same footer test.
+- **Module_Receiving**: the batch window's settings-backed labels and the three source-mode texts are
+  asserted against `ReceivingSettingsDefaults`. Validation gained the number-field-holds-text block,
+  the unreachable-location lookup and the location-without-exact-match block. The batch report asserts
+  its five labels, its build-failure text and the PDF and print failure statuses. The report builder
+  gained the Over balance case (Short was already covered). The label-data stub and the package-type
+  step now have contract tests.
+- **Module_Core**: the workstation computer-name fallback and the startup lifecycle's label-data guard.
+- **Module_ShipRec_Tools**: the material-availability field settings fall back to the catalog defaults
+  when nothing is stored.
+- The suite went from 2516 to **2546 passed**, with the same 292 database-dependent skips.
+- Test project: `<AllowUnsafeBlocks>true</AllowUnsafeBlocks>` stops `CsWinRT1030` warning on every
+  generic collection that reaches generated marshalling code, and two collection expressions are typed
+  `List<T>` instead of the interface to clear `CsWinRT1032`.
+- Removed two duplicated null guards in the `View_Receiving_Workflow` constructor; they repeated checks
+  made nine lines above them.
+- SonarQube: the seven `S2325` findings on the batch window's labels are false positives (`{x:Bind}`
+  and the dialog code-behind both need an instance property), so they are marked as such, with the
+  reason recorded in [Application-Conventions.md](./Application-Conventions.md).
+- Result: `new_coverage` 97.8% with no new violations, so the gate is OK. Six uncovered lines remain and
+  are not reachable from a unit test: two window-construction paths, the hotkey registration that needs
+  a live HWND, the edit-mode "no skids" branch that the command's `CanExecute` already prevents, and
+  the Dunnage change-type dialog's constructor guard.
 
 ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
 

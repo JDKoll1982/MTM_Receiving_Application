@@ -114,6 +114,12 @@ mechanics below. The build also reports 0 workflow risk spots, so the `workflow.
 | `xaml.pane-display-auto` | 2 | The two recorded `PaneDisplayMode` deviations above |
 | `naming.constant-pascal` | 1 | `GWLP_HWNDPARENT` is the Win32 `GetWindowLongPtr` index name and must match the Windows header |
 
+## SonarQube false findings
+
+| Rule | Site | Why the rule is wrong here |
+| --- | --- | --- |
+| `csharpsquid:S2325` | `ViewModel_Receiving_BatchEdit` label properties (`CancelText`, `TitleText`, `FindingsPaneText`, `PreviewText`, `AcknowledgementText`, `ChangedOnlyText`, `RetryText`) | The rule sees a property whose body only calls the static `Text(...)` helper and asks for a static property. These are read through `{x:Bind ViewModel.X, Mode=OneWay}` in `Dialog_Receiving_BatchEdit.xaml`, and `TitleText`/`CancelText` are read from the dialog's code-behind. A static property would remove the instance binding path, so the finding is marked false positive on the server rather than "fixed". |
+
 The 44 `mvvm.thin-codebehind` rows and the two `PaneDisplayMode` rows are now recorded in
 `csharp-xaml-graph.profile.json` under `findings.exemptions`, so the extension still lists them
 with their reason instead of dropping them. The remaining 6 `mvvm.thin-codebehind` rows are
