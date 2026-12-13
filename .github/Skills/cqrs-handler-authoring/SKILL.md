@@ -1,6 +1,6 @@
 ---
 name: cqrs-handler-authoring
-description: Write a MediatR command, query, handler, or FluentValidation validator in this repository. Use when asked to add a CQRS handler, convert a service method to a command or query, register a pipeline behavior, or see working examples of the pattern. Keywords: CQRS, MediatR, handler, command, query, IRequest, FluentValidation, validator, pipeline behavior, Model_Dao_Result.
+description: 'Write a MediatR command, query, handler, or FluentValidation validator in this repository. Use when asked to add a CQRS handler, convert a service method to a command or query, register a pipeline behavior, or see working examples of the pattern. Keywords: CQRS, MediatR, handler, command, query, IRequest, FluentValidation, validator, pipeline behavior, Model_Dao_Result.'
 license: MIT
 ---
 

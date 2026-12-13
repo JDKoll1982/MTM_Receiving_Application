@@ -1,6 +1,6 @@
 ---
 name: winapp-ui-automation
-description: Launch, inspect, and automate a running Windows desktop app through the WinApp MCP server for smoke tests, form-filling, dialog handling, and screenshot comparison. Use when asked to click through the running app, verify a page loads, fill a form in the real UI, inspect a dialog, or take before/after screenshots. Keywords: WinApp, UI automation, desktop app, smoke test, click through, screenshot, ContentDialog, UIA, AutomationId.
+description: 'Launch, inspect, and automate a running Windows desktop app through the WinApp MCP server for smoke tests, form-filling, dialog handling, and screenshot comparison. Use when asked to click through the running app, verify a page loads, fill a form in the real UI, inspect a dialog, or take before/after screenshots. Keywords: WinApp, UI automation, desktop app, smoke test, click through, screenshot, ContentDialog, UIA, AutomationId.'
 license: MIT
 ---
 

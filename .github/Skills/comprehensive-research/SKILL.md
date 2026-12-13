@@ -1,6 +1,6 @@
 ---
 name: comprehensive-research
-description: Run a multi-source research pass before writing documentation, standards compliance work, or library guidance. Use when asked to do research first, check current best practices, read multiple sources, or gather evidence before producing an artifact. Keywords: research first, comprehensive research, multiple sources, authoritative sources, best practices, latest standards, evidence gathering, citations.
+description: 'Run a multi-source research pass before writing documentation, standards compliance work, or library guidance. Use when asked to do research first, check current best practices, read multiple sources, or gather evidence before producing an artifact. Keywords: research first, comprehensive research, multiple sources, authoritative sources, best practices, latest standards, evidence gathering, citations.'
 license: MIT
 ---
 

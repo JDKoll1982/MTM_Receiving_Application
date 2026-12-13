@@ -1,6 +1,6 @@
 ---
 name: labelview-lbl-parsing
-description: Read and extract every meaningful value from a TEKLYNX LabelView 2022 .lbl file without launching LabelView. Use when asked to inspect, decode, re-parse, or extract variables, SQL definitions, printer bindings, or the AIAG MH10.8.2 barcode formula from a .lbl file. Keywords: LabelView, .lbl, TEKLYNX, OLE2, CompoundFile, barcode, AIAG, MH10.8.2, label template.
+description: 'Read and extract every meaningful value from a TEKLYNX LabelView 2022 .lbl file without launching LabelView. Use when asked to inspect, decode, re-parse, or extract variables, SQL definitions, printer bindings, or the AIAG MH10.8.2 barcode formula from a .lbl file. Keywords: LabelView, .lbl, TEKLYNX, OLE2, CompoundFile, barcode, AIAG, MH10.8.2, label template.'
 license: MIT
 ---
 

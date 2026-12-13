@@ -1,6 +1,6 @@
 ---
 name: serena
-description: Reference for the Serena MCP server in this repository - installation, contexts, tool catalogue, memories, configuration, dashboard, and security. Use when Serena tools are missing, a symbol call fails, the MCP server will not start, or you need details beyond the short always-on instruction. Keywords: Serena, MCP, symbols, find_symbol, replace_symbol_body, memories, dashboard, Roslyn language server, port 24300.
+description: 'Reference for the Serena MCP server in this repository - installation, contexts, tool catalogue, memories, configuration, dashboard, and security. Use when Serena tools are missing, a symbol call fails, the MCP server will not start, or you need details beyond the short always-on instruction. Keywords: Serena, MCP, symbols, find_symbol, replace_symbol_body, memories, dashboard, Roslyn language server, port 24300.'
 license: MIT
 ---
 
