@@ -25,14 +25,14 @@ Optional / Not Installed.
 | SpecKit Companion 0.42.0 | Windows x64 | 1.149.1 | Copilot CLI | n/a | Python (bundled scripts) | Fully Compatible |
 | Semgrep extension 1.17.0 | Windows x64 (needs 1.6.2+) | 1.149.1 (engine ^1.86) | n/a | n/a | bundled CLI 1.189.0 | Fully Compatible |
 | Trivy 0.77.0 | Windows x64 | n/a | n/a | n/a | Go binary | Fully Compatible |
-| SonarQube for IDE 6.5.0 | Windows x64 | 1.149.1 (engine ^1.100) | n/a | n/a | Java bundled | Partially Compatible (installed, not adopted; duplicates Roslynator) |
+| SonarQube for IDE 6.5.0 | Windows x64 | 1.149.1 (engine ^1.100) | n/a | n/a | Java bundled | Compatible (connected mode to the local server; complements the server-side scan) |
 | SonarQube MCP | Windows (container) | n/a | Copilot CLI | n/a | Docker + SonarQube Server | Fully Compatible (configured through `sonar integrate copilot`; MCP runtime READY on Docker) |
 | CodeQL 1.17.8 | Windows x64 | 1.149.1 (engine ^1.90) | n/a | C# needs a traced build | CodeQL CLI | Optional / Not Installed (heavy; commercial terms) |
 | GitHub MCP 2.3.0 | Windows (Docker) | n/a | Copilot CLI | n/a | Docker or remote endpoint | Optional / Not Installed (`gh` CLI covers the same ground) |
 | NDepend MCP | Windows x64 | n/a | Copilot CLI | 10.0 SDK | NDepend license | Optional / Not Installed (commercial licence plus evaluation registration) |
 | Structured Log Viewer 2.3.269 | Windows x64 | n/a | n/a | .NET Framework 4.7.2 | installer | Optional / Not Installed (binlog MCP and `binlogtool` cover analysis) |
-| Meziantou.Analyzer 3.0.350 | Windows x64 | n/a | n/a | 10.0.404 | n/a | Compatible (measured, not adopted; all rules ship disabled) |
-| Roslynator.Analyzers 4.15.0 | Windows x64 | n/a | n/a | 10.0.404 | n/a | Fully Compatible (5.0.1 exists; major upgrade deferred) |
+| Meziantou.Analyzer 3.0.350 | Windows x64 | n/a | n/a | 10.0.404 | n/a | Compatible, never installed (measured only on 2026-12-10); not an option while SonarQube is the only analyzer |
+| Roslynator.Analyzers | Windows x64 | n/a | n/a | 10.0.404 | n/a | Removed 2026-12-12 (SonarQube is the only analyzer) |
 | NuGet MCP supply-chain tool | Windows x64 | n/a | Copilot CLI | 10.0.404 | n/a | Incompatible (`NuGet.Frameworks 7.9.0.0` load failure) |
 
 ## Measured baseline
@@ -43,6 +43,7 @@ Optional / Not Installed.
 | `dotnet build MTM_Receiving_Application.slnx` (warm) | ~39 s, 0 errors |
 | `dotnet build MTM_Receiving_Application.slnx` (after the `.editorconfig` key repair) | 0 errors, 388 warnings |
 | `dotnet build MTM_Receiving_Application.slnx` (after suppressing `CA1062`, 2026-12-10) | 0 errors, 36 warnings |
+| `dotnet build MTM_Receiving_Application.slnx` (Roslynator removed, SDK analyzers off, 2026-12-12) | 0 errors; the only remaining warnings are `MVVMTK0045` and `CsWinRT103x`, which ship inside the CommunityToolkit and CsWinRT packages rather than from an installed linter |
 | Test project build | 50.3 s, 0 errors, 21 warnings |
 | `dotnet test` (test project) | 2426 passed, 0 failed, 292 skipped, 6 s |
 | `dotnet list package --vulnerable --include-transitive` | No vulnerable packages (app and tests) |
@@ -65,18 +66,24 @@ instead of skipping.
 - **Two C# language servers** run at once by design: Serena starts its own Roslyn server while
   C# Dev Kit provides the editor language service. Serena owns symbol editing; the editor owns
   diagnostics.
-- **Duplicate C# diagnostics** would appear if a second analyzer package were added, or if the legacy
-  Roslynator VS Code extension were installed. That extension requires OmniSharp and conflicts with
-  C# Dev Kit, so it must not be installed; the NuGet analyzers are the supported path.
+- **A second C# analyzer** is the only way duplicate C# diagnostics could appear, and none is
+  installed: Roslynator was removed on 2026-12-12 and `EnableNETAnalyzers` is off, so SonarQube owns
+  every C# finding. The legacy Roslynator VS Code extension must not be installed either; it requires
+  OmniSharp and conflicts with C# Dev Kit.
 - **Duplicate MCP registrations** are avoided by leaving `.vscode/mcp.json` empty; the binlog server is
   owned by its extension.
 - **CodeQL, SonarQube, and Semgrep** overlap on security findings. Semgrep and SonarQube are the two
-  in use: Semgrep runs locally with no account needed and covers patterns Roslynator lacks, while
-  SonarQube runs as the on-demand server-side analysis through `Invoke-SonarScan.ps1`. CodeQL is not
+  in use: Semgrep runs locally with no account needed, while SonarQube runs as the on-demand
+  server-side analysis through `Invoke-SonarScan.ps1` and is the only analyzer for C#. CodeQL is not
   adopted (heavy, needs a traced build, commercial terms). SonarQube's analysis scope is narrow by
   design — see `SonarQube.Analysis.xml`.
 
 ## Analyzer configuration finding
+
+**Resolved on 2026-12-12 by removing the analyzers.** `.editorconfig` no longer carries any analyzer
+severity key, the `Roslynator.Analyzers` package is gone, and `Directory.Build.props` sets
+`EnableNETAnalyzers=false`; SonarQube is now the only source of C# findings. The history below is kept
+because it explains why several catch blocks and null guards look the way they do.
 
 `.editorconfig` contained ten `dotnet_diagnostic. <ID>.severity` keys with a space after the dot. The
 .NET SDK ignores those lines silently, so ten rules the file claimed to configure were never applied.
@@ -84,15 +91,11 @@ The keys were corrected on 2026-12-10. Consequences:
 
 - `RCS1075` (avoid an empty catch of `System.Exception`) immediately produced four build errors. All
   four catch blocks were intentional best-effort handlers, so each now writes the exception to
-  `System.Diagnostics.Debug` instead of discarding it.
-- `CA1062` (validate arguments of public methods) produced 352 warnings. That is the measured cost of
-  enabling a rule that was previously inert, so the key is now kept correctly spelled but set to
-  `none`, with the measurement recorded next to it. Re-enabling it is the null-guard pass described in
-  the recommendations, not a tooling change.
-- `RCS1146` (use conditional access) and `RCS1213` (remove unused member) each produce a handful of
-  warnings; neither blocks the build.
-
-With `CA1062` suppressed the build reports 36 warnings: 20 `RCS1077`, 12 `RCS1146`, 4 `RCS1213`.
+  `System.Diagnostics.Debug` instead of discarding it. Those blocks are unchanged by the removal.
+- `CA1062` (validate arguments of public methods) produced 352 warnings, so the key was set to `none`.
+  With the analyzers gone the key is gone too, and the rule is SonarQube's to report.
+- `RCS1146` (use conditional access) and `RCS1213` (remove unused member) were the remaining warning
+  sources; they disappeared with the package.
 
 ## Deferred updates
 
@@ -101,7 +104,6 @@ Detailed steps, risk and sources for each deferred move are in
 
 | Package | Installed | Available | Reason deferred |
 | --- | --- | --- | --- |
-| `Roslynator.Analyzers` | 4.15.0 | 5.0.1 | Low risk (no configured rule was removed) but not yet executed |
 | `MediatR` | 14.1.0 | 15.0.0 | Technically safe; the dual licence from v13 needs an owner decision first |
 | `MySql.Data` | 9.7.0 | 26.10.0 | Renumbering plus bug fixes; pending a stored-procedure smoke test |
 | `Microsoft.Data.SqlClient` | 7.1.2 | 8.0.0 | Changes `MultiSubnetFailover` and pool-wait defaults on the read-only Visual connection |

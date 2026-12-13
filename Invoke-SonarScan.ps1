@@ -199,6 +199,14 @@ if ($LASTEXITCODE -ne 0) {
     Stop-Scan "The build failed with exit code $LASTEXITCODE. Nothing was uploaded; fix the build and run the script again."
 }
 
+# The test project is not in the solution, so its output folder still holds the previous build's
+# copy of the application assembly. `dotnet test --no-build` would instrument that stale copy and
+# emit sequence points for lines the source no longer has, which fails the coverage import outright.
+& dotnet build $TestProject -c $Configuration
+if ($LASTEXITCODE -ne 0) {
+    Stop-Scan "The test project failed to build with exit code $LASTEXITCODE. Nothing was uploaded; fix the build and run the script again."
+}
+
 Write-Host '[3/4] test under coverage'
 $testCommand = "dotnet test `"$TestProject`" -c $Configuration --no-build"
 & dotnet coverage collect $testCommand -f cobertura -o $reportPath

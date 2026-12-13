@@ -23,7 +23,7 @@
     <Nullable>enable</Nullable>
     <WindowsPackageType>None</WindowsPackageType>
     <UseRidGraph>true</UseRidGraph>
-    <NoWarn>RCS1060;CS8012</NoWarn>
+    <NoWarn>CS8012</NoWarn>
     <!-- Compilation Performance Optimizations -->
     <MaxCpuCount>0</MaxCpuCount>
     <IncrementalBuild>true</IncrementalBuild>
@@ -285,25 +285,13 @@
     <PackageReference Include="Microsoft.WindowsAppSDK.ML" Version="2.7.0" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Windows.AI.MachineLearning" Version="2.5.96" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="MySql.Data" Version="9.7.0" />
-    <PackageReference Include="Roslynator.Analyzers" Version="4.15.0">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
   </ItemGroup>
-  <!-- Analyzer Performance Optimizations -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-    <!-- Enable analyzers during development for immediate feedback -->
-    <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
-    <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
-    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     <!-- Enable XAML debugging in Debug builds -->
     <XamlDebuggingInformation>true</XamlDebuggingInformation>
     <EnableXamlCompilerOptimizations>false</EnableXamlCompilerOptimizations>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <!-- Full analysis in Release builds -->
-    <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- Disable XAML debugging in Release builds for performance -->
     <XamlDebuggingInformation>false</XamlDebuggingInformation>
     <EnableXamlCompilerOptimizations>true</EnableXamlCompilerOptimizations>

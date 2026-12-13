@@ -144,4 +144,4 @@ reports a failed server on every start.
 | Serena tools missing | HTTP server not running | Run `Serena: ensure MCP server is running` or the start script |
 | `trivy` not found in a shell | PATH was captured before install | Open a new terminal |
 | NuGet supply-chain MCP fails | `NuGet.Frameworks 7.9.0.0` load failure on SDK 10.0.404 | Use `dotnet list package --vulnerable` |
-| Analyzer rule ignores its `.editorconfig` severity | Key misspelt, e.g. `dotnet_diagnostic. RCS1075` | Keep the key as `dotnet_diagnostic.<ID>.severity` |
+| No analyzer warnings during `dotnet build` | Expected: analyzers are off so SonarQube is the only linter | Run `Invoke-SonarScan.ps1` for the analyzer pass |

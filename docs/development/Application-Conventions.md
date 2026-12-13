@@ -77,7 +77,7 @@ invented: a scope form (`_ForEachTwoSegmentLocation`) or a theory form (`_ForEac
 
 - Guard: `TaskReturningMethods_ShouldEndWithAsync_ForEveryTaskReturningMethod`.
 - Exemption: MediatR's `IRequestHandler<T>.Handle`. Renaming it would break the interface.
-- Roslynator's `RCS1046` enforces this too, for `Services`, `Data`, `Helpers`, and `ViewModels`.
+- Enforced by the convention guard above; SonarQube reports the same deviation as `S4261`.
 
 ### 8. A view model method is never `async void`
 

@@ -51,7 +51,7 @@ VS Code 1.149.1 (stable, x64). Extensions as installed on 2026-12-10:
 | `cweijan.vscode-mysql-client2` | 9.0.3 | MySQL client for schema reads and test-schema validation |
 | `cweijan.dbclient-jdbc` | 1.4.6 | JDBC driver pack installed with the MySQL client |
 | `semgrep.semgrep` | 1.17.0 | Source-pattern security review |
-| `sonarsource.sonarlint-vscode` | 6.5.0 | Installed but not adopted; overlaps Roslynator |
+| `sonarsource.sonarlint-vscode` | 6.5.0 | Connected mode to the local SonarQube server; the only analyzer in the toolchain |
 | `ms-python.python` | 2026.14.0 | Python support for repository scripts |
 | `ms-python.vscode-pylance` | 2026.4.1 | Python language service |
 | `ms-python.debugpy` | 2026.6.0 | Python debugging |
@@ -89,7 +89,7 @@ The active agent host is GitHub Copilot CLI 1.0.117. It reads `.mcp.json`; VS Co
 | Solution | `MTM_Receiving_Application.slnx` (app + `MTM_Database_Deployment` only) |
 | Test project | `MTM_Receiving_Application.Tests` (outside the solution) |
 | Target framework | `net10.0-windows10.0.22621.0`, x64 only, `WindowsAppSDKSelfContained=true` |
-| Analyzers | `Roslynator.Analyzers` 4.15.0, configured through `.editorconfig` |
+| Analyzers | None in the projects: SonarQube (server-side scan and SonarQube for IDE) is the only analyzer. `EnableNETAnalyzers=false` in `Directory.Build.props` |
 | Central package management | Not used; no `Directory.Packages.props` |
 | SDK pinning | Not used; no `global.json` |
 | Custom MSBuild | `Directory.Build.props` (x64 default, `WindowsSdkPackageVersion` pin, two `NuGetAuditSuppress` entries) |

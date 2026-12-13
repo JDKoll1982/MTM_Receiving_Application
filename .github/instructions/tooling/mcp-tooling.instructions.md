@@ -65,8 +65,10 @@ Run these on demand. Do not wire them into every build, and never report a findi
   the Semgrep VS Code extension, or the CLI (`semgrep scan --config p/csharp <path>`). Local scanning
   needs no account; only the Cloud Platform features require `SEMGREP_APP_TOKEN`. `--config auto`
   refuses to run when metrics are disabled, so name a rule pack.
-- Roslynator warnings from `dotnet build` are the code-quality baseline; do not add a second analyzer
-  without a measured reason.
+- **SonarQube is the solution's only analyzer and linter.** Roslynator was removed, the .NET SDK
+  analyzers are off (`Directory.Build.props` sets `EnableNETAnalyzers=false`), the analyzer severity
+  keys left `.editorconfig`, and the markdownlint config is gone. Do not add another analyzer, linter
+  or lint config without a measured reason and an explicit decision to retire SonarQube.
 - SonarQube server-side analysis, on demand: `pwsh -NoProfile -File Invoke-SonarScan.ps1`.
   `SonarQube.Analysis.xml` at the repository root holds the analysis scope: only
   `MTM_Receiving_Application` itself is analysed, and the docs site, spec-kit scaffolding, `Database/`

@@ -2,6 +2,13 @@
   <PropertyGroup>
     <!-- Default to x64 platform for WinUI 3 projects when not explicitly specified -->
     <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <!--
+      SonarQube is this solution's only analyzer and linter. The .NET SDK analyzers (CA****) are off so
+      a scan reports SonarQube rules only instead of importing a second, competing rule set; compiler
+      warnings and errors are unaffected.
+    -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
     <!-- Exclude the MTM Receiving Manager reference directory from all SDK glob discovery -->
     <DefaultItemExcludes>$(DefaultItemExcludes);$(MSBuildThisFileDirectory)MTM Receiving Manager\**\*;$(MSBuildThisFileDirectory)obj_verify\**\*;**\obj_verify\**\*</DefaultItemExcludes>
   </PropertyGroup>

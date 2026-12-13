@@ -10,7 +10,6 @@ this document has been applied except where it says so.
 
 | Package | Installed | Target | Risk | Blocking question |
 | --- | --- | --- | --- | --- |
-| `Roslynator.Analyzers` | 4.15.0 | 5.0.1 | Low | none |
 | `MySql.Data` | 9.7.0 | 26.10.0 | Low | none |
 | `MediatR` | 14.1.0 | 15.0.0 | Low technical, medium legal | licensing confirmation |
 | `Microsoft.Data.SqlClient` | 7.1.2 | 8.0.0 | Medium | connection behaviour must be tested |
@@ -24,20 +23,7 @@ removed. A restore into an empty package folder succeeded on 2026-12-10 (12.8 s,
 version resolution still works and CI can restore the current tree. The entry is a maintenance warning,
 not an outage.
 
-## 1. Roslynator.Analyzers 4.15.0 → 5.0.1 — Low
-
-- v5.0.0 moved to a Roslyn 5.0 analyzer flavour (already satisfied: the app compiles with the .NET 10
-  SDK), removed the VSIX-bundled analyzers, and deleted obsolete rule implementations.
-- Removed rule IDs include RCS0014, RCS0022, RCS0038, RCS0043, RCS0047, RCS1008-RCS1012, RCS1035,
-  RCS1036, RCS1038, RCS1040, RCS1041, RCS1063-RCS1066, RCS1072, RCS1091, RCS1100, RCS1101, RCS1106,
-  RCS1176, RCS1177 and RCS1237, each with a successor.
-- **None of those IDs appear in this repository's `.editorconfig`**, no legacy `roslynator.*` keys are
-  used, and all 22 rules promoted to `error` survive v5.
-- Steps: bump the version, `dotnet build`, triage any newly reported diagnostics. No config edit is
-  expected.
-- Source: <https://github.com/dotnet/roslynator/releases/tag/v5.0.0>
-
-## 2. MySql.Data 9.7.0 → 26.10.0 — Low
+## 1. MySql.Data 9.7.0 → 26.10.0 — Low
 
 - The version line was renumbered to follow the MySQL Server numbering (9.7.0 → 26.7.0 → 26.10.0). The
   `CHANGES` file is explicit about the alignment; the year-based rationale for the server numbering
@@ -48,7 +34,7 @@ not an outage.
   `mtm_receiving_application_test`.
 - Source: `mysql/mysql-connector-net` `CHANGES`, <https://www.nuget.org/packages/MySql.Data/26.10.0>
 
-## 3. MediatR 14.1.0 → 15.0.0 — Low technical, medium legal
+## 2. MediatR 14.1.0 → 15.0.0 — Low technical, medium legal
 
 - v15.0.0 changes: documentation moved, `0` disables the generic registration and timeout limits, and
   `.NET 11` added while `net8.0`/`net9.0` assets were dropped. `net10.0` remains a first-class target,
@@ -60,7 +46,7 @@ not an outage.
 - Steps: confirm the licence position, then bump and rebuild. Behaviour must not change.
 - Source: <https://github.com/LuckyPennySoftware/MediatR/releases/tag/v15.0.0>
 
-## 4. Microsoft.Data.SqlClient 7.1.2 → 8.0.0 — Medium
+## 3. Microsoft.Data.SqlClient 7.1.2 → 8.0.0 — Medium
 
 Code-compatible, but two runtime defaults change and both touch the read-only Infor Visual connection:
 
@@ -74,7 +60,7 @@ Code-compatible, but two runtime defaults change and both touch the read-only In
   **before** the first connection.
 - Source: <https://github.com/dotnet/SqlClient/releases/tag/v8.0.0>, `doc/networking-defaults.md`
 
-## 5. CommunityToolkit.WinUI.UI.Controls 7.1.2 — Highest
+## 4. CommunityToolkit.WinUI.UI.Controls 7.1.2 — Highest
 
 The aggregate package is deprecated and unlisted. It is currently referenced alongside the already
 8.x `CommunityToolkit.WinUI.Controls.ImageCropper`, so the migration is partly done.
@@ -109,11 +95,10 @@ archived DataGrid documentation under `learn.microsoft.com/dotnet/communitytoolk
 
 ## Execution order and gates
 
-1. Roslynator 5.0.1 (independent of everything else) - build must stay at 0 errors.
-2. MySql.Data 26.10.0 - stored-procedure smoke test against the test schema.
-3. MediatR 15.0.0 - only after the licensing question is answered.
-4. Microsoft.Data.SqlClient 8.0.0 - Infor Visual connection timing check.
-5. CommunityToolkit split - last, because it is the only one that changes markup.
+1. MySql.Data 26.10.0 - stored-procedure smoke test against the test schema.
+2. MediatR 15.0.0 - only after the licensing question is answered.
+3. Microsoft.Data.SqlClient 8.0.0 - Infor Visual connection timing check.
+4. CommunityToolkit split - last, because it is the only one that changes markup.
 
 Each step is its own commit and its own validation run:
 

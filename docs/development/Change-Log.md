@@ -2,19 +2,37 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-12
 - Quick TOC:
-  - Line 18-30: ## 2026-12-10 - Developer toolchain audit
-  - Line 32-36: ## 2026-12-10 - The shell hands every print to one preview
-  - Line 32-36: ## 2026-12-01 - File-scoped namespaces
-  - Line 38-42: ## 2026-12-01 - Test method names
-  - Line 44-50: ## 2026-12-01 - Type ramp
-  - Line 52-58: ## 2026-12-01 - Spacing scale
-  - Line 60-67: ## 2026-12-01 - Theme resources for colours
+  - Line 22-35: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+  - Line 37-59: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+  - Line 61-78: ## 2026-12-10 - Developer toolchain audit
+  - Line 80-88: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 90-102: ## 2026-12-01 - Private field naming
+  - Line 104-108: ## 2026-12-01 - File-scoped namespaces
+  - Line 110-114: ## 2026-12-01 - Test method names
+  - Line 116-122: ## 2026-12-01 - Type ramp
+  - Line 124-130: ## 2026-12-01 - Spacing scale
+  - Line 132-138: ## 2026-12-01 - Theme resources for colours
 [DOC-META-END]
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+
+- Removed `Roslynator.Analyzers` from the application project and `Directory.Build.props` now sets
+  `EnableNETAnalyzers=false`, so no analyzer competes with SonarQube for C# findings. Compiler warnings
+  and errors are unchanged.
+- `.editorconfig` is formatting and naming only: every `dotnet_diagnostic.*` severity key and the whole
+  Roslynator section are gone. `.markdownlint.json` was deleted, so markdownlint no longer applies.
+- Added `SonarQube.Analysis.xml` as the analysis scope and wired it into `Invoke-SonarScan.ps1` with
+  `/s:`. Only the application project is analysed; the docs site, spec-kit scaffolding, `Database/`
+  tooling, `tools/` and `MTM_Database_Deployment` are excluded.
+- `.sonarqube/` is gitignored and its previously committed scanner output was untracked. A scan no
+  longer dirties the working tree.
+- The scan script now builds the test project before `dotnet test --no-build`; pinning the application
+  assembly to a stale copy made the coverage import fail once source lines moved.
 
 ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
 

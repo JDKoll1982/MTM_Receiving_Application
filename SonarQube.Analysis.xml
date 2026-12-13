@@ -16,5 +16,5 @@
 <SonarQubeAnalysisProperties xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                              xmlns:xsd="http://www.w3.org/2001/XMLSchema"
                              xmlns="http://www.sonarsource.com/msbuild/integration/2015/1">
-  <Property Name="sonar.exclusions">docs/**,.specify/**,.github/**,.serena/**,.sonarlint/**,.sonarqube/**,.vscode/**,.playwright-mcp/**,specs/**,Database/**,tools/**,MTM_Database_Deployment/**,artifacts/**,logs/**,node_modules/**,**/bin/**,**/obj/**,**/*.binlog,SonarQube.Analysis.xml</Property>
+  <Property Name="sonar.exclusions">docs/**,.specify/**,.github/**,.serena/**,.sonarlint/**,.sonarqube/**,.vscode/**,.playwright-mcp/**,specs/**,Database/**,tools/**,MTM_Database_Deployment/**,artifacts/**,logs/**,node_modules/**,**/bin/**,**/obj/**,**/*.binlog,**/*.html,SonarQube.Analysis.xml</Property>
 </SonarQubeAnalysisProperties>
