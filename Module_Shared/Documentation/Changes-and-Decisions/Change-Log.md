@@ -46,6 +46,15 @@
 
 # Change Log
 
+## 2026-12-14 - The dunnage tag passes the pre-print rules
+
+- **The full dunnage tag was refused before its preview could open.** The normal-label rule required an
+  element named `Part ID`, but the dunnage template prints its header/part in the label file's
+  `HeaderText` control. `HeaderText` is now an accepted name for that value alongside `Part ID`; the
+  receiving, master, Volvo and lot-code rules still require their own element.
+- Files: `Settings/PrintValidationRules.cs`.
+- Tests: `Service_SharedPrintJobValidatorTests.FindRefusal_ShouldAllowTheDunnageTag_WhenItsHeaderNamesThePart`.
+
 ## 2026-12-14 - Preview controls wait for the page image
 
 - **Opening the print preview disables its controls while the page is prepared.** Rasterising the

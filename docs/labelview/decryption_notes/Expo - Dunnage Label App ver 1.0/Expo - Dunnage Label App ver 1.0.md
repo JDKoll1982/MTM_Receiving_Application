@@ -178,7 +178,12 @@ Boxes are in millimetres from the top-left corner of the label, matching the raw
 
 ## Validation
 
-- Not run. Re-run with `--validate` to check the boxes against the preview.
+- Objects checked: 21
+- Errors: 0
+- Warnings: 2
+- Embedded preview decoded: yes
+- Warning: Line1: box (61,15037)-(28001,15087) is clipped by the 27940x21590 label
+- Warning: Line3: box (86,11468)-(28026,11518) is clipped by the 27940x21590 label
 
 ## Control map
 

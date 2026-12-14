@@ -2,6 +2,36 @@
 
 Last Updated: 2026-12-14
 
+## 2026-12-14 - Both dunnage tags reach the print preview
+
+- **The full dunnage layout now passes the shared pre-print validator.** Its header/part element is named
+  `HeaderText` rather than `Part ID`, so the normal-label required-value check refused it before the
+  preview could open. The validator accepts `HeaderText` for normal labels too; mini dunnage already
+  passed.
+- Files: `Module_Shared/Settings/PrintValidationRules.cs`,
+  `Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs`.
+- Tests: `Service_SharedPrintJobValidatorTests` covers the full and mini dunnage layouts.
+
+## 2026-12-14 - The dunnage tags follow their own decoded expressions
+
+- **The full dunnage tag's content lines were mapped to the wrong slots.** The decoded expressions print
+  slots 1, 2 and 3 in the first three contents lines and the walled notice in the fourth; the rebuild was
+  reading slots 2 and 4. A single-wall value no longer suppresses the slot lines (only a walled value
+  does), the second line is left-aligned as the designer preview shows, the header stops at the first
+  `Label Text` slot even when its value is blank, a blank PO prints `PO-`, and the two rules keep their
+  decoded right edges.
+- **The miniature dunnage tag was re-derived from its expressions.** The header and caption are dynamic:
+  `Raffle` prints `Raffle Tag` and `Package Contents`, otherwise the first `Label Text` slot (or part id)
+  and `<dunnage type> Specifications`. Its four contents lines are slots 1-4 in compact `Name:Value` form
+  with no space after the colon, and its inventory warning carries the design's leading and trailing
+  asterisks. The two contents lines with no ink in the embedded preview use the measured 5.16 mm bold style
+  of the two inked lines.
+- Files: `Labels/Dunnage/Label_DunnageTemplate.cs`,
+  `Labels/DunnageMini/Label_DunnageMiniTemplate.cs`.
+- Tests: `LabelDunnageTemplateTests` and `LabelDunnageMiniTemplateTests` now cover the slot mapping,
+  walled/single branches, dynamic headers/captions and status strings; `LabelReferenceBandTests` passes
+  against the designer preview bands.
+
 ## 2026-12-14 - The reprint banner is small and red
 
 - **A reprint tag's banner matches LABELVIEW.** "Reprinted: Not Original Label" was printed at the

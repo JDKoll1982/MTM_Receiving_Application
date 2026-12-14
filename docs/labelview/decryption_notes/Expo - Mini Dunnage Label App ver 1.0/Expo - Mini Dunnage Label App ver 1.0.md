@@ -178,7 +178,15 @@ Boxes are in millimetres from the top-left corner of the label, matching the raw
 
 ## Validation
 
-- Not run. Re-run with `--validate` to check the boxes against the preview.
+- Objects checked: 23
+- Errors: 0
+- Warnings: 5
+- Embedded preview decoded: yes
+- Warning: Not Inventoried: box (315,15037)-(27668,16708) is entirely off the 15240x10160 label
+- Warning: Not Inventoried: no ink inside the predicted box for 'This does NOT need to be Inventoried' (object is off the label)
+- Warning: Text2: box (315,15037)-(27668,16708) is entirely off the 15240x10160 label
+- Warning: Text2: no ink inside the predicted box for 'This does NOT need to be Inventoried' (object is off the label)
+- Warning: Text3: box (851,7691)-(1851,10806) is clipped by the 15240x10160 label
 
 ## Control map
 

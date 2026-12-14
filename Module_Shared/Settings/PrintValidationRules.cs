@@ -25,9 +25,9 @@ public static class PrintValidationRules
     /// <summary>
     /// One value every tag must carry: the name the refusal uses for it, and every element name the
     /// label templates print it in. Each template keeps the label file's own control name, so the same
-    /// value sits in differently named controls: the 11 x 8.5 tags print the part number in an element
-    /// named "Part ID", the miniature receiving tag keeps the label file's "Text9", and the miniature
-    /// dunnage tag identifies itself in "HeaderText".
+    /// value sits in differently named controls: the 11 x 8.5 receiving, master and Volvo tags print the
+    /// part number in an element named "Part ID", the dunnage tag prints it in "HeaderText", the miniature
+    /// receiving tag keeps the label file's "Text9", and the miniature dunnage tag also uses "HeaderText".
     /// </summary>
     /// <param name="DisplayName">What the operator sees in the refusal.</param>
     /// <param name="ElementNames">The element names that satisfy it; any one carrying a value passes.</param>
@@ -41,7 +41,7 @@ public static class PrintValidationRules
         StringComparer.Ordinal
     )
     {
-        [PrintTypeCatalog.NormalLabelsKey] = [new RequiredLabelValue("Part ID", "Part ID")],
+        [PrintTypeCatalog.NormalLabelsKey] = [new RequiredLabelValue("Part ID", "Part ID", "HeaderText")],
         [PrintTypeCatalog.MiniLabelsKey] = [new RequiredLabelValue("Part ID", "Text9", "HeaderText")],
     };
 

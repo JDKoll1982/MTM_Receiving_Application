@@ -129,6 +129,48 @@ public sealed class Service_ReconciliationBucketBuilderTests
     }
 
     [Fact]
+    public void Build_ShouldNetAReceiptAgainstTheOutboundTransfer_WhenTheLocationForwardedIt()
+    {
+        var movements = new List<Model_ReconciliationMovement>
+        {
+            Movement("RECV", "V-F0-03", 41_008m, 3_907_708, 3_907_709),
+        };
+        var receipts = new List<Model_ReconciliationReceipt>
+        {
+            Receipt("RECV", 41_008m),
+            Receipt("V-F0-03", 40_384m),
+        };
+
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets = _builder.Build(
+            movements,
+            receipts,
+            "OTHER"
+        );
+
+        buckets.Should().ContainSingle().Which.LocationId.Should().Be("V-F0-03");
+        buckets[0].NetQuantity.Should().Be(81_392m);
+    }
+
+    [Fact]
+    public void Build_ShouldKeepTheReceiptRemainder_WhenOnlyPartWasTransferredOut()
+    {
+        var movements = new List<Model_ReconciliationMovement>
+        {
+            Movement("RECV", "V-F0-03", 30_000m, 3_907_708, 3_907_709),
+        };
+        var receipts = new List<Model_ReconciliationReceipt> { Receipt("RECV", 41_008m) };
+
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets = _builder.Build(
+            movements,
+            receipts,
+            "OTHER"
+        );
+
+        buckets.Should().Contain(bucket => bucket.LocationId == "RECV" && bucket.NetQuantity == 11_008m);
+        buckets.Should().Contain(bucket => bucket.LocationId == "V-F0-03" && bucket.NetQuantity == 30_000m);
+    }
+
+    [Fact]
     public void Build_ShouldIgnoreAReceiptAtTheReceivingLocation_WhenCountingDestinations()
     {
         var receipts = new List<Model_ReconciliationReceipt> { Receipt("RECV", 47_076m) };

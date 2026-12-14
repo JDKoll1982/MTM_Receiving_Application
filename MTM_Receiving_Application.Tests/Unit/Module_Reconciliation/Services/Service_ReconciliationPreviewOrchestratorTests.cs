@@ -436,6 +436,41 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     }
 
     [Fact]
+    public async Task PreviewDayAsync_ShouldLeaveRowsUnchanged_WhenADirectReceiptAndTransferBothLandedAtTheirSavedLocation()
+    {
+        int[] quantities = [7938, 7936, 8662, 8660, 7812, 7808, 8506, 8656, 7704, 7710];
+        Model_ReconciliationDay day = DayOf(
+            quantities
+                .Select((quantity, index) =>
+                    Row("MMC0000366", "PO-071626", quantity, index + 1, savedLocation: "V-F0-03")
+                )
+                .ToArray()
+        );
+
+        StubGroup(
+            "MMC0000366",
+            (Model_ReconciliationMovement[])[
+                Movement("MMC0000366", "PO-071626", "V-F0-03", 41_008m, 3_907_708, 3_907_709),
+            ],
+            onHand: 0m
+        );
+        _inforVisual.ReceiptsByPart["MMC0000366"] =
+        [
+            Receipt("MMC0000366", "RECV", 41_008m, "PO-071626"),
+            Receipt("MMC0000366", "V-F0-03", 40_384m, "PO-071626"),
+        ];
+
+        Model_ReconciliationDay previewed = await PreviewAsync(day);
+
+        previewed
+            .Findings.Should()
+            .OnlyContain(finding => finding.Outcome == Enum_ReconciliationOutcome.Unchanged);
+        previewed.Summary.Unchanged.Should().Be(10);
+        previewed.Summary.Unresolved.Should().Be(0);
+        previewed.Summary.ResidualDisagreement.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task PreviewDayAsync_ShouldLeaveTheRowsUnchanged_WhenMoreMaterialArrivedAtTheReceivingLocation()
     {
         Model_ReconciliationDay day = DayOf(

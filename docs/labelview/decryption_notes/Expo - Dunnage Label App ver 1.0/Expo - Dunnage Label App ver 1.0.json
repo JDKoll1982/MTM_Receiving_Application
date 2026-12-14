@@ -1,5 +1,5 @@
 {
-  "source": "C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\docs\\labelview\\label_files\\8.5x11_Landscape\\Expo - Dunnage Label App ver 1.0.lbl",
+  "source": "docs\\labelview\\label_files\\8.5x11_Landscape\\Expo - Dunnage Label App ver 1.0.lbl",
   "labelViewVersion": "LABELVIEW 2022 - Pro",
   "fontFamily": "Arial",
   "size": {
@@ -1811,5 +1811,14 @@
       "fitToFrame": null,
       "measuredInset": null
     }
-  ]
+  ],
+  "validation": {
+    "previewAvailable": true,
+    "checkedObjects": 21,
+    "errors": [],
+    "warnings": [
+      "Line1: box (61,15037)-(28001,15087) is clipped by the 27940x21590 label",
+      "Line3: box (86,11468)-(28026,11518) is clipped by the 27940x21590 label"
+    ]
+  }
 }

@@ -18,13 +18,10 @@ namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 /// millimetres; every cap height is the height the label's embedded preview showed, converted at that
 /// preview's scale.
 /// <para>
-/// The user-defined lines are reproduced exactly as the label defines them, including the cross references
-/// that read oddly. The line drawn where <c>UDC1</c> sits prints <b>slot 2's</b> name and value, and the
-/// line where <c>ODC2</c> sits prints <b>slot 4's</b>, because those are the expressions the label binds to
-/// those controls. Tidying that mapping to match the control names would print something the design does not.
-/// <c>ODC3</c> binds <c>udc_string_3</c>, which the label file carries no definition for, so it prints the
-/// third slot under the same suppression rules the defined lines use; an assumption of the same shape as the
-/// other labels', listed in the module change log.
+/// The first three user-defined lines print slots 1, 2 and 3; the fourth prints the walled notice from
+/// the values in the first four slots. A walled value suppresses the three slot lines, while a single-wall
+/// value on its own does not. The header uses the first slot named "Label Text" even when its value is
+/// blank, and otherwise falls back to the part id.
 /// </para>
 /// </remarks>
 public static class Label_DunnageTemplate
@@ -99,10 +96,10 @@ public static class Label_DunnageTemplate
             Text("NormalLabelTagText", 50.01, 25.3, 227.68, 50.93, TagTitleCapHeightMillimeters, Enum_LabelAlignment.Left, TagTitle(content)),
 
             Text("HeaderText", 0.0, 63.3, 279.27, 115.19, PartCapHeightMillimeters, Enum_LabelAlignment.Left, HeaderText(content), bold: true),
-            Line("Line3", 0.86, 114.68, 279.4, 115.18),
+            Line("Line3", 0.86, 114.68, 280.26, 115.18),
 
             Text("Quantity Textbox", 0.74, 114.68, 279.4, 150.87, QuantityCapHeightMillimeters, Enum_LabelAlignment.Center, QuantityLine(content), bold: true),
-            Line("Line1", 0.61, 150.37, 279.4, 150.87),
+            Line("Line1", 0.61, 150.37, 280.01, 150.87),
 
             // The two status lines share one frame and are mutually exclusive: the label's own two
             // expressions each print nothing in the other's case.
@@ -111,9 +108,10 @@ public static class Label_DunnageTemplate
             Line("Line2", 0.0, 166.57, 279.4, 167.07),
             Line("Line5", 140.56, 166.83, 141.06, 216.15),
 
-            // The label's own bindings, which cross-reference the slots they print.
-            Text("UDC1 Textbox", 4.45, 170.59, 134.42, 180.09, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, UdcLine(content, slot: 2), bold: true),
-            Text("ODC2 Textbox", 4.45, 181.2, 134.42, 190.7, UdcCapHeightMillimeters, Enum_LabelAlignment.Right, UdcLine(content, slot: 4), bold: true),
+            // The label's own bindings: the first three lines print slots 1-3 and the fourth prints the
+            // walled notice. The preview shows all three slot lines flush left.
+            Text("UDC1 Textbox", 4.45, 170.59, 134.42, 180.09, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, UdcLine(content, slot: 1), bold: true),
+            Text("ODC2 Textbox", 4.45, 181.2, 134.42, 190.7, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, UdcLine(content, slot: 2), bold: true),
             Text("ODC3 Textbox", 4.45, 191.82, 134.42, 201.32, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, UdcLine(content, slot: 3), bold: true),
             Text("ODC4 Textbox", 4.45, 202.46, 134.42, 211.96, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, WalledLine(content), bold: true),
 
@@ -144,7 +142,6 @@ public static class Label_DunnageTemplate
                     LabelTextSlotName,
                     StringComparison.OrdinalIgnoreCase
                 )
-                && content.UdcValue(slot).Trim().Length > 0
             )
             {
                 return content.UdcValue(slot).Trim();
@@ -182,15 +179,15 @@ public static class Label_DunnageTemplate
 
     /// <summary>
     /// One user-defined line, as the label's own expression draws it: nothing at all when any of the first
-    /// four slots mentions a walled or a single-wall dunnage, and nothing when the slot belongs to the
-    /// customer or is the header's own text.
+    /// four slots mentions a walled dunnage, and nothing when the slot belongs to the customer, is the
+    /// header's own text, or has neither a name nor a value.
     /// </summary>
     /// <param name="content">The load's values.</param>
     /// <param name="slot">The slot this line prints, which the label's bindings choose.</param>
     /// <returns>The line, or empty.</returns>
     public static string UdcLine(Model_DunnageLabelContent content, int slot)
     {
-        if (AnyWalledOrSingle(content))
+        if (AnyWalled(content))
         {
             return string.Empty;
         }
@@ -236,25 +233,12 @@ public static class Label_DunnageTemplate
     private static bool AnySingle(Model_DunnageLabelContent content) =>
         FirstFour(content).Any(value => value.Contains("Single", StringComparison.OrdinalIgnoreCase));
 
-    private static bool AnyWalledOrSingle(Model_DunnageLabelContent content) =>
-        FirstFour(content)
-            .Any(value =>
-                value.Contains("Walled", StringComparison.OrdinalIgnoreCase)
-                || value.Contains("Single", StringComparison.OrdinalIgnoreCase)
-            );
-
     private static IEnumerable<string> FirstFour(Model_DunnageLabelContent content) =>
         Enumerable.Range(1, 4).Select(slot => content.UdcValue(slot));
 
     private static string PoNumberLine(Model_DunnageLabelContent content)
     {
         var po = content.PoNumber?.Trim() ?? string.Empty;
-
-        if (po.Length == 0)
-        {
-            return "PO Number: ";
-        }
-
         var filled =
             po.Contains("Return", StringComparison.OrdinalIgnoreCase)
             || po.Contains("PO-", StringComparison.OrdinalIgnoreCase)

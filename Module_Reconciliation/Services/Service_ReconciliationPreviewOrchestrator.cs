@@ -199,6 +199,16 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
             );
         }
 
+        // Saved rows are often already at the destination they were transferred to,
+        // so the modal saved location can stop being the dock the receipt landed in.
+        // When a transfer chain starts at a different location that also received
+        // this group's material, that origin is the one the residual belongs to.
+        group.ReceivingLocation = ResolveReceivingLocation(
+            group.ReceivingLocation,
+            selected,
+            receipts
+        );
+
         // A receipt into a location other than the receiving location produced no
         // transfer pair, so it is added as its own destination. Without it the rows
         // that arrived that way can never be proven against anything.
@@ -467,6 +477,57 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
     /// (FR-015, LG-15). A failed read is logged and treated as "no receipts": the
     /// transfer evidence may still be enough to prove the group.
     /// </summary>
+    /// <summary>
+    /// Finds the real origin of a transfer chain when rows are already saved at its
+    /// destination. The origin must be where a group receipt landed and must not be
+    /// the destination of another selected transfer; otherwise the saved location stays
+    /// the residual anchor.
+    /// </summary>
+    private static string ResolveReceivingLocation(
+        string savedLocation,
+        IReadOnlyList<Model_ReconciliationMovement> movements,
+        IReadOnlyList<Model_ReconciliationReceipt> receipts
+    )
+    {
+        if (movements.Count == 0 || receipts.Count == 0)
+        {
+            return savedLocation;
+        }
+
+        var receiptLocations = new HashSet<string>(
+            receipts
+                .Select(receipt => Helper_ReconciliationCanonical.Normalize(receipt.LocationId))
+                .Where(location => location.Length != 0),
+            StringComparer.Ordinal
+        );
+
+        var transferDestinations = new HashSet<string>(
+            movements
+                .Select(movement =>
+                    Helper_ReconciliationCanonical.Normalize(movement.DestinationLocationId)
+                )
+                .Where(location => location.Length != 0),
+            StringComparer.Ordinal
+        );
+
+        var origins = movements
+            .Select(movement => new
+            {
+                Key = Helper_ReconciliationCanonical.Normalize(movement.SourceLocationId),
+                Name = movement.SourceLocationId.Trim(),
+            })
+            .Where(movement =>
+                movement.Key.Length != 0
+                && transferDestinations.Contains(movement.Key) is false
+                && receiptLocations.Contains(movement.Key)
+            )
+            .GroupBy(movement => movement.Key, StringComparer.Ordinal)
+            .Select(group => group.First().Name)
+            .ToList();
+
+        return origins.Count == 1 ? origins[0] : savedLocation;
+    }
+
     private async Task<IReadOnlyList<Model_ReconciliationReceipt>> ReadReceiptsAsync(
         Model_ReconciliationGroup group,
         DateOnly date,

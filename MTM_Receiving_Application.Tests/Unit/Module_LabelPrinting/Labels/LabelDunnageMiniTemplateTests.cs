@@ -78,9 +78,9 @@ public sealed class LabelDunnageMiniTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldPrintTheContentsCaptionInTheHeaderAndTheFooter_WhenTheSampleIsBuilt()
+    public void Create_ShouldPrintTheTypeSpecificationsCaptionAndFooter_WhenTheSampleIsBuilt()
     {
-        Text("Dunnage Specs Textbox").Should().Be("Package Contents");
+        Text("Dunnage Specs Textbox").Should().Be("Plastic Dunnage Specifications");
         Text("Location Textbox").Should().Be("Location: U-A0-00");
         Text("Quantity Textbox").Should().Be("Gallons: 55");
         Text("Employee Textbox").Should().Be("Tag Created By: 6229");
@@ -89,7 +89,46 @@ public sealed class LabelDunnageMiniTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldPrintTheSlotTheLabelBinds_WhenTheControlsNameOtherSlots()
+    public void Create_ShouldPrintRaffleTitleAndPackageContents_WhenTheDunnageTypeIsRaffle()
+    {
+        var layout = Label_DunnageMiniTemplate.Create(
+            Sample() with { DunnageTypeName = "Raffle", PartId = "TEST-PART" },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "HeaderText").Should().Be("Raffle Tag");
+        TextOf(layout, "Dunnage Specs Textbox").Should().Be("Package Contents");
+    }
+
+    [Fact]
+    public void Create_ShouldUseTheLabelTextSlotAsTheHeader_WhenOneIsNamed()
+    {
+        var content = Sample() with
+        {
+            PartId = "TEST-FALLBACK-PART",
+            Udcs = (Model_DunnageUdc[])[new(7, "Label Text", "TEST-HEADER-FROM-SLOT")],
+        };
+
+        var layout = Label_DunnageMiniTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "HeaderText").Should().Be("TEST-HEADER-FROM-SLOT");
+    }
+
+    [Fact]
+    public void Create_ShouldUseTheBlankFirstLabelTextSlot_WhenALaterLabelTextSlotHasAValue()
+    {
+        var content = Sample() with
+        {
+            Udcs = (Model_DunnageUdc[])[new(2, "Label Text", "  "), new(5, "Label Text", "TEST-FIFTH")],
+        };
+
+        var layout = Label_DunnageMiniTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "HeaderText").Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Create_ShouldPrintEachSlotInCompactForm_WhenTheFourSlotsHaveValues()
     {
         var content = Sample() with
         {
@@ -104,20 +143,63 @@ public sealed class LabelDunnageMiniTemplateTests
 
         var layout = Label_DunnageMiniTemplate.Create(content, s_missingLogoPath);
 
-        TextOf(layout, "UDC1 Textbox").Should().Be("Two: second");
-        TextOf(layout, "ODC2 Textbox").Should().Be("Four: fourth");
-        TextOf(layout, "ODC3 Textbox").Should().Be("Three: third");
+        TextOf(layout, "UDC1 Textbox").Should().Be("One:first");
+        TextOf(layout, "ODC2 Textbox").Should().Be("Two:second");
+        TextOf(layout, "ODC3 Textbox").Should().Be("Three:third");
+        TextOf(layout, "ODC4 Textbox").Should().Be("Four:fourth");
     }
 
     [Fact]
-    public void Create_ShouldPrintOnlyOneStatusLine_WhenThePartHasAStatus()
+    public void Create_ShouldSuppressCustomerAndEmptySlots_WhenTheLabelTextIsResolved()
+    {
+        var content = Sample() with
+        {
+            Udcs =
+            (Model_DunnageUdc[])[
+                new(1, "Customer Part", "abc"),
+                new(2, "Two", "second"),
+                new(3, "Label Text", "Header"),
+                new(4, "Four", string.Empty),
+            ],
+        };
+
+        var layout = Label_DunnageMiniTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "UDC1 Textbox").Should().BeEmpty();
+        TextOf(layout, "ODC2 Textbox").Should().Be("Two:second");
+        TextOf(layout, "ODC3 Textbox").Should().BeEmpty();
+        TextOf(layout, "ODC4 Textbox").Should().Be("Four:");
+    }
+
+    [Fact]
+    public void Create_ShouldStyleAllFourContentsLinesAlike_WhenTheSampleIsBuilt()
+    {
+        var layout = Layout();
+
+        foreach (var name in new[] { "UDC1 Textbox", "ODC2 Textbox", "ODC3 Textbox", "ODC4 Textbox" })
+        {
+            var text = (Model_LabelTextElement)layout.Elements.Single(element => element.Name == name);
+
+            text.Style.CapHeightMillimeters.Should().BeApproximately(5.16, 0.001);
+            text.Style.Bold.Should().BeTrue();
+        }
+    }
+
+    [Theory]
+    [InlineData("Adjust In", "*** This MUST be Inventoried into VISUAL ***")]
+    [InlineData("Receive In", "*** This MUST be Inventoried into VISUAL ***")]
+    [InlineData("WIP", "*** This MUST be Inventoried into WIP ***")]
+    public void Create_ShouldPrintTheAsteriskedStatusLine_WhenThePartMustBeInventoried(
+        string status,
+        string expected
+    )
     {
         var layout = Label_DunnageMiniTemplate.Create(
-            Sample() with { PartInventoryStatus = "WIP" },
+            Sample() with { PartInventoryStatus = status },
             s_missingLogoPath
         );
 
-        TextOf(layout, "Text4").Should().Be("This MUST be Inventoried into WIP");
+        TextOf(layout, "Text4").Should().Be(expected);
         TextOf(layout, "Text5").Should().BeEmpty();
     }
 

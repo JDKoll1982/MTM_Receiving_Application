@@ -4,6 +4,7 @@ using System.IO;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
@@ -98,6 +99,30 @@ public sealed class Service_SharedPrintJobValidatorTests
 
         refusal.Should().NotBeNull();
         refusal!.Message.Should().Contain("Tag 1").And.Contain("Part ID");
+    }
+
+    [Fact]
+    public void FindRefusal_ShouldAllowTheDunnageTag_WhenItsHeaderNamesThePart()
+    {
+        var page = Label_DunnageTemplate.Create(
+            new Model_DunnageLabelContent
+            {
+                PartId = "TEST-DUNNAGE-FULL",
+                DunnageTypeName = "TEST-TYPE",
+                Quantity = 4,
+                QuantityTypeName = "TEST-TOTE",
+            },
+            s_missingLogo
+        );
+
+        var refusal = CreateValidator().FindRefusal(
+            "job-dunnage-1",
+            LabelDocument(PrintTypeCatalog.NormalLabelsKey, page),
+            Setup(),
+            6229
+        );
+
+        refusal.Should().BeNull();
     }
 
     [Fact]

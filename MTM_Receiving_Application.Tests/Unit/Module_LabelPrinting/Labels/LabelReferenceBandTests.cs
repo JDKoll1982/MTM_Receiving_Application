@@ -79,8 +79,8 @@ public sealed class LabelReferenceBandTests
     [Fact]
     public void DunnageMiniContentsCaption_ShouldSitWhereTheDesignersRenderingPutsIt_WhenTheSampleIsRendered()
     {
-        // The designer's rendering prints a sample type's own caption where the deployed label prints
-        // "Package Contents", so only the ink's size and placement are compared, never the words.
+        // The designer's rendering prints a different dunnage type's caption than this sample, so only
+        // the ink's size and placement are compared, never the words.
         AssertBandMatches(
             Label_DunnageMiniTemplate.Create(DunnageTag(), ReceivingSample.MissingLogoPath),
             s_dunnageMiniContentsCaption,

@@ -39,7 +39,7 @@ public sealed class Service_ReconciliationBucketBuilder : IService_Reconciliatio
             return fromMovements;
         }
 
-        return MergeReceiptEvidence(fromMovements, receipts, receivingLocation);
+        return MergeReceiptEvidence(fromMovements, movements, receipts, receivingLocation);
     }
 
     private static IReadOnlyList<Model_ReconciliationDestinationBucket> BuildFromMovements(
@@ -134,17 +134,37 @@ public sealed class Service_ReconciliationBucketBuilder : IService_Reconciliatio
     /// bucket. The receiving location is skipped - material that stayed there is what
     /// the source residual measures - and a receipt in the same location as a transfer
     /// adds to it rather than replacing it, because both delivered material the group's
-    /// rows have to account for.
+    /// rows have to account for. Receipts at another location that later transferred
+    /// material out are netted against those outbound transfers before a bucket is made.
     /// </summary>
     private static IReadOnlyList<Model_ReconciliationDestinationBucket> MergeReceiptEvidence(
         IReadOnlyList<Model_ReconciliationDestinationBucket> buckets,
+        IReadOnlyList<Model_ReconciliationMovement> movements,
         IReadOnlyList<Model_ReconciliationReceipt> receipts,
         string receivingLocation
     )
     {
         string receivingKey = Helper_ReconciliationCanonical.Normalize(receivingLocation);
 
-        var merged = buckets.ToList();
+        var movementNet = new Dictionary<string, decimal>(StringComparer.Ordinal);
+
+        foreach (Model_ReconciliationMovement movement in movements)
+        {
+            Accumulate(
+                movementNet,
+                Helper_ReconciliationCanonical.Normalize(movement.DestinationLocationId),
+                movement.Quantity
+            );
+            Accumulate(
+                movementNet,
+                Helper_ReconciliationCanonical.Normalize(movement.SourceLocationId),
+                -movement.Quantity
+            );
+        }
+
+        var receiptTotals = new Dictionary<string, decimal>(StringComparer.Ordinal);
+        var receiptCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var latestReceipts = new Dictionary<string, Model_ReconciliationReceipt>(StringComparer.Ordinal);
 
         foreach (Model_ReconciliationReceipt receipt in receipts)
         {
@@ -155,8 +175,33 @@ public sealed class Service_ReconciliationBucketBuilder : IService_Reconciliatio
                 continue;
             }
 
+            Accumulate(receiptTotals, locationKey, receipt.Quantity);
+            receiptCounts[locationKey] = receiptCounts.GetValueOrDefault(locationKey) + 1;
+
+            if (
+                latestReceipts.TryGetValue(locationKey, out Model_ReconciliationReceipt? latest) is false
+                || receipt.ReceiptDateTime > latest.ReceiptDateTime
+            )
+            {
+                latestReceipts[locationKey] = receipt;
+            }
+        }
+
+        var merged = buckets.ToList();
+
+        foreach (KeyValuePair<string, decimal> receiptTotal in receiptTotals)
+        {
+            string locationKey = receiptTotal.Key;
+            decimal netQuantity = ReadTotal(movementNet, locationKey) + receiptTotal.Value;
+
+            if (netQuantity <= 0m)
+            {
+                continue;
+            }
+
+            Model_ReconciliationReceipt latestReceipt = latestReceipts[locationKey];
             int existingIndex = merged.FindIndex(bucket =>
-                Helper_ReconciliationCanonical.LocationsEqual(bucket.LocationId, receipt.LocationId)
+                Helper_ReconciliationCanonical.LocationsEqual(bucket.LocationId, locationKey)
             );
 
             if (existingIndex < 0)
@@ -164,14 +209,14 @@ public sealed class Service_ReconciliationBucketBuilder : IService_Reconciliatio
                 merged.Add(
                     new Model_ReconciliationDestinationBucket
                     {
-                        WarehouseId = receipt.WarehouseId.Trim(),
-                        LocationId = receipt.LocationId.Trim(),
-                        NetQuantity = receipt.Quantity,
-                        RemainingQuantity = receipt.Quantity,
-                        LatestMovementAt = receipt.ReceiptDateTime,
-                        TransactionUserId = receipt.ReceiptUserId,
-                        MovementCount = 1,
-                        EvidenceLocations = $"receipt → {receipt.LocationId.Trim()}",
+                        WarehouseId = latestReceipt.WarehouseId.Trim(),
+                        LocationId = latestReceipt.LocationId.Trim(),
+                        NetQuantity = netQuantity,
+                        RemainingQuantity = netQuantity,
+                        LatestMovementAt = latestReceipt.ReceiptDateTime,
+                        TransactionUserId = latestReceipt.ReceiptUserId,
+                        MovementCount = receiptCounts[locationKey],
+                        EvidenceLocations = $"receipt → {latestReceipt.LocationId.Trim()}",
                         RanNegative = false,
                     }
                 );
@@ -185,15 +230,15 @@ public sealed class Service_ReconciliationBucketBuilder : IService_Reconciliatio
             {
                 WarehouseId = existing.WarehouseId,
                 LocationId = existing.LocationId,
-                NetQuantity = existing.NetQuantity + receipt.Quantity,
-                RemainingQuantity = existing.RemainingQuantity + receipt.Quantity,
+                NetQuantity = netQuantity,
+                RemainingQuantity = netQuantity,
                 AllocatedQuantity = existing.AllocatedQuantity,
                 LatestMovementAt =
-                    receipt.ReceiptDateTime > existing.LatestMovementAt
-                        ? receipt.ReceiptDateTime
+                    latestReceipt.ReceiptDateTime > existing.LatestMovementAt
+                        ? latestReceipt.ReceiptDateTime
                         : existing.LatestMovementAt,
                 TransactionUserId = existing.TransactionUserId,
-                MovementCount = existing.MovementCount + 1,
+                MovementCount = existing.MovementCount + receiptCounts[locationKey],
                 EvidenceLocations = existing.EvidenceLocations,
                 RanNegative = existing.RanNegative,
             };

@@ -78,13 +78,14 @@ public sealed class LabelDunnageTemplateTests
         var divider = Element("Line5");
         divider.LeftMillimeters.Should().BeApproximately(140.56, 0.001);
         divider.BottomMillimeters.Should().BeApproximately(216.15, 0.001);
+
+        Element("Line1").RightMillimeters.Should().BeApproximately(280.01, 0.001);
+        Element("Line3").RightMillimeters.Should().BeApproximately(280.26, 0.001);
     }
 
     [Fact]
-    public void Create_ShouldPrintTheSlotTheLabelBinds_WhenTheControlsNameOtherSlots()
+    public void Create_ShouldPrintEachSlotOnItsOwnLine_WhenTheFourSlotsHaveValues()
     {
-        // The label's own expressions, not the control names: the first line prints slot 2 and the
-        // second prints slot 4.
         var content = Sample() with
         {
             Udcs =
@@ -98,9 +99,32 @@ public sealed class LabelDunnageTemplateTests
 
         var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);
 
-        TextOf(layout, "UDC1 Textbox").Should().Be("Two: second");
-        TextOf(layout, "ODC2 Textbox").Should().Be("Four: fourth");
+        TextOf(layout, "UDC1 Textbox").Should().Be("One: first");
+        TextOf(layout, "ODC2 Textbox").Should().Be("Two: second");
         TextOf(layout, "ODC3 Textbox").Should().Be("Three: third");
+        TextOf(layout, "ODC4 Textbox").Should().BeEmpty("the fourth line carries the walled notice");
+        ((Model_LabelTextElement)layout.Elements.Single(element => element.Name == "ODC2 Textbox"))
+            .Style.Alignment.Should()
+            .Be(Enum_LabelAlignment.Left, "the designer preview shows the line flush left");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintTheSlotLines_WhenOnlyASingleWallValueIsPresent()
+    {
+        var content = Sample() with
+        {
+            Udcs =
+            (Model_DunnageUdc[])[
+                new(1, "Shape", "Single Wall"),
+                new(2, "Two", "second"),
+            ],
+        };
+
+        var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "UDC1 Textbox").Should().Be("Shape: Single Wall");
+        TextOf(layout, "ODC2 Textbox").Should().Be("Two: second");
+        TextOf(layout, "ODC4 Textbox").Should().BeEmpty();
     }
 
     [Fact]
@@ -155,7 +179,7 @@ public sealed class LabelDunnageTemplateTests
 
         var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);
 
-        TextOf(layout, "UDC1 Textbox").Should().BeEmpty();
+        TextOf(layout, "ODC2 Textbox").Should().BeEmpty();
     }
 
     [Fact]
@@ -198,7 +222,7 @@ public sealed class LabelDunnageTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldSkipALabelTextSlotWithNoValue_WhenALaterOneHasOne()
+    public void Create_ShouldUseTheBlankFirstLabelTextSlot_WhenALaterLabelTextSlotHasAValue()
     {
         var content = Sample() with
         {
@@ -207,7 +231,7 @@ public sealed class LabelDunnageTemplateTests
 
         var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);
 
-        TextOf(layout, "HeaderText").Should().Be("TEST-FIFTH");
+        TextOf(layout, "HeaderText").Should().BeEmpty();
     }
 
     [Theory]
@@ -263,6 +287,17 @@ public sealed class LabelDunnageTemplateTests
         );
 
         TextOf(layout, "Quantity Textbox").Should().Be("Crates: 6");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintThePoPrefix_WhenThePurchaseOrderIsBlank()
+    {
+        var layout = Label_DunnageTemplate.Create(
+            Sample() with { PoNumber = string.Empty },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "PO Textbox").Should().Be("PO Number: PO-");
     }
 
     [Fact]

@@ -15,6 +15,18 @@
 
 # Change Log
 
+## 2026-12-14 - The dunnage print buttons report why they stop
+
+- **A print started from Review now always shows its outcome.** The full dunnage and mini dunnage print
+  commands previously wrote only the page's unbound `StatusMessage`, so a missing operator queue, a
+  printer that was not available or a print refusal looked like an unresponsive button. They now raise
+  the shared status bar with the message and severity, matching Receiving's print actions.
+- **The full dunnage preview is no longer refused by validation.** Together with the shared rule change
+  that accepts `HeaderText`, both native dunnage print buttons open the preview for the signed-in
+  operator's queued loads.
+- Files: `ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs`.
+- Tests: `ViewModel_Dunnage_LabelPrintTests` and `Service_SharedPrintJobValidatorTests`.
+
 ## 2026-12-14 - Dunnage workflow listeners detach when the page unloads
 
 - **A revisit no longer leaves old step view models listening.** The workflow page now activates its

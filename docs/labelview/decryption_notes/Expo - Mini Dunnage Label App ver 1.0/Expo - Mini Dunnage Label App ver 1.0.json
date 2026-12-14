@@ -1,5 +1,5 @@
 {
-  "source": "C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application\\docs\\labelview\\label_files\\4x6_Landscape\\Expo - Mini Dunnage Label App ver 1.0.lbl",
+  "source": "docs\\labelview\\label_files\\4x6_Landscape\\Expo - Mini Dunnage Label App ver 1.0.lbl",
   "labelViewVersion": "LABELVIEW 2022 - Pro",
   "fontFamily": "Arial",
   "size": {
@@ -1758,5 +1758,17 @@
         "bottom": 1.902
       }
     }
-  ]
+  ],
+  "validation": {
+    "previewAvailable": true,
+    "checkedObjects": 23,
+    "errors": [],
+    "warnings": [
+      "Not Inventoried: box (315,15037)-(27668,16708) is entirely off the 15240x10160 label",
+      "Not Inventoried: no ink inside the predicted box for \u0027This does NOT need to be Inventoried\u0027 (object is off the label)",
+      "Text2: box (315,15037)-(27668,16708) is entirely off the 15240x10160 label",
+      "Text2: no ink inside the predicted box for \u0027This does NOT need to be Inventoried\u0027 (object is off the label)",
+      "Text3: box (851,7691)-(1851,10806) is clipped by the 15240x10160 label"
+    ]
+  }
 }

@@ -30,7 +30,7 @@ public sealed class Behavior_TextBoxCharacterCasingTests
     public void NormalizeText_ShouldPreserveRegisteredPresetCasing_WhenCustomPresetIsUsed()
     {
         Behavior_TextBoxCharacterCasing.RegisterHeatLotPresetFillers(
-            ["Customer Supplied Material"]
+            (string[])["Customer Supplied Material"]
         );
 
         var result = Behavior_TextBoxCharacterCasing.NormalizeText("Customer Supplied Material");

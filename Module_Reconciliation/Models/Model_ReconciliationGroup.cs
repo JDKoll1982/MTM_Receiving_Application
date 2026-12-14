@@ -20,8 +20,8 @@ public sealed class Model_ReconciliationGroup
     /// <summary>The saved locations, used to seed chained-movement reachability.</summary>
     public IReadOnlySet<string> SourceLocations { get; init; } = new HashSet<string>();
 
-    /// <summary>The group's original receiving location, which anchors the residual check.</summary>
-    public string ReceivingLocation { get; init; } = string.Empty;
+    /// <summary>The group's receiving location, which anchors the residual check.</summary>
+    public string ReceivingLocation { get; set; } = string.Empty;
 
     /// <summary>The selected movement evidence.</summary>
     public IReadOnlyList<Model_ReconciliationMovement> Movements { get; set; } =

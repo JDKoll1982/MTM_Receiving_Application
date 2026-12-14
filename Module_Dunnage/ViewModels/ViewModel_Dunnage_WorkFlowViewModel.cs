@@ -638,14 +638,17 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     {
         if (_labelPrinting is null || _dunnageService is null)
         {
-            StatusMessage = "The application label printer is not available. Print the labels through LabelView instead.";
+            ShowStatus(
+                "The application label printer is not available. Print the labels through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
             return;
         }
 
         var operatorEmployeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
         if (operatorEmployeeNumber <= 0)
         {
-            StatusMessage = "No signed-in operator. Sign in before printing a dunnage label.";
+            ShowStatus("No signed-in operator. Sign in before printing a dunnage label.", InfoBarSeverity.Warning);
             return;
         }
 
@@ -655,7 +658,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
 
             if (!rowsResult.IsSuccess)
             {
-                StatusMessage = $"Could not load label rows: {rowsResult.ErrorMessage}";
+                ShowStatus($"Could not load label rows: {rowsResult.ErrorMessage}", InfoBarSeverity.Warning);
                 return;
             }
 
@@ -665,7 +668,10 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
 
             if (loads.Count == 0)
             {
-                StatusMessage = "There are no queued dunnage labels to print. Save the loads first.";
+                ShowStatus(
+                    "There are no queued dunnage labels for the signed-in operator to print.",
+                    InfoBarSeverity.Warning
+                );
                 return;
             }
 
@@ -675,7 +681,14 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 ? await _labelPrinting.PreviewDunnageMiniLabelsAsync(tags, GetWindowHandle?.Invoke() ?? IntPtr.Zero)
                 : await _labelPrinting.PreviewDunnageLabelsAsync(tags, GetWindowHandle?.Invoke() ?? IntPtr.Zero);
 
-            StatusMessage = Helper_SharedPrintResultText.Describe(result);
+            ShowStatus(
+                Helper_SharedPrintResultText.Describe(result),
+                result.Outcome == Enum_PrintJobOutcome.Sent
+                    ? InfoBarSeverity.Success
+                    : result.Outcome == Enum_PrintJobOutcome.Cancelled
+                        ? InfoBarSeverity.Informational
+                        : InfoBarSeverity.Warning
+            );
         }
         catch (Exception ex)
         {

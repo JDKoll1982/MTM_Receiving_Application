@@ -1,6 +1,21 @@
 # Change Log
 
-Last Updated: 2026-11-20
+Last Updated: 2026-12-14
+
+## 2026-12-14 — A receipt forwarded through RECV is not a false RECV destination
+
+**What changed**
+
+- `Service_ReconciliationBucketBuilder.MergeReceiptEvidence` now computes each receipt location's net quantity from the selected movements at that location before adding a bucket. A receipt whose full quantity left on a transfer nets to zero and is dropped; a partial transfer leaves only the retained remainder.
+- `Service_ReconciliationPreviewOrchestrator` now resolves the receiving location from the transfer chain's origin when that origin is also one of the group's receipt locations. Once operators have corrected the rows to the destination, the modal saved location is no longer a reliable anchor for the residual check.
+
+**Why**
+
+Reported against `MMC0000366` on 2026-12-14. Two receipts for PO `071626` landed that day: 41,008 into `RECV`, fully transferred to `V-F0-03`, and 40,384 directly into `V-F0-03` (10 label rows totalling 81,392, all saved `V-F0-03`). The `RECV` receipt was being added as a destination bucket even though its entire quantity had left RECV, while the direct receipt at `V-F0-03` was skipped because `V-F0-03` was the modal saved location. The split produced five false `Extra Surplus` lines on `RECV` (41,008 received against 39,204 accounted for, leaving 1,804) and one unallocated line.
+
+**Verification**
+
+- Reconciliation and convention tests: 147 passing, 0 failed. `PreviewDayAsync_ShouldLeaveRowsUnchanged_WhenADirectReceiptAndTransferBothLandedAtTheirSavedLocation` reproduces the reported 81,392 split exactly; `Build_ShouldNetAReceiptAgainstTheOutboundTransfer_WhenTheLocationForwardedIt` and `Build_ShouldKeepTheReceiptRemainder_WhenOnlyPartWasTransferredOut` cover the bucket netting directly.
 
 ## 2026-11-20 — Each part-and-date group folds shut, and its header states its own row count
 
