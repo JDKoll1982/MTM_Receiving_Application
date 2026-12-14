@@ -869,6 +869,22 @@ public sealed class ViewModel_Scanner_WorkbenchTests
     // ── Send gating: only a validated selected line enables Send ────────────────
 
     [Fact]
+    public void Deactivate_ShouldIgnoreAutomationChanges_WhenDeactivated()
+    {
+        var execution = new Mock<IService_ScannerExecution>();
+        var viewModel = CreateWorkbenchViewModel(execution: execution.Object);
+
+        viewModel.Deactivate();
+        execution.SetupGet(service => service.IsAutomationRunning).Returns(true);
+        execution.Raise(
+            service => service.PropertyChanged += null,
+            new PropertyChangedEventArgs(nameof(IService_ScannerExecution.IsAutomationRunning))
+        );
+
+        viewModel.IsPartEditable.Should().BeTrue();
+    }
+
+    [Fact]
     public void IsSendEnabled_ShouldBeTrueOnly_WhenSelectedLineIsValid()
     {
         var viewModel = CreateWorkbenchViewModel();

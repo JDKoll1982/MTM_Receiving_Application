@@ -1711,6 +1711,8 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     {
         _hotkeyService.SendShortcutPressed -= OnSendShortcutPressed;
         _hotkeyService.SendShortcutPressed += OnSendShortcutPressed;
+        _executionService.PropertyChanged -= OnExecutionPropertyChanged;
+        _executionService.PropertyChanged += OnExecutionPropertyChanged;
 
         _ = LoadAutoModeAsync();
         StartInventoryWindowWatch();
@@ -1719,6 +1721,7 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     public void Deactivate()
     {
         _hotkeyService.SendShortcutPressed -= OnSendShortcutPressed;
+        _executionService.PropertyChanged -= OnExecutionPropertyChanged;
 
         // Leaving the Workbench abandons the "Was the transaction saved?" prompt, so stop
         // answering Infor Visual dialogs on the operator's behalf.

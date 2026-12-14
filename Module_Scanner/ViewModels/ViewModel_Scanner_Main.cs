@@ -44,8 +44,21 @@ public partial class ViewModel_Scanner_Main
     {
         ArgumentNullException.ThrowIfNull(navigationService);
         _navigationService = navigationService;
-        _navigationService.PropertyChanged += OnNavigationChanged;
+        Activate();
         UpdateVisiblePage();
+    }
+
+    /// <summary>Listens for module page changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _navigationService.PropertyChanged -= OnNavigationChanged;
+        _navigationService.PropertyChanged += OnNavigationChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _navigationService.PropertyChanged -= OnNavigationChanged;
     }
 
     private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)

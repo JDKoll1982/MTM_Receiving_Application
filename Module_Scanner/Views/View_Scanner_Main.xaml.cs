@@ -42,6 +42,23 @@ public sealed partial class View_Scanner_Main : Page
         WorkbenchHost.Content = workbenchView;
         HistoryHost.Content = historyView;
         SettingsHost.Content = settingsView;
+
+        Loaded += View_Scanner_Main_Loaded;
+        Unloaded += View_Scanner_Main_Unloaded;
+    }
+
+    private void View_Scanner_Main_Loaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        ViewModel.Activate();
+    }
+
+    private void View_Scanner_Main_Unloaded(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        ViewModel.Deactivate();
     }
 
     private async void OnHelpClick(object sender, Microsoft.UI.Xaml.RoutedEventArgs e)
