@@ -19,6 +19,8 @@ public sealed partial class Model_ScannerBatchItem : ObservableObject
 
 	private string _validationMessage = string.Empty;
 
+	private bool _isRowFocused;
+
 	public Guid ItemId { get; set; } = Guid.NewGuid();
 
 	public long? SessionItemId { get; set; }
@@ -66,6 +68,13 @@ public sealed partial class Model_ScannerBatchItem : ObservableObject
 	/// generic quantity checks.
 	/// </summary>
 	public decimal? MaxQuantity { get; set; }
+
+	/// <summary>True while focus sits in this row's To or Qty textbox, so the row is highlighted.</summary>
+	public bool IsRowFocused
+	{
+		get => _isRowFocused;
+		set => SetProperty(ref _isRowFocused, value);
+	}
 
 	public Enum_ScannerValidationState ValidationState
 	{

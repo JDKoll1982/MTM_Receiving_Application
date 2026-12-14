@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-11
+- Last Updated: 2026-12-14
 - Quick TOC:
   - Line 17-19: ## 2026-12-11 - Scanner history filters by the shared date flyout
   - Line 21-29: ## 2026-12-11 - Select All / Select None ticks the boxes in the location-range picker
@@ -13,6 +13,33 @@
 -->
 
 # Change Log
+
+## 2026-12-14 - The stock-location picker accepts math quantities
+
+- **The modal Qty box is the shared math quantity box.** The stock-locations and parts-at-location
+  picker rows now use `Control_Shared_MathQuantityTextBox`, so entries such as `4590+3930` reduce
+  to a whole number and the modal validates the evaluated quantity against on-hand stock.
+- Files: `Views/View_Scanner_Workbench.xaml.cs`.
+- Tests: existing scanner and convention suites pass.
+
+## 2026-12-14 - The focused editor row is highlighted
+
+- **A row shows which line is being edited.** When focus enters the row's To or Qty textbox, the
+  whole row gets a translucent accent-tinted background and accent border at 30% opacity; leaving
+  both clears it and moving between rows moves the highlight. The overlay ignores pointer input so
+  editing is unchanged.
+- Files: `Models/Model_ScannerBatchItem.cs`, `Views/View_Scanner_Workbench.xaml`,
+  `Views/View_Scanner_Workbench.xaml.cs`.
+
+## 2026-12-14 - Scanner service listeners detach when the page unloads
+
+- **A superseded scanner page no longer keeps receiving service events.** The host view model now
+  detaches its navigation-service listener on page unload, and the workbench detaches the automation
+  execution listener as well as the hotkey while deactivated. Navigating away and back cannot leave
+  two copies reacting to the same service change.
+- Files: `ViewModels/ViewModel_Scanner_Main.cs`, `Views/View_Scanner_Main.xaml.cs`,
+  `ViewModels/ViewModel_Scanner_Workbench.cs`.
+- Tests: `ViewModel_Scanner_WorkbenchTests.Deactivate_ShouldIgnoreAutomationChanges_WhenDeactivated`.
 
 ## 2026-12-11 - Scanner history filters by the shared date flyout
 

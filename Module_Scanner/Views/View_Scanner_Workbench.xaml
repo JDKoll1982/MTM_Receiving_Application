@@ -189,6 +189,7 @@
                                     AutomationProperties.AutomationId="ScannerRowToBox"
                                     PlaceholderText="To"
                                     Text="{x:Bind PayloadToLocation, Mode=TwoWay}"
+                                    GotFocus="SessionItemCell_GotFocus"
                                     LostFocus="SessionItemToTextBox_LostFocus"
                                     KeyDown="SessionItemTextBox_KeyDown"
                                     VerticalAlignment="Center" />
@@ -196,7 +197,9 @@
                                     Grid.Column="4"
                                     Tag="QtyCell"
                                     VerticalAlignment="Center"
+                                    GotFocus="SessionItemCell_GotFocus"
                                     InputAutomationId="ScannerRowQtyBox"
+                                    LostFocus="SessionItemCell_LostFocus"
                                     NavigationRequested="SessionItemQtyBox_NavigationRequested"
                                     PlaceholderText="Qty"
                                     Text="{x:Bind PayloadQuantity, Mode=TwoWay}"
@@ -256,6 +259,17 @@
                                         </Flyout>
                                     </Button.Flyout>
                                 </Button>
+
+                                <!--  Focus highlight: shown while the To or Qty textbox in this row has focus.  -->
+                                <Border
+                                    Grid.ColumnSpan="7"
+                                    Background="{ThemeResource AccentFillColorTertiaryBrush}"
+                                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    IsHitTestVisible="False"
+                                    Opacity="0.3"
+                                    Visibility="{x:Bind IsRowFocused, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>

@@ -40,6 +40,7 @@ public sealed partial class View_Scanner_Workbench : Page
 
     private bool _isPaddingEnabled;
     private string? _paddingRulesJson;
+    private Model_ScannerBatchItem? _focusHighlightedRow;
 
     public ViewModel_Scanner_Workbench ViewModel { get; }
 
@@ -61,6 +62,69 @@ public sealed partial class View_Scanner_Workbench : Page
         // Load the Part Padding rules up front so prefix padding is the first step applied
         // to the part field on focus-loss (before exact-match/fuzzy validation).
         _ = LoadPaddingSettingsAsync();
+    }
+
+    private void SessionItemCell_GotFocus(object sender, RoutedEventArgs e)
+    {
+        _ = e;
+        if (sender is FrameworkElement { DataContext: Model_ScannerBatchItem item })
+        {
+            SetFocusHighlightedRow(item);
+        }
+    }
+
+    private void SessionItemCell_LostFocus(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        DispatcherQueue.TryEnqueue(UpdateFocusHighlightedRow);
+    }
+
+    private void UpdateFocusHighlightedRow()
+    {
+        var focused = XamlRoot is null ? null : FocusManager.GetFocusedElement(XamlRoot);
+        SetFocusHighlightedRow(FindFocusedSessionRow(focused as DependencyObject));
+    }
+
+    private void SetFocusHighlightedRow(Model_ScannerBatchItem? focusedRow)
+    {
+        if (ReferenceEquals(_focusHighlightedRow, focusedRow))
+        {
+            return;
+        }
+
+        if (_focusHighlightedRow is not null)
+        {
+            _focusHighlightedRow.IsRowFocused = false;
+        }
+
+        _focusHighlightedRow = focusedRow;
+
+        if (_focusHighlightedRow is not null)
+        {
+            _focusHighlightedRow.IsRowFocused = true;
+        }
+    }
+
+    private static Model_ScannerBatchItem? FindFocusedSessionRow(DependencyObject? focused)
+    {
+        var current = focused;
+        while (current is not null)
+        {
+            if (
+                current is FrameworkElement element
+                && element.Tag is string tag
+                && (tag == "ToCell" || tag == "QtyCell")
+                && element.DataContext is Model_ScannerBatchItem item
+            )
+            {
+                return item;
+            }
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return null;
     }
 
     private async void OnHelpClick(object sender, RoutedEventArgs e)
@@ -979,7 +1043,7 @@ public sealed partial class View_Scanner_Workbench : Page
 
     private static string ClampQuantity(string? raw, decimal onHand)
     {
-        if (!decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var quantity))
+        if (!TryParsePickQuantity(raw, out var quantity))
         {
             quantity = 0m;
         }
@@ -1007,7 +1071,7 @@ public sealed partial class View_Scanner_Workbench : Page
         foreach (var row in checkedRows)
         {
             if (
-                !TryParseDecimalOnly(row.Quantity, out var quantity)
+                !TryParsePickQuantity(row.Quantity, out var quantity)
                 || decimal.Truncate(quantity) != quantity
             )
             {
@@ -1026,6 +1090,20 @@ public sealed partial class View_Scanner_Workbench : Page
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Parses a picker quantity as either a plain decimal or a whole-number math expression
+    /// (for example <c>4590+3930</c>), matching the math quantity box the row uses.
+    /// </summary>
+    private static bool TryParsePickQuantity(string? raw, out decimal quantity)
+    {
+        if (TryParseDecimalOnly(raw, out quantity))
+        {
+            return true;
+        }
+
+        return Helper_SharedMathExpression.TryEvaluate(raw, out quantity);
     }
 
     /// <summary>
@@ -1133,7 +1211,8 @@ public sealed partial class View_Scanner_Workbench : Page
             """
             <DataTemplate
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                xmlns:controls="using:Microsoft.UI.Xaml.Controls">
+                xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+                xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls">
                 <Grid Padding="4,4" ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="40" />
@@ -1145,7 +1224,7 @@ public sealed partial class View_Scanner_Workbench : Page
                     <CheckBox Grid.Column="0" IsChecked="{Binding IsChecked, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Text="{Binding DisplayValue}" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="2" Text="{Binding OnHandDisplay}" VerticalAlignment="Center" />
-                    <TextBox Grid.Column="3" Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
+                    <sharedControls:Control_Shared_MathQuantityTextBox Grid.Column="3" MinWidth="0" VerticalAlignment="Center" Text="{Binding Quantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <controls:NumberBox Grid.Column="4" Minimum="1" SmallChange="1" SpinButtonPlacementMode="Compact" Value="{Binding TransactionCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" />
                 </Grid>
             </DataTemplate>
@@ -1429,6 +1508,8 @@ public sealed partial class View_Scanner_Workbench : Page
     /// </summary>
     private async void SessionItemToTextBox_LostFocus(object sender, RoutedEventArgs e)
     {
+        DispatcherQueue.TryEnqueue(UpdateFocusHighlightedRow);
+
         if (sender is not TextBox toBox || toBox.DataContext is not Model_ScannerBatchItem item)
         {
             return;
