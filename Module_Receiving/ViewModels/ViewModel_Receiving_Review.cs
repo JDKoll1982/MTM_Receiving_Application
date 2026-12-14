@@ -218,7 +218,7 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
         _receivingSettings = receivingSettings;
         _lotMarking = lotMarking ?? throw new ArgumentNullException(nameof(lotMarking));
 
-        _workflowService.StepChanged += OnStepChanged;
+        Activate();
 
         _ = LoadUITextAsync();
     }
@@ -323,6 +323,19 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
         {
             _logger.LogError($"Error loading Review UI text from settings: {ex.Message}", ex);
         }
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
+        _workflowService.StepChanged += OnStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
     }
 
     private void OnStepChanged(object? sender, System.EventArgs e)

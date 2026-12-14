@@ -59,6 +59,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     /// <summary>Rows read for the saved-label print control, kept so a tick maps back to its load.</summary>
     private IReadOnlyList<Model_DunnageLoad> _savedLabelRows = (Model_DunnageLoad[])[];
 
+    private Model_DunnageSession? _boundSession;
+
     private static readonly Model_LabelPathSource s_dunnageLabelSource = new()
     {
         ButtonId = "dunnage",
@@ -111,9 +113,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _labelPathResolver = labelPathResolver;
         _masterLabelDialog = masterLabelDialog;
         _savedLabelsDialogFactory = savedLabelsDialogFactory;
-        _workflowService.StepChanged += OnWorkflowStepChanged;
-        _workflowService.NavigationLockChanged += OnNavigationLockChanged;
-        _workflowService.CurrentSession.PropertyChanged += OnCurrentSessionPropertyChanged;
+        Activate();
 
         DunnageLines = new ObservableCollection<Model_DunnageLine>();
         CurrentLine = new Model_DunnageLine();
@@ -299,6 +299,40 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     #endregion
 
     #region Event Handlers
+
+    /// <summary>Listens to the shared workflow while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StepChanged += OnWorkflowStepChanged;
+        _workflowService.NavigationLockChanged -= OnNavigationLockChanged;
+        _workflowService.NavigationLockChanged += OnNavigationLockChanged;
+
+        var session = _workflowService.CurrentSession;
+        if (!ReferenceEquals(_boundSession, session))
+        {
+            if (_boundSession is not null)
+            {
+                _boundSession.PropertyChanged -= OnCurrentSessionPropertyChanged;
+            }
+
+            _boundSession = session;
+            _boundSession.PropertyChanged += OnCurrentSessionPropertyChanged;
+        }
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.NavigationLockChanged -= OnNavigationLockChanged;
+
+        if (_boundSession is not null)
+        {
+            _boundSession.PropertyChanged -= OnCurrentSessionPropertyChanged;
+            _boundSession = null;
+        }
+    }
 
     private void OnWorkflowStepChanged(object? sender, EventArgs e)
     {

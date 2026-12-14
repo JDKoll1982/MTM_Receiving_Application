@@ -201,7 +201,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
             receivingSettings ?? throw new ArgumentNullException(nameof(receivingSettings));
 
         _paginationService.PageSize = PageSize;
-        _workflowService.StepChanged += OnStepChanged;
+        Activate();
 
         _ = LoadTextAsync();
 
@@ -297,6 +297,19 @@ public partial class ViewModel_Receiving_ReceiverSelection
             // The screen keeps the defaults already set on the properties above.
             _logger.LogError($"Error loading receiver list text from settings: {ex.Message}", ex);
         }
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
+        _workflowService.StepChanged += OnStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
     }
 
     private void OnStepChanged(object? sender, EventArgs e)

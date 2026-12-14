@@ -129,7 +129,7 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
             PresetLocations.Add(presetLocation);
         }
 
-        _workflowService.StepChanged += OnStepChanged;
+        Activate();
         _viewModelRegistry.Register(this);
 
         _ = LoadUITextAsync();
@@ -174,6 +174,19 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
         RecommendedLocations = new ObservableCollection<Model_ReceivingRecommendedLocation>();
         RecommendedLocationsMessage =
             "Current stock recommendations appear after a guided part is selected.";
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
+        _workflowService.StepChanged += OnStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
     }
 
     private void OnStepChanged(object? sender, System.EventArgs e)

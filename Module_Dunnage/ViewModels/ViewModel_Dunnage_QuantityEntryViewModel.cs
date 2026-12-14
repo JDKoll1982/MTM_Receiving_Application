@@ -47,7 +47,7 @@ public partial class ViewModel_Dunnage_QuantityEntry : ViewModel_Shared_Base, IR
         _helpService = helpService;
         _viewModelRegistry = viewModelRegistry;
 
-        _workflowService.StepChanged += OnWorkflowStepChanged;
+        Activate();
         _viewModelRegistry.Register(this);
     }
 
@@ -58,6 +58,19 @@ public partial class ViewModel_Dunnage_QuantityEntry : ViewModel_Shared_Base, IR
         ValidationMessage = string.Empty;
         ReplaceLoads(Array.Empty<Model_DunnageLoad>());
         StatusMessage = string.Empty;
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StepChanged += OnWorkflowStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
     }
 
     private void OnWorkflowStepChanged(object? sender, EventArgs e)

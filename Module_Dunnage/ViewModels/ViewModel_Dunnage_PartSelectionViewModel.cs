@@ -67,7 +67,7 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
         _dunnageSettings = dunnageSettings;
 
         // Subscribe to workflow step changes to re-initialize when this step is reached
-        _workflowService.StepChanged += OnWorkflowStepChanged;
+        Activate();
         _viewModelRegistry.Register(this);
         _logger.LogInfo(
             "PartSelection: ViewModel constructed and subscribed to StepChanged",
@@ -88,6 +88,19 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
         IsInventoryNotificationVisible = false;
         InventoryMethod = "Adjust In";
         StatusMessage = string.Empty;
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StepChanged += OnWorkflowStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
     }
 
     private void OnWorkflowStepChanged(object? sender, EventArgs e)

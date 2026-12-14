@@ -450,8 +450,7 @@ public partial class ViewModel_Receiving_Workflow
         // of the job that went out, exactly as it went (FR-057, FR-058).
         PrintControl.RepeatAction = RepeatReceiptLabelsAsync;
         _viewModelRegistry.Register(this);
-        _workflowService.StepChanged += OnWorkflowStepChanged;
-        _workflowService.StatusMessageRaised += (_, message) => ShowStatus(message);
+        Activate();
 
         _ = InitializeWorkflowAsync();
         _ = InitializeTextAsync();
@@ -459,6 +458,30 @@ public partial class ViewModel_Receiving_Workflow
         // Initialize visibility based on current step
         OnWorkflowStepChanged(this, EventArgs.Empty);
     }
+
+    /// <summary>
+    /// Starts listening to the shared workflow. Called on construction and whenever the page loads;
+    /// the previous subscription is replaced so a reloaded page cannot double-handle a step change.
+    /// </summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StepChanged += OnWorkflowStepChanged;
+        _workflowService.StatusMessageRaised -= OnWorkflowStatusMessageRaised;
+        _workflowService.StatusMessageRaised += OnWorkflowStatusMessageRaised;
+    }
+
+    /// <summary>
+    /// Stops listening to the shared workflow when the page unloads. Without this a superseded view
+    /// model stays subscribed through the weak event and runs the save a second time.
+    /// </summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StatusMessageRaised -= OnWorkflowStatusMessageRaised;
+    }
+
+    private void OnWorkflowStatusMessageRaised(object? sender, string message) => ShowStatus(message);
 
     /// <summary>
     /// Initialize the workflow to apply the default mode and clear any stale draft state.

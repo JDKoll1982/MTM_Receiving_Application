@@ -89,7 +89,7 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
         _inforVisualService = inforVisualService;
         _helpService = helpService;
 
-        _workflowService.LabelDataCleared += OnLabelDataCleared;
+        Activate();
 
         // T166: Set page size to 50
         _paginationService.PageSize = PAGE_SIZE;
@@ -1257,6 +1257,19 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
         StatusMessage = $"Page {CurrentPage} of {TotalPages}";
 
         _logger.LogInfo($"Page changed to {CurrentPage} of {TotalPages}", "EditMode");
+    }
+
+    /// <summary>Listens for label-data clears while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.LabelDataCleared -= OnLabelDataCleared;
+        _workflowService.LabelDataCleared += OnLabelDataCleared;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.LabelDataCleared -= OnLabelDataCleared;
     }
 
     private void OnLabelDataCleared(object? sender, EventArgs e)

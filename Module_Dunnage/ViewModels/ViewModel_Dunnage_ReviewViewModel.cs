@@ -53,7 +53,7 @@ public partial class ViewModel_Dunnage_Review : ViewModel_Shared_Base, IResettab
         _windowService = windowService;
         _viewModelRegistry = viewModelRegistry;
 
-        _workflowService.StepChanged += OnWorkflowStepChanged;
+        Activate();
         _viewModelRegistry.Register(this);
     }
 
@@ -73,6 +73,19 @@ public partial class ViewModel_Dunnage_Review : ViewModel_Shared_Base, IResettab
         CurrentVendorName = string.Empty;
         CurrentVendorErrorMessage = string.Empty;
         StatusMessage = string.Empty;
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StepChanged += OnWorkflowStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
     }
 
     private void OnWorkflowStepChanged(object? sender, EventArgs e)

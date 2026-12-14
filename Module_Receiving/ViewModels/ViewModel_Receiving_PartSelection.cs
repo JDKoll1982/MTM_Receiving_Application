@@ -132,7 +132,7 @@ public partial class ViewModel_Receiving_PartSelection
         // it has since been replaced (see the PoEntry property).
         _ = PoEntry;
 
-        _workflowService.StepChanged += OnStepChanged;
+        Activate();
         _viewModelRegistry.Register(this);
         Refresh();
 
@@ -713,6 +713,19 @@ public partial class ViewModel_Receiving_PartSelection
         {
             SelectedPart = poEntry.SelectedPart;
         }
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
+        _workflowService.StepChanged += OnStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
     }
 
     private void OnStepChanged(object? sender, EventArgs e)

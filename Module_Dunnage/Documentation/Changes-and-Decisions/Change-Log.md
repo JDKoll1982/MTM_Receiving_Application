@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-14
 - Quick TOC:
   - Line 18-28: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
   - Line 30-42: ## 2026-12-10 - Print Label and Print Mini Label print the application's own tags
@@ -14,6 +14,16 @@
 -->
 
 # Change Log
+
+## 2026-12-14 - Dunnage workflow listeners detach when the page unloads
+
+- **A revisit no longer leaves old step view models listening.** The workflow page now activates its
+  root and step view models on load and deactivates them on unload. The shared workflow's
+  `StepChanged`, `NavigationLockChanged`, `CurrentSession.PropertyChanged` and `LabelDataCleared`
+  handlers are removed, so a superseded page cannot reload or update stale state.
+- Files: `Views/View_Dunnage_WorkflowView.xaml.cs` and the workflow/step view models under
+  `ViewModels/`.
+- Tests: `ViewModel_Dunnage_WorkFlowViewModelTests.Deactivate_ShouldIgnoreStepChanges_WhenDeactivated`.
 
 ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
 

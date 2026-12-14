@@ -122,7 +122,7 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
         _helpService = helpService;
         _receivingSettings = receivingSettings;
 
-        _workflowService.StepChanged += OnStepChanged;
+        Activate();
 
         _ = LoadUITextAsync();
     }
@@ -184,6 +184,19 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
     public string FormatPackageTypeLoadLabel(int loadNumber)
     {
         return string.Format(PackageTypeLoadNumberPrefixText, loadNumber);
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
+        _workflowService.StepChanged += OnStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
     }
 
     private void OnStepChanged(object? sender, System.EventArgs e)

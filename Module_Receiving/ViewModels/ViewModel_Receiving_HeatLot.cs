@@ -125,7 +125,7 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
         _receivingSettings = receivingSettings;
         _vendorVariableService = vendorVariableService ?? throw new ArgumentNullException(nameof(vendorVariableService));
 
-        _workflowService.StepChanged += OnStepChanged;
+        Activate();
 
         _ = LoadUITextAsync();
     }
@@ -207,6 +207,19 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
             names.FirstOrDefault(name =>
                 string.Equals(name, preferredSelection, StringComparison.OrdinalIgnoreCase)
             ) ?? names.FirstOrDefault() ?? string.Empty;
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
+        _workflowService.StepChanged += OnStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
     }
 
     private void OnStepChanged(object? sender, System.EventArgs e)

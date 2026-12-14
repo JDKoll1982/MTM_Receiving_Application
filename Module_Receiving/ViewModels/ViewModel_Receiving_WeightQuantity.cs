@@ -97,7 +97,7 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
         _helpService = helpService;
         _receivingSettings = receivingSettings;
 
-        _workflowService.StepChanged += OnStepChanged;
+        Activate();
 
         _ = LoadUITextAsync();
     }
@@ -125,6 +125,19 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
                 ex
             );
         }
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
+        _workflowService.StepChanged += OnStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
     }
 
     private void OnStepChanged(object? sender, EventArgs e)

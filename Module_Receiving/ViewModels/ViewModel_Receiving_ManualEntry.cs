@@ -139,7 +139,7 @@ public partial class ViewModel_Receiving_ManualEntry
             _workflowService.CurrentSession.Loads
         );
         Loads.CollectionChanged += Loads_CollectionChanged;
-        _workflowService.StepChanged += OnStepChanged;
+        Activate();
         _viewModelRegistry.Register(this);
 
         foreach (var presetLocation in _validationService.PresetLocations)
@@ -232,6 +232,19 @@ public partial class ViewModel_Receiving_ManualEntry
                 ex
             );
         }
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
+        _workflowService.StepChanged += OnStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnStepChanged;
     }
 
     private void OnStepChanged(object? sender, EventArgs e)

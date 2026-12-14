@@ -46,6 +46,7 @@ public sealed partial class View_Receiving_Workflow : Page
     private bool _isSimpleNavigationToggleActive;
     private int _pendingFocusAttempts;
     private bool _isFocusAttemptScheduled;
+    private readonly (Action Activate, Action Deactivate)[] _hostedLifecycle;
 
     public View_Receiving_Workflow(
         ViewModel_Receiving_Workflow viewModel,
@@ -108,6 +109,19 @@ public sealed partial class View_Receiving_Workflow : Page
         );
         RegisterGuidedStepFocusHooks();
 
+        _hostedLifecycle =
+        [
+            (manualEntryView.ViewModel.Activate, manualEntryView.ViewModel.Deactivate),
+            (editModeView.ViewModel.Activate, editModeView.ViewModel.Deactivate),
+            (receiverSelectionView.ViewModel.Activate, receiverSelectionView.ViewModel.Deactivate),
+            (partSelectionView.ViewModel.Activate, partSelectionView.ViewModel.Deactivate),
+            (loadEntryView.ViewModel.Activate, loadEntryView.ViewModel.Deactivate),
+            (weightQuantityView.ViewModel.Activate, weightQuantityView.ViewModel.Deactivate),
+            (heatLotView.ViewModel.Activate, heatLotView.ViewModel.Deactivate),
+            (packageTypeView.ViewModel.Activate, packageTypeView.ViewModel.Deactivate),
+            (reviewView.ViewModel.Activate, reviewView.ViewModel.Deactivate),
+        ];
+
         Loaded += View_Receiving_Workflow_Loaded;
         Unloaded += View_Receiving_Workflow_Unloaded;
         SizeChanged += View_Receiving_Workflow_SizeChanged;
@@ -121,6 +135,11 @@ public sealed partial class View_Receiving_Workflow : Page
         _ = sender;
         _ = e;
 
+        ViewModel.Activate();
+        foreach (var (activate, _) in _hostedLifecycle)
+        {
+            activate();
+        }
         _workflowService.StepChanged -= WorkflowService_StepChanged;
         _workflowService.StepChanged += WorkflowService_StepChanged;
         ApplyAdaptiveLayout();
@@ -132,6 +151,11 @@ public sealed partial class View_Receiving_Workflow : Page
         _ = sender;
         _ = e;
 
+        foreach (var (_, deactivate) in _hostedLifecycle)
+        {
+            deactivate();
+        }
+        ViewModel.Deactivate();
         _workflowService.StepChanged -= WorkflowService_StepChanged;
         SizeChanged -= View_Receiving_Workflow_SizeChanged;
         LayoutUpdated -= View_Receiving_Workflow_LayoutUpdated;

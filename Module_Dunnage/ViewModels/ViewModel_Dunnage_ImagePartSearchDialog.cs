@@ -49,7 +49,7 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
         _workflowService = workflowService;
         _dunnageSettings = dunnageSettings;
         _sessionManager = sessionManager;
-        _workflowService.StepChanged += OnWorkflowStepChanged;
+        Activate();
 
         _ = LoadShowPartsPreferenceAsync();
 
@@ -83,6 +83,19 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
     public bool HasNoResults => DisplayedParts.Count == 0;
 
     public string Heading => "Search Non-Inventoried Parts by Image";
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StepChanged += OnWorkflowStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+    }
 
     private void OnWorkflowStepChanged(object? sender, EventArgs e)
     {

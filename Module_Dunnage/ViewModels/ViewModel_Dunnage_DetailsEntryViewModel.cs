@@ -74,7 +74,7 @@ public partial class ViewModel_Dunnage_DetailsEntry : ViewModel_Shared_Base, IRe
         PropertyChanged += OnViewModelPropertyChanged;
 
         // Subscribe to workflow step changes to re-initialize when this step is reached
-        _workflowService.StepChanged += OnWorkflowStepChanged;
+        Activate();
         _viewModelRegistry.Register(this);
     }
 
@@ -96,6 +96,19 @@ public partial class ViewModel_Dunnage_DetailsEntry : ViewModel_Shared_Base, IRe
         InventoryMethod = "Adjust In";
         StatusMessage = string.Empty;
         GoNextCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StepChanged += OnWorkflowStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
     }
 
     private void OnWorkflowStepChanged(object? sender, EventArgs e)

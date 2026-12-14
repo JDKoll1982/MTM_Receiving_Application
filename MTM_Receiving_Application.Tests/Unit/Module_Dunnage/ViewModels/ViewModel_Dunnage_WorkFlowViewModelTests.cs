@@ -196,6 +196,34 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
     }
 
     [Fact]
+    public async Task Deactivate_ShouldIgnoreStepChanges_WhenDeactivated()
+    {
+        var workflow = CreateWorkflowMock();
+        Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.ImagePartSearch;
+        workflow.SetupGet(service => service.CurrentStep).Returns(() => currentStep);
+
+        var viewModel = CreateViewModel(workflow);
+        await Task.Delay(25);
+        workflow.Raise(
+            service => service.StepChanged += null,
+            workflow.Object,
+            System.EventArgs.Empty
+        );
+        viewModel.IsImagePartSearchVisible.Should().BeTrue();
+
+        viewModel.Deactivate();
+        currentStep = Enum_DunnageWorkflowStep.Review;
+        workflow.Raise(
+            service => service.StepChanged += null,
+            workflow.Object,
+            System.EventArgs.Empty
+        );
+
+        viewModel.IsImagePartSearchVisible.Should().BeTrue();
+        viewModel.IsReviewVisible.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task StepChanged_ShouldPointTheHeaderStepBar_AtTheCurrentWalkStep()
     {
         var workflow = CreateWorkflowMock();

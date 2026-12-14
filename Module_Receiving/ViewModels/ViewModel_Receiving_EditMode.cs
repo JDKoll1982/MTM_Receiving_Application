@@ -408,7 +408,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
         _paginationService.PageChanged += OnPageChanged;
         _paginationService.PageSize = 20;
-        _workflowService.StepChanged += OnWorkflowStepChanged;
+        Activate();
         _viewModelRegistry.Register(this);
 
         _logger.LogInfo("Edit Mode initialized");
@@ -536,6 +536,19 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             Enum_ErrorSeverity.Warning
         );
         return false;
+    }
+
+    /// <summary>Listens for workflow step changes while the hosting page is loaded.</summary>
+    public void Activate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
+        _workflowService.StepChanged += OnWorkflowStepChanged;
+    }
+
+    /// <summary>Stops listening when the hosting page unloads.</summary>
+    public void Deactivate()
+    {
+        _workflowService.StepChanged -= OnWorkflowStepChanged;
     }
 
     private void OnWorkflowStepChanged(object? sender, EventArgs e)

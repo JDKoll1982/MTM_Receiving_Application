@@ -76,6 +76,23 @@ public sealed class ViewModel_Receiving_WorkflowTests
     }
 
     [Fact]
+    public async Task Deactivate_ShouldIgnoreStepChanges_WhenDeactivated()
+    {
+        var workflow = CreateWorkflowMock();
+        Enum_ReceivingWorkflowStep currentStep = Enum_ReceivingWorkflowStep.ManualEntry;
+        workflow.SetupGet(service => service.CurrentStep).Returns(() => currentStep);
+
+        var viewModel = CreateViewModel(workflow);
+        await Task.Delay(25);
+        viewModel.Deactivate();
+        currentStep = Enum_ReceivingWorkflowStep.Review;
+        RaiseStepChanged(workflow);
+
+        viewModel.IsReviewVisible.Should().BeFalse();
+        viewModel.CurrentHeaderTitle.Should().Be("Receiving - Manual Entry");
+    }
+
+    [Fact]
     public async Task NextStepCommand_ShouldExecuteOnThePoPage_WhenNoPartIsChosenYet()
     {
         // The part is chosen on the page after the PO, so the PO page must be free to move on

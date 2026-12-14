@@ -36,6 +36,7 @@ public sealed partial class View_Dunnage_WorkflowView : Page
     private Model_Settings_DunnageShortcuts _shortcutSettings =
         Model_Settings_DunnageShortcuts.CreateDefault();
     private bool _isSimpleNavigationToggleActive;
+    private readonly (Action Activate, Action Deactivate)[] _hostedLifecycle;
 
     /// <summary>
     /// Initializes a new instance of the View_Dunnage_WorkflowView class.
@@ -77,8 +78,44 @@ public sealed partial class View_Dunnage_WorkflowView : Page
             EditModeView.ViewModel
         );
 
+        _hostedLifecycle =
+        [
+            (ViewModel.Activate, ViewModel.Deactivate),
+            (PartSelectionView.ViewModel.Activate, PartSelectionView.ViewModel.Deactivate),
+            (QuantityEntryView.ViewModel.Activate, QuantityEntryView.ViewModel.Deactivate),
+            (DetailsEntryView.ViewModel.Activate, DetailsEntryView.ViewModel.Deactivate),
+            (ReviewView.ViewModel.Activate, ReviewView.ViewModel.Deactivate),
+            (EditModeView.ViewModel.Activate, EditModeView.ViewModel.Deactivate),
+            (ImagePartSearchView.ViewModel.Activate, ImagePartSearchView.ViewModel.Deactivate),
+        ];
+
+        Loaded += View_Dunnage_WorkflowView_Loaded;
+        Unloaded += View_Dunnage_WorkflowView_Unloaded;
+
         _focusService.AttachFocusOnVisibility(this);
         _ = LoadShortcutsAsync();
+    }
+
+    private void View_Dunnage_WorkflowView_Loaded(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+
+        foreach (var (activate, _) in _hostedLifecycle)
+        {
+            activate();
+        }
+    }
+
+    private void View_Dunnage_WorkflowView_Unloaded(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+
+        foreach (var (_, deactivate) in _hostedLifecycle)
+        {
+            deactivate();
+        }
     }
 
     /// <summary>The window a print is parented to, or zero when there is no main window yet.</summary>
