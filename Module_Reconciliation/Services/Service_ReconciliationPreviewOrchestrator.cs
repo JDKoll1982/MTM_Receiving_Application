@@ -160,19 +160,20 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
             );
         }
 
-        IReadOnlyList<Model_ReconciliationMovement> selected = _movementSelector.Select(
-            group,
-            movements.Data ?? []
-        );
-
-        group.Movements = selected;
-
         IReadOnlyList<Model_ReconciliationReceipt> receipts = await ReadReceiptsAsync(
             group,
             date,
             discoveryWindowDays,
             runId
         );
+
+        IReadOnlyList<Model_ReconciliationMovement> selected = _movementSelector.Select(
+            group,
+            movements.Data ?? [],
+            receipts
+        );
+
+        group.Movements = selected;
 
         if (selected.Count == 0)
         {
@@ -596,8 +597,8 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
     /// <returns>
     /// One finding per row when the day holds a receipt for the part, otherwise
     /// <see langword="null"/> so the caller keeps its own verdict. A row whose saved
-    /// location is a receipt location is unchanged; every other row reports the
-    /// receipt location instead of claiming Infor Visual holds no evidence.
+    /// location is a receipt location is unchanged; a row saved elsewhere is writable
+    /// to the receipt location when the receipt bucket exactly covers it.
     /// </returns>
     private IReadOnlyList<Model_ReconciliationFinding>? ResolveDirectReceipt(
         Model_ReconciliationGroup group,
@@ -623,6 +624,41 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
                 .Distinct(StringComparer.OrdinalIgnoreCase)
         );
 
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets = _bucketBuilder.Build(
+            (Model_ReconciliationMovement[])[],
+            found,
+            string.Empty
+        );
+
+        Model_Dao_Result<IReadOnlyList<Model_ReconciliationAllocation>> allocationsResult =
+            _allocator.Allocate(group.Rows, buckets);
+        IReadOnlyList<Model_ReconciliationAllocation> allocations =
+            allocationsResult.IsSuccess && allocationsResult.Data is not null
+                ? allocationsResult.Data
+                : (Model_ReconciliationAllocation[])[];
+
+        var proofContext = new Model_ReconciliationProofContext
+        {
+            Key = group.Key,
+            ReceivingLocation = group.ReceivingLocation,
+            Rows = group.Rows,
+            Buckets = buckets,
+            Allocations = allocations,
+        };
+
+        var consumedBuckets = new HashSet<Model_ReconciliationDestinationBucket>();
+        foreach (Model_ReconciliationDestinationBucket bucket in buckets)
+        {
+            decimal allocated = allocations
+                .Where(allocation => ReferenceEquals(allocation.Bucket, bucket))
+                .Sum(allocation => allocation.Quantity);
+
+            if (bucket.RanNegative is false && allocated == bucket.NetQuantity)
+            {
+                consumedBuckets.Add(bucket);
+            }
+        }
+
         var findings = new List<Model_ReconciliationFinding>();
 
         foreach (Model_ReconciliationRow row in group.Rows)
@@ -631,27 +667,52 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
                 Helper_ReconciliationCanonical.Normalize(row.SavedLocation)
             );
 
-            findings.Add(
-                landedHere
-                    ? CreateFinding(
-                        row,
-                        Enum_ReconciliationOutcome.Unchanged,
-                        row.SavedLocation,
-                        row.SavedLocation,
-                        $"Infor Visual received this material straight into {row.SavedLocation}, so the row already matches.",
-                        null,
-                        null
-                    )
-                    : CreateFinding(
-                        row,
-                        Enum_ReconciliationOutcome.NotFound,
-                        row.SavedLocation,
-                        string.Empty,
-                        $"Infor Visual received this material into {receivedInto}, so the saved location {row.SavedLocation} cannot be confirmed.",
-                        null,
-                        null
-                    )
+            Model_ReconciliationAllocation? allocation = allocations.FirstOrDefault(candidate =>
+                ReferenceEquals(candidate.Row, row)
             );
+
+            Model_ReconciliationFinding finding;
+
+            if (landedHere)
+            {
+                finding = CreateFinding(
+                    row,
+                    Enum_ReconciliationOutcome.Unchanged,
+                    row.SavedLocation,
+                    row.SavedLocation,
+                    $"Infor Visual received this material straight into {row.SavedLocation}, so the row already matches.",
+                    null,
+                    null
+                );
+            }
+            else if (allocation is not null && consumedBuckets.Contains(allocation.Bucket))
+            {
+                finding = CreateFinding(
+                    row,
+                    Enum_ReconciliationOutcome.Updated,
+                    row.SavedLocation,
+                    allocation.Bucket.LocationId,
+                    $"Infor Visual received this material into {allocation.Bucket.LocationId}. Accept to write that location.",
+                    null,
+                    allocation.Bucket
+                );
+                finding.State = Enum_ReconciliationFindingState.Writable;
+            }
+            else
+            {
+                finding = CreateFinding(
+                    row,
+                    Enum_ReconciliationOutcome.NotFound,
+                    row.SavedLocation,
+                    string.Empty,
+                    $"Infor Visual received this material into {receivedInto}, so the saved location {row.SavedLocation} cannot be confirmed.",
+                    null,
+                    null
+                );
+            }
+
+            finding.ProofContext = proofContext;
+            findings.Add(finding);
         }
 
         group.Findings = findings;

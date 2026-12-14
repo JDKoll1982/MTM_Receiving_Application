@@ -2,6 +2,22 @@
 
 Last Updated: 2026-12-14
 
+## 2026-12-14 — Direct receipts reconcile, and a receipt location seeds the transfer walk
+
+**What changed**
+
+- `Service_ReconciliationMovementSelector.Select` now accepts the group's receipts and seeds reachability with each receipt location. A row saved to `RECV` whose material was actually received into `WC` and then transferred to `RECV DESK` now follows that chain instead of falling through to `NotFound`.
+- `Service_ReconciliationPreviewOrchestrator.ResolveDirectReceipt` now builds destination buckets from the group's receipts and allocates rows against them. A row already at a receipt location stays `Unchanged`; a row saved elsewhere becomes a writable `Updated` finding for the receipt location when its bucket exactly covers the row quantity, carrying the proof context needed by accept-time re-proof.
+
+**Why**
+
+- Reported against `MMC0001159` on 2026-12-14: the label was saved `RECV`, but Infor Visual received all 1,270 straight into `V-E0-05`. The receipt fallback reported `NotFound` with no proposed location instead of offering `V-E0-05` to reconcile.
+- Reported against `SS-M5-2ZI` on 2026-12-14: the 2,000 receipt landed in `WC`, then was corrected in Infor Visual with a transfer `WC → RECV DESK`. The row saved `RECV` could not reach that transfer because `WC` was not a selector seed, so the page still reported the original receipt in `WC` as unconfirmable.
+
+**Verification**
+
+- Reconciliation and convention tests: 149 passing, 0 failed. New coverage: `PreviewDayAsync_ShouldProposeTheReceiptLocation_WhenTheLabelWasSavedToRecvForMmc0001159` and `PreviewDayAsync_ShouldFollowTheTransferOutOfTheReceiptLocation_WhenTheLabelWasSavedToRecvForSsM52ZI`; `PreviewDayAsync_ShouldProposeTheReceiptLocation_WhenTheSavedLocationIsNotWhereTheMaterialLanded` now pins the writable receipt destination.
+
 ## 2026-12-14 — A receipt forwarded through RECV is not a false RECV destination
 
 **What changed**

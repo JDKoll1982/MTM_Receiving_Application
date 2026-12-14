@@ -404,7 +404,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     }
 
     [Fact]
-    public async Task PreviewDayAsync_ShouldNameTheReceiptLocation_WhenTheSavedLocationIsNotWhereTheMaterialLanded()
+    public async Task PreviewDayAsync_ShouldProposeTheReceiptLocation_WhenTheSavedLocationIsNotWhereTheMaterialLanded()
     {
         Model_ReconciliationDay day = DayOf(
             Row("MMF0008050", "072689", 3_063, 1, savedLocation: "S-99")
@@ -417,8 +417,69 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
 
         Model_ReconciliationDay previewed = await PreviewAsync(day);
 
-        previewed.Summary.NotFound.Should().Be(1);
-        previewed.Findings.Should().ContainSingle().Which.Reason.Should().Contain("S-00");
+        previewed.Summary.Written.Should().Be(1);
+        Model_ReconciliationFinding finding = previewed.Findings.Should().ContainSingle().Subject;
+        finding.Outcome.Should().Be(Enum_ReconciliationOutcome.Updated);
+        finding.State.Should().Be(Enum_ReconciliationFindingState.Writable);
+        finding.ProposedLocation.Should().Be("S-00");
+    }
+
+    [Fact]
+    public async Task PreviewDayAsync_ShouldProposeTheReceiptLocation_WhenTheLabelWasSavedToRecvForMmc0001159()
+    {
+        Model_ReconciliationDay day = DayOf(
+            Row("MMC0001159", "073432", 1_270, 1, savedLocation: "RECV")
+        );
+        StubGroup("MMC0001159", (Model_ReconciliationMovement[])[]);
+        _inforVisual.ReceiptsByPart["MMC0001159"] =
+        [
+            Receipt("MMC0001159", "V-E0-05", 1_270m, "PO-073432"),
+        ];
+
+        Model_ReconciliationDay previewed = await PreviewAsync(day);
+
+        previewed.Summary.Written.Should().Be(1);
+        Model_ReconciliationFinding finding = previewed.Findings.Should().ContainSingle().Subject;
+        finding.Outcome.Should().Be(Enum_ReconciliationOutcome.Updated);
+        finding.State.Should().Be(Enum_ReconciliationFindingState.Writable);
+        finding.ProposedLocation.Should().Be("V-E0-05");
+    }
+
+    [Fact]
+    public async Task PreviewDayAsync_ShouldFollowTheTransferOutOfTheReceiptLocation_WhenTheLabelWasSavedToRecvForSsM52ZI()
+    {
+        Model_ReconciliationDay day = DayOf(
+            Row("SS-M5-2ZI", "072945", 2_000, 1, savedLocation: "RECV")
+        );
+        StubGroup(
+            "SS-M5-2ZI",
+            (Model_ReconciliationMovement[])[
+                Movement(
+                    "SS-M5-2ZI",
+                    string.Empty,
+                    "RECV DESK",
+                    2_000m,
+                    3_908_024,
+                    3_908_025,
+                    source: "WC"
+                ),
+            ],
+            onHand: 0m,
+            balanceLocation: "WC"
+        );
+        _inforVisual.ReceiptsByPart["SS-M5-2ZI"] =
+        [
+            Receipt("SS-M5-2ZI", "WC", 2_000m, "PO-072945"),
+        ];
+
+        Model_ReconciliationDay previewed = await PreviewAsync(day);
+
+        previewed.Summary.Written.Should().Be(1);
+        previewed.Summary.ResidualDisagreement.Should().BeFalse();
+        Model_ReconciliationFinding finding = previewed.Findings.Should().ContainSingle().Subject;
+        finding.Outcome.Should().Be(Enum_ReconciliationOutcome.Updated);
+        finding.State.Should().Be(Enum_ReconciliationFindingState.Writable);
+        finding.ProposedLocation.Should().Be("RECV DESK");
     }
 
     [Fact]
@@ -498,11 +559,12 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     private void StubGroup(
         string partId,
         IReadOnlyList<Model_ReconciliationMovement> movements,
-        decimal onHand = 0m
+        decimal onHand = 0m,
+        string balanceLocation = "RECV"
     )
     {
         _inforVisual.MovementsByPart[partId] = [.. movements];
-        _inforVisual.BalancesByPart[partId] = [Balance(partId, onHand)];
+        _inforVisual.BalancesByPart[partId] = [Balance(partId, onHand, balanceLocation)];
     }
 
     private static Model_ReconciliationDay DayOf(params Model_ReconciliationRow[] rows) =>
@@ -584,7 +646,8 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         decimal quantity,
         int sourceTransactionId,
         int destinationTransactionId,
-        string userId = "vuser"
+        string userId = "vuser",
+        string source = "RECV"
     ) =>
         new()
         {
@@ -592,7 +655,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
             PurchaseOrderNumber = purchaseOrderNumber,
             PurchaseOrderLineNumber = "1",
             SourceWarehouseId = "W1",
-            SourceLocationId = "RECV",
+            SourceLocationId = source,
             DestinationWarehouseId = "W1",
             DestinationLocationId = destination,
             Quantity = quantity,
@@ -602,12 +665,16 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
             DestinationTransactionId = destinationTransactionId,
         };
 
-    private static Model_ReconciliationLocationBalance Balance(string partId, decimal onHand) =>
+    private static Model_ReconciliationLocationBalance Balance(
+        string partId,
+        decimal onHand,
+        string locationId = "RECV"
+    ) =>
         new()
         {
             PartId = partId,
             WarehouseId = "W1",
-            LocationId = "RECV",
+            LocationId = locationId,
             OnHand = onHand,
             MovementAfterWindow = 0m,
         };

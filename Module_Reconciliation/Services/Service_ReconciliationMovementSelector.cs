@@ -39,7 +39,8 @@ public sealed class Service_ReconciliationMovementSelector
     /// <inheritdoc />
     public IReadOnlyList<Model_ReconciliationMovement> Select(
         Model_ReconciliationGroup group,
-        IReadOnlyList<Model_ReconciliationMovement> movements
+        IReadOnlyList<Model_ReconciliationMovement> movements,
+        IReadOnlyList<Model_ReconciliationReceipt>? receipts = null
     )
     {
         ArgumentNullException.ThrowIfNull(group);
@@ -57,6 +58,16 @@ public sealed class Service_ReconciliationMovementSelector
         if (receivingLocation.Length != 0)
         {
             reachedLocations.Add(receivingLocation);
+        }
+
+        foreach (Model_ReconciliationReceipt receipt in receipts ?? [])
+        {
+            string receiptLocation = Helper_ReconciliationCanonical.Normalize(receipt.LocationId);
+
+            if (receiptLocation.Length != 0)
+            {
+                reachedLocations.Add(receiptLocation);
+            }
         }
 
         var allowedPurchaseOrderKeys = new HashSet<string>(
