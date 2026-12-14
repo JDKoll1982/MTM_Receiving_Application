@@ -2,23 +2,75 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-11
+- Last Updated: 2026-12-14
 - Quick TOC:
-  - Line 22-48: ## 2026-12-11 - Heat/Lot presets are a list the operator can add to, and Apply says Apply
-  - Line 49-64: ## 2026-12-11 - The end-of-receipt print buttons say what they are doing, and wait less
-  - Line 65-81: ## 2026-12-11 - A welded coil's receiving tag carries the weld notice
-  - Line 82-124: ## 2026-12-10 - A marked lot's print run offers its cut-out cards
-  - Line 81-93: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
-  - Line 94-116: ## 2026-12-10 - The Label Overlay is gone
-  - Line 117-128: ## 2026-12-08 - The reprint archive keeps the part type
-  - Line 129-137: ## 2026-12-08 - The receiving tag prints its own lot marking
-  - Line 138-154: ## 2026-12-08 - An open label is focused instead of opened twice
-  - Line 155-166: ## 2026-12-08 - Print Label prints from the app on Shift-click
-  - Line 173-180: ## 2026-12-07 - Edit Mode saves only the rows that changed
+  - Line 26-38: ## 2026-12-14 - New heat/lot presets keep their casing
+  - Line 39-48: ## 2026-12-14 - The receiver search matches any readable column
+  - Line 49-63: ## 2026-12-14 - A revisit no longer saves the receipt twice
+  - Line 64-73: ## 2026-12-14 - A reprint keeps its weight through the archive
+  - Line 74-102: ## 2026-12-11 - Heat/Lot presets are a list the operator can add to, and Apply says Apply
+  - Line 103-118: ## 2026-12-11 - The end-of-receipt print buttons say what they are doing, and wait less
+  - Line 119-135: ## 2026-12-11 - A welded coil's receiving tag carries the weld notice
+  - Line 136-178: ## 2026-12-10 - A marked lot's print run offers its cut-out cards
+  - Line 179-191: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+  - Line 192-214: ## 2026-12-10 - The Label Overlay is gone
+  - Line 215-226: ## 2026-12-08 - The reprint archive keeps the part type
+  - Line 227-235: ## 2026-12-08 - The receiving tag prints its own lot marking
+  - Line 236-252: ## 2026-12-08 - An open label is focused instead of opened twice
+  - Line 253-264: ## 2026-12-08 - Print Label prints from the app on Shift-click
+  - Line 271-278: ## 2026-12-07 - Edit Mode saves only the rows that changed
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-14 - New heat/lot presets keep their casing
+
+- **Custom preset names are recognised by the uppercase guard too.** The heat/lot textbox and the
+  load model kept their own hardcoded copies of the five original preset names, so a preset added
+  from the dropdown was still forced to uppercase when applied. Both now share one registered list,
+  and the page registers the names loaded from settings so new presets keep the casing they were
+  saved with.
+- Files: `Module_Core/Behaviors/Behavior_TextBoxCharacterCasing.cs`,
+  `Module_Receiving/Models/Model_ReceivingLoad.cs`,
+  `Module_Receiving/ViewModels/ViewModel_Receiving_HeatLot.cs`.
+- Tests: `Behavior_TextBoxCharacterCasingTests.NormalizeText_ShouldPreserveRegisteredPresetCasing_WhenCustomPresetIsUsed`,
+  `ViewModel_Receiving_HeatLotPresetTests.ApplyHeatLotPreset_ShouldPreserveCustomPresetCasing_WhenCustomPresetComesFromSettings`.
+
+## 2026-12-14 - The receiver search matches any readable column
+
+- **The search covers every column, visible or not.** The By Receiver search only compared the
+  receiver number and part number, so a term from the PO, vendor, warehouse, location, quantity or
+  received date found nothing. It now matches every readable field, including the hidden columns,
+  with dates accepted as `MM/dd/yyyy` or `yyyy-MM-dd`.
+- Files: `ViewModels/ViewModel_Receiving_ReceiverSelection.cs`,
+  `Settings/ReceivingSettingsDefaults.cs`.
+- Tests: `ViewModel_Receiving_ReceiverSearchTests.SearchText_ShouldMatchReadableColumn_WhenTheTermIsInThatColumn`.
+
+## 2026-12-14 - A revisit no longer saves the receipt twice
+
+- **The save runs once.** The receiving view model listened to the shared workflow's `StepChanged`
+  forever, so navigating Receiving → Dunnage → Receiving left the first view model subscribed. Both
+  handled `Saving`, saved the same session concurrently, and one advanced to Complete before the
+  visible page had a save result — briefly showing the null-result "Save Failed" page before the
+  success arrived. The view model now activates/deactivates with its page, matching the scanner
+  workbench lifecycle.
+- **Every hosting view model detaches.** The root view model and all nine hosted step view models now
+  activate/deactivate with the page, so a superseded Receiving page keeps no `StepChanged` listener
+  and cannot run duplicate refreshes.
+- Files: `ViewModels/ViewModel_Receiving_Workflow.cs`,
+  `Views/View_Receiving_Workflow.xaml.cs`, and the step view models under `ViewModels/`.
+- Tests: `ViewModel_Receiving_WorkflowTests.Deactivate_ShouldIgnoreStepChanges_WhenDeactivated`.
+
+## 2026-12-14 - A reprint keeps its weight through the archive
+
+- **The archive now carries `weight_quantity`.** Clearing label data to history left the column out,
+  so a history row queued for reprint had a NULL weight and the saved-label list and native tag showed
+  0 while LABELVIEW printed the correct `quantity`. The archive copies the weight, the reprint queue
+  falls back to `quantity` for older history rows, and the queue reader returns the effective weight.
+- Files: `sp_Receiving_LabelData_ClearToHistory.sql`, `sp_Receiving_LabelData_InsertFromHistory.sql`,
+  `sp_Receiving_LabelData_GetAll.sql`.
+- Tests: `StoredProcedureInitialCoverageIntegrationTests` covers the archive and reprint copies.
 
 ## 2026-12-11 - Heat/Lot presets are a list the operator can add to, and Apply says Apply
 
