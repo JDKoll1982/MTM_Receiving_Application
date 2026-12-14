@@ -219,6 +219,8 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
             group.ReceivingLocation
         );
 
+        buckets = LimitSharedTransferToGroupReceipts(group, receipts, buckets);
+
         group.Buckets = buckets;
 
         DateOnly afterStrictWindow = date.AddDays(strictWindowDays + 1);
@@ -478,6 +480,59 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
     /// (FR-015, LG-15). A failed read is logged and treated as "no receipts": the
     /// transfer evidence may still be enough to prove the group.
     /// </summary>
+    /// <summary>
+    /// A single Visual transfer can combine material from more than one group. When the
+    /// one destination bucket is larger than the material this group received on its
+    /// own day, only this group's receipt quantity can belong to it; the rest belongs
+    /// to another group and must not be charged to these rows as surplus.
+    /// </summary>
+    private static IReadOnlyList<Model_ReconciliationDestinationBucket> LimitSharedTransferToGroupReceipts(
+        Model_ReconciliationGroup group,
+        IReadOnlyList<Model_ReconciliationReceipt> receipts,
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets
+    )
+    {
+        if (buckets.Count != 1 || receipts.Count == 0)
+        {
+            return buckets;
+        }
+
+        Model_ReconciliationDestinationBucket bucket = buckets[0];
+
+        if (bucket.RanNegative)
+        {
+            return buckets;
+        }
+
+        decimal groupSupply = receipts
+            .Where(receipt =>
+                DateOnly.FromDateTime(receipt.ReceiptDateTime) == group.Key.TransactionDate
+            )
+            .Sum(receipt => receipt.Quantity);
+
+        if (groupSupply <= 0m || bucket.NetQuantity <= groupSupply)
+        {
+            return buckets;
+        }
+
+        return
+        [
+            new Model_ReconciliationDestinationBucket
+            {
+                WarehouseId = bucket.WarehouseId,
+                LocationId = bucket.LocationId,
+                NetQuantity = groupSupply,
+                RemainingQuantity = groupSupply,
+                AllocatedQuantity = bucket.AllocatedQuantity,
+                LatestMovementAt = bucket.LatestMovementAt,
+                TransactionUserId = bucket.TransactionUserId,
+                MovementCount = bucket.MovementCount,
+                EvidenceLocations = bucket.EvidenceLocations,
+                RanNegative = bucket.RanNegative,
+            },
+        ];
+    }
+
     /// <summary>
     /// Finds the real origin of a transfer chain when rows are already saved at its
     /// destination. The origin must be where a group receipt landed and must not be

@@ -532,6 +532,48 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     }
 
     [Fact]
+    public async Task PreviewDayAsync_ShouldCapASharedTransferToTheGroupsOwnReceipts_WhenOneTransferCoversTwoPurchaseOrders()
+    {
+        Model_ReconciliationDay day = DayOf(
+            Row("MMC0000980", "072267", 2_280, 1, savedLocation: "RECV"),
+            Row("MMC0000980", "073528", 3_800, 1, savedLocation: "RECV"),
+            Row("MMC0000980", "073528", 3_040, 2, savedLocation: "RECV"),
+            Row("MMC0000980", "073528", 4_560, 3, savedLocation: "RECV")
+        );
+
+        StubGroup(
+            "MMC0000980",
+            (Model_ReconciliationMovement[])[
+                Movement("MMC0000980", string.Empty, "V-D0-08", 13_680m, 3_907_995, 3_907_996),
+            ],
+            onHand: 0m
+        );
+        _inforVisual.ReceiptsByPart["MMC0000980"] =
+        [
+            Receipt("MMC0000980", "RECV", 2_280m, "PO-072267"),
+            Receipt("MMC0000980", "RECV", 11_400m, "PO-073528"),
+            Receipt(
+                "MMC0000980",
+                "RECV",
+                4_550m,
+                "PO-072267",
+                s_testDay.AddDays(-3).ToDateTime(TimeOnly.MinValue)
+            ),
+        ];
+
+        Model_ReconciliationDay previewed = await PreviewAsync(day);
+
+        previewed.Summary.Unresolved.Should().Be(0);
+        previewed.Summary.Written.Should().Be(4);
+        previewed.Summary.ResidualDisagreement.Should().BeFalse();
+        previewed.Findings.Should()
+            .OnlyContain(finding =>
+                finding.Outcome == Enum_ReconciliationOutcome.Updated
+                && finding.ProposedLocation == "V-D0-08"
+            );
+    }
+
+    [Fact]
     public async Task PreviewDayAsync_ShouldLeaveTheRowsUnchanged_WhenMoreMaterialArrivedAtTheReceivingLocation()
     {
         Model_ReconciliationDay day = DayOf(
@@ -624,7 +666,8 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         string partId,
         string locationId,
         decimal quantity,
-        string purchaseOrderNumber
+        string purchaseOrderNumber,
+        DateTime? at = null
     ) =>
         new()
         {
@@ -634,7 +677,8 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
             Quantity = quantity,
             PurchaseOrderNumber = purchaseOrderNumber,
             PurchaseOrderLineNumber = "1",
-            ReceiptDateTime = new DateTime(2026, 11, 12, 7, 24, 40, DateTimeKind.Unspecified),
+            ReceiptDateTime =
+                at ?? new DateTime(2026, 11, 12, 7, 24, 40, DateTimeKind.Unspecified),
             ReceiptUserId = "JKOLL",
             TransactionId = 3_870_899,
         };

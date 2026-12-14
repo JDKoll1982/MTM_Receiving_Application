@@ -2,6 +2,18 @@
 
 Last Updated: 2026-12-14
 
+## 2026-12-14 — A shared transfer is capped to the group's own receipts
+
+- **A transfer that combines material from multiple groups no longer creates a false surplus.** When the movement graph resolves to one destination bucket and its net quantity exceeds the total receipts this group landed on its own day, `Service_ReconciliationPreviewOrchestrator` caps that bucket to the group's daily receipt quantity. The rest of the transfer belongs to other groups or earlier material.
+- Files: `Services/Service_ReconciliationPreviewOrchestrator.cs`.
+- Tests: `PreviewDayAsync_ShouldCapASharedTransferToTheGroupsOwnReceipts_WhenOneTransferCoversTwoPurchaseOrders` reproduces `MMC0000980` on 2026-12-14: two purchase orders (`072267` for 2,280 and `073528` for 11,400) shared one `RECV → V-D0-08` transfer of 13,680, with a prior-day 4,550 receipt on the same purchase order ignored for the cap.
+
+## 2026-12-14 — Group construction has one implementation
+
+- **Purchase-order and non-purchase-order groups no longer duplicate the source-location and residual-anchor rules.** Both resolvers now call `Helper_ReconciliationGroupFactory.Create`, so the row ordering, canonical source-location set and modal saved-location anchor stay identical in one place.
+- Files: `Services/Helper_ReconciliationGroupFactory.cs`, `Services/Service_ReconciliationGroupResolver.cs`, `Services/Service_ReconciliationNonPurchaseOrderResolver.cs`.
+- Behaviour unchanged; existing resolver and orchestrator tests cover both paths.
+
 ## 2026-12-14 — Direct receipts reconcile, and a receipt location seeds the transfer walk
 
 **What changed**

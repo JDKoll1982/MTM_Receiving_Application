@@ -128,35 +128,8 @@ public sealed class Service_ReconciliationGroupResolver : IService_Reconciliatio
                     string.Empty
                 )
             )
-            .Select(group => CreateGroup(group.Key, group.ToList()))
+            .Select(group => Helper_ReconciliationGroupFactory.Create(group.Key, group.ToList()))
             .ToList();
-
-    private static Model_ReconciliationGroup CreateGroup(
-        Model_ReconciliationGroupKey key,
-        IReadOnlyList<Model_ReconciliationRow> rows
-    )
-    {
-        string[] savedLocations = rows
-            .Select(row => row.SavedLocation.Trim())
-            .Where(location => location.Length != 0)
-            .ToArray();
-
-        var sourceLocations = new HashSet<string>(
-            savedLocations.Select(Helper_ReconciliationCanonical.Normalize),
-            StringComparer.Ordinal
-        );
-        sourceLocations.Remove(string.Empty);
-
-        return new Model_ReconciliationGroup
-        {
-            Key = key,
-            Rows = rows.OrderBy(row => row.LoadNumber ?? int.MaxValue)
-                .ThenBy(row => row.LoadId ?? Guid.Empty)
-                .ToList(),
-            SourceLocations = sourceLocations,
-            ReceivingLocation = Helper_ReconciliationCanonical.MostCommonLocation(savedLocations),
-        };
-    }
 
     private static List<Model_ReconciliationGroup> Order(
         IEnumerable<Model_ReconciliationGroup> groups

@@ -1370,43 +1370,44 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     /// specific module (Receiving, Dunnage, Volvo, Reporting) resolve to
     /// their own module color.
     /// </summary>
-    private static readonly (string NamespacePrefix, string FillKey, string BorderKey, string HighlightKey)[]
+    private static readonly (string NamespacePrefix, string FillKey, string GradientKey, string BorderKey, string HighlightKey)[]
         s_moduleAccentMap =
         [
-            ("MTM_Receiving_Application.Module_Receiving", "ReceivingAccentBrush", "ReceivingAccentBorderBrush", "ReceivingAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Reconciliation", "ReconciliationAccentBrush", "ReconciliationAccentBorderBrush", "ReconciliationAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Settings.Reconciliation", "ReconciliationAccentBrush", "ReconciliationAccentBorderBrush", "ReconciliationAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Settings.Receiving", "ReceivingAccentBrush", "ReceivingAccentBorderBrush", "ReceivingAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Dunnage", "DunnageAccentBrush", "DunnageAccentBorderBrush", "DunnageAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Settings.Dunnage", "DunnageAccentBrush", "DunnageAccentBorderBrush", "DunnageAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Volvo", "VolvoAccentBrush", "VolvoAccentBorderBrush", "VolvoAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Settings.Volvo", "VolvoAccentBrush", "VolvoAccentBorderBrush", "VolvoAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Reporting", "ReportingAccentBrush", "ReportingAccentBorderBrush", "ReportingAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Settings.Reporting", "ReportingAccentBrush", "ReportingAccentBorderBrush", "ReportingAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_ShipRec_Tools", "ShipRecAccentBrush", "ShipRecAccentBorderBrush", "ShipRecAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Reprint", "ReprintAccentBrush", "ReprintAccentBorderBrush", "ReprintAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Scanner", "ScannerAccentBrush", "ScannerAccentBorderBrush", "ScannerAccentHighlightBrush"),
-            ("MTM_Receiving_Application.Module_Settings", "SettingsAccentBrush", "SettingsAccentBorderBrush", "SettingsAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Receiving", "ReceivingAccentBrush", "ReceivingHeaderGradientBrush", "ReceivingAccentBorderBrush", "ReceivingAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Reconciliation", "ReconciliationAccentBrush", "ReconciliationHeaderGradientBrush", "ReconciliationAccentBorderBrush", "ReconciliationAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Settings.Reconciliation", "ReconciliationAccentBrush", "ReconciliationHeaderGradientBrush", "ReconciliationAccentBorderBrush", "ReconciliationAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Settings.Receiving", "ReceivingAccentBrush", "ReceivingHeaderGradientBrush", "ReceivingAccentBorderBrush", "ReceivingAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Dunnage", "DunnageAccentBrush", "DunnageHeaderGradientBrush", "DunnageAccentBorderBrush", "DunnageAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Settings.Dunnage", "DunnageAccentBrush", "DunnageHeaderGradientBrush", "DunnageAccentBorderBrush", "DunnageAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Volvo", "VolvoAccentBrush", "VolvoHeaderGradientBrush", "VolvoAccentBorderBrush", "VolvoAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Settings.Volvo", "VolvoAccentBrush", "VolvoHeaderGradientBrush", "VolvoAccentBorderBrush", "VolvoAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Reporting", "ReportingAccentBrush", "ReportingHeaderGradientBrush", "ReportingAccentBorderBrush", "ReportingAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Settings.Reporting", "ReportingAccentBrush", "ReportingHeaderGradientBrush", "ReportingAccentBorderBrush", "ReportingAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_ShipRec_Tools", "ShipRecAccentBrush", "ShipRecHeaderGradientBrush", "ShipRecAccentBorderBrush", "ShipRecAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Reprint", "ReprintAccentBrush", "ReprintHeaderGradientBrush", "ReprintAccentBorderBrush", "ReprintAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Scanner", "ScannerAccentBrush", "ScannerHeaderGradientBrush", "ScannerAccentBorderBrush", "ScannerAccentHighlightBrush"),
+            ("MTM_Receiving_Application.Module_Settings", "SettingsAccentBrush", "SettingsHeaderGradientBrush", "SettingsAccentBorderBrush", "SettingsAccentHighlightBrush"),
         ];
 
     /// <summary>
     /// Resolved accent brushes for a module: the accent fill used as the
-    /// header background, the theme-aware border brush key used for the user
-    /// card and the initials circle, and the fixed highlight brush key used
-    /// for the header card border on top of the accent fill.
+    /// header banner fallback and edge strip, the header gradient key, the
+    /// theme-aware border brush key used for the user card and initials circle,
+    /// and the fixed highlight brush key used for the action-bar accent.
     /// </summary>
     private sealed record ModuleAccent(
         SolidColorBrush? Fill,
+        string GradientKey,
         string BorderKey,
         string HighlightKey
     );
 
     /// <summary>
-    /// Colors the shell header for the active module. The card itself stays on the neutral
-    /// theme surface with a hairline stroke; the module accent appears only in the narrow edge
-    /// strip, on the user card's border, and in the action bar's active chip. Pages outside the
-    /// branded modules keep the neutral header with no accent at all. Driven by the page type
-    /// so settings pages for a module match their module too.
+    /// Colors the shell header for the active module. Branded modules get a translucent
+    /// accent gradient card with white labels; the module accent also appears in the narrow
+    /// edge strip, on the user card's border, and in the action bar's active chip. Pages
+    /// outside the branded modules keep the neutral header with no accent at all. Driven by
+    /// the page type so settings pages for a module match their module too.
     /// </summary>
     private void ApplyHeaderAccent(Type? pageType)
     {
@@ -1417,22 +1418,10 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
 
         ApplyNeutralHeaderCard();
 
-        if (IsReportingPage(pageType))
-        {
-            ApplyReportingHeaderAccent();
-            return;
-        }
-
         var accent = GetModuleAccent(pageType);
         if (accent?.Fill is not null)
         {
-            if (HeaderAccentEdge is not null)
-            {
-                HeaderAccentEdge.Background = accent.Fill;
-            }
-
-            ApplyUserCardAccentBorder(ResolveThemeAwareBrush(accent.BorderKey));
-            Helper_ShellBrush.SetModeAccent(ResolveAppBrush(accent.HighlightKey));
+            ApplyModuleHeaderGradient(accent, IsReportingPage(pageType));
             return;
         }
 
@@ -1458,6 +1447,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         PageTitleTextBlock.ClearValue(TextBlock.ForegroundProperty);
         HeaderBackButton.BorderBrush = ResolveAppBrush("CardStrokeColorDefaultBrush");
         HeaderBackButtonIcon?.ClearValue(IconElement.ForegroundProperty);
+        HeaderStepBar?.ClearValue(Control.ForegroundProperty);
         UserMenuButton.ClearValue(Button.BackgroundProperty);
         UserDisplayTextBlock.ClearValue(TextBlock.ForegroundProperty);
     }
@@ -1514,11 +1504,11 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         ) == true;
 
     /// <summary>
-    /// Paints the reports header as a translucent purple-to-indigo gradient card over the
-    /// Mica Alt backdrop. The border drops to the neutral card stroke so the banner reads as
-    /// glass rather than a filled block, while the title stays white for contrast.
+    /// Paints the module header as a translucent accent gradient card over the
+    /// Mica Alt backdrop. The border stays the neutral card stroke so the banner reads as
+    /// glass rather than a filled block, while the labels stay white for contrast.
     /// </summary>
-    private void ApplyReportingHeaderAccent()
+    private void ApplyModuleHeaderGradient(ModuleAccent accent, bool useFillAsModeAccent)
     {
         if (HeaderBarBorder is null)
         {
@@ -1526,14 +1516,13 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         }
 
         HeaderBarBorder.Background =
-            ResolveAppBrushAsBrush("ReportingHeaderGradientBrush")
-            ?? ResolveAppBrush("ReportingAccentBrush");
+            ResolveAppBrushAsBrush(accent.GradientKey) ?? accent.Fill;
         HeaderBarBorder.BorderBrush = ResolveAppBrush("CardStrokeColorDefaultBrush");
         HeaderBarBorder.BorderThickness = new Thickness(1);
 
         if (HeaderAccentEdge is not null)
         {
-            HeaderAccentEdge.Background = ResolveAppBrush("ReportingAccentBrush");
+            HeaderAccentEdge.Background = accent.Fill;
         }
 
         PageTitleTextBlock.Foreground = new SolidColorBrush(Colors.White);
@@ -1545,10 +1534,17 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
             HeaderBackButtonIcon.Foreground = new SolidColorBrush(Colors.White);
         }
 
-        ApplyUserCardAccentBorder(ResolveThemeAwareBrush("ReportingAccentBorderBrush"));
+        if (HeaderStepBar is not null)
+        {
+            HeaderStepBar.Foreground = new SolidColorBrush(Colors.White);
+        }
+
+        ApplyUserCardAccentBorder(ResolveThemeAwareBrush(accent.BorderKey));
         UserMenuButton.Background = new SolidColorBrush(Colors.Transparent);
         UserDisplayTextBlock.Foreground = new SolidColorBrush(Colors.White);
-        Helper_ShellBrush.SetModeAccent(ResolveAppBrush("ReportingAccentBrush"));
+        Helper_ShellBrush.SetModeAccent(
+            useFillAsModeAccent ? accent.Fill : ResolveAppBrush(accent.HighlightKey)
+        );
     }
 
     private static Brush? ResolveAppBrushAsBrush(string key) =>
@@ -1639,6 +1635,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
             {
                 return new ModuleAccent(
                     ResolveAppBrush(mapping.FillKey),
+                    mapping.GradientKey,
                     mapping.BorderKey,
                     mapping.HighlightKey
                 );
@@ -2036,6 +2033,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     {
         // Hide the default system title bar and extend content into the title bar area
         ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
 
         if (AppWindowTitleBar.IsCustomizationSupported())
         {

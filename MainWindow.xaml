@@ -242,9 +242,9 @@
                             </Grid.ColumnDefinitions>
 
                             <!--
-                                The module accent as an edge strip. ApplyHeaderAccent paints it and
-                                leaves the card itself neutral, so one narrow run of colour carries
-                                the module's identity and every label sits on the theme surface.
+                                The module accent as an edge strip. ApplyHeaderAccent paints the
+                                card with the module's gradient banner and keeps this strip in the
+                                module's accent fill.
                             -->
                             <Border
                                 x:Name="HeaderAccentEdge"
@@ -295,8 +295,8 @@
                                     Guided-walk step bar. MainWindow owns it so the walk is described once,
                                     in the title bar, instead of by a copy on every workflow page. The card
                                     chrome is stripped so the steps sit directly on the header, and the
-                                    labels take the theme text colour because the header card is a
-                                    neutral surface in every module.
+                                    labels follow the header foreground: white on module gradient banners,
+                                    theme text on neutral pages.
                                 -->
                                 <dev:StepBar
                                     x:Name="HeaderStepBar"

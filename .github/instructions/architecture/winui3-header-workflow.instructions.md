@@ -7,7 +7,7 @@ applyTo: 'MainWindow.xaml,MainWindow.xaml.cs,Module_Core/Contracts/ViewModels/IV
 [DOC-META-START]
 - File Name: winui3-header-workflow.instructions.md
 - Description: MTM main-window header workflow covering the shell header anatomy, title resolution (IViewModel_HeaderTitleProvider + fallback titles), the shared back action (IService_HeaderBackNavigation), per-module accent coloring, settings drill-down back state, and the sync rules.
-- Last Updated: 2026-12-04
+- Last Updated: 2026-12-14
 - Quick TOC:
   - Line 6: # WinUI 3 Main-Window Header Workflow
   - Line 14: ## Header Anatomy (MainWindow.xaml)
@@ -160,9 +160,9 @@ Mechanics:
   "Weight/Qty" and "Package".
 - Strip the control's own chrome (`Background="Transparent"`,
   `BorderThickness="0"`, `Padding="0"`) so the steps sit directly on the header
-  instead of inside a lighter card. Labels take the theme text colour because the
-  header card is a neutral surface in every module; do not set an explicit
-  `Foreground`, which would break the light theme.
+  instead of inside a lighter card. `ApplyHeaderAccent` sets the step bar foreground
+  to white on a module gradient banner and clears it on a neutral page, so the labels
+  stay readable in both themes.
 
 DevWinUI's `StepBar` reads its templates and styles out of
 `Application.Current.Resources` in its constructor, so `App.xaml` must merge
@@ -182,62 +182,53 @@ When no provider is found, the title comes from:
 
 `ApplyHeaderAccent(Type? pageType)` colors the header to match the active
 module. `GetModuleAccent` maps the page type namespace to a shared brush set
-from `Module_Core/Themes/ModuleAccentBrushes.xaml` (fill + theme-aware border +
-fixed highlight):
+from `Module_Core/Themes/ModuleAccentBrushes.xaml` (fill + header gradient +
+theme-aware border + fixed highlight):
 
-- `Module_Receiving.*` / `Module_Settings.Receiving.*` → `ReceivingAccentBrush` (`#0B6157`).
-- `Module_Dunnage.*` / `Module_Settings.Dunnage.*` → `DunnageAccentBrush` (`#8A5E00`).
-- `Module_Volvo.*` / `Module_Settings.Volvo.*` → `VolvoAccentBrush` (`#1E4F7A`).
-- `Module_Reporting.*` → the banner path below (gradient), not the flat accent fill.
-- `Module_Settings.Reporting.*` → `ReportingAccentBrush` (`#6A1B9A`).
-- `Module_ShipRec_Tools.*` → `ShipRecAccentBrush` (`#37474F`).
-- `Module_Reprint.*` → `ReprintAccentBrush` (`#2E7D32`).
-- `Module_Scanner.*` → `ScannerAccentBrush` (`#B71C1C`).
+- `Module_Receiving.*` / `Module_Settings.Receiving.*` → `ReceivingHeaderGradientBrush`.
+- `Module_Reconciliation.*` / `Module_Settings.Reconciliation.*` → `ReconciliationHeaderGradientBrush`.
+- `Module_Dunnage.*` / `Module_Settings.Dunnage.*` → `DunnageHeaderGradientBrush`.
+- `Module_Volvo.*` / `Module_Settings.Volvo.*` → `VolvoHeaderGradientBrush`.
+- `Module_Reporting.*` / `Module_Settings.Reporting.*` → `ReportingHeaderGradientBrush`.
+- `Module_ShipRec_Tools.*` → `ShipRecHeaderGradientBrush`.
+- `Module_Reprint.*` → `ReprintHeaderGradientBrush`.
+- `Module_Scanner.*` → `ScannerHeaderGradientBrush`.
 - `Module_Settings.*` (core/settings hub and any settings page not claimed by a
-  specific module above) → `SettingsAccentBrush` (`#424242`).
+  specific module above) → `SettingsHeaderGradientBrush`.
 
 The generic `Module_Settings` prefix is checked **last** so settings namespaces
-that belong to a specific module (Receiving, Dunnage, Volvo, Reporting) resolve
-to that module's own color.
+that belong to a specific module (Receiving, Dunnage, Volvo, Reporting,
+Reconciliation) resolve to that module's own gradient.
 
 Rules:
 
-- Every path starts from `ApplyNeutralHeaderCard()`: `HeaderBarBorder` keeps
+- Every path starts from `ApplyNeutralHeaderCard()`: `HeaderBarBorder` gets
   `CardBackgroundFillColorDefaultBrush` and a 1 px `CardStrokeColorDefaultBrush`,
   `HeaderAccentEdge` falls back to `DividerStrokeColorDefaultBrush`, and the
-  title, back icon, and user text are cleared back to their theme foregrounds.
-  The card is never painted with a module fill, so the title is never white.
-- Accent path: the module accent appears in exactly three places —
-  `HeaderAccentEdge.Background` = the module fill, the user card
-  (`UserMenuButton`) and initials circle (`UserPictureBorder`) borders =
-  the theme-aware `*AccentBorderBrush` at 2 px, and the action bar's active mode
-  chip through `Helper_ShellBrush.SetModeAccent(*AccentHighlightBrush)`. Nothing
-  else in the header takes colour.
-- Reports banner path: `IsReportingPage` sends the reports module to
-  `ApplyReportingHeaderAccent` after the neutral reset. It paints
-  `HeaderBarBorder` with `ReportingHeaderGradientBrush` (a translucent
-  purple-to-indigo `LinearGradientBrush`), keeps the title and back icon white
-  because that banner is dark, sets `HeaderAccentEdge` to `ReportingAccentBrush`,
-  and gives the user card the theme-aware `ReportingAccentBorderBrush`. This is
-  the one module whose header is a filled banner rather than a neutral card;
-  every other module stays on the accent path.
+  title, back icon, step bar foreground, and user text are cleared back to their
+  theme foregrounds.
+- Gradient banner path: every branded module paints `HeaderBarBorder` with its
+  `*HeaderGradientBrush` (a translucent three-stop `LinearGradientBrush`), keeps
+  the neutral card stroke, sets `HeaderAccentEdge` to the module accent fill,
+  turns the title, back icon, step-bar labels, and user text white, makes the
+  user card transparent, and gives the user card and initials circle the
+  theme-aware `*AccentBorderBrush` at 2 px. The action bar's active mode chip uses
+  the module `*AccentHighlightBrush`, except Reporting which keeps its accent fill.
 - Theme-aware borders: `*AccentBorderBrush` resolves to the dark brand accent in
   Light theme and a lighter tint in Dark theme, so the user card and initials
-  circle borders stay visible on their neutral fill in both modes. Resolved in
-  code via the app `ThemeDictionaries`; re-applied on `ActualThemeChanged`.
-- Reset path (all other pages): after the neutral reset, call
-  `ApplyUserCardNeutralBorder()` and `Helper_ShellBrush.SetModeAccent(null)` so
-  the chips fall back to the default "this mode is on" hue.
+  circle borders stay visible on the gradient in both modes. Resolved in code via
+  the app `ThemeDictionaries`; re-applied on `ActualThemeChanged`.
+- Reset path (unbranded pages such as Dashboard and Documentation): after the
+  neutral reset, call `ApplyUserCardNeutralBorder()` and
+  `Helper_ShellBrush.SetModeAccent(null)` so the header stays neutral and the
+  chips fall back to the default "this mode is on" hue.
 - **Never set `PageTitleTextBlock.Foreground = null`.** A null local value
   overrides the style's theme foreground and renders the title invisible.
   Use `PageTitleTextBlock.ClearValue(TextBlock.ForegroundProperty)` to restore
   the `SubtitleTextBlockStyle` foreground (and `IconElement.ForegroundProperty`
   for the back icon).
-- The neutral card is the expected header for every page, branded or not; the
-  module is read from the edge strip, not from a coloured block behind the text.
-- All header text stays readable in both themes: the theme
-  `TextFillColorPrimaryBrush` on the neutral card, and white only on the reports
-  gradient.
+- All header text stays readable in both themes: white on the dark module
+  gradient banners, and the theme `TextFillColorPrimaryBrush` on a neutral page.
 
 ## Shared Back Action
 
@@ -317,12 +308,11 @@ application and settings items and restore the return route on exit
 ## Validation
 
 - `dotnet build MTM_Receiving_Application.csproj -c Debug -p:Platform=x64`
-- Manually verify each module page (Receiving, Dunnage, Volvo, Reporting,
-  Ship/Rec Tools, Reprint, Scanner + their settings) shows the neutral card with
-  the module accent edge strip, the accent border on the user card and initials
-  circle, and theme-coloured title and step labels; Reporting keeps its
-  gradient banner; Dashboard / Documentation show the neutral card with no
-  accent strip.
+- Manually verify each module page (Receiving, Reconciliation, Dunnage, Volvo,
+  Reporting, Ship/Rec Tools, Reprint, Scanner + their settings) shows its accent
+  gradient banner with white title, step labels, and user text, plus the accent
+  border on the user card and initials circle; Dashboard / Documentation show the
+  neutral card with no accent strip.
 - Confirm the action bar's active mode chip takes the module's accent and the
   inactive chips keep the neutral hairline.
 - Toggle light/dark theme (Settings → Theme) on a module page and confirm the
