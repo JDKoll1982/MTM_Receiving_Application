@@ -294,7 +294,7 @@ public static class ReceivingSettingsDefaults
 
             // Receiver selection
             [ReceivingSettingsKeys.ReceiverSelection.ScreenTitle] = "Receiving - By Receiver",
-            [ReceivingSettingsKeys.ReceiverSelection.SearchPlaceholder] = "Search by receiver number",
+            [ReceivingSettingsKeys.ReceiverSelection.SearchPlaceholder] = "Search all columns",
             [ReceivingSettingsKeys.ReceiverSelection.RowsPerPage] = "Rows per page",
             [ReceivingSettingsKeys.ReceiverSelection.RowsPerPage25] = "25",
             [ReceivingSettingsKeys.ReceiverSelection.RowsPerPage50] = "50",
@@ -329,8 +329,7 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.UiText.ShellByReceiverDefaultTooltip] =
                 "make By Receiver my default",
 
-            [ReceivingSettingsKeys.Accessibility.ReceiverSelectionSearch] =
-                "Receiver number search",
+            [ReceivingSettingsKeys.Accessibility.ReceiverSelectionSearch] = "Receiver search",
             [ReceivingSettingsKeys.Accessibility.ReceiverSelectionRowsPerPage] = "Rows per page",
             [ReceivingSettingsKeys.Accessibility.ReceiverSelectionList] = "Recent receivers",
 

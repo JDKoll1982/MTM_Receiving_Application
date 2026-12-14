@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -75,7 +76,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
 
     // UI text, loaded from settings so every string on the screen has one owner.
     [ObservableProperty]
-    public partial string SearchPlaceholderText { get; set; } = "Search by receiver number";
+    public partial string SearchPlaceholderText { get; set; } = "Search all columns";
 
     [ObservableProperty]
     public partial string RowsPerPageText { get; set; } = "Rows per page";
@@ -129,7 +130,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
     public partial string ColumnQtyRemainingText { get; set; } = "Qty Remaining on Line";
 
     [ObservableProperty]
-    public partial string SearchAccessibilityName { get; set; } = "Receiver number search";
+    public partial string SearchAccessibilityName { get; set; } = "Receiver search";
 
     [ObservableProperty]
     public partial string RowsPerPageAccessibilityName { get; set; } = "Rows per page";
@@ -438,10 +439,34 @@ public partial class ViewModel_Receiving_ReceiverSelection
             return rows;
         }
 
-        return rows.Where(row =>
-            (row.ReceiverNumber ?? string.Empty).Contains(term, StringComparison.OrdinalIgnoreCase)
-        );
+        return rows.Where(row => MatchesSearch(row, term));
     }
+
+    /// <summary>
+    /// Matches the search text against every readable field on the receiver row, including the
+    /// hidden received date, description, unit of measure and warehouse.
+    /// </summary>
+    private static bool MatchesSearch(Model_InforVisualReceiverRow row, string term)
+    {
+        return Contains(row.ReceiverNumber, term)
+            || Contains(row.ReceivedDate.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture), term)
+            || Contains(row.ReceivedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), term)
+            || Contains(row.PONumber, term)
+            || Contains(row.POLineNumber, term)
+            || Contains(row.PartNumber, term)
+            || Contains(row.PartDescription, term)
+            || Contains(row.UnitOfMeasure, term)
+            || Contains(row.VendorName, term)
+            || Contains(row.Warehouse, term)
+            || Contains(row.LocationReceivedTo, term)
+            || Contains(row.LocationReceivedToDisplay, term)
+            || Contains(row.QtyReceivedDisplay, term)
+            || Contains(row.QtyOrderedDisplay, term)
+            || Contains(row.QtyRemainingDisplay, term);
+    }
+
+    private static bool Contains(string? value, string term) =>
+        !string.IsNullOrEmpty(value) && value.Contains(term, StringComparison.OrdinalIgnoreCase);
 
     private void RefreshPageRows()
     {

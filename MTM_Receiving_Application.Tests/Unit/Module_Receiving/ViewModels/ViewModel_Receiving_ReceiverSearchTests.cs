@@ -15,8 +15,9 @@ using MTM_Receiving_Application.Module_Receiving.ViewModels;
 namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 
 /// <summary>
-/// FR-009: the search box filters on a contains match of the receiver number, clearing it restores
-/// the whole list at page one, and a search that matches nothing reads as empty rather than broken.
+/// FR-009: the search box filters on a contains match of any readable receiver column, clearing it
+/// restores the whole list at page one, and a search that matches nothing reads as empty rather
+/// than broken.
 /// </summary>
 public sealed class ViewModel_Receiving_ReceiverSearchTests
 {
@@ -108,7 +109,73 @@ public sealed class ViewModel_Receiving_ReceiverSearchTests
         viewModel.TotalPages.Should().Be(2);
     }
 
-    private static async Task<ViewModel_Receiving_ReceiverSelection> CreateLoadedViewModelAsync()
+    [Theory]
+    [InlineData("TEST-DESC")]
+    [InlineData("12/11/2026")]
+    [InlineData("2026-12-11")]
+    [InlineData("LBS")]
+    [InlineData("TEST-WH")]
+    [InlineData("TEST-PO-9")]
+    [InlineData("TEST-VENDOR")]
+    [InlineData("TEST-LOC")]
+    [InlineData("4242")]
+    [InlineData("99")]
+    [InlineData("7")]
+    public async Task SearchText_ShouldMatchReadableColumn_WhenTheTermIsInThatColumn(string term)
+    {
+        var viewModel = await CreateCustomViewModelAsync(
+            [
+                new Model_InforVisualReceiverRow
+                {
+                    ReceiverNumber = "TEST-RCV-ALPHA",
+                    ReceivedDate = new DateTime(2026, 12, 11),
+                    PONumber = "TEST-PO-9",
+                    POLineNumber = "3",
+                    PartNumber = "TEST-PART-ALPHA",
+                    PartDescription = "TEST-DESC hidden description",
+                    UnitOfMeasure = "LBS",
+                    VendorName = "TEST-VENDOR Metals",
+                    Warehouse = "TEST-WH",
+                    LocationReceivedTo = "TEST-LOC-01",
+                    QtyReceived = 4242m,
+                    QtyOrdered = 99m,
+                    QtyRemaining = 7m,
+                },
+                new Model_InforVisualReceiverRow
+                {
+                    ReceiverNumber = "TEST-RCV-BETA",
+                    ReceivedDate = new DateTime(2026, 12, 10),
+                    PONumber = "OTHER-PO",
+                    POLineNumber = "4",
+                    PartNumber = "TEST-PART-BETA",
+                    PartDescription = "Other description",
+                    UnitOfMeasure = "EA",
+                    VendorName = "Other Vendor",
+                    Warehouse = "OTHER-WH",
+                    LocationReceivedTo = "OTHER-LOC",
+                    QtyReceived = 1234m,
+                    QtyOrdered = 500m,
+                    QtyRemaining = 0m,
+                },
+            ]
+        );
+
+        viewModel.SearchText = term;
+        await Task.Delay(25);
+
+        viewModel
+            .Rows.Should()
+            .ContainSingle()
+            .Which.ReceiverNumber.Should()
+            .Be("TEST-RCV-ALPHA");
+    }
+
+    private static async Task<ViewModel_Receiving_ReceiverSelection> CreateLoadedViewModelAsync() =>
+        await CreateCustomViewModelAsync(CreateSampleRows());
+
+    private static async Task<ViewModel_Receiving_ReceiverSelection> CreateCustomViewModelAsync(
+        List<Model_InforVisualReceiverRow> rows
+    )
     {
         var workflow = new Mock<IService_ReceivingWorkflow>();
         workflow
@@ -118,7 +185,7 @@ public sealed class ViewModel_Receiving_ReceiverSearchTests
         var inforVisual = new Mock<IService_InforVisual>();
         inforVisual
             .Setup(service => service.GetRecentReceiversAsync(It.IsAny<int>()))
-            .ReturnsAsync(Model_Dao_Result_Factory.Success(CreateSampleRows()));
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(rows));
 
         var receivingSettings = new Mock<IService_ReceivingSettings>();
         receivingSettings
