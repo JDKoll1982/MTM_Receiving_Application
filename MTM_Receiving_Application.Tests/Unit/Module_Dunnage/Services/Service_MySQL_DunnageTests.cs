@@ -2,6 +2,7 @@ using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Dunnage.Contracts;
 using MTM_Receiving_Application.Module_Dunnage.Data;
 using MTM_Receiving_Application.Module_Dunnage.Models;
@@ -11,6 +12,50 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.Services;
 
 public sealed class Service_MySQL_DunnageTests
 {
+    [Fact]
+    public async Task GetActiveLabelDataAsync_ShouldHydrateDeclaredUdcNames_WhenLoadsCarryATypeId()
+    {
+        var daoLabelData = new Mock<Dao_DunnageLabelData>("Server=172.16.1.104;Database=test;");
+        daoLabelData
+            .Setup(dao => dao.GetActiveLabelDataAsync())
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_DunnageLoad>
+                    {
+                        new() { LoadUuid = Guid.NewGuid(), TypeId = 5, Udc1 = "CO-091155 / 1" },
+                        new() { LoadUuid = Guid.NewGuid(), TypeId = 5, Udc2 = "2617344" },
+                    }
+                )
+            );
+
+        var daoCustomField = new Mock<Dao_DunnageCustomField>("Server=172.16.1.104;Database=test;");
+        daoCustomField
+            .Setup(dao => dao.GetByTypeAsync(5))
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_CustomFieldDefinition>
+                    {
+                        new() { DisplayOrder = 1, FieldName = "Heat" },
+                        new() { DisplayOrder = 2, FieldName = "Coil" },
+                    }
+                )
+            );
+
+        var service = CreateService(
+            new Mock<Dao_DunnagePart>("Server=172.16.1.104;Database=test;").Object,
+            daoCustomField: daoCustomField.Object,
+            daoLabelData: daoLabelData.Object
+        );
+
+        var result = await service.GetActiveLabelDataAsync();
+
+        result.IsSuccess.Should().BeTrue();
+        result.Data.Should().OnlyContain(load => load.UdcFields != null);
+        result.Data![0].UdcFields![0].FieldName.Should().Be("Heat");
+        result.Data[0].UdcFields![1].FieldName.Should().Be("Coil");
+        daoCustomField.Verify(dao => dao.GetByTypeAsync(5), Times.Once);
+    }
+
     [Fact]
     public async Task DeleteTypeAsync_ShouldPassCurrentUser_ToDaoDelete()
     {

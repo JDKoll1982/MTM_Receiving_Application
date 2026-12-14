@@ -46,6 +46,12 @@
 
 # Change Log
 
+## 2026-12-14 - Preview keeps the printer's page margins
+
+- **The label now sits centred on the preview sheet.** `Helper_PrinterGeometry.ResolvePrintableArea` gained an overload that keeps the printer's `X`/`Y` printable-area offsets and swaps them with the sides for landscape. The preview renderer previously anchored the printable area at the page corner, shifting the label up and left inside the white sheet.
+- Files: `Helpers/Helper_PrinterGeometry.cs`, `Services/Service_SharedPrintPreviewLauncher.cs`.
+- Tests: `Helper_PrinterGeometryTests.ResolvePrintableArea_ShouldKeepTheMarginOffset_WhenTheLandscapeSheetReportsMargins`.
+
 ## 2026-12-14 - The dunnage tag passes the pre-print rules
 
 - **The full dunnage tag was refused before its preview could open.** The normal-label rule required an

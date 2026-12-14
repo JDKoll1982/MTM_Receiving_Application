@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_LabelPrinting.Services;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 
@@ -92,10 +93,10 @@ public static class Label_DunnageTemplate
             Image("Image1", 0.0, 12.7, 50.8, 38.1, logo),
             Image("WeldImage", 228.47, 12.6, 279.27, 38.0, logo),
 
-            Text("NormalLabelHeader", 50.8, 11.76, 228.47, 25.32, HeaderCapHeightMillimeters, Enum_LabelAlignment.Left, CompanyHeader),
-            Text("NormalLabelTagText", 50.01, 25.3, 227.68, 50.93, TagTitleCapHeightMillimeters, Enum_LabelAlignment.Left, TagTitle(content)),
+            Text("NormalLabelHeader", 50.8, 11.76, 228.47, 25.32, HeaderCapHeightMillimeters, Enum_LabelAlignment.Center, CompanyHeader),
+            Text("NormalLabelTagText", 50.01, 25.3, 227.68, 50.93, TagTitleCapHeightMillimeters, Enum_LabelAlignment.Center, TagTitle(content)),
 
-            Text("HeaderText", 0.0, 63.3, 279.27, 115.19, PartCapHeightMillimeters, Enum_LabelAlignment.Left, HeaderText(content), bold: true),
+            Text("HeaderText", 0.0, 63.3, 279.27, 115.19, PartCapHeightMillimeters, Enum_LabelAlignment.Center, HeaderText(content), bold: true),
             Line("Line3", 0.86, 114.68, 280.26, 115.18),
 
             Text("Quantity Textbox", 0.74, 114.68, 279.4, 150.87, QuantityCapHeightMillimeters, Enum_LabelAlignment.Center, QuantityLine(content), bold: true),
@@ -103,7 +104,7 @@ public static class Label_DunnageTemplate
 
             // The two status lines share one frame and are mutually exclusive: the label's own two
             // expressions each print nothing in the other's case.
-            Text("Inventory Status Textbox", 3.15, 150.37, 276.68, 167.08, StatusCapHeightMillimeters, Enum_LabelAlignment.Center, InventoriedStatusLine(content), bold: true),
+            Text("Inventory Status Textbox", 3.15, 150.37, 276.68, 167.08, StatusCapHeightMillimeters, Enum_LabelAlignment.Center, InventoriedStatusLine(content), bold: true, colour: Color.Red),
             Text("Not Inventoried", 3.15, 150.37, 276.68, 167.08, StatusCapHeightMillimeters, Enum_LabelAlignment.Center, NotInventoriedStatusLine(content), bold: true),
             Line("Line2", 0.0, 166.57, 279.4, 167.07),
             Line("Line5", 140.56, 166.83, 141.06, 216.15),
@@ -236,17 +237,8 @@ public static class Label_DunnageTemplate
     private static IEnumerable<string> FirstFour(Model_DunnageLabelContent content) =>
         Enumerable.Range(1, 4).Select(slot => content.UdcValue(slot));
 
-    private static string PoNumberLine(Model_DunnageLabelContent content)
-    {
-        var po = content.PoNumber?.Trim() ?? string.Empty;
-        var filled =
-            po.Contains("Return", StringComparison.OrdinalIgnoreCase)
-            || po.Contains("PO-", StringComparison.OrdinalIgnoreCase)
-                ? po
-                : $"PO-{po}";
-
-        return $"PO Number: {filled}";
-    }
+    private static string PoNumberLine(Model_DunnageLabelContent content) =>
+        Helper_LabelPurchaseOrderLine.Format(content.PoNumber, "PO Number: PO-");
 
     private static string DateLine(Model_DunnageLabelContent content) =>
         $"Date: {content.CreatedAt.ToString("M/d/yyyy h:mm:ss tt", CultureInfo.InvariantCulture)}";
@@ -269,7 +261,8 @@ public static class Label_DunnageTemplate
         double capHeightMillimeters,
         Enum_LabelAlignment alignment,
         string text,
-        bool bold = false
+        bool bold = false,
+        Color? colour = null
     ) =>
         new()
         {
@@ -284,7 +277,7 @@ public static class Label_DunnageTemplate
                 CapHeightMillimeters = capHeightMillimeters,
                 Alignment = alignment,
                 Bold = bold,
-                Colour = Color.Black,
+                Colour = colour ?? Color.Black,
             },
         };
 

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentDialog
+    x:Class="MTM_Receiving_Application.Module_Volvo.Views.View_Volvo_AddPartDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
+    xmlns:models="using:MTM_Receiving_Application.Module_Volvo.Models"
+    Title="Add Part to Shipment"
+    CloseButtonText="Cancel"
+    DefaultButton="Primary"
+    PrimaryButtonText="Add">
+    <ContentDialog.Resources>
+        <x:Double x:Key="ContentDialogMaxWidth">660</x:Double>
+        <x:Double x:Key="ContentDialogMinWidth">660</x:Double>
+        <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
+    </ContentDialog.Resources>
+
+    <StackPanel Width="588" Spacing="16">
+        <StackPanel Spacing="8">
+            <TextBlock
+                FontSize="{StaticResource FontSizeBodyLarge}"
+                FontWeight="SemiBold"
+                Text="Available Parts" />
+
+            <Grid>
+                <TextBox
+                    x:Name="SearchTextBox"
+                    MinHeight="40"
+                    Padding="32,8,0,8"
+                    PlaceholderText="Search part numbers..."
+                    Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <FontIcon
+                    Margin="12,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    FontSize="{StaticResource FontSizeBody}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Glyph="&#xE721;"
+                    IsHitTestVisible="False" />
+            </Grid>
+
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <ListView
+                    x:Name="PartsListView"
+                    Height="280"
+                    Padding="0"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    DisplayMemberPath="PartNumber"
+                    ItemsSource="{x:Bind ViewModel.FilteredParts, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedPart, Mode=TwoWay}"
+                    SelectionMode="Single" />
+            </Border>
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <TextBlock
+                FontSize="{StaticResource FontSizeBodyLarge}"
+                FontWeight="SemiBold"
+                Text="Received Skids" />
+
+            <TextBox
+                x:Name="ReceivedSkidsTextBox"
+                BeforeTextChanging="ReceivedSkidsTextBox_BeforeTextChanging"
+                PlaceholderText="Enter quantity (1-99)"
+                Text="{x:Bind ViewModel.ReceivedSkidsText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+            <StackPanel
+                Margin="0,4,0,0"
+                Orientation="Horizontal"
+                Spacing="8"
+                Visibility="{x:Bind ViewModel.HasErrorMessage, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <FontIcon
+                    VerticalAlignment="Center"
+                    FontSize="{StaticResource FontSizeBody}"
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                    Glyph="&#xE783;" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                    Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                    TextWrapping="WrapWholeWords" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</ContentDialog>

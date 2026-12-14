@@ -327,7 +327,7 @@ public sealed class Label_ReceivingTemplateTests
 
         var texts = Texts(Label_ReceivingTemplate.Create(tag, s_missingLogo));
 
-        texts["Left2Textbox"].Text.Should().Be("PO Number: PO-Customer Supplied");
+        texts["Left2Textbox"].Text.Should().Be("Customer Supplied");
         texts["Right2TextBox"].Text.Should().Be("Vendor: Customer Supplied");
     }
 

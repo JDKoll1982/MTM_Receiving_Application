@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using FluentAssertions;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
@@ -185,6 +186,45 @@ public sealed class LabelDunnageMiniTemplateTests
         }
     }
 
+    [Fact]
+    public void Create_ShouldPlaceThePoNumberBelowThePartNumber_WhenTheSampleIsBuilt()
+    {
+        var layout = Layout();
+        var header = (Model_LabelTextElement)layout.Elements.Single(element => element.Name == "HeaderText");
+        var po = (Model_LabelTextElement)layout.Elements.Single(element => element.Name == "PO Textbox");
+        var rule = (Model_LabelLineElement)layout.Elements.Single(element => element.Name == "Line1");
+
+        ((po.TopMillimeters + po.BottomMillimeters) / 2)
+            .Should()
+            .BeGreaterThan((header.TopMillimeters + header.BottomMillimeters) / 2);
+        po.BottomMillimeters.Should().BeLessThan(rule.TopMillimeters);
+        ((po.LeftMillimeters + po.RightMillimeters) / 2).Should().BeApproximately(76.2, 0.001);
+        po.Style.Alignment.Should().Be(Enum_LabelAlignment.Center);
+        po.Style.CapHeightMillimeters.Should().BeLessThan(header.Style.CapHeightMillimeters);
+    }
+
+    [Fact]
+    public void Create_ShouldPrintCustomerSuppliedWithoutCaption_WhenThePoIsAnAlternative()
+    {
+        var layout = Label_DunnageMiniTemplate.Create(
+            Sample() with { PoNumber = "Customer Supplied" },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "PO Textbox").Should().Be("Customer Supplied");
+    }
+
+    [Fact]
+    public void Create_ShouldCaptionAndPrefixThePo_WhenThePoIsNumeric()
+    {
+        var layout = Label_DunnageMiniTemplate.Create(
+            Sample() with { PoNumber = "073284" },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "PO Textbox").Should().Be("PO Number: PO-073284");
+    }
+
     [Theory]
     [InlineData("Adjust In", "*** This MUST be Inventoried into VISUAL ***")]
     [InlineData("Receive In", "*** This MUST be Inventoried into VISUAL ***")]
@@ -201,6 +241,23 @@ public sealed class LabelDunnageMiniTemplateTests
 
         TextOf(layout, "Text4").Should().Be(expected);
         TextOf(layout, "Text5").Should().BeEmpty();
+        ((Model_LabelTextElement)layout.Elements.Single(element => element.Name == "Text4"))
+            .Style.Colour.Should()
+            .Be(Color.Red);
+    }
+
+    [Fact]
+    public void Create_ShouldKeepTheNotInventoriedStatusBlack_WhenThePartNeedNotBeInventoried()
+    {
+        var layout = Label_DunnageMiniTemplate.Create(
+            Sample() with { PartInventoryStatus = "Stock" },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "Text5").Should().Be("This does NOT need to be Inventoried");
+        ((Model_LabelTextElement)layout.Elements.Single(element => element.Name == "Text5"))
+            .Style.Colour.Should()
+            .Be(Color.Black);
     }
 
     [Fact]

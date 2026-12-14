@@ -2,9 +2,10 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-11
+- Last Updated: 2026-12-14
 - Quick TOC:
-  - Line 21-23: ## 2026-12-11 - Shipment history filters by the shared date flyout
+  - Line 21-33: ## 2026-12-14 - Add Part dialog follows the shipment mock-up
+  - Line 35-37: ## 2026-12-11 - Shipment history filters by the shared date flyout
   - Line 25-35: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
   - Line 37-46: ## 2026-12-10 - Print Label prints the application's own Volvo tag
   - Line 48-52: ## 2026-12-07 - Print Master Label and Print Label
@@ -17,6 +18,27 @@
 -->
 
 # Change Log
+
+## 2026-12-14 - Volvo shipment card padding and discrepancy colour
+
+- **The expanded card body aligns with the header and the discrepancy block uses theme colours.**
+  Added the missing body padding so the Skids, Qty per Skid, Calculated Piece Count and discrepancy
+  sections share the header's inset. Replaced the `LightSalmon`/`DeepPink` discrepancy block with
+  `SystemFillColorAttentionBackgroundBrush` and `SystemFillColorAttentionBrush`, and turned its read-only
+  value boxes into text so odd padding and underlines no longer appear inside the tinted panel.
+- Files: `Views/View_Volvo_ShipmentEntry.xaml`.
+
+## 2026-12-14 - Add Part dialog follows the shipment mock-up
+
+- **The Add Part to Shipment dialog now matches the approved layout.** Replaced the code-built dialog
+  with `View_Volvo_AddPartDialog`: Available Parts label, search box with a leading search icon, bordered
+  single-line part list, Received Skids field below the list, and the critical error message with its icon
+  directly under the skid count. The hidden Location field is gone; the location is still resolved from
+  Infor Visual when Add runs.
+- Files: `Views/View_Volvo_AddPartDialog.xaml`, `Views/View_Volvo_AddPartDialog.xaml.cs`,
+  `ViewModels/ViewModel_Volvo_AddPartDialog.cs`, `Views/View_Volvo_ShipmentEntry.xaml.cs`.
+- Tests: `ViewModel_Volvo_AddPartDialogTests` covers alphabetical ordering, search filtering and skid-count
+  validation.
 
 ## 2026-12-11 - Shipment history filters by the shared date flyout
 

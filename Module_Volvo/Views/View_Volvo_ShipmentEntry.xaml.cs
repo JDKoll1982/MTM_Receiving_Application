@@ -257,90 +257,8 @@ public sealed partial class View_Volvo_ShipmentEntry : Page
 
         await ViewModel.LoadAllPartsForDialogAsync();
 
-        var allParts = new List<Model_VolvoPart>(ViewModel.AvailableParts);
-        var errorMessage = new TextBlock
-        {
-            Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Red),
-            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            TextWrapping = TextWrapping.Wrap,
-            Visibility = Visibility.Collapsed,
-            Margin = new Thickness(0, 0, 0, 8),
-        };
-
-        var searchBox = new TextBox
-        {
-            PlaceholderText = "Search part numbers...",
-            Margin = new Thickness(0, 0, 0, 8),
-        };
-
-        var receivedSkidsBox = new TextBox
-        {
-            Header = "Received Skids",
-            PlaceholderText = "Enter quantity (1-99)",
-        };
-
-        var locationBox = new TextBox
-        {
-            Header = "Location",
-            PlaceholderText = "Auto-set from Infor Visual",
-            IsReadOnly = true,
-            IsTabStop = false,
-        };
-
-        var partsListView = new ListView
-        {
-            ItemsSource = allParts,
-            SelectionMode = ListViewSelectionMode.Single,
-            MaxHeight = 220,
-            DisplayMemberPath = "PartNumber",
-        };
-
-        partsListView.SelectionChanged += async (_, _) =>
-        {
-            if (partsListView.SelectedItem is not Model_VolvoPart selectedPart)
-            {
-                locationBox.Text = string.Empty;
-                return;
-            }
-
-            locationBox.Text = await ViewModel.ResolvePartLocationAsync(selectedPart.PartNumber);
-        };
-
-        searchBox.TextChanged += (_, _) =>
-        {
-            var searchText = searchBox.Text?.Trim() ?? string.Empty;
-            partsListView.ItemsSource = string.IsNullOrWhiteSpace(searchText)
-                ? allParts
-                : allParts
-                    .Where(part =>
-                        part.PartNumber.Contains(searchText, StringComparison.OrdinalIgnoreCase)
-                    )
-                    .ToList();
-        };
-
-        var content = new StackPanel { Width = 420, Spacing = 8 };
-        content.Children.Add(errorMessage);
-        content.Children.Add(searchBox);
-        content.Children.Add(receivedSkidsBox);
-        content.Children.Add(
-            new TextBlock
-            {
-                Text = "Available Parts",
-                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-            }
-        );
-        content.Children.Add(partsListView);
-
-        var dialog = new ContentDialog
-        {
-            Title = "Add Part to Shipment",
-            Content = content,
-            PrimaryButtonText = "Add",
-            CloseButtonText = "Cancel",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = xamlRoot,
-        };
-
+        var dialog = new View_Volvo_AddPartDialog { XamlRoot = xamlRoot };
+        dialog.Initialize(ViewModel.AvailableParts);
         Helper_UI_ContentDialogTheme.ApplyTheme(dialog, xamlRoot);
 
         dialog.PrimaryButtonClick += async (_, args) =>
@@ -348,39 +266,27 @@ public sealed partial class View_Volvo_ShipmentEntry : Page
             var deferral = args.GetDeferral();
             try
             {
-                errorMessage.Visibility = Visibility.Collapsed;
-
-                if (partsListView.SelectedItem is not Model_VolvoPart selectedPart)
+                if (!dialog.ViewModel.TryValidate(out var selectedPart, out var skidCount))
                 {
                     args.Cancel = true;
-                    errorMessage.Text = "Please select a part from the list.";
-                    errorMessage.Visibility = Visibility.Visible;
                     return;
                 }
 
-                if (
-                    !int.TryParse(receivedSkidsBox.Text?.Trim(), out var skidCount)
-                    || skidCount <= 0
-                )
-                {
-                    args.Cancel = true;
-                    errorMessage.Text =
-                        "Received skid count must be a whole number greater than 0.";
-                    errorMessage.Visibility = Visibility.Visible;
-                    return;
-                }
-
+                var location = await ViewModel.ResolvePartLocationAsync(
+                    selectedPart!.PartNumber
+                );
                 var addResult = await ViewModel.AddPartFromDialogAsync(
                     selectedPart,
                     skidCount,
-                    locationBox.Text
+                    location
                 );
 
                 if (!addResult.IsSuccess)
                 {
                     args.Cancel = true;
-                    errorMessage.Text = addResult.ErrorMessage ?? "Failed to add the part.";
-                    errorMessage.Visibility = Visibility.Visible;
+                    dialog.ViewModel.SetError(
+                        addResult.ErrorMessage ?? "Failed to add the part."
+                    );
                 }
             }
             finally

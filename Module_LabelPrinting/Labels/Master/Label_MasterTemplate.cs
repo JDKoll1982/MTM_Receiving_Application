@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_LabelPrinting.Services;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
 
@@ -204,26 +205,11 @@ public static class Label_MasterTemplate
         $"Label Created on: {content.WorkDate.ToString("M/d/yyyy", CultureInfo.InvariantCulture)}";
 
     /// <summary>
-    /// The PO line, which supplies its own "PO-" unless the number is a customer-supplied or a return
-    /// one, and leaves a blank number blank rather than prefixing it.
+    /// The PO line: a numeric purchase order is captioned and prefixed, while a non-PO reference
+    /// prints as its own value without the caption or prefix.
     /// </summary>
-    private static string PoNumberLine(Model_MasterLabelContent content)
-    {
-        var po = content.PoNumber?.Trim() ?? string.Empty;
-
-        if (po.Length == 0)
-        {
-            return "PO Number: ";
-        }
-
-        var filled =
-            po.Contains("Return", StringComparison.OrdinalIgnoreCase)
-            || po.Contains("PO-", StringComparison.OrdinalIgnoreCase)
-                ? po
-                : $"PO-{po}";
-
-        return $"PO Number: {filled}";
-    }
+    private static string PoNumberLine(Model_MasterLabelContent content) =>
+        Helper_LabelPurchaseOrderLine.Format(content.PoNumber, "PO Number: ");
 
     /// <summary>
     /// The vendor line. The design reads it from a user-set customer field this application does not

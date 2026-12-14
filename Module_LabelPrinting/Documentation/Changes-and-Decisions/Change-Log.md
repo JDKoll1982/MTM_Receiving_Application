@@ -2,6 +2,33 @@
 
 Last Updated: 2026-12-14
 
+## 2026-12-14 - Non-PO references print without the PO caption and prefix
+
+- **A non-PO reference no longer reads as a purchase order.** When the PO value is a free-text
+  alternative such as `Customer Supplied`, `Return to Vendor` or `Stock Replenishment`, the label
+  prints the value alone rather than `PO Number: PO-Customer Supplied`. A numeric purchase order still
+  takes the `PO Number: PO-` caption and prefix.
+- **The miniature dunnage tag carries the PO number.** A smaller centered PO line sits below the part
+  number in the header band, using the same non-PO rule.
+- Files: `Services/Helper_LabelPurchaseOrderLine.cs`,
+  `Labels/Dunnage/Label_DunnageTemplate.cs`, `Labels/DunnageMini/Label_DunnageMiniTemplate.cs`,
+  `Labels/Master/Label_MasterTemplate.cs`, `Labels/Receiving/Label_ReceivingTemplate.cs`,
+  `Labels/ReceivingMini/Label_ReceivingMiniTemplate.cs`.
+- Tests: `LabelDunnageTemplateTests`, `LabelDunnageMiniTemplateTests`,
+  `Label_ReceivingTemplateTests`, `LabelReceivingMiniTemplateTests` and `LabelMasterTemplateTests` pin
+  the numeric and non-PO cases and the miniature PO placement.
+
+## 2026-12-14 - Dunnage tags center their titles and colour the inventory warning
+
+- **The dunnage tag's company line, type title and part number are centred.** The company header and
+  tag title share their frame centre, and the large part number is centred across the full tag width.
+  The miniature tag's header and specification caption were already centred.
+- **The inventory warning is red only when material must be inventoried.** `This MUST be Inventoried…`
+  on both the full and miniature dunnage tags prints red; `This does NOT need to be Inventoried` stays
+  black.
+- Files: `Labels/Dunnage/Label_DunnageTemplate.cs`, `Labels/DunnageMini/Label_DunnageMiniTemplate.cs`.
+- Tests: `LabelDunnageTemplateTests` and `LabelDunnageMiniTemplateTests` pin the alignments and colours.
+
 ## 2026-12-14 - Both dunnage tags reach the print preview
 
 - **The full dunnage layout now passes the shared pre-print validator.** Its header/part element is named

@@ -198,15 +198,13 @@ public sealed class LabelReceivingMiniTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldLeaveANonNumericPoAlone_WhenTheNumberIsNotANumber()
+    public void Create_ShouldPrintANonNumericPoWithoutCaption_WhenTheNumberIsNotANumber()
     {
-        // The design tests value({po_number}) = 0, so a word in the PO column prints unaltered rather
-        // than taking a prefix it never had.
         var tag = ReceivingSample.Tag() with { PoNumber = "Customer Supplied" };
 
         var layout = Label_ReceivingMiniTemplate.Create(tag, ReceivingSample.MissingLogoPath);
 
-        TextOf(layout, "POText").Should().Be("PO Number: Customer Supplied");
+        TextOf(layout, "POText").Should().Be("Customer Supplied");
     }
 
     [Fact]

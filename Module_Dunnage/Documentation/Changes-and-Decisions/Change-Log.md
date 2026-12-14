@@ -15,6 +15,12 @@
 
 # Change Log
 
+## 2026-12-14 - Active label rows carry their type's UDC names
+
+- **Printed dunnage tags show the declared custom-field names, not `UDC1`, `UDC2`, `UDC3`.** `Service_MySQL_Dunnage.GetActiveLabelDataAsync` now hydrates each load's `UdcFields` from its dunnage type before the queue list is returned, caching field definitions per type for the call. The tag builder then prints names such as `Heat:` and `Coil:` in the slots.
+- Files: `Services/Service_MySQL_Dunnage.cs`.
+- Tests: `Service_MySQL_DunnageTests.GetActiveLabelDataAsync_ShouldHydrateDeclaredUdcNames_WhenLoadsCarryATypeId`.
+
 ## 2026-12-14 - The dunnage print buttons report why they stop
 
 - **A print started from Review now always shows its outcome.** The full dunnage and mini dunnage print

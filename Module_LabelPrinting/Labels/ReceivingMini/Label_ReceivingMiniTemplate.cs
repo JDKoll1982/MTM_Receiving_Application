@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_LabelPrinting.Services;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
 
@@ -182,10 +183,9 @@ public static class Label_ReceivingMiniTemplate
             : $"Lot / Heat : {content.HeatLotNumber?.Trim() ?? string.Empty}";
 
     /// <summary>
-    /// The PO line. The design tests <c>value({po_number}) = 0</c>: a number takes the "PO-" prefix, and
-    /// anything that is not a number — blank, already prefixed, or a word such as "Customer Supplied" —
-    /// prints exactly as it was stored. A tag carrying the transfer warning leaves this line off: the
-    /// warning's box covers the quantity, PO and lot rows.
+    /// The PO line: a numeric purchase order is captioned and prefixed, while a non-PO reference
+    /// prints as its own value without the caption or prefix. A tag carrying the transfer warning
+    /// leaves this line off: the warning's box covers the quantity, PO and lot rows.
     /// </summary>
     private static string PoNumberLine(Model_ReceivingLabelContent content, bool rck25)
     {
@@ -194,12 +194,7 @@ public static class Label_ReceivingMiniTemplate
             return string.Empty;
         }
 
-        var po = content.PoNumber?.Trim() ?? string.Empty;
-        var isNumber =
-            decimal.TryParse(po, NumberStyles.Number, CultureInfo.InvariantCulture, out var number)
-            && number != 0m;
-
-        return $"PO Number: {(isNumber ? $"PO-{po}" : po)}";
+        return Helper_LabelPurchaseOrderLine.Format(content.PoNumber, "PO Number: ");
     }
 
     private static string DescriptionLine(Model_ReceivingLabelContent content) =>

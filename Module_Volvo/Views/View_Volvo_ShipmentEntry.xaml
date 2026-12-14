@@ -228,6 +228,7 @@
                                     </Expander.Header>
 
                                     <Grid
+                                        Padding="16,12,16,16"
                                         HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch"
                                         RowSpacing="12">
@@ -279,16 +280,16 @@
 
                                         <Border
                                             Grid.Row="1"
-                                            Padding="12"
+                                            Padding="16"
                                             HorizontalAlignment="Stretch"
-                                            Background="LightSalmon"
-                                            BorderBrush="DeepPink"
+                                            Background="{ThemeResource SystemFillColorAttentionBackgroundBrush}"
+                                            BorderBrush="{ThemeResource SystemFillColorAttentionBrush}"
                                             BorderThickness="1"
-                                            CornerRadius="6"
+                                            CornerRadius="8"
                                             Visibility="{x:Bind HasDiscrepancy, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                                             <StackPanel Spacing="12">
                                                 <TextBlock FontWeight="SemiBold" Text="Discrepancy Details" />
-                                                <Grid ColumnSpacing="8">
+                                                <Grid ColumnSpacing="16">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="*" />
@@ -321,38 +322,29 @@
                                                         FontWeight="SemiBold"
                                                         Text="Received Qty" />
 
-                                                    <TextBox
+                                                    <TextBlock
                                                         Grid.Row="1"
                                                         Grid.Column="0"
-                                                        IsHitTestVisible="False"
-                                                        IsReadOnly="True"
                                                         Text="{x:Bind ExpectedSkidCount, Mode=OneWay}" />
-                                                    <TextBox
+                                                    <TextBlock
                                                         Grid.Row="1"
                                                         Grid.Column="1"
-                                                        IsHitTestVisible="False"
-                                                        IsReadOnly="True"
                                                         Text="{x:Bind ReceivedSkidCount, Mode=OneWay}" />
-                                                    <TextBox
+                                                    <TextBlock
                                                         Grid.Row="1"
                                                         Grid.Column="2"
-                                                        IsHitTestVisible="False"
-                                                        IsReadOnly="True"
                                                         Text="{x:Bind ExpectedPieceCount, Mode=OneWay}" />
-                                                    <TextBox
+                                                    <TextBlock
                                                         Grid.Row="1"
                                                         Grid.Column="3"
-                                                        IsHitTestVisible="False"
-                                                        IsReadOnly="True"
                                                         Text="{x:Bind CalculatedPieceCount, Mode=OneWay}" />
                                                 </Grid>
 
                                                 <StackPanel Spacing="4">
                                                     <TextBlock FontWeight="SemiBold" Text="Discrepancy Notes" />
-                                                    <TextBox
-                                                        IsHitTestVisible="False"
-                                                        IsReadOnly="True"
-                                                        Text="{x:Bind DiscrepancyNote, Mode=OneWay, TargetNullValue=''}" />
+                                                    <TextBlock
+                                                        Text="{x:Bind DiscrepancyNote, Mode=OneWay, TargetNullValue=''}"
+                                                        TextWrapping="WrapWholeWords" />
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>

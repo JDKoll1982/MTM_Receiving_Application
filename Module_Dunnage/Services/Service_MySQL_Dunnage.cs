@@ -1299,7 +1299,14 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
     {
         try
         {
-            return await _daoDunnageLabelData.GetActiveLabelDataAsync();
+            var result = await _daoDunnageLabelData.GetActiveLabelDataAsync();
+
+            if (result.IsSuccess && result.Data is { Count: > 0 })
+            {
+                await HydrateUdcFieldsAsync(result.Data);
+            }
+
+            return result;
         }
         catch (Exception ex)
         {
@@ -1312,6 +1319,38 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
             return Model_Dao_Result_Factory.Failure<List<Model_DunnageLoad>>(
                 $"Error retrieving active label data: {ex.Message}"
             );
+        }
+    }
+
+    /// <summary>
+    /// Loads the custom-field names for each type in the active label queue, so printed tags
+    /// show the declared UDC names instead of falling back to UDC1, UDC2 and so on.
+    /// </summary>
+    private async Task HydrateUdcFieldsAsync(List<Model_DunnageLoad> loads)
+    {
+        var fieldsByType = new Dictionary<int, IReadOnlyList<Model_CustomFieldDefinition>>();
+
+        foreach (Model_DunnageLoad load in loads)
+        {
+            if (load.TypeId is not int typeId || typeId <= 0)
+            {
+                continue;
+            }
+
+            if (!fieldsByType.TryGetValue(typeId, out var fields))
+            {
+                var fieldsResult = await _daoCustomField.GetByTypeAsync(typeId);
+                fields =
+                    fieldsResult.IsSuccess && fieldsResult.Data is not null
+                        ? fieldsResult.Data.OrderBy(field => field.DisplayOrder).ToList()
+                        : (Model_CustomFieldDefinition[])[];
+                fieldsByType[typeId] = fields;
+            }
+
+            if (fields.Count > 0)
+            {
+                load.UdcFields = fields;
+            }
         }
     }
 

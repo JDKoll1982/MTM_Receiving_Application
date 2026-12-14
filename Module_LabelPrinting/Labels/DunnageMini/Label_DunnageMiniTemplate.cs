@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_LabelPrinting.Services;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 
@@ -26,6 +27,10 @@ namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 /// <para>
 /// ODC3 and ODC4 have no ink in the embedded preview, so their style cannot be measured; they are drawn
 /// with the same cap height and weight as the two contents lines above them, which share their frame size.
+/// </para>
+/// <para>
+/// The PO number is drawn just below the part number in a smaller centered line. A non-PO reference such
+/// as "Customer Supplied" prints without the PO caption or prefix.
 /// </para>
 /// </remarks>
 public static class Label_DunnageMiniTemplate
@@ -70,6 +75,8 @@ public static class Label_DunnageMiniTemplate
 
     private const double StatusCapHeightMillimeters = 3.53;
 
+    private const double PoNumberCapHeightMillimeters = 3.53;
+
     private const double FooterCapHeightMillimeters = 2.99;
 
     private const double QuantityCapHeightMillimeters = 5.98;
@@ -95,6 +102,7 @@ public static class Label_DunnageMiniTemplate
             Image("Image2", 3.2, 5.08, 27.58, 17.78, logo),
             Image("Image1", 125.12, 5.08, 149.5, 17.78, logo),
             Text("HeaderText", 27.58, 2.54, 125.12, 20.32, HeaderCapHeightMillimeters, Enum_LabelAlignment.Center, HeaderText(content), bold: true),
+            Text("PO Textbox", 6.35, 15.5, 146.05, 22.2, PoNumberCapHeightMillimeters, Enum_LabelAlignment.Center, PoNumberLine(content), bold: true),
             Line("Line1", 0.0, 22.86, 152.4, 23.36),
 
             Text("Dunnage Specs Textbox", 0.0, 23.37, 152.4, 30.48, ContentsCaptionCapHeightMillimeters, Enum_LabelAlignment.Center, SpecHeaderText(content)),
@@ -109,7 +117,7 @@ public static class Label_DunnageMiniTemplate
             Line("Line4", 0.0, 74.35, 152.4, 74.85),
 
             // The two status lines share one frame and are mutually exclusive.
-            Text("Text4", 0.0, 74.57, 152.4, 82.8, StatusCapHeightMillimeters, Enum_LabelAlignment.Center, InventoriedStatusLine(content)),
+            Text("Text4", 0.0, 74.57, 152.4, 82.8, StatusCapHeightMillimeters, Enum_LabelAlignment.Center, InventoriedStatusLine(content), colour: Color.Red),
             Text("Text5", 0.0, 74.57, 152.4, 82.8, StatusCapHeightMillimeters, Enum_LabelAlignment.Center, NotInventoriedStatusLine(content)),
             Line("Line2", 0.0, 82.55, 152.4, 83.05),
 
@@ -122,6 +130,9 @@ public static class Label_DunnageMiniTemplate
 
         return new Model_LabelLayout(LabelName, Page, elements);
     }
+
+    private static string PoNumberLine(Model_DunnageLabelContent content) =>
+        Helper_LabelPurchaseOrderLine.Format(content.PoNumber, "PO Number: PO-");
 
     /// <summary>
     /// The header: "Raffle Tag" for a raffle, otherwise the first slot named "Label Text" (even when its
@@ -257,7 +268,8 @@ public static class Label_DunnageMiniTemplate
         double capHeightMillimeters,
         Enum_LabelAlignment alignment,
         string text,
-        bool bold = false
+        bool bold = false,
+        Color? colour = null
     ) =>
         new()
         {
@@ -272,7 +284,7 @@ public static class Label_DunnageMiniTemplate
                 CapHeightMillimeters = capHeightMillimeters,
                 Alignment = alignment,
                 Bold = bold,
-                Colour = Color.Black,
+                Colour = colour ?? Color.Black,
             },
         };
 

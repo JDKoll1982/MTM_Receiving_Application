@@ -172,16 +172,14 @@ public sealed class LabelMasterTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldPrefixEvenACustomerSuppliedPo_WhenTheDesignsFillerRuns()
+    public void Create_ShouldPrintCustomerSuppliedWithoutCaption_WhenThePoIsAnAlternative()
     {
-        // The design's own filler only excuses "Return" and "PO-", so a customer-supplied order still gets
-        // the prefix on the PO line; the vendor line is where that order names itself.
         var layout = Label_MasterTemplate.Create(
             Sample() with { PoNumber = "Customer Supplied" },
             s_missingLogoPath
         );
 
-        TextOf(layout, "Left2Textbox").Should().Be("PO Number: PO-Customer Supplied");
+        TextOf(layout, "Left2Textbox").Should().Be("Customer Supplied");
     }
 
     [Fact]
@@ -196,14 +194,14 @@ public sealed class LabelMasterTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldLeaveAReturnPoAlone_WhenTheNumberSaysSo()
+    public void Create_ShouldPrintAReturnPoWithoutCaption_WhenThePoSaysSo()
     {
         var layout = Label_MasterTemplate.Create(
             Sample() with { PoNumber = "Return to Vendor" },
             s_missingLogoPath
         );
 
-        TextOf(layout, "Left2Textbox").Should().Be("PO Number: Return to Vendor");
+        TextOf(layout, "Left2Textbox").Should().Be("Return to Vendor");
     }
 
     [Fact]

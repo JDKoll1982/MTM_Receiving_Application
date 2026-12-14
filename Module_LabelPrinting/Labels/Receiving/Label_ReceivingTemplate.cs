@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_LabelPrinting.Services;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 
@@ -328,22 +329,11 @@ public static class Label_ReceivingTemplate
             : $"Lot Number: {content.HeatLotNumber.Trim()}";
 
     /// <summary>
-    /// The PO line carries the label's own prefix rule: a supplied PO is already a value, everything
-    /// else is a number that takes the "PO-" prefix.
+    /// The PO line: a numeric purchase order is captioned and prefixed, while a non-PO reference
+    /// prints as its own value without the caption or prefix.
     /// </summary>
-    private static string PoNumberLine(Model_ReceivingLabelContent content)
-    {
-        var poNumber = content.PoNumber?.Trim();
-
-        if (string.IsNullOrWhiteSpace(poNumber))
-        {
-            return string.Empty;
-        }
-
-        return poNumber.StartsWith("PO-", StringComparison.OrdinalIgnoreCase)
-            ? $"PO Number: {poNumber}"
-            : $"PO Number: PO-{poNumber}";
-    }
+    private static string PoNumberLine(Model_ReceivingLabelContent content) =>
+        Helper_LabelPurchaseOrderLine.Format(content.PoNumber, string.Empty);
 
     private static string VendorLine(Model_ReceivingLabelContent content)
     {

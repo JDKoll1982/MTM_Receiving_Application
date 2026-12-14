@@ -290,7 +290,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             // context is not asked, because some drivers answer in the other frame and the label then
             // lands half off the page.
             var printableArea = Helper_PrinterGeometry.ResolvePrintableArea(
-                new SizeF(settings.PrintableArea.Width, settings.PrintableArea.Height),
+                settings.PrintableArea,
                 settings.Landscape
             );
 

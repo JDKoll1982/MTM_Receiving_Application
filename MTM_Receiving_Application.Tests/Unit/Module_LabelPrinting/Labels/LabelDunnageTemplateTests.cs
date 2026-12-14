@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using FluentAssertions;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
@@ -250,6 +251,21 @@ public sealed class LabelDunnageTemplateTests
 
         TextOf(layout, "Inventory Status Textbox").Should().Be(expected);
         TextOf(layout, "Not Inventoried").Should().BeEmpty("the two lines never both print");
+        ((Model_LabelTextElement)layout.Elements.Single(element => element.Name == "Inventory Status Textbox"))
+            .Style.Colour.Should()
+            .Be(Color.Red);
+    }
+
+    [Fact]
+    public void Create_ShouldCenterTheCompanyTitleTagTitleAndPartNumber_WhenTheSampleIsBuilt()
+    {
+        var layout = Layout();
+
+        foreach (var name in new[] { "NormalLabelHeader", "NormalLabelTagText", "HeaderText" })
+        {
+            var element = (Model_LabelTextElement)layout.Elements.Single(element => element.Name == name);
+            element.Style.Alignment.Should().Be(Enum_LabelAlignment.Center);
+        }
     }
 
     [Theory]
@@ -265,6 +281,9 @@ public sealed class LabelDunnageTemplateTests
 
         TextOf(layout, "Not Inventoried").Should().Be("This does NOT need to be Inventoried");
         TextOf(layout, "Inventory Status Textbox").Should().BeEmpty();
+        ((Model_LabelTextElement)layout.Elements.Single(element => element.Name == "Not Inventoried"))
+            .Style.Colour.Should()
+            .Be(Color.Black);
     }
 
     [Fact]
@@ -272,7 +291,7 @@ public sealed class LabelDunnageTemplateTests
     {
         Text("NormalLabelTagText").Should().Be("Plastic Dunnage Tag");
         Text("Quantity Textbox").Should().Be("Crates: 6");
-        Text("PO Textbox").Should().Be("PO Number: PO-Customer Supplied");
+        Text("PO Textbox").Should().Be("Customer Supplied");
         Text("Date Textbox").Should().Be("Date: 12/4/2026 9:30:56 AM");
         Text("Employee Textbox").Should().Be("Tag Created By: 6229");
         Text("Label Number Textbox").Should().Be("Label: 1 of 2");
@@ -298,6 +317,17 @@ public sealed class LabelDunnageTemplateTests
         );
 
         TextOf(layout, "PO Textbox").Should().Be("PO Number: PO-");
+    }
+
+    [Fact]
+    public void Create_ShouldCaptionAndPrefixThePo_WhenThePurchaseOrderIsNumeric()
+    {
+        var layout = Label_DunnageTemplate.Create(
+            Sample() with { PoNumber = "073284" },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "PO Textbox").Should().Be("PO Number: PO-073284");
     }
 
     [Fact]

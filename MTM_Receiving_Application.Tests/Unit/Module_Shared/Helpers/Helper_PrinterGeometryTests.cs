@@ -163,6 +163,19 @@ public sealed class Helper_PrinterGeometryTests
     }
 
     [Fact]
+    public void ResolvePrintableArea_ShouldKeepTheMarginOffset_WhenTheLandscapeSheetReportsMargins()
+    {
+        var printable = new RectangleF(16.67f, 16.67f, 816.67f, 1066.67f);
+
+        var area = Helper_PrinterGeometry.ResolvePrintableArea(printable, landscape: true);
+
+        area.X.Should().BeApproximately(4.23f, Tolerance);
+        area.Y.Should().BeApproximately(4.23f, Tolerance);
+        area.Width.Should().BeApproximately(270.93f, Tolerance);
+        area.Height.Should().BeApproximately(207.43f, Tolerance);
+    }
+
+    [Fact]
     public void ToMillimeters_ShouldConvertHundredthsOfAnInch_WhenTheValueIsAPageWidth()
     {
         var converted = Helper_PrinterGeometry.ToMillimeters(new RectangleF(0f, 0f, 850f, 1100f));
