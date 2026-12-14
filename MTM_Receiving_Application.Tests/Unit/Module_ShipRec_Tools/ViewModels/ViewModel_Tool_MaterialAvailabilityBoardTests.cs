@@ -245,6 +245,43 @@ public sealed class ViewModel_Tool_MaterialAvailabilityBoardTests
     }
 
     [Fact]
+    public void EnsureReceiptDateRangeDefault_ShouldUseToday_WhenNoRangeWasSet()
+    {
+        var viewModel = CreateViewModel(
+            new Mock<IService_Tool_MaterialAvailabilityBoard>().Object,
+            CreateLocationRangeMock("V-A0-01").Object
+        );
+
+        viewModel.EnsureReceiptDateRangeDefault();
+
+        var expectedToday = new DateTimeOffset(DateTime.Today);
+        viewModel.ReceiptsFromDate.Should().Be(expectedToday);
+        viewModel.ReceiptsToDate.Should().Be(expectedToday);
+        viewModel.HasReceiptDateRange.Should().BeTrue();
+        viewModel
+            .ReceiptDateRangeButtonLabel.Should()
+            .Be($"Receipts {DateTime.Today.ToString("MM/dd", System.Globalization.CultureInfo.InvariantCulture)}");
+    }
+
+    [Fact]
+    public void EnsureReceiptDateRangeDefault_ShouldKeepTheRange_WhenOneWasAlreadySet()
+    {
+        var viewModel = CreateViewModel(
+            new Mock<IService_Tool_MaterialAvailabilityBoard>().Object,
+            CreateLocationRangeMock("V-A0-01").Object
+        );
+        var from = new DateTimeOffset(new DateTime(2026, 11, 1));
+        var to = new DateTimeOffset(new DateTime(2026, 11, 6));
+        viewModel.ReceiptsFromDate = from;
+        viewModel.ReceiptsToDate = to;
+
+        viewModel.EnsureReceiptDateRangeDefault();
+
+        viewModel.ReceiptsFromDate.Should().Be(from);
+        viewModel.ReceiptsToDate.Should().Be(to);
+    }
+
+    [Fact]
     public void ApplyReceiptDateRange_ShouldSwapBounds_WhenTheRangeWasEnteredBackwards()
     {
         var viewModel = CreateViewModel(

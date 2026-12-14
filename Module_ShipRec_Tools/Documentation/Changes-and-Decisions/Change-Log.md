@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-11
+- Last Updated: 2026-12-14
 - Quick TOC:
   - Line 21-24: ## 2026-12-11 - Record Days and the lot filter use the shared date row
   - Line 26-39: ## 2026-12-10 - The board's unused block-document builders are retired
@@ -17,6 +17,16 @@
 -->
 
 # Change Log
+
+## 2026-12-14 - Stock & Supply starts on today's receipt window
+
+- **The Receipts range button opens on Today.** Entering the Stock & Supply board applies a
+  single-day range of today when no range has been chosen yet, so the button reads "Receipts MM/dd"
+  and the transaction sheet has a visible window immediately. A range the operator already set is
+  left alone.
+- Files: `ViewModels/ViewModel_Tool_MaterialAvailabilityBoard.cs`,
+  `Views/View_Tool_MaterialAvailabilityBoard.xaml.cs`.
+- Tests: `ViewModel_Tool_MaterialAvailabilityBoardTests` covers both the default and the already-set case.
 
 ## 2026-12-11 - Record Days and the lot filter use the shared date row
 

@@ -521,6 +521,22 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
     }
 
     /// <summary>
+    /// Applies today's date when the page is entered and no receipt range has been chosen yet.
+    /// A range the operator already set is left untouched.
+    /// </summary>
+    public void EnsureReceiptDateRangeDefault()
+    {
+        if (HasReceiptDateRange)
+        {
+            return;
+        }
+
+        var today = new DateTimeOffset(DateTime.Today);
+        ReceiptsFromDate = today;
+        ReceiptsToDate = today;
+    }
+
+    /// <summary>
     /// Resolves the receipt window used for the skid / package counts on the transaction sheet.
     /// Both pickers empty means "today"; a single bound means that single day.
     /// </summary>

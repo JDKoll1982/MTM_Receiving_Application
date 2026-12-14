@@ -36,6 +36,16 @@ public sealed partial class View_Tool_MaterialAvailabilityBoard : Page
         ViewModel.SelectPrintModeAsync = SelectPrintModeAsync;
         ViewModel.ShowIncomingMaterialDetailsAsync = ShowIncomingDetailsDialogAsync;
         ViewModel.ShowWorkOrderDetailsDialogAsync = ShowWorkOrderDetailsDialogAsync;
+
+        Loaded += View_Tool_MaterialAvailabilityBoard_Loaded;
+    }
+
+    private void View_Tool_MaterialAvailabilityBoard_Loaded(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+
+        ViewModel.EnsureReceiptDateRangeDefault();
     }
 
     /// <summary>The application window a print is parented to.</summary>
