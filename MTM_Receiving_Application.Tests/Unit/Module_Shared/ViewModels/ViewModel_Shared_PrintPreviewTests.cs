@@ -67,6 +67,61 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     }
 
     [Fact]
+    public void BeginPageLoad_ShouldDisablePrintAndNavigation_WhenPageIsLoading()
+    {
+        var preview = CreatePreview(pageCount: 3);
+        preview.GoToNextCommand.Execute(null);
+
+        preview.BeginPageLoad();
+
+        preview.IsLoading.Should().BeTrue();
+        preview.CanInteract.Should().BeFalse();
+        preview.CanPrint.Should().BeFalse("Print must wait until the preview page is ready");
+        preview.CanGoPrevious.Should().BeFalse();
+        preview.CanGoNext.Should().BeFalse();
+        preview.GoToPreviousCommand.CanExecute(null).Should().BeFalse();
+        preview.GoToNextCommand.CanExecute(null).Should().BeFalse();
+        preview.ShowPrintSetupCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [Fact]
+    public void EndPageLoad_ShouldRestorePrintAndNavigation_WhenPageLoadFinishes()
+    {
+        var preview = CreatePreview(pageCount: 3);
+        preview.BeginPageLoad();
+
+        preview.EndPageLoad();
+
+        preview.IsLoading.Should().BeFalse();
+        preview.CanInteract.Should().BeTrue();
+        preview.CanPrint.Should().BeTrue();
+        preview.CanGoNext.Should().BeTrue();
+        preview.GoToNextCommand.CanExecute(null).Should().BeTrue();
+        preview.ShowPrintSetupCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task PrintAsync_ShouldNotSend_WhenPageIsStillLoading()
+    {
+        var preview = CreatePreview();
+        var sent = false;
+        preview.SendJob = _ =>
+        {
+            sent = true;
+
+            return Task.FromResult(
+                new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent }
+            );
+        };
+        preview.BeginPageLoad();
+
+        await preview.PrintAsync();
+
+        sent.Should().BeFalse();
+        preview.WasPrinted.Should().BeFalse();
+    }
+
+    [Fact]
     public void ToggleFitToWindow_ShouldSwitchBetweenFitAndActualSize_WhenItIsToggled()
     {
         var preview = CreatePreview();

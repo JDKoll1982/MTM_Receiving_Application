@@ -54,6 +54,7 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
     public ViewModel_Shared_PrintPreview ViewModel { get; }
 
     private readonly Func<XamlRoot, Task>? _showHelp;
+    private int _pageLoadsInProgress;
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -65,31 +66,46 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 
     private async Task ShowCurrentPageAsync()
     {
-        var page = ViewModel.CurrentPageImage;
+        _pageLoadsInProgress++;
+        ViewModel.BeginPageLoad();
 
-        if (page is null)
+        try
         {
-            PageImage.Source = null;
-            return;
+            var page = ViewModel.CurrentPageImage;
+
+            if (page is null)
+            {
+                PageImage.Source = null;
+                return;
+            }
+
+            using var stream = new InMemoryRandomAccessStream();
+
+            // The page arrives in the printer's device pixels (a Letter sheet at 600 dpi is 6599 pixels
+            // wide), so it is rasterised to a screen-sized image of the same sheet rather than shown as a
+            // corner of a gigantic one.
+            using (var bitmap = Helper_PreviewPageImage.Render(page))
+            {
+                bitmap.Save(stream.AsStreamForWrite(), ImageFormat.Png);
+            }
+
+            await stream.FlushAsync();
+            stream.Seek(0);
+
+            var source = new BitmapImage();
+            await source.SetSourceAsync(stream);
+
+            PageImage.Source = source;
         }
-
-        using var stream = new InMemoryRandomAccessStream();
-
-        // The page arrives in the printer's device pixels (a Letter sheet at 600 dpi is 6599 pixels
-        // wide), so it is rasterised to a screen-sized image of the same sheet rather than shown as a
-        // corner of a gigantic one.
-        using (var bitmap = Helper_PreviewPageImage.Render(page))
+        finally
         {
-            bitmap.Save(stream.AsStreamForWrite(), ImageFormat.Png);
+            _pageLoadsInProgress--;
+
+            if (_pageLoadsInProgress == 0)
+            {
+                ViewModel.EndPageLoad();
+            }
         }
-
-        await stream.FlushAsync();
-        stream.Seek(0);
-
-        var source = new BitmapImage();
-        await source.SetSourceAsync(stream);
-
-        PageImage.Source = source;
     }
 
     private void OnPrintClick(object sender, RoutedEventArgs args)

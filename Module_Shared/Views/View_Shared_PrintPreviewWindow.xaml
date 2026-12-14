@@ -84,13 +84,15 @@
                         Width="230"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="The printer this job goes to"
+                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
                         ItemsSource="{x:Bind ViewModel.PrinterNames}"
                         SelectedItem="{x:Bind ViewModel.SelectedPrinter, Mode=TwoWay}" />
                     <CheckBox
                         Grid.Column="2"
                         VerticalAlignment="Center"
                         Content="Greyscale"
-                        IsChecked="{x:Bind ViewModel.Grayscale, Mode=TwoWay}" />
+                        IsChecked="{x:Bind ViewModel.Grayscale, Mode=TwoWay}"
+                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}" />
 
                     <TextBlock
                         Grid.Column="3"
@@ -101,6 +103,7 @@
                         Width="130"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="Which pages print"
+                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
                         SelectedIndex="{x:Bind ViewModel.RangeKindIndex, Mode=TwoWay}">
                         <ComboBoxItem Content="All pages" />
                         <ComboBoxItem Content="This page" />
@@ -116,7 +119,7 @@
                         Width="80"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="The first page of the span"
-                        IsEnabled="{x:Bind ViewModel.IsCustomRange, Mode=OneWay}"
+                        IsEnabled="{x:Bind ViewModel.CanEditCustomRange, Mode=OneWay}"
                         Maximum="9999"
                         Minimum="1"
                         SpinButtonPlacementMode="Compact"
@@ -131,7 +134,7 @@
                         Width="80"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="The last page of the span"
-                        IsEnabled="{x:Bind ViewModel.IsCustomRange, Mode=OneWay}"
+                        IsEnabled="{x:Bind ViewModel.CanEditCustomRange, Mode=OneWay}"
                         Maximum="9999"
                         Minimum="1"
                         SpinButtonPlacementMode="Compact"
@@ -157,6 +160,7 @@
                         VerticalAlignment="Center"
                         AutomationProperties.Name="Printing help"
                         Click="OnHelpClick"
+                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
                         ToolTipService.ToolTip="Printing help"
                         Style="{StaticResource HelpButtonStyle}">
                         <FontIcon
@@ -183,6 +187,7 @@
                 HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch"
                 Header="Columns, sort and export"
+                IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
                 Visibility="{x:Bind ViewModel.TableControlsVisibility, Mode=OneWay}">
                 <Grid ColumnSpacing="{StaticResource SpacingRoomy}" RowSpacing="{StaticResource SpacingSnug}">
                     <Grid.ColumnDefinitions>
@@ -373,7 +378,8 @@
                     Spacing="{StaticResource SpacingDefault}">
                     <ToggleButton
                         AutomationProperties.Name="Fit the page to the window"
-                        IsChecked="{x:Bind ViewModel.IsFitToWindow, Mode=TwoWay}">
+                        IsChecked="{x:Bind ViewModel.IsFitToWindow, Mode=TwoWay}"
+                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}">
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                             <mi:MaterialIcon
                                 Width="16"
@@ -385,7 +391,8 @@
                     </ToggleButton>
                     <ToggleButton
                         AutomationProperties.Name="Print and show the page landscape"
-                        IsChecked="{x:Bind ViewModel.Landscape, Mode=TwoWay}">
+                        IsChecked="{x:Bind ViewModel.Landscape, Mode=TwoWay}"
+                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}">
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                             <mi:MaterialIcon
                                 Width="16"
@@ -399,6 +406,7 @@
                         Width="120"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="How large the page is shown"
+                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
                         Maximum="400"
                         Minimum="25"
                         StepFrequency="5"
@@ -411,7 +419,10 @@
                             Style="{StaticResource CaptionTextBlockStyle}"
                             Text="{x:Bind ViewModel.ZoomPercentText, Mode=OneWay}" />
                     </Border>
-                    <Button Click="OnCloseClick" Content="{x:Bind ViewModel.CloseButtonLabel, Mode=OneWay}" />
+                    <Button
+                        Click="OnCloseClick"
+                        Content="{x:Bind ViewModel.CloseButtonLabel, Mode=OneWay}"
+                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}" />
                     <Button
                         Click="OnPrintClick"
                         IsEnabled="{x:Bind ViewModel.CanPrint, Mode=OneWay}"

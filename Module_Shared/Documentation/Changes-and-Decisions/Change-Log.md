@@ -46,6 +46,18 @@
 
 # Change Log
 
+## 2026-12-14 - Preview controls wait for the page image
+
+- **Opening the print preview disables its controls while the page is prepared.** Rasterising the
+  first page can take a moment, and Print, paging and the toolbar actions looked enabled but ignored
+  clicks until it finished. The window now reports its loading state to the view model, which holds
+  Print, paging, setup, toolbar and close actions disabled until the page image is ready; Print also
+  refuses to send if called while loading.
+- Files: `ViewModels/ViewModel_Shared_PrintPreview.cs`,
+  `Views/View_Shared_PrintPreviewWindow.xaml`, `Views/View_Shared_PrintPreviewWindow.xaml.cs`.
+- Tests: `ViewModel_Shared_PrintPreviewTests` covers the loading and ready command states and that
+  Print does not send while loading.
+
 ## 2026-12-14 - Reprint rows show the quantity LABELVIEW prints
 
 - **A reprinted row no longer lists 0 for its quantity.** The queue reader's fallback to the

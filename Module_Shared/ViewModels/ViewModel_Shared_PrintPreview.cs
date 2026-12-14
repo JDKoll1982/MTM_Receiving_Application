@@ -241,9 +241,32 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// </summary>
     public bool IsPrinterMissing => _printersKnown && PrinterNames.Count == 0;
 
+    /// <summary>True while the page image is being rendered for display.</summary>
+    [ObservableProperty]
+    public partial bool IsLoading { get; set; }
+
+    /// <summary>True when the window's controls are available to the operator.</summary>
+    public bool CanInteract => !IsLoading;
+
     /// <summary>True when there is somewhere to print and no job is in flight.</summary>
     public bool CanPrint =>
-        !IsPrinterMissing && string.IsNullOrWhiteSpace(_printerRefusal) && !IsSending;
+        !IsLoading && !IsPrinterMissing && string.IsNullOrWhiteSpace(_printerRefusal) && !IsSending;
+
+    partial void OnIsLoadingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(CanInteract));
+        OnPropertyChanged(nameof(CanPrint));
+        OnPropertyChanged(nameof(CanExportTable));
+        OnPropertyChanged(nameof(CanEditCustomRange));
+        NotifyNavigationChanged();
+        ShowPrintSetupCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Marks the window busy while the current page image is prepared.</summary>
+    public void BeginPageLoad() => IsLoading = true;
+
+    /// <summary>Marks the current page image ready and re-enables the controls.</summary>
+    public void EndPageLoad() => IsLoading = false;
 
     /// <summary>True from the moment the operator presses Print until the spooler has answered.</summary>
     [ObservableProperty]
@@ -328,6 +351,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsCustomRange));
+            OnPropertyChanged(nameof(CanEditCustomRange));
             OnPropertyChanged(nameof(RangeFirstPage));
             OnPropertyChanged(nameof(RangeLastPage));
         }
@@ -335,6 +359,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     /// <summary>True when the span boxes apply.</summary>
     public bool IsCustomRange => PageRange.Kind == Enum_PrintPageRangeKind.Custom;
+
+    /// <summary>True when the span boxes can be edited.</summary>
+    public bool CanEditCustomRange => CanInteract && IsCustomRange;
 
     /// <summary>The first page of the span the operator asked for.</summary>
     public int RangeFirstPage
@@ -516,7 +543,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
             : Microsoft.UI.Xaml.Visibility.Collapsed;
 
     /// <summary>True when there is a table to export; the button is never shown without one.</summary>
-    public bool CanExportTable => Table is not null;
+    public bool CanExportTable => Table is not null && CanInteract;
 
     /// <summary>The sentence the table controls show after an export.</summary>
     public string TableResultText => Table?.ResultText ?? string.Empty;
@@ -631,10 +658,10 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     public Task<bool> Completion => _completion.Task;
 
     /// <summary>True while there is an earlier page to move to.</summary>
-    public bool CanGoPrevious => CurrentPageIndex > 0;
+    public bool CanGoPrevious => !IsLoading && CurrentPageIndex > 0;
 
     /// <summary>True while there is a later page to move to.</summary>
-    public bool CanGoNext => CurrentPageIndex < _pages.Count - 1;
+    public bool CanGoNext => !IsLoading && CurrentPageIndex < _pages.Count - 1;
 
     partial void OnCurrentPageIndexChanged(int value)
     {
@@ -719,10 +746,10 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// Opens the printer's own setup, then shows what it chose: the exception path, offered beside the
     /// ordinary one and never in place of it (FR-010, FR-013).
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanInteract))]
     private void ShowPrintSetup()
     {
-        if (RequestPrintSetup is null || !RequestPrintSetup())
+        if (!CanInteract || RequestPrintSetup is null || !RequestPrintSetup())
         {
             return;
         }
@@ -743,7 +770,13 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     /// <summary>Moves to the first page.</summary>
     [RelayCommand(CanExecute = nameof(CanGoPrevious))]
-    private void GoToFirst() => CurrentPageIndex = 0;
+    private void GoToFirst()
+    {
+        if (CanGoPrevious)
+        {
+            CurrentPageIndex = 0;
+        }
+    }
 
     /// <summary>Moves to the previous page.</summary>
     [RelayCommand(CanExecute = nameof(CanGoPrevious))]
@@ -767,7 +800,13 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     /// <summary>Moves to the last page.</summary>
     [RelayCommand(CanExecute = nameof(CanGoNext))]
-    private void GoToLast() => CurrentPageIndex = Math.Max(0, _pages.Count - 1);
+    private void GoToLast()
+    {
+        if (CanGoNext)
+        {
+            CurrentPageIndex = Math.Max(0, _pages.Count - 1);
+        }
+    }
 
     /// <summary>Switches between fit to window and the page's own size.</summary>
     [RelayCommand]
@@ -788,7 +827,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// <returns>A task that completes when the setup has been kept.</returns>
     public async Task PrintAsync()
     {
-        if (IsSending || IsPrinterMissing || _printerRefusal is not null)
+        if (IsLoading || IsSending || IsPrinterMissing || _printerRefusal is not null)
         {
             ResultText = IsPrinterMissing || _printerRefusal is not null ? PrinterMessage : ResultText;
             return;
