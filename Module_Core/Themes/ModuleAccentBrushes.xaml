@@ -21,10 +21,42 @@
     <SolidColorBrush x:Key="OnAccentForegroundBrush" Color="#FFFFFF" />
 
     <!--
-        The reports header banner. A translucent purple-to-indigo wash over the Mica Alt
-        backdrop, so the header reads as a soft card instead of a solid block. Alpha is high
-        enough that the white title keeps its contrast in both themes.
+        Header banners. Translucent washes over the Mica Alt backdrop, so each module's
+        header reads as a soft card instead of a solid block. Alpha is high enough that
+        the white title keeps its contrast in both themes.
     -->
+    <LinearGradientBrush
+        x:Key="ReceivingHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D90D766A" />
+        <GradientStop Offset="0.55" Color="#D90A5F55" />
+        <GradientStop Offset="1" Color="#D9084C52" />
+    </LinearGradientBrush>
+    <LinearGradientBrush
+        x:Key="ReconciliationHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D9007F8C" />
+        <GradientStop Offset="0.55" Color="#D9006C79" />
+        <GradientStop Offset="1" Color="#D9005968" />
+    </LinearGradientBrush>
+    <LinearGradientBrush
+        x:Key="DunnageHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D9905F08" />
+        <GradientStop Offset="0.55" Color="#D97C5300" />
+        <GradientStop Offset="1" Color="#D9684700" />
+    </LinearGradientBrush>
+    <LinearGradientBrush
+        x:Key="VolvoHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D92B6398" />
+        <GradientStop Offset="0.55" Color="#D91E4F7A" />
+        <GradientStop Offset="1" Color="#D9174168" />
+    </LinearGradientBrush>
     <LinearGradientBrush
         x:Key="ReportingHeaderGradientBrush"
         StartPoint="0,0"
@@ -32,6 +64,38 @@
         <GradientStop Offset="0" Color="#D93B2358" />
         <GradientStop Offset="0.55" Color="#D92A2358" />
         <GradientStop Offset="1" Color="#D9232B5C" />
+    </LinearGradientBrush>
+    <LinearGradientBrush
+        x:Key="ShipRecHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D9485A66" />
+        <GradientStop Offset="0.55" Color="#D937474F" />
+        <GradientStop Offset="1" Color="#D92C3A42" />
+    </LinearGradientBrush>
+    <LinearGradientBrush
+        x:Key="ReprintHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D9389240" />
+        <GradientStop Offset="0.55" Color="#D92C772F" />
+        <GradientStop Offset="1" Color="#D9236626" />
+    </LinearGradientBrush>
+    <LinearGradientBrush
+        x:Key="ScannerHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D9A81B1B" />
+        <GradientStop Offset="0.55" Color="#D9921616" />
+        <GradientStop Offset="1" Color="#D97D1212" />
+    </LinearGradientBrush>
+    <LinearGradientBrush
+        x:Key="SettingsHeaderGradientBrush"
+        StartPoint="0,0"
+        EndPoint="1,1">
+        <GradientStop Offset="0" Color="#D95A5A5A" />
+        <GradientStop Offset="0.55" Color="#D9424242" />
+        <GradientStop Offset="1" Color="#D9323232" />
     </LinearGradientBrush>
 
     <!--

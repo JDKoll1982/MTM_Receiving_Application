@@ -2,9 +2,10 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-12
+- Last Updated: 2026-12-14
   - Quick TOC:
-  - Line 24-38: ## 2026-12-12 - The fallback now recognises an unreachable host
+  - Line 24-38: ## 2026-12-14 - The main window title bar drags again
+  - Line 40-54: ## 2026-12-12 - The fallback now recognises an unreachable host
   - Line 40-58: ## 2026-12-11 - The startup server probe is a real connection, not a bare socket
   - Line 60-74: ## 2026-12-11 - One help button, everywhere
   - Line 76-84: ## 2026-12-10 - The shell loses its Overlay chip, and the last HTML helper goes
@@ -20,6 +21,26 @@
 -->
 
 # Change Log
+
+## 2026-12-14 - Every branded module header uses a gradient banner
+
+- **The reports header gradient is now the shell header pattern for every branded module.**
+  `ModuleAccentBrushes.xaml` carries a three-stop translucent header gradient for Receiving,
+  Reconciliation, Dunnage, Volvo, Reporting, Ship/Rec Tools, Reprint, Scanner and Settings.
+  `MainWindow.ApplyHeaderAccent` paints the active module's gradient behind white title, step labels,
+  back icon and user text, keeps the neutral card stroke and uses the module's existing accent fill,
+  theme-aware border and action-chip highlight. Dashboard and Documentation keep the neutral card.
+- Files: `Module_Core/Themes/ModuleAccentBrushes.xaml`, `MainWindow.xaml.cs`, `MainWindow.xaml`,
+  `.github/instructions/architecture/winui3-header-workflow.instructions.md`.
+- Build: solution build succeeded with 0 errors.
+
+## 2026-12-14 - The main window title bar drags again
+
+- **Clicking and dragging the title bar moved nothing.** The window extended content into the title bar
+  and excluded the toggle button and search box with passthrough regions, but never told the window
+  which element is the title bar, so the top strip was treated as ordinary client content. `MainWindow`
+  now calls `SetTitleBar(AppTitleBar)` after enabling the extended title bar.
+- Files: `MainWindow.xaml.cs`.
 
 ## 2026-12-12 - The fallback now recognises an unreachable host
 
