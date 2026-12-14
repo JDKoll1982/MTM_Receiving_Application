@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-11
+- Last Updated: 2026-12-14
   - Quick TOC:
   - Line 49-55: ## 2026-12-11 - The last date filters move onto the shared flyout
   - Line 57-65: ## 2026-12-11 - The date-range flyout no longer scrolls sideways
@@ -45,6 +45,17 @@
 -->
 
 # Change Log
+
+## 2026-12-14 - Reprint rows show the quantity LABELVIEW prints
+
+- **A reprinted row no longer lists 0 for its quantity.** The queue reader's fallback to the
+  `quantity` column now works because the receiving stored procedures return it and carry
+  `weight_quantity` through the archive and reprint copy. The Print Saved Labels table and the native
+  label now agree with LABELVIEW for rows queued from history.
+- Files: `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_GetAll.sql`,
+  `sp_Receiving_LabelData_ClearToHistory.sql`, `sp_Receiving_LabelData_InsertFromHistory.sql`.
+- Tests: `StoredProcedureInitialCoverageIntegrationTests` covers the quantity fallback, the archive
+  copy and the reprint copy.
 
 ## 2026-12-11 - The last date filters move onto the shared flyout
 

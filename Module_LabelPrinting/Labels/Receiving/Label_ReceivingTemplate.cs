@@ -31,9 +31,12 @@ public static class Label_ReceivingTemplate
     private const string Revision = "QF840-3-1 Rev. B.";
     private const string StandardIdCaption = "Standard ID";
     private const string QuantityCaption = "Quantity / Weight";
+    private const double ReprintBannerCapHeightMillimeters = 2.5;
 
     /// <summary>The tag's own red, used by the "Label Created By" line.</summary>
     private static readonly Color s_createdByColour = Color.FromArgb(0, 84, 166);
+
+    private static readonly Color s_reprintBannerColour = Color.Red;
 
     /// <summary>
     /// Where the lot marking lands, in millimetres from the sheet's corner: the blank gutter the tag's
@@ -201,7 +204,17 @@ public static class Label_ReceivingTemplate
         if (content.IsReprint)
         {
             elements.Add(
-                Text("Text3", 0.0, 0.0, 138.9, 11.78, 6.51, Enum_LabelAlignment.Left, "Reprinted: Not Original Label")
+                Text(
+                    "Text3",
+                    0.0,
+                    0.0,
+                    138.9,
+                    11.78,
+                    ReprintBannerCapHeightMillimeters,
+                    Enum_LabelAlignment.Left,
+                    "Reprinted: Not Original Label",
+                    colour: s_reprintBannerColour
+                )
             );
         }
 

@@ -1,6 +1,14 @@
 # Change Log
 
-Last Updated: 2026-12-11
+Last Updated: 2026-12-14
+
+## 2026-12-14 - The reprint banner is small and red
+
+- **A reprint tag's banner matches LABELVIEW.** "Reprinted: Not Original Label" was printed at the
+  full-size footer cap height in black. It now uses a 2.5 mm cap height and pure red, so it reads as
+  the notice it is instead of competing with the part number.
+- Files: `Labels/Receiving/Label_ReceivingTemplate.cs`.
+- Tests: `Label_ReceivingTemplateTests` checks the banner is red and smaller than the footer text.
 
 ## 2026-12-11 - The saved-label and preview windows are modal
 

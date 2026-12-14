@@ -5,6 +5,9 @@
 --           row carried NULL and every reprint printed a tag with no part type — "ID" instead of
 --           "Coil ID", and "Receiving Tag" instead of "Coil Tag". A column the label reads must be
 --           carried here or the reprint is the copy that goes wrong.
+--           weight_quantity is archived too. It used to be left out, so a reprint copied a NULL weight
+--           and the app's saved-label list and native label showed 0 while LABELVIEW, which reads
+--           quantity, still showed the right number.
 
 DROP PROCEDURE IF EXISTS `sp_Receiving_LabelData_ClearToHistory`;
 
@@ -69,6 +72,7 @@ BEGIN
             load_guid,
             load_id,
             quantity,
+            weight_quantity,
             part_id,
             part_description,
             part_type,
@@ -109,6 +113,7 @@ BEGIN
             COALESCE(rld.load_id, UUID())                              AS load_guid,
             rld.load_id                                                AS load_id,
             rld.quantity                                               AS quantity,
+            rld.weight_quantity                                        AS weight_quantity,
             rld.part_id                                                AS part_id,
             rld.part_description                                       AS part_description,
             rld.part_type                                              AS part_type,
@@ -151,6 +156,7 @@ BEGIN
         ON DUPLICATE KEY UPDATE
             load_id          = VALUES(load_id),
             quantity         = VALUES(quantity),
+            weight_quantity  = VALUES(weight_quantity),
             part_id          = VALUES(part_id),
             part_description = VALUES(part_description),
             po_number        = VALUES(po_number),

@@ -10,6 +10,8 @@
 --           restated a reprinted row's weight as its piece count, and the part type was being
 --           written as NULL even though the history row held one. The skid sequence and skid
 --           total were never carried at all.
+--           A history row archived before weight_quantity was copied carries NULL for it, so the
+--           weight falls back to quantity (the value LABELVIEW prints) instead of queueing NULL.
 --           The two marking columns are copied like any other value. A resolved marking for the
 --           lot is put on afterwards by the caller, because the matching key behind a marking is
 --           produced in the application and not in SQL.
@@ -91,7 +93,7 @@ BEGIN
             COALESCE(rh.load_id, rh.load_guid),
             rh.load_number,
             rh.quantity,
-            rh.weight_quantity,
+            COALESCE(rh.weight_quantity, rh.quantity),
             rh.part_id,
             rh.part_description,
             rh.part_type,

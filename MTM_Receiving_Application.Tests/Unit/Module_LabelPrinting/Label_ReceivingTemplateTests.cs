@@ -101,7 +101,11 @@ public sealed class Label_ReceivingTemplateTests
             s_missingLogo
         );
 
-        Texts(layout)["Text3"].Text.Should().Be("Reprinted: Not Original Label");
+        var banner = Texts(layout)["Text3"];
+
+        banner.Text.Should().Be("Reprinted: Not Original Label");
+        banner.Style.Colour.Should().Be(Color.Red);
+        banner.Style.CapHeightMillimeters.Should().BeLessThan(6.51);
     }
 
     [Fact]

@@ -211,6 +211,7 @@ VALUES
 
             matchingRow.Should().NotBeNull();
             matchingRow!["part_id"].Should().Be("TEST-PART-QUEUE");
+            Convert.ToDecimal(matchingRow!["weight_quantity"]).Should().Be(3m);
         }
         finally
         {
@@ -7843,6 +7844,15 @@ VALUES (@loadGuid, 1, @partId, 'PO-RPT', '1', 1012, CURDATE(), 'RPT-LOC', 1, 'Re
                 )
             );
             queuedRows.Should().Be(1);
+            Convert.ToDecimal(
+                await ExecuteSqlScalarAsync(
+                    connectionString,
+                    "SELECT weight_quantity FROM receiving_label_data WHERE load_id = @loadGuid;",
+                    new MySqlParameter("@loadGuid", loadGuid)
+                )
+            )
+                .Should()
+                .Be(1m);
         }
         finally
         {
@@ -8042,7 +8052,7 @@ VALUES (999999, 1, 1001, CURDATE(), @partNumber, 3, 1, 2, 'Volvo reprint row', 1
             await ExecuteSqlNonQueryAsync(
                 connectionString,
                 @"INSERT INTO receiving_label_data (load_id, load_number, quantity, weight_quantity, part_id, part_description, po_number, po_line_number, employee_number, received_date, transaction_date, initial_location, label_number, vendor_name, user_id)
-VALUES (@loadId, 1, 1, 1, @partId, 'Clear row', 'PO-CLR', '1', 1013, NOW(), CURDATE(), 'RCV-CLEAR-LOC', 1, 'Clear Vendor', 'integration.user');",
+VALUES (@loadId, 1, 1, 1.5, @partId, 'Clear row', 'PO-CLR', '1', 1013, NOW(), CURDATE(), 'RCV-CLEAR-LOC', 1, 'Clear Vendor', 'integration.user');",
                 new MySqlParameter("@loadId", loadId),
                 new MySqlParameter("@partId", partId)
             );
@@ -8079,6 +8089,15 @@ VALUES (@loadId, 1, 1, 1, @partId, 'Clear row', 'PO-CLR', '1', 1013, NOW(), CURD
             );
             queueRows.Should().Be(0);
             historyRows.Should().Be(1);
+            Convert.ToDecimal(
+                await ExecuteSqlScalarAsync(
+                    connectionString,
+                    "SELECT weight_quantity FROM receiving_history WHERE load_guid = @loadId;",
+                    new MySqlParameter("@loadId", loadId)
+                )
+            )
+                .Should()
+                .Be(1.5m);
         }
         finally
         {
