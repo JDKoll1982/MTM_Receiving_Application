@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -10,15 +11,32 @@ namespace MTM_Receiving_Application.Module_Core.Behaviors;
 public static class Behavior_TextBoxCharacterCasing
 {
     private static readonly StringComparer s_comparison = StringComparer.OrdinalIgnoreCase;
-    private static readonly HashSet<string> s_presetHeatLotExceptions = new(
+    private static readonly ConcurrentDictionary<string, byte> s_presetHeatLotExceptions = new(
         StringComparer.OrdinalIgnoreCase)
     {
-        "Refer to Vendor Tag",
-        "N/A",
-        "Old Coil",
-        "Old Flatstock",
-        "Old Product",
+        ["Refer to Vendor Tag"] = 0,
+        ["N/A"] = 0,
+        ["Old Coil"] = 0,
+        ["Old Flatstock"] = 0,
+        ["Old Product"] = 0,
     };
+
+    /// <summary>
+    /// Adds heat/lot preset names whose casing must survive the uppercase textbox behavior.
+    /// </summary>
+    /// <param name="presetFillers">Preset names loaded from settings.</param>
+    public static void RegisterHeatLotPresetFillers(IEnumerable<string> presetFillers)
+    {
+        ArgumentNullException.ThrowIfNull(presetFillers);
+
+        foreach (var presetFiller in presetFillers)
+        {
+            if (!string.IsNullOrWhiteSpace(presetFiller))
+            {
+                s_presetHeatLotExceptions[presetFiller.Trim()] = 0;
+            }
+        }
+    }
 
     // Lazy registration avoids WinRT DependencyProperty init in non-XAML hosts (unit tests).
     private static readonly Lazy<DependencyProperty> s_forceUppercaseProperty = new(
@@ -117,7 +135,7 @@ public static class Behavior_TextBoxCharacterCasing
         }
 
         var trimmedText = text.Trim();
-        var exceptions = uppercaseExceptions ?? s_presetHeatLotExceptions;
+        var exceptions = uppercaseExceptions ?? s_presetHeatLotExceptions.Keys;
         if (MatchesException(trimmedText, exceptions))
         {
             return trimmedText;
@@ -133,7 +151,7 @@ public static class Behavior_TextBoxCharacterCasing
     /// <returns>The normalized text value.</returns>
     public static string NormalizeText(string? text)
     {
-        return NormalizeText(text, s_presetHeatLotExceptions);
+        return NormalizeText(text, s_presetHeatLotExceptions.Keys);
     }
 
     private static bool MatchesException(string text, IEnumerable<string>? uppercaseExceptions)

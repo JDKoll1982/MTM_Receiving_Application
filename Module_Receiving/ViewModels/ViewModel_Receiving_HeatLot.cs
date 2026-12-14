@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
+using MTM_Receiving_Application.Module_Core.Behaviors;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
@@ -202,6 +203,7 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
     {
         var names = presets.ToList();
 
+        Behavior_TextBoxCharacterCasing.RegisterHeatLotPresetFillers(names);
         HeatLotPresetFillers = new ObservableCollection<string>(names);
         SelectedHeatLotPresetFiller =
             names.FirstOrDefault(name =>

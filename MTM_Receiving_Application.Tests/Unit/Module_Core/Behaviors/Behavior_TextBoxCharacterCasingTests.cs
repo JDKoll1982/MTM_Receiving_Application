@@ -25,4 +25,16 @@ public sealed class Behavior_TextBoxCharacterCasingTests
 
         result.Should().Be("HEAT-12AB");
     }
+
+    [Fact]
+    public void NormalizeText_ShouldPreserveRegisteredPresetCasing_WhenCustomPresetIsUsed()
+    {
+        Behavior_TextBoxCharacterCasing.RegisterHeatLotPresetFillers(
+            ["Customer Supplied Material"]
+        );
+
+        var result = Behavior_TextBoxCharacterCasing.NormalizeText("Customer Supplied Material");
+
+        result.Should().Be("Customer Supplied Material");
+    }
 }

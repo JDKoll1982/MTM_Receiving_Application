@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -6,6 +7,7 @@ using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
 using Xunit;
@@ -136,6 +138,27 @@ public sealed class ViewModel_Receiving_HeatLotPresetTests
                 ),
             Times.Never
         );
+    }
+
+    [Fact]
+    public async Task ApplyHeatLotPreset_ShouldPreserveCustomPresetCasing_WhenCustomPresetComesFromSettings()
+    {
+        var values = new Dictionary<string, string>
+        {
+            [PresetKey] = "[\"Customer Supplied Material\"]",
+        };
+        var viewModel = CreateViewModel(CreateSettings(values).Object);
+        await viewModel.OnNavigatedToAsync();
+
+        var first = new Model_ReceivingLoad();
+        var second = new Model_ReceivingLoad();
+        viewModel.Loads = new ObservableCollection<Model_ReceivingLoad> { first, second };
+        viewModel.SelectedHeatLotPresetFiller = "Customer Supplied Material";
+
+        viewModel.ApplyHeatLotPresetCommand.Execute(null);
+
+        first.HeatLotNumber.Should().Be("Customer Supplied Material");
+        second.HeatLotNumber.Should().Be("Customer Supplied Material");
     }
 
     [Fact]
