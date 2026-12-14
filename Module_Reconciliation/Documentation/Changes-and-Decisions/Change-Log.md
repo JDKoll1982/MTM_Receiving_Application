@@ -2,6 +2,12 @@
 
 Last Updated: 2026-12-14
 
+## 2026-12-14 — Group construction has one implementation
+
+- **Purchase-order and non-purchase-order groups no longer duplicate the source-location and residual-anchor rules.** Both resolvers now call `Helper_ReconciliationGroupFactory.Create`, so the row ordering, canonical source-location set and modal saved-location anchor stay identical in one place.
+- Files: `Services/Helper_ReconciliationGroupFactory.cs`, `Services/Service_ReconciliationGroupResolver.cs`, `Services/Service_ReconciliationNonPurchaseOrderResolver.cs`.
+- Behaviour unchanged; existing resolver and orchestrator tests cover both paths.
+
 ## 2026-12-14 — Direct receipts reconcile, and a receipt location seeds the transfer walk
 
 **What changed**
