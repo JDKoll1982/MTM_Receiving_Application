@@ -20,6 +20,7 @@ using MTM_Receiving_Application.Module_Dunnage.Settings;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Dialogs;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Views;
@@ -51,6 +52,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly IService_UserPreferences _userPreferencesService;
     private readonly IService_Help _shellHelpService;
     private readonly IService_UserSessionManager _sessionManager;
+    private readonly IService_UserPrivileges? _userPrivileges;
     private readonly IService_MySQL_Dunnage? _dunnageService;
     private readonly IService_SettingsLabelPathResolver? _labelPathResolver;
     private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
@@ -96,7 +98,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         IService_SettingsLabelPathResolver? labelPathResolver = null,
         View_Shared_MasterLabelDialog? masterLabelDialog = null,
         IService_LabelPrinting? labelPrinting = null,
-        Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null
+        Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
+        IService_UserPrivileges? userPrivileges = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -109,6 +112,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _userPreferencesService = userPreferencesService;
         _shellHelpService = helpService;
         _sessionManager = sessionManager;
+        _userPrivileges = userPrivileges;
         _dunnageService = dunnageService;
         _labelPathResolver = labelPathResolver;
         _masterLabelDialog = masterLabelDialog;
@@ -458,21 +462,52 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
             return;
         }
 
-        var dialog = new Microsoft.UI.Xaml.Controls.ContentDialog
-        {
-            Title = "Clear Label Data",
-            Content =
-                "Are you sure you want to archive and clear the active label queue? All queued rows will be moved to history. This action cannot be undone.",
-            PrimaryButtonText = "Clear Label Data",
-            CloseButtonText = "Cancel",
-            DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Close,
-            XamlRoot = xamlRoot,
-        };
-
-        MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
-            dialog,
-            xamlRoot
+        var employeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
+        var hasClearAllAccess = await Helper_ClearLabelDataDialog.CanClearAllRowsAsync(
+            _userPrivileges,
+            employeeNumber
         );
+        var effectiveClearAllRows = clearAllRows && hasClearAllAccess;
+
+        IReadOnlyList<Model_Shared_ClearLabelDataDialogItem> items =
+            (Model_Shared_ClearLabelDataDialogItem[])[];
+        string? previewNotice = null;
+        if (_dunnageService is null)
+        {
+            previewNotice =
+                "Queued rows could not be previewed. Clearing still archives every row in scope.";
+        }
+        else
+        {
+            var rowsResult = await _dunnageService.GetActiveLabelDataAsync();
+            if (rowsResult.IsSuccess && rowsResult.Data is not null)
+            {
+                items = Helper_DunnageClearLabelData.BuildItems(
+                    rowsResult.Data,
+                    effectiveClearAllRows,
+                    employeeNumber
+                );
+            }
+            else
+            {
+                previewNotice =
+                    "Queued rows could not be previewed. Clearing still archives every row in scope.";
+            }
+        }
+
+        var request = Helper_ClearLabelDataDialog.BuildRequest(
+            title: "Clear Label Data",
+            message:
+                "Are you sure you want to archive and clear the active label queue? All queued rows will be moved to history. This action cannot be undone.",
+            confirmText: "Clear Label Data",
+            cancelText: "Cancel",
+            clearAllRowsRequested: clearAllRows,
+            hasClearAllAccess: hasClearAllAccess,
+            items: items,
+            notice: previewNotice
+        );
+
+        var dialog = new View_Shared_ClearLabelDataDialog(request) { XamlRoot = xamlRoot };
 
         var result = await dialog.ShowAsync();
         if (result == Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary)
@@ -480,7 +515,9 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
             IsBusy = true;
             try
             {
-                var clearResult = await _workflowService.ClearLabelDataAsync(clearAllRows);
+                var clearResult = await _workflowService.ClearLabelDataAsync(
+                    effectiveClearAllRows
+                );
                 StatusMessage = clearResult.IsSuccess
                     ? $"Label data cleared — {clearResult.Data} row(s) archived to history."
                     : $"Clear Label Data failed: {clearResult.ErrorMessage}";

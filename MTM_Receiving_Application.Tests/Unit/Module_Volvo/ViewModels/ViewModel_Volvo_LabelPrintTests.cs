@@ -58,37 +58,6 @@ public sealed class ViewModel_Volvo_LabelPrintTests
     }
 
     [Fact]
-    public async Task OpenVolvoLabelCommand_ShouldNotResolveTheLabelViewExecutable_WhenItPrintsNatively()
-    {
-        var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
-        var viewModel = CreateViewModel(labelViewLauncher: labelViewLauncher);
-
-        await viewModel.OpenVolvoLabelCommand.ExecuteAsync(null);
-
-        labelViewLauncher.Verify(
-            service => service.ResolveExecutablePathAsync(),
-            Times.Never,
-            "the native tag needs no external label program"
-        );
-    }
-
-    [Fact]
-    public async Task OpenVolvoLabelFileCommand_ShouldResolveTheLabelViewExecutable_WhenTheFallbackIsAsked()
-    {
-        var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
-        labelViewLauncher
-            .Setup(service => service.ResolveExecutablePathAsync())
-            .ReturnsAsync(@"C:\TEST\labelview.exe");
-
-        var viewModel = CreateViewModel(labelViewLauncher: labelViewLauncher);
-
-        await viewModel.OpenVolvoLabelFileCommand.ExecuteAsync(null);
-
-        // The label file stays reachable while the native layout waits on the owner's sign-off.
-        labelViewLauncher.Verify(service => service.ResolveExecutablePathAsync(), Times.Once);
-    }
-
-    [Fact]
     public async Task OpenVolvoLabelCommand_ShouldPrintNothing_WhenAColleagueQueuedTheOnlyTags()
     {
         var printCalled = false;
@@ -127,7 +96,27 @@ public sealed class ViewModel_Volvo_LabelPrintTests
 
         await viewModel.OpenVolvoLabelCommand.ExecuteAsync(null);
 
-        viewModel.StatusMessage.Should().Contain("LabelView");
+        viewModel.StatusMessage.Should().Contain("not available");
+    }
+
+    [Fact]
+    public async Task OpenVolvoLabelCommand_ShouldReportTheMissingOperator_WhenNoOneIsSignedIn()
+    {
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        var viewModel = CreateViewModel(labelPrinting: labelPrinting, employeeNumber: 0);
+
+        await viewModel.OpenVolvoLabelCommand.ExecuteAsync(null);
+
+        labelPrinting.Verify(
+            service =>
+                service.PreviewVolvoLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_VolvoLabelContent>>(),
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
+                ),
+            Times.Never
+        );
+        viewModel.StatusMessage.Should().Contain("No signed-in operator");
     }
 
     private static Model_VolvoGeneratedLabelData Row(int? employeeNumber) =>
@@ -148,10 +137,10 @@ public sealed class ViewModel_Volvo_LabelPrintTests
         };
 
     private static ViewModel_Volvo_ShipmentEntry CreateViewModel(
-        Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
         Mock<IService_LabelPrinting>? labelPrinting = null,
         IReadOnlyList<Model_VolvoGeneratedLabelData>? queued = null,
-        bool withLabelPrinting = true
+        bool withLabelPrinting = true,
+        int employeeNumber = s_operatorEmployeeNumber
     )
     {
         var mediatorMock = new Mock<IMediator>();
@@ -176,7 +165,7 @@ public sealed class ViewModel_Volvo_LabelPrintTests
             .SetupGet(service => service.CurrentSession)
             .Returns(
                 new Model_UserSession(
-                    new Model_User { EmployeeNumber = s_operatorEmployeeNumber }
+                    new Model_User { EmployeeNumber = employeeNumber }
                 )
             );
 
@@ -184,7 +173,6 @@ public sealed class ViewModel_Volvo_LabelPrintTests
             mediatorMock.Object,
             new Mock<IService_InforVisual>().Object,
             receivingValidationMock.Object,
-            (labelViewLauncher ?? new Mock<IService_LabelViewLauncher>()).Object,
             new Mock<IService_ReportingClipboard>().Object,
             new Mock<IService_VolvoRecipientSettings>().Object,
             new Mock<IService_ErrorHandler>().Object,

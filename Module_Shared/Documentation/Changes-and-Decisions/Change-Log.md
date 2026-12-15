@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-14
+- Last Updated: 2026-12-15
   - Quick TOC:
   - Line 49-55: ## 2026-12-11 - The last date filters move onto the shared flyout
   - Line 57-65: ## 2026-12-11 - The date-range flyout no longer scrolls sideways
@@ -45,6 +45,19 @@
 -->
 
 # Change Log
+
+## 2026-12-15 - Clear Label Data confirmation modal lists the rows being archived
+
+- **The shared confirmation modal previews every queued row.** `View_Shared_ClearLabelDataDialog` takes a request built by `Helper_ClearLabelDataDialog` and renders a scrollable list of part, context, quantity and owner details instead of a plain text prompt.
+- **Danger mode requires Shift and clear-all permission.** The modal keeps the normal accent when clearing only the signed-in operator's rows, and switches its header, icon, scope badge and primary button to the critical brush only when Shift requested clear-all and the user has Admin or Developer access. A shift request without access falls back to clearing the operator's own rows and explains why.
+- Files: `Models/Dialogs/Model_Shared_ClearLabelDataDialogItem.cs`, `Models/Dialogs/Model_Shared_ClearLabelDataDialogRequest.cs`, `Helpers/Helper_ClearLabelDataDialog.cs`, `Views/View_Shared_ClearLabelDataDialog.xaml`, `Views/View_Shared_ClearLabelDataDialog.xaml.cs`.
+- Tests: `Helper_ClearLabelDataDialogTests`.
+
+## 2026-12-15 - Preview pages larger than one stream buffer arrive whole
+
+- **The Volvo label preview showed only its top band.** `View_Shared_PrintPreviewWindow` wrote the PNG straight to a WinRT `InMemoryRandomAccessStream` adapter, which kept the final partial buffer of a page over 128 KB unflushed; the decoder displayed only the rows it received. `Helper_PreviewPageImage.EncodePng` now encodes into a plain `MemoryStream`, and the preview window reads that complete PNG through `AsRandomAccessStream()`.
+- Files: `Helpers/Helper_PreviewPageImage.cs`, `Views/View_Shared_PrintPreviewWindow.xaml.cs`.
+- Tests: `Helper_PreviewPageImageTests.EncodePng_ShouldKeepTheWholePage_WhenThePngExceedsTheStreamAdapterBuffer`.
 
 ## 2026-12-14 - Preview keeps the printer's page margins
 

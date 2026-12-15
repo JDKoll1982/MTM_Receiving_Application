@@ -25,6 +25,18 @@ public sealed class View_Volvo_ShipmentEntryContractTests
     }
 
     [Fact]
+    public void ShipmentEntryView_ShouldNotShowTheLabelViewOrSavedActions_WhenTheActionRowIsRead()
+    {
+        var markup = File.ReadAllText(ViewPath());
+
+        markup.Should().NotContain("DropDownButton");
+        markup.Should().NotContain("MenuFlyout");
+        markup.Should().NotContain("OpenVolvoLabelFileCommand");
+        markup.Should().NotContain("Print Saved Volvo Label(s)");
+        markup.Should().NotContain("PrintSavedLabelsCommand");
+    }
+
+    [Fact]
     public void ShipmentEntryView_ShouldNotMentionAMiniLabel_WhenTheActionRowIsRead()
     {
         var markup = File.ReadAllText(ViewPath());

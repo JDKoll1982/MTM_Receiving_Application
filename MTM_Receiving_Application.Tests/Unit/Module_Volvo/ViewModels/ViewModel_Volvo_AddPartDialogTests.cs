@@ -14,7 +14,7 @@ public sealed class ViewModel_Volvo_AddPartDialogTests
         var viewModel = new ViewModel_Volvo_AddPartDialog();
 
         viewModel.Initialize(
-            [
+            (Model_VolvoPart[])[
                 new Model_VolvoPart { PartNumber = "V-EMB-2" },
                 new Model_VolvoPart { PartNumber = "V-EMB-1" },
                 new Model_VolvoPart { PartNumber = "V-EMB-116" },
@@ -31,7 +31,7 @@ public sealed class ViewModel_Volvo_AddPartDialogTests
     {
         var viewModel = new ViewModel_Volvo_AddPartDialog();
         viewModel.Initialize(
-            [
+            (Model_VolvoPart[])[
                 new Model_VolvoPart { PartNumber = "V-EMB-1" },
                 new Model_VolvoPart { PartNumber = "V-EMB-116" },
                 new Model_VolvoPart { PartNumber = "V-EMB-2" },
@@ -48,7 +48,7 @@ public sealed class ViewModel_Volvo_AddPartDialogTests
     public void TryValidate_ShouldRejectSkidCount_WhenTextIsNotPositiveWholeNumber()
     {
         var viewModel = new ViewModel_Volvo_AddPartDialog();
-        viewModel.Initialize([new Model_VolvoPart { PartNumber = "V-EMB-1" }]);
+        viewModel.Initialize((Model_VolvoPart[])[new Model_VolvoPart { PartNumber = "V-EMB-1" }]);
         viewModel.SelectedPart = viewModel.FilteredParts[0];
         viewModel.ReceivedSkidsText = "0";
 
@@ -63,7 +63,7 @@ public sealed class ViewModel_Volvo_AddPartDialogTests
     public void TryValidate_ShouldReturnTrue_WhenSelectionAndSkidCountAreValid()
     {
         var viewModel = new ViewModel_Volvo_AddPartDialog();
-        viewModel.Initialize([new Model_VolvoPart { PartNumber = "V-EMB-1" }]);
+        viewModel.Initialize((Model_VolvoPart[])[new Model_VolvoPart { PartNumber = "V-EMB-1" }]);
         viewModel.SelectedPart = viewModel.FilteredParts[0];
         viewModel.ReceivedSkidsText = "12";
 

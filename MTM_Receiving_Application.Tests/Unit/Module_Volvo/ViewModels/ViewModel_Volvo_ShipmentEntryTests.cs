@@ -77,7 +77,6 @@ public sealed class ViewModel_Volvo_ShipmentEntryTests
             mediatorMock.Object,
             new Mock<IService_InforVisual>().Object,
             receivingValidationMock.Object,
-            new Mock<IService_LabelViewLauncher>().Object,
             new Mock<IService_ReportingClipboard>().Object,
             new Mock<IService_VolvoRecipientSettings>().Object,
             new Mock<IService_ErrorHandler>().Object,

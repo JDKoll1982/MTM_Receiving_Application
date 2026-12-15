@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-14
+- Last Updated: 2026-12-15
 - Quick TOC:
   - Line 21-33: ## 2026-12-14 - Add Part dialog follows the shipment mock-up
   - Line 35-37: ## 2026-12-11 - Shipment history filters by the shared date flyout
@@ -18,6 +18,22 @@
 -->
 
 # Change Log
+
+## 2026-12-15 - Clear Label Data previews the Volvo rows it will archive
+
+- **Volvo shipment Clear Label Data now opens the shared preview modal.** The confirmation lists each queued generated-label row with its part, shipment, date, quantity, skid and owner. The modal turns red only for an Admin or Developer Shift-click; a Shift-click without clear-all access falls back to clearing only the signed-in operator's rows.
+- Files: `ViewModels/ViewModel_Volvo_ShipmentEntry.cs`, `Helpers/Helper_VolvoClearLabelData.cs`.
+- Tests: `Helper_VolvoClearLabelDataTests`.
+
+## 2026-12-15 - Volvo print row trimmed to the two working actions
+
+- **The LabelView flyout menu and the Print Saved Volvo Label(s) button were removed.** The shipment
+  action row now offers only `Print Volvo Label(s)` and `Print Master Volvo Label(s)`.
+- Removed the view-model commands, the saved-label dialog factory, the LabelView launcher dependency and
+  the saved-row state that served them.
+- Files: `Views/View_Volvo_ShipmentEntry.xaml`, `ViewModels/ViewModel_Volvo_ShipmentEntry.cs`.
+- Tests: `View_Volvo_ShipmentEntryContractTests` pins the two remaining actions and the absence of the
+  LabelView flyout and saved-label button; `ViewModel_Volvo_LabelPrintTests` covers `Print Volvo Label(s)`.
 
 ## 2026-12-14 - Volvo shipment card padding and discrepancy colour
 
