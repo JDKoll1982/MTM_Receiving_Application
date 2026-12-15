@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-14
+- Last Updated: 2026-12-15
 - Quick TOC:
   - Line 18-28: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
   - Line 30-42: ## 2026-12-10 - Print Label and Print Mini Label print the application's own tags
@@ -14,6 +14,20 @@
 -->
 
 # Change Log
+
+## 2026-12-15 - Clear Label Data previews the dunnage rows it will archive
+
+- **Clear Label Data now opens the shared preview modal.** The confirmation lists each queued non-inventoried row with its type, PO, location, label, quantity and creator. The modal turns red only for an Admin or Developer Shift-click; a Shift-click without clear-all access falls back to clearing only the signed-in operator's rows.
+- Files: `ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs`, `Helpers/Helper_DunnageClearLabelData.cs`.
+- Tests: `Helper_DunnageClearLabelDataTests`.
+
+## 2026-12-15 - Waitlist Item and Waitlist Name on dunnage parts
+
+- **Dunnage parts carry waitlist settings.** `dunnage_parts` gains `waitlist_item` (default 0) and `waitlist_name` (unique when set). Existing part reads include both columns, and `sp_Dunnage_Parts_Waitlist_GetAll` / `sp_Dunnage_Parts_Waitlist_Set` serve the new settings page.
+- **Add Part and Edit Part dialogs expose Waitlist Item and Waitlist Name.** Checking Waitlist Item requires a name; unchecking clears the stored name. `Service_MySQL_Dunnage` validates required/unique/100-character rules and writes the two fields after the part row change.
+- **Batch waitlist save.** `IService_MySQL_Dunnage.SaveWaitlistNamesAsync` validates all changed rows against each other and existing parts before writing each row.
+- Files: `Models/Model_DunnagePart.cs`, `Models/Model_DunnagePartDialogDraft.cs`, `Data/Dao_DunnagePart.cs`, `Services/Service_MySQL_Dunnage.cs`, `Contracts/IService_MySQL_Dunnage.cs`, part dialog views and `ViewModel_Dunnage_PartDialogValidation.cs`, plus `Database/Database_Deployment/Sql_Files/`.
+- Tests: `Service_MySQL_DunnageTests`, `ViewModel_Dunnage_PartDialogValidationTests`.
 
 ## 2026-12-14 - Active label rows carry their type's UDC names
 

@@ -328,6 +328,10 @@ public sealed partial class View_Settings_CoreWindow : Window, ISettingsNavigati
                 "Label Files",
                 "Configure the LabelView template path used for non-inventoried labels."
             ),
+            "View_Settings_Dunnage_WaitlistNames" => (
+                "Waitlist Names",
+                "Choose which dunnage parts appear on waitlist surfaces and edit their waitlist names."
+            ),
             "View_Settings_Dunnage_CategoryHub" => (
                 "Non-Inventoried Labels Settings",
                 "Manage Non-Inventoried Labels settings by category."
@@ -394,6 +398,10 @@ public sealed partial class View_Settings_CoreWindow : Window, ISettingsNavigati
             "View_Settings_Theme" => (
                 "Theme Settings",
                 "Configure application appearance and theme."
+            ),
+            "View_Settings_SearchPreferences" => (
+                "Search Preferences",
+                "Choose the character that separates multiple search terms in find-anything search boxes."
             ),
             "View_Settings_DatabaseConfig" => (
                 "Database Config",

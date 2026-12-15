@@ -593,6 +593,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Settings_System>();
         services.AddTransient<ViewModel_Settings_Users>();
         services.AddTransient<ViewModel_Settings_Theme>();
+        services.AddTransient<ViewModel_Settings_SearchPreferences>();
         services.AddTransient<ViewModel_Settings_SharedPaths>();
         services.AddTransient<ViewModel_Settings_LabelViewExecutable>();
         services.AddTransient<ViewModel_Settings_MaterialAvailabilityBoardFields>();
@@ -627,6 +628,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Settings.Dunnage.ViewModels.ViewModel_Settings_Dunnage_WorkflowVisuals>();
         services.AddTransient<Module_Settings.Dunnage.ViewModels.ViewModel_Settings_Dunnage_KeyboardShortcuts>();
         services.AddTransient<Module_Settings.Dunnage.ViewModels.ViewModel_Settings_Dunnage_LabelPaths>();
+        services.AddTransient<Module_Settings.Dunnage.ViewModels.ViewModel_Settings_Dunnage_WaitlistNames>();
 
         // Reporting Settings Pages
         services.AddTransient<Module_Settings.Reporting.Views.View_Settings_Reporting_EmailRecipients>();
@@ -655,6 +657,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Settings.Core.Views.View_Settings_LabelViewExecutable>();
         services.AddTransient<Module_Settings.Core.Views.View_Settings_Users>();
         services.AddTransient<Module_Settings.Core.Views.View_Settings_Theme>();
+        services.AddTransient<Module_Settings.Core.Views.View_Settings_SearchPreferences>();
         services.AddTransient<Module_Settings.Core.Views.View_Settings_MaterialAvailabilityBoardFields>();
         services.AddTransient<Module_Settings.Core.Views.View_Settings_LotMarking>();
         services.AddTransient<Module_Settings.Core.Views.View_Settings_DatabaseConfig>();
@@ -673,6 +676,7 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Settings.Dunnage.Views.View_Settings_Dunnage_WorkflowVisuals>();
         services.AddTransient<Module_Settings.Dunnage.Views.View_Settings_Dunnage_KeyboardShortcuts>();
         services.AddTransient<Module_Settings.Dunnage.Views.View_Settings_Dunnage_LabelPaths>();
+        services.AddTransient<Module_Settings.Dunnage.Views.View_Settings_Dunnage_WaitlistNames>();
 
         // Receiving Settings Views
         services.AddTransient<Module_Settings.Receiving.Views.View_Settings_Receiving_CategoryHub>();
@@ -810,7 +814,8 @@ public static class ModuleServicesExtensions
             var dao = sp.GetRequiredService<Dao_Tool_LotMarking>();
             var logger = sp.GetRequiredService<IService_LoggingUtility>();
             var settings = sp.GetRequiredService<IService_ShipRecToolsSettings>();
-            return new Service_Tool_LotMarking(dao, logger, settings);
+            var searchTokenService = sp.GetRequiredService<IService_SearchTokenService>();
+            return new Service_Tool_LotMarking(dao, logger, settings, searchTokenService);
         });
 
         // Services (Singleton)

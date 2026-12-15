@@ -1,9 +1,9 @@
-﻿<Page
+<Page
     x:Class="MTM_Receiving_Application.Module_Settings.Dunnage.Views.View_Settings_Dunnage_CategoryHub"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:viewmodels="using:MTM_Receiving_Application.Module_Settings.Dunnage.ViewModels">
-    <Grid Padding="24" RowSpacing="24">
+    <Grid Padding="{StaticResource PaddingCard}" RowSpacing="{StaticResource SpacingSection}">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -14,36 +14,34 @@
         -->
         <Grid
             Grid.Row="0"
-            HorizontalAlignment="Stretch"
-            VerticalAlignment="Stretch"
-            ColumnSpacing="16"
-            RowSpacing="16">
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            ColumnSpacing="{StaticResource SpacingRoomy}"
+            RowSpacing="{StaticResource SpacingRoomy}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <Button
                 Grid.Row="0"
                 Grid.Column="0"
-                Width="320"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Personal Defaults"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -65,18 +63,16 @@
             <Button
                 Grid.Row="0"
                 Grid.Column="1"
-                Width="320"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Image Assets"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -98,18 +94,16 @@
             <Button
                 Grid.Row="0"
                 Grid.Column="2"
-                Width="320"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Image Presentation"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -129,20 +123,18 @@
             </Button>
 
             <Button
-                Grid.Row="1"
-                Grid.Column="0"
-                Width="320"
+                Grid.Row="0"
+                Grid.Column="3"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Workflow Visuals"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -163,19 +155,17 @@
 
             <Button
                 Grid.Row="1"
-                Grid.Column="1"
-                Width="320"
+                Grid.Column="0"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Keyboard Shortcuts"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -196,19 +186,17 @@
 
             <Button
                 Grid.Row="1"
-                Grid.Column="2"
-                Width="320"
+                Grid.Column="1"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Label Files"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -227,6 +215,36 @@
                 </StackPanel>
             </Button>
 
+            <Button
+                Grid.Row="1"
+                Grid.Column="2"
+                Width="280"
+                Height="180"
+                Padding="{StaticResource PaddingCard}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                Click="OnStepClicked"
+                Tag="Waitlist Names"
+                CornerRadius="8">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
+                    <FontIcon
+                        FontSize="{StaticResource FontSizeIcon}"
+                        Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                        Glyph="&#xE8FD;" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        Text="Waitlist Names" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        MaxLines="3"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="Choose which dunnage parts appear on waitlist surfaces and edit their waitlist names."
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
         </Grid>
     </Grid>
 </Page>

@@ -140,6 +140,23 @@
                             AutomationProperties.Name="Needs no printed label"
                             Content="Needs no printed label"
                             ToolTipService.ToolTip="Saves this part's loads straight to history instead of queueing a label for LabelView" />
+
+                        <CheckBox
+                            x:Name="WaitlistItemCheckBox"
+                            AutomationProperties.Name="Waitlist Item"
+                            Checked="RequiredPartFieldChanged"
+                            Content="Waitlist Item"
+                            ToolTipService.ToolTip="Shows this part on waitlist surfaces using the waitlist name below"
+                            Unchecked="RequiredPartFieldChanged" />
+
+                        <StackPanel Spacing="8">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Waitlist Name" />
+                            <TextBox
+                                x:Name="WaitlistNameTextBox"
+                                MaxLength="100"
+                                PlaceholderText="Name shown for this part on waitlist surfaces"
+                                TextChanged="RequiredPartFieldChanged" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 

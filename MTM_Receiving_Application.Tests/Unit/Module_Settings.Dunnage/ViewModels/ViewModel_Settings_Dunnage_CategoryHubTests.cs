@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Dunnage.ViewModel
 public sealed class ViewModel_Settings_Dunnage_CategoryHubTests
 {
     [Fact]
-    public void Steps_ShouldOfferSixTitlesIncludingLabelFiles_AndEachTitleShouldResolveThePageItNames()
+    public void Steps_ShouldOfferSevenTitlesIncludingWaitlistNames_AndEachTitleShouldResolveThePageItNames()
     {
         var viewModel = CreateViewModel();
 
@@ -24,7 +24,8 @@ public sealed class ViewModel_Settings_Dunnage_CategoryHubTests
                 "Image Presentation",
                 "Workflow Visuals",
                 "Keyboard Shortcuts",
-                "Label Files"
+                "Label Files",
+                "Waitlist Names"
             );
 
         viewModel
@@ -40,6 +41,9 @@ public sealed class ViewModel_Settings_Dunnage_CategoryHubTests
 
         var labelFiles = viewModel.Steps.Single(step => step.Title == "Label Files");
         labelFiles.ViewType.Should().Be(typeof(View_Settings_Dunnage_LabelPaths));
+
+        var waitlistNames = viewModel.Steps.Single(step => step.Title == "Waitlist Names");
+        waitlistNames.ViewType.Should().Be(typeof(View_Settings_Dunnage_WaitlistNames));
     }
 
     [Fact]

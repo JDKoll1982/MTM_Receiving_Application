@@ -58,6 +58,15 @@ public interface IService_MySQL_Dunnage
         int? typeId = null
     );
 
+    /// <summary>
+    /// Saves the waitlist item flag and waitlist name for a set of dunnage parts.
+    /// </summary>
+    /// <param name="changes">The parts whose waitlist settings should be written.</param>
+    /// <returns>Success, or the validation or database failure that stopped the save.</returns>
+    public Task<Model_Dao_Result> SaveWaitlistNamesAsync(
+        IReadOnlyList<Model_DunnagePart> changes
+    );
+
     // ==================== Load Operations (6 methods) ====================
 
     /// <summary>

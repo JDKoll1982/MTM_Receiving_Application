@@ -30,6 +30,8 @@ public class Model_DunnagePart : INotifyPropertyChanged
     private string? _modifiedBy;
     private DateTime? _modifiedDate;
     private bool _requiresLabel = true;
+    private bool _waitlistItem;
+    private string _waitlistName = string.Empty;
 
     /// <summary>
     /// Whether this part still needs a printed label. False for a part on the no-label list: the workflow
@@ -123,6 +125,18 @@ public class Model_DunnagePart : INotifyPropertyChanged
     {
         get => _homeLocation;
         set => SetField(ref _homeLocation, value);
+    }
+
+    public bool WaitlistItem
+    {
+        get => _waitlistItem;
+        set => SetField(ref _waitlistItem, value);
+    }
+
+    public string WaitlistName
+    {
+        get => _waitlistName;
+        set => SetField(ref _waitlistName, value);
     }
 
     public string DunnageTypeName

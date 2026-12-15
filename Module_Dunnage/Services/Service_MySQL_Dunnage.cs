@@ -17,6 +17,8 @@ using MySql.Data.MySqlClient;
 namespace MTM_Receiving_Application.Module_Dunnage.Services;
 public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
 {
+    private const int MaxWaitlistNameLength = 100;
+
     private readonly IService_ErrorHandler _errorHandler;
     private readonly IService_LoggingUtility _logger;
     private readonly IService_UserSessionManager _sessionManager;
@@ -453,6 +455,18 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
             await _logger.LogInfoAsync(
                 $"Inserting new dunnage part: {part.PartId} (Type ID: {part.TypeId}, Home Location: {part.HomeLocation}) by user: {CurrentUser}"
             );
+            var existingPartsResult = await _daoDunnagePart.GetAllAsync();
+            var waitlistError = ValidateAndNormalizeWaitlistPart(
+                part,
+                existingPartsResult.IsSuccess && existingPartsResult.Data is not null
+                    ? existingPartsResult.Data
+                    : new List<Model_DunnagePart>()
+            );
+            if (waitlistError is not null)
+            {
+                return Model_Dao_Result_Factory.Failure(waitlistError);
+            }
+
             var persistedImagePathResult = await PersistPartImagePathAsync(part);
             if (!persistedImagePathResult.IsSuccess)
             {
@@ -481,6 +495,15 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
             if (result.IsSuccess)
             {
                 part.Id = result.Data;
+                if (part.WaitlistItem)
+                {
+                    var waitlistResult = await SaveWaitlistForPartAsync(part);
+                    if (!waitlistResult.IsSuccess)
+                    {
+                        return waitlistResult;
+                    }
+                }
+
                 await _logger.LogInfoAsync(
                     $"Successfully inserted dunnage part '{part.PartId}' with ID: {part.Id}"
                 );
@@ -531,6 +554,17 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
                 );
             }
 
+            var waitlistError = ValidateAndNormalizeWaitlistPart(
+                part,
+                existingParts.IsSuccess && existingParts.Data is not null
+                    ? existingParts.Data
+                    : new List<Model_DunnagePart>()
+            );
+            if (waitlistError is not null)
+            {
+                return Model_Dao_Result_Factory.Failure(waitlistError);
+            }
+
             var persistedImagePathResult = await PersistPartImagePathAsync(part);
             if (!persistedImagePathResult.IsSuccess)
             {
@@ -562,6 +596,15 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
             if (result.IsSuccess)
             {
                 part.Id = result.Data;
+                if (part.WaitlistItem)
+                {
+                    var waitlistResult = await SaveWaitlistForPartAsync(part);
+                    if (!waitlistResult.IsSuccess)
+                    {
+                        return waitlistResult;
+                    }
+                }
+
                 return Model_Dao_Result_Factory.Success();
             }
 
@@ -592,6 +635,18 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
                 $"Updating dunnage part ID {part.Id} (Part ID: {part.PartId}, Home Location: {part.HomeLocation}) by user: {CurrentUser}"
             );
             var existingPartResult = await _daoDunnagePart.GetByIdAsync(part.PartId);
+            var existingPartsResult = await _daoDunnagePart.GetAllAsync();
+            var waitlistError = ValidateAndNormalizeWaitlistPart(
+                part,
+                existingPartsResult.IsSuccess && existingPartsResult.Data is not null
+                    ? existingPartsResult.Data
+                    : new List<Model_DunnagePart>()
+            );
+            if (waitlistError is not null)
+            {
+                return Model_Dao_Result_Factory.Failure(waitlistError);
+            }
+
             var previousImagePath =
                 existingPartResult.IsSuccess && existingPartResult.Data is not null
                     ? existingPartResult.Data.ImagePath
@@ -623,6 +678,12 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
             );
             if (result.IsSuccess)
             {
+                var waitlistResult = await SaveWaitlistForPartAsync(part);
+                if (!waitlistResult.IsSuccess)
+                {
+                    return waitlistResult;
+                }
+
                 await CleanupReplacedImageAsync(previousImagePath, part.ImagePath);
                 await _logger.LogInfoAsync($"Successfully updated dunnage part ID {part.Id}");
             }
@@ -677,6 +738,17 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
             }
 
             var existingPartResult = await _daoDunnagePart.GetByIdAsync(originalPartId);
+            var waitlistError = ValidateAndNormalizeWaitlistPart(
+                part,
+                existingParts.IsSuccess && existingParts.Data is not null
+                    ? existingParts.Data
+                    : new List<Model_DunnagePart>()
+            );
+            if (waitlistError is not null)
+            {
+                return Model_Dao_Result_Factory.Failure(waitlistError);
+            }
+
             var previousImagePath =
                 existingPartResult.IsSuccess && existingPartResult.Data is not null
                     ? existingPartResult.Data.ImagePath
@@ -714,6 +786,12 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
 
             if (updateResult.IsSuccess)
             {
+                var waitlistResult = await SaveWaitlistForPartAsync(part);
+                if (!waitlistResult.IsSuccess)
+                {
+                    return waitlistResult;
+                }
+
                 await CleanupReplacedImageAsync(previousImagePath, part.ImagePath);
             }
 
@@ -1138,6 +1216,190 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
                 $"Error searching parts: {ex.Message}"
             );
         }
+    }
+
+    // ==================== Waitlist Operations ====================
+
+    public async Task<Model_Dao_Result> SaveWaitlistNamesAsync(
+        IReadOnlyList<Model_DunnagePart> changes
+    )
+    {
+        try
+        {
+            if (changes is null || changes.Count == 0)
+            {
+                return Model_Dao_Result_Factory.Success();
+            }
+
+            var existingPartsResult = await _daoDunnagePart.GetAllAsync();
+            if (!existingPartsResult.IsSuccess || existingPartsResult.Data is null)
+            {
+                return Model_Dao_Result_Factory.Failure(
+                    existingPartsResult.ErrorMessage ?? "Failed to load dunnage parts."
+                );
+            }
+
+            var normalizedChanges = new List<Model_DunnagePart>(changes.Count);
+            var validationError = BuildValidatedWaitlistChanges(
+                existingPartsResult.Data,
+                changes,
+                normalizedChanges
+            );
+            if (validationError is not null)
+            {
+                return Model_Dao_Result_Factory.Failure(validationError);
+            }
+
+            foreach (var change in normalizedChanges)
+            {
+                var saveResult = await _daoDunnagePart.SetWaitlistAsync(
+                    change.Id,
+                    change.WaitlistItem,
+                    change.WaitlistItem ? change.WaitlistName : null,
+                    CurrentUser
+                );
+                if (!saveResult.IsSuccess)
+                {
+                    await _logger.LogErrorAsync(
+                        $"Failed to save waitlist settings for dunnage part '{change.PartId}': {saveResult.ErrorMessage}"
+                    );
+                    return Model_Dao_Result_Factory.Failure(saveResult.ErrorMessage);
+                }
+            }
+
+            return Model_Dao_Result_Factory.Success();
+        }
+        catch (Exception ex)
+        {
+            await _logger.LogErrorAsync($"Exception in SaveWaitlistNamesAsync: {ex.Message}");
+            HandleException(
+                ex,
+                Enum_ErrorSeverity.Error,
+                nameof(SaveWaitlistNamesAsync),
+                nameof(Service_MySQL_Dunnage)
+            );
+            return Model_Dao_Result_Factory.Failure(
+                $"Error saving waitlist names: {ex.Message}"
+            );
+        }
+    }
+
+    private async Task<Model_Dao_Result> SaveWaitlistForPartAsync(Model_DunnagePart part)
+    {
+        var waitlistResult = await _daoDunnagePart.SetWaitlistAsync(
+            part.Id,
+            part.WaitlistItem,
+            part.WaitlistItem ? part.WaitlistName : null,
+            CurrentUser
+        );
+        if (!waitlistResult.IsSuccess)
+        {
+            await _logger.LogErrorAsync(
+                $"Failed to save waitlist settings for dunnage part '{part.PartId}': {waitlistResult.ErrorMessage}"
+            );
+        }
+
+        return waitlistResult;
+    }
+
+    private static string? ValidateAndNormalizeWaitlistPart(
+        Model_DunnagePart part,
+        IReadOnlyList<Model_DunnagePart> existingParts
+    )
+    {
+        var normalizedName = part.WaitlistItem
+            ? (part.WaitlistName ?? string.Empty).Trim()
+            : string.Empty;
+        var values = existingParts
+            .Where(existing => existing.Id != part.Id)
+            .Select(existing =>
+                (
+                    existing.PartId,
+                    existing.WaitlistItem,
+                    existing.WaitlistName?.Trim() ?? string.Empty
+                )
+            )
+            .Append((part.PartId, part.WaitlistItem, normalizedName));
+
+        var validationError = ValidateWaitlistValues(values);
+        if (validationError is not null)
+        {
+            return validationError;
+        }
+
+        part.WaitlistName = normalizedName;
+        return null;
+    }
+
+    private static string? BuildValidatedWaitlistChanges(
+        IReadOnlyList<Model_DunnagePart> existingParts,
+        IReadOnlyList<Model_DunnagePart> changes,
+        List<Model_DunnagePart> normalizedChanges
+    )
+    {
+        var currentValues = existingParts.ToDictionary(
+            part => part.Id,
+            part =>
+                (
+                    part.PartId,
+                    part.WaitlistItem,
+                    part.WaitlistName?.Trim() ?? string.Empty
+                )
+        );
+
+        foreach (var change in changes)
+        {
+            if (!currentValues.ContainsKey(change.Id))
+            {
+                return $"The dunnage part '{change.PartId}' no longer exists. Reload and try again.";
+            }
+
+            var normalizedName = change.WaitlistItem
+                ? (change.WaitlistName ?? string.Empty).Trim()
+                : string.Empty;
+            normalizedChanges.Add(
+                new Model_DunnagePart
+                {
+                    Id = change.Id,
+                    PartId = change.PartId,
+                    WaitlistItem = change.WaitlistItem,
+                    WaitlistName = normalizedName,
+                }
+            );
+            currentValues[change.Id] = (change.PartId, change.WaitlistItem, normalizedName);
+        }
+
+        return ValidateWaitlistValues(currentValues.Values);
+    }
+
+    private static string? ValidateWaitlistValues(
+        IEnumerable<(string PartId, bool WaitlistItem, string WaitlistName)> values
+    )
+    {
+        var parts = values.ToList();
+        foreach (var part in parts.Where(part => part.WaitlistItem))
+        {
+            if (string.IsNullOrWhiteSpace(part.WaitlistName))
+            {
+                return $"Waitlist Name is required for waitlist item '{part.PartId}'.";
+            }
+
+            if (part.WaitlistName.Length > MaxWaitlistNameLength)
+            {
+                return $"Waitlist Name for '{part.PartId}' must be {MaxWaitlistNameLength} characters or fewer.";
+            }
+        }
+
+        var duplicate = parts
+            .Where(part =>
+                part.WaitlistItem && string.IsNullOrWhiteSpace(part.WaitlistName) is false
+            )
+            .GroupBy(part => part.WaitlistName, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault(group => group.Count() > 1);
+
+        return duplicate is null
+            ? null
+            : $"Waitlist Name '{duplicate.Key}' is assigned to more than one part ({string.Join(", ", duplicate.Select(part => part.PartId))}).";
     }
 
     // ==================== Load Operations ====================

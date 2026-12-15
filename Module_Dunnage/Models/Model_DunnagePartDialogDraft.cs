@@ -24,6 +24,10 @@ public class Model_DunnagePartDialogDraft
     /// </summary>
     public bool NoLabelRequired { get; set; }
 
+    public bool WaitlistItem { get; set; }
+
+    public string WaitlistName { get; set; } = string.Empty;
+
     public string? Udc1 { get; set; }
     public string? Udc2 { get; set; }
     public string? Udc3 { get; set; }
@@ -100,6 +104,8 @@ public class Model_DunnagePartDialogDraft
             Notes = Notes,
             SelectedInventoryMethod = SelectedInventoryMethod,
             NoLabelRequired = NoLabelRequired,
+            WaitlistItem = WaitlistItem,
+            WaitlistName = WaitlistName,
             Udc1 = Udc1,
             Udc2 = Udc2,
             Udc3 = Udc3,

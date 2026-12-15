@@ -1,0 +1,265 @@
+<Page
+    x:Class="MTM_Receiving_Application.Module_Settings.Dunnage.Views.View_Settings_Dunnage_WaitlistNames"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
+    xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
+    xmlns:models="using:MTM_Receiving_Application.Module_Settings.Dunnage.Models"
+    x:Name="RootPage">
+    <Page.Resources>
+        <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
+        <Style TargetType="controls:DataGridCell">
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0,0" />
+        </Style>
+    </Page.Resources>
+
+    <Grid Padding="24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border
+            Grid.Row="0"
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <StackPanel Spacing="12">
+                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Waitlist Names" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Text="Choose which dunnage parts appear on waitlist surfaces and edit the name shown for each one. Right-click a row to check its category, show only that category, or hide it. Checked rows need a unique waitlist name."
+                    TextWrapping="Wrap" />
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox
+                        Grid.Column="0"
+                        PlaceholderText="Search category, part ID, or waitlist name..."
+                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <Button
+                        Grid.Column="1"
+                        Height="32"
+                        VerticalAlignment="Bottom"
+                        Command="{x:Bind ViewModel.SaveCommand}"
+                        Content="Save Changes"
+                        Style="{StaticResource AccentButtonStyle}" />
+
+                    <ProgressRing
+                        Grid.Column="2"
+                        Width="18"
+                        Height="18"
+                        VerticalAlignment="Center"
+                        IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border
+            Grid.Row="1"
+            Padding="16"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <Grid RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" ColumnSpacing="{StaticResource SpacingDefault}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold"
+                        Text="{x:Bind ViewModel.TotalCountText, Mode=OneWay}" />
+
+                    <TextBlock
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.ActiveFilterSummary, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis" />
+
+                    <Button
+                        Grid.Column="2"
+                        Height="32"
+                        VerticalAlignment="Center"
+                        Command="{x:Bind ViewModel.ClearFiltersCommand}"
+                        Content="Clear filters"
+                        Visibility="{x:Bind ViewModel.HasActiveFilters, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                    <CheckBox
+                        Grid.Column="3"
+                        VerticalAlignment="Center"
+                        Content="Waitlist items only"
+                        IsChecked="{x:Bind ViewModel.WaitlistItemsOnly, Mode=TwoWay}" />
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <controls:DataGrid
+                        x:Name="WaitlistGrid"
+                        AutoGenerateColumns="False"
+                        ContextRequested="WaitlistGrid_ContextRequested"
+                        GridLinesVisibility="Horizontal"
+                        RightTapped="WaitlistGrid_RightTapped"
+                        HeadersVisibility="Column"
+                        IsReadOnly="False"
+                        ItemsSource="{x:Bind ViewModel.FilteredRows, Mode=OneWay}"
+                        RowHeight="40"
+                        SelectionMode="Single">
+                        <controls:DataGrid.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.CheckCategoryCommand}"
+                                    CommandParameter="{x:Bind ViewModel.ContextRow, Mode=OneWay}"
+                                    Text="Check all in this category" />
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.UncheckCategoryCommand}"
+                                    CommandParameter="{x:Bind ViewModel.ContextRow, Mode=OneWay}"
+                                    Text="Uncheck all in this category" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.ShowOnlyCategoryCommand}"
+                                    CommandParameter="{x:Bind ViewModel.ContextRow, Mode=OneWay}"
+                                    Text="Show only this category" />
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.HideCategoryCommand}"
+                                    CommandParameter="{x:Bind ViewModel.ContextRow, Mode=OneWay}"
+                                    Text="Hide this category" />
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.ShowAllCategoriesCommand}"
+                                    Text="Show all categories" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.CheckAllVisibleCommand}"
+                                    Text="Check all visible" />
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.UncheckAllVisibleCommand}"
+                                    Text="Uncheck all visible" />
+                            </MenuFlyout>
+                        </controls:DataGrid.ContextFlyout>
+                        <controls:DataGrid.Columns>
+                            <controls:DataGridTemplateColumn Width="Auto" Header="Waitlist Item">
+                                <controls:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="models:Model_Settings_Dunnage_WaitlistNameRow">
+                                        <Grid HorizontalAlignment="Stretch">
+                                            <CheckBox
+                                                MinWidth="0"
+                                                Margin="0"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="{x:Bind PartId}"
+                                                IsChecked="{x:Bind WaitlistItem, Mode=TwoWay}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </controls:DataGridTemplateColumn.CellTemplate>
+                            </controls:DataGridTemplateColumn>
+
+                            <controls:DataGridTemplateColumn Width="*" Header="Category">
+                                <controls:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="models:Model_Settings_Dunnage_WaitlistNameRow">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind Category}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </controls:DataGridTemplateColumn.CellTemplate>
+                            </controls:DataGridTemplateColumn>
+
+                            <controls:DataGridTemplateColumn Width="*" Header="Part ID">
+                                <controls:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="models:Model_Settings_Dunnage_WaitlistNameRow">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind PartId}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </controls:DataGridTemplateColumn.CellTemplate>
+                            </controls:DataGridTemplateColumn>
+
+                            <controls:DataGridTemplateColumn Width="*" Header="Waitlist Name">
+                                <controls:DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate x:DataType="models:Model_Settings_Dunnage_WaitlistNameRow">
+                                        <TextBox
+                                            MinWidth="0"
+                                            Margin="0"
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"
+                                            VerticalContentAlignment="Center"
+                                            MaxLength="100"
+                                            IsEnabled="{x:Bind WaitlistItem, Mode=OneWay}"
+                                            PlaceholderText="Waitlist name"
+                                            Text="{x:Bind WaitlistName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                            <TextBox.ContextFlyout>
+                                                <MenuFlyout>
+                                                    <MenuFlyoutItem
+                                                        Command="{Binding ElementName=RootPage, Path=ViewModel.CheckCategoryCommand}"
+                                                        CommandParameter="{x:Bind}"
+                                                        Text="Check all in this category" />
+                                                    <MenuFlyoutItem
+                                                        Command="{Binding ElementName=RootPage, Path=ViewModel.UncheckCategoryCommand}"
+                                                        CommandParameter="{x:Bind}"
+                                                        Text="Uncheck all in this category" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem
+                                                        Command="{Binding ElementName=RootPage, Path=ViewModel.ShowOnlyCategoryCommand}"
+                                                        CommandParameter="{x:Bind}"
+                                                        Text="Show only this category" />
+                                                    <MenuFlyoutItem
+                                                        Command="{Binding ElementName=RootPage, Path=ViewModel.HideCategoryCommand}"
+                                                        CommandParameter="{x:Bind}"
+                                                        Text="Hide this category" />
+                                                    <MenuFlyoutItem
+                                                        Command="{Binding ElementName=RootPage, Path=ViewModel.ShowAllCategoriesCommand}"
+                                                        Text="Show all categories" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem
+                                                        Command="{Binding ElementName=RootPage, Path=ViewModel.CheckAllVisibleCommand}"
+                                                        Text="Check all visible" />
+                                                    <MenuFlyoutItem
+                                                        Command="{Binding ElementName=RootPage, Path=ViewModel.UncheckAllVisibleCommand}"
+                                                        Text="Uncheck all visible" />
+                                                </MenuFlyout>
+                                            </TextBox.ContextFlyout>
+                                        </TextBox>
+                                    </DataTemplate>
+                                </controls:DataGridTemplateColumn.CellTemplate>
+                            </controls:DataGridTemplateColumn>
+                        </controls:DataGrid.Columns>
+                    </controls:DataGrid>
+
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        IsHitTestVisible="False"
+                        Text="{x:Bind ViewModel.EmptyStateText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.IsFilteredEmpty, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

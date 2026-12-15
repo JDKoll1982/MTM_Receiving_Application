@@ -865,6 +865,246 @@ public sealed class Service_MySQL_DunnageTests
         );
     }
 
+    [Fact]
+    public async Task SaveWaitlistNamesAsync_ShouldPersistCheckedRows_WhenNamesAreValid()
+    {
+        var daoPart = new Mock<Dao_DunnagePart>("Server=172.16.1.104;Database=test;");
+        daoPart
+            .Setup(dao => dao.GetAllAsync())
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_DunnagePart>
+                    {
+                        new() { Id = 1, PartId = "PART-A", WaitlistItem = false },
+                    }
+                )
+            );
+        daoPart
+            .Setup(dao =>
+                dao.SetWaitlistAsync(
+                    It.IsAny<int>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string>()
+                )
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+        var service = CreateService(daoPart.Object);
+        var changes = new List<Model_DunnagePart>
+        {
+            new()
+            {
+                Id = 1,
+                PartId = "PART-A",
+                WaitlistItem = true,
+                WaitlistName = "  Coil  ",
+            },
+        };
+
+        var result = await service.SaveWaitlistNamesAsync(changes);
+
+        result.IsSuccess.Should().BeTrue();
+        daoPart.Verify(
+            dao => dao.SetWaitlistAsync(1, true, "Coil", "System"),
+            Times.Once
+        );
+    }
+
+    [Fact]
+    public async Task SaveWaitlistNamesAsync_ShouldFail_WhenCheckedRowHasNoName()
+    {
+        var daoPart = new Mock<Dao_DunnagePart>("Server=172.16.1.104;Database=test;");
+        daoPart
+            .Setup(dao => dao.GetAllAsync())
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_DunnagePart>
+                    {
+                        new() { Id = 1, PartId = "PART-A", WaitlistItem = false },
+                    }
+                )
+            );
+        var service = CreateService(daoPart.Object);
+        var changes = new List<Model_DunnagePart>
+        {
+            new() { Id = 1, PartId = "PART-A", WaitlistItem = true, WaitlistName = "   " },
+        };
+
+        var result = await service.SaveWaitlistNamesAsync(changes);
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("Waitlist Name is required");
+        daoPart.Verify(
+            dao =>
+                dao.SetWaitlistAsync(
+                    It.IsAny<int>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string>()
+                ),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    public async Task SaveWaitlistNamesAsync_ShouldFail_WhenCheckedNamesAreDuplicated()
+    {
+        var daoPart = new Mock<Dao_DunnagePart>("Server=172.16.1.104;Database=test;");
+        daoPart
+            .Setup(dao => dao.GetAllAsync())
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_DunnagePart>
+                    {
+                        new() { Id = 1, PartId = "PART-A", WaitlistItem = false },
+                        new() { Id = 2, PartId = "PART-B", WaitlistItem = false },
+                    }
+                )
+            );
+        var service = CreateService(daoPart.Object);
+        var changes = new List<Model_DunnagePart>
+        {
+            new() { Id = 1, PartId = "PART-A", WaitlistItem = true, WaitlistName = "Coil" },
+            new() { Id = 2, PartId = "PART-B", WaitlistItem = true, WaitlistName = "coil" },
+        };
+
+        var result = await service.SaveWaitlistNamesAsync(changes);
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("assigned to more than one part");
+        daoPart.Verify(
+            dao =>
+                dao.SetWaitlistAsync(
+                    It.IsAny<int>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string>()
+                ),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    public async Task InsertPartWithInventoryAsync_ShouldSaveWaitlist_WhenPartIsWaitlistItem()
+    {
+        var daoPart = new Mock<Dao_DunnagePart>("Server=172.16.1.104;Database=test;");
+        daoPart
+            .Setup(dao => dao.GetAllAsync())
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(new List<Model_DunnagePart>()));
+        daoPart
+            .Setup(dao =>
+                dao.InsertWithInventoryAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<int>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>()
+                )
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success<int>(42));
+        daoPart
+            .Setup(dao =>
+                dao.SetWaitlistAsync(
+                    It.IsAny<int>(),
+                    It.IsAny<bool>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string>()
+                )
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+        var service = CreateService(daoPart.Object);
+        var part = new Model_DunnagePart
+        {
+            PartId = "PART-A",
+            TypeId = 1,
+            DunnageTypeName = "Pallet",
+            WaitlistItem = true,
+            WaitlistName = "Pallet",
+        };
+
+        var result = await service.InsertPartWithInventoryAsync(part, "Not Inventoried");
+
+        result.IsSuccess.Should().BeTrue();
+        part.Id.Should().Be(42);
+        daoPart.Verify(
+            dao => dao.SetWaitlistAsync(42, true, "Pallet", "System"),
+            Times.Once
+        );
+    }
+
+    [Fact]
+    public async Task InsertPartWithInventoryAsync_ShouldFail_WhenWaitlistNameConflictsWithAnExistingPart()
+    {
+        var daoPart = new Mock<Dao_DunnagePart>("Server=172.16.1.104;Database=test;");
+        daoPart
+            .Setup(dao => dao.GetAllAsync())
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_DunnagePart>
+                    {
+                        new()
+                        {
+                            Id = 7,
+                            PartId = "PART-OTHER",
+                            WaitlistItem = true,
+                            WaitlistName = "Coil",
+                        },
+                    }
+                )
+            );
+        var service = CreateService(daoPart.Object);
+        var part = new Model_DunnagePart
+        {
+            PartId = "PART-A",
+            TypeId = 1,
+            DunnageTypeName = "Pallet",
+            WaitlistItem = true,
+            WaitlistName = "coil",
+        };
+
+        var result = await service.InsertPartWithInventoryAsync(part, "Not Inventoried");
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("assigned to more than one part");
+        daoPart.Verify(
+            dao =>
+                dao.InsertWithInventoryAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<int>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string?>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>()
+                ),
+            Times.Never
+        );
+    }
+
     private static Service_MySQL_Dunnage CreateService(
         Dao_DunnagePart daoPart,
         Dao_DunnageType? daoType = null,

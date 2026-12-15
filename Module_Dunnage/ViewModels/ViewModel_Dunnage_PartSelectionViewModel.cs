@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Systems;
@@ -37,6 +38,10 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
     private readonly IService_DunnageSettings _dunnageSettings;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     private bool _isRestoringDisplayFormatPreference;
     private bool _persistedImageDisplayPreference = true;
@@ -53,7 +58,8 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
         IService_DunnageSettings dunnageSettings,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -65,6 +71,7 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
         _userPrivileges = userPrivileges;
         _sessionManager = sessionManager;
         _dunnageSettings = dunnageSettings;
+        _searchTokenService = searchTokenService;
 
         // Subscribe to workflow step changes to re-initialize when this step is reached
         Activate();
@@ -950,6 +957,8 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
                     DunnageTypeName = SelectedTypeName,
                     QuantityType = dialog.ResolvedQuantityType,
                     HomeLocation = dialog.HomeLocation,
+                    WaitlistItem = dialog.WaitlistItem,
+                    WaitlistName = dialog.WaitlistName,
                 };
                 for (var slot = 1; slot <= 10; slot++)
                 {
@@ -1117,6 +1126,8 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
                     ImagePath = dialog.SelectedImagePath,
                     QuantityType = dialog.ResolvedQuantityType,
                     HomeLocation = dialog.UpdatedHomeLocation,
+                    WaitlistItem = dialog.WaitlistItem,
+                    WaitlistName = dialog.WaitlistName,
                 };
                 for (var slot = 1; slot <= 10; slot++)
                 {
@@ -1753,7 +1764,8 @@ public partial class ViewModel_Dunnage_PartSelection : ViewModel_Shared_Base, IR
         }
 
         var dialog = new Module_Dunnage.Views.View_Dunnage_SelectExistingSpecsDialog(
-            templateOptions
+            templateOptions,
+            SearchTokenDelimiter
         )
         {
             XamlRoot = App.MainWindow?.Content?.XamlRoot,

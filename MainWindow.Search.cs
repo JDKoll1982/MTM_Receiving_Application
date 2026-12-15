@@ -378,6 +378,16 @@ public sealed partial class MainWindow
                 "appearance"
             ),
             CreateSettingsDestination(
+                typeof(Module_Settings.Core.Views.View_Settings_SearchPreferences),
+                "Search Preferences",
+                "Choose the separator used by multi-term search boxes",
+                "search settings",
+                "search preferences",
+                "search separator",
+                "find anything",
+                "multi-term search"
+            ),
+            CreateSettingsDestination(
                 typeof(Module_Settings.Core.Views.View_Settings_System),
                 "System Settings",
                 "Core system settings and defaults",
@@ -559,6 +569,14 @@ public sealed partial class MainWindow
                 "non-inventoried label paths",
                 "non-inventoried label files",
                 "non-inventoried labelview paths"
+            ),
+            CreateSettingsDestination(
+                typeof(Module_Settings.Dunnage.Views.View_Settings_Dunnage_WaitlistNames),
+                "Dunnage Waitlist Names",
+                "Choose which dunnage parts appear on waitlist surfaces and edit their waitlist names",
+                "waitlist names",
+                "dunnage waitlist",
+                "waitlist items"
             ),
             CreateSettingsDestination(
                 typeof(Module_Settings.Reporting.Views.View_Settings_Reporting_NavigationHub),

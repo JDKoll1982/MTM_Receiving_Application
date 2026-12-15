@@ -29,6 +29,8 @@ BEGIN
         p.image_path,
         t.image_path AS type_image_path,
         p.home_location,
+        p.waitlist_item,
+        p.waitlist_name,
         p.created_by,
         p.created_date,
         p.modified_by,

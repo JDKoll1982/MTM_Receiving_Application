@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS dunnage_parts (
     image_path VARCHAR(255) NULL COMMENT 'Relative PNG path for app-managed part imagery stored in local app data',
     quantity_type VARCHAR(100) NOT NULL DEFAULT 'Quantity' COMMENT 'Label header used for quantity on printed dunnage labels',
     home_location VARCHAR(100) NULL COMMENT 'Default storage location for this dunnage part',
+    waitlist_item TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'Whether this part is a waitlist item on waitlist surfaces',
+    waitlist_name VARCHAR(100) NULL COMMENT 'Displayed waitlist name for this part; unique among waitlist items; NULL when the part is not a waitlist item',
     created_by VARCHAR(50) NOT NULL COMMENT 'User who created this record',
     created_date DATETIME NOT NULL COMMENT 'Timestamp when record was created',
     modified_by VARCHAR(50) COMMENT 'User who last modified this record',

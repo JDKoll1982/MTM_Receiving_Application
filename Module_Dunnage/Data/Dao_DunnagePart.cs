@@ -305,6 +305,28 @@ public class Dao_DunnagePart
         );
     }
 
+    public virtual async Task<Model_Dao_Result> SetWaitlistAsync(
+        int id,
+        bool waitlistItem,
+        string? waitlistName,
+        string user
+    )
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { "p_id", id },
+            { "p_waitlist_item", waitlistItem ? 1 : 0 },
+            { "p_waitlist_name", (object?)waitlistName ?? DBNull.Value },
+            { "p_user", user },
+        };
+
+        return await Helper_Database_StoredProcedure.ExecuteNonQueryAsync(
+            _connectionString,
+            "sp_Dunnage_Parts_Waitlist_Set",
+            parameters
+        );
+    }
+
     /// <summary>
     /// Re-associates a part with a new dunnage type and rewrites the type
     /// snapshots and udc layout on the part's label-data and history rows.
@@ -452,6 +474,11 @@ public class Dao_DunnagePart
             HomeLocation = reader.IsDBNull(reader.GetOrdinal("home_location"))
                 ? string.Empty
                 : reader.GetString(reader.GetOrdinal("home_location")),
+            WaitlistItem = !reader.IsDBNull(reader.GetOrdinal("waitlist_item"))
+                && reader.GetBoolean(reader.GetOrdinal("waitlist_item")),
+            WaitlistName = reader.IsDBNull(reader.GetOrdinal("waitlist_name"))
+                ? string.Empty
+                : reader.GetString(reader.GetOrdinal("waitlist_name")),
             CreatedBy = reader.GetString(reader.GetOrdinal("created_by")),
             CreatedDate = reader.GetDateTime(reader.GetOrdinal("created_date")),
             ModifiedBy = reader.IsDBNull(reader.GetOrdinal("modified_by"))

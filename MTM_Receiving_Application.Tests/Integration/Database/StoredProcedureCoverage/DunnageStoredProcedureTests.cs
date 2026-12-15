@@ -282,6 +282,46 @@ public sealed class DunnageStoredProcedureTests : StoredProcedureTestBase, IAsyn
         row["load_uuid"].ToString().Should().Be(loadUuid);
     }
 
+    [SkippableFact]
+    public async Task Parts_Waitlist_ShouldRoundTripFlagAndName()
+    {
+        SkipWhenUnavailable();
+
+        var partId = await CreatePartAsync();
+        var idRow = (
+            await QuerySqlAsync(
+                "SELECT id FROM dunnage_parts WHERE part_id = @partId;",
+                new MySqlParameter("@partId", partId)
+            )
+        ).Rows.Cast<System.Data.DataRow>().Single();
+
+        await ExecuteProcedureAsync(
+            "sp_Dunnage_Parts_Waitlist_Set",
+            Parameter("p_id", ToInt(idRow["id"])),
+            Parameter("p_waitlist_item", 1),
+            Parameter("p_waitlist_name", "TEST-Waitlist"),
+            Parameter("p_user", "TEST-USER"));
+
+        var listed = await QueryAsync("sp_Dunnage_Parts_Waitlist_GetAll");
+        var row = listed.Rows.Cast<System.Data.DataRow>()
+            .Single(item => item["part_id"].ToString() == partId);
+        ToInt(row["waitlist_item"]).Should().Be(1);
+        row["waitlist_name"].ToString().Should().Be("TEST-Waitlist");
+
+        await ExecuteProcedureAsync(
+            "sp_Dunnage_Parts_Waitlist_Set",
+            Parameter("p_id", ToInt(idRow["id"])),
+            Parameter("p_waitlist_item", 0),
+            Parameter("p_waitlist_name", "TEST-Should-Clear"),
+            Parameter("p_user", "TEST-USER"));
+
+        var cleared = await QueryAsync("sp_Dunnage_Parts_Waitlist_GetAll");
+        var clearedRow = cleared.Rows.Cast<System.Data.DataRow>()
+            .Single(item => item["part_id"].ToString() == partId);
+        ToInt(clearedRow["waitlist_item"]).Should().Be(0);
+        clearedRow["waitlist_name"].Should().Be(DBNull.Value);
+    }
+
     private async Task<int> CreateTypeAsync()
     {
         var typeName = _token + Guid.NewGuid().ToString("N")[..6];

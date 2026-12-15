@@ -46,6 +46,10 @@ public sealed partial class View_Dunnage_EditPartDialog : ContentDialog
     /// </summary>
     public bool NoLabelRequired => NoLabelRequiredCheckBox.IsChecked == true;
 
+    public bool WaitlistItem => WaitlistItemCheckBox.IsChecked == true;
+
+    public string WaitlistName => WaitlistNameTextBox.Text.Trim();
+
     private readonly Model_DunnagePart _existingPart;
     private readonly List<Model_CustomFieldDefinition> _customFields;
     private readonly List<Model_DunnageQuantityType> _availableQuantityTypes;
@@ -144,6 +148,8 @@ public sealed partial class View_Dunnage_EditPartDialog : ContentDialog
             Notes = NotesTextBox.Text.Trim(),
             SelectedInventoryMethod = GetSelectedInventoryMethod(),
             NoLabelRequired = NoLabelRequiredCheckBox.IsChecked == true,
+            WaitlistItem = WaitlistItemCheckBox.IsChecked == true,
+            WaitlistName = WaitlistNameTextBox.Text.Trim(),
         };
 
         for (var slot = 1; slot <= 10; slot++)
@@ -175,6 +181,8 @@ public sealed partial class View_Dunnage_EditPartDialog : ContentDialog
         NotesTextBox.Text = draft.Notes;
         SelectInventoryMethod(draft.SelectedInventoryMethod);
         NoLabelRequiredCheckBox.IsChecked = draft.NoLabelRequired;
+        WaitlistItemCheckBox.IsChecked = draft.WaitlistItem;
+        WaitlistNameTextBox.Text = draft.WaitlistName ?? string.Empty;
         UpdateImagePreview();
 
         foreach (var pair in _fieldsBySlot)
@@ -354,6 +362,8 @@ public sealed partial class View_Dunnage_EditPartDialog : ContentDialog
         SelectedImagePath = _existingPart.ImagePath ?? string.Empty;
         HomeLocationTextBox.Text = _existingPart.HomeLocation ?? string.Empty;
         NoLabelRequiredCheckBox.IsChecked = _existingPart.NeedsNoLabel;
+        WaitlistItemCheckBox.IsChecked = _existingPart.WaitlistItem;
+        WaitlistNameTextBox.Text = _existingPart.WaitlistName ?? string.Empty;
         ApplyQuantityTypeDraft(_existingPart.QuantityType, string.Empty);
         SelectInventoryMethod(inventoryMethod);
         UpdateImagePreview();
@@ -847,7 +857,15 @@ public sealed partial class View_Dunnage_EditPartDialog : ContentDialog
         RequestSaveQuantityTypeForFutureUse = false;
         if (!ValidationViewModel.ValidateForSubmit())
         {
-            PartIdTextBox.Focus(FocusState.Programmatic);
+            if (WaitlistItemCheckBox.IsChecked == true && string.IsNullOrWhiteSpace(WaitlistNameTextBox.Text))
+            {
+                WaitlistNameTextBox.Focus(FocusState.Programmatic);
+            }
+            else
+            {
+                PartIdTextBox.Focus(FocusState.Programmatic);
+            }
+
             UpdateWizardNavigation();
             return false;
         }
@@ -979,7 +997,12 @@ public sealed partial class View_Dunnage_EditPartDialog : ContentDialog
 
     private void UpdateValidationState()
     {
-        if (PartIdTextBox is null || InventoryTypeComboBox is null)
+        if (
+            PartIdTextBox is null
+            || InventoryTypeComboBox is null
+            || WaitlistItemCheckBox is null
+            || WaitlistNameTextBox is null
+        )
         {
             return;
         }
@@ -987,8 +1010,11 @@ public sealed partial class View_Dunnage_EditPartDialog : ContentDialog
         ValidationViewModel.Update(
             PartIdTextBox.Text,
             _existingPart.TypeId,
-            GetSelectedInventoryMethod()
+            GetSelectedInventoryMethod(),
+            WaitlistItemCheckBox.IsChecked == true,
+            WaitlistNameTextBox.Text
         );
+        WaitlistNameTextBox.IsEnabled = WaitlistItemCheckBox.IsChecked == true;
         UpdateWizardNavigation();
     }
 

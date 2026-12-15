@@ -43,6 +43,10 @@ public sealed partial class ViewModel_Settings_Dunnage_CategoryHub
             new Model_SettingsNavigationStep(
                 "Label Files",
                 typeof(Views.View_Settings_Dunnage_LabelPaths)
+            ),
+            new Model_SettingsNavigationStep(
+                "Waitlist Names",
+                typeof(Views.View_Settings_Dunnage_WaitlistNames)
             )
         );
     }
