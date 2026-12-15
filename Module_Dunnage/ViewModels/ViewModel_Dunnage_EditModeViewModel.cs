@@ -9,6 +9,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Dialogs;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
@@ -64,6 +65,10 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
     private readonly IService_Help _helpService;
     private readonly IService_InforVisual _inforVisualService;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     private const int PAGE_SIZE = 50;
 
@@ -77,7 +82,8 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
         IService_Help helpService,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -88,6 +94,7 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
         _windowService = windowService;
         _inforVisualService = inforVisualService;
         _helpService = helpService;
+        _searchTokenService = searchTokenService;
 
         Activate();
 
@@ -1541,10 +1548,12 @@ public partial class ViewModel_Dunnage_EditMode : ViewModel_Shared_Base, IResett
     {
         var filteredResults = _allLoads.AsEnumerable();
 
-        if (!string.IsNullOrWhiteSpace(SearchText))
+        var searchTokens = Helper_SearchTokens.Split(SearchText, SearchTokenDelimiter);
+        if (searchTokens.Length > 0)
         {
-            var searchTerm = SearchText.Trim();
-            filteredResults = filteredResults.Where(load => MatchesSearch(load, searchTerm));
+            filteredResults = filteredResults.Where(load =>
+                searchTokens.All(token => MatchesSearch(load, token))
+            );
         }
 
         var filteredList = filteredResults.ToList();

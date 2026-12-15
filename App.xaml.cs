@@ -199,6 +199,9 @@ public partial class App : Application
         var themeManager = _host.Services.GetRequiredService<IService_ThemeManager>();
         await themeManager.ApplySavedThemeAsync();
 
+        var searchTokenService = _host.Services.GetRequiredService<IService_SearchTokenService>();
+        await searchTokenService.InitializeAsync();
+
         if (shutdownService.IsShutdownRequested)
         {
             await EnsureShutdownAsync(

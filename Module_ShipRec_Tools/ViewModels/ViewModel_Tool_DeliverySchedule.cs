@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
@@ -29,6 +30,10 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
 {
     private readonly IService_Tool_DeliverySchedule _service;
     private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     /// <summary>The one result strip: it reports this page's prints and sends the last one again on request.</summary>
     public ViewModel_Shared_PrintControl PrintControl { get; }
@@ -129,7 +134,8 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
-        IService_SharedPrintPreviewLauncher printPreviewLauncher
+        IService_SharedPrintPreviewLauncher printPreviewLauncher,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -137,6 +143,7 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
         _printPreviewLauncher =
             printPreviewLauncher
             ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+        _searchTokenService = searchTokenService;
 
         // The strip reports what this page prints, and its Print again re-sends the retained job.
         PrintControl = ViewModel_Shared_PrintControl.ForSurface(
@@ -162,21 +169,38 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
             IsBusy = true;
             ShowStatus("Loading delivery schedule...", InfoBarSeverity.Informational);
 
-            var filter = BuildFilter();
-            var result = await _service.SearchAsync(filter);
-            if (!result.IsSuccess || result.Data is null)
+            var quickTokens = Helper_SearchTokens.Split(QuickSearch, SearchTokenDelimiter);
+            List<Model_Tool_DeliveryScheduleLine> rows;
+            if (quickTokens.Length <= 1)
             {
-                ReplaceRows(Array.Empty<Model_Tool_DeliveryScheduleLine>());
-                ShowStatus(result.ErrorMessage, InfoBarSeverity.Warning);
-                return;
+                var result = await _service.SearchAsync(BuildFilter());
+                if (!result.IsSuccess || result.Data is null)
+                {
+                    ReplaceRows(Array.Empty<Model_Tool_DeliveryScheduleLine>());
+                    ShowStatus(result.ErrorMessage, InfoBarSeverity.Warning);
+                    return;
+                }
+
+                rows = result.Data;
+            }
+            else
+            {
+                var intersection = await SearchAllQuickTokensAsync(quickTokens);
+                if (intersection is null)
+                {
+                    ReplaceRows(Array.Empty<Model_Tool_DeliveryScheduleLine>());
+                    return;
+                }
+
+                rows = intersection;
             }
 
-            ReplaceRows(result.Data);
+            ReplaceRows(rows);
             ShowStatus(
-                result.Data.Count > 0
-                    ? $"Found {result.Data.Count} receiving line(s)."
+                rows.Count > 0
+                    ? $"Found {rows.Count} receiving line(s)."
                     : "No receiving lines match your filters.",
-                result.Data.Count > 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning
+                rows.Count > 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning
             );
         }
         catch (Exception ex)
@@ -331,10 +355,50 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
         );
     }
 
-    private Model_InforVisualDeliveryScheduleFilter BuildFilter()
+    private async Task<List<Model_Tool_DeliveryScheduleLine>?> SearchAllQuickTokensAsync(
+        IReadOnlyList<string> quickTokens
+    )
+    {
+        List<Model_Tool_DeliveryScheduleLine>? combined = null;
+        HashSet<string>? sharedKeys = null;
+
+        foreach (var token in quickTokens)
+        {
+            var result = await _service.SearchAsync(BuildFilter(token));
+            if (!result.IsSuccess || result.Data is null)
+            {
+                ShowStatus(result.ErrorMessage, InfoBarSeverity.Warning);
+                return null;
+            }
+
+            var tokenKeys = result.Data.Select(GetRowKey).ToHashSet(StringComparer.Ordinal);
+            if (sharedKeys is null)
+            {
+                sharedKeys = tokenKeys;
+                combined = result.Data;
+                continue;
+            }
+
+            sharedKeys.IntersectWith(tokenKeys);
+            combined = combined!.Where(row => sharedKeys.Contains(GetRowKey(row))).ToList();
+        }
+
+        return combined ?? [];
+    }
+
+    private static string GetRowKey(Model_Tool_DeliveryScheduleLine row) =>
+        $"{row.PoNumber}\u001f{row.PartNumber}\u001f{row.OrderDate?.Ticks}\u001f"
+        + $"{row.PoDesiredDate?.Ticks}\u001f{row.PoPromiseDate?.Ticks}\u001f"
+        + $"{row.LineDesiredDate?.Ticks}\u001f{row.LinePromiseDate?.Ticks}\u001f"
+        + $"{row.DueDate?.Ticks}\u001f{row.Carrier}\u001f{row.OrderQty}\u001f"
+        + $"{row.ReceivedQty}\u001f{row.RemainingQty}\u001f{row.PoStatus}\u001f"
+        + $"{row.LineStatus}\u001f{row.ReceivedBy}\u001f{row.Category}\u001f"
+        + $"{row.DeliveryState}\u001f{row.PoState}";
+
+    private Model_InforVisualDeliveryScheduleFilter BuildFilter(string? quickSearchOverride = null)
     {
         // The quick-search box maps to all four per-field search terms OR'd together.
-        var quick = QuickSearch?.Trim() ?? string.Empty;
+        var quick = (quickSearchOverride ?? QuickSearch)?.Trim() ?? string.Empty;
         var part = quick.Length > 0 ? quick : (PartSearch ?? string.Empty).Trim();
         var po = quick.Length > 0 ? quick : (PoSearch ?? string.Empty).Trim();
         var supplier = quick.Length > 0 ? quick : (SupplierSearch ?? string.Empty).Trim();

@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Scanner.Contracts;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
@@ -22,6 +23,10 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
 {
     private readonly IService_SettingsUserDirectory _userDirectory;
     private readonly IService_ScannerAccessPolicy _accessPolicy;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     private List<ViewModel_SettingsScannerAccessRow> _allRows = new();
 
@@ -51,12 +56,14 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
         IService_ScannerAccessPolicy accessPolicy,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
         _userDirectory = userDirectory ?? throw new ArgumentNullException(nameof(userDirectory));
         _accessPolicy = accessPolicy ?? throw new ArgumentNullException(nameof(accessPolicy));
+        _searchTokenService = searchTokenService;
         Title = "Scanner Access";
         _ = LoadAsync();
     }
@@ -213,21 +220,21 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
             query = query.Where(row => row.IsActive);
         }
 
-        if (!string.IsNullOrWhiteSpace(SearchText))
+        var tokens = Helper_SearchTokens.Split(SearchText, SearchTokenDelimiter);
+        foreach (var token in tokens)
         {
-            var term = SearchText.Trim();
-            query = query.Where(
-                row =>
-                    row.FullName.Contains(term, StringComparison.CurrentCultureIgnoreCase)
-                    || row.WindowsUsername.Contains(term, StringComparison.OrdinalIgnoreCase)
-                    || row.Department.Contains(term, StringComparison.CurrentCultureIgnoreCase)
-            );
+            query = query.Where(row => MatchesSearch(row, token));
         }
 
         // Replace the collection instance so the list rebuilds in a single change notification.
         Users = new ObservableCollection<ViewModel_SettingsScannerAccessRow>(query);
         OnPropertyChanged(nameof(HasUsers));
     }
+
+    private static bool MatchesSearch(ViewModel_SettingsScannerAccessRow row, string token) =>
+        row.FullName.Contains(token, StringComparison.CurrentCultureIgnoreCase)
+        || row.WindowsUsername.Contains(token, StringComparison.OrdinalIgnoreCase)
+        || row.Department.Contains(token, StringComparison.CurrentCultureIgnoreCase);
 
     private void AttachRows(IEnumerable<ViewModel_SettingsScannerAccessRow> rows)
     {

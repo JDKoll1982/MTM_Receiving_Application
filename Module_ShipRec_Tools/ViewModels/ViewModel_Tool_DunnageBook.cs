@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -24,7 +25,11 @@ public partial class ViewModel_Tool_DunnageBook : ViewModel_Shared_Base
 
     private readonly IService_Tool_DunnageBook _service;
     private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+    private readonly IService_SearchTokenService? _searchTokenService;
     private readonly List<Model_Tool_DunnageBook_TypeGroup> _allGroups = [];
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
     private bool _isLoaded;
 
     [ObservableProperty]
@@ -74,13 +79,15 @@ public partial class ViewModel_Tool_DunnageBook : ViewModel_Shared_Base
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
-        IService_SharedPrintPreviewLauncher printPreviewLauncher
+        IService_SharedPrintPreviewLauncher printPreviewLauncher,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
         _service = service ?? throw new ArgumentNullException(nameof(service));
         _printPreviewLauncher =
             printPreviewLauncher ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+        _searchTokenService = searchTokenService;
     }
 
     public void ActivateView()
@@ -263,7 +270,7 @@ public partial class ViewModel_Tool_DunnageBook : ViewModel_Shared_Base
             AllTypesFilter,
             StringComparison.OrdinalIgnoreCase
         );
-        var searchText = SearchText?.Trim();
+        var searchTokens = Helper_SearchTokens.Split(SearchText, SearchTokenDelimiter);
 
         foreach (var entry in _allGroups.SelectMany(group => group.Entries))
         {
@@ -273,8 +280,9 @@ public partial class ViewModel_Tool_DunnageBook : ViewModel_Shared_Base
                     SelectedTypeFilter,
                     StringComparison.OrdinalIgnoreCase
                 );
-            var matchesSearch = string.IsNullOrEmpty(searchText)
-                || MatchesSearch(entry, searchText);
+            var matchesSearch =
+                searchTokens.Length == 0
+                || searchTokens.All(token => MatchesSearch(entry, token));
 
             entry.IsVisible = matchesType && matchesSearch;
         }

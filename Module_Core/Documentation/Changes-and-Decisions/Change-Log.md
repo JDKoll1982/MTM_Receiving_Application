@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-14
+- Last Updated: 2026-12-15
   - Quick TOC:
   - Line 24-38: ## 2026-12-14 - The main window title bar drags again
   - Line 40-54: ## 2026-12-12 - The fallback now recognises an unreachable host
@@ -21,6 +21,15 @@
 -->
 
 # Change Log
+
+## 2026-12-15 - Shared multi-term search token helper and user separator service
+
+- `Helper_SearchTokens` splits find-anything search text on the user's chosen separator and requires
+  every term to match. `Service_SearchTokenService` loads, caches and saves the separator from the
+  user-scoped `Core.Search.TokenDelimiter` Core Settings entry and is initialized at app startup
+  beside the theme manager.
+- Search surfaces use the same helper and service, so one setting changes multi-term behavior
+  across Receiving, Dunnage, Ship/Rec Tools, Reconciliation, Shared print rows and Settings grids.
 
 ## 2026-12-14 - Every branded module header uses a gradient banner
 

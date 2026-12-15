@@ -10,6 +10,11 @@ public static class CoreSettingsKeys
         public const string InactivityTimeoutMinutes = "Core.Session.InactivityTimeoutMinutes";
     }
 
+    public static class Search
+    {
+        public const string TokenDelimiter = "Core.Search.TokenDelimiter";
+    }
+
     public static class LabelView
     {
         public const string ExecutablePath = "Core.LabelView.ExecutablePath";

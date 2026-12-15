@@ -50,15 +50,49 @@ public sealed class ViewModel_Tool_DeliveryScheduleTests
 
     private static ViewModel_Tool_DeliverySchedule CreateViewModel(
         Mock<IService_Tool_DeliverySchedule> serviceMock,
-        Mock<IService_SharedPrintPreviewLauncher>? printPreviewLauncher = null
+        Mock<IService_SharedPrintPreviewLauncher>? printPreviewLauncher = null,
+        IService_SearchTokenService? searchTokens = null
     ) =>
         new(
             serviceMock.Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object,
-            (printPreviewLauncher ?? new Mock<IService_SharedPrintPreviewLauncher>()).Object
+            (printPreviewLauncher ?? new Mock<IService_SharedPrintPreviewLauncher>()).Object,
+            searchTokens
         );
+
+    [Fact]
+    public async Task SearchAsync_ShouldIntersectRows_WhenQuickSearchContainsSeveralTerms()
+    {
+        var serviceMock = new Mock<IService_Tool_DeliverySchedule>();
+        var capturedTerms = new List<string>();
+        serviceMock
+            .Setup(service => service.SearchAsync(It.IsAny<Model_InforVisualDeliveryScheduleFilter>()))
+            .Callback<Model_InforVisualDeliveryScheduleFilter>(filter =>
+                capturedTerms.Add(filter.PartSearch)
+            )
+            .ReturnsAsync(
+                (Model_InforVisualDeliveryScheduleFilter filter) =>
+                    Model_Dao_Result_Factory.Success(
+                        new List<Model_Tool_DeliveryScheduleLine>
+                        {
+                            new() { PoNumber = "A", VendorName = "Dalco", PartNumber = "X" },
+                            new() { PoNumber = "B", VendorName = "Dalco", PartNumber = "MMC" },
+                            new() { PoNumber = "C", VendorName = "Other", PartNumber = "MMC" },
+                        }.Where(row => row.PartNumber == filter.PartSearch
+                            || row.VendorName == filter.PartSearch)
+                            .ToList()
+                    )
+            );
+        var viewModel = CreateViewModel(serviceMock);
+        viewModel.QuickSearch = "Dalco|MMC";
+
+        await viewModel.SearchCommand.ExecuteAsync(null);
+
+        capturedTerms.Should().Equal("Dalco", "MMC");
+        viewModel.Rows.Select(row => row.PoNumber).Should().Equal("B");
+    }
 
     [Fact]
     public async Task SearchAsync_ShouldPopulateRows_OnSuccess()

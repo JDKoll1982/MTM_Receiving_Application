@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
@@ -58,17 +59,24 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     private readonly List<Model_PrintSavedLabelRowViewModel> _allRows = [];
 
     private bool _suppressFilterSave;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     /// <summary>Creates the control.</summary>
     /// <param name="settings">Where the current-user preference is kept, when the app has it.</param>
     /// <param name="sessionManager">Who is signed in, so the filter has an operator to keep.</param>
+    /// <param name="searchTokenService">The user's multi-term search separator, when available.</param>
     public ViewModel_Shared_PrintSavedLabels(
         IService_SettingsCoreFacade? settings = null,
-        IService_UserSessionManager? sessionManager = null
+        IService_UserSessionManager? sessionManager = null,
+        IService_SearchTokenService? searchTokenService = null
     )
     {
         _settings = settings;
         _sessionManager = sessionManager;
+        _searchTokenService = searchTokenService;
     }
 
     /// <summary>The rows the module reports, newest first, narrowed to the operator while that is on.</summary>
@@ -472,12 +480,12 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     /// </summary>
     private void ApplyFilters()
     {
-        var wanted = SearchText?.Trim() ?? string.Empty;
+        var tokens = Helper_SearchTokens.Split(SearchText, SearchTokenDelimiter);
 
         var visible = _allRows.Where(row =>
             (!ShowOnlyMyLabels || OperatorEmployeeNumber <= 0
                 || row.OperatorEmployeeNumber == OperatorEmployeeNumber)
-            && MatchesSearch(row, wanted)
+            && tokens.All(token => MatchesSearch(row, token))
         );
 
         Rows = new ObservableCollection<Model_PrintSavedLabelRowViewModel>(Order(visible));
@@ -491,14 +499,9 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     /// the row without a second filter box.
     /// </summary>
     /// <param name="row">The row being tested.</param>
-    /// <param name="wanted">What was typed, already trimmed; empty matches everything.</param>
+    /// <param name="wanted">One search term, already trimmed and non-empty.</param>
     private static bool MatchesSearch(Model_PrintSavedLabelRowViewModel row, string wanted)
     {
-        if (wanted.Length == 0)
-        {
-            return true;
-        }
-
         return Contains(row.LabelNumber, wanted)
             || Contains(row.PartId, wanted)
             || Contains(row.Row.PartDescription, wanted)

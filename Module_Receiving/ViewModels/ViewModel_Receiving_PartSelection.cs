@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
@@ -45,6 +46,10 @@ public partial class ViewModel_Receiving_PartSelection
     private readonly IService_ViewModelRegistry _viewModelRegistry;
     private readonly IService_Help _helpService;
     private readonly IService_ReceivingSettings? _receivingSettings;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     /// <summary>
     /// The PO page that owns the part list. Resolved on demand rather than captured once, because a
@@ -119,7 +124,8 @@ public partial class ViewModel_Receiving_PartSelection
         IService_ReceivingSettings receivingSettings,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -127,6 +133,7 @@ public partial class ViewModel_Receiving_PartSelection
         _viewModelRegistry = viewModelRegistry;
         _helpService = helpService;
         _receivingSettings = receivingSettings;
+        _searchTokenService = searchTokenService;
 
         // Resolve the PO page now so its parts arrive here from the start, and resolve it again if
         // it has since been replaced (see the PoEntry property).
@@ -451,13 +458,13 @@ public partial class ViewModel_Receiving_PartSelection
         RefreshAvailableLocations();
 
         var source = PoEntry?.Parts ?? [];
-        var term = SearchText.Trim();
+        var tokens = Helper_SearchTokens.Split(SearchText, SearchTokenDelimiter);
 
         IEnumerable<Model_InforVisualPart> matches = source;
 
-        if (!string.IsNullOrWhiteSpace(term))
+        if (tokens.Length > 0)
         {
-            matches = matches.Where(part => Matches(part, term));
+            matches = matches.Where(part => tokens.All(token => Matches(part, token)));
         }
 
         if (OnHandOnly)

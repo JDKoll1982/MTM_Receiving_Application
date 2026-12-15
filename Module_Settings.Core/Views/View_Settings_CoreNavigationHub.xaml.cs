@@ -185,6 +185,11 @@ public sealed partial class View_Settings_CoreNavigationHub : Page
         NavigateUsingServiceProvider(typeof(View_Settings_Theme));
     }
 
+    private void OnNavigateSearchPreferences(object sender, RoutedEventArgs e)
+    {
+        NavigateUsingServiceProvider(typeof(View_Settings_SearchPreferences));
+    }
+
     private void OnNavigateSystemSettings(object sender, RoutedEventArgs e)
     {
         if (_userPrivileges.HasPermissionLevel(Enum_SettingsPermissionLevel.Admin) is false)

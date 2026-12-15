@@ -59,6 +59,17 @@
     },
     {
       "category": "User",
+      "key": "Core.Search.TokenDelimiter",
+      "displayName": "Search Term Separator",
+      "defaultValue": "|",
+      "dataType": "String",
+      "scope": "User",
+      "permissionLevel": "User",
+      "isSensitive": false,
+      "validationRules": "Allowed: |, ~, ^, ¦, §, ¤, ‡, †, ¬, ±"
+    },
+    {
+      "category": "User",
       "key": "ui_theme",
       "displayName": "UI Theme",
       "defaultValue": "Default",

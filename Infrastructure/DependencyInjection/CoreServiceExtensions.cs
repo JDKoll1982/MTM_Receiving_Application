@@ -12,6 +12,7 @@ using MTM_Receiving_Application.Module_Core.Services;
 using MTM_Receiving_Application.Module_Core.Services.Authentication;
 using MTM_Receiving_Application.Module_Core.Services.Database;
 using MTM_Receiving_Application.Module_Core.Services.Help;
+using MTM_Receiving_Application.Module_Core.Services.Search;
 using MTM_Receiving_Application.Module_Core.Services.UI;
 using MTM_Receiving_Application.Module_Core.Services.Versioning;
 using MTM_Receiving_Application.Module_Settings.Core.Data;
@@ -64,6 +65,7 @@ public static class CoreServiceExtensions
         services.AddSingleton<IService_LabelViewLauncher, Service_LabelViewLauncher>();
         services.AddSingleton<IService_Help, Service_Help>();
         services.AddSingleton<IService_ThemeManager, Service_ThemeManager>();
+        services.AddSingleton<IService_SearchTokenService, Service_SearchTokenService>();
         services.AddSingleton(_ =>
         {
             var mySqlConnectionString =

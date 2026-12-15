@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Reconciliation.Contracts;
 using MTM_Receiving_Application.Module_Reconciliation.Models;
@@ -24,7 +25,11 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
 {
     private readonly IService_ReconciliationPreview _preview;
     private readonly IService_ReconciliationDayReader _dayReader;
+    private readonly IService_SearchTokenService? _searchTokenService;
     private Model_ReconciliationDay? _shownDay;
+
+    protected char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     /// <summary>Creates the working page view model.</summary>
     public ViewModel_ReconciliationMain(
@@ -34,12 +39,14 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
         IService_ReconciliationSettings settings,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
         _preview = preview;
         _dayReader = dayReader;
+        _searchTokenService = searchTokenService;
         WriteService = writeService;
         ReconciliationSettings = settings;
 
@@ -390,17 +397,10 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
             ? open.Where(finding => finding.Outcome == OutcomeFilter.Value)
             : open.Where(finding => finding.Outcome is not Enum_ReconciliationOutcome.Unchanged);
 
-        string text = TextFilter.Trim();
-
-        if (text.Length != 0)
+        var tokens = Helper_SearchTokens.Split(TextFilter, SearchTokenDelimiter);
+        foreach (var token in tokens)
         {
-            filtered = filtered.Where(finding =>
-                finding.Row.PartId.Contains(text, StringComparison.OrdinalIgnoreCase)
-                || finding.Row.PurchaseOrderNumber.Contains(
-                    text,
-                    StringComparison.OrdinalIgnoreCase
-                )
-            );
+            filtered = filtered.Where(finding => MatchesTextFilter(finding, token));
         }
 
         VisibleFindings.Clear();
@@ -412,6 +412,10 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
 
         RebuildGroups();
     }
+
+    private static bool MatchesTextFilter(Model_ReconciliationFinding finding, string token) =>
+        finding.Row.PartId.Contains(token, StringComparison.OrdinalIgnoreCase)
+        || finding.Row.PurchaseOrderNumber.Contains(token, StringComparison.OrdinalIgnoreCase);
 
     private void RebuildGroups()
     {

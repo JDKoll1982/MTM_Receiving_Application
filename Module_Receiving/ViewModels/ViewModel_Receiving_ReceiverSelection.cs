@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
@@ -45,6 +46,10 @@ public partial class ViewModel_Receiving_ReceiverSelection
     private readonly IService_InforVisual _inforVisualService;
     private readonly IService_Pagination _paginationService;
     private readonly IService_ReceivingSettings _receivingSettings;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     private List<Model_InforVisualReceiverRow> _window = new();
     private bool _isLoading;
@@ -188,7 +193,8 @@ public partial class ViewModel_Receiving_ReceiverSelection
         IService_ReceivingSettings receivingSettings,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -200,6 +206,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
             paginationService ?? throw new ArgumentNullException(nameof(paginationService));
         _receivingSettings =
             receivingSettings ?? throw new ArgumentNullException(nameof(receivingSettings));
+        _searchTokenService = searchTokenService;
 
         _paginationService.PageSize = PageSize;
         Activate();
@@ -432,14 +439,14 @@ public partial class ViewModel_Receiving_ReceiverSelection
         IEnumerable<Model_InforVisualReceiverRow> rows
     )
     {
-        var term = SearchText?.Trim() ?? string.Empty;
+        var tokens = Helper_SearchTokens.Split(SearchText, SearchTokenDelimiter);
 
-        if (term.Length == 0)
+        if (tokens.Length == 0)
         {
             return rows;
         }
 
-        return rows.Where(row => MatchesSearch(row, term));
+        return rows.Where(row => tokens.All(token => MatchesSearch(row, token)));
     }
 
     /// <summary>

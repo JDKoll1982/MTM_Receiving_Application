@@ -84,8 +84,37 @@
             </Button>
 
             <Button
-                x:Name="SystemSettingsButton"
                 Grid.Row="0"
+                Grid.Column="2"
+                Width="280"
+                Height="180"
+                Padding="{StaticResource PaddingCard}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                Click="OnNavigateSearchPreferences"
+                CornerRadius="8">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
+                    <FontIcon
+                        FontSize="{StaticResource FontSizeIcon}"
+                        Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                        Glyph="&#xE721;" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        Text="Search Preferences" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="Choose the separator for multi-term searches."
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                x:Name="SystemSettingsButton"
+                Grid.Row="2"
                 Grid.Column="2"
                 Width="280"
                 Height="180"

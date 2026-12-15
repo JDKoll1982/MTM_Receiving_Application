@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-15
 - Quick TOC:
   - Line 20-36: ## 2026-12-10 - A sensitive setting stops nagging, and a read stops re-keying
   - Line 38-59: ## 2026-12-09 - The hub fits four across, and each print type can name its tray
@@ -19,6 +19,20 @@
 -->
 
 # Change Log
+
+## 2026-12-15 - Multi-term search separator is a user setting
+
+- **Search boxes can now narrow by several terms at once.** A user-scoped setting,
+  `Core.Search.TokenDelimiter`, chooses the separator (default `|`) for find-anything boxes, and every
+  term separated by it must match a field on the row. The Core Settings hub gained a Search Preferences
+  card and page for choosing the character, saved per user through the settings facade.
+- Search preferences are wired into Receiving Edit Mode, By Receiver, Part Selection and Receiver
+  Selection; Dunnage Edit Mode, image part search and saved-spec selection; Print Saved Labels;
+  Ship/Rec Tools (Dunnage Book, Lot Marking and Delivery Schedule); Reconciliation; and the Users,
+  Scanner Access and Waitlist Names grids.
+- Tests: `Helper_SearchTokensTests`, multi-term cases in `Helper_ReceivingLoadSearchTests` and
+  `ViewModel_Settings_Dunnage_WaitlistNamesTests`, `ViewModel_Settings_SearchPreferencesTests`, and
+  `ViewModel_Tool_DeliveryScheduleTests`.
 
 ## 2026-12-10 - A sensitive setting stops nagging, and a read stops re-keying
 

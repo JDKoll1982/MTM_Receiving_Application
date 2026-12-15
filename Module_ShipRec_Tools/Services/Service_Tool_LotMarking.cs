@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Data;
@@ -25,16 +26,22 @@ public class Service_Tool_LotMarking : IService_Tool_LotMarking
     private readonly Dao_Tool_LotMarking _dao;
     private readonly IService_LoggingUtility _logger;
     private readonly IService_ShipRecToolsSettings _settings;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     public Service_Tool_LotMarking(
         Dao_Tool_LotMarking dao,
         IService_LoggingUtility logger,
-        IService_ShipRecToolsSettings settings
+        IService_ShipRecToolsSettings settings,
+        IService_SearchTokenService? searchTokenService = null
     )
     {
         _dao = dao ?? throw new ArgumentNullException(nameof(dao));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _searchTokenService = searchTokenService;
     }
 
     /// <inheritdoc />
@@ -451,32 +458,34 @@ public class Service_Tool_LotMarking : IService_Tool_LotMarking
     /// number can be typed whole or by its tail. The normalized comparison is what lets a lot be found
     /// by a number typed without the separators the receipt carries.
     /// </remarks>
-    private static List<Model_Tool_LotMarking> FilterBySearch(
+    private List<Model_Tool_LotMarking> FilterBySearch(
         IReadOnlyList<Model_Tool_LotMarking> lots,
         string? searchText
     )
     {
-        if (string.IsNullOrWhiteSpace(searchText))
+        var tokens = Helper_SearchTokens.Split(searchText, SearchTokenDelimiter);
+        if (tokens.Length == 0)
         {
             return lots.ToList();
         }
 
-        var needle = searchText.Trim();
+        return lots.Where(lot => tokens.All(token => MatchesSearchToken(lot, token))).ToList();
+    }
+
+    private static bool MatchesSearchToken(Model_Tool_LotMarking lot, string token)
+    {
+        var needle = token.Trim();
         var normalizedNeedle = Helper_LotNumberNormalizer.Normalize(needle);
 
-        return lots
-            .Where(lot =>
-                lot.HeatNumber.Contains(needle, StringComparison.OrdinalIgnoreCase)
-                || (
-                    normalizedNeedle.Length > 0
-                    && lot.HeatNumberNormalized.Contains(
-                        normalizedNeedle,
-                        StringComparison.OrdinalIgnoreCase
-                    )
+        return lot.HeatNumber.Contains(needle, StringComparison.OrdinalIgnoreCase)
+            || (
+                normalizedNeedle.Length > 0
+                && lot.HeatNumberNormalized.Contains(
+                    normalizedNeedle,
+                    StringComparison.OrdinalIgnoreCase
                 )
-                || lot.PartsText.Contains(needle, StringComparison.OrdinalIgnoreCase)
             )
-            .ToList();
+            || lot.PartsText.Contains(needle, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

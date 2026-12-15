@@ -10,6 +10,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Helpers;
@@ -45,7 +46,11 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private readonly IService_Notification _notificationService;
     private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
     private readonly IService_SharedPrintPdf _printPdf;
+    private readonly IService_SearchTokenService? _searchTokenService;
     private bool _isLoadingEditModePreferences;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     private enum DateFilterPreset
     {
@@ -381,7 +386,8 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         IService_InforVisual inforVisual,
         IService_QualityHoldWarning qualityHoldWarning,
         IService_SharedPrintPreviewLauncher printPreviewLauncher,
-        IService_SharedPrintPdf printPdf
+        IService_SharedPrintPdf printPdf,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -402,6 +408,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         _notificationService = notificationService;
         _printPreviewLauncher = printPreviewLauncher;
         _printPdf = printPdf;
+        _searchTokenService = searchTokenService;
 
         Loads = new ObservableCollection<Model_ReceivingLoad>();
         Loads.CollectionChanged += Loads_CollectionChanged;
@@ -1454,7 +1461,12 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         {
             result = result
                 .Where(l =>
-                    Helper_ReceivingLoadSearch.Matches(l, SearchByColumnKey, SearchText)
+                    Helper_ReceivingLoadSearch.Matches(
+                        l,
+                        SearchByColumnKey,
+                        SearchText,
+                        SearchTokenDelimiter
+                    )
                 )
                 .ToList();
         }

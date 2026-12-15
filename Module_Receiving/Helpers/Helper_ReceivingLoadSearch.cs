@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 
 namespace MTM_Receiving_Application.Module_Receiving.Helpers;
@@ -63,19 +64,22 @@ public static class Helper_ReceivingLoadSearch
     /// <param name="load">The row to test.</param>
     /// <param name="columnKey">The picker's selection; an unknown or empty key searches every column.</param>
     /// <param name="term">What the clerk typed.</param>
-    /// <returns>True when the row carries the text in the chosen column.</returns>
-    public static bool Matches(Model_ReceivingLoad load, string? columnKey, string? term)
+    /// <param name="tokenDelimiter">The character separating search terms, from the user setting.</param>
+    /// <returns>True when the row matches every term in the chosen column.</returns>
+    public static bool Matches(
+        Model_ReceivingLoad load,
+        string? columnKey,
+        string? term,
+        char tokenDelimiter = Helper_SearchTokens.DefaultDelimiter
+    )
     {
         ArgumentNullException.ThrowIfNull(load);
 
-        string wanted = term?.Trim() ?? string.Empty;
-        if (wanted.Length == 0)
-        {
-            return true;
-        }
-
-        return ValuesFor(load, columnKey).Any(value =>
-            value.Contains(wanted, StringComparison.OrdinalIgnoreCase)
+        var values = ValuesFor(load, columnKey).ToList();
+        return Helper_SearchTokens.MatchesAll(
+            term,
+            tokenDelimiter,
+            wanted => values.Any(value => value.Contains(wanted, StringComparison.OrdinalIgnoreCase))
         );
     }
 

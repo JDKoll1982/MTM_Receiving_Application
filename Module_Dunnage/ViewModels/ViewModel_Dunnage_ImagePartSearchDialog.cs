@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Dunnage.Contracts;
 using MTM_Receiving_Application.Module_Dunnage.Enums;
@@ -24,6 +25,11 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
     private readonly IService_DunnageWorkflow _workflowService;
     private readonly IService_DunnageSettings _dunnageSettings;
     private readonly IService_UserSessionManager _sessionManager;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
+
     private const int MaxUdcSlots = 10;
     private const int DefaultGridPageSize = 9;
     private int _gridPageSize = DefaultGridPageSize;
@@ -41,7 +47,8 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
         IService_UserSessionManager sessionManager,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
-        IService_Notification notificationService
+        IService_Notification notificationService,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -49,6 +56,7 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
         _workflowService = workflowService;
         _dunnageSettings = dunnageSettings;
         _sessionManager = sessionManager;
+        _searchTokenService = searchTokenService;
         Activate();
 
         _ = LoadShowPartsPreferenceAsync();
@@ -387,10 +395,12 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
             );
         }
 
-        var filter = FilterText.Trim();
-        if (string.IsNullOrWhiteSpace(filter) is false)
+        var filterTokens = Helper_SearchTokens.Split(FilterText, SearchTokenDelimiter);
+        if (filterTokens.Length > 0)
         {
-            filteredParts = filteredParts.Where(part => MatchesFilter(part, filter));
+            filteredParts = filteredParts.Where(part =>
+                filterTokens.All(token => MatchesFilter(part, token))
+            );
         }
 
         _filteredParts = filteredParts.ToList();

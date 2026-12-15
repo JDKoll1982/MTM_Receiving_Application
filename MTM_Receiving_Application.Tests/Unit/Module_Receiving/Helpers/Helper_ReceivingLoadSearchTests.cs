@@ -92,6 +92,25 @@ public sealed class Helper_ReceivingLoadSearchTests
     }
 
     [Fact]
+    public void Matches_ShouldRequireEveryTerm_WhenTermsAreSeparatedByTheDelimiter()
+    {
+        Model_ReceivingLoad load = Load();
+
+        Helper_ReceivingLoadSearch
+            .Matches(load, Helper_ReceivingLoadSearch.AllFieldsKey, "11/20/2026|Metals|MMC0000657")
+            .Should()
+            .BeTrue("each term may match a different column on the same row");
+        Helper_ReceivingLoadSearch
+            .Matches(load, Helper_ReceivingLoadSearch.AllFieldsKey, "11/20/2026|Dalco|MMC0000657")
+            .Should()
+            .BeFalse("every term has to match the row");
+        Helper_ReceivingLoadSearch
+            .Matches(load, Helper_ReceivingLoadSearch.AllFieldsKey, "11/20/2026§Metals§MMC0000657", '§')
+            .Should()
+            .BeTrue("the separator comes from the user setting");
+    }
+
+    [Fact]
     public void Matches_ShouldMatchEveryRow_WhenTheTermIsBlank()
     {
         Model_ReceivingLoad load = Load();

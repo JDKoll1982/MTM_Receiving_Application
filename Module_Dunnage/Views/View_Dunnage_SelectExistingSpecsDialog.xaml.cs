@@ -12,15 +12,20 @@ namespace MTM_Receiving_Application.Module_Dunnage.Views;
 public sealed partial class View_Dunnage_SelectExistingSpecsDialog : ContentDialog
 {
     private readonly List<Model_DunnageSpecTemplateOption> _allOptions;
+    private readonly char _tokenDelimiter;
 
     public Model_DunnageSpecTemplateOption? SelectedTemplate { get; private set; }
 
-    public View_Dunnage_SelectExistingSpecsDialog(List<Model_DunnageSpecTemplateOption> options)
+    public View_Dunnage_SelectExistingSpecsDialog(
+        List<Model_DunnageSpecTemplateOption> options,
+        char tokenDelimiter = Helper_SearchTokens.DefaultDelimiter
+    )
     {
         InitializeComponent();
         Helper_UI_ContentDialogTheme.ApplyTheme(this);
 
         _allOptions = options;
+        _tokenDelimiter = tokenDelimiter;
         TemplatesListView.ItemsSource = new ObservableCollection<Model_DunnageSpecTemplateOption>(
             options
         );
@@ -29,22 +34,24 @@ public sealed partial class View_Dunnage_SelectExistingSpecsDialog : ContentDial
     
     private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        var searchText = SearchTextBox.Text?.Trim() ?? string.Empty;
-        var filtered = string.IsNullOrWhiteSpace(searchText)
-            ? _allOptions
-            : _allOptions
-                .Where(option =>
-                    option.PartId.Contains(searchText, StringComparison.OrdinalIgnoreCase)
-                    || option.HomeLocation.Contains(searchText, StringComparison.OrdinalIgnoreCase)
-                    || option.SpecSummary.Contains(searchText, StringComparison.OrdinalIgnoreCase)
-                    || option.Notes.Contains(searchText, StringComparison.OrdinalIgnoreCase)
-                )
-                .ToList();
+        var tokens = Helper_SearchTokens.Split(SearchTextBox.Text, _tokenDelimiter);
+        var filtered =
+            tokens.Length == 0
+                ? _allOptions
+                : _allOptions
+                    .Where(option => tokens.All(token => MatchesSearch(option, token)))
+                    .ToList();
 
         TemplatesListView.ItemsSource = new ObservableCollection<Model_DunnageSpecTemplateOption>(
             filtered
         );
     }
+
+    private static bool MatchesSearch(Model_DunnageSpecTemplateOption option, string token) =>
+        option.PartId.Contains(token, StringComparison.OrdinalIgnoreCase)
+        || option.HomeLocation.Contains(token, StringComparison.OrdinalIgnoreCase)
+        || option.SpecSummary.Contains(token, StringComparison.OrdinalIgnoreCase)
+        || option.Notes.Contains(token, StringComparison.OrdinalIgnoreCase);
 
     private void TemplatesListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

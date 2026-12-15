@@ -515,8 +515,7 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
             return buckets;
         }
 
-        return
-        [
+        return (Model_ReconciliationDestinationBucket[])[
             new Model_ReconciliationDestinationBucket
             {
                 WarehouseId = bucket.WarehouseId,

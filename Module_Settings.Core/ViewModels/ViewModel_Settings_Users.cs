@@ -10,6 +10,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Data.Authentication;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Systems;
@@ -31,6 +32,11 @@ public partial class ViewModel_Settings_Users : ViewModel_Shared_Base
     private readonly Dao_SettingsCoreUserRoles _daoSettingsUserRoles;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_UserPrivileges _userPrivileges;
+    private readonly IService_SearchTokenService? _searchTokenService;
+
+    private char SearchTokenDelimiter =>
+        _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
+
     private List<ViewModel_SettingsUserRoleRow> _allUserRows = new();
     private Dictionary<string, Model_SettingsRole> _rolesByName = new(
         StringComparer.OrdinalIgnoreCase
@@ -139,7 +145,8 @@ public partial class ViewModel_Settings_Users : ViewModel_Shared_Base
         IService_LoggingUtility logger,
         IService_Notification notificationService,
         IService_UserSessionManager sessionManager,
-        IService_UserPrivileges userPrivileges
+        IService_UserPrivileges userPrivileges,
+        IService_SearchTokenService? searchTokenService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -148,6 +155,7 @@ public partial class ViewModel_Settings_Users : ViewModel_Shared_Base
         _daoSettingsUserRoles = daoSettingsUserRoles;
         _sessionManager = sessionManager;
         _userPrivileges = userPrivileges;
+        _searchTokenService = searchTokenService;
     }
 
     // ====================================================================
@@ -624,39 +632,44 @@ public partial class ViewModel_Settings_Users : ViewModel_Shared_Base
         }
     }
 
-    private static IEnumerable<ViewModel_SettingsUserRoleRow> ApplySearchFilter(
+    private IEnumerable<ViewModel_SettingsUserRoleRow> ApplySearchFilter(
         IEnumerable<ViewModel_SettingsUserRoleRow> rows,
         string searchText
     )
     {
-        var (searchField, term) = ParseSearchText(searchText);
-        if (string.IsNullOrWhiteSpace(term))
+        foreach (var token in Helper_SearchTokens.Split(searchText, SearchTokenDelimiter))
         {
-            return rows;
+            var (searchField, term) = ParseSearchText(token);
+            if (string.IsNullOrWhiteSpace(term))
+            {
+                continue;
+            }
+
+            rows = rows.Where(row => MatchesSearchTerm(row, searchField, term));
         }
 
-        return searchField switch
+        return rows;
+    }
+
+    private static bool MatchesSearchTerm(
+        ViewModel_SettingsUserRoleRow row,
+        string searchField,
+        string term
+    ) =>
+        searchField switch
         {
-            "name" => rows.Where(row =>
-                row.User.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
+            "name" => row.User.FullName.Contains(term, StringComparison.OrdinalIgnoreCase),
+            "department" => row.User.Department.Contains(
+                term,
+                StringComparison.OrdinalIgnoreCase
             ),
-            "department" => rows.Where(row =>
-                row.User.Department.Contains(term, StringComparison.OrdinalIgnoreCase)
-            ),
-            "role" => rows.Where(row =>
-                row.CurrentRoleName.Contains(term, StringComparison.OrdinalIgnoreCase)
-            ),
-            "shift" => rows.Where(row =>
-                row.User.Shift.Contains(term, StringComparison.OrdinalIgnoreCase)
-            ),
-            _ => rows.Where(row =>
-                row.User.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
+            "role" => row.CurrentRoleName.Contains(term, StringComparison.OrdinalIgnoreCase),
+            "shift" => row.User.Shift.Contains(term, StringComparison.OrdinalIgnoreCase),
+            _ => row.User.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
                 || row.User.Department.Contains(term, StringComparison.OrdinalIgnoreCase)
                 || row.CurrentRoleName.Contains(term, StringComparison.OrdinalIgnoreCase)
-                || row.User.Shift.Contains(term, StringComparison.OrdinalIgnoreCase)
-            ),
+                || row.User.Shift.Contains(term, StringComparison.OrdinalIgnoreCase),
         };
-    }
 
     private static (string SearchField, string Term) ParseSearchText(string searchText)
     {
