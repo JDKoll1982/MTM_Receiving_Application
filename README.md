@@ -49,6 +49,32 @@ dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.cspr
 
 Without that variable the database tests report as skipped and the tree-shape checks still run.
 
+## Deployment
+
+### Plant deployment — MTM Loader
+
+Plant machines run the application through the **MTM Loader**, which reads the application's master folder in the
+shared MTM Application Store:
+
+```text
+\\mtmanu-fs01\Expo Drive\MH_RESOURCE\Material_Handler\MTM Application Store\MTM Receiving Application
+```
+
+Before any publish, check the version in the store's `build-manifest.json`. If the version being published matches
+the previous published version, run a version bump first (`mtm-update-application-version`), then publish. Publish
+there from the deployment account. The payload stays unpackaged and self-contained (no MSIX, no elevation); the
+script writes `build-manifest.json` last and verifies every file and hash before the loader can see the new version:
+
+```powershell
+pwsh -ExecutionPolicy Bypass -File scripts/store/publish-app-payload.ps1 `
+  -Destination '\\mtmanu-fs01\Expo Drive\MH_RESOURCE\Material_Handler\MTM Application Store\MTM Receiving Application'
+```
+
+The loader catalogue entry is `id: "receiving"` and executable `MTM_Receiving_Application.exe`. The loader compares
+the manifest's `version`, copies the payload to `%LOCALAPPDATA%\MTM Applications\MTM Loader\receiving\<version>\`,
+verifies its hashes and keeps the previous copy as the rollback target. The full contract, catalogue entry and
+refusal rules are in [docs/scripts/scripts-store-publish-app-payload.md](docs/scripts/scripts-store-publish-app-payload.md).
+
 ## Database Server Selection
 
 Startup resolves the MySQL server the same way the deployment tool does: the host in

@@ -60,8 +60,9 @@ $RECYCLE.BIN/
 .env*
 # Root-level scripts only. An unanchored "Scripts/" is case-insensitive on
 # Windows and swallowed Database/Scripts and .specify/**/scripts, including
-# the SpecKit Companion extension scripts.
+# the SpecKit Companion extension scripts. The reviewed scripts/ folder is tracked.
 /Scripts/
+!/scripts/
 
 # Python bytecode (SpecKit Companion extension scripts)
 __pycache__/
@@ -79,8 +80,9 @@ __pycache__/
 # Template files (these are temporary during migration)
 **/_TEMPLATE_*.txt
 
-# Publish profiles (may contain sensitive data)
-Properties/PublishProfiles/
+# Publish profiles (may contain sensitive data); the reviewed loader profile is tracked.
+Properties/PublishProfiles/*
+!Properties/PublishProfiles/win-x64-selfcontained.pubxml
 
 # User-specific files
 *.rsuser
