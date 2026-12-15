@@ -57,6 +57,26 @@ public interface IService_LabelPrinting
     );
 
     /// <summary>
+    /// Shows blank writable labels on the selected label layout in the print preview and, if the operator
+    /// confirms, prints them. A type the application does not recognise prints on the Receiving layout.
+    /// </summary>
+    /// <param name="blankLabelType">The label type selected or typed by the operator.</param>
+    /// <param name="labelCount">How many blank labels to print.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <param name="progress">Where the preparation reports what it is doing, or <c>null</c> when nobody is watching.</param>
+    /// <param name="previewWindowShown">Invoked once the preview window is on screen.</param>
+    /// <returns>The job's result, including its identifier; <see cref="Enum_PrintJobOutcome.Cancelled"/> when nothing was sent.</returns>
+    public Task<Model_PrintJobResult> PreviewBlankLabelsAsync(
+        string blankLabelType,
+        int labelCount,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default,
+        IProgress<Model_SharedProgressStatus>? progress = null,
+        Action? previewWindowShown = null
+    );
+
+    /// <summary>
     /// Shows the tags in the print preview on the dunnage tag and, if the operator confirms, prints them.
     /// </summary>
     /// <param name="tags">The loads to preview, in the order they should come off the printer.</param>

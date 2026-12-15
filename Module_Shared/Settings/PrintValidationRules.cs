@@ -78,7 +78,9 @@ public static class PrintValidationRules
             return "There are no labels to print.";
         }
 
-        var requiredValues = s_requiredLabelElements.GetValueOrDefault(printTypeKey) ?? [];
+        var requiredValues = document.IsBlankLabel
+            ? []
+            : s_requiredLabelElements.GetValueOrDefault(printTypeKey) ?? [];
 
         for (var tagIndex = 0; tagIndex < pages.Count; tagIndex++)
         {

@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Blank;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
@@ -135,6 +136,35 @@ public class Service_LabelPrinting : IService_LabelPrinting
         );
 
     /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewBlankLabelsAsync(
+        string blankLabelType,
+        int labelCount,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default,
+        IProgress<Model_SharedProgressStatus>? progress = null,
+        Action? previewWindowShown = null
+    )
+    {
+        var definition = Helper_BlankLabelCatalog.Resolve(blankLabelType);
+        var layouts = Label_BlankTemplate.BuildLayouts(
+            definition,
+            Helper_BlankLabelCatalog.ClampLabelCount(labelCount)
+        );
+
+        return PreviewAsync(
+            layouts,
+            definition.LabelKey,
+            ownerHandle,
+            cancellationToken,
+            progress: progress,
+            previewWindowShown: previewWindowShown,
+            documentTitle: $"Blank {definition.DisplayName} Label",
+            forceSingleCopy: true,
+            isBlankLabel: true
+        );
+    }
+
+    /// <inheritdoc />
     public Task<Model_PrintJobResult> PreviewDunnageLabelsAsync(
         IReadOnlyList<Model_DunnageLabelContent> tags,
         IntPtr ownerHandle,
@@ -214,7 +244,10 @@ public class Service_LabelPrinting : IService_LabelPrinting
         CancellationToken cancellationToken,
         Action<Model_PrintSetup>? rememberSetup = null,
         IProgress<Model_SharedProgressStatus>? progress = null,
-        Action? previewWindowShown = null
+        Action? previewWindowShown = null,
+        string? documentTitle = null,
+        bool forceSingleCopy = false,
+        bool isBlankLabel = false
     )
     {
         progress?.Report(
@@ -224,7 +257,14 @@ public class Service_LabelPrinting : IService_LabelPrinting
             )
         );
 
-        var prepared = await PrepareAsync(layouts, labelKey, printerName: null);
+        var prepared = await PrepareAsync(
+            layouts,
+            labelKey,
+            printerName: null,
+            documentTitle: documentTitle,
+            forceSingleCopy: forceSingleCopy,
+            isBlankLabel: isBlankLabel
+        );
 
         if (prepared.Refusal is not null)
         {
@@ -409,7 +449,10 @@ public class Service_LabelPrinting : IService_LabelPrinting
     private async Task<PreparedJob> PrepareAsync(
         IReadOnlyList<Model_LabelLayout> layouts,
         string labelKey,
-        string? printerName
+        string? printerName,
+        string? documentTitle = null,
+        bool forceSingleCopy = false,
+        bool isBlankLabel = false
     )
     {
         var label = LabelCatalog.Get(labelKey);
@@ -417,9 +460,10 @@ public class Service_LabelPrinting : IService_LabelPrinting
 
         var document = new Model_PrintDocument(
             Enum_PrintDocumentKind.Label,
-            label.LabelName,
+            documentTitle ?? label.LabelName,
             printType.Key,
-            Pages: layouts
+            Pages: layouts,
+            IsBlankLabel: isBlankLabel
         );
 
         var setup = await _printSettings.GetAsync(label.LabelKey);
@@ -427,6 +471,11 @@ public class Service_LabelPrinting : IService_LabelPrinting
         if (!string.IsNullOrWhiteSpace(printerName))
         {
             setup.PrinterName = printerName.Trim();
+        }
+
+        if (forceSingleCopy)
+        {
+            setup.Copies = 1;
         }
 
         var jobId = Guid.NewGuid().ToString("N");

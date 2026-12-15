@@ -14,6 +14,7 @@ using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Core.Models.UI;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Dialogs;
 using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
@@ -24,6 +25,7 @@ using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Dialogs;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -54,6 +56,7 @@ public partial class ViewModel_Receiving_Workflow
     private readonly Module_LabelPrinting.Contracts.IService_LabelPrinting? _labelPrinting;
     private readonly IService_InforVisual? _inforVisual;
     private readonly IService_SharedProgressStatus? _progressStatus;
+    private readonly IService_UserPrivileges? _userPrivileges;
 
     /// <summary>
     /// The loads the last successful save queued. The finish page prints from this snapshot rather
@@ -398,7 +401,8 @@ public partial class ViewModel_Receiving_Workflow
         IService_InforVisual? inforVisual = null,
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
         Func<View_Receiving_LotCodeCardsWindow>? lotCodeCardsWindowFactory = null,
-        IService_SharedProgressStatus? progressStatus = null
+        IService_SharedProgressStatus? progressStatus = null,
+        IService_UserPrivileges? userPrivileges = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -422,6 +426,7 @@ public partial class ViewModel_Receiving_Workflow
         _labelPrinting = labelPrinting;
         _inforVisual = inforVisual;
         _progressStatus = progressStatus;
+        _userPrivileges = userPrivileges;
 
         PrintControl = new ViewModel_Shared_PrintControl(
             PrintTypeCatalog.NormalLabelsKey,
@@ -1403,6 +1408,10 @@ public partial class ViewModel_Receiving_Workflow
                             SourceRowId = load.LoadID.ToString(),
                             LoadNumber = load.LoadNumber.ToString(),
                             WeightQuantity = load.WeightQuantity,
+                            PackageTypeName = load.PackageTypeDisplayName,
+                            PackagesPerLoad = load.PackagesPerLoad,
+                            WeightPerPackage = load.WeightPerPackage,
+                            UnitOfMeasure = load.UnitOfMeasure,
                             HeatLotNumber = load.HeatLotNumber,
                             InitialLocation = load.InitialLocation,
                             PoNumber = load.PoNumber ?? string.Empty,
@@ -1445,6 +1454,108 @@ public partial class ViewModel_Receiving_Workflow
                 nameof(OpenMasterLabelDialogAsync),
                 nameof(ViewModel_Receiving_Workflow)
             );
+        }
+    }
+
+    /// <summary>
+    /// Opens the blank label selection window and prints the chosen count on the selected label layout.
+    /// </summary>
+    [RelayCommand]
+    private async Task OpenBlankLabelDialogAsync()
+    {
+        if (_labelPrinting is null)
+        {
+            ShowStatus(
+                "The application label printer is not available. Print the blank label through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        var xamlRoot = _windowService.GetXamlRoot();
+        if (xamlRoot == null)
+        {
+            _logger.LogError("Cannot show blank label dialog: XamlRoot is null");
+            await _errorHandler.HandleErrorAsync("Unable to display dialog", Enum_ErrorSeverity.Error);
+            return;
+        }
+
+        var dialogViewModel = new ViewModel_Receiving_BlankLabelDialog();
+        var dialog = new Dialog_Receiving_BlankLabel(dialogViewModel) { XamlRoot = xamlRoot };
+        var result = await dialog.ShowAsync();
+        if (result != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        var printResult = await PrintBlankLabelsAsync(
+            dialogViewModel.BlankLabelType,
+            dialogViewModel.NumberOfLabels
+        );
+
+        ShowStatus(
+            Helper_SharedPrintResultText.Describe(printResult),
+            printResult.Outcome == Enum_PrintJobOutcome.Sent
+                ? InfoBarSeverity.Success
+                : printResult.Outcome == Enum_PrintJobOutcome.Cancelled
+                    ? InfoBarSeverity.Informational
+                    : InfoBarSeverity.Warning
+        );
+    }
+
+    /// <summary>
+    /// Prints blank writable labels through the one preview. Exposed for the shell command and for tests
+    /// that exercise the print path without opening the selection window.
+    /// </summary>
+    /// <param name="blankLabelType">The label type selected or typed by the operator.</param>
+    /// <param name="numberOfLabels">How many blank labels to print.</param>
+    /// <returns>The job's result; a refused job names the reason and sent nothing.</returns>
+    public async Task<Model_PrintJobResult> PrintBlankLabelsAsync(
+        string? blankLabelType,
+        int numberOfLabels
+    )
+    {
+        if (_labelPrinting is null)
+        {
+            return Refused(
+                "The application label printer is not available. Print the blank label through LabelView instead."
+            );
+        }
+
+        if (numberOfLabels < 1)
+        {
+            return Refused("Choose at least one blank label to print.");
+        }
+
+        try
+        {
+            return await PrintWithStatusAsync(
+                "Preparing blank labels",
+                (progress, previewWindowShown) =>
+                    _labelPrinting.PreviewBlankLabelsAsync(
+                        blankLabelType ?? string.Empty,
+                        numberOfLabels,
+                        GetWindowHandle?.Invoke() ?? IntPtr.Zero,
+                        progress: progress,
+                        previewWindowShown: previewWindowShown
+                    )
+            );
+        }
+        catch (Exception ex)
+        {
+            _errorHandler.HandleException(
+                ex,
+                Enum_ErrorSeverity.Medium,
+                nameof(PrintBlankLabelsAsync),
+                nameof(ViewModel_Receiving_Workflow)
+            );
+
+            return new Model_PrintJobResult
+            {
+                JobId = Guid.NewGuid().ToString("N"),
+                Outcome = Enum_PrintJobOutcome.Failed,
+                Message = ex.Message,
+            };
         }
     }
 
@@ -1738,34 +1849,65 @@ public partial class ViewModel_Receiving_Workflow
             return;
         }
 
-        var dialog = new ContentDialog
+        var employeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
+        var hasClearAllAccess = await Helper_ClearLabelDataDialog.CanClearAllRowsAsync(
+            _userPrivileges,
+            employeeNumber
+        );
+        var effectiveClearAllRows = clearAllRows && hasClearAllAccess;
+
+        IReadOnlyList<Model_Shared_ClearLabelDataDialogItem> items =
+            (Model_Shared_ClearLabelDataDialogItem[])[];
+        string? previewNotice = null;
+        if (_mysqlService is null)
         {
-            Title = await _receivingSettings.GetStringAsync(
+            previewNotice =
+                "Queued rows could not be previewed. Clearing still archives every row in scope.";
+        }
+        else
+        {
+            var rowsResult = await _mysqlService.GetCurrentLabelDataAsync();
+            if (rowsResult.IsSuccess && rowsResult.Data is not null)
+            {
+                items = Helper_ReceivingClearLabelData.BuildItems(
+                    rowsResult.Data,
+                    effectiveClearAllRows,
+                    employeeNumber
+                );
+            }
+            else
+            {
+                previewNotice =
+                    "Queued rows could not be previewed. Clearing still archives every row in scope.";
+            }
+        }
+
+        var request = Helper_ClearLabelDataDialog.BuildRequest(
+            title: await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.Workflow.ResetLabelDataDialogTitle
             ),
-            Content = await _receivingSettings.GetStringAsync(
+            message: await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.Workflow.ResetLabelDataDialogContent
             ),
-            PrimaryButtonText = await _receivingSettings.GetStringAsync(
+            confirmText: await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.Workflow.ResetLabelDataDialogDelete
             ),
-            CloseButtonText = await _receivingSettings.GetStringAsync(
+            cancelText: await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.Workflow.ResetLabelDataDialogCancel
             ),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = xamlRoot,
-        };
-
-        MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
-            dialog,
-            xamlRoot
+            clearAllRowsRequested: clearAllRows,
+            hasClearAllAccess: hasClearAllAccess,
+            items: items,
+            notice: previewNotice
         );
+
+        var dialog = new View_Shared_ClearLabelDataDialog(request) { XamlRoot = xamlRoot };
 
         var result = await dialog.ShowAsync();
         if (result == ContentDialogResult.Primary)
         {
             // Clear active label data by moving it to history.
-            var deleteResult = await _workflowService.ResetLabelDataAsync(clearAllRows);
+            var deleteResult = await _workflowService.ResetLabelDataAsync(effectiveClearAllRows);
             if (deleteResult.LabelQueueCleared || deleteResult.ArchiveQueueCleared)
             {
                 foreach (
@@ -2062,6 +2204,13 @@ public partial class ViewModel_Receiving_Workflow
                 "Print Master Label",
                 "Print Master Label",
                 OpenMasterLabelDialogCommand
+            ),
+            PrintBlankLabel = CreateSlot(
+                showsActions,
+                true,
+                "Print Blank Label",
+                "Print a blank label for writing information when the system is down",
+                OpenBlankLabelDialogCommand
             ),
             PrintSavedLabels = CreateSlot(
                 showsActions,

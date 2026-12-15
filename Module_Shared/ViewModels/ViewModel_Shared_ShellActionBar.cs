@@ -57,6 +57,9 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
     public partial Model_ShellActionSlot PrintSavedLabels { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
+    public partial Model_ShellActionSlot PrintBlankLabel { get; set; } = Model_ShellActionSlot.Hidden;
+
+    [ObservableProperty]
     public partial Model_ShellActionSlot ClearLabelData { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
@@ -166,6 +169,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
             ClearLabelData = Model_ShellActionSlot.Hidden;
             MasterLabel = Model_ShellActionSlot.Hidden;
             PrintSavedLabels = Model_ShellActionSlot.Hidden;
+            PrintBlankLabel = Model_ShellActionSlot.Hidden;
             Help = Model_ShellActionSlot.Hidden;
             IsGuidedDefault = false;
             IsByReceiverDefault = false;
@@ -231,6 +235,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
             ClearLabelData = state.ClearLabelData;
             MasterLabel = state.MasterLabel;
             PrintSavedLabels = state.PrintSavedLabels;
+            PrintBlankLabel = state.PrintBlankLabel;
             Help = state.Help;
             IsGuidedDefault = state.IsGuidedDefault;
             IsByReceiverDefault = state.IsByReceiverDefault;
@@ -253,6 +258,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
         || state.ClearLabelData.IsVisible
         || state.MasterLabel.IsVisible
         || state.PrintSavedLabels.IsVisible
+        || state.PrintBlankLabel.IsVisible
         || state.Help.IsVisible;
 }
 

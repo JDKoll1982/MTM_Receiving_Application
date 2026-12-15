@@ -68,6 +68,11 @@ public sealed class Model_ShellActionBarState
     public Model_ShellActionSlot PrintSavedLabels { get; init; } = Model_ShellActionSlot.Hidden;
 
     /// <summary>
+    /// Gets the Print Blank Label position, which sits to the left of Print Saved Labels.
+    /// </summary>
+    public Model_ShellActionSlot PrintBlankLabel { get; init; } = Model_ShellActionSlot.Hidden;
+
+    /// <summary>
     /// Gets the Clear Label Data position.
     /// </summary>
     public Model_ShellActionSlot ClearLabelData { get; init; } = Model_ShellActionSlot.Hidden;

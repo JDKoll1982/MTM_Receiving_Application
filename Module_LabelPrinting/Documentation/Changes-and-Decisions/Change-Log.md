@@ -1,6 +1,54 @@
 # Change Log
 
-Last Updated: 2026-12-14
+Last Updated: 2026-12-15
+
+## 2026-12-15 - Blank writable labels for system-down use
+
+- **Blank label layouts replace data fields with writing lines.** `Label_BlankTemplate` draws Receiving, Mini Receiving, Master Receiving, Dunnage, Mini Dunnage and Volvo forms with static captions, logos and horizontal rules for handwriting. A free-hand type name uses the Receiving layout and prints that name in the header line, which names the type without a leading `Blank`.
+- **The Receiving blank layout is pared to the fields that need handwriting.** With no barcodes, Material ID and Quantity span the label width. The lower half keeps Transaction Date, PO Number and Lot/Heat on the left, and Employee Number on the right with a larger writing line and the centered red italic note `Required: Enter the employee # completing this label.`; the divider spans the sheet, writing lines stop short of the vertical rule, and the left captions are bold. The removed Description, Scrap Type, Location, Created By, Packages, Label Number and Vendor sections are gone.
+- **One blank-label print path.** `IService_LabelPrinting.PreviewBlankLabelsAsync` resolves the selected type through `Helper_BlankLabelCatalog`, builds the requested page count, follows the matched label's print setup, forces one saved copy so the selected count is not doubled, and passes the document through the normal preview and printer validation. `Model_PrintDocument.IsBlankLabel` lets the validator skip the required Part ID rule for deliberately blank forms.
+- Files: `Labels/Blank/Label_BlankTemplate.cs`, `Models/Enum_BlankLabelType.cs`, `Models/Model_BlankLabelTypeDefinition.cs`, `Services/Helper_BlankLabelCatalog.cs`, `Services/Service_LabelPrinting.cs`, `Contracts/IService_LabelPrinting.cs`, `Module_Shared/Models/Printing/Model_PrintDocument.cs`, `Module_Shared/Settings/PrintValidationRules.cs`.
+- Tests: `Label_BlankTemplateTests`, `Helper_BlankLabelCatalogTests`, `Service_LabelPrintingBlankLabelTests`.
+
+## 2026-12-15 - Master label alignment and package breakdown line
+
+- **The master label centres the part and quantity blocks.** The `Part ID` caption and value,
+  `Quantity / Weight` caption and quantity value now share the centered column; `Created By:` is
+  right justified with the operator number, and the `QF840-3-1 Rev. B.` stamp is right aligned.
+- **A package breakdown prints under the PO line.** The receiving master label reads package details
+  from its source rows and prints a line such as `Boxes: 6 (5 @ 60 EA, 1 @ 18 EA)` when they are
+  available; labels without package details omit the line.
+- Files: `Labels/Master/Label_MasterTemplate.cs`, `Models/Model_MasterLabelContent.cs`,
+  `Module_Core/Models/Master/Model_MasterLabelSourceRow.cs`, `Model_MasterLabel.cs`,
+  `Module_Core/Helpers/Master/Helper_MasterLabelPackageSummary.cs`,
+  `Module_Shared/Models/Master/Model_MasterLabelPendingViewModel.cs`,
+  `Module_Shared/ViewModels/ViewModel_Shared_MasterLabelDialog.cs`,
+  `Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs`.
+- Tests: `LabelMasterTemplateTests` pins the alignment and package line;
+  `Helper_MasterLabelPackageSummaryTests` covers grouping, size aggregation and multiple package
+  types; `ViewModel_Shared_MasterLabelDialogMultiLabelTests` verifies the printed label.
+
+## 2026-12-15 - Volvo tag re-derived against the corrected conversion process
+
+- **The Volvo decode is validated and its notes no longer say "Not run".** Re-running
+  `tools/labelview-parser --validate` on `Expo - Volvo Label App ver 1.1.lbl` reports 16 objects,
+  0 errors and 0 warnings, and the notes under
+  `docs/labelview/decryption_notes/Expo - Volvo Label App ver 1.1/` record that result.
+- **Both `if` branches in the decoded expressions are implemented.** A blank part number still prints
+  `Empty`, and a row with no timestamp now falls back to today's date in `MM/dd/yyyy` form, matching
+  `DateFormula` and `TransactionDate`. The part number and description print exactly as stored rather
+  than trimmed.
+- **Every difference from the decode is recorded with its evidence.** `NormalLabel` has no decoded
+  binding, so the designer's preview is the evidence for the company name it prints in that band. Seven
+  text controls are centred as the preview draws them where the decode records left or right alignment,
+  and the two bar codes use Code 128 because the decode records no symbology. These are recorded as
+  `LabelCatalog` assumptions and stay owner sign-off items while the LABELVIEW fallback is offered.
+- Files: `Labels/Volvo/Label_VolvoTemplate.cs`, `Models/Model_VolvoLabelContent.cs`,
+  `Module_Volvo/Helpers/Helper_VolvoLabelContent.cs`, `Module_Shared/Settings/LabelCatalog.cs`,
+  `docs/labelview/decryption_notes/Expo - Volvo Label App ver 1.1/`.
+- Tests: `LabelVolvoTemplateTests` covers both date branches, the untrimmed part and description and
+  every centred alignment; `ViewModel_Volvo_LabelPrintTests` pins the missing-operator guard and
+  `View_Volvo_ShipmentEntryContractTests` pins the remaining Volvo print actions.
 
 ## 2026-12-14 - Non-PO references print without the PO caption and prefix
 

@@ -437,6 +437,66 @@ public sealed class ViewModel_Receiving_WorkflowTests
     }
 
     [Fact]
+    public async Task PrintBlankLabelsAsync_ShouldSendSelectedTypeAndCount_WhenServiceIsAvailable()
+    {
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        labelPrinting
+            .Setup(service =>
+                service.PreviewBlankLabelsAsync(
+                    "Receiving",
+                    3,
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>(),
+                    It.IsAny<IProgress<Model_SharedProgressStatus>?>(),
+                    It.IsAny<Action?>()
+                )
+            )
+            .ReturnsAsync(SentJob(3));
+
+        var viewModel = CreateViewModel(CreateWorkflowMock(), labelPrinting: labelPrinting);
+
+        var result = await viewModel.PrintBlankLabelsAsync("Receiving", 3);
+
+        result.Outcome.Should().Be(Enum_PrintJobOutcome.Sent);
+        labelPrinting.Verify(
+            service =>
+                service.PreviewBlankLabelsAsync(
+                    "Receiving",
+                    3,
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>(),
+                    It.IsAny<IProgress<Model_SharedProgressStatus>?>(),
+                    It.IsAny<Action?>()
+                ),
+            Times.Once
+        );
+    }
+
+    [Fact]
+    public async Task PrintBlankLabelsAsync_ShouldRefuse_WhenCountIsZero()
+    {
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        var viewModel = CreateViewModel(CreateWorkflowMock(), labelPrinting: labelPrinting);
+
+        var result = await viewModel.PrintBlankLabelsAsync("Receiving", 0);
+
+        result.Outcome.Should().Be(Enum_PrintJobOutcome.Refused);
+        result.Message.Should().Contain("at least one blank label");
+        labelPrinting.Verify(
+            service =>
+                service.PreviewBlankLabelsAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<int>(),
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>(),
+                    It.IsAny<IProgress<Model_SharedProgressStatus>?>(),
+                    It.IsAny<Action?>()
+                ),
+            Times.Never
+        );
+    }
+
+    [Fact]
     public async Task PrintReceiptLabels_ShouldPrintOnlyTheSavedTags_WhenTheSessionHoldsMoreLoadsAfterTheSave()
     {
         var workflow = CreateWorkflowMock();

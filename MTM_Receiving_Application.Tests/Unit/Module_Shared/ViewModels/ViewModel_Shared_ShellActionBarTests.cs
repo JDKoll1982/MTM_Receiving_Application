@@ -162,6 +162,32 @@ public sealed class ViewModel_Shared_ShellActionBarTests
         bar.ClearLabelData.IsVisible.Should().BeFalse();
     }
 
+    [Fact]
+    public void Attach_ShouldKeepTheBarOpen_WhenOnlyThePrintBlankLabelSlotIsOffered()
+    {
+        var bar = new ViewModel_Shared_ShellActionBar();
+
+        bar.Attach(
+            new ProviderStub(
+                new Model_ShellActionBarState
+                {
+                    IsVisible = true,
+                    PrintBlankLabel = new Model_ShellActionSlot
+                    {
+                        IsVisible = true,
+                        IsEnabled = true,
+                        Label = "Print Blank Label",
+                    },
+                }
+            )
+        );
+
+        bar.IsVisible.Should().BeTrue();
+        bar.PrintBlankLabel.Label.Should().Be("Print Blank Label");
+        bar.PrintBlankLabel.IsEnabled.Should().BeTrue();
+        bar.PrintSavedLabels.IsVisible.Should().BeFalse();
+    }
+
     private static Model_ShellActionBarState CreateReceivingSnapshot() =>
         new()
         {

@@ -19,11 +19,15 @@ namespace MTM_Receiving_Application.Module_Shared.Models.Printing;
 /// wins, and a surface that prints fine either way leaves this null so the print type's own default
 /// decides (FR-007).
 /// </param>
+/// <param name="IsBlankLabel">
+/// True when the document is a writable blank label, whose value fields are deliberately empty rules.
+/// </param>
 public sealed record Model_PrintDocument(
     Enum_PrintDocumentKind Kind,
     string Title,
     string PrintTypeKey,
     IReadOnlyList<Model_LabelLayout>? Pages = null,
     IReadOnlyList<Model_PrintBlock>? Blocks = null,
-    bool? PreferLandscape = null
+    bool? PreferLandscape = null,
+    bool IsBlankLabel = false
 );

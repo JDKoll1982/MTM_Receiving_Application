@@ -41,6 +41,27 @@ public sealed class ViewModel_Receiving_ShellActionTests
     }
 
     [Fact]
+    public async Task ShellActions_ShouldOfferPrintBlankLabel_WhenThePageIsReceiving()
+    {
+        var workflow = CreateWorkflowMock();
+        workflow
+            .SetupGet(service => service.CurrentStep)
+            .Returns(Enum_ReceivingWorkflowStep.PartSelection);
+        workflow
+            .SetupGet(service => service.CurrentPart)
+            .Returns(new Model_InforVisualPart { PartID = "TEST-PART" });
+        workflow.Setup(service => service.HasActiveLabelDataAsync()).ReturnsAsync(true);
+
+        var viewModel = await CreateViewModelAsync(workflow);
+
+        var slot = viewModel.ShellActions.PrintBlankLabel;
+        slot.IsVisible.Should().BeTrue();
+        slot.IsEnabled.Should().BeTrue();
+        slot.Label.Should().Be("Print Blank Label");
+        slot.Command.Should().BeSameAs(viewModel.OpenBlankLabelDialogCommand);
+    }
+
+    [Fact]
     public async Task ClearLabelDataSlot_ShouldBeEnabledAndExecutable_WhenActiveLabelDataExists()
     {
         var workflow = CreateWorkflowMock();
@@ -263,6 +284,7 @@ public sealed class ViewModel_Receiving_ShellActionTests
         shell.Back.IsVisible.Should().BeFalse();
         shell.Next.IsVisible.Should().BeFalse();
         shell.ClearLabelData.IsVisible.Should().BeFalse();
+        shell.PrintBlankLabel.IsVisible.Should().BeFalse();
         shell.Help.IsVisible.Should().BeFalse();
     }
 

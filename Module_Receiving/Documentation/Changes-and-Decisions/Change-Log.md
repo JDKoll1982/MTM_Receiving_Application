@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-14
+- Last Updated: 2026-12-15
 - Quick TOC:
   - Line 26-38: ## 2026-12-14 - New heat/lot presets keep their casing
   - Line 39-48: ## 2026-12-14 - The receiver search matches any readable column
@@ -23,6 +23,18 @@
 -->
 
 # Change Log
+
+## 2026-12-15 - Receiving button panel prints blank labels
+
+- **The shell action bar offers Print Blank Label.** The new button opens a small selection window: the blank label type is editable, defaults to Receiving, offers the application's label types, and accepts a free-hand type name; the label count is chosen between 1 and 50. The labels open in the shared print preview with writing lines in place of the data fields.
+- Files: `ViewModels/ViewModel_Receiving_Workflow.cs`, `ViewModels/ViewModel_Receiving_BlankLabelDialog.cs`, `Dialogs/Dialog_Receiving_BlankLabel.xaml`, `Dialogs/Dialog_Receiving_BlankLabel.xaml.cs`, `Module_Core/Models/UI/Model_ShellActionBarState.cs`, `Module_Shared/ViewModels/ViewModel_Shared_ShellActionBar.cs`, `MainWindow.xaml`.
+- Tests: `ViewModel_Receiving_BlankLabelDialogTests`, `ViewModel_Receiving_ShellActionTests`, `ViewModel_Receiving_WorkflowTests`.
+
+## 2026-12-15 - Clear Label Data previews the receiving rows it will archive
+
+- **Clear Label Data now opens the shared preview modal.** The confirmation lists each queued receiving row with its part, PO/non-PO and location context, quantity and owner. The modal turns red only for an Admin or Developer Shift-click; a Shift-click without clear-all access falls back to clearing only the signed-in operator's rows.
+- Files: `ViewModels/ViewModel_Receiving_Workflow.cs`, `Helpers/Helper_ReceivingClearLabelData.cs`.
+- Tests: `Helper_ReceivingClearLabelDataTests`.
 
 ## 2026-12-14 - New heat/lot presets keep their casing
 
