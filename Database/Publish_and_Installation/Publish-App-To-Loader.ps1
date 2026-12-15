@@ -7,6 +7,11 @@
     The loader (C:\Users\jkoll\source\repos\MTM_Loader_WinUI3) reads an application payload from one
     shared folder and keeps a local copy in step with it. It needs three things this script produces:
 
+    Pre-flight version rule: before any publish, compare the version already published at the
+    destination (`build-manifest.json`) with the version being published. If they match, stop and
+    run a version bump first (`mtm-update-application-version` skill) so the new payload carries a
+    new version. A published version is never reused for a new publish.
+
       1. An unpackaged, self-contained publish, so the payload runs on a floor machine that has
          neither the .NET runtime nor the Windows App SDK installed. The loader only copies a
          folder; it cannot install a runtime.
@@ -45,7 +50,8 @@
     Slower over a network share, but proves the manifest every client will verify against.
 
 .PARAMETER Force
-    Overwrite a destination that already holds a different version without asking.
+    Deliberately override the pre-flight version rule and re-publish over a destination that
+    already holds the same version. Do not use this instead of a version bump.
 
 .EXAMPLE
     ./Publish-App-To-Loader.ps1 -Version 6.0.0 -WhatIf
@@ -94,6 +100,22 @@ if ($Executable -match '[\\/]' -or $Executable.Contains('..')) {
 Write-Step "Version $Version, application id '$ApplicationId', executable '$Executable'"
 Write-Detail "staging: $StagingDirectory"
 Write-Detail "destination: $DestinationRoot"
+
+# Check the previously published version before any publish work starts. The same version must
+# never be published twice; a version bump comes first.
+if (-not (Test-Path -LiteralPath $DestinationRoot -PathType Container)) {
+    Stop-WithFailure "destination folder $DestinationRoot is not reachable."
+}
+
+$existingManifestPath = Join-Path $DestinationRoot 'build-manifest.json'
+$existing = $null
+if (Test-Path -LiteralPath $existingManifestPath -PathType Leaf) {
+    $existing = Get-Content -LiteralPath $existingManifestPath -Raw | ConvertFrom-Json
+    Write-Step "Destination currently holds version $($existing.version)."
+    if ($existing.version -eq $Version -and -not $Force) {
+        Stop-WithFailure "destination already holds version $($existing.version), which matches the version being published. Run a version bump first (mtm-update-application-version) so this payload gets a new version, then publish again."
+    }
+}
 
 # --- Stage ------------------------------------------------------------------
 
@@ -185,24 +207,6 @@ $stagedManifestPath = Join-Path $StagingDirectory 'build-manifest.json'
 Set-Content -LiteralPath $stagedManifestPath -Value $manifestJson -Encoding utf8
 
 # --- Destination checks -----------------------------------------------------
-
-if (-not (Test-Path -LiteralPath $DestinationRoot -PathType Container)) {
-    Stop-WithFailure "destination folder $DestinationRoot is not reachable."
-}
-
-$existingManifestPath = Join-Path $DestinationRoot 'build-manifest.json'
-if (Test-Path -LiteralPath $existingManifestPath -PathType Leaf) {
-    $existing = Get-Content -LiteralPath $existingManifestPath -Raw | ConvertFrom-Json
-    Write-Step "Destination currently holds version $($existing.version)."
-    if ($existing.version -eq $Version -and -not $Force) {
-        $different = $existing.fileCount -ne $manifest.fileCount
-        if ($different) {
-            Stop-WithFailure "destination already holds $Version with a different payload. A version is never reused with different files; bump the version or pass -Force."
-        }
-
-        Write-Step "Destination already holds $Version with the same file count. Re-publishing the same payload."
-    }
-}
 
 # Stale files are reported, never removed: the loader never mirror-deletes and a deletion here
 # could take away a file a running client still needs.
