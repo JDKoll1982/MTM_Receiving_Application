@@ -106,6 +106,10 @@
     <!-- Schema reference exports only; ~5,900 files that would otherwise be copied to output. -->
     <Content Remove="docs\development\InforVisual\DatabaseCSVFiles\**" />
     <None Remove="docs\development\InforVisual\DatabaseCSVFiles\**" />
+    <!-- Reverse-engineering evidence is developer documentation, not shipped help; its image names carry
+         dot-separated scenario labels that MakePri rejects as invalid resource qualifiers. -->
+    <Content Remove="docs\labelview\decryption_notes\**" />
+    <None Remove="docs\labelview\decryption_notes\**" />
   </ItemGroup>
   <!-- Configuration Files -->
   <ItemGroup>

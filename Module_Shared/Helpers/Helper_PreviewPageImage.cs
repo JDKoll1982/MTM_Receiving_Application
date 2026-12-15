@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.IO;
 
 namespace MTM_Receiving_Application.Module_Shared.Helpers;
 
@@ -59,6 +60,36 @@ public static class Helper_PreviewPageImage
         catch (Exception)
         {
             bitmap.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Rasterises one preview page and encodes it as a PNG in a memory stream positioned at the start.
+    /// </summary>
+    /// <remarks>
+    /// The PNG is written to a plain <see cref="MemoryStream"/> rather than a WinRT stream adapter:
+    /// GDI+ can leave the adapter's final partial buffer unflushed, so a page whose PNG passes the
+    /// adapter's buffer size is handed to the window truncated.
+    /// </remarks>
+    /// <param name="page">The page the print controller produced.</param>
+    /// <param name="dotsPerInch">The resolution to rasterise at, held to a range a screen can use.</param>
+    /// <returns>A stream holding the complete PNG, positioned at byte zero.</returns>
+    /// <exception cref="ArgumentNullException">The page is missing.</exception>
+    public static MemoryStream EncodePng(Image page, float dotsPerInch = DefaultDotsPerInch)
+    {
+        using var bitmap = Render(page, dotsPerInch);
+        var stream = new MemoryStream();
+
+        try
+        {
+            bitmap.Save(stream, ImageFormat.Png);
+            stream.Position = 0;
+            return stream;
+        }
+        catch (Exception)
+        {
+            stream.Dispose();
             throw;
         }
     }

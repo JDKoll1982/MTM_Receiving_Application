@@ -32,7 +32,7 @@ public static class Helper_VolvoLabelContent
             TotalSkids = row.TotalSkids,
             PartDescription = row.PartDescription ?? string.Empty,
             EmployeeNumber = row.EmployeeNumber ?? 0,
-            CreatedAt = row.CreatedAt,
+            CreatedAt = row.CreatedAt == default ? null : row.CreatedAt,
         };
     }
 

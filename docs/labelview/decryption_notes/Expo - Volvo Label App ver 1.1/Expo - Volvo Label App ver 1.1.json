@@ -996,5 +996,11 @@
         "bottom": 0.271
       }
     }
-  ]
+  ],
+  "validation": {
+    "previewAvailable": true,
+    "checkedObjects": 16,
+    "errors": [],
+    "warnings": []
+  }
 }

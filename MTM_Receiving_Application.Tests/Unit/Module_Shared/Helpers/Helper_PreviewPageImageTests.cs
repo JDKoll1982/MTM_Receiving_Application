@@ -1,4 +1,7 @@
+using System;
 using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using FluentAssertions;
 using MTM_Receiving_Application.Module_Shared.Helpers;
 using Xunit;
@@ -77,6 +80,61 @@ public sealed class Helper_PreviewPageImageTests
             .ToArgb()
             .Should()
             .Be(OpaqueWhite, "the paper is opaque white");
+    }
+
+    [Fact]
+    public void EncodePng_ShouldKeepTheWholePage_WhenThePngExceedsTheStreamAdapterBuffer()
+    {
+        const int width = 1650;
+        const int height = 1275;
+        const int noisyRows = 230;
+
+        using var page = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+        page.SetResolution(150f, 150f);
+
+        var bounds = new Rectangle(0, 0, width, height);
+        var data = page.LockBits(bounds, ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+
+        try
+        {
+            var bytes = new byte[Math.Abs(data.Stride) * height];
+            Array.Fill(bytes, (byte)255);
+
+            uint state = 0x12345678u;
+            var noiseLength = Math.Min(bytes.Length, Math.Abs(data.Stride) * noisyRows);
+
+            for (var index = 0; index + 3 < noiseLength; index += 4)
+            {
+                state = (state * 1664525u) + 1013904223u;
+                bytes[index] = (byte)(state >> 24);
+                bytes[index + 1] = (byte)(state >> 16);
+                bytes[index + 2] = (byte)(state >> 8);
+                bytes[index + 3] = 255;
+            }
+
+            Marshal.Copy(bytes, 0, data.Scan0, bytes.Length);
+        }
+        finally
+        {
+            page.UnlockBits(data);
+        }
+
+        var bottomPixel = page.GetPixel(10, height - 1).ToArgb();
+
+        using var encoded = Helper_PreviewPageImage.EncodePng(page);
+
+        encoded.Length.Should().BeGreaterThan(131072, "this page outgrows the WinRT stream adapter's buffer");
+        encoded.Position.Should().Be(0);
+
+        using var decoded = new Bitmap(encoded);
+
+        decoded.Width.Should().Be(width);
+        decoded.Height.Should().Be(height);
+        decoded
+            .GetPixel(10, height - 1)
+            .ToArgb()
+            .Should()
+            .Be(bottomPixel, "the whole sheet must survive encoding, not only the first buffer");
     }
 
     [Fact]

@@ -19,10 +19,12 @@ namespace MTM_Receiving_Application.Module_LabelPrinting.Labels.Volvo;
 /// height is the height the label's embedded preview showed, converted at that preview's scale of 796 pixels
 /// for the sheet's 215.9 mm.
 /// <para>
-/// Two things are declared rather than reproduced. The decoder leaves <c>NormalLabel</c> empty where the
-/// designer's own rendering prints the company name, so that line is that name as a literal. And the label
-/// number line is centred here although the decode records it as right-aligned, because the designer's
-/// picture centres it in the full-width line.
+/// Three things are declared rather than copied from the decoded record. <c>NormalLabel</c> records no
+/// binding and the designer's own preview prints the company name between the logos, so that line is that
+/// name as a literal. Seven text controls are centred where the decode records left or right alignment —
+/// the company line, the tag caption, both captions and their values, and the label number line — because
+/// the preview centres them. And the two bar codes are Code 128, the application's symbology, because the
+/// decode does not record one. <c>LabelCatalog</c> carries these as owner sign-off items.
 /// </para>
 /// </remarks>
 public static class Label_VolvoTemplate
@@ -100,10 +102,14 @@ public static class Label_VolvoTemplate
             Image("Image1", 0.0, 12.7, 50.8, 38.1, logo),
             Image("Image2", 228.47, 12.7, 279.27, 38.1, logo),
 
+            // The preview prints the company name between the logos; the file records no binding for this
+            // control, so the designer's own rendering is the evidence for the literal.
             Text("NormalLabel", 50.8, 11.84, 228.47, 25.4, CompanyNameCapHeightMillimeters, Enum_LabelAlignment.Center, CompanyName),
             Text("PartTypeTextbox", 50.01, 25.4, 227.68, 38.96, PartTypeCapHeightMillimeters, Enum_LabelAlignment.Center, PartTypeCaption),
             Text("RevisionNumberLabel", 241.96, 3.4, 273.92, 7.59, RevisionCapHeightMillimeters, Enum_LabelAlignment.Left, Revision),
 
+            // The preview centres both captions and their values even though the decode records left
+            // alignment for all four; the picture wins, as it does for the header and label number line.
             Text("MaterialIDLabel", 5.44, 45.42, 209.0, 55.94, CaptionCapHeightMillimeters, Enum_LabelAlignment.Center, PartIdCaption, underline: true),
             Text("Part ID", 5.44, 59.74, 209.0, 101.65, ValueCapHeightMillimeters, Enum_LabelAlignment.Center, part, bold: true),
             Barcode("Material Barcode", 211.42, 57.05, 266.45, 98.95, part),
@@ -118,8 +124,7 @@ public static class Label_VolvoTemplate
             Text("Left1TextBox", 2.57, 189.84, 135.92, 202.31, FooterCapHeightMillimeters, Enum_LabelAlignment.Left, DateLine(content)),
             Text("Right3TextBox", 170.64, 189.84, 272.11, 202.31, FooterCapHeightMillimeters, Enum_LabelAlignment.Right, ReceivedByLine(content), colour: s_operatorColour),
 
-            // The design centres this line; the decode's right-align record is the one place the picture
-            // was followed over the file.
+            // The preview centres this line although the decode records right alignment.
             Text("Text1", 2.57, 200.99, 272.11, 213.46, FooterCapHeightMillimeters, Enum_LabelAlignment.Center, LabelNumberLine(content)),
         };
 
@@ -128,18 +133,19 @@ public static class Label_VolvoTemplate
 
     /// <summary>The part, or the word the label's own expression substitutes for a blank one.</summary>
     private static string PartValue(Model_VolvoLabelContent content) =>
-        string.IsNullOrWhiteSpace(content.PartNumber)
-            ? EmptyPartText
-            : content.PartNumber.Trim();
+        string.IsNullOrEmpty(content.PartNumber) ? EmptyPartText : content.PartNumber;
 
     /// <summary>
-    /// The label's date line, which reads the row's own timestamp, in the shape the label renders it.
+    /// The label's date line. The decoded <c>DateFormula</c> reads the row's own timestamp and falls back
+    /// to the Date variable, which the preview renders as today's date in <c>MM/dd/yyyy</c> form.
     /// </summary>
     private static string DateLine(Model_VolvoLabelContent content) =>
-        $"Date: {content.CreatedAt.ToString("M/d/yyyy h:mm:ss tt", CultureInfo.InvariantCulture)}";
+        content.CreatedAt is { } createdAt
+            ? $"Date: {createdAt.ToString("M/d/yyyy h:mm:ss tt", CultureInfo.InvariantCulture)}"
+            : $"Date: {DateTime.Today.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)}";
 
     private static string DescriptionLine(Model_VolvoLabelContent content) =>
-        $"Description: {content.PartDescription?.Trim() ?? string.Empty}";
+        $"Description: {content.PartDescription ?? string.Empty}";
 
     private static string ReceivedByLine(Model_VolvoLabelContent content) =>
         $"Received By: {content.EmployeeNumber.ToString(CultureInfo.InvariantCulture)}";

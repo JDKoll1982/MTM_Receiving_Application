@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using FluentAssertions;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Volvo;
@@ -159,6 +160,21 @@ public sealed class LabelVolvoTemplateTests
         labelNumber.Style.Alignment.Should().Be(Enum_LabelAlignment.Center);
     }
 
+    [Theory]
+    [InlineData("NormalLabel")]
+    [InlineData("PartTypeTextbox")]
+    [InlineData("MaterialIDLabel")]
+    [InlineData("Part ID")]
+    [InlineData("Quantity/WeightLabel")]
+    [InlineData("Quantity")]
+    public void Create_ShouldCenterTheControl_WhenTheDesignDrawsItCentered(string name)
+    {
+        // The decode records these as left-aligned; the designer's own rendering centres them.
+        var element = (Model_LabelTextElement)Element(name);
+
+        element.Style.Alignment.Should().Be(Enum_LabelAlignment.Center);
+    }
+
     [Fact]
     public void Create_ShouldPrintTheDateTheRowWasWritten_WhenTheDesignFallsBackOnIt()
     {
@@ -170,6 +186,48 @@ public sealed class LabelVolvoTemplateTests
         );
 
         TextOf(layout, "Left1TextBox").Should().Be(expectedText);
+    }
+
+    [Fact]
+    public void Create_ShouldPrintTodaysDate_WhenTheRowHasNoTimestamp()
+    {
+        var expectedText =
+            $"Date: {DateTime.Today.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)}";
+
+        var layout = Label_VolvoTemplate.Create(
+            Sample() with { CreatedAt = null },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "Left1TextBox").Should().Be(expectedText);
+    }
+
+    [Fact]
+    public void Create_ShouldPrintTheBareDescriptionCaption_WhenTheDescriptionIsBlank()
+    {
+        var layout = Label_VolvoTemplate.Create(
+            Sample() with { PartDescription = string.Empty },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "Description").Should().Be("Description: ");
+    }
+
+    [Fact]
+    public void Create_ShouldKeepThePartNumberAsWritten_WhenItCarriesSurroundingSpaces()
+    {
+        const string part = " TEST-23-12729-008 ";
+
+        var layout = Label_VolvoTemplate.Create(
+            Sample() with { PartNumber = part },
+            s_missingLogoPath
+        );
+
+        TextOf(layout, "Part ID").Should().Be(part);
+        BarcodesOf(layout)
+            .Single(barcode => barcode.Name == "Material Barcode")
+            .Value.Should()
+            .Be(part);
     }
 
     [Fact]
@@ -212,6 +270,17 @@ public sealed class LabelVolvoTemplateTests
         var content = Helper_VolvoLabelContent.Build(row);
 
         content.EmployeeNumber.Should().Be(0);
+    }
+
+    [Fact]
+    public void Build_ShouldLeaveTheCreatedAtEmpty_WhenTheRowHasNoTimestamp()
+    {
+        var row = Row();
+        row.CreatedAt = default;
+
+        var content = Helper_VolvoLabelContent.Build(row);
+
+        content.CreatedAt.Should().BeNull();
     }
 
     [Fact]

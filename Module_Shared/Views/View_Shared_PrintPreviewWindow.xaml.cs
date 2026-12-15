@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Drawing.Imaging;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
@@ -8,7 +7,6 @@ using Microsoft.UI.Xaml.Media.Imaging;
 using MTM_Receiving_Application.Module_Core.Helpers.UI;
 using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
-using Windows.Storage.Streams;
 
 namespace MTM_Receiving_Application.Module_Shared.Views;
 
@@ -79,18 +77,11 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
                 return;
             }
 
-            using var stream = new InMemoryRandomAccessStream();
-
             // The page arrives in the printer's device pixels (a Letter sheet at 600 dpi is 6599 pixels
             // wide), so it is rasterised to a screen-sized image of the same sheet rather than shown as a
             // corner of a gigantic one.
-            using (var bitmap = Helper_PreviewPageImage.Render(page))
-            {
-                bitmap.Save(stream.AsStreamForWrite(), ImageFormat.Png);
-            }
-
-            await stream.FlushAsync();
-            stream.Seek(0);
+            using var encoded = Helper_PreviewPageImage.EncodePng(page);
+            using var stream = encoded.AsRandomAccessStream();
 
             var source = new BitmapImage();
             await source.SetSourceAsync(stream);

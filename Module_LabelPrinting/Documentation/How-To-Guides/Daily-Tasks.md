@@ -1,6 +1,6 @@
 # Daily Tasks
 
-Last Updated: 2026-12-08
+Last Updated: 2026-12-15
 
 ## Print the receiving labels without LABELVIEW
 
@@ -47,9 +47,13 @@ routine the printer uses, so what is on screen is what goes to the printer. A de
 ## Adding the next label
 
 1. Create `Labels\<Name>` with a template that returns a `Model_LabelLayout` and its own `LabelKey`.
-2. Take the frames, cap heights, colours and text rules from that label's decryption notes under
-   `docs\labelview\decryption_notes\<LabelName>`.
-3. Add one preview method to `IService_LabelPrinting` that maps the caller's data to the template and
+2. Decode the label file with `tools/labelview-parser --validate` and follow
+   `docs\labelview\Label-Reverse-Engineering-Process.md`; never leave the notes saying "Not run".
+3. Take the frames, cap heights, colours and text rules from that label's decryption notes under
+   `docs\labelview\decryption_notes\<LabelName>`, and implement every `if`, `find` and `value` branch
+   from the decoded expression.
+4. Add one preview method to `IService_LabelPrinting` that maps the caller's data to the template and
    shows it, using the label's own key so its print setup stays separate.
-4. Add unit tests for the printed lines and for the page, and render a preview to compare against the
-   label's own preview image.
+5. Add unit tests for the printed lines, the branches and the page, render a preview to compare against
+   the label's own preview image, and record any difference from the decode with its preview evidence
+   as an assumption in `LabelCatalog`.

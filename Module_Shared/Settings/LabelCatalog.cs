@@ -127,8 +127,9 @@ public static class LabelCatalog
                 VerificationFixture = "LabelVolvoTemplateTests",
                 Assumptions =
                 (string[])[
-                    "NormalLabel is the company name, which the decode leaves empty and the design prints.",
-                    "The label number line is centred, as the design draws it, not right-aligned as decoded.",
+                    "NormalLabel has no decoded binding; the label's own preview prints the company name in that band.",
+                    "Seven text controls are centred as the designer's preview draws them where the decode records left or right alignment: the company line, the tag caption, both captions and their values, and the label number line.",
+                    "The two bar codes are drawn as Code 128; the decode does not record the symbology.",
                 ],
             },
             new()

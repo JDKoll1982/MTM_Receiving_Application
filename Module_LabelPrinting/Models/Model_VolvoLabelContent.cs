@@ -29,6 +29,9 @@ public sealed record Model_VolvoLabelContent
     /// <summary>The operator who received the shipment, or 0 when the row records none.</summary>
     public int EmployeeNumber { get; init; }
 
-    /// <summary>When the row was written, which the tag prints as its date line.</summary>
-    public DateTime CreatedAt { get; init; }
+    /// <summary>
+    /// When the row was written, which the tag prints as its date line, or <c>null</c> when the row
+    /// records no timestamp and the label's date formula falls back to today's date.
+    /// </summary>
+    public DateTime? CreatedAt { get; init; }
 }
