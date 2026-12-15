@@ -330,6 +330,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
                         PartId = label.PartId,
                         PieceQuantity = label.PieceQuantity,
                         PoNumber = label.PoNumber ?? string.Empty,
+                        PackageSummary = label.PackageSummary,
                         OperatorEmployeeNumber = label.OperatorEmployeeNumber,
                         WorkDate = label.WorkDate,
                         RequiresWeld =
@@ -678,6 +679,7 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             SourceRowCount = pending.SourceRowCount,
             LotNumbers = Helper_MasterLabelPayload.BuildLotNumbers(pending.Rows),
             RowData = Helper_MasterLabelPayload.BuildRowData(pending.Rows),
+            PackageSummary = pending.PackageSummary,
             LabelIndex = pending.LabelIndex,
             CreatedBy = pending.OperatorName,
         };

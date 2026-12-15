@@ -31,6 +31,12 @@ public class Model_MasterLabel
 
     public string RowData { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Human-readable package breakdown for the app's native master layout (for example
+    /// <c>Boxes: 6 (5 @ 60 EA, 1 @ 18 EA)</c>). Not part of the LabelView database contract.
+    /// </summary>
+    public string PackageSummary { get; set; } = string.Empty;
+
     public int LabelIndex { get; set; }
 
     public DateTime CreatedAt { get; set; }

@@ -144,27 +144,35 @@ public static class Label_MasterTemplate
                 ? Image("WeldImage", RightGutterCentreXMillimeters - (WeldImageWidthMillimeters / 2d), WeldImageTopMillimeters, RightGutterCentreXMillimeters + (WeldImageWidthMillimeters / 2d), WeldImageTopMillimeters + WeldImageHeightMillimeters, weld)
                 : Image("WeldImage", 228.47, 12.6, 279.27, 38.0, logo),
 
-            Text("RevisionNumberLabel", 140.41, 0.0, 279.27, 11.73, RevisionCapHeightMillimeters, Enum_LabelAlignment.Left, Revision, colour: s_revisionColour),
+            Text("RevisionNumberLabel", 140.41, 0.0, 279.27, 11.73, RevisionCapHeightMillimeters, Enum_LabelAlignment.Right, Revision, colour: s_revisionColour),
             Text("NormalLabelTagText", 50.01, 8.53, 227.68, 42.08, TitleCapHeightMillimeters, Enum_LabelAlignment.Left, TitleText, bold: true, underline: true, colour: s_titleColour),
 
-            Text("MaterialIDLabel", 5.49, 51.79, 209.05, 62.31, CaptionCapHeightMillimeters, Enum_LabelAlignment.Left, PartIdCaption, underline: true),
-            Text("Part ID", 5.49, 64.03, 209.05, 102.46, ValueCapHeightMillimeters, Enum_LabelAlignment.Left, content.PartId?.Trim() ?? string.Empty, bold: true),
+            Text("MaterialIDLabel", 5.49, 51.79, 209.05, 62.31, CaptionCapHeightMillimeters, Enum_LabelAlignment.Center, PartIdCaption, underline: true),
+            Text("Part ID", 5.49, 64.03, 209.05, 102.46, ValueCapHeightMillimeters, Enum_LabelAlignment.Center, content.PartId?.Trim() ?? string.Empty, bold: true),
 
             // Declared assumption: the design's own value for this bar code is a sample part type, not a
             // field name, so it encodes the part id the caption above it names.
             Barcode("Material Barcode", 216.76, 64.03, 266.45, 102.46, content.PartId?.Trim() ?? string.Empty),
 
-            Text("Quantity/WeightLabel", 5.49, 117.5, 209.05, 128.02, CaptionCapHeightMillimeters, Enum_LabelAlignment.Left, QuantityCaption, underline: true),
-            Text("Quantity", 5.49, 128.73, 209.05, 167.16, ValueCapHeightMillimeters, Enum_LabelAlignment.Left, quantity, bold: true),
+            Text("Quantity/WeightLabel", 5.49, 117.5, 209.05, 128.02, CaptionCapHeightMillimeters, Enum_LabelAlignment.Center, QuantityCaption, underline: true),
+            Text("Quantity", 5.49, 128.73, 209.05, 167.16, ValueCapHeightMillimeters, Enum_LabelAlignment.Center, quantity, bold: true),
             Barcode("Barcode2", 216.16, 128.75, 266.45, 167.18, quantity),
 
             Line("Line2", 0.0, 173.99, 279.4, 174.49),
 
             Text("Left1TextBox", 5.49, 175.34, 138.84, 188.04, FooterCapHeightMillimeters, Enum_LabelAlignment.Left, CreatedOnLine(content)),
             Text("Left2Textbox", 5.49, 188.04, 173.77, 200.74, FooterCapHeightMillimeters, Enum_LabelAlignment.Left, PoNumberLine(content)),
-            Text("Text1", 172.69, 175.34, 272.13, 188.83, CreatedByCapHeightMillimeters, Enum_LabelAlignment.Left, CreatedByCaption, bold: true),
+            Text("Text1", 172.69, 175.34, 272.13, 188.83, CreatedByCapHeightMillimeters, Enum_LabelAlignment.Right, CreatedByCaption, bold: true),
             Text("Right3TextBox", 172.7, 188.82, 272.14, 213.43, OperatorCapHeightMillimeters, Enum_LabelAlignment.Right, content.OperatorEmployeeNumber.ToString(CultureInfo.InvariantCulture), colour: s_operatorColour),
         };
+
+        var packageSummary = content.PackageSummary?.Trim() ?? string.Empty;
+        if (packageSummary.Length > 0)
+        {
+            elements.Add(
+                Text("Left3TextBox", 5.49, 200.74, 173.77, 213.44, FooterCapHeightMillimeters, Enum_LabelAlignment.Left, packageSummary)
+            );
+        }
 
         // A vendor the application does not know prints no line at all, rather than a dangling "Vendor:"
         // with nothing after it.

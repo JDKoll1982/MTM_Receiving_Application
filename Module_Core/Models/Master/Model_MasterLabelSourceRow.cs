@@ -12,6 +12,10 @@ public class Model_MasterLabelSourceRow
     public string SourceRowId { get; set; } = string.Empty;
     public string LoadNumber { get; set; } = string.Empty;
     public decimal WeightQuantity { get; set; }
+    public string PackageTypeName { get; set; } = string.Empty;
+    public int PackagesPerLoad { get; set; }
+    public decimal WeightPerPackage { get; set; }
+    public string UnitOfMeasure { get; set; } = string.Empty;
     public string HeatLotNumber { get; set; } = string.Empty;
     public string InitialLocation { get; set; } = string.Empty;
     public string PoNumber { get; set; } = string.Empty;

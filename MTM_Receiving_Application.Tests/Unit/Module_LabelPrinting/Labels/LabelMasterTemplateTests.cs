@@ -215,6 +215,53 @@ public sealed class LabelMasterTemplateTests
     }
 
     [Fact]
+    public void Create_ShouldCenterThePartAndQuantityBlocksAndRightAlignRevisionAndCreator_WhenTheSampleIsBuilt()
+    {
+        var layout = Layout();
+
+        foreach (var name in (string[])["MaterialIDLabel", "Part ID", "Quantity/WeightLabel", "Quantity"])
+        {
+            TextElement(layout, name)
+                .Style.Alignment.Should()
+                .Be(Enum_LabelAlignment.Center, $"{name} shares the centered part/quantity column");
+        }
+
+        TextElement(layout, "RevisionNumberLabel")
+            .Style.Alignment.Should()
+            .Be(Enum_LabelAlignment.Right, "the QF revision stamp sits at the right edge");
+        TextElement(layout, "Text1")
+            .Style.Alignment.Should()
+            .Be(Enum_LabelAlignment.Right, "Created By: is right justified with the operator number");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintThePackageSummaryUnderThePoNumber_WhenOneIsGiven()
+    {
+        var layout = Label_MasterTemplate.Create(
+            Sample()
+                with
+                {
+                    PackageSummary = "Boxes: 6 (5 @ 60 EA, 1 @ 18 EA)",
+                },
+            s_missingLogoPath
+        );
+
+        var summary = TextElement(layout, "Left3TextBox");
+
+        summary.Text.Should().Be("Boxes: 6 (5 @ 60 EA, 1 @ 18 EA)");
+        summary.Style.Alignment.Should().Be(Enum_LabelAlignment.Left);
+        summary.LeftMillimeters.Should().BeApproximately(5.49, 0.001);
+        summary.TopMillimeters.Should().BeApproximately(200.74, 0.001);
+        summary.BottomMillimeters.Should().BeApproximately(213.44, 0.001);
+    }
+
+    [Fact]
+    public void Create_ShouldNotPrintThePackageSummaryLine_WhenNoSummaryWasGiven()
+    {
+        Layout().Elements.Should().NotContain(element => element.Name == "Left3TextBox");
+    }
+
+    [Fact]
     public void Create_ShouldPrintNoVendorLine_WhenNoVendorIsKnown()
     {
         // A dangling "Vendor:" with nothing after it would be worse than no line, and this application
@@ -331,6 +378,9 @@ public sealed class LabelMasterTemplateTests
         Layout().Elements.Single(element => element.Name == name);
 
     private static string Text(string name) => ((Model_LabelTextElement)Element(name)).Text;
+
+    private static Model_LabelTextElement TextElement(Model_LabelLayout layout, string name) =>
+        (Model_LabelTextElement)layout.Elements.Single(element => element.Name == name);
 
     private static string TextOf(Model_LabelLayout layout, string name) =>
         ((Model_LabelTextElement)layout.Elements.Single(element => element.Name == name)).Text;

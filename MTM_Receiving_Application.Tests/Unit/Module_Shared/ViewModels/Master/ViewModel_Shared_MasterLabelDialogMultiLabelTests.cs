@@ -270,7 +270,11 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
         decimal weight = 48m,
         string partId = "TEST-PART",
         DateOnly? workDate = null,
-        int operatorEmployeeNumber = OperatorEmployeeNumber
+        int operatorEmployeeNumber = OperatorEmployeeNumber,
+        string packageTypeName = "",
+        int packagesPerLoad = 0,
+        decimal weightPerPackage = 0m,
+        string unitOfMeasure = ""
     ) =>
         new()
         {
@@ -278,6 +282,10 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             SourceRowId = $"TEST-{loadNumber}",
             LoadNumber = loadNumber,
             WeightQuantity = weight,
+            PackageTypeName = packageTypeName,
+            PackagesPerLoad = packagesPerLoad,
+            WeightPerPackage = weightPerPackage,
+            UnitOfMeasure = unitOfMeasure,
             HeatLotNumber = $"TEST-LOT-{loadNumber}",
             InitialLocation = "TEST-LOC",
             PoNumber = "TEST-PO",
@@ -286,6 +294,59 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             WorkDate = workDate ?? new DateOnly(2026, 12, 7),
             OperatorEmployeeNumber = operatorEmployeeNumber,
         };
+
+    [Fact]
+    public async Task PrintControl_ShouldPrintPackageSummary_WhenRowsCarryPackageDetails()
+    {
+        var masterLabelData = new Mock<IService_MasterLabelData>();
+        masterLabelData
+            .Setup(service =>
+                service.SaveAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Model_MasterLabel>>())
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(
+                new Model_PrintJobResult
+                {
+                    JobId = "job-test",
+                    Outcome = Enum_PrintJobOutcome.Sent,
+                    PrinterName = "Receiving Printer",
+                    PageCount = 1,
+                }
+            );
+
+        var rows = new[]
+        {
+            CreateRow("1", weight: 300m, packageTypeName: "Boxes", packagesPerLoad: 5, weightPerPackage: 60m, unitOfMeasure: "EA"),
+            CreateRow("2", weight: 18m, packageTypeName: "Boxes", packagesPerLoad: 1, weightPerPackage: 18m, unitOfMeasure: "EA"),
+        };
+        var viewModel = CreateViewModel(
+            masterLabelData: masterLabelData,
+            rows: rows,
+            printPreviewLauncher: launcher
+        );
+        foreach (var row in viewModel.SourceRows)
+        {
+            row.IsSelected = true;
+        }
+
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
+
+        var page = seen.Single().Document.Pages.Should().ContainSingle().Subject;
+        page.Elements
+            .OfType<Model_LabelTextElement>()
+            .Should()
+            .Contain(element =>
+                element.Name == "Left3TextBox"
+                && element.Text == "Boxes: 6 (5 @ 60 EA, 1 @ 18 EA)"
+            );
+    }
 
     [Fact]
     public async Task PrintControl_ShouldReportASend_WhenTheRowsAreSavedAndTheLayoutPrints()

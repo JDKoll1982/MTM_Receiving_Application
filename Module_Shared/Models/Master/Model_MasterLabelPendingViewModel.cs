@@ -40,6 +40,7 @@ public class Model_MasterLabelPendingViewModel
 
         SourceRowCount = rows.Count;
         PieceQuantity = rows.Sum(row => row.WeightQuantity);
+        PackageSummary = Helper_MasterLabelPackageSummary.Build(rows);
         LotNumbersDisplay = string.Join(
             ", ",
             rows.Select(row => Helper_MasterLabelPayload.Clean(row.HeatLotNumber))
@@ -65,6 +66,8 @@ public class Model_MasterLabelPendingViewModel
     public int SourceRowCount { get; }
 
     public decimal PieceQuantity { get; }
+
+    public string PackageSummary { get; }
 
     public string LotNumbersDisplay { get; }
 

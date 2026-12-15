@@ -21,6 +21,11 @@ public sealed record Model_MasterLabelContent
     public string PoNumber { get; init; } = string.Empty;
 
     /// <summary>
+    /// Package breakdown printed under the PO line, or empty when the source rows carry none.
+    /// </summary>
+    public string PackageSummary { get; init; } = string.Empty;
+
+    /// <summary>
     /// The vendor printed under the PO line, or empty when nothing knows it. The master label's own
     /// design takes this from a user-set customer field this application does not collect for a master
     /// label, so an empty value is the normal case rather than an error.
