@@ -81,12 +81,18 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
         document.Should().Contain("Warehouse Location: RECV");
         document.Should().Contain("Skids / Pkgs", "the card names the count it leaves blank");
         document.Should().Contain("@page{size:8.5in 11in", "the sheet reads upright on a clipboard");
+        document
+            .Should()
+            .Contain(
+                "grid-template-columns:repeat(2,minmax(0,1fr))",
+                "the parts are laid out in two columns"
+            );
         document.Split("<div class=\"loc").Should().HaveCount(7, "six lines to write on");
         document.Should().Contain("<div class=\"total\">Total</div>");
     }
 
     [Fact]
-    public void TransactionSheet_ShouldFillOnePagePerFourCards_WhenTheSheetHoldsTwelveParts()
+    public void TransactionSheet_ShouldFillOnePagePerEightCards_WhenTheSheetHoldsTwelveParts()
     {
         var cards = Enumerable.Range(1, 12).Select(_ => ShortPart()).ToList();
 
@@ -100,12 +106,12 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
         document
             .Split("<section class=\"page")
             .Should()
-            .HaveCount(4, "four cards fill a page, so twelve parts take three");
+            .HaveCount(3, "eight cards fill a page, so twelve parts take two");
         document
             .Split("<article class=\"card")
             .Should()
-            .HaveCount(1 + (3 * 4), "every page holds four card slots, empty ones included");
-        document.Should().Contain("Page 3 of 3");
+            .HaveCount(1 + (2 * 8), "every page holds eight card slots, empty ones included");
+        document.Should().Contain("Page 2 of 2");
     }
 
     [Fact]

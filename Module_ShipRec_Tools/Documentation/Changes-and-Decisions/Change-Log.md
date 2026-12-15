@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-14
+- Last Updated: 2026-12-15
 - Quick TOC:
   - Line 21-24: ## 2026-12-11 - Record Days and the lot filter use the shared date row
   - Line 26-39: ## 2026-12-10 - The board's unused block-document builders are retired
@@ -17,6 +17,17 @@
 -->
 
 # Change Log
+
+## 2026-12-15 - Transaction Sheet prints two columns of parts
+
+- **The Material Availability Transaction Sheet now fits eight parts per page.** Part cards are laid
+  out in two columns of four rows instead of one column of four, so the sheet uses the page width and
+  halves the number of sheets needed for a location. Each card keeps its six write-in location/qty
+  rows and total row, with the header strip tightened to fit the half-page width.
+- Files: `Helpers/Helper_Tool_MaterialAvailabilityTransactionSheet.cs`,
+  `docs/MaterialAvailabilityTransactionSheet.md`.
+- Tests: `Helper_Tool_MaterialAvailabilityReportDocumentTests` now pins two-column CSS, eight card
+  slots per page, and two pages for twelve parts.
 
 ## 2026-12-14 - Stock & Supply starts on today's receipt window
 

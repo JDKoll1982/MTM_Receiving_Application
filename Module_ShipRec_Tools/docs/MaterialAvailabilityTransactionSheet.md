@@ -1,6 +1,6 @@
 # Material Availability Transaction Sheet
 
-Last Updated: 2026-12-09
+Last Updated: 2026-12-15
 
 ## What this sheet is
 
@@ -12,46 +12,40 @@ operator can write where material was physically moved to.
 ## Sheet layout
 
 The sheet is **grouped by location**: every part is printed under the location it was found in,
-and a location's data always ends before the next location starts, so each location begins on a
-**new page**. The page subtitle repeats that page's location and the receipt window used for the
-skid count.
+and a location's data always ends before the next location starts. The page subtitle repeats that
+page's location and the receipt window used for the skid count.
 
-Each part occupies one row of the sheet:
+Each part occupies one card, and the cards are printed in **two columns by four rows — eight parts
+per page**:
 
-| Area        | Contents                                                                                                               |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Part card   | **Part Number**, **Description**, and **Quantity** (quantity on hand in the searched location)                         |
-| Skid count  | **Skids / Pkgs** received for that part inside the selected receipt window, on its own small row above the entry table |
-| Entry table | **Qty 1** through **Qty 8** across the top, three blank rows, and a smaller **Total** row underneath                   |
+| Area        | Contents                                                                                                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Part card   | **Part Number**, **Description**, **Quantity** (quantity on hand in the searched location), and **Skids / Pkgs** across the top                                                                      |
+| Entry table | **Location** and **Qty** columns with six blank write-in rows, then a **Total** row underneath                                                                                                        |
 
-- The skid count row replaces the old destination **Location** row, which the page subtitle already
-  carries.
 - The skid count is the number of receiving labels recorded for the part; one label is one skid or
   package.
 - The receipt window comes from the **Date Range** flyout on the board. Leaving both dates empty
   counts the current date only. A single date counts that day. Reversed dates are swapped so the
   range always runs start to finish.
 - When the receipt lookup fails, that row prints `n/a` instead of blocking the sheet.
-- Twenty-four quantity cells per part (eight columns by three rows) are available for handwriting.
-- Three entry rows is the deepest the table can go and still keep five part blocks on one printed
-  page. A fourth row pushed the fifth block onto a new sheet and left the rest of the page blank.
-- The bottom **Total** row is shorter than the quantity rows; its label spans the first seven
-  columns and the last cell collects the summed quantity.
-- Five parts are printed per page so a location's blocks keep fitting one printed page.
+- Eight card slots are always present on a page; unused slots print blank so the remaining cards
+  keep their column and row positions.
+- The card's entry table is two columns — destination location and quantity — so a destination bin
+  has room for handwriting.
+- Cards are ordered by **Part Number** within the page set.
 - The sheet title block repeats the location, and each page shows `Page N of M` across the whole
-  sheet (not per location).
+  sheet.
 
 ## Why it looks like this
 
-- The entry side used to be four separate `Qty / Take To` pairs, which forced the operator to
-  hunt across four blocks for a single move. It is now **one table** per part with a total row.
+- The two-column card grid fits eight parts on one page while keeping each card wide enough for a
+  handwritten destination and quantity.
 - The part card includes the **Description**, so the operator can confirm the material without
   going back to the screen.
-- The **Skids / Pkgs** row tells the operator how many skids or packages of that part arrived in
+- The **Skids / Pkgs** column tells the operator how many skids or packages of that part arrived in
   the receipt window, so the expected move count is known before any quantity is written.
-- Parts with no description on file print `Not available` instead of leaving a blank line.
-- Starting a new page per location keeps each location's handwriting together and stops two
-  locations sharing one page.
+- Parts with no description on file print `—` instead of leaving a blank line.
 
 ## Where the skid count comes from
 
@@ -77,12 +71,12 @@ Each part occupies one row of the sheet:
 
 ## Notes
 
-- Sheet size is Letter portrait with 0.2in margins, which leaves about 10.6in of usable height.
-- A part block never splits across pages; if a block does not fit, it moves whole to the next page.
-- Five part blocks measure roughly 9.3in, so a page has headroom for a wrapped description.
-- Changing the number of quantity columns means editing the `for (var entry = 1; entry <= 8; entry++)`
-  loop in `CreateTransactionSheet` and the expectations in
-  `Service_Tool_MaterialAvailabilityBoardTests`.
+- Sheet size is Letter portrait with 0.30in padding.
+- Cards are laid out with CSS grid: `repeat(2, minmax(0, 1fr))` columns and `repeat(4, minmax(0, 1fr))`
+  rows, with eight card slots per page.
+- Changing the number of write-in rows means editing `WriteInRows` in
+  `Helper_Tool_MaterialAvailabilityTransactionSheet` and the expectations in
+  `Helper_Tool_MaterialAvailabilityReportDocumentTests`.
 - The sheet groups by each card's `SearchLocationId`, falling back to the searched location when a
   card has none (for example after a part-number search).
 

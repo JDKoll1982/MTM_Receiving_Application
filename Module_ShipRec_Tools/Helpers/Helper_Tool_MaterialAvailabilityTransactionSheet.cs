@@ -18,10 +18,9 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Helpers;
 /// rarely does a receipt split.
 /// </summary>
 /// <remarks>
-/// The page is portrait and the card's table is two columns — where it went, then how much — so a
-/// destination bin has room for handwriting. The document is built from the block model, so it carries the
-/// design's words and structure but not its fills, borders or fixed five-cards-per-page pacing; the
-/// renderer flows a card and repeats a table's header when a card crosses a page.
+/// The page is portrait with cards arranged in two columns and four rows, so eight parts print on one
+/// page. Each card's table is two columns — where it went, then how much — so a destination bin has the
+/// full half-page width for handwriting.
 /// </remarks>
 public static class Helper_Tool_MaterialAvailabilityTransactionSheet
 {
@@ -49,8 +48,13 @@ public static class Helper_Tool_MaterialAvailabilityTransactionSheet
     private static string Number(decimal value) =>
         value.ToString("#,##0.##", CultureInfo.InvariantCulture);
 
+    /// <summary>Cards are laid out two across and four down on each page.</summary>
+    private const int CardsPerRow = 2;
+
+    private const int RowsPerPage = 4;
+
     /// <summary>How many cards the design fits on one page.</summary>
-    private const int CardsPerPage = 4;
+    private const int CardsPerPage = CardsPerRow * RowsPerPage;
 
     /// <summary>
     /// Builds the sheet as one document whose pages break where the cards end, so the browser prints it
@@ -175,30 +179,31 @@ public static class Helper_Tool_MaterialAvailabilityTransactionSheet
         + ".scope{margin:2pt 0 0;flex:0 0 auto;text-align:center;font-size:8.6pt;color:#3C4F5C}"
         + ".pipe{margin:0 8pt;color:#9AAAB8}"
         + ".rule{margin:8pt 0 9pt;flex:0 0 auto;border-bottom:2pt solid #0B6157}"
-        + ".cards{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:7pt}"
-        + ".card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden;"
-        + "border:1.25pt solid #263642;border-left:3.5pt solid #0B6157;border-radius:5pt;background:#fff}"
+        + ".cards{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));"
+        + "grid-template-rows:repeat(4,minmax(0,1fr));gap:6pt}"
+        + ".card{min-height:0;display:flex;flex-direction:column;overflow:hidden;"
+        + "border:1.25pt solid #263642;border-left:2.5pt solid #0B6157;border-radius:5pt;background:#fff}"
         + ".card.pad{border-color:transparent;background:transparent}"
-        + ".strip{flex:0 0 auto;display:grid;grid-template-columns:1.38in 1fr 0.95in 0.85in;"
-        + "gap:10pt;align-items:end;padding:4.5pt 9pt 5pt;background:#F2F6F6;"
+        + ".strip{flex:0 0 auto;display:grid;grid-template-columns:1.10in minmax(0,1fr) 0.55in 0.55in;"
+        + "gap:4pt;align-items:end;padding:2.5pt 5pt 3pt;background:#F2F6F6;"
         + "border-bottom:1.25pt solid #263642}"
-        + ".strip div{display:flex;flex-direction:column;gap:1pt}"
+        + ".strip div{display:flex;flex-direction:column;gap:1pt;min-width:0}"
         + ".strip .number{text-align:right}"
-        + ".label{font-size:6.4pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#4F6470}"
-        + ".value{font-size:8.7pt;font-weight:600;color:#1C2A35;white-space:nowrap;overflow:hidden;"
+        + ".label{font-size:6pt;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#4F6470}"
+        + ".value{font-size:8pt;font-weight:600;color:#1C2A35;white-space:nowrap;overflow:hidden;"
         + "text-overflow:ellipsis}"
-        + ".value.mono{font-family:Consolas,'Cascadia Mono',monospace;font-size:10.8pt;font-weight:700;color:#0B4F47}"
-        + ".strip .number .value{font-size:10pt;font-weight:700;font-variant-numeric:tabular-nums;color:#102027}"
-        + ".grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 35%;"
-        + "grid-template-rows:13pt repeat(6,1fr) 18pt}"
-        + ".grid>div{display:flex;align-items:center;padding:0 9pt;border-bottom:1pt solid #7C8F9C;"
-        + "font-size:9pt;font-variant-numeric:tabular-nums}"
-        + ".grid>div.head{font-size:7.2pt;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;"
+        + ".value.mono{font-family:Consolas,'Cascadia Mono',monospace;font-size:9.2pt;font-weight:700;color:#0B4F47}"
+        + ".strip .number .value{font-size:8.8pt;font-weight:700;font-variant-numeric:tabular-nums;color:#102027}"
+        + ".grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 30%;"
+        + "grid-template-rows:11pt repeat(6,1fr) 15pt}"
+        + ".grid>div{display:flex;align-items:center;padding:0 5pt;border-bottom:1pt solid #7C8F9C;"
+        + "font-size:8pt;font-variant-numeric:tabular-nums}"
+        + ".grid>div.head{font-size:6.8pt;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;"
         + "color:#3C4F5C;background:#F9FBFB;border-bottom:1.25pt solid #4F6470}"
         + ".grid>div.qty{justify-content:flex-end;border-left:1pt solid #7C8F9C}"
         + ".grid>div.alt{background:#FCFDFE}"
         + ".grid>div.total{border-bottom:none;border-top:1.4pt solid #40525F;background:#F6F9F9;"
-        + "justify-content:flex-end;font-size:7.5pt;font-weight:700;text-transform:uppercase;"
+        + "justify-content:flex-end;font-size:7pt;font-weight:700;text-transform:uppercase;"
         + "letter-spacing:0.05em;color:#354754}"
         + ".grid>div.totalbox{border-bottom:none;border-top:1.4pt solid #40525F;background:#fff;"
         + "border-left:1pt solid #7C8F9C}"
