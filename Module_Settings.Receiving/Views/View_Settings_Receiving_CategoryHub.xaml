@@ -1,46 +1,43 @@
-﻿<Page
+<Page
     x:Class="MTM_Receiving_Application.Module_Settings.Receiving.Views.View_Settings_Receiving_CategoryHub"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:viewmodels="using:MTM_Receiving_Application.Module_Settings.Receiving.ViewModels">
-    <Grid Padding="24" RowSpacing="24">
+    <Grid Padding="{StaticResource PaddingCard}" RowSpacing="{StaticResource SpacingSection}">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <Grid
             Grid.Row="0"
-            HorizontalAlignment="Stretch"
-            VerticalAlignment="Stretch"
-            ColumnSpacing="16"
-            RowSpacing="16">
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            ColumnSpacing="{StaticResource SpacingRoomy}"
+            RowSpacing="{StaticResource SpacingRoomy}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <Button
                 Grid.Row="0"
                 Grid.Column="0"
-                Width="320"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Entry Defaults"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -62,18 +59,16 @@
             <Button
                 Grid.Row="0"
                 Grid.Column="1"
-                Width="320"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Validation Rules"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -95,18 +90,16 @@
             <Button
                 Grid.Row="0"
                 Grid.Column="2"
-                Width="320"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Part Formatting"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -125,22 +118,19 @@
                 </StackPanel>
             </Button>
 
-
             <Button
-                Grid.Row="1"
-                Grid.Column="0"
-                Width="320"
+                Grid.Row="0"
+                Grid.Column="3"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Workflow Defaults"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -161,19 +151,17 @@
 
             <Button
                 Grid.Row="1"
-                Grid.Column="1"
-                Width="320"
+                Grid.Column="0"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Keyboard Shortcuts"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -194,19 +182,17 @@
 
             <Button
                 Grid.Row="1"
-                Grid.Column="2"
-                Width="320"
+                Grid.Column="1"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Custom Vendor Variables"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -222,24 +208,22 @@
                         Text="Set Vendor Variables allowing for special input in the Heat/Lot screen."
                         TextAlignment="Center"
                         TextWrapping="Wrap" />
-                </StackPanel>                
+                </StackPanel>
             </Button>
 
             <Button
-                Grid.Row="2"
-                Grid.Column="1"
-                Width="320"
+                Grid.Row="1"
+                Grid.Column="2"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Welded Part Numbers"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
@@ -259,20 +243,18 @@
             </Button>
 
             <Button
-                Grid.Row="2"
-                Grid.Column="0"
-                Width="320"
+                Grid.Row="1"
+                Grid.Column="3"
+                Width="280"
                 Height="180"
-                Padding="24"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                Padding="{StaticResource PaddingCard}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 Click="OnStepClicked"
                 Tag="Label Files"
                 CornerRadius="8">
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
                     <FontIcon
                         FontSize="{StaticResource FontSizeIcon}"
                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
