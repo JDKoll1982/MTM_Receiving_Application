@@ -273,6 +273,26 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
+    public async Task PrintSavedLabelsSlot_ShouldUseActiveLabelDataOnly_WhenTheWorkflowIsLocked()
+    {
+        var page = await CreatePageAsync(
+            Enum_DunnageWorkflowStep.PartSelection,
+            workflow =>
+            {
+                workflow.Setup(service => service.HasActiveLabelDataAsync()).ReturnsAsync(true);
+                workflow.SetupGet(service => service.IsNavigationLocked).Returns(true);
+            }
+        );
+
+        page.ShellActions.PrintSavedLabels.IsEnabled.Should().BeTrue(
+            "Print Saved Labels uses the same active-label-data gate as Receiving"
+        );
+        page.ShellActions.ClearLabelData.IsEnabled.Should().BeFalse(
+            "Clear All Labels keeps its navigation-lock guard"
+        );
+    }
+
+    [Fact]
     public async Task HelpSlot_ShouldOpenHelpForTheCurrentStep_WhenInvoked()
     {
         var help = new Mock<IService_Help>();

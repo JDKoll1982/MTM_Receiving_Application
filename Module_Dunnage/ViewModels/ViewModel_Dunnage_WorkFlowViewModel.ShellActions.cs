@@ -589,7 +589,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
             ),
             PrintSavedLabels = CreateSlot(
                 isVisible: true,
-                isEnabled: CanClearLabelData && CanAct,
+                isEnabled: CanClearLabelData,
                 "Print Saved Labels",
                 "Print labels already saved on the label data table",
                 PrintSavedLabelsCommand
