@@ -8,7 +8,7 @@ namespace MTM_Receiving_Application.Module_Reconciliation.Models;
 /// The view binds its header to <see cref="Key"/> and folds the group shut through
 /// <see cref="ToggleCommand"/>.
 /// </summary>
-public sealed class Model_ReconciliationFindingGroup
+public sealed partial class Model_ReconciliationFindingGroup
     : ObservableCollection<Model_ReconciliationFinding>
 {
     /// <summary>Creates a group with its header text and its folded state.</summary>

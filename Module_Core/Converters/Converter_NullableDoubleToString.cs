@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Data;
 
 namespace MTM_Receiving_Application.Module_Core.Converters;
 
-public class Converter_NullableDoubleToString : IValueConverter
+public partial class Converter_NullableDoubleToString : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

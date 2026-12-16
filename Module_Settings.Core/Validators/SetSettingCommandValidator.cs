@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Settings.Core.Validators;
 /// <summary>
 /// Validates SetSettingCommand requests.
 /// </summary>
-public class SetSettingCommandValidator : AbstractValidator<SetSettingCommand>
+public partial class SetSettingCommandValidator : AbstractValidator<SetSettingCommand>
 {
     public SetSettingCommandValidator()
     {

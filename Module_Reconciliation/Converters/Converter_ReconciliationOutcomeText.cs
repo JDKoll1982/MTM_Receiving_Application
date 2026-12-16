@@ -8,7 +8,7 @@ namespace MTM_Receiving_Application.Module_Reconciliation.Converters;
 /// Turns a finding outcome into the exact display string the spec pins. This pair
 /// of converters is the only place those strings exist (FR-032, FR-050).
 /// </summary>
-public sealed class Converter_ReconciliationOutcomeText : IValueConverter
+public sealed partial class Converter_ReconciliationOutcomeText : IValueConverter
 {
     /// <inheritdoc />
     public object Convert(object value, Type targetType, object parameter, string language) =>

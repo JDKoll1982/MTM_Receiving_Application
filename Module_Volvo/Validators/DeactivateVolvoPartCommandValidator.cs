@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Volvo.Validators;
 /// <summary>
 /// Validator for DeactivateVolvoPartCommand.
 /// </summary>
-public class DeactivateVolvoPartCommandValidator : AbstractValidator<DeactivateVolvoPartCommand>
+public partial class DeactivateVolvoPartCommandValidator : AbstractValidator<DeactivateVolvoPartCommand>
 {
     public DeactivateVolvoPartCommandValidator()
     {

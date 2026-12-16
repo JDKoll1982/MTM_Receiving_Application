@@ -7,7 +7,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// Converts between <see cref="decimal"/> and <see cref="double"/> for binding
 /// <c>decimal</c> model properties to WinUI <c>NumberBox.Value</c> (which is <c>double</c>).
 /// </summary>
-public class Converter_DecimalToDouble : IValueConverter
+public partial class Converter_DecimalToDouble : IValueConverter
 {
     /// <inheritdoc/>
     public object Convert(object? value, Type targetType, object? parameter, string language)

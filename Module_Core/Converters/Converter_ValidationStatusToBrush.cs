@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// Converts a nullable validation status into a status brush: true = green (ready),
 /// false = red (needs attention), null = gray (not yet validated).
 /// </summary>
-public class Converter_ValidationStatusToBrush : IValueConverter
+public partial class Converter_ValidationStatusToBrush : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

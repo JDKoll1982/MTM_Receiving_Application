@@ -7,7 +7,7 @@ namespace MTM_Receiving_Application.Module_Volvo.Validators;
 /// <summary>
 /// Validator for SavePendingShipmentCommand.
 /// </summary>
-public class SavePendingShipmentCommandValidator : AbstractValidator<SavePendingShipmentCommand>
+public partial class SavePendingShipmentCommandValidator : AbstractValidator<SavePendingShipmentCommand>
 {
     public SavePendingShipmentCommandValidator()
     {

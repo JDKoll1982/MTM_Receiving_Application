@@ -13,7 +13,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// A <c>NumberBox</c> cannot do this: it only commits <c>Value</c> when the user presses Enter,
 /// clicks a spin button, or leaves the control.
 /// </remarks>
-public class Converter_IntToBlankText : IValueConverter
+public partial class Converter_IntToBlankText : IValueConverter
 {
     /// <summary>
     /// Maps a stored count to box text, using an empty string for the blank sentinel and for any

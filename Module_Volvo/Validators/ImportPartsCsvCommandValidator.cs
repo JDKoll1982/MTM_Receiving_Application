@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Volvo.Validators;
 /// <summary>
 /// Validates ImportPartsCommand before the handler runs.
 /// </summary>
-public class ImportPartsCommandValidator : AbstractValidator<ImportPartsCommand>
+public partial class ImportPartsCommandValidator : AbstractValidator<ImportPartsCommand>
 {
     public ImportPartsCommandValidator()
     {

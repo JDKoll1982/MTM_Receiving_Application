@@ -10,7 +10,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// status-dot brush used on the Delivery Schedule grid. Mirrors the legend:
 /// Closed = red, Late = dark red, Partial = yellow, On Time/Open = green.
 /// </summary>
-public class Converter_DeliveryStatusToBrush : IValueConverter
+public partial class Converter_DeliveryStatusToBrush : IValueConverter
 {
     private static readonly SolidColorBrush s_closedBrush = new(
         Color.FromArgb(255, 13, 110, 253)

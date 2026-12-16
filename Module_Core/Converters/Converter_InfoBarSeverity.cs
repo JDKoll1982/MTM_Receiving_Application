@@ -4,7 +4,7 @@ using CoreInfoBarSeverity = MTM_Receiving_Application.Module_Core.Models.Enums.I
 using WinInfoBarSeverity = Microsoft.UI.Xaml.Controls.InfoBarSeverity;
 
 namespace MTM_Receiving_Application.Module_Core.Converters;
-public class Converter_InfoBarSeverity : IValueConverter
+public partial class Converter_InfoBarSeverity : IValueConverter
 {
     /// <summary>
     /// Converts the core InfoBar severity to the WinUI InfoBar severity.

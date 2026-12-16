@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// Returns red brush for restricted parts (MMFSR, MMCSR), transparent/default otherwise.
 /// Used in WinUI 3 DataGrid RowStyle for conditional row highlighting.
 /// </summary>
-public class Converter_PartIDToQualityHoldBrush : IValueConverter
+public partial class Converter_PartIDToQualityHoldBrush : IValueConverter
 {
     private static readonly SolidColorBrush s_lightRedBrush = new(
         Windows.UI.Color.FromArgb(255, 255, 230, 230)

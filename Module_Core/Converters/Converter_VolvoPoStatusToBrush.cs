@@ -5,7 +5,7 @@ using Windows.UI;
 
 namespace MTM_Receiving_Application.Module_Core.Converters;
 
-public class Converter_VolvoPoStatusToBrush : IValueConverter
+public partial class Converter_VolvoPoStatusToBrush : IValueConverter
 {
     private static readonly SolidColorBrush s_pendingBrush = new(Color.FromArgb(255, 254, 249, 195));
     private static readonly SolidColorBrush s_receivedBrush = new(Color.FromArgb(255, 220, 252, 231));

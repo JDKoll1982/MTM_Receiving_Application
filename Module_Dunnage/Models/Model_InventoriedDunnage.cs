@@ -5,7 +5,7 @@ using System.Runtime.CompilerServices;
 
 namespace MTM_Receiving_Application.Module_Dunnage.Models;
 
-public class Model_InventoriedDunnage : INotifyPropertyChanged
+public partial class Model_InventoriedDunnage : INotifyPropertyChanged
 {
     private int _id;
     private string _partId = string.Empty;

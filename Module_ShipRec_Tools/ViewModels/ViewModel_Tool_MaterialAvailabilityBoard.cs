@@ -986,7 +986,7 @@ public partial class ViewModel_Tool_MaterialAvailabilityBoard : ViewModel_Shared
         ShowStatus(message ?? string.Empty, severity);
     }
 
-    private sealed class NullNotificationServiceShim : IService_Notification
+    private sealed partial class NullNotificationServiceShim : IService_Notification
     {
         public string StatusMessage => string.Empty;
 

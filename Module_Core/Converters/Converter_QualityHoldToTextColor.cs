@@ -10,7 +10,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// quality hold, otherwise the theme's own text colour so the part id stays readable in
 /// the dark theme.
 /// </summary>
-public class Converter_QualityHoldToTextColor : IValueConverter
+public partial class Converter_QualityHoldToTextColor : IValueConverter
 {
     private static readonly SolidColorBrush s_redTextBrush = new(Microsoft.UI.Colors.Red);
 

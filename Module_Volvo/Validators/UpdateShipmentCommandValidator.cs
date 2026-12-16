@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Volvo.Validators;
 /// <summary>
 /// Validator for UpdateShipmentCommand.
 /// </summary>
-public class UpdateShipmentCommandValidator : AbstractValidator<UpdateShipmentCommand>
+public partial class UpdateShipmentCommandValidator : AbstractValidator<UpdateShipmentCommand>
 {
     public UpdateShipmentCommandValidator()
     {

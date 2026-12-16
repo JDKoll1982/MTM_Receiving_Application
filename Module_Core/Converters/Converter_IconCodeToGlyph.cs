@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// <summary>
 /// Converts an icon code (like &#xE7B8; or E7B8) to a glyph character.
 /// </summary>
-public class Converter_IconCodeToGlyph : IValueConverter
+public partial class Converter_IconCodeToGlyph : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

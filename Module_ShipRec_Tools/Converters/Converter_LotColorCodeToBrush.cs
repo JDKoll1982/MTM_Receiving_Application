@@ -12,7 +12,7 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Converters;
 /// was chosen from, so a code the palette no longer offers still renders as a visible swatch instead
 /// of an empty cell.
 /// </summary>
-public class Converter_LotColorCodeToBrush : IValueConverter
+public partial class Converter_LotColorCodeToBrush : IValueConverter
 {
     private static readonly SolidColorBrush s_unknownColorBrush = new(
         Color.FromArgb(255, 128, 134, 139)

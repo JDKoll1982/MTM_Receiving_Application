@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// <summary>
 /// Converts a boolean value to its inverse
 /// </summary>
-public class Converter_InverseBool : IValueConverter
+public partial class Converter_InverseBool : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

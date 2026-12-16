@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace MTM_Receiving_Application.Module_Dunnage.Models;
 
-public class Model_DunnageSession : ObservableObject
+public partial class Model_DunnageSession : ObservableObject
 {
     private int _selectedTypeId;
     private string _selectedTypeName = string.Empty;

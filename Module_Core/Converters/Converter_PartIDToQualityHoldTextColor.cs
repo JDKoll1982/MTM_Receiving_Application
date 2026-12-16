@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// so an unrestricted part stays readable in the dark theme.
 /// Used in WinUI 3 DataGrid for conditional text color in restricted rows.
 /// </summary>
-public class Converter_PartIDToQualityHoldTextColor : IValueConverter
+public partial class Converter_PartIDToQualityHoldTextColor : IValueConverter
 {
     private static readonly SolidColorBrush s_redTextBrush = new(Microsoft.UI.Colors.Red);
 

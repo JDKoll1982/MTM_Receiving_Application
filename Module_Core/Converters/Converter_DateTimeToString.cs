@@ -7,7 +7,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// Accepts an optional format string via <c>ConverterParameter</c> (default: "MM/dd/yyyy").
 /// Returns an empty string for null or <see cref="DateTime.MinValue"/>.
 /// </summary>
-public class Converter_DateTimeToString : IValueConverter
+public partial class Converter_DateTimeToString : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

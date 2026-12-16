@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// <summary>
 /// Converts between int and string for two-way binding in TextBox controls
 /// </summary>
-public class Converter_IntToString : IValueConverter
+public partial class Converter_IntToString : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

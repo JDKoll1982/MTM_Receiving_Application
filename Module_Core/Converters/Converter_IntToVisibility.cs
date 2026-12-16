@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// - If ConverterParameter is "Inverse", shows when value == 0
 /// - If no parameter, shows when value > 0
 /// </summary>
-public class Converter_IntToVisibility : IValueConverter
+public partial class Converter_IntToVisibility : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

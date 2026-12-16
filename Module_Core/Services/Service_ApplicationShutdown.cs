@@ -7,7 +7,7 @@ namespace MTM_Receiving_Application.Module_Core.Services;
 /// <summary>
 /// Tracks application shutdown requests and provides a shared cancellation token.
 /// </summary>
-public sealed class Service_ApplicationShutdown : IService_ApplicationShutdown, IDisposable
+public sealed partial class Service_ApplicationShutdown : IService_ApplicationShutdown, IDisposable
 {
     private readonly CancellationTokenSource _shutdownCts = new();
     private readonly object _syncRoot = new();

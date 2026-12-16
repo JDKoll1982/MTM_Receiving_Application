@@ -4,7 +4,7 @@ using Windows.UI;
 
 namespace MTM_Receiving_Application.Module_Core.Converters;
 
-public class Converter_VolvoDiscrepancyBorderBrush : IValueConverter
+public partial class Converter_VolvoDiscrepancyBorderBrush : IValueConverter
 {
     private static readonly SolidColorBrush s_defaultBorderBrush = new(
         Color.FromArgb(255, 148, 163, 184)

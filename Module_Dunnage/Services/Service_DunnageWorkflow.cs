@@ -15,7 +15,7 @@ using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 
 namespace MTM_Receiving_Application.Module_Dunnage.Services;
-public class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
+public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDisposable
 {
     private readonly IService_MySQL_Dunnage _dunnageService;
     private readonly IService_UserSessionManager _sessionManager;

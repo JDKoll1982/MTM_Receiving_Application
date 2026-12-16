@@ -9,7 +9,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// <summary>
 /// Converts a boolean value into one of two named colors provided as "TrueColor|FalseColor".
 /// </summary>
-public class Converter_BoolToColor : IValueConverter
+public partial class Converter_BoolToColor : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

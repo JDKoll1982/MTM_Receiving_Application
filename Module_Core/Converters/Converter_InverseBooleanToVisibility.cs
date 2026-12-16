@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Data;
 
 namespace MTM_Receiving_Application.Module_Core.Converters;
 
-public class Converter_InverseBooleanToVisibility : IValueConverter
+public partial class Converter_InverseBooleanToVisibility : IValueConverter
 {
     public object Convert(object value, System.Type targetType, object parameter, string language)
     {

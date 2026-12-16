@@ -7,7 +7,7 @@ using MTM_Receiving_Application.Module_Dunnage.Helpers;
 
 namespace MTM_Receiving_Application.Module_Dunnage.Models;
 
-public class Model_DunnagePart : INotifyPropertyChanged
+public partial class Model_DunnagePart : INotifyPropertyChanged
 {
     /// <summary>
     /// Card thumbnails decode straight to this width. Decoding the stored photo at full resolution

@@ -5,7 +5,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// <summary>
 /// Converts decimal values to integer (whole number) for display, removing decimal places.
 /// </summary>
-public class Converter_DecimalToInt : IValueConverter
+public partial class Converter_DecimalToInt : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

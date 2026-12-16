@@ -11,7 +11,7 @@ namespace MTM_Receiving_Application.Module_Reconciliation.Converters;
 /// outcome is conveyed in the grid; there is no status column (FR-050).
 /// The tints are translucent so they read on both the light and the dark theme.
 /// </summary>
-public sealed class Converter_ReconciliationOutcomeBrush : IValueConverter
+public sealed partial class Converter_ReconciliationOutcomeBrush : IValueConverter
 {
     /// <inheritdoc />
     public object Convert(object value, Type targetType, object parameter, string language)

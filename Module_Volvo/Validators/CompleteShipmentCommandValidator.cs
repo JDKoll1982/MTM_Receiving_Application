@@ -10,7 +10,7 @@ namespace MTM_Receiving_Application.Module_Volvo.Validators;
 /// <summary>
 /// Validator for CompleteShipmentCommand.
 /// </summary>
-public class CompleteShipmentCommandValidator : AbstractValidator<CompleteShipmentCommand>
+public partial class CompleteShipmentCommandValidator : AbstractValidator<CompleteShipmentCommand>
 {
     private readonly Dao_VolvoShipment _shipmentDao;
 

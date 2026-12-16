@@ -2,7 +2,7 @@
 using Microsoft.UI.Xaml.Data;
 
 namespace MTM_Receiving_Application.Module_Core.Converters;
-public class Converter_StringFormat : IValueConverter
+public partial class Converter_StringFormat : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

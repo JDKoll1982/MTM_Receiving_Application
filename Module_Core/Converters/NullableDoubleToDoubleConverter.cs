@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Core.Converters;
 /// <summary>
 /// Converts between double? and double for NumberBox bindings
 /// </summary>
-public class NullableDoubleToDoubleConverter : IValueConverter
+public partial class NullableDoubleToDoubleConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, string language)
     {

@@ -20,7 +20,7 @@ namespace MTM_Receiving_Application.Module_Core.Helpers.UI;
 /// Only the last release switches the owner back on.
 /// </para>
 /// </remarks>
-public sealed class Helper_ModalOwnerLock : IDisposable
+public sealed partial class Helper_ModalOwnerLock : IDisposable
 {
     private static readonly Dictionary<IntPtr, int> s_holds = [];
 
