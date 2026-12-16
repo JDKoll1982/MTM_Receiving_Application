@@ -14,10 +14,13 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Volvo.Views;
 public sealed class View_Volvo_ShipmentEntryContractTests
 {
     [Fact]
-    public void ShipmentEntryView_ShouldShowTheMasterAndLabelActions_WhenTheActionRowIsRead()
+    public void ShipmentEntryView_ShouldShowTheMasterAndLabelActions_InAPrintFlyout_WhenTheActionRowIsRead()
     {
         var markup = File.ReadAllText(ViewPath());
 
+        markup.Should().Contain("<DropDownButton");
+        markup.Should().Contain("Text=\"Print\"");
+        markup.Should().Contain("<MenuFlyout>");
         markup.Should().Contain("Print Master Volvo Label(s)");
         markup.Should().Contain("Print Volvo Label(s)");
         markup.Should().Contain("OpenMasterLabelDialogCommand");
@@ -29,8 +32,6 @@ public sealed class View_Volvo_ShipmentEntryContractTests
     {
         var markup = File.ReadAllText(ViewPath());
 
-        markup.Should().NotContain("DropDownButton");
-        markup.Should().NotContain("MenuFlyout");
         markup.Should().NotContain("OpenVolvoLabelFileCommand");
         markup.Should().NotContain("Print Saved Volvo Label(s)");
         markup.Should().NotContain("PrintSavedLabelsCommand");

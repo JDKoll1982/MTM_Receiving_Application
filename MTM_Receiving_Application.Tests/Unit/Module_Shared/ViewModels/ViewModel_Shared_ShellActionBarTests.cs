@@ -188,6 +188,60 @@ public sealed class ViewModel_Shared_ShellActionBarTests
         bar.PrintSavedLabels.IsVisible.Should().BeFalse();
     }
 
+    [Fact]
+    public void Attach_ShouldShowAndEnableThePrintMenu_WhenAnyVisiblePrintSlotIsEnabled()
+    {
+        var bar = new ViewModel_Shared_ShellActionBar();
+
+        bar.Attach(
+            new ProviderStub(
+                new Model_ShellActionBarState
+                {
+                    IsVisible = true,
+                    PrintBlankLabel = new Model_ShellActionSlot
+                    {
+                        IsVisible = true,
+                        IsEnabled = true,
+                        Label = "Print Blank Label",
+                    },
+                    PrintSavedLabels = new Model_ShellActionSlot
+                    {
+                        IsVisible = true,
+                        IsEnabled = false,
+                        Label = "Print Saved Labels",
+                    },
+                }
+            )
+        );
+
+        bar.IsPrintMenuVisible.Should().BeTrue();
+        bar.IsPrintMenuEnabled.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Attach_ShouldDisableThePrintMenu_WhenEveryVisiblePrintSlotIsDisabled()
+    {
+        var bar = new ViewModel_Shared_ShellActionBar();
+
+        bar.Attach(
+            new ProviderStub(
+                new Model_ShellActionBarState
+                {
+                    IsVisible = true,
+                    MasterLabel = new Model_ShellActionSlot
+                    {
+                        IsVisible = true,
+                        IsEnabled = false,
+                        Label = "Print Master Label",
+                    },
+                }
+            )
+        );
+
+        bar.IsPrintMenuVisible.Should().BeTrue();
+        bar.IsPrintMenuEnabled.Should().BeFalse();
+    }
+
     private static Model_ShellActionBarState CreateReceivingSnapshot() =>
         new()
         {

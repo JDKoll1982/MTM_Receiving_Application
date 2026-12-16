@@ -51,13 +51,29 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
     public partial Model_ShellActionSlot Next { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPrintMenuVisible))]
+    [NotifyPropertyChangedFor(nameof(IsPrintMenuEnabled))]
     public partial Model_ShellActionSlot MasterLabel { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPrintMenuVisible))]
+    [NotifyPropertyChangedFor(nameof(IsPrintMenuEnabled))]
     public partial Model_ShellActionSlot PrintSavedLabels { get; set; } = Model_ShellActionSlot.Hidden;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPrintMenuVisible))]
+    [NotifyPropertyChangedFor(nameof(IsPrintMenuEnabled))]
     public partial Model_ShellActionSlot PrintBlankLabel { get; set; } = Model_ShellActionSlot.Hidden;
+
+    /// <summary>True when at least one print action is visible, so the Print flyout is shown.</summary>
+    public bool IsPrintMenuVisible =>
+        PrintBlankLabel.IsVisible || PrintSavedLabels.IsVisible || MasterLabel.IsVisible;
+
+    /// <summary>True when at least one visible print action can run.</summary>
+    public bool IsPrintMenuEnabled =>
+        (PrintBlankLabel.IsVisible && PrintBlankLabel.IsEnabled)
+        || (PrintSavedLabels.IsVisible && PrintSavedLabels.IsEnabled)
+        || (MasterLabel.IsVisible && MasterLabel.IsEnabled);
 
     [ObservableProperty]
     public partial Model_ShellActionSlot ClearLabelData { get; set; } = Model_ShellActionSlot.Hidden;

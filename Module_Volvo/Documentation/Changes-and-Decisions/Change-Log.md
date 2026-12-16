@@ -2,9 +2,11 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-15
+- Last Updated: 2026-12-16
 - Quick TOC:
-  - Line 21-33: ## 2026-12-14 - Add Part dialog follows the shipment mock-up
+  - Line 19-23: ## 2026-12-16 - Volvo footer print actions move into a Print menu
+  - Line 25-37: ## 2026-12-15 - Clear Label Data previews the Volvo rows it will archive
+  - Line 39-51: ## 2026-12-14 - Add Part dialog follows the shipment mock-up
   - Line 35-37: ## 2026-12-11 - Shipment history filters by the shared date flyout
   - Line 25-35: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
   - Line 37-46: ## 2026-12-10 - Print Label prints the application's own Volvo tag
@@ -18,6 +20,12 @@
 -->
 
 # Change Log
+
+## 2026-12-16 - Volvo footer print actions move into a Print menu
+
+- **The two Volvo print actions now share one Print flyout.** The shipment footer shows a single Print menu containing `Print Volvo Label(s)` and `Print Master Volvo Label(s)`.
+- Files: `Views/View_Volvo_ShipmentEntry.xaml`.
+- Tests: `View_Volvo_ShipmentEntryContractTests`.
 
 ## 2026-12-15 - Clear Label Data previews the Volvo rows it will archive
 
