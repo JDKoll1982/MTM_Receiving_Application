@@ -17,6 +17,50 @@
 
 # Change Log
 
+## 2026-12-16 - Clear Label Data preview shows when each row was entered
+
+- **Each queued row now reads "user - date - time - age".** The preview uses the row's created timestamp (falling back to its received timestamp when missing), formats it as `12/16/2026 - 09:15 A.M.`, and adds the relative age such as `4.75 hours ago`.
+- Files: `Helpers/Helper_DunnageClearLabelData.cs`.
+- Tests: `Helper_DunnageClearLabelDataTests`.
+
+## 2026-12-16 - Type sort counts the active label queue with history
+
+- **Times Used and Last Used include labels saved but not yet cleared.** The type selection sort metrics now combine archived history with the active label queue, counting each load once by its load UUID so reprints are not double-counted. A type used today now sorts ahead of older history while its rows still sit in the queue.
+- Files: `ViewModels/ViewModel_Dunnage_TypeSelectionViewModel.cs`.
+- Tests: `ViewModel_Dunnage_TypeSelectionViewModelTests`.
+
+## 2026-12-16 - Part selection cards stay square and resize with the page
+
+- **Select Part cards are square and auto-sized.** The guided dunnage part cards take the largest 1:1 size that fits about four across and the space left above the Part Details card, accounting for the horizontal scroll bar, so the Select Part and Part Details cards fit without a vertical scroll bar. The row keeps its horizontal scroll bar for any parts beyond the visible cards.
+- Files: `Views/View_Dunnage_PartSelectionView.xaml`, `Views/View_Dunnage_PartSelectionView.xaml.cs`.
+
+## 2026-12-16 - Card images enlarge through the waitlist picture control
+
+- **Shift+click on a dunnage card now opens the picture's own popup, as the waitlist does.** The type, part-selection and image-search cards use the shared `Control_Shared_ClickToEnlargeImage`; the popup lives with the picture, is sized to the page, and closes on the backdrop, the top-right X, Esc, or when the card unloads. This replaces the window-wide overlay helper whose Shift+click stopped responding after several uses.
+- Files: `Module_Shared/Views/Controls/Control_Shared_ClickToEnlargeImage.xaml`, `Control_Shared_ClickToEnlargeImage.xaml.cs`, `Control_Shared_ClickToEnlargeImageViewer.cs`, `Views/View_Dunnage_TypeSelectionView.xaml`, `Views/View_Dunnage_TypeSelectionView.xaml.cs`, `Views/View_Dunnage_PartSelectionView.xaml`, `Views/View_Dunnage_PartSelectionView.xaml.cs`, `Views/View_Dunnage_Dialog_ImagePartSearch.xaml`, `Views/View_Dunnage_Dialog_ImagePartSearch.xaml.cs`.
+
+## 2026-12-16 - Search by Image falls back to the dunnage category picture
+
+- **Parts without their own picture now draw their category's picture in Search by Image.** With Show all active the card uses the part's own image when it exists and its dunnage type's image otherwise, matching the part cards elsewhere. The Shift+click lightbox resolves the same fallback.
+- Files: `Views/View_Dunnage_Dialog_ImagePartSearch.xaml`.
+
+## 2026-12-16 - Search by Image shows four by two square cards without scrolling
+
+- **Search by Image pages eight cards at a time.** The grid now fits four columns by two rows of 1:1 cards into the available space, centred with no scroll bar; the pager moves between pages instead.
+- **Shift+click opens a card's image in the waitlist-style lightbox.**
+- Files: `Views/View_Dunnage_Dialog_ImagePartSearch.xaml`, `Views/View_Dunnage_Dialog_ImagePartSearch.xaml.cs`, `ViewModels/ViewModel_Dunnage_ImagePartSearchDialog.cs`.
+
+## 2026-12-16 - Dunnage card images enlarge on Shift+click like the waitlist
+
+- **Every dunnage card with a picture now opens its image on Shift+click.** Type, part and image-search cards share the waitlist gesture: the press, release and tap are claimed so the card does not also select or pick, and the picture opens in a full-window modal with a top-right close X, backdrop-click close and Esc close.
+- **The shared image lightbox matches the waitlist design.** The backdrop uses the modal scrim, the X sits in the top-right corner, clicking the image keeps it open, and only Esc closes from the keyboard.
+- Files: `Dialogs/View_Shared_ImageLightbox.xaml`, `Dialogs/View_Shared_ImageLightbox.xaml.cs`, `Views/View_Dunnage_TypeSelectionView.xaml`, `Views/View_Dunnage_TypeSelectionView.xaml.cs`, `Views/View_Dunnage_PartSelectionView.xaml`, `Views/View_Dunnage_PartSelectionView.xaml.cs`, `Views/View_Dunnage_Dialog_ImagePartSearch.xaml`, `Views/View_Dunnage_Dialog_ImagePartSearch.xaml.cs`.
+
+## 2026-12-16 - Dunnage type and part cards embed their pictures behind the words
+
+- **Type, part, and image-search cards now match the waitlist choice cards.** Each card draws its picture across the card surface at a quarter opacity behind the card's text instead of inside a separate image pane; a type or part with no picture shows its icon faintly behind the text in the same position.
+- Files: `Views/View_Dunnage_TypeSelectionView.xaml`, `Views/View_Dunnage_PartSelectionView.xaml`, `Views/View_Dunnage_Dialog_ImagePartSearch.xaml`.
+
 ## 2026-12-16 - Dunnage labels use the part's live inventory status
 
 - **Labels no longer default to "MUST be Inventoried into VISUAL".** Active label rows are hydrated from the inventoried-dunnage list before printing, and a part with no inventory record prints the not-inventoried notice. The workflow's empty inventory-method fallback and the load default also use `Not Inventoried` instead of assuming `Adjust In`/`Receive In`.
