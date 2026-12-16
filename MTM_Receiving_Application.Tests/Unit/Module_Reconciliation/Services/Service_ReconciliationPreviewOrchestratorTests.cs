@@ -49,6 +49,20 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
                 logger.LogError(It.IsAny<string>(), It.IsAny<Exception?>(), It.IsAny<string?>())
             )
             .Callback<string, Exception?, string?>((message, _, _) => _logLines.Add(message));
+        _logger
+            .Setup(logger => logger.LogInfoAsync(It.IsAny<string>(), It.IsAny<string?>()))
+            .Callback<string, string?>((message, _) => _logLines.Add(message))
+            .Returns(Task.CompletedTask);
+        _logger
+            .Setup(logger => logger.LogWarningAsync(It.IsAny<string>(), It.IsAny<string?>()))
+            .Callback<string, string?>((message, _) => _logLines.Add(message))
+            .Returns(Task.CompletedTask);
+        _logger
+            .Setup(logger =>
+                logger.LogErrorAsync(It.IsAny<string>(), It.IsAny<Exception?>(), It.IsAny<string?>())
+            )
+            .Callback<string, Exception?, string?>((message, _, _) => _logLines.Add(message))
+            .Returns(Task.CompletedTask);
     }
 
     [Fact]
@@ -532,6 +546,94 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
     }
 
     [Fact]
+    public async Task PreviewDayAsync_ShouldLeaveRowsUnchanged_WhenTheSavedDestinationReceivesTheTransferAfterAnEarlierOutbound()
+    {
+        var receivedAt = new DateTime(
+            2026,
+            11,
+            12,
+            12,
+            36,
+            41,
+            DateTimeKind.Unspecified
+        );
+        Model_ReconciliationDay day = DayOf(
+            Row("MMC0000366", "070993", 5_000, 1, savedLocation: "V-F0-03", receivedAt: receivedAt),
+            Row("MMC0000366", "070993", 6_000, 2, savedLocation: "V-F0-03", receivedAt: receivedAt),
+            Row("MMC0000366", "070993", 7_000, 3, savedLocation: "V-F0-03", receivedAt: receivedAt)
+        );
+
+        StubGroup(
+            "MMC0000366",
+            (Model_ReconciliationMovement[])[
+                Movement(
+                    "MMC0000366",
+                    string.Empty,
+                    "WC",
+                    1_799m,
+                    3_911_734,
+                    3_911_735,
+                    source: "V-F0-03",
+                    bookedAt: new DateTime(
+                        2026,
+                        11,
+                        12,
+                        14,
+                        9,
+                        15,
+                        DateTimeKind.Unspecified
+                    )
+                ),
+                Movement(
+                    "MMC0000366",
+                    string.Empty,
+                    "V-F0-03",
+                    18_000m,
+                    3_911_846,
+                    3_911_847,
+                    bookedAt: new DateTime(
+                        2026,
+                        11,
+                        12,
+                        15,
+                        21,
+                        13,
+                        DateTimeKind.Unspecified
+                    )
+                ),
+            ],
+            onHand: 0m
+        );
+        _inforVisual.ReceiptsByPart["MMC0000366"] =
+        [
+            Receipt(
+                "MMC0000366",
+                "V-F0-03",
+                15_000m,
+                "PO-070993",
+                new DateTime(2026, 11, 10, 12, 29, 54, DateTimeKind.Unspecified)
+            ),
+            Receipt(
+                "MMC0000366",
+                "RECV",
+                18_000m,
+                "PO-070993",
+                new DateTime(2026, 11, 12, 12, 35, 32, DateTimeKind.Unspecified)
+            ),
+        ];
+
+        Model_ReconciliationDay previewed = await PreviewAsync(day);
+
+        previewed
+            .Findings.Should()
+            .OnlyContain(finding => finding.Outcome == Enum_ReconciliationOutcome.Unchanged);
+        previewed.Summary.Unresolved.Should().Be(0);
+        previewed.Summary.Written.Should().Be(0);
+        previewed.Summary.Unchanged.Should().Be(3);
+        previewed.Summary.ResidualDisagreement.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task PreviewDayAsync_ShouldCapASharedTransferToTheGroupsOwnReceipts_WhenOneTransferCoversTwoPurchaseOrders()
     {
         Model_ReconciliationDay day = DayOf(
@@ -646,7 +748,8 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         bool isNonPurchaseOrder = false,
         string vendorName = "",
         string unitOfMeasure = "EA",
-        string savedLocation = "RECV"
+        string savedLocation = "RECV",
+        DateTime? receivedAt = null
     ) =>
         new()
         {
@@ -660,6 +763,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
             LoadNumber = loadNumber,
             IsNonPurchaseOrder = isNonPurchaseOrder,
             VendorName = vendorName,
+            ReceivedAt = receivedAt,
         };
 
     private static Model_ReconciliationReceipt Receipt(
@@ -691,7 +795,8 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
         int sourceTransactionId,
         int destinationTransactionId,
         string userId = "vuser",
-        string source = "RECV"
+        string source = "RECV",
+        DateTime? bookedAt = null
     ) =>
         new()
         {
@@ -704,6 +809,7 @@ public sealed class Service_ReconciliationPreviewOrchestratorTests
             DestinationLocationId = destination,
             Quantity = quantity,
             TransactionDate = new DateTime(2026, 11, 12, 10, 0, 0, DateTimeKind.Unspecified),
+            MovementDateTime = bookedAt ?? default,
             TransactionUserId = userId,
             SourceTransactionId = sourceTransactionId,
             DestinationTransactionId = destinationTransactionId,

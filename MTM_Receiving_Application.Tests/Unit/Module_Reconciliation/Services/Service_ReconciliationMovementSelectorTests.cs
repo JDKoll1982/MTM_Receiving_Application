@@ -233,6 +233,74 @@ public sealed class Service_ReconciliationMovementSelectorTests
     }
 
     [Fact]
+    public void Select_ShouldNotAdmitEarlierOutbound_WhenTheSavedLocationWasReachedLaterByTheGroupsReceipt()
+    {
+        var receivedAt = new DateTime(
+            2026,
+            11,
+            12,
+            12,
+            36,
+            41,
+            DateTimeKind.Unspecified
+        );
+        Model_ReconciliationGroup group = Group(
+            ["V-F0-03"],
+            Row("V-F0-03", 18_000, receivedAt: receivedAt)
+        );
+        var receipts = new List<Model_ReconciliationReceipt>
+        {
+            new()
+            {
+                PartId = "MMC0001000",
+                WarehouseId = "W1",
+                LocationId = "RECV",
+                Quantity = 18_000m,
+                PurchaseOrderNumber = "PO-066868",
+                PurchaseOrderLineNumber = "1",
+                ReceiptDateTime = new DateTime(
+                    2026,
+                    11,
+                    12,
+                    12,
+                    35,
+                    32,
+                    DateTimeKind.Unspecified
+                ),
+                TransactionId = 1,
+            },
+        };
+        Model_ReconciliationMovement earlierOutbound = Movement(
+            "V-F0-03",
+            "WC",
+            1_799m,
+            1,
+            2,
+            purchaseOrderNumber: string.Empty,
+            purchaseOrderLineNumber: string.Empty,
+            bookedAt: new DateTime(2026, 11, 12, 14, 9, 15, DateTimeKind.Unspecified)
+        );
+        Model_ReconciliationMovement laterInbound = Movement(
+            "RECV",
+            "V-F0-03",
+            18_000m,
+            3,
+            4,
+            purchaseOrderNumber: string.Empty,
+            purchaseOrderLineNumber: string.Empty,
+            bookedAt: new DateTime(2026, 11, 12, 15, 21, 13, DateTimeKind.Unspecified)
+        );
+
+        IReadOnlyList<Model_ReconciliationMovement> selected = _selector.Select(
+            group,
+            (Model_ReconciliationMovement[])[earlierOutbound, laterInbound],
+            receipts
+        );
+
+        selected.Should().ContainSingle().Which.Should().BeSameAs(laterInbound);
+    }
+
+    [Fact]
     public void Select_ShouldIgnoreMovementBooked_BeforeTheRowsWereReceived()
     {
         Model_ReconciliationGroup group = Group(

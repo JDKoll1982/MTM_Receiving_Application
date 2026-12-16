@@ -128,12 +128,15 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
         day.State = Enum_ReconciliationDayState.Previewed;
         day.FailureReason = string.Empty;
 
-        _logger?.LogInfo(
-            $"Reconciliation run {run.RunId} finished day {date:yyyy-MM-dd}: {day.Summary.Scanned} scanned, "
-                + $"{day.Summary.Written} writable, {day.Summary.Unchanged} unchanged, "
-                + $"{day.Summary.Unresolved} unresolved, {day.Summary.NotFound} not found, "
-                + $"{day.Summary.Skipped} skipped, {day.Summary.Error} error."
-        );
+        if (_logger is not null)
+        {
+            await _logger.LogInfoAsync(
+                $"Reconciliation run {run.RunId} finished day {date:yyyy-MM-dd}: {day.Summary.Scanned} scanned, "
+                    + $"{day.Summary.Written} writable, {day.Summary.Unchanged} unchanged, "
+                    + $"{day.Summary.Unresolved} unresolved, {day.Summary.NotFound} not found, "
+                    + $"{day.Summary.Skipped} skipped, {day.Summary.Error} error."
+            );
+        }
 
         return Model_Dao_Result_Factory.Success(day);
     }
@@ -188,10 +191,13 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
                 return byReceipt;
             }
 
-            _logger?.LogWarning(
-                $"Reconciliation run {runId}: no qualifying movement for part {group.Key.PartId} "
-                    + $"on {date:yyyy-MM-dd}, group {group.Key.DisplayText}."
-            );
+            if (_logger is not null)
+            {
+                await _logger.LogWarningAsync(
+                    $"Reconciliation run {runId}: no qualifying movement for part {group.Key.PartId} "
+                        + $"on {date:yyyy-MM-dd}, group {group.Key.DisplayText}."
+                );
+            }
 
             return BuildFailureFindings(
                 group,
@@ -599,10 +605,13 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
 
         if (receipts is null || receipts.IsSuccess is false)
         {
-            _logger?.LogWarning(
-                $"Reconciliation run {runId}: Infor Visual receipt read failed for group "
-                    + $"{group.Key.DisplayText}. {receipts?.ErrorMessage}"
-            );
+            if (_logger is not null)
+            {
+                await _logger.LogWarningAsync(
+                    $"Reconciliation run {runId}: Infor Visual receipt read failed for group "
+                        + $"{group.Key.DisplayText}. {receipts?.ErrorMessage}"
+                );
+            }
             return (Model_ReconciliationReceipt[])[];
         }
 
@@ -612,6 +621,13 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
         {
             return (Model_ReconciliationReceipt[])[];
         }
+
+        // A group is one purchase order, part and receipt day. Receipts from another day
+        // belong to that day's group and must not be added to this group's destination
+        // quantities, even when the discovery window read them for the same PO.
+        List<Model_ReconciliationReceipt> sameDay = found
+            .Where(receipt => DateOnly.FromDateTime(receipt.ReceiptDateTime) == date)
+            .ToList();
 
         var allowedPurchaseOrderKeys = new HashSet<string>(
             group.Rows
@@ -627,10 +643,10 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
 
         if (allowedPurchaseOrderKeys.Count == 0)
         {
-            return found;
+            return sameDay;
         }
 
-        return found
+        return sameDay
             .Where(receipt =>
                 allowedPurchaseOrderKeys.Contains(
                     Helper_ReconciliationCanonical.PurchaseOrderKey(
@@ -915,10 +931,13 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
             return result;
         }
 
-        _logger?.LogWarning(
-            $"Reconciliation run {runId}: Infor Visual movement read failed for group "
-                + $"{key.DisplayText}; retrying once. {result.ErrorMessage}"
-        );
+        if (_logger is not null)
+        {
+            await _logger.LogWarningAsync(
+                $"Reconciliation run {runId}: Infor Visual movement read failed for group "
+                    + $"{key.DisplayText}; retrying once. {result.ErrorMessage}"
+            );
+        }
 
         return await _inforVisual.GetTransferMovementsAsync(key.PartId, date, discoveryWindowDays);
     }
@@ -934,10 +953,13 @@ public sealed class Service_ReconciliationPreviewOrchestrator : IService_Reconci
             return result;
         }
 
-        _logger?.LogWarning(
-            $"Reconciliation run {runId}: Infor Visual balance read failed for group "
-                + $"{key.DisplayText}; retrying once. {result.ErrorMessage}"
-        );
+        if (_logger is not null)
+        {
+            await _logger.LogWarningAsync(
+                $"Reconciliation run {runId}: Infor Visual balance read failed for group "
+                    + $"{key.DisplayText}; retrying once. {result.ErrorMessage}"
+            );
+        }
 
         return await _inforVisual.GetLocationBalancesAsync(key.PartId, afterDate);
     }

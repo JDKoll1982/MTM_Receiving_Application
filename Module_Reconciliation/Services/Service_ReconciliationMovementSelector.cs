@@ -46,28 +46,40 @@ public sealed class Service_ReconciliationMovementSelector
         ArgumentNullException.ThrowIfNull(group);
         ArgumentNullException.ThrowIfNull(movements);
 
-        var reachedLocations = new HashSet<string>(
+        var savedLocations = new HashSet<string>(
             group.SourceLocations.Select(Helper_ReconciliationCanonical.Normalize),
             StringComparer.Ordinal
         );
 
-        string receivingLocation = Helper_ReconciliationCanonical.Normalize(
-            group.ReceivingLocation
-        );
-
-        if (receivingLocation.Length != 0)
-        {
-            reachedLocations.Add(receivingLocation);
-        }
+        var reachedAt = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+        var receiptLocations = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (Model_ReconciliationReceipt receipt in receipts ?? [])
         {
             string receiptLocation = Helper_ReconciliationCanonical.Normalize(receipt.LocationId);
 
-            if (receiptLocation.Length != 0)
+            if (receiptLocation.Length == 0)
             {
-                reachedLocations.Add(receiptLocation);
+                continue;
             }
+
+            receiptLocations.Add(receiptLocation);
+            RecordReached(reachedAt, receiptLocation, receipt.ReceiptDateTime);
+        }
+
+        string receivingLocation = Helper_ReconciliationCanonical.Normalize(
+            group.ReceivingLocation
+        );
+
+        // With receipt evidence the receipt locations seed the walk. A saved location that
+        // no receipt landed in is only a backward destination, so an outbound from it before
+        // the group's material actually arrived there is not mistaken for transport.
+        if (
+            receivingLocation.Length != 0
+            && (receiptLocations.Count == 0 || receiptLocations.Contains(receivingLocation))
+        )
+        {
+            RecordReached(reachedAt, receivingLocation, EarliestReceiptTime(group) ?? DateTime.MinValue);
         }
 
         var allowedPurchaseOrderKeys = new HashSet<string>(
@@ -112,7 +124,8 @@ public sealed class Service_ReconciliationMovementSelector
                 if (
                     IsReachable(
                         movement,
-                        reachedLocations,
+                        reachedAt,
+                        savedLocations,
                         allowedPurchaseOrderKeys,
                         inboundCounts
                     )
@@ -124,11 +137,15 @@ public sealed class Service_ReconciliationMovementSelector
 
                 selected.Add(movement);
                 pending.RemoveAt(index);
-                reachedLocations.Add(
-                    Helper_ReconciliationCanonical.Normalize(movement.SourceLocationId)
+                RecordReached(
+                    reachedAt,
+                    Helper_ReconciliationCanonical.Normalize(movement.SourceLocationId),
+                    movement.MovementDateTime
                 );
-                reachedLocations.Add(
-                    Helper_ReconciliationCanonical.Normalize(movement.DestinationLocationId)
+                RecordReached(
+                    reachedAt,
+                    Helper_ReconciliationCanonical.Normalize(movement.DestinationLocationId),
+                    movement.MovementDateTime
                 );
                 admittedAny = true;
             }
@@ -192,7 +209,8 @@ public sealed class Service_ReconciliationMovementSelector
 
     private static bool IsReachable(
         Model_ReconciliationMovement movement,
-        HashSet<string> reachedLocations,
+        IReadOnlyDictionary<string, DateTime> reachedAt,
+        IReadOnlySet<string> savedLocations,
         HashSet<string> allowedPurchaseOrderKeys,
         IReadOnlyDictionary<string, int> inboundCounts
     )
@@ -204,13 +222,16 @@ public sealed class Service_ReconciliationMovementSelector
             movement.DestinationLocationId
         );
 
-        if (reachedLocations.Contains(sourceLocation))
+        if (
+            reachedAt.TryGetValue(sourceLocation, out DateTime sourceReachedAt)
+            && WasBookedAfterLocationReached(movement, sourceReachedAt)
+        )
         {
             return true;
         }
 
         if (
-            reachedLocations.Contains(destinationLocation)
+            (reachedAt.ContainsKey(destinationLocation) || savedLocations.Contains(destinationLocation))
             && inboundCounts.TryGetValue(destinationLocation, out int inboundCount)
             && inboundCount == 1
         )
@@ -224,5 +245,48 @@ public sealed class Service_ReconciliationMovementSelector
         );
 
         return purchaseOrderKey.Length != 0 && allowedPurchaseOrderKeys.Contains(purchaseOrderKey);
+    }
+
+    private static bool WasBookedAfterLocationReached(
+        Model_ReconciliationMovement movement,
+        DateTime locationReachedAt
+    )
+    {
+        DateTime booked = movement.MovementDateTime;
+
+        if (
+            booked.TimeOfDay == TimeSpan.Zero
+            || locationReachedAt == DateTime.MinValue
+            || locationReachedAt.TimeOfDay == TimeSpan.Zero
+        )
+        {
+            // Date-only stamps carry no clock, so they cannot prove an ordering either way.
+            return true;
+        }
+
+        return booked >= locationReachedAt;
+    }
+
+    private static void RecordReached(
+        Dictionary<string, DateTime> reachedAt,
+        string locationKey,
+        DateTime reachedDateTime
+    )
+    {
+        if (locationKey.Length == 0)
+        {
+            return;
+        }
+
+        DateTime normalized =
+            reachedDateTime.TimeOfDay == TimeSpan.Zero ? DateTime.MinValue : reachedDateTime;
+
+        if (
+            reachedAt.TryGetValue(locationKey, out DateTime existing) is false
+            || normalized < existing
+        )
+        {
+            reachedAt[locationKey] = normalized;
+        }
     }
 }

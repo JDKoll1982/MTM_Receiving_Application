@@ -1,6 +1,28 @@
 # Change Log
 
-Last Updated: 2026-12-14
+Last Updated: 2026-12-16
+
+## 2026-12-16 — Prior-day receipts and pre-receipt outbound moves no longer poison a group's bucket
+
+**What changed**
+
+- `Service_ReconciliationPreviewOrchestrator.ReadReceiptsAsync` now keeps only receipts from the preview day before matching purchase-order keys. Receipts from another day belong to that day's group and are no longer merged into today's destination quantity.
+- `Service_ReconciliationMovementSelector.Select` now seeds forward reachability from receipt locations and tracks the time each location was reached. An outbound movement from a saved location is only admitted when it was booked after the group's material actually reached that location. The saved location remains available as a backward destination for corrections.
+
+**Why**
+
+- Reported against `MMC0000366`, PO `070993`, on 2026-12-16: 12 rows saved to `V-F0-03` showed a false `Not Enough` error even though the day's `22,389` receipt had transferred into `V-F0-03` later that afternoon.
+- The selector admitted an earlier `1,799` outbound from `V-F0-03` at 14:09 because the saved location was seeded as already reached. That made the `V-F0-03` bucket dip negative, so the allocator excluded it. The bucket also merged a prior-day `23,682` receipt on the same purchase order, producing a misleading `44,272` largest-destination figure.
+
+**Files**
+
+- `Services/Service_ReconciliationMovementSelector.cs`
+- `Services/Service_ReconciliationPreviewOrchestrator.cs`
+
+**Tests**
+
+- `Select_ShouldNotAdmitEarlierOutbound_WhenTheSavedLocationWasReachedLaterByTheGroupsReceipt`
+- `PreviewDayAsync_ShouldLeaveRowsUnchanged_WhenTheSavedDestinationReceivesTheTransferAfterAnEarlierOutbound`
 
 ## 2026-12-14 — A shared transfer is capped to the group's own receipts
 
