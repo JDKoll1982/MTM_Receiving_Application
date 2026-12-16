@@ -58,6 +58,8 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     /// <summary>Every row the module reported, before the current-user filter is applied.</summary>
     private readonly List<Model_PrintSavedLabelRowViewModel> _allRows = [];
 
+    private readonly HashSet<string> _expandedGroupKeys = new(StringComparer.Ordinal);
+    private bool _resetGroupExpansionOnNextApply;
     private bool _suppressFilterSave;
     private readonly IService_SearchTokenService? _searchTokenService;
 
@@ -79,9 +81,13 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         _searchTokenService = searchTokenService;
     }
 
-    /// <summary>The rows the module reports, newest first, narrowed to the operator while that is on.</summary>
+    /// <summary>The rows the module reports in database entry order, narrowed to the operator while that is on.</summary>
     [ObservableProperty]
     public partial ObservableCollection<Model_PrintSavedLabelRowViewModel> Rows { get; set; } = [];
+
+    /// <summary>The visible rows split into their receiving sequences, each shown as a collapsible panel.</summary>
+    [ObservableProperty]
+    public partial ObservableCollection<Model_PrintSavedLabelGroupViewModel> Groups { get; set; } = [];
 
     /// <summary>The module whose label data table is shown, in the operator's words.</summary>
     [ObservableProperty]
@@ -473,24 +479,158 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         OnPropertyChanged(nameof(CanPrint));
         Recount();
     }
+
     /// <summary>
     /// Rebuilds the visible list from every row the module reported: the current-user switch and the search
-    /// box narrow it, and the chosen column orders what is left. Each row's tick lives on the row, so
-    /// switching a filter keeps it, and the list redraws once because the collection instance is replaced.
+    /// box narrow it, rows are split into their receiving sequences, and the chosen column orders what is
+    /// left. Each row's tick lives on the row, so switching a filter keeps it, and the list redraws once
+    /// because the collection instances are replaced.
     /// </summary>
     private void ApplyFilters()
     {
         var tokens = Helper_SearchTokens.Split(SearchText, SearchTokenDelimiter);
 
-        var visible = _allRows.Where(row =>
-            (!ShowOnlyMyLabels || OperatorEmployeeNumber <= 0
-                || row.OperatorEmployeeNumber == OperatorEmployeeNumber)
-            && tokens.All(token => MatchesSearch(row, token))
-        );
+        var visible = _allRows
+            .Where(row =>
+                (!ShowOnlyMyLabels || OperatorEmployeeNumber <= 0
+                    || row.OperatorEmployeeNumber == OperatorEmployeeNumber)
+                && tokens.All(token => MatchesSearch(row, token))
+            )
+            .ToList();
 
-        Rows = new ObservableCollection<Model_PrintSavedLabelRowViewModel>(Order(visible));
+        var groups = BuildGroups(visible);
+
+        DetachGroups();
+        Rows = new ObservableCollection<Model_PrintSavedLabelRowViewModel>(
+            groups.SelectMany(group => group.Rows)
+        );
+        Groups = new ObservableCollection<Model_PrintSavedLabelGroupViewModel>(groups);
+
+        foreach (var group in Groups)
+        {
+            group.PropertyChanged += OnGroupPropertyChanged;
+        }
 
         OnPropertyChanged(nameof(HasActiveFilters));
+    }
+
+    private List<Model_PrintSavedLabelGroupViewModel> BuildGroups(
+        IReadOnlyList<Model_PrintSavedLabelRowViewModel> visible
+    )
+    {
+        var grouped = visible
+            .GroupBy(GroupKeyFor, StringComparer.Ordinal)
+            .Select(group =>
+                (
+                    Key: group.Key,
+                    Rows: Order(group).ToList()
+                )
+            )
+            .ToList();
+
+        if (!string.IsNullOrEmpty(SortColumn))
+        {
+            var firstRows = grouped.Select(group => group.Rows[0]).ToList();
+            var rank = Order(firstRows)
+                .Select((row, index) => (row.Row.SourceRowId, index))
+                .ToDictionary(item => item.SourceRowId, item => item.index, StringComparer.Ordinal);
+
+            grouped = grouped
+                .OrderBy(group => rank[group.Rows[0].Row.SourceRowId])
+                .ToList();
+        }
+
+        if (_resetGroupExpansionOnNextApply)
+        {
+            _expandedGroupKeys.Clear();
+            var newestKey = FindNewestGroupKey(grouped);
+            if (newestKey is not null)
+            {
+                _expandedGroupKeys.Add(newestKey);
+            }
+
+            _resetGroupExpansionOnNextApply = false;
+        }
+
+        return grouped
+            .Select(group => new Model_PrintSavedLabelGroupViewModel(
+                group.Key,
+                BuildGroupTitle(group.Rows),
+                _expandedGroupKeys.Contains(group.Key),
+                group.Rows
+            ))
+            .ToList();
+    }
+
+    private static string GroupKeyFor(Model_PrintSavedLabelRowViewModel row) =>
+        !string.IsNullOrWhiteSpace(row.Row.GroupKey)
+            ? row.Row.GroupKey
+            : string.IsNullOrWhiteSpace(row.PartId)
+                ? "saved-labels"
+                : row.PartId;
+
+    private static string? FindNewestGroupKey(
+        IReadOnlyList<(string Key, List<Model_PrintSavedLabelRowViewModel> Rows)> groups
+    )
+    {
+        string? newestKey = null;
+        var newestTimestamp = DateTime.MinValue;
+
+        foreach (var group in groups)
+        {
+            var timestamp = group
+                .Rows.Max(row => row.Row.GroupTimestamp ?? row.Row.WorkDate.ToDateTime(TimeOnly.MinValue));
+
+            if (newestKey is null || timestamp >= newestTimestamp)
+            {
+                newestKey = group.Key;
+                newestTimestamp = timestamp;
+            }
+        }
+
+        return newestKey;
+    }
+
+    private static string BuildGroupTitle(IReadOnlyList<Model_PrintSavedLabelRowViewModel> rows)
+    {
+        var firstRow = rows[0];
+        var part = string.IsNullOrWhiteSpace(firstRow.PartId) ? "Saved labels" : firstRow.PartId;
+        var count = rows.Count == 1 ? "1 label" : $"{rows.Count} labels";
+
+        return firstRow.Row.GroupTimestamp is { } timestamp
+            ? $"{part} — {count} · {timestamp.ToString("MM/dd HH:mm", CultureInfo.InvariantCulture)}"
+            : $"{part} — {count}";
+    }
+
+    private void DetachGroups()
+    {
+        foreach (var group in Groups)
+        {
+            group.PropertyChanged -= OnGroupPropertyChanged;
+        }
+    }
+
+    private void OnGroupPropertyChanged(
+        object? sender,
+        System.ComponentModel.PropertyChangedEventArgs e
+    )
+    {
+        if (
+            sender is not Model_PrintSavedLabelGroupViewModel group
+            || e.PropertyName != nameof(Model_PrintSavedLabelGroupViewModel.IsExpanded)
+        )
+        {
+            return;
+        }
+
+        if (group.IsExpanded)
+        {
+            _expandedGroupKeys.Add(group.Key);
+        }
+        else
+        {
+            _expandedGroupKeys.Remove(group.Key);
+        }
     }
 
     /// <summary>
@@ -611,6 +751,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
                 _allRows.Add(line);
             }
 
+            _resetGroupExpansionOnNextApply = true;
             ApplyFilters();
 
             StatusMessage =

@@ -39,7 +39,7 @@ public sealed class View_Shared_PrintSavedLabelsDialog : Window
 
         Title = "Print Saved Labels";
         this.ApplySharedIcon();
-        WindowHelper_WindowSizeAndStartupLocation.SetWindowSize(this, 1180, 720);
+        WindowHelper_WindowSizeAndStartupLocation.SetWindowSize(this, 1180, 860);
 
         Closed += OnWindowClosed;
     }

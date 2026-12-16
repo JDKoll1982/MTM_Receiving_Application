@@ -790,16 +790,23 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _savedLabelRows = result.Data ?? [];
 
         return _savedLabelRows
-            .Select(load => new Model_PrintSavedLabelRow
+            .Select(load =>
             {
-                SourceRowId = load.LoadUuid.ToString(),
-                LabelNumber = load.LabelNumber ?? string.Empty,
-                PartId = load.PartId ?? string.Empty,
-                Quantity = load.Quantity,
-                Location = load.Location ?? string.Empty,
-                PoNumber = load.PoNumber ?? string.Empty,
-                WorkDate = DateOnly.FromDateTime(load.ReceivedDate),
-                OperatorEmployeeNumber = load.EmployeeNumber ?? 0,
+                var savedAt = load.CreatedDate == default ? load.ReceivedDate : load.CreatedDate;
+
+                return new Model_PrintSavedLabelRow
+                {
+                    SourceRowId = load.LoadUuid.ToString(),
+                    LabelNumber = load.LabelNumber ?? string.Empty,
+                    PartId = load.PartId ?? string.Empty,
+                    Quantity = load.Quantity,
+                    Location = load.Location ?? string.Empty,
+                    PoNumber = load.PoNumber ?? string.Empty,
+                    WorkDate = DateOnly.FromDateTime(load.ReceivedDate),
+                    GroupKey = $"{load.PartId}|{savedAt.Ticks / TimeSpan.TicksPerSecond}",
+                    GroupTimestamp = savedAt,
+                    OperatorEmployeeNumber = load.EmployeeNumber ?? 0,
+                };
             })
             .ToList();
     }

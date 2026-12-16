@@ -2,9 +2,11 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-15
+- Last Updated: 2026-12-16
 - Quick TOC:
-  - Line 18-28: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+  - Line 17-21: ## 2026-12-16 - Saved-label picker groups dunnage rows by receiving sequence
+  - Line 23-33: ## 2026-12-15 - Clear Label Data previews the dunnage rows it will archive
+  - Line 35-45: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
   - Line 30-42: ## 2026-12-10 - Print Label and Print Mini Label print the application's own tags
   - Line 44-48: ## 2026-12-07 - Print Master Label
   - Line 50-54: ## 2026-12-07 - Print Label and Print Mini Label at the review step
@@ -14,6 +16,12 @@
 -->
 
 # Change Log
+
+## 2026-12-16 - Saved-label picker groups dunnage rows by receiving sequence
+
+- **Rows saved together share a collapsible group.** The dunnage saved-label rows pass their part and save timestamp to the shared print picker so each receiving sequence is grouped and the newest group opens expanded.
+- Files: `ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs`.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests`.
 
 ## 2026-12-15 - Clear Label Data previews the dunnage rows it will archive
 

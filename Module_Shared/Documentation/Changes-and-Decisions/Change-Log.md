@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-15
+- Last Updated: 2026-12-16
   - Quick TOC:
   - Line 49-55: ## 2026-12-11 - The last date filters move onto the shared flyout
   - Line 57-65: ## 2026-12-11 - The date-range flyout no longer scrolls sideways
@@ -45,6 +45,16 @@
 -->
 
 # Change Log
+
+## 2026-12-16 - Print preview opens without stalling and holds Print until ready
+
+- **Slow printer work no longer blocks the preview.** Printer discovery, validation, page rendering, PNG encoding, and spooling run off the UI thread. Print stays disabled while pages load, redraw, or send, and the button reads Printing until the spooler answers.
+- **The sending status window belongs to the preview.** The status window opens immediately over the preview window rather than the page behind it, and saved-label printing now uses the same status wrapper while its list and scrap-type reads run.
+- Files: `Services/Service_SharedPrintPreviewLauncher.cs`, `ViewModels/ViewModel_Shared_PrintPreview.cs`, `Views/View_Shared_PrintPreviewWindow.xaml.cs`, `Module_LabelPrinting/Services/Service_LabelPrinting.cs`, `Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs`.
+- Tests: `ViewModel_Shared_PrintPreviewTests`.
+- 2026-12-16 follow-up: the preview reuses the worker's printer list, clears a stale saved driver block when the saved printer is gone, and the receive status window now closes as soon as the preview appears.
+- 2026-12-16 print order: saved-label pickers present and send ticked rows in database entry order even when the table is sorted, and label queues, master-label history, and reprint history procedures now order by insertion order.
+- 2026-12-16 saved-label groups: rows saved together are shown in collapsible sequence panels. The newest group opens expanded and the rest start collapsed; each group header has its own Select all and Select none buttons while the footer Select all and Deselect all cover every group. The selection window height is raised to 860 px. Files: `Models/Printing/Model_PrintSavedLabelRow.cs`, `Models/Printing/Model_PrintSavedLabelGroupViewModel.cs`, `ViewModels/ViewModel_Shared_PrintSavedLabels.cs`, `Views/View_Shared_PrintSavedLabelsPage.xaml`, `Views/View_Shared_PrintSavedLabelsDialog.cs`. Tests: `ViewModel_Shared_PrintSavedLabelsTests`.
 
 ## 2026-12-15 - Clear Label Data confirmation modal lists the rows being archived
 

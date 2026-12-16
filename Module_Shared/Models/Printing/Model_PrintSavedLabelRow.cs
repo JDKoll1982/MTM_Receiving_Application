@@ -40,6 +40,15 @@ public sealed class Model_PrintSavedLabelRow
     /// <summary>The day the row belongs to.</summary>
     public DateOnly WorkDate { get; init; }
 
+    /// <summary>
+    /// The receiving sequence the row belongs to, so rows saved together are shown in one collapsible group.
+    /// An empty value groups by part number.
+    /// </summary>
+    public string GroupKey { get; init; } = string.Empty;
+
+    /// <summary>When the sequence this row belongs to was saved, used to find the newest group.</summary>
+    public DateTime? GroupTimestamp { get; init; }
+
     /// <summary>The operator who saved the row.</summary>
     public int OperatorEmployeeNumber { get; init; }
 

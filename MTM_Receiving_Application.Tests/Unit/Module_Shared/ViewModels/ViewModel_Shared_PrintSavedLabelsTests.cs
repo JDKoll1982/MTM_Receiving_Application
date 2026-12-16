@@ -161,6 +161,61 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
     }
 
     [Fact]
+    public async Task InitializeAsync_ShouldGroupRowsByReceivingSequenceAndExpandTheNewestGroupOnly_WhenSeveralSequencesExist()
+    {
+        var older = new DateTime(2026, 12, 16, 8, 15, 0);
+        var newer = new DateTime(2026, 12, 16, 8, 20, 0);
+        var viewModel = await CreateViewModelAsync(
+            Row("1", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: older),
+            Row("2", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: older),
+            Row("3", partId: "MMC0000761", groupKey: "MMC0000761|2", groupTimestamp: newer),
+            Row("4", partId: "MMC0000761", groupKey: "MMC0000761|2", groupTimestamp: newer)
+        );
+
+        viewModel.Groups.Should().HaveCount(2);
+        viewModel.Groups[0].Rows.Select(row => row.LabelNumber).Should().Equal("1", "2");
+        viewModel.Groups[0].IsExpanded.Should().BeFalse();
+        viewModel.Groups[0].Title.Should().Contain("MMC0000565");
+        viewModel.Groups[1].Rows.Select(row => row.LabelNumber).Should().Equal("3", "4");
+        viewModel.Groups[1].IsExpanded.Should().BeTrue();
+        viewModel.Groups[1].Title.Should().Contain("MMC0000761");
+        viewModel.Rows.Select(row => row.LabelNumber).Should().Equal("1", "2", "3", "4");
+    }
+
+    [Fact]
+    public async Task GroupSelectionCommands_ShouldChangeOnlyTheirGroup_WhenGlobalSelectionStillCoversEveryGroup()
+    {
+        var older = new DateTime(2026, 12, 16, 8, 15, 0);
+        var newer = new DateTime(2026, 12, 16, 8, 20, 0);
+        var viewModel = await CreateViewModelAsync(
+            Row("1", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: older),
+            Row("2", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: older),
+            Row("3", partId: "MMC0000761", groupKey: "MMC0000761|2", groupTimestamp: newer)
+        );
+
+        viewModel.Groups[0].SelectAllCommand.Execute(null);
+
+        viewModel.Groups[0].Rows.Should().OnlyContain(row => row.IsSelected);
+        viewModel.Groups[1].Rows.Should().OnlyContain(row => !row.IsSelected);
+        viewModel.SelectedCount.Should().Be(2);
+
+        viewModel.Groups[0].SelectNoneCommand.Execute(null);
+
+        viewModel.Groups[0].Rows.Should().OnlyContain(row => !row.IsSelected);
+        viewModel.SelectedCount.Should().Be(0);
+
+        viewModel.SelectAllCommand.Execute(null);
+
+        viewModel.Groups[0].Rows.Should().OnlyContain(row => row.IsSelected);
+        viewModel.Groups[1].Rows.Should().OnlyContain(row => row.IsSelected);
+        viewModel.SelectedCount.Should().Be(3);
+
+        viewModel.DeselectAllCommand.Execute(null);
+
+        viewModel.SelectedCount.Should().Be(0);
+    }
+
+    [Fact]
     public async Task ClearFiltersCommand_ShouldShowEveryRowAgain_WhenTheSearchBoxNarrowedTheList()
     {
         var viewModel = await CreateViewModelAsync(Row("1"), Row("2"));
@@ -647,7 +702,9 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
         DateOnly? workDate = null,
         decimal quantity = 10m,
         string? heatLotNumber = null,
-        string? partDescription = null
+        string? partDescription = null,
+        string? groupKey = null,
+        DateTime? groupTimestamp = null
     ) =>
         new()
         {
@@ -660,6 +717,8 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
             PoNumber = "TEST-PO",
             HeatLotNumber = heatLotNumber ?? string.Empty,
             WorkDate = workDate ?? new DateOnly(2026, 12, 9),
+            GroupKey = groupKey ?? string.Empty,
+            GroupTimestamp = groupTimestamp,
             OperatorEmployeeNumber = operatorNumber,
             RequiresLotCode = requiresLotCode,
         };

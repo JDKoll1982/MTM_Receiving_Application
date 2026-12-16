@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-15
+- Last Updated: 2026-12-16
 - Quick TOC:
   - Line 26-38: ## 2026-12-14 - New heat/lot presets keep their casing
   - Line 39-48: ## 2026-12-14 - The receiver search matches any readable column
@@ -23,6 +23,16 @@
 -->
 
 # Change Log
+
+## 2026-12-16 - Receiving estimates remaining loads and offers partial auto-fill
+
+- **The PO's remaining quantity is estimated in loads/skids.** A read-only procedure combines receiving history and the active label data table, excluding reprints, into a per-part average weight/quantity. Guided Part Selection and the By Receiver table show the historical average and an expected remaining package count. The Success screen, just under Save Details, shows the average including this receipt's loads with those loads subtracted from the remaining PO quantity.
+- **Partially entered load pages offer to auto-fill before continuing.** Weight/Quantity, Heat/Lot, and Package Type ask whether to fill the blank rows when some are filled; choosing No stays on the page, and an all-empty page keeps the existing validation.
+- Files: `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetPartPackageAverages.sql`, `Helpers/Helper_ReceivingPackageEstimate.cs`, `Helpers/Helper_ReceivingAutoFill.cs`, `Services/Service_ReceivingPackageEstimate.cs`, `ViewModels/ViewModel_Receiving_PartSelection.cs`, `ViewModels/ViewModel_Receiving_ReceiverSelection.cs`, `ViewModels/ViewModel_Receiving_Workflow.cs`, `Views/View_Receiving_PartSelection.xaml`, `Views/View_Receiving_ReceiverSelection.xaml`, `Views/View_Receiving_Workflow.xaml`.
+- Tests: `Helper_ReceivingPackageEstimateTests`, `Helper_ReceivingAutoFillTests`, `Service_ReceivingPackageEstimateTests`, `ViewModel_Receiving_EstimateSurfacesTests`, `ViewModel_Receiving_PartSelectionTests`, `View_Receiving_ReceiverSelectionColumnsTests`.
+- 2026-12-16 follow-up: auto-fill now also fills leading blank rows from the first entered value, and the preview resolves its printer and driver block in the worker setup before opening.
+- 2026-12-16 print order: duplicate-queue rows, master-label source rows, and reprint history rows now come back in database entry order so the picker, preview, and printed label sequence stay in the order the rows were saved.
+- 2026-12-16 saved-label groups: the saved-label picker receives each receiving load's batch key and save timestamp so rows saved together in one guided sequence appear in one collapsible panel.
 
 ## 2026-12-15 - Receiving button panel prints blank labels
 

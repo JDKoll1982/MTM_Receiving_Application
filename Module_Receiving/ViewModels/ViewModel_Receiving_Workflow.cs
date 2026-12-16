@@ -1783,6 +1783,8 @@ public partial class ViewModel_Receiving_Workflow
                 PoNumber = load.PoNumber ?? string.Empty,
                 HeatLotNumber = load.HeatLotNumber ?? string.Empty,
                 WorkDate = DateOnly.FromDateTime(load.ReceivedDate),
+                GroupKey = load.BatchKey,
+                GroupTimestamp = load.CreatedAt ?? load.ReceivedDate,
                 OperatorEmployeeNumber = load.EmployeeNumber,
 
                 // A row needs cards when its lot carries a marking and its part still gets one: the shape

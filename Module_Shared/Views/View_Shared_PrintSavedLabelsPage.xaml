@@ -140,121 +140,164 @@
                 Text="{x:Bind ViewModel.BusyText, Mode=OneWay}"
                 TextWrapping="Wrap" />
         </StackPanel>
-        <!--  The table: a real grid, so every column can be sorted from its heading and sized by the
-              operator. The tick that decides what prints is the grid's first column.  -->
-        <controls:DataGrid
-            x:Name="SavedLabelsDataGrid"
+        <!--  The table: each receiving sequence is a collapsible panel with its own select-all and
+              select-none buttons, so rows saved together stay together. The tick that decides what
+              prints is the grid's first column.  -->
+        <ScrollViewer
             Grid.Row="3"
-            AutoGenerateColumns="False"
-            CanUserReorderColumns="False"
-            CanUserResizeColumns="True"
-            CanUserSortColumns="True"
-            GridLinesVisibility="All"
-            HeadersVisibility="Column"
-            IsReadOnly="True"
-            ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
-            SelectionMode="Single"
-            Sorting="SavedLabelsDataGrid_Sorting"
+            Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}"
             Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ViewModel.HasRows), Mode=OneWay}">
-            <controls:DataGrid.Columns>
-                <controls:DataGridTemplateColumn
-                    Width="44"
-                    CanUserResize="False"
-                    CanUserSort="False"
-                    Header="">
-                    <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
-                            <CheckBox
-                                MinWidth="0"
-                                Margin="0"
-                                Padding="0"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                AutomationProperties.Name="Print this row"
-                                IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
-                        </DataTemplate>
-                    </controls:DataGridTemplateColumn.CellTemplate>
-                </controls:DataGridTemplateColumn>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Groups, Mode=OneWay}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="{StaticResource SpacingSnug}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:Model_PrintSavedLabelGroupViewModel">
+                        <Expander
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}">
+                            <Expander.Header>
+                                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="{x:Bind Title}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <Button
+                                        Grid.Column="1"
+                                        AutomationProperties.Name="Select every row in this group"
+                                        Command="{x:Bind SelectAllCommand}"
+                                        Content="Select all" />
+                                    <Button
+                                        Grid.Column="2"
+                                        AutomationProperties.Name="Clear every tick in this group"
+                                        Command="{x:Bind SelectNoneCommand}"
+                                        Content="Select none" />
+                                </Grid>
+                            </Expander.Header>
+                            <controls:DataGrid
+                                AutoGenerateColumns="False"
+                                CanUserReorderColumns="False"
+                                CanUserResizeColumns="True"
+                                CanUserSortColumns="True"
+                                GridLinesVisibility="All"
+                                HeadersVisibility="Column"
+                                IsReadOnly="True"
+                                ItemsSource="{x:Bind Rows, Mode=OneWay}"
+                                SelectionMode="Single"
+                                Sorting="SavedLabelsDataGrid_Sorting">
+                                <controls:DataGrid.Columns>
+                                    <controls:DataGridTemplateColumn
+                                        Width="44"
+                                        CanUserResize="False"
+                                        CanUserSort="False"
+                                        Header="">
+                                        <controls:DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
+                                                <CheckBox
+                                                    MinWidth="0"
+                                                    Margin="0"
+                                                    Padding="0"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.Name="Print this row"
+                                                    IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
+                                            </DataTemplate>
+                                        </controls:DataGridTemplateColumn.CellTemplate>
+                                    </controls:DataGridTemplateColumn>
 
-                <controls:DataGridTemplateColumn Width="Auto" Header="Label" Tag="Label">
-                    <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind LabelNumber}" />
-                        </DataTemplate>
-                    </controls:DataGridTemplateColumn.CellTemplate>
-                </controls:DataGridTemplateColumn>
+                                    <controls:DataGridTemplateColumn Width="Auto" Header="Label" Tag="Label">
+                                        <controls:DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind LabelNumber}" />
+                                            </DataTemplate>
+                                        </controls:DataGridTemplateColumn.CellTemplate>
+                                    </controls:DataGridTemplateColumn>
 
-                <controls:DataGridTemplateColumn Width="2*" Header="Part" Tag="Part">
-                    <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind PartId}" />
-                        </DataTemplate>
-                    </controls:DataGridTemplateColumn.CellTemplate>
-                </controls:DataGridTemplateColumn>
+                                    <controls:DataGridTemplateColumn Width="2*" Header="Part" Tag="Part">
+                                        <controls:DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind PartId}" />
+                                            </DataTemplate>
+                                        </controls:DataGridTemplateColumn.CellTemplate>
+                                    </controls:DataGridTemplateColumn>
 
-                <controls:DataGridTemplateColumn Width="Auto" Header="Qty" Tag="Quantity">
-                    <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
-                            <TextBlock
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind QuantityText}" />
-                        </DataTemplate>
-                    </controls:DataGridTemplateColumn.CellTemplate>
-                </controls:DataGridTemplateColumn>
+                                    <controls:DataGridTemplateColumn Width="Auto" Header="Qty" Tag="Quantity">
+                                        <controls:DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
+                                                <TextBlock
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind QuantityText}" />
+                                            </DataTemplate>
+                                        </controls:DataGridTemplateColumn.CellTemplate>
+                                    </controls:DataGridTemplateColumn>
 
-                <controls:DataGridTemplateColumn Width="*" Header="Location" Tag="Location">
-                    <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind Location}" />
-                        </DataTemplate>
-                    </controls:DataGridTemplateColumn.CellTemplate>
-                </controls:DataGridTemplateColumn>
+                                    <controls:DataGridTemplateColumn Width="*" Header="Location" Tag="Location">
+                                        <controls:DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind Location}" />
+                                            </DataTemplate>
+                                        </controls:DataGridTemplateColumn.CellTemplate>
+                                    </controls:DataGridTemplateColumn>
 
-                <controls:DataGridTemplateColumn Width="*" Header="PO" Tag="PoNumber">
-                    <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind PoNumber}" />
-                        </DataTemplate>
-                    </controls:DataGridTemplateColumn.CellTemplate>
-                </controls:DataGridTemplateColumn>
+                                    <controls:DataGridTemplateColumn Width="*" Header="PO" Tag="PoNumber">
+                                        <controls:DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind PoNumber}" />
+                                            </DataTemplate>
+                                        </controls:DataGridTemplateColumn.CellTemplate>
+                                    </controls:DataGridTemplateColumn>
 
-                <controls:DataGridTemplateColumn Width="Auto" Header="Operator" Tag="Operator">
-                    <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind OperatorText}" />
-                        </DataTemplate>
-                    </controls:DataGridTemplateColumn.CellTemplate>
-                </controls:DataGridTemplateColumn>
+                                    <controls:DataGridTemplateColumn Width="Auto" Header="Operator" Tag="Operator">
+                                        <controls:DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind OperatorText}" />
+                                            </DataTemplate>
+                                        </controls:DataGridTemplateColumn.CellTemplate>
+                                    </controls:DataGridTemplateColumn>
 
-                <controls:DataGridTemplateColumn Width="Auto" Header="Day" Tag="Day">
-                    <controls:DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind WorkDateText}" />
-                        </DataTemplate>
-                    </controls:DataGridTemplateColumn.CellTemplate>
-                </controls:DataGridTemplateColumn>
-            </controls:DataGrid.Columns>
-        </controls:DataGrid>
+                                    <controls:DataGridTemplateColumn Width="Auto" Header="Day" Tag="Day">
+                                        <controls:DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate x:DataType="models:Model_PrintSavedLabelRowViewModel">
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource BodyTextBlockStyle}"
+                                                    Text="{x:Bind WorkDateText}" />
+                                            </DataTemplate>
+                                        </controls:DataGridTemplateColumn.CellTemplate>
+                                    </controls:DataGridTemplateColumn>
+                                </controls:DataGrid.Columns>
+                            </controls:DataGrid>
+                        </Expander>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
 
         <TextBlock
             Grid.Row="3"
