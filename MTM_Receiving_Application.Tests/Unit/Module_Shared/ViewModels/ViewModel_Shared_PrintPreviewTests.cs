@@ -122,6 +122,80 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     }
 
     [Fact]
+    public async Task PrintAsync_ShouldDisablePrintAndShowPrinting_WhenSendIsStillRunning()
+    {
+        var preview = CreatePreview();
+        var completion = new TaskCompletionSource<Model_PrintJobResult>(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
+        preview.SendJob = _ => completion.Task;
+
+        var printTask = preview.PrintAsync();
+
+        preview.IsSending.Should().BeTrue();
+        preview.CanPrint.Should().BeFalse("a second click must not start a second send");
+        preview.PrintButtonLabel.Should().Be("Printing…");
+
+        completion.SetResult(
+            new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent }
+        );
+        await printTask;
+
+        preview.IsSending.Should().BeFalse();
+        preview.HasSent.Should().BeTrue();
+        preview.PrintButtonLabel.Should().Be("Close");
+    }
+
+    [Fact]
+    public async Task PrintAsync_ShouldNotSend_WhenPagesAreRerendering()
+    {
+        var preview = CreatePreview();
+        var sent = false;
+        preview.SendJob = _ =>
+        {
+            sent = true;
+
+            return Task.FromResult(
+                new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent }
+            );
+        };
+        preview.IsRerendering = true;
+
+        preview.CanPrint.Should().BeFalse();
+        await preview.PrintAsync();
+
+        sent.Should().BeFalse();
+        preview.WasPrinted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void SelectedPrinter_ShouldUseAMachinePrinterAndClearTheSavedDriverBlock_WhenSavedPrinterIsGone()
+    {
+        var setup = new Model_PrintSetup
+        {
+            PrinterName = "Saved Printer",
+            PaperName = "Letter",
+            DevModeBase64 = "test-device-block",
+        };
+
+        var preview = new ViewModel_Shared_PrintPreview(
+            (System.Drawing.Image[])[new Bitmap(110, 85)],
+            new Model_PrintDocument(
+                Enum_PrintDocumentKind.Label,
+                "Receiving labels",
+                PrintTypeCatalog.NormalLabelsKey,
+                Pages: (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_LabelLayout[])[]
+            ),
+            setup,
+            printers: (string[])["Usable Printer"]
+        );
+
+        preview.SelectedPrinter.Should().Be("Usable Printer");
+        setup.PrinterName.Should().Be("Usable Printer");
+        setup.DevModeBase64.Should().BeEmpty();
+    }
+
+    [Fact]
     public void ToggleFitToWindow_ShouldSwitchBetweenFitAndActualSize_WhenItIsToggled()
     {
         var preview = CreatePreview();

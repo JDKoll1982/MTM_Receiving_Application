@@ -101,6 +101,14 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         PrinterNames = printers ?? (string[])[];
         var savedPrinter = setup.PrinterName;
         SelectedPrinter = ResolvePrinter(PrinterNames, savedPrinter);
+
+        if (!string.Equals(savedPrinter, SelectedPrinter, StringComparison.Ordinal))
+        {
+            // The saved driver block describes the printer that is gone, so the replacement starts
+            // from its own defaults rather than a block it never wrote.
+            _setup.SetDevMode(null);
+        }
+
         _setup.PrinterName = SelectedPrinter;
         PrinterMessage = string.IsNullOrWhiteSpace(printerRefusal)
             ? DescribePrinter(_printersKnown, PrinterNames, savedPrinter, SelectedPrinter)
@@ -245,12 +253,23 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
 
+    /// <summary>True while the pages are being redrawn for a setup change.</summary>
+    [ObservableProperty]
+    public partial bool IsRerendering { get; set; }
+
     /// <summary>True when the window's controls are available to the operator.</summary>
     public bool CanInteract => !IsLoading;
 
     /// <summary>True when there is somewhere to print and no job is in flight.</summary>
     public bool CanPrint =>
-        !IsLoading && !IsPrinterMissing && string.IsNullOrWhiteSpace(_printerRefusal) && !IsSending;
+        !IsLoading
+        && !IsRerendering
+        && !IsPrinterMissing
+        && string.IsNullOrWhiteSpace(_printerRefusal)
+        && !IsSending;
+
+    partial void OnIsRerenderingChanged(bool value) =>
+        OnPropertyChanged(nameof(CanPrint));
 
     partial void OnIsLoadingChanged(bool value)
     {
@@ -283,7 +302,13 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// send can be tried again from the same button; once it has, the same button reads Close, because the
     /// window stays open to report the outcome and the operator dismisses it (FR-011).
     /// </summary>
-    public string PrintButtonLabel => HasSent ? "Close" : "Print";
+    public string PrintButtonLabel => HasSent ? "Close" : IsSending ? "Printing…" : "Print";
+
+    /// <summary>
+    /// The preview window's own handle, so the sending status window appears over it instead of
+    /// behind it or over the window the preview was opened from.
+    /// </summary>
+    public IntPtr PreviewWindowHandle { get; set; }
 
     /// <summary>
     /// Sends the job the operator is looking at. The launcher supplies it, so the preview owns no print
@@ -827,7 +852,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// <returns>A task that completes when the setup has been kept.</returns>
     public async Task PrintAsync()
     {
-        if (IsLoading || IsSending || IsPrinterMissing || _printerRefusal is not null)
+        if (IsLoading || IsRerendering || IsSending || IsPrinterMissing || _printerRefusal is not null)
         {
             ResultText = IsPrinterMissing || _printerRefusal is not null ? PrinterMessage : ResultText;
             return;
@@ -843,34 +868,37 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
         WasPrinted = true;
 
-        // What the operator chose here is what the next job of this type opens on (FR-039, FR-043).
-        if (_settings is not null)
-        {
-            _setup.Landscape = Landscape;
-            _setup.Grayscale = Grayscale;
-            _setup.SavedAt = DateTimeOffset.UtcNow;
-
-            try
-            {
-                await _settings.SaveAsync(PrintType.Key, _setup);
-            }
-            catch (Exception exception)
-            {
-                ResultText = $"The setup could not be kept: {exception.Message}";
-            }
-        }
-
-        // Without a sender there is nothing to spool, which is the state a test or a bare preview is in.
-        if (SendJob is null)
-        {
-            _completion.TrySetResult(true);
-            return;
-        }
-
+        // The button is disarmed before any await, so a click has visible feedback from the moment it
+        // is accepted and a second click cannot start a second send.
         IsSending = true;
+        ResultText = string.Empty;
 
         try
         {
+            // What the operator chose here is what the next job of this type opens on (FR-039, FR-043).
+            if (_settings is not null)
+            {
+                _setup.Landscape = Landscape;
+                _setup.Grayscale = Grayscale;
+                _setup.SavedAt = DateTimeOffset.UtcNow;
+
+                try
+                {
+                    await _settings.SaveAsync(PrintType.Key, _setup);
+                }
+                catch (Exception exception)
+                {
+                    ResultText = $"The setup could not be kept: {exception.Message}";
+                }
+            }
+
+            // Without a sender there is nothing to spool, which is the state a test or a bare preview is in.
+            if (SendJob is null)
+            {
+                _completion.TrySetResult(true);
+                return;
+            }
+
             LastResult = await SendJob(PageRange);
 
             // A spooled job closes the window: the print is what the operator came for, and the outcome
@@ -972,6 +1000,8 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
             return;
         }
 
+        IsRerendering = true;
+
         try
         {
             var pages = await Task.Run(() => Rerender(_setup), RerenderToken);
@@ -988,6 +1018,10 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         catch (Exception exception)
         {
             ResultText = $"The pages could not be redrawn: {exception.Message}";
+        }
+        finally
+        {
+            IsRerendering = false;
         }
     }
 

@@ -263,7 +263,8 @@ public class Service_LabelPrinting : IService_LabelPrinting
             printerName: null,
             documentTitle: documentTitle,
             forceSingleCopy: forceSingleCopy,
-            isBlankLabel: isBlankLabel
+            isBlankLabel: isBlankLabel,
+            checkPrinter: false
         );
 
         if (prepared.Refusal is not null)
@@ -452,7 +453,8 @@ public class Service_LabelPrinting : IService_LabelPrinting
         string? printerName,
         string? documentTitle = null,
         bool forceSingleCopy = false,
-        bool isBlankLabel = false
+        bool isBlankLabel = false,
+        bool checkPrinter = true
     )
     {
         var label = LabelCatalog.Get(labelKey);
@@ -499,7 +501,15 @@ public class Service_LabelPrinting : IService_LabelPrinting
             );
         }
 
-        var refusal = _validator.FindRefusal(jobId, document, setup, operatorId);
+        // The printer rules open the driver, which can take a moment on a network printer. Run them
+        // on a worker so the surface that asked for the preview stays responsive. The preview path
+        // checks the printer in the launcher, where the usable printer is resolved first, so it only
+        // needs the document rules here.
+        var refusal = await Task.Run(() =>
+            checkPrinter
+                ? _validator.FindRefusal(jobId, document, setup, operatorId)
+                : _validator.FindDocumentRefusal(jobId, document, setup, operatorId)
+        );
 
         if (refusal is not null)
         {

@@ -1221,7 +1221,8 @@ public partial class ViewModel_Receiving_Workflow
     /// <returns>The job's result.</returns>
     private async Task<Model_PrintJobResult> PrintWithStatusAsync(
         string title,
-        Func<IProgress<Model_SharedProgressStatus>?, Action?, Task<Model_PrintJobResult>> work
+        Func<IProgress<Model_SharedProgressStatus>?, Action?, Task<Model_PrintJobResult>> work,
+        IntPtr? ownerWindowHandle = null
     )
     {
         ArgumentNullException.ThrowIfNull(work);
@@ -1231,7 +1232,7 @@ public partial class ViewModel_Receiving_Workflow
             return await work(null, null);
         }
 
-        var owner = GetWindowHandle?.Invoke() ?? IntPtr.Zero;
+        var owner = ownerWindowHandle ?? GetWindowHandle?.Invoke() ?? IntPtr.Zero;
         var session = await _progressStatus.ShowAsync(title, owner);
         var previewShown = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -1242,8 +1243,10 @@ public partial class ViewModel_Receiving_Workflow
             var preview = work(session, () => previewShown.TrySetResult());
 
             // Either the preview opens, which is when the status window has done its job, or the work
-            // finishes without one (a refusal), which is also when the window should go.
+            // finishes without one (a refusal), which is also when the window should go. Close the
+            // status window before waiting for the preview to close; disposing twice is harmless.
             await Task.WhenAny(preview, previewShown.Task);
+            await session.DisposeAsync();
 
             return await preview;
         }
@@ -1681,7 +1684,7 @@ public partial class ViewModel_Receiving_Workflow
                 "Receiving",
                 offersMiniLabel: true,
                 LoadSavedLabelRowsAsync,
-                PrintSavedLabelRowsAsync,
+                PrintSavedLabelRowsWithStatusAsync,
                 ShowLotCodeCardsAsync,
                 GetWindowHandle?.Invoke() ?? IntPtr.Zero
             );
@@ -1832,13 +1835,33 @@ public partial class ViewModel_Receiving_Workflow
         );
     }
 
+    private Task<Model_PrintJobResult> PrintSavedLabelRowsWithStatusAsync(
+        IReadOnlyList<Model_PrintSavedLabelRow> rows,
+        bool isMini,
+        IntPtr ownerWindowHandle
+    ) =>
+        PrintWithStatusAsync(
+            "Preparing saved labels",
+            (progress, previewWindowShown) =>
+                PrintSavedLabelRowsAsync(
+                    rows,
+                    isMini,
+                    ownerWindowHandle,
+                    progress,
+                    previewWindowShown
+                ),
+            ownerWindowHandle
+        );
+
     /// <summary>
     /// Prints the ticked saved rows on the receiving label, or its miniature, through the one preview.
     /// </summary>
     private async Task<Model_PrintJobResult> PrintSavedLabelRowsAsync(
         IReadOnlyList<Model_PrintSavedLabelRow> rows,
         bool isMini,
-        IntPtr ownerWindowHandle
+        IntPtr ownerWindowHandle,
+        IProgress<Model_SharedProgressStatus>? progress = null,
+        Action? previewWindowShown = null
     )
     {
         var chosen = rows.Select(row => row.SourceRowId).ToHashSet(StringComparer.Ordinal);
@@ -1851,6 +1874,13 @@ public partial class ViewModel_Receiving_Workflow
             return Refused("No saved row matched what was ticked, so nothing was printed.");
         }
 
+        progress?.Report(
+            new Model_SharedProgressStatus(
+                "Reading the lot and welded-coil lists…",
+                $"{loads.Count} saved row(s) are being turned into tags."
+            )
+        );
+
         var lotMarkingParts = ReadEnabledLotMarkingPartsAsync();
         var weldedParts = ReadWeldedCoilPartsAsync();
 
@@ -1862,6 +1892,13 @@ public partial class ViewModel_Receiving_Workflow
 
         if (_inforVisual is not null)
         {
+            progress?.Report(
+                new Model_SharedProgressStatus(
+                    "Looking up scrap types in Infor Visual…",
+                    "One read per part, looked up together."
+                )
+            );
+
             tags = await Helper_ReceivingLabelScrapType.ApplyAsync(_inforVisual, tags);
         }
 
@@ -1873,8 +1910,18 @@ public partial class ViewModel_Receiving_Workflow
                 : GetWindowHandle?.Invoke() ?? IntPtr.Zero;
 
         return isMini
-            ? await _labelPrinting!.PreviewReceivingMiniLabelsAsync(tags, owner)
-            : await _labelPrinting!.PreviewReceivingLabelsAsync(tags, owner);
+            ? await _labelPrinting!.PreviewReceivingMiniLabelsAsync(
+                tags,
+                owner,
+                progress: progress,
+                previewWindowShown: previewWindowShown
+            )
+            : await _labelPrinting!.PreviewReceivingLabelsAsync(
+                tags,
+                owner,
+                progress: progress,
+                previewWindowShown: previewWindowShown
+            );
     }
 
     /// <summary>

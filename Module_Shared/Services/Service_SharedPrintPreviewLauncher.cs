@@ -357,44 +357,11 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
 
         // The printer is not a reason to keep the window shut: the preview opens, selects whatever
         // printer is usable, says what is wrong and holds Print until it is fixed (FR-006, FR-062).
-        var printerRefusal = _validator.FindPrinterRefusal(
-            jobId,
-            request.Document,
-            setup,
-            operatorId
-        );
-
-        // The printer the setup names may be gone. The pages are still rendered, on whatever printer the
-        // machine does have, so the preview opens on a first run, on a stale saved setup and on a machine
-        // with no printer at all instead of being refused before the window (FR-006, FR-062).
-        var installed = _capabilities.GetInstalledPrinters();
-        var usablePrinter = ViewModel_Shared_PrintPreview.ResolvePrinter(
-            installed,
-            setup.PrinterName
-        );
-        var renderSetup = setup.Clone();
-
-        if (!string.Equals(usablePrinter, setup.PrinterName, StringComparison.Ordinal))
-        {
-            renderSetup.PrinterName = usablePrinter;
-
-            // The saved driver block belongs to the printer that is gone, so the new one starts on its
-            // own settings rather than on a block it never described.
-            renderSetup.SetDevMode(null);
-        }
-
-        // The refusal is judged against the printer the window will actually use, so a stale saved setup
-        // is reported on screen and a printer that is still wrong holds Print instead of stopping here.
-        printerRefusal = _validator.FindPrinterRefusal(
-            jobId,
-            request.Document,
-            renderSetup,
-            operatorId
-        );
-
-        // The pages are rendered on a worker, so opening the preview never freezes the window that
-        // asked for it, and the job's own token abandons the work when the surface is closed (FR-069).
+        // Printer interrogation and page rendering are slow on a network driver, so both run on a
+        // worker and the preview opens as soon as the pages are ready.
+        Model_PrintJobResult? printerRefusal;
         IReadOnlyList<Image> pages;
+        IReadOnlyList<string> installedPrinters = (string[])[];
 
         try
         {
@@ -405,10 +372,57 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
                 )
             );
 
-            pages = await Task.Run(
-                () => RenderPreviewPages(request, renderSetup),
+            var prepared = await Task.Run(
+                () =>
+                {
+                    // The printer the setup names may be gone. The pages are still rendered, on
+                    // whatever printer the machine does have, so the preview opens on a first run, on
+                    // a stale saved setup and on a machine with no printer at all instead of being
+                    // refused before the window (FR-006, FR-062).
+                    var installed = _capabilities.GetInstalledPrinters();
+                    var usablePrinter = ViewModel_Shared_PrintPreview.ResolvePrinter(
+                        installed,
+                        setup.PrinterName
+                    );
+                    var renderSetup = setup.Clone();
+
+                    if (
+                        !string.Equals(
+                            usablePrinter,
+                            setup.PrinterName,
+                            StringComparison.Ordinal
+                        )
+                    )
+                    {
+                        renderSetup.PrinterName = usablePrinter;
+
+                        // The saved driver block belongs to the printer that is gone, so the new one
+                        // starts on its own settings rather than on a block it never described.
+                        renderSetup.SetDevMode(null);
+                    }
+
+                    // The refusal is judged against the printer the window will actually use, so a
+                    // stale saved setup is reported on screen and a printer that is still wrong
+                    // holds Print instead of stopping here.
+                    var refusal = _validator.FindPrinterRefusal(
+                        jobId,
+                        request.Document,
+                        renderSetup,
+                        operatorId
+                    );
+
+                    return (
+                        Refusal: refusal,
+                        Pages: RenderPreviewPages(request, renderSetup),
+                        Installed: installed
+                    );
+                },
                 request.CancellationToken
             );
+
+            printerRefusal = prepared.Refusal;
+            pages = prepared.Pages;
+            installedPrinters = prepared.Installed;
         }
         catch (OperationCanceledException)
         {
@@ -430,7 +444,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             request.Document,
             setup,
             _settings,
-            _capabilities.GetInstalledPrinters(),
+            installedPrinters,
             _exporter,
             printerRefusal?.Message,
             request.OwnerWindowHandle,
@@ -489,45 +503,61 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         Model_PrintPageRange? range
     )
     {
-        // The printer is checked again here, because the operator may have changed it in the window
-        // after the preview opened on a setup that did not apply (FR-062).
-        var printerRefusal = _validator.FindPrinterRefusal(
-            result.JobId,
-            request.Document,
-            setup,
-            OperatorId()
-        );
-
-        if (printerRefusal is not null)
-        {
-            _jobLogger.Record(printerRefusal);
-            return printerRefusal;
-        }
-
         // Sending is spooling every page, which can take a moment for a long run. The status window says
-        // so rather than leaving the operator to wonder whether the click registered.
+        // so rather than leaving the operator to wonder whether the click registered; it opens before
+        // anything slow runs and is owned by the preview window, which is the surface the operator is
+        // looking at.
         ISharedProgressSession? progress = null;
 
         if (_progressStatus is not null)
         {
-            progress = await _progressStatus.ShowAsync(
-                "Sending to the printer",
-                request.OwnerWindowHandle
-            );
+            var owner =
+                viewModel.PreviewWindowHandle != IntPtr.Zero
+                    ? viewModel.PreviewWindowHandle
+                    : request.OwnerWindowHandle;
+
+            progress = await _progressStatus.ShowAsync("Sending to the printer", owner);
 
             progress.Report(
                 new Model_SharedProgressStatus(
-                    $"Spooling the pages to '{setup.PrinterName}'…",
+                    $"Checking '{setup.PrinterName}'…",
                     "The preview stays open until the printer has the job."
                 )
             );
         }
 
+        var operatorId = OperatorId();
+
         try
         {
+            // The printer is checked again here, because the operator may have changed it in the
+            // window after the preview opened on a setup that did not apply (FR-062). Both that
+            // check, which opens the driver, and the spooling run off the UI thread so the click
+            // is answered immediately.
+            Model_PrintJobResult? printerRefusal = null;
+
             await Task.Run(
                 () =>
                 {
+                    printerRefusal = _validator.FindPrinterRefusal(
+                        result.JobId,
+                        request.Document,
+                        setup,
+                        operatorId
+                    );
+
+                    if (printerRefusal is not null)
+                    {
+                        return;
+                    }
+
+                    progress?.Report(
+                        new Model_SharedProgressStatus(
+                            $"Spooling the pages to '{setup.PrinterName}'…",
+                            "The preview stays open until the printer has the job."
+                        )
+                    );
+
                     using var document = BuildDocument(
                         request.Document,
                         setup,
@@ -539,6 +569,12 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
                 },
                 request.CancellationToken
             );
+
+            if (printerRefusal is not null)
+            {
+                _jobLogger.Record(printerRefusal);
+                return printerRefusal;
+            }
         }
         catch (OperationCanceledException)
         {

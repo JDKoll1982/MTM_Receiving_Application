@@ -29,11 +29,16 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 
         ViewModel = viewModel;
         _showHelp = showHelp;
+
+        // Start busy before the bindings are created, so the Print button is born disabled until the
+        // first page image is ready to show.
+        ViewModel.BeginPageLoad();
         InitializeComponent();
 
         // The toolbar needs its width: the printer, the range and the setup action share one row, and the
         // sheet below needs enough height to be read at fit-to-window.
         this.SetWindowSize(1380, 720);
+        ViewModel.PreviewWindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
 
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         Closed += (_, _) => ViewModel.Dismiss();
@@ -53,6 +58,7 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 
     private readonly Func<XamlRoot, Task>? _showHelp;
     private int _pageLoadsInProgress;
+    private int _pageLoadVersion;
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
@@ -64,12 +70,18 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 
     private async Task ShowCurrentPageAsync()
     {
+        var version = ++_pageLoadVersion;
         _pageLoadsInProgress++;
         ViewModel.BeginPageLoad();
 
         try
         {
             var page = ViewModel.CurrentPageImage;
+
+            if (version != _pageLoadVersion)
+            {
+                return;
+            }
 
             if (page is null)
             {
@@ -79,12 +91,24 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
 
             // The page arrives in the printer's device pixels (a Letter sheet at 600 dpi is 6599 pixels
             // wide), so it is rasterised to a screen-sized image of the same sheet rather than shown as a
-            // corner of a gigantic one.
-            using var encoded = Helper_PreviewPageImage.EncodePng(page);
+            // corner of a gigantic one. Encoding runs off the UI thread so the window opens and stays
+            // responsive while the image is prepared.
+            using var encoded = await Task.Run(() => Helper_PreviewPageImage.EncodePng(page));
+
+            if (version != _pageLoadVersion)
+            {
+                return;
+            }
+
             using var stream = encoded.AsRandomAccessStream();
 
             var source = new BitmapImage();
             await source.SetSourceAsync(stream);
+
+            if (version != _pageLoadVersion)
+            {
+                return;
+            }
 
             PageImage.Source = source;
         }
