@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Version 6.1.0 - MTM Receiving Application</title>
+    <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-brand">
+                <img class="hero-logo" src="../../../Assets/MTMLogo.jpg" alt="MTM Tool and Manufacturing logo" />
+                <div>
+                    <p class="eyebrow">MTM Receiving Application</p>
+                    <h1>Version 6.1.0</h1>
+                    <p class="hero-copy">Native label printing, receiving load estimates, and richer Dunnage cards make the day's work easier to see and finish in one place.</p>
+                </div>
+            </div>
+            <div class="hero-meta">
+                <span class="badge">Version 6.1.0</span>
+                <span class="meta-text">Released December 16, 2026</span>
+                <div class="hero-actions">
+                    <button type="button" class="button button-primary" data-scroll-target="#highlights">View highlights</button>
+                    <button type="button" class="button button-secondary" id="toggle-details">Expand all details</button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content" class="content-grid">
+            <aside class="sidebar card">
+                <h2>On this page</h2>
+                <nav>
+                    <a href="#highlights">Highlights</a>
+                    <a href="#changes">What changed</a>
+                    <a href="#impact">Why it matters</a>
+                    <a href="#action">What you need to do</a>
+                    <a href="#support">Need help?</a>
+                </nav>
+                <button type="button" class="button button-secondary button-block" id="copy-version" data-copy-text="6.1.0">Copy version</button>
+                <p class="sidebar-note">Share this version number when reporting issues to your supervisor or the MTM IT support team.</p>
+            </aside>
+
+            <div class="main-column">
+                <section id="highlights" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Highlights</p>
+                        <h2>What is new in 6.1.0</h2>
+                    </div>
+                    <div class="highlight-grid">
+                        <article class="highlight-card accent-blue">
+                            <p class="highlight-title">Labels print from the application</p>
+                            <p class="highlight-text">Receiving, Dunnage, Volvo, Reprint, and master-label printing now use the application's own layouts and one shared print preview. Choose a printer and tray for each print type, print blank labels when the system is down, and print cut-out lot-code cards without opening LABELVIEW.</p>
+                        </article>
+                        <article class="highlight-card accent-green">
+                            <p class="highlight-title">Know how many loads are still coming</p>
+                            <p class="highlight-text">Receiving estimates the quantity still needed on a purchase order against the average weight or quantity of the part's previous loads. Guided Part Selection and the By Receiver table show the expected remaining count, and the Success screen includes the loads you just entered.</p>
+                        </article>
+                        <article class="highlight-card accent-gold">
+                            <p class="highlight-title">Dunnage cards show their pictures</p>
+                            <p class="highlight-text">Dunnage type, part, and image-search cards now carry their pictures behind the text. Shift+click any card to open its image in a full-window viewer; Search by Image shows four by two square cards and falls back to the part category picture when a part has none.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="changes" class="card section-block">
+                    <div class="section-heading split-heading">
+                        <div>
+                            <p class="section-label">What changed</p>
+                            <h2>Details of this release</h2>
+                        </div>
+                        <div class="filter-row" role="group" aria-label="Filter update details">
+                            <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+                            <button type="button" class="filter-chip" data-filter="workflow">Workflow</button>
+                            <button type="button" class="filter-chip" data-filter="tools">Tools</button>
+                            <button type="button" class="filter-chip" data-filter="support">Support</button>
+                        </div>
+                    </div>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Receiving and By Receiver estimate the loads still expected on a PO</summary>
+                        <p>The quantity still needed on the purchase order is divided by the part's average weight or quantity from previous receipts, excluding reprints. Guided Part Selection and the By Receiver table show the historical average and expected remaining loads. The Success screen, under Save Details, shows the average including this receipt's loads and subtracts those loads from the PO remainder.</p>
+                        <p>Weight / Quantity, Heat / Lot, and Package Type now offer to auto-fill the blank rows when some rows have data and others do not. Choosing No keeps you on the page so the missing values can be entered; an empty page keeps the existing fill and validation behavior.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Labels print inside the application through one shared preview</summary>
+                        <p>Receiving, Dunnage, and Volvo print their own labels, mini labels, master labels, and cut-out lot-code cards from the application's layouts. Print actions are grouped under clear per-workflow Print menus and buttons, and the preview holds the Print button until the page is ready. Preview pages keep the printer's margins, large pages arrive whole, and rows print in the order they were saved.</p>
+                        <p>Print Blank Label opens from the Receiving action bar and prints writing-line labels for system-down use. The saved-label picker groups receiving rows saved together as one expandable panel and shows each row's details and package summary. Master labels gain a filter bar, part suggestions from the current queue and archive, a centered layout, and a package breakdown line.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Reprint pages print from the application's own layouts</summary>
+                        <p>The Receiving, Dunnage, and Volvo Reprint pages queue labels and print them from the application without opening LABELVIEW. The pages gain a shared date-range button, location and recency filters, batch reprint, a queued-row owner column, and preserved quantities through the archive. The Reprint pages open normally again after a database search issue caused by mismatched text collations was fixed.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Dunnage cards match the waitlist and show their pictures</summary>
+                        <p>Type, part-selection, and image-search cards embed their picture behind the text at quarter opacity. Shift+click opens the picture in a full-window modal with a top-right close button; clicking the backdrop or pressing Esc also closes it. Select Part cards stay square and resize with the page without adding a vertical scroll bar, and Search by Image lays out eight square cards four by two with a pager instead of a scroll bar. Parts without their own image use their dunnage category image.</p>
+                        <p>Type sort metrics now include labels in the active queue as well as archived history, so a type used today sorts ahead of older history. Labels use each part's live inventory status instead of defaulting to "must be inventoried," and Clear Label Data previews the queued rows with each row's entry date, time, and age.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Clear Label Data shows the rows it will archive</summary>
+                        <p>Clear Label Data now opens a preview listing each queued row with its identifying details, quantity, and owner before anything is archived. The confirmation turns red only for an Admin or Developer Shift-click; a Shift-click without clear-all access clears only the signed-in operator's rows. The same preview is available for Receiving, Dunnage, and Volvo rows.</p>
+                        <p>Receiving also gains an editable, site-wide Heat / Lot preset list: add a name from the page and every terminal offers it on its next visit. By Receiver search now matches every readable column, including PO, vendor, location, quantity, and received date, and new heat/lot presets keep the casing they were saved with.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Receiving Validator resolves more real receipts correctly</summary>
+                        <p>Direct receipts and receipts forwarded through RECV now reconcile to the location the material reached. Shared transfers are capped to the group's own daily receipt quantity, and a transfer walk starts from the locations that actually received the material. Prior-day receipts and outbound transfers booked before the day's material arrived no longer poison a destination bucket or produce a false Not Enough result.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Reporting, Stock &amp; Supply, and the Transaction Sheet print cleaner</summary>
+                        <p>Report PDFs are now portrait with summary cards, a full row-by-row breakdown, and Dunnage image cards. Stock &amp; Supply (formerly Material Availability Board) starts on today's receipt window, uses the shared date-range flyout, and prints its Part Dossier and Transaction Sheet as paged documents. The Transaction Sheet prints two columns of parts with four cards per page and blank placeholder cards for a short last page.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Scanner entry is easier to read and correct</summary>
+                        <p>The Scanner's stock-location picker accepts math quantities in the same shared quantity box used across the application, and the focused edit row is highlighted. Select All and Select None tick the picker's boxes correctly, Scanner history uses the shared date-range flyout, and the Scanner service listeners detach when the page unloads.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Settings cover printers, trays, presets, and Dunnage waitlist names</summary>
+                        <p>A Printing page lets each print type choose its printer and tray, and the application says plainly when a printer is not configured. Dunnage parts gain Waitlist Item and Waitlist Name settings with a dedicated Waitlist Names page and quick filters. Search can use a user-chosen separator for multiple terms, and Receiving and Volvo gain Label Files cards on their settings hubs.</p>
+                    </details>
+
+                    <details class="change-item" data-category="support" open>
+                        <summary>Startup, saving, and print preview reliability improved</summary>
+                        <p>Startup uses the spare MySQL server when the shop server is down and reports clearly when no database host answers. Revisiting Receiving no longer saves the same receipt twice, and superseded Receiving and Dunnage pages detach their listeners. Print preview opens without the long pause and keeps its controls disabled while the page loads. The Reprint pages recover from a database search failure, and reprint quantities are preserved through the archive.</p>
+                    </details>
+                </section>
+
+                <section id="impact" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Why it matters</p>
+                        <h2>What this means on the floor</h2>
+                    </div>
+                    <div class="impact-list">
+                        <article>
+                            <h3>Printing stays in one place</h3>
+                            <p>Operators print routine labels, mini labels, master labels, blank labels, and lot-code cards directly from the application, with printer and tray choices saved per print type.</p>
+                        </article>
+                        <article>
+                            <h3>The rest of the PO is easier to plan</h3>
+                            <p>Receiving shows how many loads are expected to remain on a purchase order and offers to fill partly entered pages, reducing retyping and surprise shortages.</p>
+                        </article>
+                        <article>
+                            <h3>Parts are easier to recognize</h3>
+                            <p>Dunnage cards carry their pictures, Shift+click opens a full-size view, and Search by Image presents a consistent paged grid with category pictures when a part has none.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="action" class="card section-block action-panel">
+                    <div>
+                        <p class="section-label">What you need to do</p>
+                        <h2>No operator action is required</h2>
+                    </div>
+                    <p class="action-state success">No action is required from operators after this update.</p>
+                    <ul class="action-list">
+                        <li>The MTM IT support team deploys the matching database updates before the new Receiving, Dunnage, Reprint, and Stock &amp; Supply features are used.</li>
+                        <li>If a print type has no printer selected yet, the application directs you to printing settings when you first try to print from it.</li>
+                    </ul>
+                </section>
+
+                <section id="support" class="card section-block support-panel">
+                    <div>
+                        <p class="section-label">Need help?</p>
+                        <h2>Reporting a problem</h2>
+                    </div>
+                    <p>If a label or report does not print, the print preview stays busy, a Dunnage card image does not load, Receiving shows an unexpected estimate or reconciliation result, or the application will not start, contact your supervisor or the MTM IT support team and include the version number shown at the top of this page.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">Top</button>
+
+    <script src="../app.js"></script>
+</body>
+</html>
