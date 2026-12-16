@@ -179,6 +179,11 @@ public sealed class Service_DunnageWorkflowTests
         service.CurrentSession.Loads.Should().OnlyContain(load => load.TypeName == "Pallet");
         service.CurrentSession.Loads.Should().OnlyContain(load => load.TypeId == 5);
         service.CurrentSession.Loads.Should().OnlyContain(load => load.GetUdcValue(1) == "48");
+        service.CurrentSession.Loads.Should()
+            .OnlyContain(
+                load => load.InventoryMethod == "Not Inventoried",
+                "a part with no inventory method must not be marked for VISUAL inventory"
+            );
     }
 
     [Fact]

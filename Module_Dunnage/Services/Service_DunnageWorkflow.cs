@@ -607,9 +607,7 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
         var createdBy = _sessionManager.CurrentSession?.User?.WindowsUsername ?? "Unknown";
         var employeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber;
         var inventoryMethod = string.IsNullOrWhiteSpace(CurrentSession.InventoryMethod)
-            ? string.IsNullOrWhiteSpace(normalizedPoNumber)
-                ? "Adjust In"
-                : "Receive In"
+            ? "Not Inventoried"
             : CurrentSession.InventoryMethod.Trim();
 
         foreach (var load in _currentEntryLoads)

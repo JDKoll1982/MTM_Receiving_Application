@@ -1566,6 +1566,7 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
             if (result.IsSuccess && result.Data is { Count: > 0 })
             {
                 await HydrateUdcFieldsAsync(result.Data);
+                await HydrateInventoryMethodsAsync(result.Data);
             }
 
             return result;
@@ -1613,6 +1614,45 @@ public class Service_MySQL_Dunnage : IService_MySQL_Dunnage
             {
                 load.UdcFields = fields;
             }
+        }
+    }
+
+    /// <summary>
+    /// Applies the current inventory method to each queued row, because the label queue does not
+    /// store a snapshot and the load model defaults to an inventoried status. A part absent from
+    /// the inventory list prints the not-inventoried notice.
+    /// </summary>
+    private async Task HydrateInventoryMethodsAsync(List<Model_DunnageLoad> loads)
+    {
+        var inventoryResult = await _daoInventoriedDunnage.GetAllAsync();
+        var methodsByPart = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        if (inventoryResult is { IsSuccess: true, Data: not null })
+        {
+            foreach (
+                var item in inventoryResult
+                    .Data.Where(item => !string.IsNullOrWhiteSpace(item.PartId))
+                    .GroupBy(item => item.PartId.Trim(), StringComparer.OrdinalIgnoreCase)
+                    .Select(group =>
+                        group
+                            .OrderByDescending(item => item.ModifiedDate ?? item.CreatedDate)
+                            .First()
+                    )
+            )
+            {
+                methodsByPart[item.PartId.Trim()] = item.InventoryMethod?.Trim() ?? string.Empty;
+            }
+        }
+
+        foreach (var load in loads)
+        {
+            var partId = load.PartId?.Trim() ?? string.Empty;
+            load.InventoryMethod =
+                partId.Length > 0
+                && methodsByPart.TryGetValue(partId, out var method)
+                && !string.IsNullOrWhiteSpace(method)
+                    ? method
+                    : "Not Inventoried";
         }
     }
 

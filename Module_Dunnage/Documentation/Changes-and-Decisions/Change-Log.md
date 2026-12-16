@@ -17,6 +17,12 @@
 
 # Change Log
 
+## 2026-12-16 - Dunnage labels use the part's live inventory status
+
+- **Labels no longer default to "MUST be Inventoried into VISUAL".** Active label rows are hydrated from the inventoried-dunnage list before printing, and a part with no inventory record prints the not-inventoried notice. The workflow's empty inventory-method fallback and the load default also use `Not Inventoried` instead of assuming `Adjust In`/`Receive In`.
+- Files: `Services/Service_MySQL_Dunnage.cs`, `Services/Service_DunnageWorkflow.cs`, `Models/Model_DunnageLoad.cs`.
+- Tests: `Service_MySQL_DunnageTests`, `Service_DunnageWorkflowTests`.
+
 ## 2026-12-16 - Saved-label picker groups dunnage rows by receiving sequence
 
 - **Rows saved together share a collapsible group.** The dunnage saved-label rows pass their part and save timestamp to the shared print picker so each receiving sequence is grouped and the newest group opens expanded.

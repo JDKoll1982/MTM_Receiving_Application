@@ -126,7 +126,7 @@ public partial class Model_DunnageLoad : ObservableObject
         Helper_DunnageImagePaths.CreateImageSource(PartImagePath);
 
     [ObservableProperty]
-    public partial string InventoryMethod { get; set; } = "Adjust In";
+    public partial string InventoryMethod { get; set; } = "Not Inventoried";
 
     [ObservableProperty]
     public partial DateTime ReceivedDate { get; set; } = DateTime.Now;

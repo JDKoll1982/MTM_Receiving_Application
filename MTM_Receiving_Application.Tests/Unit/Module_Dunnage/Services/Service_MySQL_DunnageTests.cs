@@ -57,6 +57,52 @@ public sealed class Service_MySQL_DunnageTests
     }
 
     [Fact]
+    public async Task GetActiveLabelDataAsync_ShouldUseLiveInventoryList_WhenRowsCarryNoStoredInventoryMethod()
+    {
+        var daoLabelData = new Mock<Dao_DunnageLabelData>("Server=172.16.1.104;Database=test;");
+        daoLabelData
+            .Setup(dao => dao.GetActiveLabelDataAsync())
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_DunnageLoad>
+                    {
+                        new() { LoadUuid = Guid.NewGuid(), PartId = "40 x 48 Cardboard" },
+                        new() { LoadUuid = Guid.NewGuid(), PartId = "RCK34" },
+                    }
+                )
+            );
+
+        var daoInventory = new Mock<Dao_InventoriedDunnage>("Server=172.16.1.104;Database=test;");
+        daoInventory
+            .Setup(dao => dao.GetAllAsync())
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(
+                    new List<Model_InventoriedDunnage>
+                    {
+                        new()
+                        {
+                            Id = 1,
+                            PartId = "RCK34",
+                            InventoryMethod = "Adjust In",
+                        },
+                    }
+                )
+            );
+
+        var service = CreateService(
+            new Mock<Dao_DunnagePart>("Server=172.16.1.104;Database=test;").Object,
+            daoLabelData: daoLabelData.Object,
+            daoInventoried: daoInventory.Object
+        );
+
+        var result = await service.GetActiveLabelDataAsync();
+
+        result.IsSuccess.Should().BeTrue();
+        result.Data![0].InventoryMethod.Should().Be("Not Inventoried");
+        result.Data[1].InventoryMethod.Should().Be("Adjust In");
+    }
+
+    [Fact]
     public async Task DeleteTypeAsync_ShouldPassCurrentUser_ToDaoDelete()
     {
         var daoType = new Mock<Dao_DunnageType>("Server=172.16.1.104;Database=test;");
@@ -1111,7 +1157,8 @@ public sealed class Service_MySQL_DunnageTests
         IService_DunnageImageStorage? imageStorage = null,
         Dao_DunnageCustomField? daoCustomField = null,
         Dao_DunnageLabelData? daoLabelData = null,
-        Dao_DunnageNoLabelPart? daoNoLabelPart = null
+        Dao_DunnageNoLabelPart? daoNoLabelPart = null,
+        Dao_InventoriedDunnage? daoInventoried = null
     )
     {
         return new Service_MySQL_Dunnage(
@@ -1123,7 +1170,7 @@ public sealed class Service_MySQL_DunnageTests
             daoType ?? new Mock<Dao_DunnageType>("Server=172.16.1.104;Database=test;").Object,
             daoPart,
             new Mock<Dao_DunnageQuantityType>("Server=172.16.1.104;Database=test;").Object,
-            new Mock<Dao_InventoriedDunnage>("Server=172.16.1.104;Database=test;").Object,
+            daoInventoried ?? new Mock<Dao_InventoriedDunnage>("Server=172.16.1.104;Database=test;").Object,
             daoCustomField ?? new Mock<Dao_DunnageCustomField>("Server=172.16.1.104;Database=test;").Object,
             new Mock<Dao_DunnageUserPreference>("Server=172.16.1.104;Database=test;").Object,
             new Mock<Dao_DunnageNonPOEntry>("Server=172.16.1.104;Database=test;").Object,
