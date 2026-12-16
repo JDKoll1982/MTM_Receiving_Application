@@ -32,7 +32,7 @@ BEGIN
     WHERE (p_start_date IS NULL OR DATE(received_date) >= p_start_date)
       AND (p_end_date IS NULL OR DATE(received_date) <= p_end_date)
       AND (p_part_id IS NULL OR p_part_id = '' OR part_id = p_part_id)
-    ORDER BY work_date DESC, load_uuid DESC;
+    ORDER BY COALESCE(created_at, received_date, created_date) ASC, received_date ASC, load_uuid ASC;
 END //
 
 DELIMITER ;

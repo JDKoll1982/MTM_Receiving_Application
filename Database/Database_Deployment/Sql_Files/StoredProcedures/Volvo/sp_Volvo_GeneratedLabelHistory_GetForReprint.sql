@@ -44,5 +44,5 @@ BEGIN
             OR (p_search_by = 'description' AND vgh.part_description LIKE CONCAT('%', p_search_text, '%'))
             OR (p_search_by = 'quantity'    AND CAST(vgh.quantity AS CHAR) COLLATE utf8mb4_unicode_ci LIKE CONCAT('%', p_search_text, '%'))
         )
-    ORDER BY vgh.shipment_date DESC, vgh.id DESC;
+    ORDER BY vgh.original_id ASC, vgh.id ASC;
 END $$

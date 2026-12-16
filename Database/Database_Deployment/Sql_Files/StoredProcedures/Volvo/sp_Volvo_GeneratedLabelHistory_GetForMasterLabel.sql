@@ -33,7 +33,7 @@ BEGIN
     WHERE (p_start_date IS NULL OR DATE(COALESCE(shipment_date, DATE(source_created_at))) >= p_start_date)
       AND (p_end_date IS NULL OR DATE(COALESCE(shipment_date, DATE(source_created_at))) <= p_end_date)
       AND (p_part_id IS NULL OR p_part_id = '' OR part_number = p_part_id)
-    ORDER BY work_date DESC, original_id DESC;
+    ORDER BY original_id ASC, id ASC;
 END //
 
 DELIMITER ;

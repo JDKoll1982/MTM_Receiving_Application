@@ -1,7 +1,8 @@
 -- Stored Procedure: sp_Dunnage_LabelData_GetAll
 -- Description: Returns all rows from the active dunnage_label_data queue,
---              ordered by received_date ascending so callers see them in
---              the order they were added.
+--              ordered by their auto-increment id, the order they were
+--              entered into the database, so preview and print order match
+--              entry order.
 
 DROP PROCEDURE IF EXISTS `sp_Dunnage_LabelData_GetAll`;
 
@@ -38,7 +39,7 @@ BEGIN
         udc10,
         created_at
     FROM dunnage_label_data
-    ORDER BY received_date ASC;
+    ORDER BY id ASC;
 END $$
 
 DELIMITER ;

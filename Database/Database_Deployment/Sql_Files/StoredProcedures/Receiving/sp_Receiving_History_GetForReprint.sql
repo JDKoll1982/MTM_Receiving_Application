@@ -57,5 +57,5 @@ BEGIN
             OR (p_search_by = 'heat'        AND rh.heat LIKE CONCAT('%', p_search_text, '%'))
             OR (p_search_by = 'location'    AND rh.initial_location LIKE CONCAT('%', p_search_text, '%'))
         )
-    ORDER BY COALESCE(rh.transaction_date, DATE(rh.received_date)) DESC, rh.id DESC;
+    ORDER BY rh.id ASC;
 END $$

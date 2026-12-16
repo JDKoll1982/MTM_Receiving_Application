@@ -292,7 +292,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
             return;
         }
 
-        var chosen = Rows.Where(row => row.IsSelected).Select(row => row.Row).ToList();
+        var chosen = GetSelectedRowsInEntryOrder();
 
         if (chosen.Count == 0)
         {
@@ -516,7 +516,8 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
 
     /// <summary>
     /// The rows in the order the table asks for. With no column chosen the module's own order stands, which
-    /// is newest first. <c>OrderBy</c> is stable, so equal values keep that order.
+    /// is the order the rows were entered into the database. <c>OrderBy</c> is stable, so equal values
+    /// keep that order.
     /// </summary>
     private IReadOnlyList<Model_PrintSavedLabelRowViewModel> Order(
         IEnumerable<Model_PrintSavedLabelRowViewModel> rows
@@ -634,6 +635,23 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         }
     }
 
+    /// <summary>
+    /// The ticked rows in the module's own order, which is the order the rows were entered into the
+    /// database, so a column sort or search on the table never changes the order the labels print in.
+    /// </summary>
+    private IReadOnlyList<Model_PrintSavedLabelRow> GetSelectedRowsInEntryOrder()
+    {
+        var selectedIds = Rows
+            .Where(row => row.IsSelected)
+            .Select(row => row.Row.SourceRowId)
+            .ToHashSet(StringComparer.Ordinal);
+
+        return _allRows
+            .Where(row => selectedIds.Contains(row.Row.SourceRowId))
+            .Select(row => row.Row)
+            .ToList();
+    }
+
     private async Task PrintAsync(bool isMini)
     {
         if (_printRows is null || IsBusy)
@@ -641,7 +659,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
             return;
         }
 
-        var chosen = Rows.Where(row => row.IsSelected).Select(row => row.Row).ToList();
+        var chosen = GetSelectedRowsInEntryOrder();
 
         if (chosen.Count == 0)
         {

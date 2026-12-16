@@ -325,7 +325,7 @@ public class Dao_DunnageLabelData
 
     /// <summary>
     /// Returns all rows currently in the <c>dunnage_label_data</c> active queue,
-    /// ordered by received_date ascending.
+    /// ordered by database entry order (the auto-increment id).
     /// </summary>
     public virtual async Task<Model_Dao_Result<List<Model_DunnageLoad>>> GetActiveLabelDataAsync()
     {

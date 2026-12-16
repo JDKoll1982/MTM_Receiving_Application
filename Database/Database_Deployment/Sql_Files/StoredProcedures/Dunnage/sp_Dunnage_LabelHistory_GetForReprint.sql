@@ -44,5 +44,5 @@ BEGIN
             OR (p_search_by = 'type'     AND COALESCE(NULLIF(dh.dunnage_type_name, ''), dh.type_name) LIKE CONCAT('%', p_search_text, '%'))
             OR (p_search_by = 'quantity' AND CAST(dh.quantity AS CHAR) COLLATE utf8mb4_unicode_ci LIKE CONCAT('%', p_search_text, '%'))
         )
-    ORDER BY DATE(COALESCE(dh.received_date, dh.created_date)) DESC, dh.load_uuid DESC;
+    ORDER BY COALESCE(dh.created_at, dh.received_date, dh.created_date) ASC, dh.received_date ASC, dh.load_uuid ASC;
 END $$

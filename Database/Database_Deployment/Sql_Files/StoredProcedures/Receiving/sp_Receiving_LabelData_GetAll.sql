@@ -1,7 +1,8 @@
 -- Stored Procedure: sp_Receiving_LabelData_GetAll
 -- Description: Retrieves all rows from receiving_label_data (the active print queue).
---              Used by Edit Mode "Current Labels" to load today's pending labels from the
---              database instead of from XLS files.
+--              Used by Edit Mode "Current Labels" and the saved-label print picker.
+--              Rows are ordered by their auto-increment id, the order they were entered
+--              into the database, so preview and print order match entry order.
 --              Returns actual snake_case column names from receiving_label_data.
 
 DROP PROCEDURE IF EXISTS `sp_Receiving_LabelData_GetAll`;
@@ -46,7 +47,7 @@ BEGIN
         is_reprint,
         quality_hold_restriction_type
     FROM receiving_label_data
-    ORDER BY load_number ASC;
+    ORDER BY id ASC;
 END $$
 
 DELIMITER ;

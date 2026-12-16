@@ -209,6 +209,34 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
     }
 
     [Fact]
+    public async Task PrintNormalLabelCommand_ShouldKeepDatabaseEntryOrder_WhenTheTableIsSorted()
+    {
+        var printed = new List<Model_PrintSavedLabelRow>();
+        var viewModel = await CreateViewModelAsync(
+            rows:
+            [
+                Row("1", partId: "ZZZ-PART"),
+                Row("2", partId: "AAA-PART"),
+                Row("3", partId: "MMM-PART"),
+            ],
+            print: (rows, _, _) =>
+            {
+                printed = rows.ToList();
+                return Task.FromResult(Sent());
+            }
+        );
+        viewModel.SortBy(ViewModel_Shared_PrintSavedLabels.PartColumnKey, ascending: true);
+        foreach (var row in viewModel.Rows)
+        {
+            row.IsSelected = true;
+        }
+
+        await viewModel.PrintNormalLabelCommand.ExecuteAsync(null);
+
+        printed.Select(row => row.SourceRowId).Should().Equal("1", "2", "3");
+    }
+
+    [Fact]
     public async Task PrintMiniLabelCommand_ShouldSendTheRowsOnTheMiniature_WhenTheModuleOffersOne()
     {
         var mini = false;

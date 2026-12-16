@@ -33,7 +33,7 @@ BEGIN
     WHERE (p_start_date IS NULL OR DATE(COALESCE(transaction_date, DATE(received_date))) >= p_start_date)
       AND (p_end_date IS NULL OR DATE(COALESCE(transaction_date, DATE(received_date))) <= p_end_date)
       AND (p_part_id IS NULL OR p_part_id = '' OR part_id = p_part_id)
-    ORDER BY work_date DESC, load_number DESC, id DESC;
+    ORDER BY id ASC;
 END //
 
 DELIMITER ;

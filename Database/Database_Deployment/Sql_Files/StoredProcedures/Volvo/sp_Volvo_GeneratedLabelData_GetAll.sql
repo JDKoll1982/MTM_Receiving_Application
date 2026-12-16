@@ -19,7 +19,7 @@ BEGIN
         created_at,
         updated_at
     FROM volvo_generated_label_data
-    ORDER BY shipment_date ASC, shipment_number ASC, part_number ASC, skid_number ASC;
+    ORDER BY id ASC;
 END $$
 
 DELIMITER ;
