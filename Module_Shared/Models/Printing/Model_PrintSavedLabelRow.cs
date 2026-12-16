@@ -37,6 +37,18 @@ public sealed class Model_PrintSavedLabelRow
     /// <summary>The heat or lot the row prints, when it has one.</summary>
     public string HeatLotNumber { get; init; } = string.Empty;
 
+    /// <summary>The package type the row was saved with, when the module has one.</summary>
+    public string PackageTypeName { get; init; } = string.Empty;
+
+    /// <summary>How many packages the load was split into.</summary>
+    public int PackagesPerLoad { get; init; }
+
+    /// <summary>The weight or quantity of each package, as saved on the row.</summary>
+    public decimal WeightPerPackage { get; init; }
+
+    /// <summary>The unit the quantity and package weight were entered in.</summary>
+    public string UnitOfMeasure { get; init; } = string.Empty;
+
     /// <summary>The day the row belongs to.</summary>
     public DateOnly WorkDate { get; init; }
 
@@ -61,6 +73,35 @@ public sealed class Model_PrintSavedLabelRow
 
     /// <summary>The quantity as it is shown in the list.</summary>
     public string QuantityText => Quantity.ToString("0.##", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// The package line as the receiving tag words it, or empty when the module did not supply package data.
+    /// </summary>
+    public string PackageSummaryText
+    {
+        get
+        {
+            if (PackagesPerLoad <= 0)
+            {
+                return string.Empty;
+            }
+
+            var packageType = string.IsNullOrWhiteSpace(PackageTypeName)
+                ? "Skid"
+                : PackageTypeName.Trim();
+            var unit = string.IsNullOrWhiteSpace(UnitOfMeasure)
+                ? "EA"
+                : UnitOfMeasure.Trim().ToUpperInvariant();
+
+            if (PackagesPerLoad <= 1)
+            {
+                return $"{packageType}: 1 @ {QuantityText} {unit}";
+            }
+
+            var weight = WeightPerPackage.ToString("0.##", CultureInfo.InvariantCulture);
+            return $"{packageType}: {PackagesPerLoad} (~{weight} {unit} Each)";
+        }
+    }
 
     /// <summary>The day as it is shown in the list.</summary>
     public string WorkDateText => WorkDate.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture);

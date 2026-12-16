@@ -649,6 +649,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
             || Contains(row.Location, wanted)
             || Contains(row.PoNumber, wanted)
             || Contains(row.Row.HeatLotNumber, wanted)
+            || Contains(row.Row.PackageSummaryText, wanted)
             || Contains(row.OperatorText, wanted)
             || Contains(row.WorkDateText, wanted)
             || Contains(row.Row.SourceRowId, wanted);

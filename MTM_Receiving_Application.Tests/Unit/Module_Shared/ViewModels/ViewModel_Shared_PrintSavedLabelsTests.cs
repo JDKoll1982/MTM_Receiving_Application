@@ -183,6 +183,49 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
     }
 
     [Fact]
+    public async Task InitializeAsync_ShouldShowPartLotsPoLabelAndPackageSummary_WhenRowsCarryReceivingDetails()
+    {
+        var viewModel = await CreateViewModelAsync(
+            Row(
+                "1",
+                partId: "MMC0000565",
+                heatLotNumber: "NR1735",
+                quantity: 4990m,
+                packageTypeName: "Coils",
+                packagesPerLoad: 1,
+                weightPerPackage: 4990m,
+                unitOfMeasure: "LBS"
+            )
+        );
+
+        var row = viewModel.Rows.Should().ContainSingle().Subject;
+        row.PartId.Should().Be("MMC0000565");
+        row.QuantityText.Should().Be("4990");
+        row.HeatLotNumber.Should().Be("NR1735");
+        row.PoNumber.Should().Be("TEST-PO");
+        row.LabelNumber.Should().Be("1");
+        row.PackageSummaryText.Should().Be("Coils: 1 @ 4990 LBS");
+    }
+
+    [Fact]
+    public async Task InitializeAsync_ShouldSummarizeMultiplePackages_WhenTheRowHasSeveralPackages()
+    {
+        var viewModel = await CreateViewModelAsync(
+            Row(
+                "1",
+                partId: "MMC0000761",
+                quantity: 4990m,
+                packageTypeName: "Coils",
+                packagesPerLoad: 2,
+                weightPerPackage: 2495m,
+                unitOfMeasure: "LBS"
+            )
+        );
+
+        viewModel.Rows[0].PackageSummaryText.Should().Be("Coils: 2 (~2495 LBS Each)");
+    }
+
+    [Fact]
     public async Task GroupSelectionCommands_ShouldChangeOnlyTheirGroup_WhenGlobalSelectionStillCoversEveryGroup()
     {
         var older = new DateTime(2026, 12, 16, 8, 15, 0);
@@ -704,7 +747,11 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
         string? heatLotNumber = null,
         string? partDescription = null,
         string? groupKey = null,
-        DateTime? groupTimestamp = null
+        DateTime? groupTimestamp = null,
+        string? packageTypeName = null,
+        int packagesPerLoad = 0,
+        decimal weightPerPackage = 0m,
+        string? unitOfMeasure = null
     ) =>
         new()
         {
@@ -716,6 +763,10 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
             Location = "TEST-LOC",
             PoNumber = "TEST-PO",
             HeatLotNumber = heatLotNumber ?? string.Empty,
+            PackageTypeName = packageTypeName ?? string.Empty,
+            PackagesPerLoad = packagesPerLoad,
+            WeightPerPackage = weightPerPackage,
+            UnitOfMeasure = unitOfMeasure ?? string.Empty,
             WorkDate = workDate ?? new DateOnly(2026, 12, 9),
             GroupKey = groupKey ?? string.Empty,
             GroupTimestamp = groupTimestamp,

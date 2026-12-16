@@ -32,6 +32,12 @@ public partial class Model_PrintSavedLabelRowViewModel : ObservableObject
     /// <summary>The purchase order, when the row has one.</summary>
     public string PoNumber => Row.PoNumber;
 
+    /// <summary>The heat or lot the row prints, when it has one.</summary>
+    public string HeatLotNumber => Row.HeatLotNumber;
+
+    /// <summary>The package summary the list shows, when the module supplied package data.</summary>
+    public string PackageSummaryText => Row.PackageSummaryText;
+
     /// <summary>The day the row belongs to, as the list shows it.</summary>
     public string WorkDateText => Row.WorkDateText;
 
