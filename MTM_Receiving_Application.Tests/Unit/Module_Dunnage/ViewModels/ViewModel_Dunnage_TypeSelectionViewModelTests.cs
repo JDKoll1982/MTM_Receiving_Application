@@ -102,6 +102,95 @@ public sealed class ViewModel_Dunnage_TypeSelectionViewModelTests
     }
 
     [Fact]
+    public async Task SortByLastUsed_ShouldIncludeActiveLabelQueueRows_WhenRecentUsesAreNotArchived()
+    {
+        List<Model_DunnageLoad> activeLoads =
+        [
+            new Model_DunnageLoad
+            {
+                LoadUuid = Guid.NewGuid(),
+                TypeId = 4,
+                ReceivedDate = new DateTime(2025, 3, 15),
+                CreatedDate = new DateTime(2025, 3, 15),
+            },
+        ];
+        var dunnageService = CreateDunnageServiceMock(CreateTypes(), CreateLoads(), activeLoads);
+        var viewModel = CreateViewModel(
+            dunnageService: dunnageService,
+            dunnageSettings: CreateSettingsMock("Name (A-Z)"),
+            sessionManager: CreateSessionManager(42)
+        );
+
+        await viewModel.InitializeAsync();
+        viewModel.SelectedSortOption = "Last Used";
+
+        viewModel
+            .DisplayedTypes.Select(type => type.TypeName)
+            .Should()
+            .Equal("Delta", "Bravo", "Charlie", "Alpha");
+    }
+
+    [Fact]
+    public async Task SortByTimesUsed_ShouldNotCountQueuedReprintsTwice_WhenTheirHistoryRowExists()
+    {
+        Guid sharedLoadUuid = Guid.NewGuid();
+        List<Model_DunnageLoad> historyLoads =
+        [
+            new Model_DunnageLoad
+            {
+                LoadUuid = sharedLoadUuid,
+                TypeId = 1,
+                ReceivedDate = new DateTime(2025, 3, 10),
+                CreatedDate = new DateTime(2025, 3, 10),
+            },
+        ];
+        List<Model_DunnageLoad> activeLoads =
+        [
+            new Model_DunnageLoad
+            {
+                LoadUuid = sharedLoadUuid,
+                TypeId = 1,
+                ReceivedDate = new DateTime(2025, 3, 15),
+                CreatedDate = new DateTime(2025, 3, 15),
+            },
+        ];
+        List<Model_DunnageType> types =
+        [
+            new Model_DunnageType { Id = 1, TypeName = "Alpha" },
+            new Model_DunnageType { Id = 2, TypeName = "Bravo" },
+        ];
+        List<Model_DunnageLoad> extraHistoryLoads =
+        [
+            .. historyLoads,
+            new Model_DunnageLoad
+            {
+                LoadUuid = Guid.NewGuid(),
+                TypeId = 2,
+                ReceivedDate = new DateTime(2025, 3, 9),
+                CreatedDate = new DateTime(2025, 3, 9),
+            },
+            new Model_DunnageLoad
+            {
+                LoadUuid = Guid.NewGuid(),
+                TypeId = 2,
+                ReceivedDate = new DateTime(2025, 3, 8),
+                CreatedDate = new DateTime(2025, 3, 8),
+            },
+        ];
+        var dunnageService = CreateDunnageServiceMock(types, extraHistoryLoads, activeLoads);
+        var viewModel = CreateViewModel(
+            dunnageService: dunnageService,
+            dunnageSettings: CreateSettingsMock("Name (A-Z)"),
+            sessionManager: CreateSessionManager(42)
+        );
+
+        await viewModel.InitializeAsync();
+        viewModel.SelectedSortOption = "Times Used";
+
+        viewModel.DisplayedTypes.Select(type => type.TypeName).Should().Equal("Bravo", "Alpha");
+    }
+
+    [Fact]
     public async Task ChangingSortOption_ShouldPersistImmediately_WithoutAsyncDelay()
     {
         var dunnageService = CreateDunnageServiceMock(CreateTypes(), CreateLoads());
@@ -282,7 +371,8 @@ public sealed class ViewModel_Dunnage_TypeSelectionViewModelTests
 
     private static Mock<IService_MySQL_Dunnage> CreateDunnageServiceMock(
         List<Model_DunnageType> types,
-        List<Model_DunnageLoad> loads
+        List<Model_DunnageLoad> loads,
+        List<Model_DunnageLoad>? activeLoads = null
     )
     {
         var dunnageService = new Mock<IService_MySQL_Dunnage>();
@@ -292,6 +382,9 @@ public sealed class ViewModel_Dunnage_TypeSelectionViewModelTests
         dunnageService
             .Setup(service => service.GetAllLoadsAsync())
             .ReturnsAsync(Model_Dao_Result_Factory.Success(loads));
+        dunnageService
+            .Setup(service => service.GetActiveLabelDataAsync())
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(activeLoads ?? []));
 
         return dunnageService;
     }

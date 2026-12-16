@@ -211,11 +211,14 @@ public partial class ViewModel_dunnage_typeselection : ViewModel_Shared_Base, IR
                 _dunnageService.GetAllTypesAsync();
             Task<Model_Dao_Result<List<Model_DunnageLoad>>> loadsTask =
                 _dunnageService.GetAllLoadsAsync();
+            Task<Model_Dao_Result<List<Model_DunnageLoad>>> activeLoadsTask =
+                _dunnageService.GetActiveLabelDataAsync();
 
-            await Task.WhenAll(typesTask, loadsTask);
+            await Task.WhenAll(typesTask, loadsTask, activeLoadsTask);
 
             Model_Dao_Result<List<Model_DunnageType>> result = await typesTask;
             Model_Dao_Result<List<Model_DunnageLoad>> loadsResult = await loadsTask;
+            Model_Dao_Result<List<Model_DunnageLoad>> activeLoadsResult = await activeLoadsTask;
 
             _logger.LogInfo(
                 $"TypeSelection: Service returned - IsSuccess: {result.IsSuccess}, Data null: {result.Data == null}, Count: {result.Data?.Count ?? 0}",
@@ -226,7 +229,7 @@ public partial class ViewModel_dunnage_typeselection : ViewModel_Shared_Base, IR
             {
                 _allTypes.Clear();
                 _allTypes.AddRange(result.Data);
-                UpdateSortMetrics(loadsResult);
+                UpdateSortMetrics(loadsResult, activeLoadsResult);
                 ApplySorting();
 
                 _logger.LogInfo(
@@ -958,22 +961,36 @@ public partial class ViewModel_dunnage_typeselection : ViewModel_Shared_Base, IR
         UpdatePageDisplay();
     }
 
-    private void UpdateSortMetrics(Model_Dao_Result<List<Model_DunnageLoad>> loadsResult)
+    private void UpdateSortMetrics(
+        Model_Dao_Result<List<Model_DunnageLoad>> historyLoadsResult,
+        Model_Dao_Result<List<Model_DunnageLoad>> activeLoadsResult
+    )
     {
         _typeUsageCounts = new Dictionary<int, int>();
         _typeLastUsedDates = new Dictionary<int, DateTime>();
 
-        if (loadsResult.IsSuccess is false || loadsResult.Data == null)
-        {
-            _logger.LogWarning(
-                $"TypeSelection: Unable to load history metrics for sorting: {loadsResult.ErrorMessage}",
-                "ViewModel_dunnage_typeselection"
-            );
-            return;
-        }
+        List<Model_DunnageLoad> historyLoads = ReadSortLoads(
+            historyLoadsResult,
+            "history"
+        );
+        List<Model_DunnageLoad> activeLoads = ReadSortLoads(
+            activeLoadsResult,
+            "active label queue"
+        );
 
-        IEnumerable<IGrouping<int, Model_DunnageLoad>> loadsByType = loadsResult
-            .Data.Where(load => load.TypeId.HasValue)
+        // Reprint rows in the active queue carry the history row's load UUID; count each receipt once.
+        HashSet<Guid> historyLoadUuids = historyLoads
+            .Select(load => load.LoadUuid)
+            .Where(loadUuid => loadUuid != Guid.Empty)
+            .ToHashSet();
+        List<Model_DunnageLoad> countedLoads =
+        [
+            .. historyLoads,
+            .. activeLoads.Where(load => historyLoadUuids.Contains(load.LoadUuid) is false),
+        ];
+
+        IEnumerable<IGrouping<int, Model_DunnageLoad>> loadsByType = countedLoads
+            .Where(load => load.TypeId.HasValue)
             .GroupBy(load => load.TypeId!.Value);
 
         foreach (IGrouping<int, Model_DunnageLoad> loadGroup in loadsByType)
@@ -981,6 +998,23 @@ public partial class ViewModel_dunnage_typeselection : ViewModel_Shared_Base, IR
             _typeUsageCounts[loadGroup.Key] = loadGroup.Count();
             _typeLastUsedDates[loadGroup.Key] = loadGroup.Max(GetLoadUsedOn);
         }
+    }
+
+    private List<Model_DunnageLoad> ReadSortLoads(
+        Model_Dao_Result<List<Model_DunnageLoad>> loadsResult,
+        string sourceName
+    )
+    {
+        if (loadsResult.IsSuccess && loadsResult.Data is not null)
+        {
+            return loadsResult.Data;
+        }
+
+        _logger.LogWarning(
+            $"TypeSelection: Unable to load {sourceName} metrics for sorting: {loadsResult.ErrorMessage}",
+            "ViewModel_dunnage_typeselection"
+        );
+        return [];
     }
 
     private int GetUsageCount(Model_DunnageType type)
