@@ -31,7 +31,7 @@ public partial class ViewModel_Dunnage_ImagePartSearchDialog : ViewModel_Shared_
         _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
 
     private const int MaxUdcSlots = 10;
-    private const int DefaultGridPageSize = 9;
+    private const int DefaultGridPageSize = 8;
     private int _gridPageSize = DefaultGridPageSize;
     private List<Model_DunnagePart> _allParts = new();
     private List<Model_DunnagePart> _filteredParts = new();

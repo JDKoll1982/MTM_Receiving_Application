@@ -4,12 +4,14 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Windows.System;
 
 namespace MTM_Receiving_Application.Module_Core.Dialogs;
 
 /// <summary>
 /// Full-window lightbox that shows one image at its original aspect ratio over a dimmed
-/// backdrop. It has no title bar: tapping outside the image, or pressing any key, closes it.
+/// backdrop. Tapping the backdrop, the top-right X, or pressing Esc closes it; tapping the
+/// picture itself keeps it open.
 /// </summary>
 public sealed partial class View_Shared_ImageLightbox : UserControl
 {
@@ -25,7 +27,7 @@ public sealed partial class View_Shared_ImageLightbox : UserControl
     }
 
     /// <summary>
-    /// Loads the image at full resolution and takes focus so key presses close the lightbox.
+    /// Loads the image at full resolution and takes focus so Esc closes the lightbox.
     /// </summary>
     public void ShowImage(string? absoluteImagePath)
     {
@@ -43,7 +45,7 @@ public sealed partial class View_Shared_ImageLightbox : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        Focus(FocusState.Programmatic);
+        CloseButton.Focus(FocusState.Programmatic);
     }
 
     private void OnImageTapped(object sender, TappedRoutedEventArgs e)
@@ -57,8 +59,18 @@ public sealed partial class View_Shared_ImageLightbox : UserControl
         Close();
     }
 
+    private void OnCloseClicked(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
     private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
     {
+        if (e.Key != VirtualKey.Escape)
+        {
+            return;
+        }
+
         e.Handled = true;
         Close();
     }

@@ -1,0 +1,59 @@
+<UserControl
+    x:Class="MTM_Receiving_Application.Module_Shared.Views.Controls.Control_Shared_ClickToEnlargeImage"
+    x:Name="Root"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid>
+        <!--  The thumbnail is clipped to the space it was given so a picture drawn at its own size never spills over the card.  -->
+        <Grid x:Name="ThumbnailFrame">
+            <Image
+                x:Name="Thumbnail"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), ElementName=Root}"
+                Opacity="{Binding ThumbnailOpacity, ElementName=Root}"
+                PointerPressed="OnThumbnailPointerPressed"
+                PointerReleased="OnThumbnailPointerReleased"
+                Source="{Binding Source, ElementName=Root}"
+                Stretch="{Binding Stretch, ElementName=Root}"
+                Tapped="OnThumbnailTapped" />
+        </Grid>
+
+        <!--  The enlarged view is the control's own popup, sized to the page and dismissed by the backdrop, the X, or Esc.  -->
+        <Popup x:Name="EnlargedView" IsLightDismissEnabled="False">
+            <Grid
+                x:Name="EnlargedBackdrop"
+                AutomationProperties.AutomationId="Control_Shared_ClickToEnlargeImage_Viewer"
+                Background="{ThemeResource OverlayScrimModalBrush}"
+                KeyDown="OnEnlargedBackdropKeyDown"
+                Tapped="OnEnlargedBackdropTapped">
+                <Image
+                    x:Name="EnlargedPicture"
+                    Margin="48"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), ElementName=Root}"
+                    Source="{Binding Source, ElementName=Root}"
+                    Stretch="Uniform"
+                    Tapped="OnEnlargedPictureTapped" />
+
+                <Button
+                    x:Name="CloseButton"
+                    Width="40"
+                    Height="40"
+                    Margin="0,16,16,0"
+                    Padding="0"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    AutomationProperties.AutomationId="Control_Shared_ClickToEnlargeImage_CloseButton"
+                    AutomationProperties.Name="Close image"
+                    Click="OnCloseClicked"
+                    CornerRadius="8"
+                    ToolTipService.ToolTip="Close image">
+                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
+                </Button>
+            </Grid>
+        </Popup>
+    </Grid>
+</UserControl>

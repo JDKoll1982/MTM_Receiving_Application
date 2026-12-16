@@ -3,12 +3,12 @@
     x:Class="MTM_Receiving_Application.Module_Core.Dialogs.View_Shared_ImageLightbox"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    IsTabStop="True"
+    IsTabStop="False"
     PreviewKeyDown="OnPreviewKeyDown"
     UseSystemFocusVisuals="False">
     <Grid
         x:Name="ScrimGrid"
-        Background="{ThemeResource OverlayScrimStrongBrush}"
+        Background="{ThemeResource OverlayScrimModalBrush}"
         Tapped="OnScrimTapped">
         <Grid x:Name="ImageContainer" Margin="48">
             <Image
@@ -18,5 +18,20 @@
                 Stretch="Uniform"
                 Tapped="OnImageTapped" />
         </Grid>
+        <Button
+            x:Name="CloseButton"
+            Width="40"
+            Height="40"
+            Margin="0,16,16,0"
+            Padding="0"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            AutomationProperties.AutomationId="ImageLightbox_CloseButton"
+            AutomationProperties.Name="Close image"
+            Click="OnCloseClicked"
+            CornerRadius="8"
+            ToolTipService.ToolTip="Close image">
+            <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
+        </Button>
     </Grid>
 </UserControl>

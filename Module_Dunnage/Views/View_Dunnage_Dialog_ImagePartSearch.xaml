@@ -7,6 +7,7 @@
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:dev="using:DevWinUI"
     xmlns:models="using:MTM_Receiving_Application.Module_Dunnage.Models"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     Loaded="OnLoaded">
     <UserControl.Resources>
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
@@ -57,29 +58,23 @@
             x:Name="PartGridHost"
             Grid.Row="1"
             Margin="0,12,0,0">
-            <ScrollViewer
-                x:Name="PartGridScroller"
-                HorizontalScrollBarVisibility="Disabled"
-                HorizontalScrollMode="Disabled"
-                VerticalScrollBarVisibility="Auto"
-                VerticalScrollMode="Auto">
-                <GridView
-                    x:Name="PartGridView"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Top"
-                    IsItemClickEnabled="True"
-                    ItemClick="PartGridView_ItemClick"
-                    ItemsSource="{x:Bind ViewModel.DisplayedParts, Mode=OneWay}"
-                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                    ScrollViewer.HorizontalScrollMode="Disabled"
-                    ScrollViewer.VerticalScrollBarVisibility="Disabled"
-                    ScrollViewer.VerticalScrollMode="Disabled"
-                    SelectionMode="None">
-                    <GridView.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <controls:UniformGrid Columns="3" Rows="5" />
-                        </ItemsPanelTemplate>
-                    </GridView.ItemsPanel>
+            <GridView
+                x:Name="PartGridView"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                IsItemClickEnabled="True"
+                ItemClick="PartGridView_ItemClick"
+                ItemsSource="{x:Bind ViewModel.DisplayedParts, Mode=OneWay}"
+                ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                ScrollViewer.HorizontalScrollMode="Disabled"
+                ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                ScrollViewer.VerticalScrollMode="Disabled"
+                SelectionMode="None">
+                <GridView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <controls:UniformGrid Columns="4" Rows="2" />
+                    </ItemsPanelTemplate>
+                </GridView.ItemsPanel>
                     <GridView.ItemContainerStyle>
                         <Style TargetType="GridViewItem">
                             <Setter Property="Margin" Value="4" />
@@ -96,63 +91,58 @@
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="1"
                                 CornerRadius="8">
-                                <Grid RowSpacing="4">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
+                                <Grid>
+                                    <!--  The part's picture sits behind the part words at a quarter opacity, as the waitlist choice cards draw theirs.  -->
+                                    <Grid Margin="-8" CornerRadius="8">
+                                        <sharedControls:Control_Shared_ClickToEnlargeImage
+                                            HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch"
+                                            Source="{x:Bind PreferredVisualSource, Mode=OneWay}"
+                                            Stretch="UniformToFill"
+                                            ThumbnailOpacity="0.25"
+                                            Visibility="{x:Bind HasPreferredVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                        <FontIcon
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="{StaticResource FontSizeDisplaySmall}"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Glyph="&#xE710;"
+                                            IsHitTestVisible="False"
+                                            Opacity="0.25"
+                                            Visibility="{x:Bind HasPreferredVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
+                                    </Grid>
 
-                                    <Border
-                                        Grid.Row="0"
-                                        HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Stretch"
-                                        Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="8">
-                                        <Grid>
-                                            <Image
-                                                PointerPressed="OnPartCardImagePointerPressed"
-                                                Source="{x:Bind ImageSource, Mode=OneWay}"
-                                                Stretch="Uniform" />
-                                            <FontIcon
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                FontSize="{StaticResource FontSizeDisplaySmall}"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                Glyph="&#xE710;"
-                                                Visibility="{x:Bind HasImagePath, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <TextBlock
-                                        Grid.Row="1"
+                                    <StackPanel
+                                        Margin="8"
                                         HorizontalAlignment="Center"
-                                        FontSize="{StaticResource FontSizeBodySmall}"
-                                        FontWeight="SemiBold"
-                                        MaxLines="2"
-                                        Text="{x:Bind PartId}"
-                                        TextAlignment="Center"
-                                        TextTrimming="CharacterEllipsis"
-                                        TextWrapping="Wrap"
-                                        ToolTipService.ToolTip="{x:Bind PartId}" />
-                                    <TextBlock
-                                        Grid.Row="2"
-                                        HorizontalAlignment="Center"
-                                        FontSize="{StaticResource FontSizeCaption}"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        MaxLines="1"
-                                        Text="{x:Bind DunnageTypeName}"
-                                        TextAlignment="Center"
-                                        TextTrimming="CharacterEllipsis"
-                                        ToolTipService.ToolTip="{x:Bind DunnageTypeName}" />
+                                        VerticalAlignment="Center"
+                                        IsHitTestVisible="False"
+                                        Spacing="4">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="{StaticResource FontSizeBodySmall}"
+                                            FontWeight="SemiBold"
+                                            MaxLines="2"
+                                            Text="{x:Bind PartId}"
+                                            TextAlignment="Center"
+                                            TextTrimming="CharacterEllipsis"
+                                            TextWrapping="Wrap"
+                                            ToolTipService.ToolTip="{x:Bind PartId}" />
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            FontSize="{StaticResource FontSizeCaption}"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            MaxLines="1"
+                                            Text="{x:Bind DunnageTypeName}"
+                                            TextAlignment="Center"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTipService.ToolTip="{x:Bind DunnageTypeName}" />
+                                    </StackPanel>
                                 </Grid>
                             </Border>
                         </DataTemplate>
                     </GridView.ItemTemplate>
-                </GridView>
-            </ScrollViewer>
+            </GridView>
 
             <Grid
                 HorizontalAlignment="Stretch"

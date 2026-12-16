@@ -9,6 +9,7 @@
     xmlns:materialIcons="using:Material.Icons.WinUI3"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Receiving_Application.Module_Dunnage.Models"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:viewmodels="using:MTM_Receiving_Application.Module_Dunnage.ViewModels"
     x:Name="RootUserControl"
     Loaded="OnLoaded"
@@ -78,50 +79,33 @@
                                         Visibility="{Binding ElementName=RootUserControl, Path=ViewModel.CanManageDefinitions, Converter={StaticResource BooleanToVisibilityConverter}}" />
                                 </MenuFlyout>
                             </Border.ContextFlyout>
-                            <Grid RowSpacing="4">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <Border
-                                    Grid.Row="0"
-                                    Width="72"
-                                    Height="72"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Visibility="{x:Bind HasImagePath, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                    <Image Source="{x:Bind ImageSource, Mode=OneWay}" Stretch="Uniform" />
-                                </Border>
-
-                                <Border
-                                    Grid.Row="0"
-                                    Width="72"
-                                    Height="72"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="8"
-                                    Visibility="{x:Bind HasImagePath, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}">
+                            <Grid>
+                                <!--  The type's picture sits behind the name at a quarter opacity, as the waitlist choice cards draw theirs.  -->
+                                <Grid Margin="-8" CornerRadius="8">
+                                    <sharedControls:Control_Shared_ClickToEnlargeImage
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Stretch"
+                                        Source="{x:Bind ImageSource, Mode=OneWay}"
+                                        Stretch="UniformToFill"
+                                        ThumbnailOpacity="0.25"
+                                        Visibility="{x:Bind HasImagePath, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
                                     <materialIcons:MaterialIcon
-                                        Width="36"
-                                        Height="36"
+                                        Width="72"
+                                        Height="72"
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
                                         Foreground="{ThemeResource AccentFillColorDefaultBrush}"
-                                        Kind="{x:Bind IconKind, Mode=OneWay}" />
-                                </Border>
+                                        IsHitTestVisible="False"
+                                        Kind="{x:Bind IconKind, Mode=OneWay}"
+                                        Opacity="0.25"
+                                        Visibility="{x:Bind HasImagePath, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
+                                </Grid>
 
                                 <TextBlock
-                                    Grid.Row="1"
+                                    Margin="8"
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center"
+                                    IsHitTestVisible="False"
                                     FontSize="{StaticResource FontSizeBodySmall}"
                                     FontWeight="SemiBold"
                                     MaxLines="2"

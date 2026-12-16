@@ -7,6 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:mi="using:Material.Icons.WinUI3"
     xmlns:models="using:MTM_Receiving_Application.Module_Dunnage.Models"
+    xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     Loaded="OnLoaded"
     mc:Ignorable="d">
     <UserControl.Resources>
@@ -18,7 +19,6 @@
             <Setter Property="Margin" Value="0,0,12,0"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Stretch"/>
-            <Setter Property="MinWidth" Value="188"/>
             <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}"/>
             <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -45,18 +45,22 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Padding="24">
+    <Grid x:Name="RootGrid" Padding="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0"
-                      HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto">
+        <ScrollViewer
+            x:Name="PageScrollViewer"
+            Grid.Row="0"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
 
-        <Grid Grid.Row="0"
-              RowSpacing="16">
+        <Grid
+            x:Name="ContentGrid"
+            Grid.Row="0"
+            RowSpacing="16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -64,9 +68,11 @@
             </Grid.RowDefinitions>
 
             <!-- Section 1: ComboBox / Cards -->
-            <Border Grid.Row="0"
-                    Padding="12"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            <Border
+                x:Name="SelectPartSectionBorder"
+                Grid.Row="0"
+                Padding="12"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8">
@@ -97,6 +103,7 @@
                         <GridView
                             x:Name="PartCardGridView"
                             HorizontalAlignment="Stretch"
+                            ContainerContentChanging="OnPartCardContainerContentChanging"
                             DoubleTapped="OnPartCardDoubleTapped"
                             IsItemClickEnabled="False"
                             ItemsSource="{x:Bind ViewModel.AvailableParts, Mode=OneWay}"
@@ -117,63 +124,50 @@
                             <GridView.ItemTemplate>
                                 <DataTemplate x:DataType="models:Model_DunnagePart">
                                     <Grid>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-
-                                        <Border
-                                            Grid.Row="0"
-                                            Width="76"
-                                            Height="76"
-                                            Margin="0,0,0,8"
-                                            HorizontalAlignment="Center"
-                                            Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="8"
-                                            Visibility="{x:Bind HasPreferredVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <Image Source="{x:Bind PreferredVisualSource, Mode=OneWay}"
-                                                   Stretch="Uniform"/>
-                                        </Border>
-
-                                        <Border
-                                            Grid.Row="0"
-                                            Width="76"
-                                            Height="76"
-                                            Margin="0,0,0,8"
-                                            HorizontalAlignment="Center"
-                                            Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="8"
-                                            Visibility="{x:Bind HasPreferredVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}">
+                                        <!--  The part's picture sits behind the part words at a quarter opacity, as the waitlist choice cards draw theirs.  -->
+                                        <Grid
+                                            Margin="-8"
+                                            CornerRadius="8">
+                                            <sharedControls:Control_Shared_ClickToEnlargeImage
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Stretch"
+                                                Source="{x:Bind PreferredVisualSource, Mode=OneWay}"
+                                                Stretch="UniformToFill"
+                                                ThumbnailOpacity="0.25"
+                                                Visibility="{x:Bind HasPreferredVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                                             <FontIcon
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 FontSize="{StaticResource FontSizeDisplayLarge}"
                                                 Foreground="{ThemeResource AccentFillColorDefaultBrush}"
-                                                Glyph="&#xE8B7;"/>
-                                        </Border>
+                                                Glyph="&#xE8B7;"
+                                                IsHitTestVisible="False"
+                                                Opacity="0.25"
+                                                Visibility="{x:Bind HasPreferredVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}"/>
+                                        </Grid>
 
-                                        <TextBlock
-                                            Grid.Row="1"
+                                        <StackPanel
+                                            Margin="8"
                                             HorizontalAlignment="Center"
-                                            MaxLines="1"
-                                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                                            Text="{x:Bind PartId}"
-                                            ToolTipService.ToolTip="{x:Bind PartId}"/>
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False"
+                                            Spacing="4">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                MaxLines="1"
+                                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                Text="{x:Bind PartId}"
+                                                TextAlignment="Center"
+                                                ToolTipService.ToolTip="{x:Bind PartId}"/>
 
-                                        <TextBlock
-                                            Grid.Row="2"
-                                            Margin="0,4,0,0"
-                                            HorizontalAlignment="Center"
-                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                            Text="{x:Bind QuantityType}"
-                                            TextAlignment="Center"
-                                            TextWrapping="WrapWholeWords"/>
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind QuantityType}"
+                                                TextAlignment="Center"
+                                                TextWrapping="WrapWholeWords"/>
+                                        </StackPanel>
                                     </Grid>
                                 </DataTemplate>
                             </GridView.ItemTemplate>
@@ -183,9 +177,11 @@
             </Border>
 
             <!-- Section 3: Part Details -->
-            <Border Grid.Row="1"
-                    Padding="12"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            <Border
+                x:Name="PartDetailsBorder"
+                Grid.Row="1"
+                Padding="12"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1"
                     CornerRadius="8"

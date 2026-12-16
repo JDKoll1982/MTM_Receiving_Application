@@ -1,8 +1,10 @@
 using System;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.ViewModels;
+using MTM_Receiving_Application.Module_Shared.Views.Controls;
 
 namespace MTM_Receiving_Application.Module_Dunnage.Views;
 
@@ -57,6 +59,11 @@ public sealed partial class View_dunnage_typeselectionView : UserControl
 
     private async void TypeCard_ItemClick(object sender, ItemClickEventArgs e)
     {
+        if (Control_Shared_ClickToEnlargeImage.IsShiftKeyDown())
+        {
+            return;
+        }
+
         if (e.ClickedItem is Model_DunnageType type)
         {
             await ViewModel.SelectTypeCommand.ExecuteAsync(type);
