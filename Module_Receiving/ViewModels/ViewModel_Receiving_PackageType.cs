@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -382,16 +383,7 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
     [RelayCommand]
     private void AutoFill()
     {
-        for (int i = 1; i < Loads.Count; i++)
-        {
-            var currentLoad = Loads[i];
-            var previousLoad = Loads[i - 1];
-
-            if (currentLoad.PackagesPerLoad == 0 && previousLoad.PackagesPerLoad != 0)
-            {
-                currentLoad.PackagesPerLoad = previousLoad.PackagesPerLoad;
-            }
-        }
+        Helper_ReceivingAutoFill.AutoFillPackagesPerLoad(Loads);
     }
 
     [RelayCommand]

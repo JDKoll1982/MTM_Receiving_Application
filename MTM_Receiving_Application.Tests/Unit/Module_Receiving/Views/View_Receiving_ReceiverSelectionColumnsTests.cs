@@ -20,6 +20,8 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
         "HeaderQtyReceived",
         "HeaderQtyOrdered",
         "HeaderQtyRemaining",
+        "HeaderAvgPerPackage",
+        "HeaderEstRemaining",
     ];
 
     private static readonly string[] s_columnKeys =
@@ -33,6 +35,8 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
         ReceivingSettingsKeys.ReceiverSelection.ColumnQtyReceived,
         ReceivingSettingsKeys.ReceiverSelection.ColumnQtyOrdered,
         ReceivingSettingsKeys.ReceiverSelection.ColumnQtyRemaining,
+        ReceivingSettingsKeys.ReceiverSelection.ColumnAvgPerPackage,
+        ReceivingSettingsKeys.ReceiverSelection.ColumnEstRemaining,
     ];
 
     private static readonly string[] s_expectedHeaders =
@@ -46,10 +50,12 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
         "Qty Received",
         "Qty Ordered",
         "Qty Remaining on Line",
+        "Avg / Package",
+        "Est. Left",
     ];
 
     [Fact]
-    public void ReceiverSelectionXaml_ShouldDeclareTheNineHeaders_InContractOrder()
+    public void ReceiverSelectionXaml_ShouldDeclareTheElevenHeaders_InContractOrder()
     {
         var path = FindRepoFile(
             Path.Combine("Module_Receiving", "Views", "View_Receiving_ReceiverSelection.xaml")
@@ -65,7 +71,7 @@ public sealed class View_Receiving_ReceiverSelectionColumnsTests
     }
 
     [Fact]
-    public void StringDefaults_ShouldHoldTheNineHeadersVerbatim_InContractOrder()
+    public void StringDefaults_ShouldHoldTheElevenHeadersVerbatim_InContractOrder()
     {
         // The view binds these nine keys in that order, which is what makes the x:Name order above
         // and the settings order below a single contract.

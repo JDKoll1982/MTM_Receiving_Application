@@ -36,6 +36,12 @@ public interface IService_MySQL_Receiving
     );
 
     /// <summary>
+    /// Retrieves the per-part average weight/quantity of one completed load/skid, combining
+    /// archived history with rows still in the active label queue.
+    /// </summary>
+    public Task<Model_Dao_Result<List<Model_ReceivingPackageAverage>>> GetPartPackageAveragesAsync();
+
+    /// <summary>
     /// Retrieves all receiving loads within a date range.
     /// </summary>
     /// <param name="startDate">Start date for retrieval</param>

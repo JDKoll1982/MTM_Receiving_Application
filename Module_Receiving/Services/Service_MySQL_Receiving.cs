@@ -198,6 +198,20 @@ public class Service_MySQL_Receiving : IService_MySQL_Receiving
         return new List<Model_ReceivingLoad>();
     }
 
+    public async Task<Model_Dao_Result<List<Model_ReceivingPackageAverage>>> GetPartPackageAveragesAsync()
+    {
+        var result = await _receivingLoadDao.GetPartPackageAveragesAsync();
+        if (!result.IsSuccess)
+        {
+            _logger.LogError(
+                $"Failed to get part package averages: {result.ErrorMessage}",
+                result.Exception
+            );
+        }
+
+        return result;
+    }
+
     public async Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetAllReceivingLoadsAsync(
         DateTime startDate,
         DateTime endDate

@@ -96,6 +96,10 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.UiText.PartSelectionOnHandOnly] = "false",
             [ReceivingSettingsKeys.UiText.PartSelectionQualityHoldOnly] = "false",
             [ReceivingSettingsKeys.UiText.PartSelectionLocation] = "",
+            [ReceivingSettingsKeys.UiText.PartSelectionAverageLabelFormat] = "Avg per {0}",
+            [ReceivingSettingsKeys.UiText.PartSelectionExpectedLabel] = "Still expected",
+            [ReceivingSettingsKeys.UiText.PartSelectionNoHistory] =
+                "No receiving history yet - no estimate available.",
 
             // PO entry
             [ReceivingSettingsKeys.UiText.PoEntryPurchaseOrderNumber] = "Purchase Order Number",
@@ -173,6 +177,9 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.UiText.ReviewColumnHeatLot] = "Heat/Lot #",
             [ReceivingSettingsKeys.UiText.ReviewColumnPkgs] = "Pkgs",
             [ReceivingSettingsKeys.UiText.ReviewColumnPkgType] = "Pkg Type",
+            [ReceivingSettingsKeys.UiText.ReviewEstimateTitle] = "Remaining on PO",
+            [ReceivingSettingsKeys.UiText.ReviewEstimateLineFormat] =
+                "{0}: avg {1} per {2} (incl. this receipt), {3} still expected",
 
             // Workflow step titles
             [ReceivingSettingsKeys.Workflow.StepTitleManualEntry] = "Receiving - Manual Entry",
@@ -226,6 +233,12 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.Dialogs.ManualEntryAddMultipleTitle] = "Add Multiple Rows",
             [ReceivingSettingsKeys.Dialogs.ManualEntryAddMultipleAdd] = "Add",
             [ReceivingSettingsKeys.Dialogs.ManualEntryAddMultipleCancel] = "Cancel",
+            [ReceivingSettingsKeys.Dialogs.AutoFillPartialTitle] =
+                "Auto-fill blank rows?",
+            [ReceivingSettingsKeys.Dialogs.AutoFillPartialContent] =
+                "Some loads have a value entered and others are blank. Auto-fill the blank rows before continuing, or choose No to stay and fill them in yourself.",
+            [ReceivingSettingsKeys.Dialogs.AutoFillPartialContinue] = "Auto-fill",
+            [ReceivingSettingsKeys.Dialogs.AutoFillPartialCancel] = "No",
 
             // Messages (templates)
             [ReceivingSettingsKeys.Messages.ErrorUnableToDisplayDialog] =
@@ -321,6 +334,8 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.ReceiverSelection.ColumnQtyOrdered] = "Qty Ordered",
             [ReceivingSettingsKeys.ReceiverSelection.ColumnQtyRemaining] =
                 "Qty Remaining on Line",
+            [ReceivingSettingsKeys.ReceiverSelection.ColumnAvgPerPackage] = "Avg / Package",
+            [ReceivingSettingsKeys.ReceiverSelection.ColumnEstRemaining] = "Est. Left",
 
             [ReceivingSettingsKeys.Workflow.StepTitleReceiverSelection] =
                 "Receiving - By Receiver",

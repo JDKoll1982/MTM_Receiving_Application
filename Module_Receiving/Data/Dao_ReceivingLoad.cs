@@ -429,6 +429,53 @@ LIMIT 1;";
         }
     }
 
+    public async Task<Model_Dao_Result<List<Model_ReceivingPackageAverage>>> GetPartPackageAveragesAsync()
+    {
+        try
+        {
+            var result = await Helper_Database_StoredProcedure.ExecuteDataTableAsync(
+                _connectionString,
+                "sp_Receiving_History_GetPartPackageAverages"
+            );
+
+            if (!result.IsSuccess || result.Data is null)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_ReceivingPackageAverage>>(
+                    result.ErrorMessage
+                );
+            }
+
+            var averages = new List<Model_ReceivingPackageAverage>();
+            foreach (DataRow row in result.Data.Rows)
+            {
+                var partId = ReadString(row, "part_id").Trim();
+                if (partId.Length == 0)
+                {
+                    continue;
+                }
+
+                averages.Add(
+                    new Model_ReceivingPackageAverage
+                    {
+                        PartID = partId,
+                        LoadCount = ReadInt(row, "load_count"),
+                        TotalWeightQuantity = ReadDecimal(row, "total_weight_quantity"),
+                        PackageTypeName = ReadString(row, "package_type_name").Trim(),
+                    }
+                );
+            }
+
+            return Model_Dao_Result_Factory.Success(averages);
+        }
+        catch (Exception ex)
+        {
+            return Model_Dao_Result_Factory.Failure<List<Model_ReceivingPackageAverage>>(
+                $"Error retrieving package averages: {ex.Message}",
+                ex
+            );
+        }
+    }
+
     /// <summary>
     /// Loads receiving history rows for the Reprint Labels page, including whether each row is
     /// already queued for reprint (an <c>is_reprint = 1</c> row exists in receiving_label_data).

@@ -20,7 +20,7 @@ public partial class ViewModel_Receiving_Review : ViewModel_Shared_Base
     private readonly IService_ReceivingWorkflow _workflowService;
     private readonly IService_Help _helpService;
     private readonly IService_ReceivingSettings _receivingSettings;
-private readonly IService_Tool_LotMarking _lotMarking;
+    private readonly IService_Tool_LotMarking _lotMarking;
 
 /// <summary>
 /// What the results page says about the lot shape treatment: the labels on this receipt whose part
@@ -297,7 +297,6 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
             ReviewColumnPkgTypeText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.UiText.ReviewColumnPkgType
             );
-
             ReviewPreviousEntryAccessibilityName = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.Accessibility.ReviewPreviousEntry
             );
@@ -409,7 +408,6 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
         OnPropertyChanged(nameof(LotMarkingNeedsText));
         OnPropertyChanged(nameof(ShowsHeatMarkingCards));
     }
-
 
     /// <summary>
     /// Builds the receipt's distinct lot markings. A line missing either half of its marking is

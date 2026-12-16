@@ -107,6 +107,68 @@ public sealed class ViewModel_Receiving_PartSelectionTests
             .Be("PO-066868", "the stored number already carries its prefix, so no label belongs in front of it");
     }
 
+    [Fact]
+    public async Task SelectedPartEstimate_ShouldShowAverageAndExpectedCount_WhenHistoryAveragesExist()
+    {
+        var estimateService = new Mock<IService_ReceivingPackageEstimate>();
+        estimateService
+            .Setup(service => service.GetAveragesByPartAsync())
+            .ReturnsAsync(
+                new Dictionary<string, Model_ReceivingPackageAverage>(
+                    StringComparer.OrdinalIgnoreCase
+                )
+                {
+                    ["TEST-A"] = new()
+                    {
+                        PartID = "TEST-A",
+                        LoadCount = 4,
+                        TotalWeightQuantity = 400m,
+                        PackageTypeName = "Coils",
+                    },
+                }
+            );
+        estimateService
+            .Setup(service =>
+                service.BuildHistoryEstimate(
+                    "TEST-A",
+                    250m,
+                    "LB",
+                    It.IsAny<IReadOnlyDictionary<string, Model_ReceivingPackageAverage>>()
+                )
+            )
+            .Returns(
+                new Model_ReceivingPackageEstimate
+                {
+                    PartID = "TEST-A",
+                    HistoryLoadCount = 4,
+                    TotalWeightQuantity = 400m,
+                    RemainingQuantity = 250m,
+                    EstimatedPackagesRemaining = 3,
+                    PackageTypeName = "Coils",
+                    UnitOfMeasure = "LB",
+                }
+            );
+
+        var part = Part("TEST-A");
+        part.RemainingQuantity = 250;
+        part.UnitOfMeasure = "LB";
+        var viewModel = CreateViewModel(
+            out _,
+            out _,
+            parts: (Model_InforVisualPart[])[part],
+            packageEstimateService: estimateService.Object
+        );
+        await viewModel.PackageAveragesLoaded;
+
+        viewModel.SelectedPart = viewModel.Parts[0];
+
+        viewModel.SelectedPartAverageLabelText.Should().Be("Avg per Coil");
+        viewModel.SelectedPartAverageValueText.Should().Be("100 LB");
+        viewModel.SelectedPartExpectedValueText.Should().Be("~3 Coils");
+        viewModel.HasSelectedPartEstimate.Should().BeTrue();
+        viewModel.ShowSelectedPartNoHistory.Should().BeFalse();
+    }
+
     // ── sorting ─────────────────────────────────────────────────────────────────
 
     [Fact]
@@ -396,7 +458,8 @@ public sealed class ViewModel_Receiving_PartSelectionTests
         IEnumerable<Model_InforVisualPart>? parts = null,
         IReadOnlyDictionary<string, string>? storedSettings = null,
         List<ViewModel_Receiving_POEntry>? livePoEntries = null,
-        bool declineQualityHold = false)
+        bool declineQualityHold = false,
+        IService_ReceivingPackageEstimate? packageEstimateService = null)
     {
         workflow = new Mock<IService_ReceivingWorkflow>();
         workflow.SetupProperty(service => service.CurrentPart);
@@ -449,7 +512,8 @@ public sealed class ViewModel_Receiving_PartSelectionTests
             settings.Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
-            new Mock<IService_Notification>().Object
+            new Mock<IService_Notification>().Object,
+            packageEstimateService: packageEstimateService
         );
     }
 

@@ -12,6 +12,8 @@ using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
+using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 
@@ -47,6 +49,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
     private readonly IService_Pagination _paginationService;
     private readonly IService_ReceivingSettings _receivingSettings;
     private readonly IService_SearchTokenService? _searchTokenService;
+    private readonly IService_ReceivingPackageEstimate? _packageEstimateService;
 
     private char SearchTokenDelimiter =>
         _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
@@ -135,6 +138,12 @@ public partial class ViewModel_Receiving_ReceiverSelection
     public partial string ColumnQtyRemainingText { get; set; } = "Qty Remaining on Line";
 
     [ObservableProperty]
+    public partial string ColumnAvgPerPackageText { get; set; } = "Avg / Package";
+
+    [ObservableProperty]
+    public partial string ColumnEstRemainingText { get; set; } = "Est. Left";
+
+    [ObservableProperty]
     public partial string SearchAccessibilityName { get; set; } = "Receiver search";
 
     [ObservableProperty]
@@ -194,7 +203,8 @@ public partial class ViewModel_Receiving_ReceiverSelection
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
-        IService_SearchTokenService? searchTokenService = null
+        IService_SearchTokenService? searchTokenService = null,
+        IService_ReceivingPackageEstimate? packageEstimateService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -207,6 +217,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
         _receivingSettings =
             receivingSettings ?? throw new ArgumentNullException(nameof(receivingSettings));
         _searchTokenService = searchTokenService;
+        _packageEstimateService = packageEstimateService;
 
         _paginationService.PageSize = PageSize;
         Activate();
@@ -289,6 +300,22 @@ public partial class ViewModel_Receiving_ReceiverSelection
             ColumnQtyRemainingText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.ReceiverSelection.ColumnQtyRemaining
             );
+            var avgPerPackageText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.ReceiverSelection.ColumnAvgPerPackage
+            );
+            var estRemainingText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.ReceiverSelection.ColumnEstRemaining
+            );
+
+            if (!string.IsNullOrWhiteSpace(avgPerPackageText))
+            {
+                ColumnAvgPerPackageText = avgPerPackageText;
+            }
+
+            if (!string.IsNullOrWhiteSpace(estRemainingText))
+            {
+                ColumnEstRemainingText = estRemainingText;
+            }
 
             var configuredPageSize = await _receivingSettings.GetIntAsync(
                 ReceivingSettingsKeys.ReceiverSelection.DefaultPageSize
@@ -368,6 +395,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
                 return;
             }
 
+            await ApplyPackageEstimatesAsync(result.Data);
             _window = result.Data;
             _hasLoaded = true;
             ApplySource();
@@ -384,6 +412,48 @@ public partial class ViewModel_Receiving_ReceiverSelection
             OnPropertyChanged(nameof(IsLoading));
             OnPropertyChanged(nameof(IsIdle));
             OnPropertyChanged(nameof(IsLoaded));
+        }
+    }
+
+    private async Task ApplyPackageEstimatesAsync(List<Model_InforVisualReceiverRow> rows)
+    {
+        if (_packageEstimateService is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var averages = await _packageEstimateService.GetAveragesByPartAsync();
+            foreach (var row in rows)
+            {
+                var estimate = _packageEstimateService.BuildHistoryEstimate(
+                    row.PartNumber,
+                    row.QtyRemaining,
+                    row.UnitOfMeasure,
+                    averages
+                );
+
+                row.AverageQuantityPerPackage = estimate.HasAverage
+                    ? estimate.AverageQuantityPerPackage
+                    : 0m;
+                row.EstimatedPackagesRemaining = estimate.HasAverage
+                    ? estimate.EstimatedPackagesRemaining
+                    : null;
+                row.ExpectedPackageTypeName = estimate.PackageTypeName;
+                row.AveragePerPackageDisplay = estimate.HasAverage
+                    ? Helper_ReceivingPackageEstimate.FormatAverage(estimate)
+                    : "-";
+                row.EstimatedRemainingDisplay = estimate.HasAverage
+                    ? Helper_ReceivingPackageEstimate.FormatExpectedCount(estimate)
+                    : "-";
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                $"Receiving package averages could not be applied to the receiver list: {ex.Message}"
+            );
         }
     }
 

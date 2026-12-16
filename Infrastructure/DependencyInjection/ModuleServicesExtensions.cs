@@ -266,6 +266,10 @@ public static class ModuleServicesExtensions
             return new Service_ReceivingLabelData(sessionManager, logger, settingsCore);
         });
         services.AddSingleton<IService_ReceivingValidation, Service_ReceivingValidation>();
+        services.AddSingleton<
+            IService_ReceivingPackageEstimate,
+            Service_ReceivingPackageEstimate
+        >();
         services.AddSingleton<IService_ReceivingWorkflow, Service_ReceivingWorkflow>();
         services.AddSingleton<
             IService_ReceivingLocationReconciliation,

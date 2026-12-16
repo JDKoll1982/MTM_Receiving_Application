@@ -260,7 +260,26 @@
                         <TextBlock Style="{ThemeResource CaptionTextBlockStyle}" Text="Remaining on PO" />
                         <TextBlock Text="{x:Bind ViewModel.SelectedPart.RemainingQuantityDisplay, Mode=OneWay}" />
                     </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock
+                            Style="{ThemeResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.SelectedPartAverageLabelText, Mode=OneWay}" />
+                        <TextBlock Text="{x:Bind ViewModel.SelectedPartAverageValueText, Mode=OneWay}" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                        <TextBlock
+                            Style="{ThemeResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.SelectedPartExpectedLabelText, Mode=OneWay}" />
+                        <TextBlock Text="{x:Bind ViewModel.SelectedPartExpectedValueText, Mode=OneWay}" />
+                    </StackPanel>
                 </StackPanel>
+
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Text="{x:Bind ViewModel.SelectedPartNoHistoryMessageText, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ViewModel.ShowSelectedPartNoHistory, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
                 <InfoBar
                     IsClosable="False"

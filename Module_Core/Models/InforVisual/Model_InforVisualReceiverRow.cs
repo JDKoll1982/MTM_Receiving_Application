@@ -106,4 +106,30 @@ public sealed class Model_InforVisualReceiverRow
     /// out and leave the closed lines quiet.
     /// </summary>
     public bool HasQtyRemaining => QtyRemaining > 0;
+
+    /// <summary>
+    /// Average weight/quantity of one prior load/skid for this part, formatted for the table.
+    /// </summary>
+    public string AveragePerPackageDisplay { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Estimated number of coils/skids still expected on this PO line, formatted for the table.
+    /// </summary>
+    public string EstimatedRemainingDisplay { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Average weight/quantity used for <see cref="AveragePerPackageDisplay"/>, or zero when there is
+    /// no prior receiving history for the part.
+    /// </summary>
+    public decimal AverageQuantityPerPackage { get; set; }
+
+    /// <summary>
+    /// Estimated packages remaining used for <see cref="EstimatedRemainingDisplay"/>.
+    /// </summary>
+    public int? EstimatedPackagesRemaining { get; set; }
+
+    /// <summary>
+    /// Package type name used for the expected-count display.
+    /// </summary>
+    public string ExpectedPackageTypeName { get; set; } = string.Empty;
 }

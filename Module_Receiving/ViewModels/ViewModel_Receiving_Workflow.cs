@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -57,6 +58,7 @@ public partial class ViewModel_Receiving_Workflow
     private readonly IService_InforVisual? _inforVisual;
     private readonly IService_SharedProgressStatus? _progressStatus;
     private readonly IService_UserPrivileges? _userPrivileges;
+    private readonly IService_ReceivingPackageEstimate? _packageEstimateService;
 
     /// <summary>
     /// The loads the last successful save queued. The finish page prints from this snapshot rather
@@ -366,6 +368,20 @@ public partial class ViewModel_Receiving_Workflow
     public partial string CompletionStartNewEntryText { get; set; } = "Start New Entry";
 
     [ObservableProperty]
+    public partial string CompletionEstimateTitleText { get; set; } = "Remaining on PO";
+
+    [ObservableProperty]
+    public partial string CompletionEstimateLineFormatText { get; set; } =
+        "{0}: avg {1} per {2} (incl. this receipt), {3} still expected";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCompletionEstimates))]
+    public partial string CompletionEstimateText { get; set; } = string.Empty;
+
+    /// <summary>True when at least one part on this receipt produced an estimate line.</summary>
+    public bool HasCompletionEstimates => !string.IsNullOrWhiteSpace(CompletionEstimateText);
+
+    [ObservableProperty]
     public partial double SaveProgressValue { get; set; } = 0;
 
     [ObservableProperty]
@@ -402,7 +418,8 @@ public partial class ViewModel_Receiving_Workflow
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
         Func<View_Receiving_LotCodeCardsWindow>? lotCodeCardsWindowFactory = null,
         IService_SharedProgressStatus? progressStatus = null,
-        IService_UserPrivileges? userPrivileges = null
+        IService_UserPrivileges? userPrivileges = null,
+        IService_ReceivingPackageEstimate? packageEstimateService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -427,6 +444,7 @@ public partial class ViewModel_Receiving_Workflow
         _inforVisual = inforVisual;
         _progressStatus = progressStatus;
         _userPrivileges = userPrivileges;
+        _packageEstimateService = packageEstimateService;
 
         PrintControl = new ViewModel_Shared_PrintControl(
             PrintTypeCatalog.NormalLabelsKey,
@@ -586,6 +604,22 @@ public partial class ViewModel_Receiving_Workflow
             CompletionStartNewEntryText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.UiText.CompletionStartNewEntry
             );
+            var estimateTitle = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.UiText.ReviewEstimateTitle
+            );
+            var estimateLineFormat = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.UiText.ReviewEstimateLineFormat
+            );
+
+            if (!string.IsNullOrWhiteSpace(estimateTitle))
+            {
+                CompletionEstimateTitleText = estimateTitle;
+            }
+
+            if (!string.IsNullOrWhiteSpace(estimateLineFormat))
+            {
+                CompletionEstimateLineFormatText = estimateLineFormat;
+            }
 
             SaveProgressMessage = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.Workflow.SaveProgressInitializing
@@ -617,6 +651,7 @@ public partial class ViewModel_Receiving_Workflow
         if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.POEntry)
         {
             _labelsFromLastSave = (Model_ReceivingLoad[])[];
+            CompletionEstimateText = string.Empty;
             SetReceiptScope(0);
             PrintControl.SetSurfaceItem(LotCodeCardsChoice, false);
         }
@@ -802,6 +837,11 @@ public partial class ViewModel_Receiving_Workflow
         {
             _logger.LogInfo("NextStepAsync command triggered.");
 
+            if (!await ConfirmAutoFillPartialEntriesAsync())
+            {
+                return;
+            }
+
             if (!await EnsureReceivingNonPoReferenceAsync())
             {
                 return;
@@ -934,8 +974,17 @@ public partial class ViewModel_Receiving_Workflow
             // written and the finish page still needs to print the tags this save created.
             var savedLoads = _workflowService.CurrentSession?.Loads.ToList() ?? [];
 
+            // Snapshotted before the save queues this receipt, so the success card uses the same
+            // prior history plus this receipt that the review card showed.
+            var priorAverages = _packageEstimateService is not null && savedLoads.Count > 0
+                ? await _packageEstimateService.GetAveragesByPartAsync()
+                : new Dictionary<string, Model_ReceivingPackageAverage>(
+                    StringComparer.OrdinalIgnoreCase
+                );
+
             // Nothing is printable until this save finishes, so a stale receipt cannot be reprinted.
             _labelsFromLastSave = (Model_ReceivingLoad[])[];
+            CompletionEstimateText = string.Empty;
             PrintControl.SetSurfaceItem(LotCodeCardsChoice, false);
 
             LastSaveResult = await _workflowService.SaveSessionAsync(
@@ -952,6 +1001,7 @@ public partial class ViewModel_Receiving_Workflow
                 // The card page follows the parts that were just saved: a lot-but-no-shape-code part needs
                 // no card, and a part off the lot-marking list keeps none.
                 SetLotCodeCardsOffered(savedLoads, await ReadEnabledLotMarkingPartsAsync());
+                RefreshCompletionEstimate(savedLoads, priorAverages);
             }
 
             // Advance to Complete step
@@ -968,6 +1018,53 @@ public partial class ViewModel_Receiving_Workflow
         finally
         {
             _isSaving = false;
+        }
+    }
+
+    private void RefreshCompletionEstimate(
+        IReadOnlyList<Model_ReceivingLoad> loads,
+        IReadOnlyDictionary<string, Model_ReceivingPackageAverage> averages
+    )
+    {
+        if (_packageEstimateService is null || loads.Count == 0)
+        {
+            CompletionEstimateText = string.Empty;
+            return;
+        }
+
+        try
+        {
+            var estimates = _packageEstimateService.BuildTransactionEstimates(loads, averages);
+            var template = string.IsNullOrWhiteSpace(CompletionEstimateLineFormatText)
+                ? "{0}: avg {1} per {2} (incl. this receipt), {3} still expected"
+                : CompletionEstimateLineFormatText;
+            var lines = new List<string>();
+
+            foreach (var estimate in estimates)
+            {
+                var packageUnit = Helper_ReceivingPackageEstimate.GetPackageUnit(
+                    estimate.PackageTypeName,
+                    estimate.PartID,
+                    1
+                );
+                lines.Add(
+                    string.Format(
+                        CultureInfo.CurrentCulture,
+                        template,
+                        estimate.PartID,
+                        Helper_ReceivingPackageEstimate.FormatAverage(estimate),
+                        packageUnit,
+                        Helper_ReceivingPackageEstimate.FormatExpectedCount(estimate)
+                    )
+                );
+            }
+
+            CompletionEstimateText = string.Join(Environment.NewLine, lines);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning($"Receiving completion estimate could not be built: {ex.Message}");
+            CompletionEstimateText = string.Empty;
         }
     }
 
@@ -2468,6 +2565,107 @@ public partial class ViewModel_Receiving_Workflow
         receiverQty = receiver.QtyReceived;
 
         return currentTotal != receiverQty;
+    }
+
+    /// <summary>
+    /// When some loads have a value and others are blank on the Weight/Quantity, Heat/Lot, or
+    /// Package Type step, asks whether to auto-fill the blanks before going on. Answering No (or
+    /// leaving a blank row auto-fill cannot reach) keeps the operator on the page.
+    /// </summary>
+    private async Task<bool> ConfirmAutoFillPartialEntriesAsync()
+    {
+        var loads = _workflowService.CurrentSession?.Loads;
+        if (loads is null || loads.Count < 2)
+        {
+            return true;
+        }
+
+        Func<IReadOnlyList<Model_ReceivingLoad>?, bool> hasPartial;
+        Action<IList<Model_ReceivingLoad>> autoFill;
+
+        switch (_workflowService.CurrentStep)
+        {
+            case Enum_ReceivingWorkflowStep.WeightQuantityEntry:
+                hasPartial = Helper_ReceivingAutoFill.HasPartialWeightQuantity;
+                autoFill = Helper_ReceivingAutoFill.AutoFillWeightQuantity;
+                break;
+            case Enum_ReceivingWorkflowStep.HeatLotEntry:
+                hasPartial = Helper_ReceivingAutoFill.HasPartialHeatLot;
+                autoFill = Helper_ReceivingAutoFill.AutoFillHeatLot;
+                break;
+            case Enum_ReceivingWorkflowStep.PackageTypeEntry:
+                hasPartial = Helper_ReceivingAutoFill.HasPartialPackagesPerLoad;
+                autoFill = Helper_ReceivingAutoFill.AutoFillPackagesPerLoad;
+                break;
+            default:
+                return true;
+        }
+
+        if (!hasPartial(loads))
+        {
+            return true;
+        }
+
+        var xamlRoot = _windowService.GetXamlRoot();
+        if (xamlRoot is null)
+        {
+            _logger.LogWarning(
+                "XamlRoot is null, proceeding without the partial-entry auto-fill prompt"
+            );
+            return true;
+        }
+
+        try
+        {
+            var dialog = new ContentDialog
+            {
+                Title = await _receivingSettings.GetStringAsync(
+                    ReceivingSettingsKeys.Dialogs.AutoFillPartialTitle
+                ),
+                Content = await _receivingSettings.GetStringAsync(
+                    ReceivingSettingsKeys.Dialogs.AutoFillPartialContent
+                ),
+                PrimaryButtonText = await _receivingSettings.GetStringAsync(
+                    ReceivingSettingsKeys.Dialogs.AutoFillPartialContinue
+                ),
+                CloseButtonText = await _receivingSettings.GetStringAsync(
+                    ReceivingSettingsKeys.Dialogs.AutoFillPartialCancel
+                ),
+                DefaultButton = ContentDialogButton.Primary,
+                XamlRoot = xamlRoot,
+            };
+
+            MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
+                dialog,
+                xamlRoot
+            );
+
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+            {
+                return false;
+            }
+
+            autoFill(loads);
+
+            if (hasPartial(loads))
+            {
+                await _errorHandler.HandleErrorAsync(
+                    "Auto-fill could not fill every blank row. Fill the remaining values, then continue.",
+                    Enum_ErrorSeverity.Warning
+                );
+                return false;
+            }
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                $"Error showing the partial-entry auto-fill prompt: {ex.Message}",
+                ex
+            );
+            return false;
+        }
     }
 
     /// <summary>

@@ -155,6 +155,8 @@
                             <ColumnDefinition Width="0.9*" />
                             <ColumnDefinition Width="0.9*" />
                             <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="1.1*" />
                         </Grid.ColumnDefinitions>
 
                         <TextBlock
@@ -218,6 +220,22 @@
                             Style="{StaticResource BodyStrongTextBlockStyle}"
                             Text="{x:Bind ViewModel.ColumnQtyRemainingText, Mode=OneWay}"
                             TextAlignment="Right" />
+                        <TextBlock
+                            x:Name="HeaderAvgPerPackage"
+                            Grid.Column="9"
+                            HorizontalAlignment="Right"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnAvgPerPackageText, Mode=OneWay}"
+                            TextAlignment="Right" />
+                        <TextBlock
+                            x:Name="HeaderEstRemaining"
+                            Grid.Column="10"
+                            HorizontalAlignment="Right"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnEstRemainingText, Mode=OneWay}"
+                            TextAlignment="Right" />
                     </Grid>
                 </Border>
 
@@ -257,6 +275,8 @@
                                         <ColumnDefinition Width="1.4*" />
                                         <ColumnDefinition Width="0.9*" />
                                         <ColumnDefinition Width="0.9*" />
+                                        <ColumnDefinition Width="1.1*" />
+                                        <ColumnDefinition Width="1.1*" />
                                         <ColumnDefinition Width="1.1*" />
                                     </Grid.ColumnDefinitions>
 
@@ -313,6 +333,18 @@
                                         Text="{x:Bind QtyRemainingDisplay}"
                                         TextAlignment="Right"
                                         Visibility="{x:Bind HasQtyRemaining, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                                    <TextBlock
+                                        Grid.Column="9"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind AveragePerPackageDisplay}"
+                                        TextAlignment="Right" />
+                                    <TextBlock
+                                        Grid.Column="10"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Text="{x:Bind EstimatedRemainingDisplay}"
+                                        TextAlignment="Right" />
                                 </Grid>
                             </Border>
                         </DataTemplate>

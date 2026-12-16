@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,6 +13,8 @@ using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
+using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 
@@ -47,6 +50,12 @@ public partial class ViewModel_Receiving_PartSelection
     private readonly IService_Help _helpService;
     private readonly IService_ReceivingSettings? _receivingSettings;
     private readonly IService_SearchTokenService? _searchTokenService;
+    private readonly IService_ReceivingPackageEstimate? _packageEstimateService;
+
+    private IReadOnlyDictionary<string, Model_ReceivingPackageAverage> _packageAverages =
+        new Dictionary<string, Model_ReceivingPackageAverage>(StringComparer.OrdinalIgnoreCase);
+    private Task _packageAveragesLoaded = Task.CompletedTask;
+    private bool _isPackageAveragesLoading;
 
     private char SearchTokenDelimiter =>
         _searchTokenService?.Delimiter ?? Helper_SearchTokens.DefaultDelimiter;
@@ -117,6 +126,19 @@ public partial class ViewModel_Receiving_PartSelection
     [NotifyPropertyChangedFor(nameof(QualityHoldText))]
     public partial Model_InforVisualPart? SelectedPart { get; set; }
 
+    [ObservableProperty]
+    public partial string PartSelectionAverageLabelFormat { get; set; } = "Avg per {0}";
+
+    [ObservableProperty]
+    public partial string PartSelectionExpectedLabelText { get; set; } = "Still expected";
+
+    [ObservableProperty]
+    public partial string PartSelectionNoHistoryText { get; set; } =
+        "No receiving history yet - no estimate available.";
+
+    /// <summary>Completes once the latest per-part averages have been applied to the page.</summary>
+    public Task PackageAveragesLoaded => _packageAveragesLoaded;
+
     public ViewModel_Receiving_PartSelection(
         IService_ReceivingWorkflow workflowService,
         IService_ViewModelRegistry viewModelRegistry,
@@ -125,7 +147,8 @@ public partial class ViewModel_Receiving_PartSelection
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
-        IService_SearchTokenService? searchTokenService = null
+        IService_SearchTokenService? searchTokenService = null,
+        IService_ReceivingPackageEstimate? packageEstimateService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -134,6 +157,7 @@ public partial class ViewModel_Receiving_PartSelection
         _helpService = helpService;
         _receivingSettings = receivingSettings;
         _searchTokenService = searchTokenService;
+        _packageEstimateService = packageEstimateService;
 
         // Resolve the PO page now so its parts arrive here from the start, and resolve it again if
         // it has since been replaced (see the PoEntry property).
@@ -256,6 +280,60 @@ public partial class ViewModel_Receiving_PartSelection
             ? restriction
             : "This part needs a quality hold acknowledgement before it can be received.";
 
+    private Model_ReceivingPackageEstimate? SelectedPartEstimate =>
+        SelectedPart is null || _packageEstimateService is null
+            ? null
+            : _packageEstimateService.BuildHistoryEstimate(
+                SelectedPart.PartID,
+                SelectedPart.RemainingQuantity,
+                SelectedPart.UnitOfMeasure,
+                _packageAverages
+            );
+
+    /// <summary>True when the selected part has prior receiving loads to average.</summary>
+    public bool HasSelectedPartEstimate => SelectedPartEstimate?.HasAverage == true;
+
+    /// <summary>True when a part is chosen but no prior receiving loads can produce an estimate.</summary>
+    public bool ShowSelectedPartNoHistory =>
+        SelectedPart is not null && !_isPackageAveragesLoading && !HasSelectedPartEstimate;
+
+    /// <summary>The label naming the average package, such as "Avg per Coil".</summary>
+    public string SelectedPartAverageLabelText
+    {
+        get
+        {
+            var estimate = SelectedPartEstimate;
+            var packageUnit = Helper_ReceivingPackageEstimate.GetPackageUnit(
+                estimate?.PackageTypeName,
+                SelectedPart?.PartID,
+                1
+            );
+            var template = string.IsNullOrWhiteSpace(PartSelectionAverageLabelFormat)
+                ? "Avg per {0}"
+                : PartSelectionAverageLabelFormat;
+
+            return string.Format(CultureInfo.CurrentCulture, template, packageUnit);
+        }
+    }
+
+    /// <summary>The average weight/quantity of one prior load/skid for the selected part.</summary>
+    public string SelectedPartAverageValueText =>
+        SelectedPartEstimate is { HasAverage: true } estimate
+            ? Helper_ReceivingPackageEstimate.FormatAverage(estimate)
+            : "-";
+
+    /// <summary>The estimated number of loads still expected on the PO for the selected part.</summary>
+    public string SelectedPartExpectedValueText =>
+        SelectedPartEstimate is { HasAverage: true } estimate
+            ? Helper_ReceivingPackageEstimate.FormatExpectedCount(estimate)
+            : "-";
+
+    /// <summary>The caption for the expected-count readout.</summary>
+    public string SelectedPartExpectedLabelText => PartSelectionExpectedLabelText;
+
+    /// <summary>The explanation shown when no estimate can be produced yet.</summary>
+    public string SelectedPartNoHistoryMessageText => PartSelectionNoHistoryText;
+
     /// <summary>
     /// The PO the list belongs to, so the page cannot be mistaken for an unprompted search. The PO
     /// number already carries its own prefix ("PO-073026"), so no label is added in front of it.
@@ -276,8 +354,62 @@ public partial class ViewModel_Receiving_PartSelection
         }
 
         RebuildParts();
+        RefreshPackageAverages();
         OnPropertyChanged(nameof(PoContextText));
         OnPropertyChanged(nameof(EmptyStateText));
+    }
+
+    private void RefreshPackageAverages()
+    {
+        if (
+            _packageEstimateService is null
+            || PoEntry is null
+            || PoEntry.Parts.Count == 0
+        )
+        {
+            return;
+        }
+
+        _packageAveragesLoaded = LoadPackageAveragesAsync();
+    }
+
+    private async Task LoadPackageAveragesAsync()
+    {
+        _isPackageAveragesLoading = true;
+        NotifySelectedPartEstimateChanged();
+        try
+        {
+            _packageAverages =
+                await _packageEstimateService!.GetAveragesByPartAsync()
+                ?? new Dictionary<string, Model_ReceivingPackageAverage>(
+                    StringComparer.OrdinalIgnoreCase
+                );
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                $"Receiving part package averages could not be loaded: {ex.Message}"
+            );
+            _packageAverages = new Dictionary<string, Model_ReceivingPackageAverage>(
+                StringComparer.OrdinalIgnoreCase
+            );
+        }
+        finally
+        {
+            _isPackageAveragesLoading = false;
+            NotifySelectedPartEstimateChanged();
+        }
+    }
+
+    private void NotifySelectedPartEstimateChanged()
+    {
+        OnPropertyChanged(nameof(HasSelectedPartEstimate));
+        OnPropertyChanged(nameof(ShowSelectedPartNoHistory));
+        OnPropertyChanged(nameof(SelectedPartAverageLabelText));
+        OnPropertyChanged(nameof(SelectedPartAverageValueText));
+        OnPropertyChanged(nameof(SelectedPartExpectedLabelText));
+        OnPropertyChanged(nameof(SelectedPartExpectedValueText));
+        OnPropertyChanged(nameof(SelectedPartNoHistoryMessageText));
     }
 
     /// <summary>
@@ -319,6 +451,7 @@ public partial class ViewModel_Receiving_PartSelection
             _workflowService.CurrentPart = value;
         }
 
+        NotifySelectedPartEstimateChanged();
         NotifyWorkflowNextButtonStateChanged();
     }
 
@@ -621,11 +754,37 @@ public partial class ViewModel_Receiving_PartSelection
             var location = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.UiText.PartSelectionLocation
             );
+            var averageLabelFormat = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.UiText.PartSelectionAverageLabelFormat
+            );
+            var expectedLabel = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.UiText.PartSelectionExpectedLabel
+            );
+            var noHistoryText = await _receivingSettings.GetStringAsync(
+                ReceivingSettingsKeys.UiText.PartSelectionNoHistory
+            );
 
             if (!string.IsNullOrWhiteSpace(sortColumn))
             {
                 SortColumn = sortColumn.Trim();
             }
+
+            if (!string.IsNullOrWhiteSpace(averageLabelFormat))
+            {
+                PartSelectionAverageLabelFormat = averageLabelFormat;
+            }
+
+            if (!string.IsNullOrWhiteSpace(expectedLabel))
+            {
+                PartSelectionExpectedLabelText = expectedLabel;
+            }
+
+            if (!string.IsNullOrWhiteSpace(noHistoryText))
+            {
+                PartSelectionNoHistoryText = noHistoryText;
+            }
+
+            NotifySelectedPartEstimateChanged();
 
             SortAscending = string.Equals(sortAscending, "true", StringComparison.OrdinalIgnoreCase);
             OnHandOnly = string.Equals(onHandOnly, "true", StringComparison.OrdinalIgnoreCase);
@@ -706,6 +865,7 @@ public partial class ViewModel_Receiving_PartSelection
         if (e.PropertyName is nameof(ViewModel_Receiving_POEntry.Parts))
         {
             RebuildParts();
+            RefreshPackageAverages();
             OnPropertyChanged(nameof(EmptyStateText));
             return;
         }

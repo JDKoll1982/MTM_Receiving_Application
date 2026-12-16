@@ -94,6 +94,54 @@ public sealed class ReceivingStoredProcedureTests : StoredProcedureTestBase, IAs
     }
 
     [SkippableFact]
+    public async Task History_GetPartPackageAverages_ShouldCombineHistoryAndQueueAndSkipReprints()
+    {
+        SkipWhenUnavailable();
+
+        var transactionDate = new DateTime(2099, 5, 4);
+
+        await ExecuteSqlAsync(
+            "INSERT INTO receiving_history "
+            + "(load_guid, quantity, weight_quantity, part_id, employee_number, transaction_date, "
+            + "received_date, package_type_name, is_reprint) VALUES "
+            + "(@g1, 10, 100, @partId, 9001, @transactionDate, @d1, 'Skids', 0), "
+            + "(@g2, 5, 50, @partId, 9001, @transactionDate, @d2, 'Skids', 0);",
+            new MySqlParameter("@g1", Guid.NewGuid().ToString()),
+            new MySqlParameter("@g2", Guid.NewGuid().ToString()),
+            new MySqlParameter("@partId", _partId),
+            new MySqlParameter("@transactionDate", transactionDate),
+            new MySqlParameter("@d1", transactionDate.AddHours(8)),
+            new MySqlParameter("@d2", transactionDate.AddHours(9)));
+
+        await ExecuteSqlAsync(
+            "INSERT INTO receiving_label_data "
+            + "(load_id, quantity, weight_quantity, part_id, employee_number, transaction_date, "
+            + "received_date, package_type_name, is_reprint) VALUES "
+            + "(@activeLoad, 3, 30, @partId, 9001, @transactionDate, @activeDate, 'Coils', 0), "
+            + "(@ignoredLoad, 99, 999, @partId, 9001, @transactionDate, @ignoredDate, 'Boxes', 1), "
+            + "(@zeroLoad, 0, 0, @partId, 9001, @transactionDate, @zeroDate, 'Boxes', 0);",
+            new MySqlParameter("@activeLoad", Guid.NewGuid().ToString()),
+            new MySqlParameter("@ignoredLoad", Guid.NewGuid().ToString()),
+            new MySqlParameter("@zeroLoad", Guid.NewGuid().ToString()),
+            new MySqlParameter("@partId", _partId),
+            new MySqlParameter("@transactionDate", transactionDate),
+            new MySqlParameter("@activeDate", transactionDate.AddHours(10)),
+            new MySqlParameter("@ignoredDate", transactionDate.AddHours(11)),
+            new MySqlParameter("@zeroDate", transactionDate.AddHours(12)));
+
+        var table = await QueryAsync("sp_Receiving_History_GetPartPackageAverages");
+        var row = table
+            .Rows.Cast<System.Data.DataRow>()
+            .Should()
+            .ContainSingle(candidate => candidate["part_id"].ToString() == _partId)
+            .Subject;
+
+        ToInt(row["load_count"]).Should().Be(3);
+        Convert.ToDecimal(row["total_weight_quantity"]).Should().Be(180m);
+        row["package_type_name"].ToString().Should().Be("Coils");
+    }
+
+    [SkippableFact]
     public async Task VendorVariables_ShouldInsertReadUpdateAndDelete_WhenTheDatabaseIsAvailable()
     {
         SkipWhenUnavailable();

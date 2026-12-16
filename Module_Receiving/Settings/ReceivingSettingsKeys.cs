@@ -116,6 +116,12 @@ public static class ReceivingSettingsKeys
         public const string PartSelectionQualityHoldOnly =
             "Receiving.UiText.PartSelection.QualityHoldOnly";
         public const string PartSelectionLocation = "Receiving.UiText.PartSelection.Location";
+        public const string PartSelectionAverageLabelFormat =
+            "Receiving.UiText.PartSelection.AverageLabelFormat";
+        public const string PartSelectionExpectedLabel =
+            "Receiving.UiText.PartSelection.ExpectedLabel";
+        public const string PartSelectionNoHistory =
+            "Receiving.UiText.PartSelection.NoHistory";
 
         public const string PoEntryPurchaseOrderNumber =
             "Receiving.UiText.PoEntry.PurchaseOrderNumber";
@@ -193,6 +199,9 @@ public static class ReceivingSettingsKeys
         public const string ReviewColumnHeatLot = "Receiving.UiText.Review.Column.HeatLot";
         public const string ReviewColumnPkgs = "Receiving.UiText.Review.Column.Pkgs";
         public const string ReviewColumnPkgType = "Receiving.UiText.Review.Column.PkgType";
+        public const string ReviewEstimateTitle = "Receiving.UiText.Review.EstimateTitle";
+        public const string ReviewEstimateLineFormat =
+            "Receiving.UiText.Review.EstimateLineFormat";
     }
 
     public static class ReceiverSelection
@@ -235,6 +244,10 @@ public static class ReceivingSettingsKeys
             "Receiving.UiText.ReceiverSelection.Column.QtyOrdered";
         public const string ColumnQtyRemaining =
             "Receiving.UiText.ReceiverSelection.Column.QtyRemaining";
+        public const string ColumnAvgPerPackage =
+            "Receiving.UiText.ReceiverSelection.Column.AvgPerPackage";
+        public const string ColumnEstRemaining =
+            "Receiving.UiText.ReceiverSelection.Column.EstRemaining";
     }
 
     /// <summary>
@@ -474,6 +487,15 @@ public static class ReceivingSettingsKeys
             "Receiving.Dialogs.ManualEntry.AddMultiple.Add";
         public const string ManualEntryAddMultipleCancel =
             "Receiving.Dialogs.ManualEntry.AddMultiple.Cancel";
+
+        public const string AutoFillPartialTitle =
+            "Receiving.Dialogs.AutoFillPartial.Title";
+        public const string AutoFillPartialContent =
+            "Receiving.Dialogs.AutoFillPartial.Content";
+        public const string AutoFillPartialContinue =
+            "Receiving.Dialogs.AutoFillPartial.Continue";
+        public const string AutoFillPartialCancel =
+            "Receiving.Dialogs.AutoFillPartial.Cancel";
 
     }
 

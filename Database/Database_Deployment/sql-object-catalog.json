@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T18:44:12.5273446-06:00",
+  "generatedAt": "2026-12-16T07:59:06.0807678-06:00",
   "databaseRoot": "Database/Database_Deployment/Sql_Files",
   "entries": [
     {
@@ -9843,6 +9843,107 @@
         {
           "alias": "rld",
           "object": "receiving_label_data"
+        }
+      ]
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_History_GetPartPackageAverages.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_Receiving_History_GetPartPackageAverages",
+      "procedureCount": 1,
+      "codebaseReferenceCount": 1,
+      "codebaseReferenceFileCount": 1,
+      "codebaseReferences": [
+        {
+          "relativePath": "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+          "count": 1,
+          "patterns": [
+            "Helper_Database_StoredProcedure"
+          ]
+        }
+      ],
+      "parameters": [],
+      "declaredVariables": [],
+      "referencedObjects": [
+        "receiving_history",
+        "receiving_label_data",
+        "all_loads",
+        "valid_loads",
+        "totals",
+        "latest_package_type"
+      ],
+      "qualifiedColumns": [
+        {
+          "qualifier": "t",
+          "resolvedObject": "totals",
+          "column": "part_id"
+        },
+        {
+          "qualifier": "t",
+          "resolvedObject": "totals",
+          "column": "load_count"
+        },
+        {
+          "qualifier": "t",
+          "resolvedObject": "totals",
+          "column": "total_weight_quantity"
+        },
+        {
+          "qualifier": "l",
+          "resolvedObject": "latest_package_type",
+          "column": "package_type_name"
+        },
+        {
+          "qualifier": "l",
+          "resolvedObject": "latest_package_type",
+          "column": "part_id"
+        },
+        {
+          "qualifier": "l",
+          "resolvedObject": "latest_package_type",
+          "column": "package_rank"
+        }
+      ],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [],
+      "variableTokensUsed": [],
+      "temporaryTables": [],
+      "aliasMap": [
+        {
+          "alias": "receiving_history",
+          "object": "receiving_history"
+        },
+        {
+          "alias": "receiving_label_data",
+          "object": "receiving_label_data"
+        },
+        {
+          "alias": "all_loads",
+          "object": "__derived__:all_loads"
+        },
+        {
+          "alias": "valid_loads",
+          "object": "__derived__:valid_loads"
+        },
+        {
+          "alias": "totals",
+          "object": "__derived__:totals"
+        },
+        {
+          "alias": "t",
+          "object": "totals"
+        },
+        {
+          "alias": "latest_package_type",
+          "object": "__derived__:latest_package_type"
+        },
+        {
+          "alias": "l",
+          "object": "latest_package_type"
         }
       ]
     },

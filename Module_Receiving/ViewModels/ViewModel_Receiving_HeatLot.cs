@@ -10,6 +10,7 @@ using MTM_Receiving_Application.Module_Core.Behaviors;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -333,22 +334,7 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
     [RelayCommand]
     private void AutoFill()
     {
-        // Fill down logic:
-        // Iterate through loads. If a load has a blank HeatLotNumber,
-        // copy it from the previous load (if available).
-        for (int i = 1; i < Loads.Count; i++)
-        {
-            var currentLoad = Loads[i];
-            var prevLoad = Loads[i - 1];
-
-            if (
-                string.IsNullOrWhiteSpace(currentLoad.HeatLotNumber)
-                && !string.IsNullOrWhiteSpace(prevLoad.HeatLotNumber)
-            )
-            {
-                currentLoad.HeatLotNumber = prevLoad.HeatLotNumber;
-            }
-        }
+        Helper_ReceivingAutoFill.AutoFillHeatLot(Loads);
     }
 
     [RelayCommand]
