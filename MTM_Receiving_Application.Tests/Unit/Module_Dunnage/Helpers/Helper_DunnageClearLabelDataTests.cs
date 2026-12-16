@@ -46,6 +46,54 @@ public sealed class Helper_DunnageClearLabelDataTests
     }
 
     [Fact]
+    public void BuildItems_ShouldShowEntryDateAndTimeAndAge_WhenRowHasCreatedTimestamp()
+    {
+        var now = new DateTime(2026, 12, 16, 14, 0, 0);
+        var rows = new[]
+        {
+            new Model_DunnageLoad
+            {
+                PartId = "DUN-100",
+                Quantity = 6m,
+                CreatedBy = "gwhitson",
+                CreatedDate = new DateTime(2026, 12, 16, 9, 15, 0),
+                ReceivedDate = new DateTime(2026, 12, 15, 8, 0, 0),
+                EmployeeNumber = 42,
+            },
+        };
+
+        var items = Helper_DunnageClearLabelData.BuildItems(rows, clearAllRows: false, 42, now);
+
+        items[0]
+            .Owner.Should()
+            .Be("gwhitson - 12/16/2026 - 09:15 A.M. - 4.75 hours ago");
+    }
+
+    [Fact]
+    public void BuildItems_ShouldUseReceivedDate_WhenCreatedTimestampIsMissing()
+    {
+        var now = new DateTime(2026, 12, 16, 12, 0, 0);
+        var rows = new[]
+        {
+            new Model_DunnageLoad
+            {
+                PartId = "DUN-100",
+                Quantity = 6m,
+                CreatedBy = "gwhitson",
+                CreatedDate = default,
+                ReceivedDate = new DateTime(2026, 12, 16, 9, 15, 0),
+                EmployeeNumber = 42,
+            },
+        };
+
+        var items = Helper_DunnageClearLabelData.BuildItems(rows, clearAllRows: false, 42, now);
+
+        items[0]
+            .Owner.Should()
+            .Be("gwhitson - 12/16/2026 - 09:15 A.M. - 2.75 hours ago");
+    }
+
+    [Fact]
     public void BuildItems_ShouldReturnEveryoneRows_WhenClearAllIsAllowed()
     {
         var rows = new[]
