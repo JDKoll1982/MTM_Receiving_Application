@@ -44,6 +44,7 @@ public sealed class LabelCatalogTests
                 "Dunnage",
                 "DunnageMini",
                 "Volvo",
+                "MiniPartLabel",
                 "LotCodeCards"
             );
     }
@@ -59,6 +60,7 @@ public sealed class LabelCatalogTests
     {
         LabelCatalog.PrintTypeFor("ReceivingMini").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
         LabelCatalog.PrintTypeFor("DunnageMini").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
+        LabelCatalog.PrintTypeFor("MiniPartLabel").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
     }
 
     [Fact]

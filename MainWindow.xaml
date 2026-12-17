@@ -948,6 +948,13 @@
                                                 Text="{x:Bind ShellActionBar.MasterLabel.Label, Mode=OneWay}"
                                                 ToolTipService.ToolTip="{x:Bind ShellActionBar.MasterLabel.Tooltip, Mode=OneWay}"
                                                 Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.MasterLabel.IsVisible), Mode=OneWay}" />
+                                            <MenuFlyoutItem
+                                                AutomationProperties.Name="{x:Bind ShellActionBar.MiniPartLabel.AccessibilityName, Mode=OneWay}"
+                                                Command="{x:Bind ShellActionBar.MiniPartLabel.Command, Mode=OneWay}"
+                                                IsEnabled="{x:Bind ShellActionBar.MiniPartLabel.IsEnabled, Mode=OneWay}"
+                                                Text="{x:Bind ShellActionBar.MiniPartLabel.Label, Mode=OneWay}"
+                                                ToolTipService.ToolTip="{x:Bind ShellActionBar.MiniPartLabel.Tooltip, Mode=OneWay}"
+                                                Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.MiniPartLabel.IsVisible), Mode=OneWay}" />
                                         </MenuFlyout>
                                     </DropDownButton.Flyout>
                                 </DropDownButton>

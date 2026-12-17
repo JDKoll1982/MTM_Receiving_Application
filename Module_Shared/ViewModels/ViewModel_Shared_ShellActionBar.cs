@@ -65,15 +65,24 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsPrintMenuEnabled))]
     public partial Model_ShellActionSlot PrintBlankLabel { get; set; } = Model_ShellActionSlot.Hidden;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPrintMenuVisible))]
+    [NotifyPropertyChangedFor(nameof(IsPrintMenuEnabled))]
+    public partial Model_ShellActionSlot MiniPartLabel { get; set; } = Model_ShellActionSlot.Hidden;
+
     /// <summary>True when at least one print action is visible, so the Print flyout is shown.</summary>
     public bool IsPrintMenuVisible =>
-        PrintBlankLabel.IsVisible || PrintSavedLabels.IsVisible || MasterLabel.IsVisible;
+        PrintBlankLabel.IsVisible
+        || PrintSavedLabels.IsVisible
+        || MasterLabel.IsVisible
+        || MiniPartLabel.IsVisible;
 
     /// <summary>True when at least one visible print action can run.</summary>
     public bool IsPrintMenuEnabled =>
         (PrintBlankLabel.IsVisible && PrintBlankLabel.IsEnabled)
         || (PrintSavedLabels.IsVisible && PrintSavedLabels.IsEnabled)
-        || (MasterLabel.IsVisible && MasterLabel.IsEnabled);
+        || (MasterLabel.IsVisible && MasterLabel.IsEnabled)
+        || (MiniPartLabel.IsVisible && MiniPartLabel.IsEnabled);
 
     [ObservableProperty]
     public partial Model_ShellActionSlot ClearLabelData { get; set; } = Model_ShellActionSlot.Hidden;
@@ -186,6 +195,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
             MasterLabel = Model_ShellActionSlot.Hidden;
             PrintSavedLabels = Model_ShellActionSlot.Hidden;
             PrintBlankLabel = Model_ShellActionSlot.Hidden;
+            MiniPartLabel = Model_ShellActionSlot.Hidden;
             Help = Model_ShellActionSlot.Hidden;
             IsGuidedDefault = false;
             IsByReceiverDefault = false;
@@ -252,6 +262,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
             MasterLabel = state.MasterLabel;
             PrintSavedLabels = state.PrintSavedLabels;
             PrintBlankLabel = state.PrintBlankLabel;
+            MiniPartLabel = state.MiniPartLabel;
             Help = state.Help;
             IsGuidedDefault = state.IsGuidedDefault;
             IsByReceiverDefault = state.IsByReceiverDefault;
@@ -275,6 +286,7 @@ public partial class ViewModel_Shared_ShellActionBar : ObservableObject
         || state.MasterLabel.IsVisible
         || state.PrintSavedLabels.IsVisible
         || state.PrintBlankLabel.IsVisible
+        || state.MiniPartLabel.IsVisible
         || state.Help.IsVisible;
 }
 

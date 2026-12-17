@@ -73,6 +73,12 @@ public sealed class Model_ShellActionBarState
     public Model_ShellActionSlot PrintBlankLabel { get; init; } = Model_ShellActionSlot.Hidden;
 
     /// <summary>
+    /// Gets the Print Mini Part Labels position, offered by the non-inventoried workflow for the
+    /// cut-apart miniature part label sheets.
+    /// </summary>
+    public Model_ShellActionSlot MiniPartLabel { get; init; } = Model_ShellActionSlot.Hidden;
+
+    /// <summary>
     /// Gets the Clear Label Data position.
     /// </summary>
     public Model_ShellActionSlot ClearLabelData { get; init; } = Model_ShellActionSlot.Hidden;

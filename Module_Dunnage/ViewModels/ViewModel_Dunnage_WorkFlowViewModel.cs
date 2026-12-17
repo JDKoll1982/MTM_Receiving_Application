@@ -17,6 +17,7 @@ using MTM_Receiving_Application.Module_Dunnage.Enums;
 using MTM_Receiving_Application.Module_Dunnage.Helpers;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.Settings;
+using MTM_Receiving_Application.Module_Dunnage.Views;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
@@ -57,6 +58,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly IService_SettingsLabelPathResolver? _labelPathResolver;
     private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
     private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
+    private readonly Func<View_Dunnage_MiniPartLabelsWindow>? _miniPartLabelsWindowFactory;
 
     /// <summary>Rows read for the saved-label print control, kept so a tick maps back to its load.</summary>
     private IReadOnlyList<Model_DunnageLoad> _savedLabelRows = (Model_DunnageLoad[])[];
@@ -99,7 +101,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         View_Shared_MasterLabelDialog? masterLabelDialog = null,
         IService_LabelPrinting? labelPrinting = null,
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
-        IService_UserPrivileges? userPrivileges = null
+        IService_UserPrivileges? userPrivileges = null,
+        Func<View_Dunnage_MiniPartLabelsWindow>? miniPartLabelsWindowFactory = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -117,6 +120,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _labelPathResolver = labelPathResolver;
         _masterLabelDialog = masterLabelDialog;
         _savedLabelsDialogFactory = savedLabelsDialogFactory;
+        _miniPartLabelsWindowFactory = miniPartLabelsWindowFactory;
         Activate();
 
         DunnageLines = new ObservableCollection<Model_DunnageLine>();
@@ -660,6 +664,38 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     [RelayCommand]
     private Task OpenMiniDunnageLabelAsync() =>
         PrintDunnageLabelsAsync(mini: true);
+
+    /// <summary>
+    /// Opens the Mini Part Labels window for the cut-apart part label sheets, where the operator chooses
+    /// the queued or archived lines to print and sees how many cut labels and sheets each makes.
+    /// </summary>
+    [RelayCommand]
+    private async Task PrintMiniPartLabelsAsync()
+    {
+        if (_miniPartLabelsWindowFactory is null || _labelPrinting is null)
+        {
+            ShowStatus(
+                "The mini part label printer is not available. Print the labels through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        try
+        {
+            var window = _miniPartLabelsWindowFactory();
+
+            await window.ShowAsync(GetWindowHandle?.Invoke() ?? IntPtr.Zero);
+        }
+        catch (Exception ex)
+        {
+            await _errorHandler.HandleErrorAsync(
+                "The mini part labels could not be opened.",
+                Enum_ErrorSeverity.Error,
+                ex
+            );
+        }
+    }
 
     /// <summary>Opens the miniature dunnage label file in LABELVIEW, kept while the native layout waits.</summary>
     [RelayCommand]

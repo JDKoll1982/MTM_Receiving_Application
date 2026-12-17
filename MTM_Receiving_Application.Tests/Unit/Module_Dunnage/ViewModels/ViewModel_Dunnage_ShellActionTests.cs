@@ -293,6 +293,18 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
+    public async Task MiniPartLabelSlot_ShouldBeOfferedInThePrintMenu_WhenThePageIsNonInventoriedLabels()
+    {
+        var page = await CreatePageAsync(Enum_DunnageWorkflowStep.TypeSelection);
+
+        var slot = page.ShellActions.MiniPartLabel;
+
+        slot.IsVisible.Should().BeTrue();
+        slot.Label.Should().Be("Print Mini Part Labels");
+        slot.Command.Should().NotBeNull();
+    }
+
+    [Fact]
     public async Task HelpSlot_ShouldOpenHelpForTheCurrentStep_WhenInvoked()
     {
         var help = new Mock<IService_Help>();

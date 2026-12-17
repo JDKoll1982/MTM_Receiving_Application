@@ -594,6 +594,13 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
                 "Print labels already saved on the label data table",
                 PrintSavedLabelsCommand
             ),
+            MiniPartLabel = CreateSlot(
+                isVisible: true,
+                isEnabled: true,
+                "Print Mini Part Labels",
+                "Print cut-apart part labels, four per 6 x 4 label",
+                PrintMiniPartLabelsCommand
+            ),
             Help = CreateSlot(
                 isVisible: true,
                 isEnabled: true,

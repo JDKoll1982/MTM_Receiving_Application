@@ -36,6 +36,12 @@ public static class LabelCatalog
     public const string VolvoKey = "Volvo";
 
     /// <summary>
+    /// The cut-apart miniature part label sheets printed by the non-inventoried workflow: four 3 x 2
+    /// inch cut labels on the 6 x 4 inch mini label stock, each carrying the company logo and a part id.
+    /// </summary>
+    public const string MiniPartLabelKey = "MiniPartLabel";
+
+    /// <summary>
     /// The cut-out lot code cards a receiving lot with a marking prints, on the same sheet and setup as the
     /// normal receiving label.
     /// </summary>
@@ -130,6 +136,20 @@ public static class LabelCatalog
                     "NormalLabel has no decoded binding; the label's own preview prints the company name in that band.",
                     "Seven text controls are centred as the designer's preview draws them where the decode records left or right alignment: the company line, the tag caption, both captions and their values, and the label number line.",
                     "The two bar codes are drawn as Code 128; the decode does not record the symbology.",
+                ],
+            },
+            new()
+            {
+                LabelKey = MiniPartLabelKey,
+                LabelName = "Mini Part Labels",
+                PrintTypeKey = PrintTypeCatalog.MiniLabelsKey,
+                TemplateRevision = "1.0",
+                IsNativeReady = true,
+                OffersLabelViewFallback = false,
+                VerificationFixture = "LabelMiniPartLabelTemplateTests",
+                Assumptions =
+                (string[])[
+                    "Drawn by this application for the non-inventoried workflow rather than decoded from a label file: four 3 x 2 inch cut labels fill the 6 x 4 inch mini label, with dashed guides along both dividers.",
                 ],
             },
             new()

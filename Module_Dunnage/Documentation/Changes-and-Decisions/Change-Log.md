@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-16
+- Last Updated: 2026-12-17
 - Quick TOC:
   - Line 17-21: ## 2026-12-16 - Saved-label picker groups dunnage rows by receiving sequence
   - Line 23-33: ## 2026-12-15 - Clear Label Data previews the dunnage rows it will archive
@@ -16,6 +16,14 @@
 -->
 
 # Change Log
+
+## 2026-12-17 - Mini Part Labels print four cut labels per 6 x 4 sheet
+
+- **The Print flyout now offers Print Mini Part Labels for the Non-Inventoried Labels workflow.** The new window lists the signed-in operator's queued non-inventoried lines, with a switch to the archive and a date-range picker, plus a fuzzy search box across part ID, quantity, sheets, date, location, PO, label number and operator.
+- **Each line's quantity is the number of cut labels it makes.** Cut labels pack four to a 6 x 4 inch sheet in line order, so 50 labels print as twelve full sheets and one sheet carrying the remaining two; the unused cells stay blank.
+- **Each cut label carries the MTM logo and the part ID only.** The sheet draws dashed cut guides along the vertical and horizontal dividers so the four 3 x 2 inch labels can be cut with a paper cutter.
+- Files: `ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs`, `ViewModels/ViewModel_Dunnage_WorkFlowViewModel.ShellActions.cs`, `ViewModels/ViewModel_Dunnage_MiniPartLabels.cs`, `Models/Model_DunnageMiniPartLabelRow.cs`, `Views/View_Dunnage_MiniPartLabelsWindow.cs`, `Views/View_Dunnage_MiniPartLabelsPage.xaml`, `Views/View_Dunnage_MiniPartLabelsPage.xaml.cs`, `Module_LabelPrinting/Labels/MiniPart/Label_MiniPartLabelTemplate.cs`, `Module_LabelPrinting/Models/Model_MiniPartLabelContent.cs`, `Module_LabelPrinting/Services/Service_LabelPrinting.cs`, `Module_LabelPrinting/Contracts/IService_LabelPrinting.cs`, `Module_Shared/Settings/LabelCatalog.cs`, `Module_Core/Models/UI/Model_ShellActionBarState.cs`, `Module_Shared/ViewModels/ViewModel_Shared_ShellActionBar.cs`, `MainWindow.xaml`, `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`.
+- Tests: `LabelMiniPartLabelTemplateTests`, `ViewModel_Dunnage_MiniPartLabelsTests`, `LabelCatalogTests`, `ViewModel_Shared_ShellActionBarTests`.
 
 ## 2026-12-16 - Clear Label Data preview shows when each row was entered
 

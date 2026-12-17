@@ -131,6 +131,21 @@ public interface IService_LabelPrinting
     );
 
     /// <summary>
+    /// Shows the cut-apart miniature part label sheets in the print preview and, if the operator
+    /// confirms, prints them. Each line's quantity is the number of cut labels it makes; the cut labels
+    /// are packed four to a 6 x 4 inch sheet.
+    /// </summary>
+    /// <param name="lines">The lines to preview, in the order they should come off the printer.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
+    public Task<Model_PrintJobResult> PreviewMiniPartLabelSheetsAsync(
+        IReadOnlyList<Model_MiniPartLabelContent> lines,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Prints one page per tag on the receiving label, without showing a preview, using the complete
     /// saved setup for the label's print type.
     /// </summary>    /// <param name="printerName">A printer to use for this run only; the saved one when omitted.</param>

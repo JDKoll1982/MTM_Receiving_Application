@@ -11,6 +11,7 @@ using MTM_Receiving_Application.Module_LabelPrinting.Labels.Blank;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.MiniPart;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Volvo;
@@ -95,6 +96,19 @@ public class Service_LabelPrinting : IService_LabelPrinting
         PreviewAsync(
             BuildLotCodeCardLayouts(sheets),
             Label_LotCodeCardTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewMiniPartLabelSheetsAsync(
+        IReadOnlyList<Model_MiniPartLabelContent> lines,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildMiniPartLabelLayouts(lines),
+            Label_MiniPartLabelTemplate.LabelKey,
             ownerHandle,
             cancellationToken
         );
@@ -213,6 +227,13 @@ public class Service_LabelPrinting : IService_LabelPrinting
         sheets is null
             ? []
             : sheets.Select(sheet => Label_LotCodeCardTemplate.Create(sheet)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildMiniPartLabelLayouts(
+        IReadOnlyList<Model_MiniPartLabelContent> lines
+    ) =>
+        lines is null
+            ? []
+            : Label_MiniPartLabelTemplate.CreateSheets(lines);
 
     private static IReadOnlyList<Model_LabelLayout> BuildReceivingMiniLayouts(
         IReadOnlyList<Model_ReceivingLabelContent> tags

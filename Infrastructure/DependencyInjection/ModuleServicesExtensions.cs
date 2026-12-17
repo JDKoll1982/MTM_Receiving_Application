@@ -376,6 +376,13 @@ public static class ModuleServicesExtensions
         services.AddTransient<ViewModel_Dunnage_QuickAddTypeDialog>();
         services.AddTransient<ViewModel_Dunnage_ImagePartSearchDialog>();
         services.AddTransient<ViewModel_Dunnage_PartInfoModal>();
+        services.AddTransient<ViewModel_Dunnage_MiniPartLabels>();
+        services.AddTransient<Func<Module_Dunnage.Views.View_Dunnage_MiniPartLabelsWindow>>(provider =>
+            () =>
+                new Module_Dunnage.Views.View_Dunnage_MiniPartLabelsWindow(
+                    provider.GetRequiredService<ViewModel_Dunnage_MiniPartLabels>()
+                )
+        );
 
         // Views (Transient - Per-navigation instances)
         services.AddTransient<Module_Dunnage.Views.View_Dunnage_WorkflowView>();

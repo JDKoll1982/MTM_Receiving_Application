@@ -1,6 +1,14 @@
 # Change Log
 
-Last Updated: 2026-12-15
+Last Updated: 2026-12-17
+
+## 2026-12-17 - Cut-apart miniature part label sheets
+
+- **New `MiniPart` label template prints four 3 x 2 inch cut labels on one 6 x 4 inch mini label.** Each cut label carries the MTM logo and the part ID, centred with a quarter-inch side margin, and dashed cut guides run down the vertical and horizontal dividers.
+- **Quantities are cut label counts, packed four per sheet.** `CreateSheets` expands each line by its quantity (rounded up) and packs the labels in line order; a quantity of fifty produces twelve four-up sheets and one two-up sheet.
+- **One service entry, one catalog entry.** `IService_LabelPrinting.PreviewMiniPartLabelSheetsAsync` prints through the normal mini-label setup and preview, and `LabelCatalog.MiniPartLabelKey` registers the label on the `mini-labels` print type.
+- Files: `Labels/MiniPart/Label_MiniPartLabelTemplate.cs`, `Models/Model_MiniPartLabelContent.cs`, `Services/Service_LabelPrinting.cs`, `Contracts/IService_LabelPrinting.cs`, `Module_Shared/Settings/LabelCatalog.cs`.
+- Tests: `LabelMiniPartLabelTemplateTests`, `LabelCatalogTests`.
 
 ## 2026-12-15 - Blank writable labels for system-down use
 

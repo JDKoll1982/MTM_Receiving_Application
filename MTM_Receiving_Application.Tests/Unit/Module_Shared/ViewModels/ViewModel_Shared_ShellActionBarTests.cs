@@ -163,6 +163,32 @@ public sealed class ViewModel_Shared_ShellActionBarTests
     }
 
     [Fact]
+    public void Attach_ShouldShowThePrintMenu_WhenOnlyTheMiniPartLabelSlotIsOffered()
+    {
+        var bar = new ViewModel_Shared_ShellActionBar();
+
+        bar.Attach(
+            new ProviderStub(
+                new Model_ShellActionBarState
+                {
+                    IsVisible = true,
+                    MiniPartLabel = new Model_ShellActionSlot
+                    {
+                        IsVisible = true,
+                        IsEnabled = true,
+                        Label = "Print Mini Part Labels",
+                    },
+                }
+            )
+        );
+
+        bar.IsVisible.Should().BeTrue();
+        bar.IsPrintMenuVisible.Should().BeTrue();
+        bar.IsPrintMenuEnabled.Should().BeTrue();
+        bar.MiniPartLabel.Label.Should().Be("Print Mini Part Labels");
+    }
+
+    [Fact]
     public void Attach_ShouldKeepTheBarOpen_WhenOnlyThePrintBlankLabelSlotIsOffered()
     {
         var bar = new ViewModel_Shared_ShellActionBar();
