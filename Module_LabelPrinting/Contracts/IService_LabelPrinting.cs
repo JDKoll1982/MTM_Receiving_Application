@@ -117,6 +117,19 @@ public interface IService_LabelPrinting
     );
 
     /// <summary>
+    /// Shows the rack location labels in the print preview and, if the operator confirms, prints them.
+    /// </summary>
+    /// <param name="locations">The rack locations to print, one label each, in print order.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
+    public Task<Model_PrintJobResult> PreviewRackLabelsAsync(
+        IReadOnlyList<string> locations,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Shows the cut-out lot code card sheets in the print preview and, if the operator confirms, prints
     /// them. Cards print on the normal label's own setup, so no second printer has to be configured.
     /// </summary>
@@ -164,6 +177,14 @@ public interface IService_LabelPrinting
     /// <param name="dotsPerInch">The resolution to render at.</param>
     /// <returns>The rendered label.</returns>
     public Bitmap RenderReceivingLabel(Model_ReceivingLabelContent tag, float dotsPerInch = 150f);
+
+    /// <summary>
+    /// Renders one rack label to an image without printing it, for the page's selected-row thumbnail.
+    /// </summary>
+    /// <param name="location">The canonical rack location to render.</param>
+    /// <param name="dotsPerInch">The resolution to render at.</param>
+    /// <returns>The rendered label.</returns>
+    public Bitmap RenderRackLabel(string location, float dotsPerInch = 150f);
 
     /// <summary>
     /// Repeats the job that was previewed last, from the snapshot the service kept, so <c>Print again</c>

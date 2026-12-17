@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
+using MTM_Receiving_Application.Module_LabelPrinting.Services;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 
@@ -121,11 +122,18 @@ public static class PrintValidationRules
                 return $"Tag {tagIndex + 1} has an empty '{barcode.Name}' barcode, so the barcode could not be encoded.";
             }
 
+            var isCode39 = barcode.Symbology == Enum_LabelBarcodeSymbology.Code39;
+
             foreach (var character in barcode.Value)
             {
-                if (character < ' ' || character > '~')
+                var encodable = isCode39
+                    ? Helper_Code39.IsSupported(character)
+                    : character is >= ' ' and <= '~';
+
+                if (!encodable)
                 {
-                    return $"Tag {tagIndex + 1} has a '{barcode.Name}' barcode holding a character that Code 128 cannot encode. Correct the value and print again.";
+                    var symbologyName = isCode39 ? "Code 39" : "Code 128";
+                    return $"Tag {tagIndex + 1} has a '{barcode.Name}' barcode holding a character that {symbologyName} cannot encode. Correct the value and print again.";
                 }
             }
         }

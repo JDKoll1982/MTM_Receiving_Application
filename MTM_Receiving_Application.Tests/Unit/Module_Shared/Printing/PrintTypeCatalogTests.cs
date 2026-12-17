@@ -13,12 +13,12 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Shared.Printing;
 public sealed class PrintTypeCatalogTests
 {
     [Fact]
-    public void All_ShouldHoldTheThreeDisplayNamesVerbatim_WhenReadFromTheCatalogue()
+    public void All_ShouldHoldTheFourDisplayNamesVerbatim_WhenReadFromTheCatalogue()
     {
         PrintTypeCatalog
             .All.Select(definition => definition.DisplayName)
             .Should()
-            .BeEquivalentTo("normal labels", "mini labels", "normal print paper");
+            .BeEquivalentTo("normal labels", "mini labels", "rack labels", "normal print paper");
     }
 
     [Fact]
@@ -27,7 +27,18 @@ public sealed class PrintTypeCatalogTests
         var keys = PrintTypeCatalog.All.Select(definition => definition.Key).ToList();
 
         keys.Should().OnlyHaveUniqueItems();
-        keys.Should().BeEquivalentTo("normal-labels", "mini-labels", "normal-print-paper");
+        keys.Should()
+            .BeEquivalentTo("normal-labels", "mini-labels", "rack-labels", "normal-print-paper");
+    }
+
+    [Fact]
+    public void GetRackLabels_ShouldReportNoTrayAndALabelShape_WhenTheRackTypeIsRead()
+    {
+        var rackLabels = PrintTypeCatalog.Get(PrintTypeCatalog.RackLabelsKey);
+
+        rackLabels.UsesTray.Should().BeFalse("the rack label prints on the Zebra without a tray");
+        rackLabels.Shape.Should().Be(Enum_PrintTypeShape.Label);
+        rackLabels.DisplayName.Should().Be("rack labels");
     }
 
     [Fact]

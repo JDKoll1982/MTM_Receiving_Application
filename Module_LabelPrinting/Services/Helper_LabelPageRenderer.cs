@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -532,19 +533,30 @@ public static class Helper_LabelPageRenderer
 
     private static void DrawBarcode(Graphics graphics, Model_LabelBarcodeElement element)
     {
-        var value = Helper_Code128.Sanitize(element.Value);
+        var isCode39 = element.Symbology == Enum_LabelBarcodeSymbology.Code39;
+        var value = isCode39
+            ? Helper_Code39.Sanitize(element.Value)
+            : Helper_Code128.Sanitize(element.Value);
+
         if (value.Length == 0)
         {
             return;
         }
 
-        var widths = Helper_Code128.Encode(value);
-        var modules = Helper_Code128.TotalModules(widths);
+        IReadOnlyList<int> widths = isCode39
+            ? Helper_Code39.Encode(value)
+            : Helper_Code128.Encode(value);
+        var modules = isCode39
+            ? Helper_Code39.TotalModules(widths)
+            : Helper_Code128.TotalModules(widths);
         var moduleWidth = element.WidthMillimeters / modules;
+        IReadOnlyList<(int Offset, int Width)> bars = isCode39
+            ? Helper_Code39.Bars(widths)
+            : Helper_Code128.Bars(widths);
 
         using var brush = new SolidBrush(Color.Black);
 
-        foreach (var (offset, barWidth) in Helper_Code128.Bars(widths))
+        foreach (var (offset, barWidth) in bars)
         {
             graphics.FillRectangle(
                 brush,

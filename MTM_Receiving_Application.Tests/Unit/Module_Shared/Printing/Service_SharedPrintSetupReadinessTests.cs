@@ -56,7 +56,11 @@ public sealed class Service_SharedPrintSetupReadinessTests
 
         unconfigured.Select(printType => printType.Key)
             .Should()
-            .Equal(PrintTypeCatalog.MiniLabelsKey, PrintTypeCatalog.NormalPrintPaperKey);
+            .Equal(
+                PrintTypeCatalog.MiniLabelsKey,
+                PrintTypeCatalog.RackLabelsKey,
+                PrintTypeCatalog.NormalPrintPaperKey
+            );
     }
 
     [Fact]

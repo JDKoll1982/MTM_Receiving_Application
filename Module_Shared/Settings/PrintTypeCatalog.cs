@@ -19,6 +19,9 @@ public static class PrintTypeCatalog
     /// <summary>The key for the Zebra mini labels, which never use a tray.</summary>
     public const string MiniLabelsKey = "mini-labels";
 
+    /// <summary>The key for the 6 x 4 inch rack location labels.</summary>
+    public const string RackLabelsKey = "rack-labels";
+
     /// <summary>The key for ordinary paper documents, printed portrait.</summary>
     public const string NormalPrintPaperKey = "normal-print-paper";
 
@@ -44,6 +47,16 @@ public static class PrintTypeCatalog
 
                 // The Zebra's own stock is the only media it has, so nothing is named and a saved tray
                 // is ignored rather than checked (FR-035).
+                DefaultPaperName = string.Empty,
+                DefaultLandscape = false,
+                UsesTray = false,
+                OffersColour = true,
+            },
+            new()
+            {
+                Key = RackLabelsKey,
+                DisplayName = "rack labels",
+                Shape = Enum_PrintTypeShape.Label,
                 DefaultPaperName = string.Empty,
                 DefaultLandscape = false,
                 UsesTray = false,

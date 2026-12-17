@@ -45,7 +45,8 @@ public sealed class LabelCatalogTests
                 "DunnageMini",
                 "Volvo",
                 "MiniPartLabel",
-                "LotCodeCards"
+                "LotCodeCards",
+                "RackLabel"
             );
     }
 
@@ -61,6 +62,12 @@ public sealed class LabelCatalogTests
         LabelCatalog.PrintTypeFor("ReceivingMini").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
         LabelCatalog.PrintTypeFor("DunnageMini").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
         LabelCatalog.PrintTypeFor("MiniPartLabel").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
+    }
+
+    [Fact]
+    public void PrintTypeFor_ShouldReturnTheRackLabelsType_WhenTheRackLabelIsRead()
+    {
+        LabelCatalog.PrintTypeFor("RackLabel").Key.Should().Be(PrintTypeCatalog.RackLabelsKey);
     }
 
     [Fact]

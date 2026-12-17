@@ -12,6 +12,7 @@ using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.MiniPart;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.RackLabel;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Volvo;
@@ -217,6 +218,19 @@ public class Service_LabelPrinting : IService_LabelPrinting
             cancellationToken
         );
 
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewRackLabelsAsync(
+        IReadOnlyList<string> locations,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildRackLayouts(locations),
+            Label_RackLabelTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
     private static IReadOnlyList<Model_LabelLayout> BuildReceivingLayouts(
         IReadOnlyList<Model_ReceivingLabelContent> tags
     ) => tags is null ? [] : tags.Select(tag => Label_ReceivingTemplate.Create(tag)).ToList();
@@ -253,6 +267,15 @@ public class Service_LabelPrinting : IService_LabelPrinting
     private static IReadOnlyList<Model_LabelLayout> BuildVolvoLayouts(
         IReadOnlyList<Model_VolvoLabelContent> tags
     ) => tags is null ? [] : tags.Select(tag => Label_VolvoTemplate.Create(tag)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildRackLayouts(
+        IReadOnlyList<string> locations
+    ) =>
+        locations is null
+            ? []
+            : locations
+                .Select(location => Label_RackLabelTemplate.Create(new Model_RackLabelContent(location)))
+                .ToList();
 
     /// <summary>
     /// Opens the one preview for a set of pages on one label. Every label goes through here, so the
@@ -442,6 +465,15 @@ public class Service_LabelPrinting : IService_LabelPrinting
 
         return Helper_LabelPageRenderer.Render(
             Label_ReceivingTemplate.Create(tag),
+            Math.Clamp(dotsPerInch, 72f, 600f)
+        );
+    }
+
+    /// <inheritdoc />
+    public Bitmap RenderRackLabel(string location, float dotsPerInch = 150f)
+    {
+        return Helper_LabelPageRenderer.Render(
+            Label_RackLabelTemplate.Create(new Model_RackLabelContent(location)),
             Math.Clamp(dotsPerInch, 72f, 600f)
         );
     }

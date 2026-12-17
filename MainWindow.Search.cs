@@ -109,6 +109,10 @@ public sealed partial class MainWindow
             typeof(Module_Volvo.Views.View_Volvo_History),
             "Volvo Shipment History"
         ),
+        ["OtherLabelsPage"] = (
+            typeof(Module_LabelPrinting.Views.View_LabelPrinting_OtherLabels),
+            "Other Labels"
+        ),
         ["ReportingMainPage"] = (
             typeof(Module_Reporting.Views.View_Reporting_Main),
             "End of Day Reports"
@@ -327,6 +331,16 @@ public sealed partial class MainWindow
                 "ship rec tools",
                 "shipping receiving tools",
                 "tools"
+            ),
+            CreateFrameDestination(
+                "OtherLabelsPage",
+                "Other Labels",
+                "Hub of additional printable labels such as the MTM Rack Label",
+                "other labels",
+                "labels",
+                "rack label",
+                "rack labels",
+                "mtm rack label"
             ),
             CreateFrameDestination(
                 "ScannerMainPage",

@@ -47,6 +47,9 @@ public static class LabelCatalog
     /// </summary>
     public const string LotCodeCardsKey = "LotCodeCards";
 
+    /// <summary>The rack location label reached from the Other Labels hub.</summary>
+    public const string RackLabelKey = "RackLabel";
+
     /// <summary>Every label the application can print.</summary>
     public static IReadOnlyList<Model_LabelDefinition> All { get; } =
         new List<Model_LabelDefinition>
@@ -164,6 +167,22 @@ public static class LabelCatalog
                 Assumptions =
                 (string[])[
                     "The card sheet is drawn by this application rather than decoded from a label file: the cut-out sheet was removed with the overlay pass, so its geometry is the note in the change log.",
+                ],
+            },
+            new()
+            {
+                LabelKey = RackLabelKey,
+                LabelName = "MTM Rack Label Ver. 1.1",
+                PrintTypeKey = PrintTypeCatalog.RackLabelsKey,
+                TemplateRevision = "1.1",
+                IsNativeReady = true,
+                OffersLabelViewFallback = false,
+                VerificationFixture = "LabelRackLabelTemplateTests",
+                Assumptions =
+                (string[])[
+                    "The source label stores both 6 x 4 inch and 2 x 3 inch sizes; the 6 x 4 inch landscape preview and the label's folder are used.",
+                    "Bar Code 1 is drawn as Code 39, the symbology its own barcode record names.",
+                    "The MTM logo is added above the barcode; the source label file carries no logo object.",
                 ],
             },
         }.AsReadOnly();

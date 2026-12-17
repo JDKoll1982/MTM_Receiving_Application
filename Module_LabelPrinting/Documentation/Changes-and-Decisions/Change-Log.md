@@ -2,6 +2,15 @@
 
 Last Updated: 2026-12-17
 
+## 2026-12-17 - MTM Rack Label and the Other Labels hub
+
+- **New MTM Rack Label page and Other Labels hub.** A new `Other Labels` main-navigation item opens a square-card hub; its `MTM Rack Label` card opens a page with a Location Range / Single Location toggle, full-location entry with blur normalization and Infor Visual checks, a live table of generated labels and the selected row's label thumbnail.
+- **Range rules match the decoded label.** Start and Stop must share the same rack, bay and height prefix; only the final number changes; reversed bounds swap; at most 99 labels print per run; missing Infor Visual locations block the preview and are named on screen.
+- **Code 39 and the MTM logo.** `Helper_Code39` encodes the rack location as Code 39, and `Label_RackLabelTemplate` reproduces the 6 x 4 inch layout with the MTM logo added above the barcode and the arrows driven by the middle rack-height digit.
+- **Own print type.** `rack-labels` keeps the printer setup separate; printing goes through the shared preview with no reprint history or print-again action.
+- Files: `Labels/RackLabel/Label_RackLabelTemplate.cs`, `Services/Helper_Code39.cs`, `Services/Helper_RackLabelLocation.cs`, `Services/Service_LabelRack.cs`, `ViewModels/ViewModel_LabelPrinting_OtherLabels.cs`, `ViewModels/ViewModel_LabelPrinting_RackLabel.cs`, `Views/View_LabelPrinting_OtherLabels.xaml`, `Views/View_LabelPrinting_RackLabel.xaml`, `Module_Shared/Settings/LabelCatalog.cs`, `Module_Shared/Settings/PrintTypeCatalog.cs`, `MainWindow.xaml`, `MainWindow.Search.cs`.
+- Tests: `Helper_Code39Tests`, `Helper_RackLabelLocationTests`, `LabelRackLabelTemplateTests`, `Service_LabelRackTests`, `ViewModel_LabelPrinting_RackLabelTests`, `LabelCatalogTests`, `PrintTypeCatalogTests`.
+
 ## 2026-12-17 - Cut-apart miniature part label sheets
 
 - **New `MiniPart` label template prints four 3 x 2 inch cut labels on one 6 x 4 inch mini label.** Each cut label carries the MTM logo and the part ID, centred with a quarter-inch side margin, and dashed cut guides run down the vertical and horizontal dividers.

@@ -1,6 +1,6 @@
 # About This Module
 
-Last Updated: 2026-12-08
+Last Updated: 2026-12-17
 
 Prints the company's labels from inside the application, so a tag no longer depends on LABELVIEW being
 installed, configured and licensed on the machine that is printing.
@@ -20,11 +20,17 @@ another:
 | Sub-module | Label | Status |
 | --- | --- | --- |
 | `Labels\Receiving` | Expo - Receiving Label App ver 1.1 (11 x 8.5 landscape) | Printing |
+| `Labels\RackLabel` | MTM Rack Label Ver. 1.1 (6 x 4 landscape) | Printing from the Other Labels hub |
 
-The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), one bar-code encoder
-(`Helper_Code128`), one print screen (`Helper_PrintPreview` with `Helper_PrintDialog`, both from
-`Module_Shared`) and one facade (`IService_LabelPrinting`). A workflow calls the facade; it never
-builds a label or picks a printer.
+The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), bar-code encoders
+(`Helper_Code128` and `Helper_Code39`), one print screen (`Helper_PrintPreview` with
+`Helper_PrintDialog`, both from `Module_Shared`) and one facade (`IService_LabelPrinting`). A workflow
+calls the facade; it never builds a label or picks a printer.
+
+The Other Labels hub (`View_LabelPrinting_OtherLabels`) is the home for labels that are not part of
+the receiving or dunnage workflows. Its cards open each label's own page; the first is the MTM Rack
+Label, which validates every location against Infor Visual and prints one label per number in a
+start-to-stop range.
 
 ## How a label is printed
 
