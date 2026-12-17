@@ -23,6 +23,9 @@ public partial class Model_PrintSavedLabelRowViewModel : ObservableObject
     /// <summary>The part the row prints.</summary>
     public string PartId => Row.PartId;
 
+    /// <summary>The vendor the row's purchase order names.</summary>
+    public string VendorName => Row.VendorName;
+
     /// <summary>The quantity as the list shows it.</summary>
     public string QuantityText => Row.QuantityText;
 

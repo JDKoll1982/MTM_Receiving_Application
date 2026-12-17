@@ -84,6 +84,14 @@
                             Style="{StaticResource CaptionTextBlockStyle}"
                             Text="{x:Bind ViewModel.SelectedText, Mode=OneWay}" />
                     </Border>
+                    <Border
+                        Padding="12,4"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        CornerRadius="{StaticResource OverlayCornerRadius}">
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.SelectedTotalText, Mode=OneWay}" />
+                    </Border>
                 </StackPanel>
 
                 <StackPanel
@@ -108,8 +116,8 @@
                     Grid.Column="2"
                     Width="240"
                     VerticalAlignment="Center"
-                    AutomationProperties.Name="Search the saved rows"
-                    PlaceholderText="Search rows…"
+                    AutomationProperties.Name="Search the saved rows by part, vendor, PO, lot, location or quantity"
+                    PlaceholderText="Search rows, vendor…"
                     QueryIcon="Find"
                     Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
@@ -159,24 +167,42 @@
                             HorizontalContentAlignment="Stretch"
                             IsExpanded="{x:Bind IsExpanded, Mode=TwoWay}">
                             <Expander.Header>
-                                <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+                                <Grid
+                                    Background="Transparent"
+                                    ColumnSpacing="{StaticResource SpacingSnug}"
+                                    PointerPressed="OnGroupHeaderContentPointerPressed">
                                     <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
+                                    <!--  Read-only tri-state summary: checked for all rows, dash for some, empty for none.  -->
+                                    <CheckBox
+                                        Grid.Column="0"
+                                        MinWidth="0"
+                                        Margin="0"
+                                        Padding="0"
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="{x:Bind SelectionStateDescription, Mode=OneWay}"
+                                        IsChecked="{x:Bind IsSelectionChecked, Mode=OneWay}"
+                                        IsHitTestVisible="False"
+                                        IsTabStop="False"
+                                        IsThreeState="True"
+                                        ToolTipService.ToolTip="{x:Bind SelectionStateDescription, Mode=OneWay}" />
                                     <TextBlock
+                                        Grid.Column="1"
                                         VerticalAlignment="Center"
                                         Style="{StaticResource BodyTextBlockStyle}"
                                         Text="{x:Bind Title}"
                                         TextTrimming="CharacterEllipsis" />
                                     <Button
-                                        Grid.Column="1"
+                                        Grid.Column="2"
                                         AutomationProperties.Name="Select every row in this group"
                                         Command="{x:Bind SelectAllCommand}"
                                         Content="Select all" />
                                     <Button
-                                        Grid.Column="2"
+                                        Grid.Column="3"
                                         AutomationProperties.Name="Clear every tick in this group"
                                         Command="{x:Bind SelectNoneCommand}"
                                         Content="Select none" />

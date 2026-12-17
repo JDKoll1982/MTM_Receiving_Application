@@ -106,6 +106,88 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
     }
 
     [Fact]
+    public async Task Rows_ShouldFindARowByVendorName_WhenPartOfTheVendorIsTyped()
+    {
+        var viewModel = await CreateViewModelAsync(
+            Row("1", vendorName: "Facil North America Inc"),
+            Row("2", vendorName: "Nucor Steel")
+        );
+
+        viewModel.SearchText = "facil";
+
+        viewModel.Rows.Should().ContainSingle();
+        viewModel.Rows[0].Row.SourceRowId.Should().Be("1");
+        viewModel.Rows[0].VendorName.Should().Be("Facil North America Inc");
+
+        viewModel.SearchText = "north amer";
+
+        viewModel.Rows.Should().ContainSingle();
+        viewModel.Rows[0].Row.SourceRowId.Should().Be("1");
+
+        viewModel.SearchText = "steel";
+
+        viewModel.Rows.Should().ContainSingle();
+        viewModel.Rows[0].Row.SourceRowId.Should().Be("2");
+    }
+
+    [Fact]
+    public async Task SelectedTotalText_ShouldSumTheTickedQuantities_WhenRowsAreTicked()
+    {
+        var viewModel = await CreateViewModelAsync(
+            Row("1", quantity: 10m),
+            Row("2", quantity: 2.5m),
+            Row("3", quantity: 100m)
+        );
+
+        viewModel.SelectedQuantityTotal.Should().Be(0m);
+        viewModel.SelectedTotalText.Should().Be("Grand total: 0");
+
+        viewModel.Rows[0].IsSelected = true;
+        viewModel.Rows[1].IsSelected = true;
+
+        viewModel.SelectedQuantityTotal.Should().Be(12.5m);
+        viewModel.SelectedTotalText.Should().Be("Grand total: 12.5");
+
+        viewModel.Rows[1].IsSelected = false;
+
+        viewModel.SelectedQuantityTotal.Should().Be(10m);
+        viewModel.SelectedTotalText.Should().Be("Grand total: 10");
+    }
+
+    [Fact]
+    public async Task GroupHeaderCheckBox_ShouldReportAllPartialAndNone_WhenRowsAreTicked()
+    {
+        var savedAt = new DateTime(2026, 12, 16, 8, 15, 0);
+        var viewModel = await CreateViewModelAsync(
+            Row("1", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: savedAt),
+            Row("2", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: savedAt)
+        );
+
+        var group = viewModel.Groups.Should().ContainSingle().Subject;
+
+        group.IsSelectionChecked.Should().BeFalse();
+        group.SelectionStateDescription.Should().Be("No rows selected");
+
+        viewModel.Rows[0].IsSelected = true;
+
+        group.IsSelectionChecked.Should().BeNull();
+        group.SelectionStateDescription.Should().Be("Some rows selected");
+
+        viewModel.Rows[1].IsSelected = true;
+
+        group.IsSelectionChecked.Should().BeTrue();
+        group.SelectionStateDescription.Should().Be("All rows selected");
+
+        group.SelectNoneCommand.Execute(null);
+
+        group.IsSelectionChecked.Should().BeFalse();
+
+        group.SelectAllCommand.Execute(null);
+
+        group.IsSelectionChecked.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Rows_ShouldFindARowByItsQuantityOrDate_WhenThoseAreTyped()
     {
         var viewModel = await CreateViewModelAsync(
@@ -746,6 +828,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
         decimal quantity = 10m,
         string? heatLotNumber = null,
         string? partDescription = null,
+        string? vendorName = null,
         string? groupKey = null,
         DateTime? groupTimestamp = null,
         string? packageTypeName = null,
@@ -759,6 +842,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
             LabelNumber = id,
             PartId = partId ?? $"TEST-PART-{id}",
             PartDescription = partDescription ?? string.Empty,
+            VendorName = vendorName ?? string.Empty,
             Quantity = quantity,
             Location = "TEST-LOC",
             PoNumber = "TEST-PO",

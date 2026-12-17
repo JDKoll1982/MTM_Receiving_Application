@@ -175,6 +175,14 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
     /// <summary>How many rows are ticked, as the toolbar pill words it.</summary>
     public string SelectedText => $"{SelectedCount} selected";
 
+    /// <summary>The sum of the quantities on the ticked rows the table is showing.</summary>
+    public decimal SelectedQuantityTotal =>
+        Rows.Where(row => row.IsSelected).Sum(row => row.Row.Quantity);
+
+    /// <summary>The grand total of the ticked rows, as the toolbar pill words it.</summary>
+    public string SelectedTotalText =>
+        $"Grand total: {SelectedQuantityTotal.ToString("0.##", CultureInfo.InvariantCulture)}";
+
     /// <summary>True while there is a sentence under the description to read.</summary>
     public bool HasStatusMessage => !string.IsNullOrWhiteSpace(StatusMessage);
 
@@ -607,6 +615,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         foreach (var group in Groups)
         {
             group.PropertyChanged -= OnGroupPropertyChanged;
+            group.Detach();
         }
     }
 
@@ -645,6 +654,7 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         return Contains(row.LabelNumber, wanted)
             || Contains(row.PartId, wanted)
             || Contains(row.Row.PartDescription, wanted)
+            || Contains(row.VendorName, wanted)
             || Contains(row.Row.QuantityText, wanted)
             || Contains(row.Location, wanted)
             || Contains(row.PoNumber, wanted)
@@ -860,6 +870,8 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
 
         OnPropertyChanged(nameof(CanPrint));
         OnPropertyChanged(nameof(SelectedText));
+        OnPropertyChanged(nameof(SelectedQuantityTotal));
+        OnPropertyChanged(nameof(SelectedTotalText));
         NotifyLotCodeCardsChanged();
     }
 

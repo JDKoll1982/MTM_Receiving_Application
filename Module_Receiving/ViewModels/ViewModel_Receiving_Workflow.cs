@@ -1778,6 +1778,7 @@ public partial class ViewModel_Receiving_Workflow
                 SourceRowId = load.LoadID.ToString(),
                 LabelNumber = load.LoadNumber.ToString(),
                 PartId = load.PartID,
+                VendorName = load.PoVendor ?? string.Empty,
                 Quantity = load.WeightQuantity,
                 Location = load.InitialLocation,
                 PoNumber = load.PoNumber ?? string.Empty,

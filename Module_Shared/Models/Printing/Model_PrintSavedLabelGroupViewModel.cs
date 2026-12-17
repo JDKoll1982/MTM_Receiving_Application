@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -26,6 +27,11 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
         Title = title;
         IsExpanded = isExpanded;
         Rows = new ObservableCollection<Model_PrintSavedLabelRowViewModel>(rows);
+
+        foreach (var row in Rows)
+        {
+            row.PropertyChanged += OnRowPropertyChanged;
+        }
     }
 
     /// <summary>The identity of the sequence.</summary>
@@ -37,9 +43,54 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
     /// <summary>The rows in this sequence, in the order they print.</summary>
     public ObservableCollection<Model_PrintSavedLabelRowViewModel> Rows { get; }
 
+    /// <summary>
+    /// True when every row in this panel is ticked, false when none is, and null when only some are,
+    /// so the read-only panel checkbox shows a dash for a partial selection instead of lying.
+    /// </summary>
+    public bool? IsSelectionChecked
+    {
+        get
+        {
+            if (Rows.Count == 0)
+            {
+                return false;
+            }
+
+            var selected = 0;
+
+            foreach (var row in Rows)
+            {
+                if (row.IsSelected)
+                {
+                    selected++;
+                }
+            }
+
+            return selected == 0 ? false : selected == Rows.Count ? true : null;
+        }
+    }
+
+    /// <summary>The panel checkbox state in words for a screen reader.</summary>
+    public string SelectionStateDescription =>
+        IsSelectionChecked switch
+        {
+            true => "All rows selected",
+            null => "Some rows selected",
+            _ => "No rows selected",
+        };
+
     /// <summary>Whether this sequence's panel is open.</summary>
     [ObservableProperty]
     public partial bool IsExpanded { get; set; }
+
+    /// <summary>Stops following the rows when the list is rebuilt.</summary>
+    public void Detach()
+    {
+        foreach (var row in Rows)
+        {
+            row.PropertyChanged -= OnRowPropertyChanged;
+        }
+    }
 
     /// <summary>Ticks every row in this sequence only.</summary>
     [RelayCommand]
@@ -58,6 +109,17 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
         foreach (var row in Rows)
         {
             row.IsSelected = false;
+        }
+    }
+
+    private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        _ = sender;
+
+        if (args.PropertyName == nameof(Model_PrintSavedLabelRowViewModel.IsSelected))
+        {
+            OnPropertyChanged(nameof(IsSelectionChecked));
+            OnPropertyChanged(nameof(SelectionStateDescription));
         }
     }
 }

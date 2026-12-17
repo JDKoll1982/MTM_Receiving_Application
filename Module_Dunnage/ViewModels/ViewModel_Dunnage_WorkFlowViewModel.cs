@@ -59,6 +59,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
     private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
     private readonly Func<View_Dunnage_MiniPartLabelsWindow>? _miniPartLabelsWindowFactory;
+    private readonly IService_InforVisual? _inforVisualService;
 
     /// <summary>Rows read for the saved-label print control, kept so a tick maps back to its load.</summary>
     private IReadOnlyList<Model_DunnageLoad> _savedLabelRows = (Model_DunnageLoad[])[];
@@ -102,7 +103,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         IService_LabelPrinting? labelPrinting = null,
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
         IService_UserPrivileges? userPrivileges = null,
-        Func<View_Dunnage_MiniPartLabelsWindow>? miniPartLabelsWindowFactory = null
+        Func<View_Dunnage_MiniPartLabelsWindow>? miniPartLabelsWindowFactory = null,
+        IService_InforVisual? inforVisualService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -121,6 +123,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _masterLabelDialog = masterLabelDialog;
         _savedLabelsDialogFactory = savedLabelsDialogFactory;
         _miniPartLabelsWindowFactory = miniPartLabelsWindowFactory;
+        _inforVisualService = inforVisualService;
         Activate();
 
         DunnageLines = new ObservableCollection<Model_DunnageLine>();
@@ -824,17 +827,20 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         }
 
         _savedLabelRows = result.Data ?? [];
+        var vendorNames = await ResolveVendorNamesAsync(_savedLabelRows);
 
         return _savedLabelRows
             .Select(load =>
             {
                 var savedAt = load.CreatedDate == default ? load.ReceivedDate : load.CreatedDate;
+                var poNumber = load.PoNumber?.Trim() ?? string.Empty;
 
                 return new Model_PrintSavedLabelRow
                 {
                     SourceRowId = load.LoadUuid.ToString(),
                     LabelNumber = load.LabelNumber ?? string.Empty,
                     PartId = load.PartId ?? string.Empty,
+                    VendorName = vendorNames.GetValueOrDefault(poNumber, string.Empty),
                     Quantity = load.Quantity,
                     Location = load.Location ?? string.Empty,
                     PoNumber = load.PoNumber ?? string.Empty,
@@ -845,6 +851,55 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 };
             })
             .ToList();
+    }
+
+    /// <summary>
+    /// Looks each purchase order in the saved dunnage rows up in Infor Visual once, so the saved-label search
+    /// can find a row by its vendor name. A failed lookup leaves that row without a vendor rather than
+    /// stopping the list from opening.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<string, string>> ResolveVendorNamesAsync(
+        IReadOnlyList<Model_DunnageLoad> loads
+    )
+    {
+        var vendorNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        if (_inforVisualService is null)
+        {
+            return vendorNames;
+        }
+
+        foreach (var load in loads)
+        {
+            var poNumber = load.PoNumber?.Trim() ?? string.Empty;
+
+            if (
+                poNumber.Length == 0
+                || vendorNames.ContainsKey(poNumber)
+                || !Helper_DunnagePoNumber.IsValidLookupInput(poNumber)
+            )
+            {
+                continue;
+            }
+
+            try
+            {
+                var result = await _inforVisualService.GetPOWithPartsAsync(poNumber);
+                vendorNames[poNumber] = result.IsSuccess
+                    ? result.Data?.Vendor?.Trim() ?? string.Empty
+                    : string.Empty;
+            }
+            catch (Exception ex)
+            {
+                vendorNames[poNumber] = string.Empty;
+                _logger.LogWarning(
+                    $"Vendor lookup failed for dunnage PO {poNumber}: {ex.Message}",
+                    nameof(ResolveVendorNamesAsync)
+                );
+            }
+        }
+
+        return vendorNames;
     }
 
     /// <summary>Prints the ticked saved rows on the dunnage tag, or its miniature, through the one preview.</summary>

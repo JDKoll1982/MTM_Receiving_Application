@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 
 namespace MTM_Receiving_Application.Module_Shared.Views;
@@ -36,4 +37,16 @@ public sealed partial class View_Shared_PrintSavedLabelsPage : Page
 
     /// <summary>Raised when the window that hosts this page should close.</summary>
     public event EventHandler? CloseRequested;
+
+    /// <summary>
+    /// Stops a press on the panel's header content from reaching the Expander's header toggle button, so
+    /// clicking the title, the tick summary or the empty header does not expand or collapse the panel.
+    /// </summary>
+    /// <param name="sender">The header content grid.</param>
+    /// <param name="args">The pointer press, marked handled.</param>
+    private void OnGroupHeaderContentPointerPressed(object sender, PointerRoutedEventArgs args)
+    {
+        _ = sender;
+        args.Handled = true;
+    }
 }

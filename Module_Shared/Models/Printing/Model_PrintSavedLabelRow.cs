@@ -25,6 +25,9 @@ public sealed class Model_PrintSavedLabelRow
     /// <summary>The part's description, when the module holds one.</summary>
     public string PartDescription { get; init; } = string.Empty;
 
+    /// <summary>The vendor the row's purchase order names, when the module holds one.</summary>
+    public string VendorName { get; init; } = string.Empty;
+
     /// <summary>The quantity or weight the row prints.</summary>
     public decimal Quantity { get; init; }
 
