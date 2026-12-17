@@ -173,7 +173,7 @@ public static class LabelCatalog
             {
                 LabelKey = RackLabelKey,
                 LabelName = "MTM Rack Label Ver. 1.1",
-                PrintTypeKey = PrintTypeCatalog.RackLabelsKey,
+                PrintTypeKey = PrintTypeCatalog.MiniLabelsKey,
                 TemplateRevision = "1.1",
                 IsNativeReady = true,
                 OffersLabelViewFallback = false,

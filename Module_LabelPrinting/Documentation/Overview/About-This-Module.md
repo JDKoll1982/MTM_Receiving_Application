@@ -30,7 +30,8 @@ calls the facade; it never builds a label or picks a printer.
 The Other Labels hub (`View_LabelPrinting_OtherLabels`) is the home for labels that are not part of
 the receiving or dunnage workflows. Its cards open each label's own page; the first is the MTM Rack
 Label, which validates every location against Infor Visual and prints one label per number in a
-start-to-stop range.
+start-to-stop range. The rack label shares the `mini-labels` print type with the other 6 x 4 inch
+labels, so it uses the same configured printer and print setup.
 
 ## How a label is printed
 

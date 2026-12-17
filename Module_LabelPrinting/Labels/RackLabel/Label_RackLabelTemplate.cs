@@ -22,7 +22,10 @@ public static class Label_RackLabelTemplate
     /// <summary>The label this template reproduces, as named in the label file.</summary>
     public const string LabelName = "MTM Rack Label Ver. 1.1";
 
-    /// <summary>This label's stable key, which keeps its print setup separate from other labels'.</summary>
+    /// <summary>
+    /// This label's stable key. It uses the shared mini-labels print type so its printer setup matches
+    /// every other 6 x 4 inch label.
+    /// </summary>
     public const string LabelKey = "RackLabel";
 
     /// <summary>The width of the tag, in millimetres.</summary>
@@ -75,7 +78,7 @@ public static class Label_RackLabelTemplate
                 Symbology = Enum_LabelBarcodeSymbology.Code39,
             },
             Text(
-                "LocationText",
+                "HeaderText",
                 16.5,
                 73.0,
                 135.9,

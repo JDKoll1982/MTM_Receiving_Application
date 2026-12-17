@@ -65,9 +65,9 @@ public sealed class LabelCatalogTests
     }
 
     [Fact]
-    public void PrintTypeFor_ShouldReturnTheRackLabelsType_WhenTheRackLabelIsRead()
+    public void PrintTypeFor_ShouldReturnTheMiniLabelsType_WhenTheRackLabelIsRead()
     {
-        LabelCatalog.PrintTypeFor("RackLabel").Key.Should().Be(PrintTypeCatalog.RackLabelsKey);
+        LabelCatalog.PrintTypeFor("RackLabel").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
     }
 
     [Fact]

@@ -44,7 +44,7 @@ public sealed class LabelRackLabelTemplateTests
         barcode.Value.Should().Be("DC-E1-10");
 
         var body = layout.Elements.OfType<Model_LabelTextElement>()
-            .Single(element => element.Name == "LocationText");
+            .Single(element => element.Name == "HeaderText");
         body.Text.Should().Be("DC-E1-10");
 
         var logo = layout.Elements.OfType<Model_LabelImageElement>().Single();
