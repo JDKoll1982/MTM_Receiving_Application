@@ -1,0 +1,542 @@
+{
+  "source": "docs/labelview/label_files\\8.5x11_Landscape\\Misc - Scrap Label ver. 1.0.lbl",
+  "labelViewVersion": "LABELVIEW 2022 - Pro",
+  "fontFamily": "Arial",
+  "size": {
+    "unit": "0.01 mm",
+    "width": 27940,
+    "height": 21590,
+    "widthMillimeters": 279.4,
+    "heightMillimeters": 215.9,
+    "widthInches": 11,
+    "heightInches": 8.5
+  },
+  "printer": {
+    "name": "KONICA MINOLTA bizhub C3110(BF:85:43)",
+    "driver": null,
+    "address": null
+  },
+  "dataSources": [],
+  "variables": [
+    {
+      "name": "Date0",
+      "formula": null,
+      "samples": [
+        "Friday - May 15, 2026",
+        "Wednesday - October 15, 2025",
+        "(UK)ddddd - mmmm dd, yyyy"
+      ],
+      "formulas": []
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Date Formula",
+      "variable": null,
+      "expression": "\u0022Date: \u0022 \u0026{Date0} ",
+      "references": [
+        "Date0"
+      ],
+      "samples": [
+        "Date: Friday - May 15, 2026",
+        "Date: Wednesday - October 15, 2025"
+      ]
+    },
+    {
+      "name": "Material Weight",
+      "variable": null,
+      "expression": "if({Checkbox} = TRUE , \u0022\u0022, \u0022Material Weight: \u0022 \u0026 {Total Weight} -{Tare Weight}  \u0026 \u0022 Lbs.\u0022) ",
+      "references": [
+        "Checkbox",
+        "Total Weight",
+        "Tare Weight"
+      ],
+      "samples": [
+        "Material Weight: 1709 Lbs."
+      ]
+    },
+    {
+      "name": "Total Formula",
+      "variable": null,
+      "expression": "if({Checkbox} = TRUE, \u0022\u0022, \u0022Total Weight: \u0022 \u0026 {Total Weight} \u0026 \u0022 Lbs.\u0022) ",
+      "references": [
+        "Checkbox",
+        "Total Weight"
+      ],
+      "samples": [
+        "Total Weight: 1769 Lbs."
+      ]
+    },
+    {
+      "name": "Header Formula",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "5052 Aluminum"
+      ]
+    },
+    {
+      "name": "No Weight Message",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "5052 Aluminum\nWeight and\nReturn to Expo\nWhen Gaylord is Full"
+      ]
+    },
+    {
+      "name": "Tare Formula",
+      "variable": null,
+      "expression": "if({Checkbox} = TRUE, \u0022\u0022, \u0022Tare Weight: \u0022 \u0026{Tare Weight}  \u0026 \u0022 Lbs.\u0022) ",
+      "references": [
+        "Checkbox",
+        "Tare Weight"
+      ],
+      "samples": [
+        "Tare Weight: 60 Lbs."
+      ]
+    },
+    {
+      "name": "Employee Formula",
+      "variable": null,
+      "expression": "\u0022Employee: \u0022 \u0026 {Employee} ",
+      "references": [
+        "Employee"
+      ],
+      "samples": [
+        "Employee: 6229"
+      ]
+    }
+  ],
+  "form": {
+    "title": "Form",
+    "width": 470,
+    "height": 600,
+    "fontName": "Segoe UI",
+    "fontSize": 12,
+    "fields": [
+      {
+        "name": "TextInputControl1",
+        "label": "Material",
+        "variable": "Material",
+        "element": "TextInputControl",
+        "tabIndex": 2,
+        "left": 5,
+        "top": 5,
+        "width": 443,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl2",
+        "label": "Tare Weight",
+        "variable": "Tare Weight",
+        "element": "TextInputControl",
+        "tabIndex": 3,
+        "left": 5,
+        "top": 29,
+        "width": 443,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl3",
+        "label": "Total Weight",
+        "variable": "Total Weight",
+        "element": "TextInputControl",
+        "tabIndex": 4,
+        "left": 5,
+        "top": 53,
+        "width": 443,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4",
+        "label": "Employee",
+        "variable": "Employee",
+        "element": "TextInputControl",
+        "tabIndex": 5,
+        "left": 5,
+        "top": 77,
+        "width": 443,
+        "height": 22
+      },
+      {
+        "name": "CheckBox",
+        "label": "No Weight Needed",
+        "variable": "Checkbox",
+        "element": "CheckBox",
+        "tabIndex": 1,
+        "left": 323,
+        "top": 103,
+        "width": 125,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4_Copy",
+        "label": "Message L2",
+        "variable": "No Weight Message 2",
+        "element": "TextInputControl",
+        "tabIndex": 7,
+        "left": 5,
+        "top": 163,
+        "width": 443,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4_Copy1",
+        "label": "Message L1",
+        "variable": "No Weight Message 1",
+        "element": "TextInputControl",
+        "tabIndex": 6,
+        "left": 5,
+        "top": 133,
+        "width": 443,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4_Copy2",
+        "label": "Message L3",
+        "variable": "No Weight Message 3",
+        "element": "TextInputControl",
+        "tabIndex": 8,
+        "left": 5,
+        "top": 193,
+        "width": 443,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4_Copy3",
+        "label": "Message L4",
+        "variable": "No Weight Message 4",
+        "element": "TextInputControl",
+        "tabIndex": 9,
+        "left": 5,
+        "top": 223,
+        "width": 443,
+        "height": 22
+      }
+    ]
+  },
+  "objects": [
+    {
+      "name": "Text0",
+      "kind": "text",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 1270,
+        "top": 1270,
+        "right": 26670,
+        "bottom": 3810,
+        "width": 25400,
+        "height": 2540,
+        "leftMillimeters": 12.7,
+        "topMillimeters": 12.7,
+        "widthMillimeters": 254,
+        "heightMillimeters": 25.4
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 99,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 50.537,
+        "top": 4.028,
+        "right": 52.951,
+        "bottom": 4.672
+      }
+    },
+    {
+      "name": "Text1",
+      "kind": "text",
+      "content": null,
+      "variable": "Tare Formula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 1270,
+        "top": 5080,
+        "right": 26670,
+        "bottom": 7620,
+        "width": 25400,
+        "height": 2540,
+        "leftMillimeters": 12.7,
+        "topMillimeters": 50.8,
+        "widthMillimeters": 254,
+        "heightMillimeters": 25.4
+      },
+      "corners": {
+        "left": 1270,
+        "top": 5080,
+        "right": 26670,
+        "bottom": 7620
+      },
+      "formulaExpression": "if({Checkbox} = TRUE, \u0022\u0022, \u0022Tare Weight: \u0022 \u0026{Tare Weight}  \u0026 \u0022 Lbs.\u0022) ",
+      "formulaReferences": [
+        "Checkbox",
+        "Tare Weight"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 71,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 72.103,
+        "top": 0,
+        "right": 74.196,
+        "bottom": 10.312
+      }
+    },
+    {
+      "name": "Text2",
+      "kind": "text",
+      "content": null,
+      "variable": "Total Formula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 1270,
+        "top": 7620,
+        "right": 26670,
+        "bottom": 10160,
+        "width": 25400,
+        "height": 2540,
+        "leftMillimeters": 12.7,
+        "topMillimeters": 76.2,
+        "widthMillimeters": 254,
+        "heightMillimeters": 25.4
+      },
+      "corners": {
+        "left": 1270,
+        "top": 7620,
+        "right": 26670,
+        "bottom": 10160
+      },
+      "formulaExpression": "if({Checkbox} = TRUE, \u0022\u0022, \u0022Total Weight: \u0022 \u0026 {Total Weight} \u0026 \u0022 Lbs.\u0022) ",
+      "formulaReferences": [
+        "Checkbox",
+        "Total Weight"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 98,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 56.653,
+        "top": 0,
+        "right": 53.595,
+        "bottom": 8.862
+      }
+    },
+    {
+      "name": "Text3",
+      "kind": "text",
+      "content": null,
+      "variable": "Material Weight",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 1270,
+        "top": 10160,
+        "right": 26670,
+        "bottom": 12700,
+        "width": 25400,
+        "height": 2540,
+        "leftMillimeters": 12.7,
+        "topMillimeters": 101.6,
+        "widthMillimeters": 254,
+        "heightMillimeters": 25.4
+      },
+      "corners": {
+        "left": 1270,
+        "top": 10160,
+        "right": 26670,
+        "bottom": 12700
+      },
+      "formulaExpression": "if({Checkbox} = TRUE , \u0022\u0022, \u0022Material Weight: \u0022 \u0026 {Total Weight} -{Tare Weight}  \u0026 \u0022 Lbs.\u0022) ",
+      "formulaReferences": [
+        "Checkbox",
+        "Total Weight",
+        "Tare Weight"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 99,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 24.142,
+        "top": 4.189,
+        "right": 27.522,
+        "bottom": 4.511
+      }
+    },
+    {
+      "name": "Text4",
+      "kind": "text",
+      "content": "Employee: 6229",
+      "variable": "Employee Formula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 1270,
+        "top": 13970,
+        "right": 26670,
+        "bottom": 15875,
+        "width": 25400,
+        "height": 1905,
+        "leftMillimeters": 12.7,
+        "topMillimeters": 139.7,
+        "widthMillimeters": 254,
+        "heightMillimeters": 19.05
+      },
+      "corners": {
+        "left": 1270,
+        "top": 13970,
+        "right": 26670,
+        "bottom": 15875
+      },
+      "formulaExpression": "\u0022Employee: \u0022 \u0026 {Employee} ",
+      "formulaReferences": [
+        "Employee"
+      ],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 76,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 2.736,
+        "top": 2.739,
+        "right": 131.492,
+        "bottom": 3.222
+      }
+    },
+    {
+      "name": "Text5",
+      "kind": "text",
+      "content": "Date: Friday - May 15, 2026",
+      "variable": "Date Formula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 1270,
+        "top": 16510,
+        "right": 26670,
+        "bottom": 18415,
+        "width": 25400,
+        "height": 1905,
+        "leftMillimeters": 12.7,
+        "topMillimeters": 165.1,
+        "widthMillimeters": 254,
+        "heightMillimeters": 19.05
+      },
+      "corners": {
+        "left": 1270,
+        "top": 16510,
+        "right": 26670,
+        "bottom": 18415
+      },
+      "formulaExpression": "\u0022Date: \u0022 \u0026{Date0} ",
+      "formulaReferences": [
+        "Date0"
+      ],
+      "inputSamples": [
+        "Date0=Friday - May 15, 2026",
+        "Date0=Wednesday - October 15, 2025",
+        "Date0=(UK)ddddd - mmmm dd, yyyy"
+      ],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 75,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 2.575,
+        "top": 2.9,
+        "right": 44.26,
+        "bottom": 3.222
+      }
+    },
+    {
+      "name": "Text6",
+      "kind": "text",
+      "content": "5052 AluminumWeight andReturn to ExpoWhen Gaylord is Full",
+      "variable": "No Weight Message",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 1270,
+        "top": 1270,
+        "right": 26670,
+        "bottom": 12700,
+        "width": 25400,
+        "height": 11430,
+        "leftMillimeters": 12.7,
+        "topMillimeters": 12.7,
+        "widthMillimeters": 254,
+        "heightMillimeters": 114.3
+      },
+      "corners": {
+        "left": 1270,
+        "top": 1270,
+        "right": 26670,
+        "bottom": 12700
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 651,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 24.142,
+        "top": 4.189,
+        "right": 25.59,
+        "bottom": 4.511
+      }
+    }
+  ],
+  "validation": {
+    "previewAvailable": true,
+    "checkedObjects": 7,
+    "errors": [],
+    "warnings": []
+  }
+}

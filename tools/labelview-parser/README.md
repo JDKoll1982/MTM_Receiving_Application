@@ -1,278 +1,178 @@
 # labelview-parser
 
-Reads a TEKLYNX LABELVIEW 2022 `.lbl` file and emits a renderer-neutral JSON description of the
-label: size, printer, data sources, variables, the data-entry form, and every graphical object with
-its exact box.
+`labelview-parser` is a developer-time parser for TEKLYNX LABELVIEW 2022 `.lbl` files. It reads the
+OLE2/CFB container and supported TEKLYNX records, then emits a renderer-neutral JSON description of
+the label: dimensions, printer metadata, data-source text, variables/formulas, form fields, and
+parsed graphical objects with their calculated frames.
 
-The MTM application currently shells out to LABELVIEW to print. This tool is the first step toward
-generating those labels itself: it extracts what the label actually contains, so a native renderer
-can be written against a document instead of against LABELVIEW.
+**This tool parses and structurally decodes supported records; it does not decrypt password-protected
+LABELVIEW files, recover passwords, or bypass file protection.** The existing output directory name
+`docs/labelview/decryption_notes` is retained for compatibility and is historical terminology.
 
-How the decoded files were turned into C# templates, what that process gets wrong, and the checklist
-it should be run with are in
+The parser is not part of the runtime label-printing path. Native C# templates under
+`Module_LabelPrinting/Labels` are used to render and print supported labels. Where the catalogue still
+offers a LABELVIEW fallback, the application validates the configured `.lbl` path and opens it through
+the Windows shell/LabelView. The runtime does not invoke this parser to print or decrypt labels.
+
+How parser evidence is converted into native templates, including the correction history and
+validation status, is documented in
 [`docs/labelview/Label-Reverse-Engineering-Process.md`](../../docs/labelview/Label-Reverse-Engineering-Process.md).
-Read it before rebuilding a label: a red rectangle in a `.variant-*.png` is this parser marking the
-controls a scenario touches, not part of the label.
 
 ## Run
 
+Run these commands from the repository root:
+
 ```powershell
-# decode every label into docs/labelview/decryption_notes/<LabelName>/
-dotnet run --project tools/labelview-parser -- "docs/labelview/label_files" --validate
+# Parse every committed source label, validate geometry and preview ink, and write per-label notes
+ dotnet run --project tools/labelview-parser -- "docs/labelview/label_files" --validate
 
-# print the JSON for one label to the console
-dotnet run --project tools/labelview-parser -- "docs/labelview/label_files/4x6_Landscape/Expo - Mini RECV Label - App ver. 1.0.lbl" --print
+# Print the structured JSON for one label to the console
+ dotnet run --project tools/labelview-parser -- "docs/labelview/label_files/4x6_Landscape/Expo - Mini RECV Label - App ver. 1.0.lbl" --print
 
-# regression checks over the six committed labels
-dotnet run --project tools/labelview-parser -- --self-test
+# Run regression checks against the six committed source labels
+ dotnet run --project tools/labelview-parser -- --self-test
 ```
 
-By default every label gets its own folder under `docs/labelview/decryption_notes/<LabelName>`
-holding three files:
+The project targets .NET 10 and has no third-party package reference. The CFB and TEKLYNX readers
+needed for this supported subset are implemented in this project.
+
+## Output
+
+By default, each input gets a folder under `docs/labelview/decryption_notes/<LabelName>/`:
 
 | File | Contents |
 | --- | --- |
-| `<LabelName>.json` | The full machine-readable document. |
-| `<LabelName>.md` | Human-readable decryption notes: streams, size, printer, data sources, variables, form, object table, validation, preview. |
-| `<LabelName>.preview.png` | The label's embedded preview exactly as LABELVIEW renders it, with no parser markup. |
-| `<LabelName>.controls.png` | The same preview with every parsed control frame outlined, one colour per kind. |
-| `<LabelName>.variants.md` | The print scenarios the label can produce, with a render of each. |
+| `<LabelName>.json` | Full machine-readable model, including optional validation and measured-style data. |
+| `<LabelName>.md` | Stream inventory, data sources, variables, formulas, form, object frames, validation, and preview references. |
+| `<LabelName>.preview.png` | Embedded LABELVIEW preview, unannotated. |
+| `<LabelName>.controls.png` | Same preview with decoded frames outlined by object kind. |
+| `<LabelName>.variants.md` | Mock scenarios discovered from selected formula comparisons/searches and their resolved output. |
+| `<LabelName>.variant-*.png` | Render for each selected mock scenario. |
+
+The `decryption_notes` path is a legacy name; these are parser notes, not a decrypted copy of the
+source label. A re-run removes generated output files for that label before writing current output so
+stale variants do not remain.
+
+## Options
 
 | Option | Effect |
 | --- | --- |
 | `--out <dir>` | Write flat `.json` files into `<dir>` instead of per-label notes folders. |
-| `--notes-root <dir>` | Change the decryption-notes root (default `docs/labelview/decryption_notes`). |
-| `--print` | Print the JSON to stdout instead of writing files. |
-| `--preview` | With `--out`, also write a `.preview.png`. |
-| `--validate` | Check every box against the label bounds and the preview's ink, and record the result in the JSON and the notes. |
-| `--compact` | Minified JSON. |
-| `--self-test` | Assert known values for the six committed labels. |
+| `--notes-root <dir>` | Change the notes root (default `docs/labelview/decryption_notes`). |
+| `--no-variants` | Skip mock-data variant renders and their Markdown summary. |
+| `--print` | Print JSON to standard output instead of writing notes. |
+| `--preview` | With `--out`, also write a `.preview.png` extracted from the embedded thumbnail. |
+| `--validate` | Check object frames against page bounds and sampled text/barcode ink against the embedded preview. Record results in JSON and Markdown. |
+| `--compact` | Emit minified JSON. |
+| `--self-test [folder]` | Run regression checks against `.lbl` files in the supplied folder; defaults to `docs/labelview/label_files`. |
+| `-h`, `--help` | Show usage. |
 
-Exit codes: `0` success, `1` usage error, `2` a label failed to parse or a validation error was
-raised.
+Exit codes: `0` for success, `1` for usage/input error, and `2` when a file fails to parse or validation
+reports errors. Warnings do not by themselves make validation fail.
 
-## What is inside a `.lbl`
-A `.lbl` is an OLE2 compound file (the `D0 CF 11 E0` signature). The reader uses no third-party
-package; `Cfb/CompoundFile.cs` implements the parts of the container format that are needed.
+## What the parser reads
 
-| Stream | Contents |
+The input is expected to be an OLE2 Compound File Binary (CFB) document. The parser currently reads
+these streams when present:
+
+| Stream | Current use |
 | --- | --- |
-| `Format` | Label size, closing the stream as two 32-bit values in **hundredths of a millimetre**. `15240 x 10160` = 6 x 4 inches, `27940 x 21590` = 11 x 8.5 inches. |
-| `Printer` | Target printer name, driver and address. |
-| `Contents`, `Database` | ODBC DSN and the `SELECT` the label runs. |
-| `Form` | XML holding the data-entry dialog; `XAMLMarkup` contains the WPF controls with `VariableName`. |
-| `Variables` | Variable records: name, formula name, and the sample values used at design time. |
-| `Objects` | One `CDocObjectProperty` record per graphical object. |
-| `SummaryInformation` | A rendered thumbnail of the finished label, as a metafile blit of a DIB. |
+| `Format` | Label dimensions, read from the supported size fields in hundredths of a millimetre. |
+| `Printer` | Length-prefixed strings used to identify printer name and selected driver/address metadata. |
+| `Contents`, `Database` | Length-prefixed strings; `SELECT` text is associated heuristically with preceding connection/name strings. |
+| `Variables` | Variable names, sample values, formula records, expression text, and formula references. |
+| `Form` | XML root properties and nested `XAMLMarkup` form controls that expose a `VariableName`. |
+| `Objects` | `CDocObjectProperty` records, names, strings, supported geometry properties, inferred control kind, and variable/formula association. |
+| `SummaryInformation` | Embedded label preview thumbnail, when the stored representation can be extracted. |
 
-Strings are `FF FE FF`, a length (one byte, or two bytes when the first byte is `FE`/`FF`), then
-UTF-16 code units. Object records are introduced by `FF FF 01 00`, a 16-bit length, and an ASCII
-class name.
+The parser also inventories other named streams in the notes, but listing a stream is not the same as
+fully decoding its contents. Streams without a current reader are reported as not decoded.
 
-### Object geometry
+## Serialization and geometry implemented here
 
-Inside a `CDocObjectProperty` record, properties are `01 80`, a 32-bit index, a 32-bit identifier,
-then a payload. The geometry lives in five indexed properties, each carrying a 32-bit value at
-payload offset 14:
+- CFB parsing is implemented in `Cfb/CompoundFile.cs`; it checks the CFB signature and reconstructs
+  stream chains using the header's FAT/DIFAT and mini-stream structures.
+- `TeklynxArchive` reads the `FF FE FF` marker followed by a one-byte string length, or a 16-bit
+  little-endian length when the marker byte is `FE`/`FF`; string content is UTF-16LE.
+- Class tags use `FF FF 01 00`, a 16-bit little-endian class-name length, and an ASCII class name.
+- Supported object property entries begin with `01 80`. The parser checks the payload shape and reads
+  a 32-bit little-endian value at payload offset 14 for properties it knows.
+- Geometry properties used by the reader are `0x05` rotation (tenths of a degree), `0x0A` alignment,
+  `0x0D` width, `0x0E` height, `0x0F` anchor X, and `0x10` anchor Y. Coordinates are hundredths of a
+  millimetre. Rotation at 90/270 degrees uses a rotated-axis box calculation.
+- The `Format` reader first checks the final eight bytes as width/height, then tries the supported
+  repeated width/height pattern elsewhere in the stream. The result is accepted only when dimensions
+  fall within the parser's configured plausible range.
 
-| Index | Meaning |
-| --- | --- |
-| `0x05` | Rotation in tenths of a degree (900 = 90 degrees). |
-| `0x0A` | Alignment. `value % 3` is horizontal: 0 left, 1 centre, 2 right. A value of 3 or more also vertically centres the text. |
-| `0x0D` | Box width along the object's own axis. |
-| `0x0E` | Box height across that axis. |
-| `0x0F` | Anchor X, interpreted through the alignment: left edge, centre, or right edge. |
-| `0x10` | Anchor Y: top edge, or the centre line when vertically centred. |
+These are implementation details verified against the committed sample set, not a complete public
+specification of every LABELVIEW version or stream format.
 
-For 90 and 270 degree objects the width runs along the rotated axis, so the on-page box is
-`(x, y - width)` to `(x + height, y)` for 90 degrees.
+## Variables and formula association
 
-Records also contain a three-point rectangle (`anchor, corner, opposite corner`) which is attached
-as `corners` when it agrees with the computed box. It carries the rotation basis explicitly and is
-useful as a cross-check.
+The `Variables` reader divides the stream into chunks at the supported record marker and interprets
+length-prefixed strings using the field/formula/expression markers observed in the committed files.
+It collects sample values and extracts `{variable}` references from expressions.
 
-### Variables and formulas
+LABELVIEW's stored expression does not expose a direct owner id used by this implementation. The
+reader scores candidate formula records using evidence such as:
 
-The `Variables` stream is a run of records. Two markers identify them, independent of the layout
-LABELVIEW chooses:
+- a shared numeric suffix between a formula name and a referenced variable;
+- literal prefixes and literal fragments that appear in the formula's samples;
+- sample values from variables referenced by the expression;
+- formula-name similarity for formulas that have no design-time samples;
+- common sample caption prefixes and whether an expression refers back to itself.
 
-| Marker | Meaning |
-| --- | --- |
-| a name followed by `<id> 01 00 <size>` | a variable field (`po_number`, `vendor_name`, …) |
-| a name followed by `64 00 00 00 00 00 FF FF` | a formula instance (`POFiller`, `PONumber`, …) |
+Assignment is greedy by score and then by sample-content and record-distance evidence. Only expressions
+that have no evidenced candidate use the positional fallback to a nearby unassigned formula. Treat
+these links as inferred when samples or ownership evidence are incomplete. Do not silently turn an
+unresolved binding into a claimed fact.
 
-Each formula stores three design-time sample values. The expression itself carries no owner id, so it
-is matched to the formula whose sample it can actually produce:
+## Mock variants and previews
 
-| Signal | Weight | Why |
-| --- | --- | --- |
-| a shared numeric suffix with a variable it reads | 10 | `udc_string_1` reads `udc_name_1` and `udc_value_1` |
-| a literal at the start of the sample | 8 | LABELVIEW captions are prefixes (`"PO Number: " & …`) |
-| a literal found inside the sample | its length | `" Specifications"` proves `SpecHeaderFormula` |
-| a value of a variable it reads, found in the sample | longest value | the sample is one rendering of the expression |
-| a literal inside the formula name | 15 | `"This MUST be transfered…"` ← `RCK25Formula` |
-| a variable it reads normalised to the formula name | 20 | `{part_id}` ← `PartID` |
+`Render/PrintVariants.cs` discovers up to eight scenarios from selected expression patterns, including
+`{variable} = "literal"`, `<>`, `find(...)`, and `search(...)`. It creates a default scenario and branch
+scenarios from mock inputs. This is a branch-coverage aid, not proof that every runtime value or every
+possible formula path has been discovered.
 
-The two name-based signals only apply to formulas with **no** samples: once a formula has samples the
-values outrank a name coincidence (`PONumber` reads `po_number`, but it is not the owner of a
-value-only expression).
+The original `.preview.png` is extracted without parser markings. `.controls.png` adds a color-coded
+frame map. Variant images use the embedded preview as the base art, redraw supported data-bearing text,
+and add red rectangles around controls participating in the tested scenario. Those red rectangles are
+annotations and are not part of the LABELVIEW design.
 
-Two rules stop a long expression from being claimed by a formula it cannot produce:
+The parser can measure text colour, cap height, bold, and underline from the preview, but it does not
+fully decode the nested per-object style record. Italic is not reliably detected. Barcode symbology and
+check-digit settings are not decoded; the `barcode` kind is inferred partly from object naming.
 
-- a formula whose samples all share a caption prefix (`PO Number: `) only accepts an expression whose
-  own literals start with that prefix, or end the expression and finish the prefix
-  (`{part_type} & " ID"` for the sample `Coil ID`);
-- an expression is never assigned to a formula it reads through `{…}`, because a formula cannot feed
-  itself.
+## Validation and regression tests
 
-Assignment is greedy by score, so an expression that matched any formula is never re-pointed at a
-neighbouring one. Only expressions that matched nothing fall back to the nearest unassigned formula
-in the same record, which is what LABELVIEW's own declaration order implies.
+`--validate` performs two checks:
 
-Expressions use LABELVIEW's formula language:
+1. It checks whether decoded object boxes are inside the label. Off-page or clipped frames are reported
+   as warnings because a legacy file may intentionally contain objects outside the active sheet.
+2. For text/barcode objects with sample content, it checks whether the embedded preview contains ink
+   inside the predicted frame. A miss is an error; the ink threshold is retried more lightly for faint
+   content.
 
-- `{name}` reads a variable,
-- `"text" & {name}` concatenates,
-- `if(condition, then, else)`, `find(text, search, 1)`, `search(...)`, `value(...)`, `or(...)`,
-  `Ceil(...)` are the functions seen in these labels.
+`--self-test` is a separate regression suite for the six committed `.lbl` files. It pins dimensions,
+object counts and selected coordinates, formula attribution cases, preview availability, and mock
+render behavior (84 assertions in the current committed suite at the time of this documentation
+review). A passing self-test does not replace per-label `--validate`; the two existing dossiers marked
+`Not run` remain pending until the validation command is run and those dossiers regenerated.
 
-This matters because the sample `Content` of an object is the value LABELVIEW last rendered, which
-can include text the formula added. In the 11 x 8.5 dunnage label the `po_number` variable holds
-`Customer Supplied`, while `POFiller` turns it into `PO-Customer Supplied` and `PONumber` renders
-`PO Number: PO-Customer Supplied`:
+## Security and hard limitations
 
-```text
-POFiller  = if(find({po_number} , "Return", 1) , {po_number} , if(find({po_number} , "PO-", 1) , {po_number} , "PO-" & {po_number} ) )
-PONumber  = "PO Number: " & {POFiller}
-```
+- There is no password prompt, password-recovery code, decryption key, cryptographic routine, or
+  protection bypass for `.lbl` files. The parser cannot decrypt a protected label. If required records
+  cannot be read or appear obfuscated, stop and request an authorized unprotected file/export from the
+  label owner. Do not infer scrambled values.
+- The parser extracts SQL and connection-string text; it does not execute a query, connect to an ODBC
+  DSN, or need database credentials to parse the file.
+- Generated JSON/Markdown may contain connection strings, internal SQL, network paths, printer names,
+  and design-time values. Treat it as sensitive internal material; redact it before external sharing.
+- Do not use a `General` stream byte as a definitive password-protection detector. This parser does not
+  implement or validate a protection-flag rule.
+- The source `.lbl` is read-only. The parser does not save changes to it or generate a replacement
+  LABELVIEW document.
 
-`objects[].formulaExpression` and `objects[].inputSamples` expose exactly that distinction, and the
-notes list every formula with its expression and references. Coverage after the scoring rules above:
-Volvo 6/6, Mini RECV 12/12, Receiving 1.1 24/32, Receiving Master 10/15, Dunnage 22/43, Mini Dunnage
-19/41. The remaining formulas either declare no expression at all (`udc_name_*` are constants) or
-share a name with a sibling whose samples are identical (`VendorName` / `VendorNameFormula`).
-
-## Output shape
-
-```jsonc
-{
-  "source": "…\\Expo - Mini RECV Label - App ver. 1.0.lbl",
-  "labelViewVersion": "LABELVIEW 2022 - Pro",
-  "size": { "unit": "0.01 mm", "width": 15240, "height": 10160, "widthInches": 6, "heightInches": 4 },
-  "printer": { "name": "\\\\mtmanu-dc01\\Zebra 07 GK420d", "driver": "Zebra  ZP 450-200 dpi" },
-  "dataSources": [ { "name": "Receiving Application", "connectionString": "Type=ODBC;DSN=…", "query": "SELECT …" } ],
-  "variables": [ { "name": "po_number", "formula": "POFiller", "samples": ["073284"] } ],
-  "form": { "title": "Form", "fields": [ { "variable": "quantity", "label": "Quantity: ", "tabIndex": 1 } ] },
-  "objects": [
-    {
-      "name": "QuantityText",
-      "kind": "text",
-      "content": "Quantity: 1250",
-      "variable": "QuantityFormula",
-      "rotationDegrees": 0,
-      "horizontalAlignment": "left",
-      "verticallyCentered": false,
-      "box": { "left": 310, "top": 3764, "right": 14930, "bottom": 4625, "width": 14620, "height": 861 },
-      "corners": { "left": 310, "top": 3764, "right": 14930, "bottom": 4625 }
-    }
-  ]
-}
-```
-
-`kind` is `text`, `image`, `line` or `barcode`. `content` is the sample the designer last previewed;
-`variable` is the binding the label will resolve at print time.
-
-## Mock previews
-
-Each label folder also gets one render per print scenario, plus `<LabelName>.variants.md` describing
-them, and `<LabelName>.controls.png`: every parsed control frame outlined with one colour per type
-(text blue, bar code green, image orange, line purple) with a legend, so the decoded object list can
-be checked against the artwork. The controls map is a separate file — `<LabelName>.preview.png` stays
-exactly as LABELVIEW rendered it. A re-run deletes everything the previous run wrote for that label
-before writing again, so a removed variant never lingers.
-
-The base layer of every render is the label's own embedded preview: it is the only place the real
-font face, logos, rules and object frames exist, because LABELVIEW keeps the typeface in a shared
-`CsFont` prototype and the per-object style in a nested record this parser does not decode yet. Only
-the data-bearing text is erased and redrawn, so a variant shows the true layout carrying different
-values.
-
-Placement is reproduced from the design, not guessed from the stored alignment: the design's own ink
-box decides where the text sits. Ink centred in the frame stays centred, ink flush to one edge is
-anchored to that edge, so a rebuilt value grows from the same side the designer's text did. When a
-control resolves to no text its design ink is left alone — erasing a caption the parser could not
-read looks worse than keeping the sample.
-
-Two selection rules keep alternate layouts from overprinting each other:
-
-- a `Narrow…` control only steps aside when its wide counterpart actually prints, because on some
-  labels the wide box is the empty alternate and the narrow one carries the value;
-- controls whose frames overlap are treated as alternates and only the one that resolves to text
-  prints; the rest are listed under **Suppressed objects** in the notes.
-
-Mock values come from the label first, then from a name table (`part_id`, `po_number`, `vendor_name`,
-…). A name nothing can be inferred for stays empty rather than printing placeholder noise. The
-default scenario picks the branch values that fill the controls the designer actually inked, and
-leaves quiet the controls the design does not show, so the default render looks like the artwork —
-`Wide-QuantityLabel` needs `RequiresLotMark = "1"` to print its caption, while the value beside it
-prints on the other branch.
-
-Bar codes keep their design-time graphic; the symbology is not decoded, so an invented one would look
-more authoritative than it is.
-
-## Fonts, colour and insets
-
-- The typeface is decoded from the file: the shared `CsFont` prototype carries it (`fontFamily`).
-- Cap height, colour, bold and underline are **measured from the label's embedded preview**
-  (`Render/FontProbe.cs`) instead of decoded, because LABELVIEW stores the per-object style in a
-  nested record this parser does not read. They appear per object as `textColor`, `bold`,
-  `underlined` and `capHeightPixels`.
-- Cap height is measured to the row most letters stand on, so a descender (`Empty`, `Type`) does not
-  make the text render too large.
-- Bold is the median stroke thickness against the cap height, measured on the dark core of the ink so
-  antialiasing does not make small regular text look bold. Underline and page rules are separated from
-  glyphs by their shape: a line is one long unbroken run below the middle of the text with a gap above
-  it, while a row of glyphs shows several short runs.
-- `rotationDegrees` is decoded from the object's property block and the mock render honours 90°/270°.
-- `measuredInset` is the design-time gap between each object's frame and its own text, in
-  millimetres. It is measured, not decoded: the declared padding/margins live in that same nested
-  record.
-- LABELVIEW's **Fit to frame** shrinks text that would overflow. The renderer treats the design size as
-  the ceiling and shrinks only as far as the space the anchor leaves — a right-aligned value that
-  grows leftwards is limited by the frame's left edge, not by the frame's full width.
-
-## Validation
-
-`--validate` does two independent checks:
-
-- the box must sit inside the label, otherwise it is reported as a warning (LABELVIEW keeps
-  off-page objects). Two of the committed labels contain legacy objects from the full-size layout on
-  a 6 x 4 page: Mini Dunnage still carries the 11 x 8.5 "Not Inventoried" texts at y 15037, and the
-  11 x 8.5 Dunnage rules overrun its own width by 61 units. Both are the label's own content, not a
-  decode error — the Mini labels print on 6 x 4 in landscape and the rest on 11 x 8.5 in landscape,
-  which `--self-test` pins per family;
-- for text and barcode objects with sample content, the embedded preview must contain ink inside
-  the predicted box. A miss is an `error`, because that means the geometry decode is wrong. The
-  check retries on a light threshold so the faded "MASTER LABEL" watermark is not reported.
-
-`--self-test` pins the decode for the 6 x 4 receiving label (size, 15 objects, 7 form fields,
-`QuantityText` at `310,3764,14930,4625`, the 90 degree `QFCode` at `14577,282,15014,2256`, the logo
-path, the separator line), confirms all six labels parse with a decoded preview, pins the formula
-attribution cases (`RCK25Formula`, the PO caption/filler split, `SpecHeaderFormula`, `PartID`) so a
-scoring change cannot silently re-point them, and pins the render rules that are easy to regress: a
-caption that spells a variable name keeps its own text, the receiving caption carries its flag
-expression and prints in the default render, and the Volvo company header survives even though the
-parser cannot read its text. 84 assertions.
-
-## Known limits
-
-- The per-object style lives in a nested record that is not decoded yet. Cap height, colour, bold and
-  underline are measured from the embedded preview instead.
-- **Italic is not detected.** The preview is too small to separate a slanted stem from the shape of
-  the letters, so text that LABELVIEW prints in italic comes out upright (`Location: …` and
-  `Label Created By: …` on the 11 x 8.5 receiving label). The JSON reports `italic` as `false` rather
-  than guessing.
-- The object `kind` for barcodes is inferred from the object name; bar symbology and check-digit
-  settings are not decoded.
-- `Variables` is reconstructed from `01 80` record boundaries plus name/sample shape, not from a
-  documented schema.
+For the full workflow, correction history, current runtime distinction, and label-by-label validation
+snapshot, see [`docs/labelview/Label-Reverse-Engineering-Process.md`](../../docs/labelview/Label-Reverse-Engineering-Process.md).

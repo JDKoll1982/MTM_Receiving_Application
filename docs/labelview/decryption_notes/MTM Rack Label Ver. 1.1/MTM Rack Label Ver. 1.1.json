@@ -1,0 +1,277 @@
+{
+  "source": "docs/labelview/label_files\\4x6_Landscape\\MTM Rack Label Ver. 1.1.lbl",
+  "labelViewVersion": "LABELVIEW 2022 - Pro",
+  "fontFamily": "Arial",
+  "size": {
+    "unit": "0.01 mm",
+    "width": 5080,
+    "height": 7620,
+    "widthMillimeters": 50.8,
+    "heightMillimeters": 76.2,
+    "widthInches": 2,
+    "heightInches": 3
+  },
+  "printer": {
+    "name": "ZDesigner GC420d Zebra 10",
+    "driver": "ZDesigner GC420d Zebra 10",
+    "address": "172.17.13.213"
+  },
+  "dataSources": [],
+  "variables": [
+    {
+      "name": "LabelCounter",
+      "formula": null,
+      "samples": [
+        "01",
+        "99"
+      ],
+      "formulas": []
+    }
+  ],
+  "formulas": [
+    {
+      "name": "@serialqty",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "LabelPreview",
+      "variable": null,
+      "expression": "\u0022This will generate \u0022 \u0026 {@serialqty} \u0026 \u0022 labels.\u0022\u0026char(10)\u0026\u0022Ranging from: \u0022 \u0026char(10) \u0026 {RackLetter} \u0026 \u0022-\u0022 \u0026 {BayLetter} \u0026{RackHeight} \u0026\u0022-\u0022 \u0026{StartLocationFormula} \u0026 char(10) \u0026 \u0022To\u0022\u0026 char(10) \u0026 {RackLetter} \u0026 \u0022-\u0022 \u0026 {BayLetter} \u0026 {RackHeight} \u0026 \u0022-\u0022 \u0026 pad({@SERIALQTY} \u002B {StartLocation} -1 , 2, \u00220\u0022)  ",
+      "references": [
+        "@serialqty",
+        "RackLetter",
+        "BayLetter",
+        "RackHeight",
+        "StartLocationFormula",
+        "StartLocation"
+      ],
+      "samples": [
+        "This will generate 3 labels.\nRanging from: \nDC-E1-10\nTo\nDC-E1-12"
+      ]
+    },
+    {
+      "name": "Label",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "DC-E1-10"
+      ]
+    },
+    {
+      "name": "Arrow",
+      "variable": null,
+      "expression": "if({RackHeight} = \u00221\u0022, \u0022\u2191\u0022, if({RackHeight} = \u00220\u0022, \u0022\u2193\u0022, \u0022\u0022))  ",
+      "references": [
+        "RackHeight"
+      ],
+      "samples": []
+    },
+    {
+      "name": "StartLocationFormula",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": [
+        "10"
+      ]
+    }
+  ],
+  "form": {
+    "title": "Form",
+    "width": 450,
+    "height": 462,
+    "fontName": "Segoe UI",
+    "fontSize": 12,
+    "fields": [
+      {
+        "name": "TextInputControl1",
+        "label": "Rack Letter (XX-OO-OO): ",
+        "variable": "RackLetter",
+        "element": "TextInputControl",
+        "tabIndex": 1,
+        "left": 5,
+        "top": 70,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl2",
+        "label": "Bay Letter (OO-XO-OO): ",
+        "variable": "BayLetter",
+        "element": "TextInputControl",
+        "tabIndex": 2,
+        "left": 5,
+        "top": 94,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl3",
+        "label": "Rack Height (OO-OX-OO): ",
+        "variable": "RackHeight",
+        "element": "TextInputControl",
+        "tabIndex": 3,
+        "left": 5,
+        "top": 118,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4",
+        "label": "Start Location (OO-OO-XX): ",
+        "variable": "StartLocation",
+        "element": "TextInputControl",
+        "tabIndex": 4,
+        "left": 5,
+        "top": 142,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl5",
+        "label": "Stop Location (OO-OO-XX): ",
+        "variable": "StopLocation",
+        "element": "TextInputControl",
+        "tabIndex": 5,
+        "left": 5,
+        "top": 166,
+        "width": 435,
+        "height": 22
+      },
+      {
+        "name": "Label1",
+        "label": null,
+        "variable": "LabelPreview",
+        "element": "Label",
+        "tabIndex": 0,
+        "left": 5,
+        "top": 211,
+        "width": 435,
+        "height": 81
+      }
+    ]
+  },
+  "objects": [
+    {
+      "name": "Bar Code 1",
+      "kind": "barcode",
+      "content": null,
+      "variable": "Label",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "center",
+      "verticallyCentered": true,
+      "box": {
+        "left": 1652.5,
+        "top": 626,
+        "right": 13587.5,
+        "bottom": 9534,
+        "width": 11935,
+        "height": 8908,
+        "leftMillimeters": 16.525,
+        "topMillimeters": 6.26,
+        "widthMillimeters": 119.35,
+        "heightMillimeters": 89.08
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 78,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0.668,
+        "top": 0,
+        "right": 84.889,
+        "bottom": 27.641
+      }
+    },
+    {
+      "name": "Text1",
+      "kind": "text",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": true,
+      "box": {
+        "left": 508,
+        "top": 7861.5,
+        "right": 1778,
+        "bottom": 11442.5,
+        "width": 1270,
+        "height": 3581,
+        "leftMillimeters": 5.08,
+        "topMillimeters": 78.615,
+        "widthMillimeters": 12.7,
+        "heightMillimeters": 35.81
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": true,
+      "measuredInset": null
+    },
+    {
+      "name": "Text2",
+      "kind": "text",
+      "content": "\u2191",
+      "variable": "Arrow",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "right",
+      "verticallyCentered": true,
+      "box": {
+        "left": 13462,
+        "top": 7861.5,
+        "right": 14732,
+        "bottom": 11442.5,
+        "width": 1270,
+        "height": 3581,
+        "leftMillimeters": 134.62,
+        "topMillimeters": 78.615,
+        "widthMillimeters": 12.7,
+        "heightMillimeters": 35.81
+      },
+      "corners": null,
+      "formulaExpression": "if({RackHeight} = \u00221\u0022, \u0022\u2191\u0022, if({RackHeight} = \u00220\u0022, \u0022\u2193\u0022, \u0022\u0022))  ",
+      "formulaReferences": [
+        "RackHeight"
+      ],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": true,
+      "measuredInset": null
+    }
+  ],
+  "validation": {
+    "previewAvailable": true,
+    "checkedObjects": 3,
+    "errors": [],
+    "warnings": [
+      "Bar Code 1: box (1653,626)-(13588,9534) is clipped by the 5080x7620 label",
+      "Text1: box (508,7862)-(1778,11443) is entirely off the 5080x7620 label",
+      "Text2: box (13462,7862)-(14732,11443) is entirely off the 5080x7620 label",
+      "Text2: no ink inside the predicted box for \u0027\u2191\u0027 (object is off the label)"
+    ]
+  }
+}

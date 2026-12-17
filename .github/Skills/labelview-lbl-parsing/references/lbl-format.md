@@ -1,437 +1,224 @@
-
-<!-- 
+<!--
 [DOC-META-START]
-- File Name: labelview-lbl-parsing.instructions.md
-- Description: Step-by-step guide for reading and extracting all meaningful data from a TEKLYNX LabelView 2022 .lbl file without launching LabelView, covering the OLE2 container, named streams, binary object layout, variable/SQL definitions, printer binding, and the AIAG MH10.8.2 barcode formula.
-- Last Updated: 2026-08-28
-- Quick TOC:
-  - Line 11: # TEKLYNX LabelView 2022 — `.lbl` File Parsing Guide
-  - Line 13: ## Overview
-  - Line 27: ## 1. Identify the Format
-  - Line 48: ## 2. Stream Inventory
-  - Line 74: ## 3. Reading the `Printer` Stream
-  - Line 106: ## 4. Reading the `Variables` Stream
-  - Line 195: ## 5. Reading the `Objects` Stream
-  - Line 254: ## 6. The AIAG MH10.8.2 Format 06 Barcode
-  - Line 316: ## 7. Reading the `Form` Stream (Canvas Properties)
-  - Line 332: ## 8. Practical Parsing Strategy
-  - Line 403: ## 10. Known Limitations and Edge Cases
-- Critical Notes: A .lbl file is an OLE2 compound document readable without LabelView — ODBC credentials are embedded in plain text.
+- File Name: lbl-format.md
+- Description: Project-specific reference for the OLE2/TEKLYNX records currently decoded by tools/labelview-parser. This is not a complete LABELVIEW file specification and does not describe password decryption.
+- Last Updated: 2026-12-17
+- Critical Notes: The parser performs structural decoding of supported records only; it does not decrypt protected .lbl files or validate a General-stream protection flag.
 [DOC-META-END]
 -->
 
-# TEKLYNX LabelView 2022 — `.lbl` File Parsing Guide
+# TEKLYNX LABELVIEW 2022 `.lbl` — Current Parser Reference
 
-## Overview
+This is a description of the serialization subset implemented by this repository's
+`tools/labelview-parser`. It is not a complete LABELVIEW specification and should not be generalized
+to every LABELVIEW version, every stream, or every protected file.
 
-A LabelView `.lbl` file is a **Microsoft OLE2 Compound Document** (Structured
-Storage), the same binary container used by legacy `.doc` / `.xls` files.
-Inside that container LabelView stores a fixed set of named streams, each
-holding a different aspect of the label design: drawing objects, variable
-definitions, printer settings, canvas properties, and more.
+**This is parsing/decoding, not password decryption.** The current parser does not contain a password
+prompt, password-recovery routine, cryptographic `.lbl` decryption, or protection bypass. If a
+protected label does not expose readable records to the parser, obtain an authorized readable source
+or export from the label owner. Do not guess at unreadable values.
 
-You do **not** need LabelView installed to read the data — you only need an
-OLE2 reader (e.g., OpenMcdf in C#, `olefile` in Python, or raw PowerShell byte
-parsing).
+## 1. Container format
 
----
+The parser expects a Microsoft Compound File Binary (CFB/OLE2) document. The first eight bytes must
+match:
 
-## 1. Identify the Format
-
-Before parsing anything, confirm the first 8 bytes are the OLE2 magic:
-
-```
+```text
 D0 CF 11 E0 A1 B1 1A E1
 ```
 
-If those bytes are not present the file is not a valid OLE2 document. Do not
-attempt to parse it further.
-
-| Property | Value |
-|---|---|
-| Sector size | 512 bytes |
-| Mini-sector size | 64 bytes |
-| Mini-stream cutoff | 4 096 bytes (streams ≤ 4 096 bytes use mini-sectors) |
-| Directory entries | 128 bytes each, 4 per sector |
-| FAT location | bytes 76–508 of the header (up to 109 FAT sector numbers) |
-
----
-
-## 2. Stream Inventory
-
-LabelView 2022 labels contain the following named streams. Read them in this
-order so that cross-stream references (e.g., variable names referenced in
-`Objects`) resolve cleanly.
-
-| Stream Name | Typical Size | Storage | What to Extract |
-|---|---|---|---|
-| `Printer` | ~2 KB | Mini-stream | Printer name, IP/port, media settings |
-| `Form` | ~26 KB | Regular sectors | Canvas dimensions, orientation, margins |
-| `Variables` | ~40 KB | Regular sectors | All field/variable definitions + SQL queries + ODBC strings |
-| `Objects` | ~135 KB | Regular sectors | All drawing objects, positions, font specs, field bindings |
-| `Format` | ~130 bytes | Mini-stream | Print format flags |
-| `InputPrintOrder` | ~18 bytes | Mini-stream | Print-order sequence |
-| `BackGround` | ~32 bytes | Mini-stream | Background fill settings |
-| `GroupsObjects` | ~382 bytes | Mini-stream | Object group membership |
-| `Database` | 2 bytes | Mini-stream | DB connection flag (1 = connected) |
-| `VarsCategories` | 2 bytes | Mini-stream | Variable category flags |
-| `General` | 12 bytes | Mini-stream | Miscellaneous label flags |
-| `Contents` | ~733 bytes | Mini-stream | Label content summary (name, description) |
-| `\x05SummaryInformation` | varies | Regular sectors | LabelView render metadata (not human-readable) |
-| `\x05DocumentSummaryInformation` | ~193 bytes | Mini-stream | Standard OLE2 document properties |
-| `RfTagObject` | 0 bytes | — | RFID placeholder; skip if empty |
-
----
-
-## 3. Reading the `Printer` Stream
-
-The `Printer` stream is a length-prefixed binary record. Look for these ASCII
-strings within it using a sliding-window search (the record is not a fixed
-schema):
-
-| Field | How to Find It | Example |
-|---|---|---|
-| Driver / device name | ASCII string after a 2-byte length prefix | `ZDesigner GK420d zebra7` |
-| Port / IP address | ASCII string following the driver name | `172.16.3.112` |
-| Media type description | ASCII string near end of stream | `User defined` |
-
-**Practical approach:**
-
-```csharp
-var printerBytes = ole.GetStream("Printer");
-var text = Encoding.ASCII.GetString(printerBytes);
-// Scan for printable runs of ≥ 4 chars — each run is a field value.
-var fields = Regex.Matches(text, @"[\x20-\x7E]{4,}");
-```
-
-From the device name you can infer the printer language:
-
-| Device name prefix | Language |
-|---|---|
-| `ZDesigner` | ZPL II (Zebra) |
-| `TSC` | TSPL |
-| `Intermec` | IPL / ZPL |
-| `SATO` | SBPL |
-
----
-
-## 4. Reading the `Variables` Stream
-
-This is the most information-rich stream. It is encoded as a series of
-**length-prefixed UTF-16LE string fields** interleaved with binary property
-records. Each named variable block follows this pattern:
-
-```
-[2-byte BE length N]  [N bytes UTF-16LE class name]
-[2-byte BE length M]  [M bytes UTF-16LE variable name]
-[binary property records...]
-[embedded SQL query as UTF-16LE string, if lookup field]
-[ODBC connection string as UTF-16LE string, if database-connected]
-```
-
-### 4.1 Variable Classes
-
-| Class Token (UTF-16LE) | Type | What it Contains |
-|---|---|---|
-| `CVariableField` | User input / counter | Current value (seed), increment, format |
-| `CLookupField` | Database lookup | SQL SELECT query + ODBC connection string |
-| `CFormulaField` | Computed expression | Formula text that assembles output from other variables |
-| `CImportField` | External import | Mapping key for CSV / data-file import |
-| `CDateField` | System date/time | Format string (e.g., `ddMONyyyy`) |
-| `CCounterField` | Auto-increment counter | Start value, step, reset trigger |
-
-### 4.2 Extracting Variable Names and Values
-
-```csharp
-// Extract all UTF-16LE strings ≥ 6 chars from the Variables stream.
-// Each printable run is either a class name, a variable name, a SQL query,
-// a connection string, or a current/sample value.
-var raw = ole.GetStream("Variables");
-var positions = new List<(int Offset, string Text)>();
-for (int i = 0; i < raw.Length - 1; i += 2)
-{
-    // read a 2-byte char
-}
-// Alternatively, use a regex on the decoded string:
-var text = Encoding.Unicode.GetString(raw);
-var strings = Regex.Matches(text, @"[\u0020-\u007E\u00A0-\u00FF]{4,}");
-```
-
-### 4.3 SQL Queries
-
-Each `CLookupField` variable stores a complete SQL `SELECT` statement.
-Scan for strings starting with `SELECT` (case-insensitive). In
-`ReverseEngThis.lbl`, three queries were found:
-
-```sql
--- Customer address lookup
-SELECT *
-FROM   [dbo].[CUST_ADDRESS]
-WHERE  [CUST_ADDRESS].[CUSTOMER_ID] = ?
-  AND  [CUST_ADDRESS].[ADDR_NO]     = ?
-
--- Shipper / PO reference
-SELECT *
-FROM   [dbo].[SHIPPER]
-WHERE  [SHIPPER].[SHIPPER_ID] = ?
-
--- Customer order line details
-SELECT *
-FROM   [dbo].[CUST_LINE_DEL]
-WHERE  [CUST_LINE_DEL].[CUST_ORDER_ID]      = ?
-  AND  [CUST_LINE_DEL].[CUST_ORDER_LINE_NO] = ?
-```
-
-The `?` placeholders are ODBC parameter markers filled at print-time from other
-variables.
-
-### 4.4 ODBC Connection Strings
-
-Immediately following or preceding each SQL query you will find the connection
-string:
-
-```
-Type=ODBC;DSN=VISUAL;Name=VISUAL;UID=SHOP2;PWD=SHOP!
-```
-
-> ⚠️ **Security:** These credentials are embedded in plain text in the binary
-> file. Anyone with read access to the `.lbl` file can recover them. Rotate the
-> ODBC service-account password after any label file is shared outside a trusted
-> perimeter.
-
-Parse the connection string with semicolon splitting. Extract `DSN`, `UID`,
-and `PWD` keys.
-
----
-
-## 5. Reading the `Objects` Stream
-
-The `Objects` stream serialises the label's visual layer as a graph of C++
-objects. Each object record has:
-
-```
-[1-byte or 2-byte length prefix]
-[ASCII class name bytes]
-[binary property chain — CDocObjectProperty records]
-  FF FE FF   ← sentinel / end-of-properties marker
-[coordinate / size data]
-[child object records...]
-```
-
-### 5.1 Object Classes
-
-| Class Name (ASCII) | Visual Element |
-|---|---|
-| `CDrawText` | A text or variable field placed on the canvas |
-| `CDocObjectProperty` | A named property record (holds variable name bindings) |
-| `CsFont` | Font specification attached to a `CDrawText` |
-| `CCrlf` | Line-break object |
-| `CVariableField` | Reference to a named variable from the `Variables` stream |
-| `CLookupField` | Inline lookup reference |
-| `CFormulaField` | Formula expression object |
-| `CImportField` | Import-mapped field object |
-| `CBarCode` | Barcode object (type, symbology, field binding) |
-| `CGraphic` | Image / logo object |
-| `CLine` / `CBox` | Decorative line or rectangle |
-
-### 5.2 Extracting Field Bindings
-
-To find which variable is bound to which visual text object:
-
-1. Scan for ASCII class name `CDrawText`.
-2. Read subsequent `CDocObjectProperty` records until the `FF FE FF` sentinel.
-3. The property named `"VAR"` (or similar) contains the variable name that
-   supplies the text value.
-
-```csharp
-var objectBytes = ole.GetStream("Objects");
-var text = Encoding.ASCII.GetString(objectBytes);
-// Find every CDrawText block and the variable name that follows it
-var bindings = Regex.Matches(text, @"CDrawText.{1,200}?CDocObjectProperty",
-    RegexOptions.Singleline);
-```
-
-### 5.3 Named Fields Found (ReverseEngThis.lbl)
-
-| Field Name (property record) | Bound Variable |
-|---|---|
-| `Quantity - Data` | `FORMATTED QUANTITY` |
-| `Gross Weight - Data` | `Gross Weight Formula` |
-| `Gross Weight Formula` | `Gross Weight Formula` |
-| `Date` | `Date` (system date, `ddMONyyyy` format) |
-| `2DBarcoded` | assembled barcode formula |
-
----
-
-## 6. The AIAG MH10.8.2 Format 06 Barcode
-
-The field named **`2DBarcoded`** is a `CFormulaField` that assembles a
-**Data Matrix** barcode string conforming to **ANSI MH10.8.2 Format 06**.
-
-### 6.1 Barcode String Structure
-
-```
-[)>\x1E06\x1DP{CustomerPart}\x1DQ{Qty}\x1D1J{TraceNo}\x1DK{PO#-Line#}
-\x1D20L{Description}\x1D21L{Dock}\x1DB{SupplierCode}\x1D7Q{GrossWeight}\x1E
-```
-
-| Control Char | Hex | Name |
-|---|---|---|
-| `[)>` | `5B 29 3E` | GS1/AIAG header |
-| Record Separator | `\x1E` | `RS` — separates records |
-| Group Separator | `\x1D` | `GS` — separates data elements within a record |
-
-### 6.2 Application Identifier (AI) Reference
-
-| AI | Field | Note |
-|---|---|---|
-| `06` (after RS) | Format indicator | Fixed: MH10.8.2 Format 06 |
-| `P` | Customer Part Number | No width limit defined in spec |
-| `Q` | Quantity | Integer, no leading zeros |
-| `1J` | Traceability / Serial Number | `UN` prefix + serial digits |
-| `K` | Customer PO Number + Line | `{PO#}-{Line#}` |
-| `20` | Supplemental / Description | Part description text |
-| `21L` | Ship-To Location / Dock | e.g., `DOCK 80` |
-| `B` | Supplier Code | Plant/supplier ID |
-| `7Q` | Gross Weight | Numeric + unit suffix (`GT` = gross tons in Labelview use; confirm unit with customer) |
-
-### 6.3 C# Builder
-
-```csharp
-public static string BuildAiagMh108Format06(
-    string customerPartNumber,
-    int quantity,
-    string traceabilityNumber,
-    string poNumberWithLine,
-    string description,
-    string dockLocation,
-    string supplierCode,
-    string grossWeightWithUnit)
-{
-    const char GS = '\x1D';
-    const char RS = '\x1E';
-
-    return $"[)>{RS}06{GS}" +
-           $"P{customerPartNumber}{GS}" +
-           $"Q{quantity}{GS}" +
-           $"1J{traceabilityNumber}{GS}" +
-           $"K{poNumberWithLine}{GS}" +
-           $"20{description}{GS}" +
-           $"21L{dockLocation}{GS}" +
-           $"B{supplierCode}{GS}" +
-           $"7Q{grossWeightWithUnit}{RS}";
-}
-```
-
----
-
-## 7. Reading the `Form` Stream (Canvas Properties)
-
-The `Form` stream encodes the label canvas. Look for these values:
-
-| Property | How to Identify | Typical Value |
-|---|---|---|
-| Label width | 4-byte little-endian float near offset 0x10 | e.g., `4.00` inches |
-| Label height | Next 4-byte float | e.g., `6.00` inches |
-| Orientation | 1-byte flag (0 = portrait, 1 = landscape) | `0` |
-| Units | 1-byte flag (0 = inches, 1 = mm, 2 = dots) | `0` (inches) |
-
-Scan for ASCII runs — the stream also stores the label name and description as
-length-prefixed strings.
-
----
-
-## 8. Practical Parsing Strategy
-
-### 8.1 Recommended Library (C#)
-
-Use **OpenMcdf** (NuGet: `OpenMcdf`):
-
-```csharp
-using OpenMcdf;
-
-var cf = new CompoundFile("ReverseEngThis.lbl");
-
-byte[] printerBytes  = ReadStream(cf, "Printer");
-byte[] variablesBytes = ReadStream(cf, "Variables");
-byte[] objectsBytes  = ReadStream(cf, "Objects");
-byte[] formBytes     = ReadStream(cf, "Form");
-
-cf.Close();
-
-static byte[] ReadStream(CompoundFile cf, string name)
-{
-    var stream = cf.RootStorage.GetStream(name);
-    return stream.GetData();
-}
-```
-
-### 8.2 PowerShell One-liner (Quick Inspection)
-
-```powershell
-$bytes = [IO.File]::ReadAllBytes("ReverseEngThis.lbl")
-# Dump printable strings of length >= 6 from the Variables region
-$str = [Text.Encoding]::Unicode.GetString($bytes)
-[regex]::Matches($str, '[\u0020-\u007E]{6,}') | Select-Object -ExpandProperty Value
-```
-
-### 8.3 Python (olefile)
-
-```python
-import olefile, re
-
-with olefile.OleFileIO("ReverseEngThis.lbl") as ole:
-    printer  = ole.openstream("Printer").read()
-    variables = ole.openstream("Variables").read()
-    objects  = ole.openstream("Objects").read()
-
-# Extract UTF-16LE strings from Variables stream
-text = variables.decode("utf-16-le", errors="replace")
-strings = re.findall(r'[\x20-\x7E\u00c0-\u00ff]{4,}', text)
-sql_queries = [s for s in strings if s.upper().startswith("SELECT")]
-odbc_strings = [s for s in strings if "DSN=" in s]
-```
-
----
-
-## 9. Field Inventory Checklist
-
-When asked to fully parse a `.lbl` file, extract and document:
-
-- [ ] **File identity** — size, OLE2 magic confirmed, LabelView version hint from `Contents` stream
-- [ ] **Stream list** — names, sizes, storage type (regular / mini)
-- [ ] **Printer binding** — device name, IP/port, language (ZPL II / TSPL / etc.)
-- [ ] **Canvas** — width × height, orientation, units (from `Form`)
-- [ ] **All variables** — name, class, current/sample value (from `Variables`)
-- [ ] **All SQL queries** — full text, table names, parameter count (from `Variables`)
-- [ ] **ODBC connection strings** — DSN, UID (flag PWD as sensitive, do not log)
-- [ ] **All drawing objects** — class, canvas position, variable binding (from `Objects`)
-- [ ] **Barcode fields** — symbology, AI structure, formula text
-- [ ] **Font inventory** — families and sizes used
-- [ ] **Security findings** — any hardcoded credentials, flag for rotation
-
----
-
-## 10. Known Limitations and Edge Cases
-
-| Situation | Guidance |
-|---|---|
-| Stream not found | Skip gracefully — not all labels use all streams |
-| Length prefix is 1 byte vs 2 bytes | LabelView uses both; test both and take the one that produces a printable string |
-| Multi-byte UTF-16 chars in variable names | Use `Encoding.Unicode` (UTF-16LE), not ASCII |
-| Null bytes interleaved with text | Strip null bytes before regex matching when treating as ASCII |
-| Binary property records between strings | Treat any run of non-printable bytes as a property fence; skip to next printable run |
-| Multiple ODBC connection strings | Each `CLookupField` stores its own copy; deduplicate by DSN |
-| Encrypted / obfuscated labels | Labelview Pro supports password protection; the `General` stream flag byte 4 != 0 indicates a protected label — binary parsing will still work but field values will be scrambled |
-
----
-
-## 11. Version Notes
-
-- **LabelView 2018 / 2019 / 2022** all use the same OLE2 container and stream
-  names documented here.
-- **LabelView 12 and earlier** used a different (non-OLE2) proprietary format.
-  Do not apply this guide to pre-2018 `.lbl` files.
-- The `\x05SummaryInformation` stream in 2022 labels is significantly larger
-  than in 2019 labels due to embedded render-cache data; its content is not
-  human-readable and can be skipped for field extraction purposes.
+`Cfb/CompoundFile.cs` implements the subset of CFB needed by the reader:
+
+- Reads sector and mini-sector sizes, the mini-stream cutoff, FAT and DIFAT metadata, and the mini-FAT.
+- Reconstructs directory entries from 128-byte records.
+- Reads normal streams through regular-sector allocation chains and small streams through the
+  root-entry mini-stream and mini-FAT.
+- Preserves the source bytes and does not write back to the `.lbl` file.
+
+Do not assume every directory entry or stream is decoded merely because the CFB reader can enumerate
+it. The label reader consumes only the streams and structures listed below.
+
+## 2. TEKLYNX serialization primitives
+
+`Teklynx/TeklynxArchive.cs` contains the low-level record readers used by the application parser.
+
+### Length-prefixed strings
+
+The supported string marker is `FF FE FF`. It is followed by a length and UTF-16LE characters:
+
+- For lengths below `0xFE`, the length is a single byte.
+- `0xFE` or `0xFF` indicates that the actual length follows as a 16-bit little-endian value.
+- The length counts UTF-16 code units; the reader consumes two bytes per character.
+
+The reader advances past the decoded string. When a marker or length is malformed, it advances beyond
+the marker and continues searching rather than treating arbitrary bytes as text.
+
+### Class tags
+
+The class marker is `FF FF 01 00`, followed by a 16-bit little-endian class-name length and an ASCII
+class name. The parser uses class tags to find supported records such as `CDocObjectProperty` and
+`CsFont`.
+
+### Object property entries
+
+Within an object property record, the parser searches for entries beginning `01 80`. It reads a
+32-bit little-endian property index and a 32-bit little-endian size/identifier, then checks a supported
+payload shape before accepting the entry. For properties used by geometry, the 32-bit integer is read
+at payload offset 14. This is the parser's observed record layout; it should not be treated as a
+complete property schema.
+
+## 3. Streams consumed by `LabelViewReader`
+
+| Stream | What the current code reads | Important limitation |
+| --- | --- | --- |
+| `Format` | Label width and height. It first checks the final eight bytes as two 32-bit little-endian values, then scans for a repeated width/height pattern. | Values are accepted only within a configured plausible range. Units are hundredths of a millimetre. |
+| `Printer` | Length-prefixed strings. The first non-empty string is used as the name; driver/address fields are selected by string heuristics. | Not a full printer-driver schema or language decoder. |
+| `Contents`, `Database` | Length-prefixed strings; `SELECT` text is extracted and associated with preceding name/ODBC-like strings. | The query is not run. Connection-string association is heuristic. |
+| `Variables` | Field names, formula names, design-time samples, expressions and `{variable}` references. | Record ownership is partly inferred because expressions do not expose the direct owner id consumed by this reader. |
+| `Form` | Finds UTF-16 XML, parses the document, then parses nested `XAMLMarkup` and controls with `VariableName`. | A malformed XML/XAML block can leave only partial form metadata or no fields. |
+| `Objects` | Reads `CDocObjectProperty` blocks, associated strings, supported geometry, probable object kind, sample content, variable/formula association and optional rectangle corners. | Some object-kind/binding decisions are heuristic; not every nested style/property record is decoded. |
+| `SummaryInformation` | Attempts to extract the embedded LABELVIEW preview thumbnail. | Preview availability/format depends on the file's embedded content. |
+
+Other streams can appear in the inventory written to Markdown. An inventory row is not proof that
+the stream's semantics have been decoded. Streams that have no reader are reported as not decoded.
+
+## 4. Dimensions and object geometry
+
+The parser's internal `LabelSize` and `LabelBox` values are in the source's hundredths-of-a-millimetre
+coordinate system. Examples:
+
+| Raw dimensions | Physical size |
+| --- | --- |
+| `15240 x 10160` | 152.4 x 101.6 mm = 6 x 4 inches |
+| `27940 x 21590` | 279.4 x 215.9 mm = 11 x 8.5 inches |
+
+The current geometry properties read from `CDocObjectProperty` payloads are:
+
+| Index | Current interpretation |
+| --- | --- |
+| `0x05` | Rotation in tenths of a degree (900 = 90 degrees). |
+| `0x0A` | Alignment. `value % 3`: 0 left, 1 center, 2 right. A value of 3 or more also means vertically centered. |
+| `0x0D` | Width along the object's own axis. |
+| `0x0E` | Height across that axis. |
+| `0x0F` | Anchor X, interpreted using horizontal alignment. |
+| `0x10` | Anchor Y, interpreted using vertical alignment. |
+
+For unrotated objects, horizontal alignment determines whether the anchor is the left edge, center,
+or right edge. For 90- and 270-degree objects, the parser applies the rotated-axis calculation because
+the stored width runs along the rotated axis. The reader also scans for a three-point rectangle and
+attaches it as `corners` when it is close enough to the calculated frame.
+
+## 5. Variables, samples and formula association
+
+The reader splits the `Variables` stream around the observed `01 80 00 00 00 00` record marker and
+parses length-prefixed strings in each chunk. It recognizes:
+
+- A field-name pattern followed by the observed field marker (`<id> 01 00 <size>`).
+- A formula-instance name followed by `64 00 00 00 00 00 FF FF`.
+- Expression strings that contain `{...}` references, start with `if(`, or look like a quoted
+  concatenation.
+- Up to three distinct sample values in the corresponding field/formula sample lists.
+
+The expression itself does not carry a direct owner id consumed by the parser. `LabelViewReader`
+therefore scores candidate formula owners using:
+
+1. A matching numeric suffix between a formula name and a variable it references.
+2. String literals at the start of or inside the formula's design-time samples.
+3. Values sampled from variables referenced by the expression that appear inside the target formula's
+   samples.
+4. Formula-name similarity for formulas without samples.
+5. Prefix consistency for captions and a rejection rule for self-referencing formulas.
+
+Candidates are assigned in score/content/distance order. Only an expression with no candidate at all
+falls back to a nearby unassigned formula based on record position. That fallback and any ambiguous
+matches must be treated as inferred. Do not silently assert a formula binding where the evidence is
+weak.
+
+The parser extracts brace references such as `{po_number}`. The expressions observed in the committed
+labels include concatenation (`&`), `if`, `find`, `search`, `value`, `or`, and `Ceil`. This list describes
+what was encountered; it is not a claim that the parser implements every LABELVIEW formula function.
+
+## 6. Form and object interpretation
+
+### Form
+
+The reader searches the `Form` stream for UTF-16 XML, parses its root properties, and then parses the
+`XAMLMarkup` value when present. It records controls with a non-empty `VariableName`, including the
+control name, label, element type, tab index, and optional canvas position/size.
+
+### Objects
+
+The object reader finds class tags and processes `CDocObjectProperty` sections. It reads the first
+non-empty string as the object name and filters known image-dialog strings. Current object-kind
+classification is partly heuristic:
+
+- An image path with a recognized image extension is classified as `image`.
+- A name containing `barcode` or `bar code` is classified as `barcode`.
+- A name beginning `line`, or a very wide/thin object matching the current rule, is classified as `line`.
+- Remaining objects are classified as `text`.
+
+Variable binding uses the recognized variable-name set plus observed object-string patterns. The reader
+also uses known sample tokens to avoid mistaking a static caption (for example, a caption `Quantity`)
+for a binding to a separate `Quantity` variable. If no variable is found, it may associate a formula
+whose normalized name matches the object name.
+
+Consequently, object names, control kinds and binding attribution can require visual verification. The
+JSON's `content` field is a design-time sample or static text extracted from the source; it is not
+necessarily a live runtime value.
+
+## 7. Embedded preview, measured style and variants
+
+The parser tries to extract the embedded thumbnail from `SummaryInformation`. The preview image is
+kept as source evidence. It then creates:
+
+- `*.controls.png`: source preview plus parser-drawn control frames (one color per object kind).
+- `*.variant-*.png`: mock-data rendering for selected branches. Red frames identify controls that
+  participate in that variant; they are not source label artwork.
+- `*.variants.md`: baseline mock values, measured style, input overrides, and resolved object text.
+
+`PrintVariants` currently discovers selected `{variable} = "literal"`, `<>`, `find(...)`, and
+`search(...)` patterns, emits a default scenario, chooses one high-priority branch value per variable,
+and may add a contrast case. It is limited to eight variants. It is a practical branch exploration aid,
+not exhaustive formula path analysis.
+
+The shared `CsFont` prototype is used to extract a font-family name when readable. Per-object style is
+stored in nested records that the parser does not fully decode. Cap height, color, bold and underline
+are measured from the embedded preview. Italic is not reliably detected. Barcode symbology and
+check-digit settings are not decoded; the object kind is only inferred partly from the control name.
+
+## 8. Validation
+
+`--validate` checks two independent things:
+
+1. **Geometry against the sheet.** Empty frames are errors. Frames fully outside or clipped by the
+   sheet are warnings, because source labels can contain legacy/off-page objects.
+2. **Sampled text/barcode ink against the preview.** If a text/barcode object has sample content, the
+   embedded preview should show ink inside the predicted box. A miss is an error. The validator retries
+   a lighter threshold for faint print such as a watermark.
+
+`--self-test` is a separate regression suite. It pins known dimensions, object counts, selected object
+frames, formula-attribution cases, preview extraction, and mock-render behavior for the six committed
+samples. A passing self-test does not mean every label dossier has been run through `--validate`.
+
+## 9. Security and unsupported cases
+
+- The parser has no `.lbl` password handling, decryption key, password recovery, or bypass capability.
+- No implemented or verified rule uses byte 4 of the `General` stream to detect protection. Do not
+  use that older claim as a protection detector.
+- Data-source extraction does not execute SQL or access an ODBC source.
+- Connection strings may include usernames, passwords, DSNs, and network details. The current
+  generated JSON and Markdown can include those strings. Treat outputs as sensitive and redact before
+  external sharing.
+- If a stream is missing, malformed, protected, or uses an unsupported structure, report that the
+  parser could not decode it. Do not invent replacement values or claim successful decryption.
+- The source file is read-only; the parser does not write a modified `.lbl` or a LabelView-compatible
+  replacement.
+
+## 10. References
+
+- Parser implementation: `tools/labelview-parser/Cfb/CompoundFile.cs`,
+  `tools/labelview-parser/Teklynx/TeklynxArchive.cs`, and
+  `tools/labelview-parser/LabelView/LabelViewReader.cs`.
+- Output generation: `tools/labelview-parser/NotesWriter.cs`.
+- Mock branches: `tools/labelview-parser/Render/PrintVariants.cs`.
+- Runtime native/fallback catalogue: `Module_Shared/Settings/LabelCatalog.cs`.

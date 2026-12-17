@@ -1,11 +1,12 @@
 # Daily Tasks
 
-Last Updated: 2026-12-15
+Last Updated: 2026-12-17
 
 ## Print the receiving labels without LABELVIEW
 
 1. Finish a receiving walk and save. The finish page shows the label buttons once the labels are queued.
-2. Hold **Shift** and click **Print Label**. A plain click still opens the label in LABELVIEW.
+2. Hold **Shift** and click **Print Label**. A plain click still opens the label in LABELVIEW when the
+   relevant LABELVIEW fallback is offered.
 3. A preview opens showing the tags as they will print, one tag per page, in the order the loads were
    saved. A tag whose part calls for a lot symbol already carries it, so nothing else has to be printed
    over it.
@@ -44,16 +45,56 @@ routine the printer uses, so what is on screen is what goes to the printer. A de
 | `Printing was cancelled.` | The preview was closed without printing. |
 | `The labels could not be printed on '…'` | The printer rejected the job. The message carries the driver's own reason. |
 
-## Adding the next label
+## Open the original LABELVIEW file
+
+A normal click on a label-file action opens the configured `.lbl` in LABELVIEW when a fallback is
+available. The application resolves the path using the configured footer button first, then the
+user-scoped path setting, then the system-scoped path setting. It checks that the file exists and has a
+`.lbl` extension, validates the configured/default `LV.exe`, and opens the file through the Windows
+shell.
+
+This open action does not decrypt the label. If LABELVIEW itself reports that the file is password
+protected, use the authorized LABELVIEW owner/process to obtain access; the MTM parser is not a
+password-recovery or protection-bypass tool.
+
+## Inspect a LABELVIEW label file for native-template work
+
+The repository's `tools/labelview-parser` is a developer-time structural parser. The folder named
+`docs/labelview/decryption_notes` contains its generated evidence; **"decryption notes" is a legacy
+folder name**. The parser reads supported OLE2/TEKLYNX records but does not decrypt protected `.lbl`
+files, execute embedded ODBC queries, or modify the source file.
+
+From the repository root:
+
+```powershell
+# Parse every committed label and validate frame geometry/preview ink
+dotnet run --project tools/labelview-parser -- "docs/labelview/label_files" --validate
+
+# Run the parser's regression tests
+dotnet run --project tools/labelview-parser -- --self-test
+```
+
+Inspect each generated `.md`, `.json`, `.preview.png`, `.controls.png`, and `.variants.md`. The original
+preview is the artwork evidence; red rectangles in variant images are parser annotations. The JSON
+and Markdown may contain ODBC connection strings, SQL, network paths, printer names, and design-time
+values, so treat generated outputs as sensitive and redact before external sharing.
+
+## Adding the next native label
 
 1. Create `Labels\<Name>` with a template that returns a `Model_LabelLayout` and its own `LabelKey`.
-2. Decode the label file with `tools/labelview-parser --validate` and follow
-   `docs\labelview\Label-Reverse-Engineering-Process.md`; never leave the notes saying "Not run".
-3. Take the frames, cap heights, colours and text rules from that label's decryption notes under
-   `docs\labelview\decryption_notes\<LabelName>`, and implement every `if`, `find` and `value` branch
-   from the decoded expression.
-4. Add one preview method to `IService_LabelPrinting` that maps the caller's data to the template and
-   shows it, using the label's own key so its print setup stays separate.
-5. Add unit tests for the printed lines, the branches and the page, render a preview to compare against
-   the label's own preview image, and record any difference from the decode with its preview evidence
-   as an assumption in `LabelCatalog`.
+2. Parse the source `.lbl` with `tools/labelview-parser --validate` and follow
+   `docs/labelview/Label-Reverse-Engineering-Process.md`. Never report a successful validation unless
+   the per-file command was actually run; keep a dossier marked `Not run` as pending.
+3. Take frames and rotations from the decoded geometry. Take cap heights, colours, bold and underline
+   from measured preview evidence where the file does not expose style. Record the limitations around
+   font style, barcode symbology, and heuristic formula ownership.
+4. Implement every meaningful `if`, `find`, `search`, `value`, and other supported formula branch from
+   the decoded expressions. Add tests for the boundary values that distinguish the branches.
+5. Add the preview method to `IService_LabelPrinting` that maps caller data to the native template and
+   uses the label's own key so its print setup stays separate.
+6. Add unit tests for the printed lines, branches, and page geometry. Render a preview and compare it
+   with the label's original embedded preview. Record any deviation or inferred behavior as an
+   assumption in `LabelCatalog` with evidence and an owner sign-off item where needed.
+7. Run the parser validation and self-test, the relevant template tests, and the solution build. Keep
+   LABELVIEW fallback offered in `LabelCatalog` until the label has been physically accepted and its
+   owner signs off on retiring the fallback.

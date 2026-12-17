@@ -1,32 +1,57 @@
 ---
 name: labelview-lbl-parsing
-description: 'Read and extract every meaningful value from a TEKLYNX LabelView 2022 .lbl file without launching LabelView. Use when asked to inspect, decode, re-parse, or extract variables, SQL definitions, printer bindings, or the AIAG MH10.8.2 barcode formula from a .lbl file. Keywords: LabelView, .lbl, TEKLYNX, OLE2, CompoundFile, barcode, AIAG, MH10.8.2, label template.'
+description: 'Parse and inspect supported structures in TEKLYNX LABELVIEW 2022 .lbl OLE2 files with the repository parser. Use when asked to extract dimensions, printer metadata, data-source text, variables, formulas, form fields, object frames, preview evidence, or branch variants. This skill does not decrypt password-protected labels, recover passwords, execute ODBC queries, or bypass protection.'
 license: MIT
 ---
 
-# LabelView .lbl Parsing
+# LabelView `.lbl` Parsing
 
-A `.lbl` file is an OLE2 compound document. Everything LabelView stores — object layout, variables,
-SQL statements, printer binding, barcode parameters — is reachable by reading its named streams
-directly; the LabelView application is not needed.
+Use the repository's `tools/labelview-parser` to structurally decode the supported subset of a
+TEKLYNX LABELVIEW 2022 `.lbl` file. The source file is an OLE2 Compound File Binary document.
 
-## Read the reference first
+**Do not call this process decryption.** The parser does not implement password decryption, password
+recovery, cryptographic key handling, or a LABELVIEW protection bypass. If the file is protected or
+its records cannot be interpreted, stop and request an authorized readable file/export. Never guess
+at obfuscated values.
 
-[LabelView .lbl format reference](./references/lbl-format.md) documents the stream layout, object
-binary structure, variable and SQL definitions, printer binding, and the MH10.8.2 barcode formula.
+## Read first
+
+1. [Current reverse-engineering process](../../../docs/labelview/Label-Reverse-Engineering-Process.md)
+2. [Project-specific serialization reference](references/lbl-format.md)
+3. [Parser README and supported limits](../../../tools/labelview-parser/README.md)
 
 ## Workflow
 
-1. Confirm the file is an OLE2 container before parsing (magic `D0 CF 11 E0 A1 B1 1A E1`).
-2. Enumerate named streams and map each one to the reference section that describes it.
-3. Extract text fields via the small-endian UTF-16 length-prefixed records described there.
-4. Reconstruct variables, SQL and printer bindings, then reconcile them against the object tree.
-5. Report findings as a table of field, stream, and decoded value.
+Run from the repository root:
+
+```powershell
+# Parse the committed label set and validate frames/preview ink
+ dotnet run --project tools/labelview-parser -- "docs/labelview/label_files" --validate
+
+# Parse one supplied or committed label and print JSON
+ dotnet run --project tools/labelview-parser -- "path\to\label.lbl" --print
+
+# Run the parser regression suite over the committed six-label sample set
+ dotnet run --project tools/labelview-parser -- --self-test
+```
+
+1. Confirm the input is a CFB/OLE2 document; let the parser report a signature or structural failure.
+2. Read its JSON and Markdown outputs. Distinguish directly decoded fields from heuristic associations.
+3. Inspect `.preview.png` as the source artwork, `.controls.png` as the frame overlay, and each
+   `.variant-*.png` as a mock render. Red boxes on variant images are parser annotations.
+4. Inspect all `--validate` warnings/errors. Keep a dossier marked `Not run` until this command has
+   actually been run for that label.
+5. Record assumptions and unresolved fields. Do not turn samples into unsupported formula rules.
+6. Treat generated connection strings, SQL, network paths, and design-time values as sensitive.
 
 ## Guardrails
 
-- Treat the file as read only. Never write back into a `.lbl`.
-- LabelView stores some definitions with encryption. If a stream will not decode, say so and move
-  on rather than guessing at the value.
-- Do not invent variable names or SQL. Report only what the bytes contain.
-- The analysed sample file is not in this repository; parse whatever `.lbl` the user supplies.
+- Treat source `.lbl` files as read-only. Never write back to them.
+- The parser extracts ODBC/SQL text but does not execute SQL or connect to databases.
+- Do not describe the output as a decrypted LABELVIEW document.
+- Do not use an unverified `General` stream flag as a protection detector; the current parser has no
+  implemented or validated password-protection flag check.
+- Do not invent variables, SQL, formula ownership, fonts, barcode symbology, or check-digit settings.
+  Mark inference and uncertainty explicitly.
+- The `docs/labelview/decryption_notes` folder name is retained for compatibility; call its contents
+  parser notes or decode evidence in prose.

@@ -110,6 +110,14 @@
          dot-separated scenario labels that MakePri rejects as invalid resource qualifiers. -->
     <Content Remove="docs\labelview\decryption_notes\**" />
     <None Remove="docs\labelview\decryption_notes\**" />
+    <!-- MTM_Label_Sync is a standalone developer WinForms project kept under docs; it is not app help
+         content and must stay out of the build output, publish folder and PRI resources. -->
+    <Content Remove="docs\development\MTM_Label_Sync\**" />
+    <None Remove="docs\development\MTM_Label_Sync\**" />
+    <Compile Remove="docs\development\MTM_Label_Sync\**" />
+    <EmbeddedResource Remove="docs\development\MTM_Label_Sync\**" />
+    <Page Remove="docs\development\MTM_Label_Sync\**" />
+    <PRIResource Remove="docs\development\MTM_Label_Sync\**" />
   </ItemGroup>
   <!-- Configuration Files -->
   <ItemGroup>

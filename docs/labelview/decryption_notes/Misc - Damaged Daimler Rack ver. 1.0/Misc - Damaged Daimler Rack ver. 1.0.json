@@ -1,0 +1,462 @@
+{
+  "source": "docs/labelview/label_files\\8.5x11_Landscape\\Misc - Damaged Daimler Rack ver. 1.0.lbl",
+  "labelViewVersion": "LABELVIEW 2022 - Pro",
+  "fontFamily": "Arial",
+  "size": {
+    "unit": "0.01 mm",
+    "width": 27940,
+    "height": 21590,
+    "widthMillimeters": 279.4,
+    "heightMillimeters": 215.9,
+    "widthInches": 11,
+    "heightInches": 8.5
+  },
+  "printer": {
+    "name": "KONICA MINOLTA A4 Multi Model PS-PPD",
+    "driver": null,
+    "address": "172.17.13.228"
+  },
+  "dataSources": [],
+  "variables": [
+    {
+      "name": "Date0",
+      "formula": null,
+      "samples": [
+        "10/13/2025",
+        "(UK)mm/dd/yyyy",
+        "\u002B0d"
+      ],
+      "formulas": []
+    }
+  ],
+  "formulas": [
+    {
+      "name": "DamageFormula",
+      "variable": null,
+      "expression": "if({Damage} = \u0022\u0022, \u0022Enter a description of damage in this box\u0022, \u0022\u0022 ) ",
+      "references": [
+        "Damage"
+      ],
+      "samples": [
+        "Enter a description of damage in this box"
+      ]
+    },
+    {
+      "name": "DamageInputFormula",
+      "variable": null,
+      "expression": "if({Damage} = \u0022\u0022, \u0022\u0022, {Damage} ) ",
+      "references": [
+        "Damage"
+      ],
+      "samples": []
+    },
+    {
+      "name": "DateFormula",
+      "variable": null,
+      "expression": "if({Damage} = \u0022\u0022, \u0022Date: ________________\u0022, \u0022Date: \u0022 \u0026 {Date0} ) ",
+      "references": [
+        "Damage",
+        "Date0"
+      ],
+      "samples": [
+        "Date: ________________",
+        "Date: 10/13/2025"
+      ]
+    },
+    {
+      "name": "EmployeeFormula",
+      "variable": null,
+      "expression": "if({Employee} = \u0022\u0022, \u0022Employee: ____________\u0022, \u0022Employee: \u0022 \u0026 {Employee} ) ",
+      "references": [
+        "Employee"
+      ],
+      "samples": [
+        "Employee: ____________",
+        "Employee: ______________"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "name": "Title",
+      "kind": "text",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 635,
+        "top": 254,
+        "right": 27305,
+        "bottom": 2286,
+        "width": 26670,
+        "height": 2032,
+        "leftMillimeters": 6.35,
+        "topMillimeters": 2.54,
+        "widthMillimeters": 266.7,
+        "heightMillimeters": 20.32
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#000000",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 12,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 24.034,
+        "top": 1.999,
+        "right": 23.033,
+        "bottom": 1.999
+      }
+    },
+    {
+      "name": "Date",
+      "kind": "text",
+      "content": "Date: ________________",
+      "variable": "DateFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 635,
+        "top": 19685,
+        "right": 13970,
+        "bottom": 20955,
+        "width": 13335,
+        "height": 1270,
+        "leftMillimeters": 6.35,
+        "topMillimeters": 196.85,
+        "widthMillimeters": 133.35,
+        "heightMillimeters": 12.7
+      },
+      "corners": {
+        "left": 635,
+        "top": 19685,
+        "right": 13970,
+        "bottom": 20955
+      },
+      "formulaExpression": "if({Damage} = \u0022\u0022, \u0022Date: ________________\u0022, \u0022Date: \u0022 \u0026 {Date0} ) ",
+      "formulaReferences": [
+        "Damage",
+        "Date0"
+      ],
+      "inputSamples": [
+        "Date0=10/13/2025",
+        "Date0=(UK)mm/dd/yyyy",
+        "Date0=\u002B0d"
+      ],
+      "textColor": "#579CEA",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 7,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 0,
+        "top": 1,
+        "right": 107.153,
+        "bottom": 1
+      }
+    },
+    {
+      "name": "Employee",
+      "kind": "text",
+      "content": "Employee: ____________",
+      "variable": "EmployeeFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "right",
+      "verticallyCentered": false,
+      "box": {
+        "left": 13970,
+        "top": 19685,
+        "right": 27305,
+        "bottom": 20955,
+        "width": 13335,
+        "height": 1270,
+        "leftMillimeters": 139.7,
+        "topMillimeters": 196.85,
+        "widthMillimeters": 133.35,
+        "heightMillimeters": 12.7
+      },
+      "corners": {
+        "left": 13970,
+        "top": 19685,
+        "right": 27305,
+        "bottom": 20955
+      },
+      "formulaExpression": "if({Employee} = \u0022\u0022, \u0022Employee: ____________\u0022, \u0022Employee: \u0022 \u0026 {Employee} ) ",
+      "formulaReferences": [
+        "Employee"
+      ],
+      "inputSamples": [],
+      "textColor": "#579CEA",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 7,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 4.006,
+        "top": 1,
+        "right": 79.113,
+        "bottom": 1
+      }
+    },
+    {
+      "name": "DamageTitle",
+      "kind": "text",
+      "content": "Description of Damages:",
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 635,
+        "top": 4318,
+        "right": 15875,
+        "bottom": 4953,
+        "width": 15240,
+        "height": 635,
+        "leftMillimeters": 6.35,
+        "topMillimeters": 43.18,
+        "widthMillimeters": 152.4,
+        "heightMillimeters": 6.35
+      },
+      "corners": {
+        "left": 635,
+        "top": 4318,
+        "right": 15875,
+        "bottom": 4953
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#666666",
+      "bold": true,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 2,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 3.004,
+        "top": 0,
+        "right": 93.133,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "Damages",
+      "kind": "text",
+      "content": null,
+      "variable": "DamageInputFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 635,
+        "top": 5080,
+        "right": 27305,
+        "bottom": 18415,
+        "width": 26670,
+        "height": 13335,
+        "leftMillimeters": 6.35,
+        "topMillimeters": 50.8,
+        "widthMillimeters": 266.7,
+        "heightMillimeters": 133.35
+      },
+      "corners": {
+        "left": 635,
+        "top": 5080,
+        "right": 27305,
+        "bottom": 18415
+      },
+      "formulaExpression": "if({Damage} = \u0022\u0022, \u0022\u0022, {Damage} ) ",
+      "formulaReferences": [
+        "Damage"
+      ],
+      "inputSamples": [],
+      "textColor": "#9864F4",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 4,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 81.116,
+        "top": 124.942,
+        "right": 86.123,
+        "bottom": 1
+      }
+    },
+    {
+      "name": "Line1",
+      "kind": "line",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 0,
+        "top": 2540,
+        "right": 27940,
+        "bottom": 2590,
+        "width": 27940,
+        "height": 50,
+        "leftMillimeters": 0,
+        "topMillimeters": 25.4,
+        "widthMillimeters": 279.4,
+        "heightMillimeters": 0.5
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "Line2",
+      "kind": "line",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 0,
+        "top": 19050,
+        "right": 27940,
+        "bottom": 19100,
+        "width": 27940,
+        "height": 50,
+        "leftMillimeters": 0,
+        "topMillimeters": 190.5,
+        "widthMillimeters": 279.4,
+        "heightMillimeters": 0.5
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": null,
+      "measuredInset": null
+    },
+    {
+      "name": "DamagesPlaceholder",
+      "kind": "text",
+      "content": "Enter a description of damage in this box",
+      "variable": "DamageFormula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 635,
+        "top": 17668,
+        "right": 27305,
+        "bottom": 18303,
+        "width": 26670,
+        "height": 635,
+        "leftMillimeters": 6.35,
+        "topMillimeters": 176.68,
+        "widthMillimeters": 266.7,
+        "heightMillimeters": 6.35
+      },
+      "corners": {
+        "left": 635,
+        "top": 17668,
+        "right": 27305,
+        "bottom": 18303
+      },
+      "formulaExpression": "if({Damage} = \u0022\u0022, \u0022Enter a description of damage in this box\u0022, \u0022\u0022 ) ",
+      "formulaReferences": [
+        "Damage"
+      ],
+      "inputSamples": [],
+      "textColor": "#9864F4",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 3,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 81.116,
+        "top": 0,
+        "right": 86.123,
+        "bottom": 0
+      }
+    },
+    {
+      "name": "ReturnToExpo",
+      "kind": "text",
+      "content": "Return to Expo Drive | Attention: Bryce or Clint Load must include 1 good part for measuring repair.",
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 635,
+        "top": 2794,
+        "right": 27305,
+        "bottom": 4064,
+        "width": 26670,
+        "height": 1270,
+        "leftMillimeters": 6.35,
+        "topMillimeters": 27.94,
+        "widthMillimeters": 266.7,
+        "heightMillimeters": 12.7
+      },
+      "corners": {
+        "left": 635,
+        "top": 2794,
+        "right": 27305,
+        "bottom": 4064
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": "#9864F4",
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": 9,
+      "fitToFrame": true,
+      "measuredInset": {
+        "left": 72.103,
+        "top": 0,
+        "right": 75.108,
+        "bottom": 0
+      }
+    }
+  ],
+  "validation": {
+    "previewAvailable": true,
+    "checkedObjects": 9,
+    "errors": [],
+    "warnings": []
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "source": "docs/labelview/label_files\\4x6_Landscape\\Misc - 6 x 9 Message ver. 1.0.lbl",
+  "labelViewVersion": "LABELVIEW 2022 - Pro",
+  "fontFamily": "Arial",
+  "size": {
+    "unit": "0.01 mm",
+    "width": 15240,
+    "height": 10160,
+    "widthMillimeters": 152.4,
+    "heightMillimeters": 101.6,
+    "widthInches": 6,
+    "heightInches": 4
+  },
+  "printer": {
+    "name": "\\\\mtmanu-dc01\\Zebra 07 GK420d",
+    "driver": "Zebra  ZP 450-200 dpi",
+    "address": "172.20.21.107"
+  },
+  "dataSources": [],
+  "variables": [
+    {
+      "name": "LabelCount",
+      "formula": null,
+      "samples": [
+        "99"
+      ],
+      "formulas": []
+    }
+  ],
+  "formulas": [
+    {
+      "name": "BoxCountForm",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "COChecker-Line2",
+      "variable": null,
+      "expression": "if(search({Line1} , \u0022CO-\u0022, 1) , {Line1} , if(search({Line1} , \u0022WO-\u0022, 1) , {Line1} , \u0022\u0022) )",
+      "references": [
+        "Line1"
+      ],
+      "samples": []
+    },
+    {
+      "name": "Line2Form",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "COChecker-Line1",
+      "variable": null,
+      "expression": "if(search({Line1} , \u0022CO-\u0022, 1) , \u0022CO Number\u0022, if(search({Line1} , \u0022WO-\u0022, 1) , \u0022Work Order Number\u0022, \u0022\u0022) ) ",
+      "references": [
+        "Line1"
+      ],
+      "samples": []
+    },
+    {
+      "name": "Line1Form",
+      "variable": null,
+      "expression": "if({COChecker-Line1} = \u0022\u0022, if({Line2} = \u0022\u0022, \u0022\u0022, {Line1} ) , {COChecker-Line1} ) ",
+      "references": [
+        "COChecker-Line1",
+        "Line2",
+        "Line1"
+      ],
+      "samples": []
+    },
+    {
+      "name": "Large Text",
+      "variable": null,
+      "expression": "if(and({Line2} = \u0022\u0022, {COChecker-Line1} = \u0022\u0022) , {Line1} , \u0022\u0022) ",
+      "references": [
+        "Line2",
+        "COChecker-Line1",
+        "Line1"
+      ],
+      "samples": []
+    },
+    {
+      "name": "Attention Formula",
+      "variable": null,
+      "expression": null,
+      "references": [],
+      "samples": []
+    },
+    {
+      "name": "LowerLabelFormula",
+      "variable": null,
+      "expression": "if({LowerLabel} = \u0022\u0022, \u0022Attention: \u0022, {LowerLabel} \u0026 \u0022: \u0022)",
+      "references": [
+        "LowerLabel"
+      ],
+      "samples": [
+        "Attention: "
+      ]
+    }
+  ],
+  "form": {
+    "title": "Form",
+    "width": 450,
+    "height": 600,
+    "fontName": "Segoe UI",
+    "fontSize": 12,
+    "fields": [
+      {
+        "name": "TextInputControl3",
+        "label": " ",
+        "variable": "Attention:",
+        "element": "TextInputControl",
+        "tabIndex": 4,
+        "left": 5,
+        "top": 43,
+        "width": 420,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl3_Copy",
+        "label": " ",
+        "variable": "BoxName",
+        "element": "TextInputControl",
+        "tabIndex": 7,
+        "left": 5,
+        "top": 103,
+        "width": 420,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl1",
+        "label": "Line1",
+        "variable": "Line1",
+        "element": "TextInputControl",
+        "tabIndex": 1,
+        "left": 5,
+        "top": 5,
+        "width": 420,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl2",
+        "label": "Line2",
+        "variable": "Line2",
+        "element": "TextInputControl",
+        "tabIndex": 2,
+        "left": 5,
+        "top": 24,
+        "width": 420,
+        "height": 22
+      },
+      {
+        "name": "NumericUpDown1",
+        "label": "How Many",
+        "variable": "@SERIALQTY",
+        "element": "NumericUpDown",
+        "tabIndex": 5,
+        "left": 5,
+        "top": 73,
+        "width": 420,
+        "height": 22
+      },
+      {
+        "name": "CheckBox1",
+        "label": "\u0022Box\u0022 Count",
+        "variable": "Box Counter",
+        "element": "CheckBox",
+        "tabIndex": 6,
+        "left": 5,
+        "top": 103,
+        "width": 98,
+        "height": 22
+      },
+      {
+        "name": "TextInputControl4",
+        "label": "LowerLabel",
+        "variable": "LowerLabel",
+        "element": "TextInputControl",
+        "tabIndex": 3,
+        "left": 5,
+        "top": 43,
+        "width": 154,
+        "height": 22
+      }
+    ]
+  },
+  "objects": [
+    {
+      "name": "Text2",
+      "kind": "text",
+      "content": null,
+      "variable": null,
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 318,
+        "top": 318,
+        "right": 14923,
+        "bottom": 8771,
+        "width": 14605,
+        "height": 8453,
+        "leftMillimeters": 3.18,
+        "topMillimeters": 3.18,
+        "widthMillimeters": 146.05,
+        "heightMillimeters": 84.53
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": true,
+      "measuredInset": null
+    },
+    {
+      "name": "Text3",
+      "kind": "text",
+      "content": null,
+      "variable": "Attention Formula",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 7620,
+        "top": 8905,
+        "right": 14923,
+        "bottom": 9799,
+        "width": 7303,
+        "height": 894,
+        "leftMillimeters": 76.2,
+        "topMillimeters": 89.05,
+        "widthMillimeters": 73.03,
+        "heightMillimeters": 8.94
+      },
+      "corners": {
+        "left": 7620,
+        "top": 8905,
+        "right": 14923,
+        "bottom": 9799
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": true,
+      "measuredInset": null
+    },
+    {
+      "name": "Text0",
+      "kind": "text",
+      "content": null,
+      "variable": "BoxCountForm",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": true,
+      "box": {
+        "left": 318,
+        "top": 9352,
+        "right": 7621,
+        "bottom": 10246,
+        "width": 7303,
+        "height": 894,
+        "leftMillimeters": 3.18,
+        "topMillimeters": 93.52,
+        "widthMillimeters": 73.03,
+        "heightMillimeters": 8.94
+      },
+      "corners": null,
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": true,
+      "measuredInset": null
+    },
+    {
+      "name": "Text1",
+      "kind": "text",
+      "content": null,
+      "variable": "Line1Form",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 318,
+        "top": 508,
+        "right": 14923,
+        "bottom": 4544,
+        "width": 14605,
+        "height": 4036,
+        "leftMillimeters": 3.18,
+        "topMillimeters": 5.08,
+        "widthMillimeters": 146.05,
+        "heightMillimeters": 40.36
+      },
+      "corners": {
+        "left": 318,
+        "top": 508,
+        "right": 14923,
+        "bottom": 4544
+      },
+      "formulaExpression": "if({COChecker-Line1} = \u0022\u0022, if({Line2} = \u0022\u0022, \u0022\u0022, {Line1} ) , {COChecker-Line1} ) ",
+      "formulaReferences": [
+        "COChecker-Line1",
+        "Line2",
+        "Line1"
+      ],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": true,
+      "measuredInset": null
+    },
+    {
+      "name": "Text4",
+      "kind": "text",
+      "content": null,
+      "variable": "Line2Form",
+      "imagePath": null,
+      "rotationDegrees": 0,
+      "horizontalAlignment": "left",
+      "verticallyCentered": false,
+      "box": {
+        "left": 318,
+        "top": 4544,
+        "right": 14923,
+        "bottom": 8580,
+        "width": 14605,
+        "height": 4036,
+        "leftMillimeters": 3.18,
+        "topMillimeters": 45.44,
+        "widthMillimeters": 146.05,
+        "heightMillimeters": 40.36
+      },
+      "corners": {
+        "left": 318,
+        "top": 4544,
+        "right": 14923,
+        "bottom": 8580
+      },
+      "formulaExpression": null,
+      "formulaReferences": [],
+      "inputSamples": [],
+      "textColor": null,
+      "bold": false,
+      "italic": false,
+      "underlined": false,
+      "capHeightPixels": null,
+      "fitToFrame": true,
+      "measuredInset": null
+    }
+  ],
+  "validation": {
+    "previewAvailable": true,
+    "checkedObjects": 5,
+    "errors": [],
+    "warnings": [
+      "Text0: box (318,9352)-(7621,10246) is clipped by the 15240x10160 label"
+    ]
+  }
+}
