@@ -46,7 +46,9 @@ public sealed class LabelCatalogTests
                 "Volvo",
                 "MiniPartLabel",
                 "LotCodeCards",
-                "RackLabel"
+                "RackLabel",
+                "HomeLocation",
+                "DieLocation"
             );
     }
 
@@ -68,6 +70,18 @@ public sealed class LabelCatalogTests
     public void PrintTypeFor_ShouldReturnTheMiniLabelsType_WhenTheRackLabelIsRead()
     {
         LabelCatalog.PrintTypeFor("RackLabel").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
+    }
+
+    [Fact]
+    public void PrintTypeFor_ShouldReturnTheMiniLabelsType_WhenTheHomeLocationLabelIsRead()
+    {
+        LabelCatalog.PrintTypeFor("HomeLocation").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
+    }
+
+    [Fact]
+    public void PrintTypeFor_ShouldReturnTheMiniLabelsType_WhenTheDieLocationLabelIsRead()
+    {
+        LabelCatalog.PrintTypeFor("DieLocation").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
     }
 
     [Fact]

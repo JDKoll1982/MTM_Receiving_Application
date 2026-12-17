@@ -130,6 +130,34 @@ public interface IService_LabelPrinting
     );
 
     /// <summary>
+    /// Shows the home location labels in the print preview and, if the operator confirms, prints them.
+    /// Each label carries one part number and its home location.
+    /// </summary>
+    /// <param name="labels">The part number and location pairs to print, one label each, in print order.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
+    public Task<Model_PrintJobResult> PreviewHomeLocationLabelsAsync(
+        IReadOnlyList<Model_HomeLocationContent> labels,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Shows the die location labels in the print preview and, if the operator confirms, prints them.
+    /// Each label carries one die location and one to four part/die entries.
+    /// </summary>
+    /// <param name="labels">The die location labels to print, in print order.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
+    public Task<Model_PrintJobResult> PreviewDieLocationLabelsAsync(
+        IReadOnlyList<Model_DieLocationLabel> labels,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Shows the cut-out lot code card sheets in the print preview and, if the operator confirms, prints
     /// them. Cards print on the normal label's own setup, so no second printer has to be configured.
     /// </summary>
@@ -185,6 +213,29 @@ public interface IService_LabelPrinting
     /// <param name="dotsPerInch">The resolution to render at.</param>
     /// <returns>The rendered label.</returns>
     public Bitmap RenderRackLabel(string location, float dotsPerInch = 150f);
+
+    /// <summary>
+    /// Renders one home location label to an image without printing it, for the page's selected-row
+    /// thumbnail.
+    /// </summary>
+    /// <param name="partNumber">The part number the label prints.</param>
+    /// <param name="location">The canonical home location the label prints.</param>
+    /// <param name="dotsPerInch">The resolution to render at.</param>
+    /// <returns>The rendered label.</returns>
+    public Bitmap RenderHomeLocationLabel(
+        string partNumber,
+        string location,
+        float dotsPerInch = 150f
+    );
+
+    /// <summary>
+    /// Renders one die location label to an image without printing it, for the page's selected-row
+    /// thumbnail.
+    /// </summary>
+    /// <param name="content">The die location label to render.</param>
+    /// <param name="dotsPerInch">The resolution to render at.</param>
+    /// <returns>The rendered label.</returns>
+    public Bitmap RenderDieLocationLabel(Model_DieLocationLabel content, float dotsPerInch = 150f);
 
     /// <summary>
     /// Repeats the job that was previewed last, from the snapshot the service kept, so <c>Print again</c>

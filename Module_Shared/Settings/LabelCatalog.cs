@@ -50,6 +50,12 @@ public static class LabelCatalog
     /// <summary>The rack location label reached from the Other Labels hub.</summary>
     public const string RackLabelKey = "RackLabel";
 
+    /// <summary>The home location label reached from the Other Labels hub.</summary>
+    public const string HomeLocationLabelKey = "HomeLocation";
+
+    /// <summary>The die location label reached from the Other Labels hub's Home Location Label page.</summary>
+    public const string DieLocationLabelKey = "DieLocation";
+
     /// <summary>Every label the application can print.</summary>
     public static IReadOnlyList<Model_LabelDefinition> All { get; } =
         new List<Model_LabelDefinition>
@@ -183,6 +189,41 @@ public static class LabelCatalog
                     "The source label stores both 6 x 4 inch and 2 x 3 inch sizes; the 6 x 4 inch landscape preview and the label's folder are used.",
                     "Bar Code 1 is drawn as Code 39, the symbology its own barcode record names.",
                     "The MTM logo is added above the barcode; the source label file carries no logo object.",
+                ],
+            },
+            new()
+            {
+                LabelKey = HomeLocationLabelKey,
+                LabelName = "MTM Home Location Label",
+                PrintTypeKey = PrintTypeCatalog.MiniLabelsKey,
+                TemplateRevision = "1.0",
+                IsNativeReady = true,
+                OffersLabelViewFallback = false,
+                VerificationFixture = "LabelHomeLocationTemplateTests",
+                Assumptions =
+                (string[])[
+                    "Drawn by this application from the operator's mockup rather than decoded from a label file.",
+                    "The label carries no barcodes, as the operator asked.",
+                    "The arrow follows the MTM Rack Label's rack-height rule and its box is omitted when the location gives no arrow.",
+                    "It prints on the shared mini-labels print type so it uses the same 6 x 4 inch label printer as the other 6 x 4 inch labels.",
+                ],
+            },
+            new()
+            {
+                LabelKey = DieLocationLabelKey,
+                LabelName = "MTM Die Location Label",
+                PrintTypeKey = PrintTypeCatalog.MiniLabelsKey,
+                TemplateRevision = "1.0",
+                IsNativeReady = true,
+                OffersLabelViewFallback = false,
+                VerificationFixture = "LabelDieLocationTemplateTests",
+                Assumptions =
+                (string[])[
+                    "Drawn by this application from the operator's mockups rather than decoded from a label file.",
+                    "The label carries no barcodes, as the operator asked.",
+                    "The part-to-die mapping is Infor Visual PART.USER_1 joined to the die's PART row (TOOL_OR_FIXTURE = 'Y'); the die location is the die row's USER_2 field.",
+                    "One die prints on the single-die layout; two to four dies sharing a location print on the multi-die grid, splitting onto additional labels when a location holds more than four entries.",
+                    "It prints on the shared mini-labels print type so it uses the same 6 x 4 inch label printer as the other 6 x 4 inch labels.",
                 ],
             },
         }.AsReadOnly();

@@ -8,8 +8,10 @@ using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Blank;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.DieLocation;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.HomeLocation;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.MiniPart;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.RackLabel;
@@ -231,6 +233,32 @@ public class Service_LabelPrinting : IService_LabelPrinting
             cancellationToken
         );
 
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewHomeLocationLabelsAsync(
+        IReadOnlyList<Model_HomeLocationContent> labels,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildHomeLocationLayouts(labels),
+            Label_HomeLocationTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewDieLocationLabelsAsync(
+        IReadOnlyList<Model_DieLocationLabel> labels,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildDieLocationLayouts(labels),
+            Label_DieLocationTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
+
     private static IReadOnlyList<Model_LabelLayout> BuildReceivingLayouts(
         IReadOnlyList<Model_ReceivingLabelContent> tags
     ) => tags is null ? [] : tags.Select(tag => Label_ReceivingTemplate.Create(tag)).ToList();
@@ -276,6 +304,20 @@ public class Service_LabelPrinting : IService_LabelPrinting
             : locations
                 .Select(location => Label_RackLabelTemplate.Create(new Model_RackLabelContent(location)))
                 .ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildHomeLocationLayouts(
+        IReadOnlyList<Model_HomeLocationContent> labels
+    ) =>
+        labels is null
+            ? []
+            : labels.Select(label => Label_HomeLocationTemplate.Create(label)).ToList();
+
+    private static IReadOnlyList<Model_LabelLayout> BuildDieLocationLayouts(
+        IReadOnlyList<Model_DieLocationLabel> labels
+    ) =>
+        labels is null
+            ? []
+            : labels.Select(label => Label_DieLocationTemplate.Create(label)).ToList();
 
     /// <summary>
     /// Opens the one preview for a set of pages on one label. Every label goes through here, so the
@@ -474,6 +516,31 @@ public class Service_LabelPrinting : IService_LabelPrinting
     {
         return Helper_LabelPageRenderer.Render(
             Label_RackLabelTemplate.Create(new Model_RackLabelContent(location)),
+            Math.Clamp(dotsPerInch, 72f, 600f)
+        );
+    }
+
+    /// <inheritdoc />
+    public Bitmap RenderHomeLocationLabel(
+        string partNumber,
+        string location,
+        float dotsPerInch = 150f
+    )
+    {
+        return Helper_LabelPageRenderer.Render(
+            Label_HomeLocationTemplate.Create(new Model_HomeLocationContent(partNumber, location)),
+            Math.Clamp(dotsPerInch, 72f, 600f)
+        );
+    }
+
+    /// <inheritdoc />
+    public Bitmap RenderDieLocationLabel(
+        Model_DieLocationLabel content,
+        float dotsPerInch = 150f
+    )
+    {
+        return Helper_LabelPageRenderer.Render(
+            Label_DieLocationTemplate.Create(content),
             Math.Clamp(dotsPerInch, 72f, 600f)
         );
     }

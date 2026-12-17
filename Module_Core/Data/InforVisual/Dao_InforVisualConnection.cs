@@ -1278,6 +1278,122 @@ public class Dao_InforVisualConnection
     }
 
     /// <summary>
+    /// Resolves one part's die assignment from Infor Visual.
+    /// Uses: 36_GetPartDie.sql
+    /// READ-ONLY — no writes to Infor Visual.
+    /// </summary>
+    /// <param name="partId">Exact part ID to resolve.</param>
+    public async Task<Model_Dao_Result<Model_InforVisualPartDie?>> GetPartDieAsync(string partId)
+    {
+        try
+        {
+            _logger?.LogInfo($"Resolving die assignment for part '{partId}'");
+            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("36_GetPartDie.sql");
+
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            await using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@PartId", partId);
+
+            await using var reader = await command.ExecuteReaderAsync();
+
+            if (await reader.ReadAsync())
+            {
+                var row = new Model_InforVisualPartDie
+                {
+                    PartNumber = reader["PartNumber"].ToString() ?? string.Empty,
+                    DieNumber = reader["DieNumber"].ToString() ?? string.Empty,
+                    DieFound =
+                        reader["DieFound"] != DBNull.Value
+                        && Convert.ToInt32(reader["DieFound"]) != 0,
+                    DieLocation = reader["DieLocation"].ToString() ?? string.Empty,
+                    DieDescription = reader["DieDescription"].ToString() ?? string.Empty,
+                };
+
+                return Model_Dao_Result_Factory.Success<Model_InforVisualPartDie?>(row);
+            }
+
+            return Model_Dao_Result_Factory.Success<Model_InforVisualPartDie?>(null);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError(
+                $"Error resolving die assignment for part '{partId}': {ex.Message}",
+                ex
+            );
+            return Model_Dao_Result_Factory.Failure<Model_InforVisualPartDie?>(
+                $"Error resolving die for part {partId}: {ex.Message}",
+                ex
+            );
+        }
+    }
+
+    /// <summary>
+    /// Lists every printable part/die pair whose die location falls inside an inclusive location range.
+    /// Uses: 37_GetDiesInLocationRange.sql
+    /// READ-ONLY — no writes to Infor Visual.
+    /// </summary>
+    /// <param name="startLocationId">Inclusive lower bound die location.</param>
+    /// <param name="endLocationId">Inclusive upper bound die location.</param>
+    /// <param name="warehouseCode">Warehouse to restrict locations to.</param>
+    /// <param name="maxResults">Row cap so a wide range cannot flood the UI.</param>
+    public async Task<
+        Model_Dao_Result<List<Model_InforVisualDieLocationRow>>
+    > GetDiesInLocationRangeAsync(
+        string startLocationId,
+        string endLocationId,
+        string warehouseCode,
+        int maxResults = 1000
+    )
+    {
+        try
+        {
+            _logger?.LogInfo(
+                $"Listing dies in location range '{startLocationId}'..'{endLocationId}' in warehouse '{warehouseCode}' (max {maxResults})"
+            );
+            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
+                "37_GetDiesInLocationRange.sql"
+            );
+
+            await using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
+
+            await using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@StartLocation", startLocationId);
+            command.Parameters.AddWithValue("@EndLocation", endLocationId);
+            command.Parameters.AddWithValue("@WarehouseCode", warehouseCode);
+            command.Parameters.AddWithValue("@MaxResults", maxResults);
+
+            var results = new List<Model_InforVisualDieLocationRow>();
+            await using var reader = await command.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                results.Add(
+                    new Model_InforVisualDieLocationRow
+                    {
+                        PartNumber = reader["PartNumber"].ToString() ?? string.Empty,
+                        DieNumber = reader["DieNumber"].ToString() ?? string.Empty,
+                        DieLocation = reader["DieLocation"].ToString() ?? string.Empty,
+                        DieDescription = reader["DieDescription"].ToString() ?? string.Empty,
+                    }
+                );
+            }
+
+            return Model_Dao_Result_Factory.Success(results);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogError($"Error listing dies in location range: {ex.Message}", ex);
+            return Model_Dao_Result_Factory.Failure<List<Model_InforVisualDieLocationRow>>(
+                $"Error listing dies in location range: {ex.Message}",
+                ex
+            );
+        }
+    }
+
+    /// <summary>
     /// Retrieves current positive-quantity warehouse locations for either one exact part or all parts
     /// currently found in the requested warehouse location.
     /// Uses: 18_GetMaterialAvailabilityCurrentStock.sql

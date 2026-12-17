@@ -22,6 +22,13 @@ public sealed record Model_LabelTextElement : Model_LabelElement
     public double BorderWidthMillimeters { get; init; }
 }
 
+/// <summary>A solid block arrow drawn inside its frame, used by the home location label.</summary>
+public sealed record Model_LabelArrowElement : Model_LabelElement
+{
+    /// <summary>True when the arrow points up; false when it points down.</summary>
+    public required bool PointsUp { get; init; }
+}
+
 /// <summary>A filled rule, which is how the label draws its separators.</summary>
 public sealed record Model_LabelLineElement : Model_LabelElement
 {

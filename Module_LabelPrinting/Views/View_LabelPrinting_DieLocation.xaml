@@ -1,0 +1,331 @@
+<UserControl
+    x:Class="MTM_Receiving_Application.Module_LabelPrinting.Views.View_LabelPrinting_DieLocation"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:infor="using:MTM_Receiving_Application.Module_Core.Models.InforVisual"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:MTM_Receiving_Application.Module_LabelPrinting.Models"
+    mc:Ignorable="d">
+    <UserControl.Resources>
+        <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
+        <StackPanel Padding="0,0,0,24" Spacing="{StaticResource SpacingSection}">
+            <Border
+                Padding="{StaticResource PaddingCard}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <StackPanel Spacing="{StaticResource SpacingRoomy}">
+                    <StackPanel Spacing="{StaticResource SpacingSnug}">
+                        <TextBlock
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            Text="Print die location labels" />
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="Enter one or more part numbers; each part is matched to its die (FGT#) and die location in Infor Visual. Parts at the same location share one 6x4 label, up to 4 dies per label."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
+                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="Part Number(s)" />
+                            <AutoSuggestBox
+                                x:Name="PartNumberBox"
+                                AutomationProperties.Name="Part number or numbers"
+                                ItemsSource="{x:Bind ViewModel.Suggestions, Mode=OneWay}"
+                                PlaceholderText="e.g. 777395 or paste several"
+                                QuerySubmitted="PartNumberBox_QuerySubmitted"
+                                SuggestionChosen="PartNumberBox_SuggestionChosen"
+                                Text="{x:Bind ViewModel.PartNumberText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                TextChanged="PartNumberBox_TextChanged"
+                                TextMemberPath="Label">
+                                <AutoSuggestBox.ItemTemplate>
+                                    <DataTemplate x:DataType="infor:Model_FuzzySearchResult">
+                                        <StackPanel Padding="0,4">
+                                            <TextBlock Text="{x:Bind Label}" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="{x:Bind Detail}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </AutoSuggestBox.ItemTemplate>
+                            </AutoSuggestBox>
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Enter a part number or paste multiple separated by commas/lines" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingHairline}">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Show by Range" />
+                            <Grid ColumnSpacing="{StaticResource SpacingRoomy}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingHairline}">
+                                    <TextBox
+                                        x:Name="StartLocationBox"
+                                        AutomationProperties.Name="Start location"
+                                        Header="Start Location"
+                                        KeyDown="StartLocationBox_KeyDown"
+                                        LostFocus="RangeLocationBox_LostFocus"
+                                        PlaceholderText="e.g. R-A0-01"
+                                        Text="{x:Bind ViewModel.StartLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.StartLocationError, Mode=OneWay}"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind ViewModel.HasStartLocationError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingHairline}">
+                                    <TextBox
+                                        x:Name="StopLocationBox"
+                                        AutomationProperties.Name="Stop location"
+                                        Header="Stop Location"
+                                        KeyDown="StopLocationBox_KeyDown"
+                                        LostFocus="RangeLocationBox_LostFocus"
+                                        PlaceholderText="e.g. R-A0-10"
+                                        Text="{x:Bind ViewModel.StopLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.StopLocationError, Mode=OneWay}"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind ViewModel.HasStopLocationError, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Start and Stop must share the same location prefix, e.g. R-A0-01 to R-A0-10." />
+                            <Button
+                                HorizontalAlignment="Left"
+                                Command="{x:Bind ViewModel.ShowByRangeCommand}"
+                                Content="Show by Range" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="{x:Bind ViewModel.Message, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind ViewModel.HasMessage, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
+                        <Button
+                            Command="{x:Bind ViewModel.AddPartsCommand}"
+                            Style="{StaticResource AccentButtonStyle}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                <SymbolIcon Symbol="Add" />
+                                <TextBlock Text="Add to List" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            Command="{x:Bind ViewModel.PreviewCommand}"
+                            Content="Preview &amp; Print"
+                            IsEnabled="{x:Bind ViewModel.CanPreview, Mode=OneWay}" />
+                        <Button
+                            Command="{x:Bind ViewModel.ClearCommand}"
+                            Content="Clear"
+                            Style="{StaticResource SubtleButtonStyle}" />
+                        <ProgressRing
+                            Width="20"
+                            Height="20"
+                            VerticalAlignment="Center"
+                            IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnSpacing="{StaticResource SpacingSection}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    Grid.Column="0"
+                    Padding="{StaticResource PaddingCard}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <StackPanel Spacing="{StaticResource SpacingDefault}">
+                        <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="{StaticResource SpacingHairline}">
+                                <TextBlock
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="Labels to print" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.SummaryText, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button
+                                Grid.Column="1"
+                                VerticalAlignment="Top"
+                                Command="{x:Bind ViewModel.ClearListCommand}"
+                                Content="Clear List"
+                                Style="{StaticResource SubtleButtonStyle}" />
+                        </Grid>
+
+                        <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Location" />
+                            <TextBlock
+                                Grid.Column="1"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="# of Dies" />
+                            <TextBlock
+                                Grid.Column="2"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Status" />
+                        </Grid>
+
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="Add a part number or show a range to see the labels to print."
+                            TextWrapping="Wrap"
+                            Visibility="{x:Bind ViewModel.HasNoRows, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                        <ListView
+                            x:Name="LabelsList"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
+                            MaxHeight="360"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.HorizontalScrollMode="Disabled"
+                            SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}"
+                            SelectionMode="Single">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="MinHeight" Value="40" />
+                                    <Setter Property="Padding" Value="0" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Model_DieLocationLabel">
+                                    <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="2*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind Location}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Text="{x:Bind DieCountText}"
+                                            ToolTipService.ToolTip="{x:Bind DiesSummary}" />
+                                        <Grid Grid.Column="2" VerticalAlignment="Center">
+                                            <Border
+                                                HorizontalAlignment="Left"
+                                                Padding="8,4"
+                                                Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                                                CornerRadius="12"
+                                                Visibility="{x:Bind IsReady, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingHairline}">
+                                                    <Ellipse
+                                                        Width="8"
+                                                        Height="8"
+                                                        VerticalAlignment="Center"
+                                                        Fill="{ThemeResource SystemFillColorSuccessBrush}" />
+                                                    <TextBlock
+                                                        VerticalAlignment="Center"
+                                                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                                        Text="{x:Bind StatusText}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </Border>
+
+                <Border
+                    Grid.Column="1"
+                    Padding="{StaticResource PaddingCard}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <StackPanel Spacing="{StaticResource SpacingDefault}">
+                        <StackPanel Spacing="{StaticResource SpacingHairline}">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="Label preview" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ViewModel.SelectedPreviewCaption, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <Border
+                            HorizontalAlignment="Center"
+                            Padding="{StaticResource PaddingSection}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Visibility="{x:Bind ViewModel.HasSelectedThumbnail, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <Image
+                                Width="384"
+                                Height="256"
+                                AutomationProperties.Name="Selected label preview"
+                                Source="{x:Bind ViewModel.SelectedThumbnail, Mode=OneWay}"
+                                Stretch="Uniform" />
+                        </Border>
+
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="Select a label to see its preview."
+                            TextWrapping="Wrap"
+                            Visibility="{x:Bind ViewModel.ShowThumbnailPlaceholder, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

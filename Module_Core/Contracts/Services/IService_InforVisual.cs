@@ -280,6 +280,32 @@ public interface IService_InforVisual
     );
 
     /// <summary>
+    /// Resolves one part's die assignment from Infor Visual. The part's <c>USER_1</c> field names
+    /// its die (FGT#); the die is a <c>PART</c> row with <c>TOOL_OR_FIXTURE = 'Y'</c> whose
+    /// <c>USER_2</c> field holds the die location. Read-only.
+    /// </summary>
+    /// <param name="partId">Exact part ID to resolve.</param>
+    /// <returns>The die assignment, or <c>null</c> when the part does not exist in Infor Visual.</returns>
+    public Task<Model_Dao_Result<Model_InforVisualPartDie?>> GetPartDieAsync(string partId);
+
+    /// <summary>
+    /// Lists every printable part/die pair whose die location falls inside an inclusive start-to-stop
+    /// location range and exists in the warehouse's <c>LOCATION</c> table. The placeholder die
+    /// <c>FGT0001-01</c> is excluded. Read-only.
+    /// </summary>
+    /// <param name="startLocationId">Inclusive lower bound die location (e.g. "R-A0-01").</param>
+    /// <param name="endLocationId">Inclusive upper bound die location (e.g. "R-A0-99").</param>
+    /// <param name="warehouseCode">Warehouse to restrict locations to (e.g. "002").</param>
+    /// <param name="maxResults">Row cap so a wide range cannot flood the UI.</param>
+    /// <returns>The matching part/die rows ordered by location, die and part.</returns>
+    public Task<Model_Dao_Result<List<Model_InforVisualDieLocationRow>>> GetDiesInLocationRangeAsync(
+        string startLocationId,
+        string endLocationId,
+        string warehouseCode,
+        int maxResults = 1000
+    );
+
+    /// <summary>
     /// Returns <see langword="true"/> when an <c>INVENTORY_TRANS</c> row matching a
     /// scanner-emitted inventory transfer (part, source/destination warehouse+location, and
     /// quantity) was recorded at or after <paramref name="afterUtc"/>.

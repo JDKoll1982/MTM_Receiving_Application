@@ -335,12 +335,16 @@ public sealed partial class MainWindow
             CreateFrameDestination(
                 "OtherLabelsPage",
                 "Other Labels",
-                "Hub of additional printable labels such as the MTM Rack Label",
+                "Hub of additional printable labels such as the MTM Rack Label, Home Location Label and Die Location Label",
                 "other labels",
                 "labels",
                 "rack label",
                 "rack labels",
-                "mtm rack label"
+                "mtm rack label",
+                "home location",
+                "home location label",
+                "die location",
+                "die location label"
             ),
             CreateFrameDestination(
                 "ScannerMainPage",

@@ -21,6 +21,8 @@ another:
 | --- | --- | --- |
 | `Labels\Receiving` | Expo - Receiving Label App ver 1.1 (11 x 8.5 landscape) | Printing |
 | `Labels\RackLabel` | MTM Rack Label Ver. 1.1 (6 x 4 landscape) | Printing from the Other Labels hub |
+| `Labels\HomeLocation` | MTM Home Location Label (6 x 4 landscape) | Printing from the Other Labels hub |
+| `Labels\DieLocation` | MTM Die Location Label (6 x 4 landscape, single-die and multi-die layouts) | Printing from the Home Location Label page's Die Location tab |
 
 The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), bar-code encoders
 (`Helper_Code128` and `Helper_Code39`), one print screen (`Helper_PrintPreview` with
@@ -28,10 +30,17 @@ The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), bar-code
 calls the facade; it never builds a label or picks a printer.
 
 The Other Labels hub (`View_LabelPrinting_OtherLabels`) is the home for labels that are not part of
-the receiving or dunnage workflows. Its cards open each label's own page; the first is the MTM Rack
-Label, which validates every location against Infor Visual and prints one label per number in a
-start-to-stop range. The rack label shares the `mini-labels` print type with the other 6 x 4 inch
-labels, so it uses the same configured printer and print setup.
+the receiving or dunnage workflows. Its cards open each label's own page; the MTM Rack Label validates
+every location against Infor Visual and prints one label per number in a start-to-stop range, and the
+MTM Home Location Label prints one part number and its home location per label. The home location page
+resolves each part across the non-inventoried parts list and Infor Visual, validates its home location
+with the rack label's own check, and saves a non-inventoried part's changed home location back to the
+database. Its Show by Range boxes search the receiving app's saved home locations across a start-to-stop
+rack range and add every match to the list. The same page's Die Location tab works strictly from Infor Visual: a part's `USER_1` field
+names its die (`FGT#`), the die row's `USER_2` field is its location, and entries sharing a die location
+are grouped onto one 6 x 4 label of up to four dies (single-die layout for one die, multi-die grid for
+two to four). All three labels share the `mini-labels` print type with the other 6 x 4 inch labels, so
+they use the same configured printer and print setup.
 
 ## How a label is printed
 

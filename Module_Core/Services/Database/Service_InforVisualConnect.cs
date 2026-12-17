@@ -1164,6 +1164,58 @@ public class Service_InforVisualConnect : IService_InforVisual
     }
 
     /// <inheritdoc />
+    public async Task<Model_Dao_Result<Model_InforVisualPartDie?>> GetPartDieAsync(string partId)
+    {
+        if (string.IsNullOrWhiteSpace(partId))
+            return Model_Dao_Result_Factory.Failure<Model_InforVisualPartDie?>(
+                "Part ID cannot be empty"
+            );
+
+        if (UseMockData)
+        {
+            return Model_Dao_Result_Factory.Success<Model_InforVisualPartDie?>(
+                new Model_InforVisualPartDie { PartNumber = partId.Trim() }
+            );
+        }
+
+        return await _dao.GetPartDieAsync(partId);
+    }
+
+    /// <inheritdoc />
+    public async Task<Model_Dao_Result<List<Model_InforVisualDieLocationRow>>> GetDiesInLocationRangeAsync(
+        string startLocationId,
+        string endLocationId,
+        string warehouseCode,
+        int maxResults = 1000
+    )
+    {
+        if (string.IsNullOrWhiteSpace(startLocationId))
+            return Model_Dao_Result_Factory.Failure<List<Model_InforVisualDieLocationRow>>(
+                "Start location cannot be empty"
+            );
+
+        if (string.IsNullOrWhiteSpace(endLocationId))
+            return Model_Dao_Result_Factory.Failure<List<Model_InforVisualDieLocationRow>>(
+                "End location cannot be empty"
+            );
+
+        if (string.IsNullOrWhiteSpace(warehouseCode))
+            return Model_Dao_Result_Factory.Failure<List<Model_InforVisualDieLocationRow>>(
+                "Warehouse code cannot be empty"
+            );
+
+        if (UseMockData)
+            return Model_Dao_Result_Factory.Success(new List<Model_InforVisualDieLocationRow>());
+
+        return await _dao.GetDiesInLocationRangeAsync(
+            startLocationId,
+            endLocationId,
+            warehouseCode,
+            maxResults
+        );
+    }
+
+    /// <inheritdoc />
     public async Task<Model_Dao_Result<bool>> ScannerTransferExistsAsync(
         string partId,
         string fromWarehouse,

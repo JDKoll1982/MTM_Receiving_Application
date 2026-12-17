@@ -193,6 +193,10 @@ public static class Helper_LabelPageRenderer
                     DrawLine(graphics, line);
                     break;
 
+                case Model_LabelArrowElement arrow:
+                    DrawBlockArrow(graphics, arrow);
+                    break;
+
                 case Model_LabelImageElement image:
                     DrawImage(graphics, image);
                     break;
@@ -478,6 +482,61 @@ public static class Helper_LabelPageRenderer
             (float)element.TopMillimeters,
             (float)Math.Max(0.05, element.WidthMillimeters),
             (float)Math.Max(0.05, element.HeightMillimeters)
+        );
+    }
+
+    /// <summary>
+    /// Draws a solid block arrow: a vertical shaft with a triangular head pointing up or down inside
+    /// the frame. The proportions match the mockup's arrow, which filled most of its box.
+    /// </summary>
+    private static void DrawBlockArrow(Graphics graphics, Model_LabelArrowElement element)
+    {
+        var width = (float)element.WidthMillimeters;
+        var height = (float)element.HeightMillimeters;
+
+        if (width <= 0f || height <= 0f)
+        {
+            return;
+        }
+
+        const float arrowWidthFraction = 0.68f;
+        const float shaftWidthFraction = 0.42f;
+        const float verticalInsetFraction = 0.10f;
+        const float headHeightFraction = 0.45f;
+
+        var arrowWidth = width * arrowWidthFraction;
+        var shaftWidth = arrowWidth * shaftWidthFraction;
+        var centerX = (float)element.LeftMillimeters + (width / 2f);
+        var top = (float)element.TopMillimeters + (height * verticalInsetFraction);
+        var bottom = (float)element.BottomMillimeters - (height * verticalInsetFraction);
+        var headHeight = (bottom - top) * headHeightFraction;
+
+        using var brush = new SolidBrush(Color.Black);
+
+        if (element.PointsUp)
+        {
+            var headBaseY = top + headHeight;
+            graphics.FillRectangle(brush, centerX - (shaftWidth / 2f), headBaseY, shaftWidth, bottom - headBaseY);
+            graphics.FillPolygon(
+                brush,
+                [
+                    new PointF(centerX, top),
+                    new PointF(centerX + (arrowWidth / 2f), headBaseY),
+                    new PointF(centerX - (arrowWidth / 2f), headBaseY),
+                ]
+            );
+            return;
+        }
+
+        var downHeadBaseY = bottom - headHeight;
+        graphics.FillRectangle(brush, centerX - (shaftWidth / 2f), top, shaftWidth, downHeadBaseY - top);
+        graphics.FillPolygon(
+            brush,
+            [
+                new PointF(centerX, bottom),
+                new PointF(centerX + (arrowWidth / 2f), downHeadBaseY),
+                new PointF(centerX - (arrowWidth / 2f), downHeadBaseY),
+            ]
         );
     }
 

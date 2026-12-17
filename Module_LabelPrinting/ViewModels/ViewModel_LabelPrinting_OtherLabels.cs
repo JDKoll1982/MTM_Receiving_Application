@@ -20,6 +20,10 @@ public partial class ViewModel_LabelPrinting_OtherLabels
 
     private const string RackLabelKey = "RackLabel";
 
+    private const string HomeLocationLabelKey = "HomeLocation";
+
+    private const string HomeAndDieLocationTitle = "MTM Home / Die Location Labels";
+
     private readonly IService_HeaderBackNavigation _headerBackNavigation;
 
     /// <summary>Creates the hub shell.</summary>
@@ -41,7 +45,10 @@ public partial class ViewModel_LabelPrinting_OtherLabels
 
     /// <summary>The label cards offered on the hub, in the order they are shown.</summary>
     public IReadOnlyList<Model_OtherLabelCard> Cards { get; } =
-        (Model_OtherLabelCard[])[new Model_OtherLabelCard(RackLabelKey, "MTM Rack Label")];
+        (Model_OtherLabelCard[])[
+            new Model_OtherLabelCard(RackLabelKey, "MTM Rack Label"),
+            new Model_OtherLabelCard(HomeLocationLabelKey, HomeAndDieLocationTitle),
+        ];
 
     /// <summary>The title the shell header shows for the active hub or label page.</summary>
     public string CurrentHeaderTitle => CurrentTitle;
@@ -59,29 +66,30 @@ public partial class ViewModel_LabelPrinting_OtherLabels
     [ObservableProperty]
     public partial bool IsRackLabelVisible { get; set; }
 
+    /// <summary>True while the home location label page is the visible content.</summary>
+    [ObservableProperty]
+    public partial bool IsHomeLocationVisible { get; set; }
+
     /// <summary>Opens the page for one card; an unknown key returns to the hub.</summary>
     /// <param name="key">The card's stable key.</param>
     public void NavigateToLabel(string key)
     {
-        if (!string.Equals(key, RackLabelKey, StringComparison.Ordinal))
+        if (string.Equals(key, RackLabelKey, StringComparison.Ordinal))
         {
-            _logger.LogWarning($"Unknown Other Labels card '{key}' - returning to the hub.");
-            ShowHub();
+            ShowLabelPage("MTM Rack Label", () => IsRackLabelVisible = true);
+            _logger.LogInfo("Opened the MTM Rack Label page.");
             return;
         }
 
-        HideAllViews();
-        IsRackLabelVisible = true;
-        CurrentTitle = "MTM Rack Label";
-        _headerBackNavigation.RegisterBackAction(
-            () =>
-            {
-                ShowHub();
-                return Task.CompletedTask;
-            },
-            "Back to Other Labels"
-        );
-        _logger.LogInfo("Opened the MTM Rack Label page.");
+        if (string.Equals(key, HomeLocationLabelKey, StringComparison.Ordinal))
+        {
+            ShowLabelPage(HomeAndDieLocationTitle, () => IsHomeLocationVisible = true);
+            _logger.LogInfo("Opened the MTM Home / Die Location Labels page.");
+            return;
+        }
+
+        _logger.LogWarning($"Unknown Other Labels card '{key}' - returning to the hub.");
+        ShowHub();
     }
 
     /// <summary>Returns to the square-card hub and clears the header back action.</summary>
@@ -93,9 +101,25 @@ public partial class ViewModel_LabelPrinting_OtherLabels
         _headerBackNavigation.ClearBackAction();
     }
 
+    private void ShowLabelPage(string title, Action showView)
+    {
+        HideAllViews();
+        showView();
+        CurrentTitle = title;
+        _headerBackNavigation.RegisterBackAction(
+            () =>
+            {
+                ShowHub();
+                return Task.CompletedTask;
+            },
+            "Back to Other Labels"
+        );
+    }
+
     private void HideAllViews()
     {
         IsHubVisible = false;
         IsRackLabelVisible = false;
+        IsHomeLocationVisible = false;
     }
 }

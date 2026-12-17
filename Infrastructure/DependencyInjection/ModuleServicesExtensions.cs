@@ -85,12 +85,18 @@ public static class ModuleServicesExtensions
         services.AddSingleton<IService_LabelPrintSettings, Service_LabelPrintSettings>();
         services.AddSingleton<IService_LabelPrinting, Service_LabelPrinting>();
         services.AddSingleton<IService_LabelRack, Service_LabelRack>();
+        services.AddTransient<IService_LabelHomeLocation, Service_LabelHomeLocation>();
+        services.AddTransient<IService_LabelDieLocation, Service_LabelDieLocation>();
 
         services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.ViewModels.ViewModel_LabelPrinting_OtherLabels>();
         services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.ViewModels.ViewModel_LabelPrinting_RackLabel>();
+        services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.ViewModels.ViewModel_LabelPrinting_HomeLocation>();
+        services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.ViewModels.ViewModel_LabelPrinting_DieLocation>();
 
         services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.Views.View_LabelPrinting_OtherLabels>();
         services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.Views.View_LabelPrinting_RackLabel>();
+        services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.Views.View_LabelPrinting_HomeLocation>();
+        services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.Views.View_LabelPrinting_DieLocation>();
 
         return services;
     }
