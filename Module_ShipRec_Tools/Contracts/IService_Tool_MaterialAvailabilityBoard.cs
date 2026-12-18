@@ -42,6 +42,17 @@ public interface IService_Tool_MaterialAvailabilityBoard
         DateTime? receiptEndDate = null
     );
 
+    /// <summary>
+    /// Counts receiving label rows (one per skid or package) per part for an inclusive receipt date range.
+    /// </summary>
+    /// <param name="startDate">The first receipt date to count.</param>
+    /// <param name="endDate">The last receipt date to count.</param>
+    /// <returns>Counts keyed by part id, or the read failure.</returns>
+    Task<Model_Dao_Result<Dictionary<string, int>>> GetReceivedLabelCountsAsync(
+        DateTime startDate,
+        DateTime endDate
+    );
+
     Task<Model_Dao_Result<List<Model_FuzzySearchResult>>> FuzzySearchPartsAsync(string term);
 
     Task<Model_Dao_Result<List<Model_FuzzySearchResult>>> FuzzySearchLocationsAsync(

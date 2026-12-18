@@ -207,7 +207,7 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
                 receiptStartDate,
                 receiptEndDate
             );
-            var receivedLabelCounts = await GetReceivedLabelCountsAsync(receiptStart, receiptEnd);
+            var receivedLabelCounts = await TryGetReceivedLabelCountsAsync(receiptStart, receiptEnd);
             var rangeLabel = FormatReceiptDateRange(receiptStart, receiptEnd);
 
             // The sheet is laid out in CSS and printed by the browser, so the paper is the design itself and
@@ -1141,16 +1141,26 @@ public class Service_Tool_MaterialAvailabilityBoard : IService_Tool_MaterialAvai
             : $"{start.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)} - {end.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)}";
     }
 
+    /// <inheritdoc />
+    public async Task<Model_Dao_Result<Dictionary<string, int>>> GetReceivedLabelCountsAsync(
+        DateTime startDate,
+        DateTime endDate
+    )
+    {
+        var (start, end) = NormalizeReceiptDateRange(startDate, endDate);
+        return await _receiptsDao.GetReceivedLabelCountsAsync(start, end);
+    }
+
     /// <summary>
     /// Receiving label counts (skids / packages) per part for the receipt window. A failed lookup
     /// returns <c>null</c> so the sheet still prints and every row reports <c>n/a</c>.
     /// </summary>
-    private async Task<Dictionary<string, int>?> GetReceivedLabelCountsAsync(
+    private async Task<Dictionary<string, int>?> TryGetReceivedLabelCountsAsync(
         DateTime start,
         DateTime end
     )
     {
-        var result = await _receiptsDao.GetReceivedLabelCountsAsync(start, end);
+        var result = await GetReceivedLabelCountsAsync(start, end);
         if (!result.IsSuccess || result.Data is null)
         {
             _logger.LogWarning(
