@@ -70,7 +70,8 @@ public static class Helper_DunnageLabelContent
         string.IsNullOrWhiteSpace(load.TypeName) ? load.DunnageType ?? string.Empty : load.TypeName;
 
     /// <summary>
-    /// The declared fields with their values, or the slots that hold a value when the type declares none.
+    /// The declared fields with their values, or only the slots that hold a value when the type declares
+    /// none. A type without custom fields must not invent empty UDC1..UDC10 lines on the printed tag.
     /// </summary>
     private static IReadOnlyList<Model_DunnageUdc> ReadUdcs(Model_DunnageLoad load)
     {
@@ -98,6 +99,7 @@ public static class Helper_DunnageLabelContent
                 "UDC" + slot.ToString(CultureInfo.InvariantCulture),
                 load.GetUdcValue(slot) ?? string.Empty
             ))
+            .Where(udc => !string.IsNullOrWhiteSpace(udc.Value))
             .ToList();
     }
 }

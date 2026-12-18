@@ -63,6 +63,63 @@ public sealed class Service_LabelPrintingTests
     }
 
     [Fact]
+    public async Task PreviewDunnageMiniLabelsAsync_ShouldUseTheRaffleLayout_WhenATagIsRaffle()
+    {
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Cancelled });
+        var harness = LabelPrintingHarness.Create(
+            new Model_PrintSetup { PrinterName = "Mini Printer" },
+            launcher: launcher
+        );
+        var raffle = new Model_DunnageLabelContent
+        {
+            PartId = "TEST-RAFFLE-ITEM",
+            DunnageTypeName = "Raffle",
+            Quantity = 1m,
+            QuantityTypeName = "Pieces",
+            PoNumber = "PO-073769",
+            CreatedAt = new DateTime(2026, 12, 18, 10, 41, 12),
+            EmployeeNumber = 6229,
+        };
+
+        await harness.Service.PreviewDunnageMiniLabelsAsync(
+            (Model_DunnageLabelContent[])[raffle],
+            IntPtr.Zero
+        );
+
+        seen.Should().ContainSingle();
+        seen[0].Document.Pages.Should().ContainSingle();
+        seen[0].Document.Pages![0].Name.Should().Be("MTM Raffle Label");
+    }
+
+    [Fact]
+    public void RenderMessageLabel_ShouldDrawTheSixByFourPreview_WhenContentIsGiven()
+    {
+        var harness = LabelPrintingHarness.Create(new Model_PrintSetup());
+        var content = new Model_MessageLabelContent(
+            "TEST-MESSAGE",
+            string.Empty,
+            "PO Number",
+            "PO-073464",
+            "TEST-VENDOR",
+            false,
+            string.Empty,
+            1,
+            1
+        );
+
+        using var bitmap = harness.Service.RenderMessageLabel(content, 100f);
+
+        bitmap.Width.Should().Be(600);
+        bitmap.Height.Should().Be(400);
+        CountDarkPixels(bitmap).Should().BeGreaterThan(400);
+    }
+
+    [Fact]
     public async Task PrintReceivingLabelsAsync_ShouldApplyTheWholeSavedSetup_WhenTheJobIsSent()
     {
         var harness = LabelPrintingHarness.Create(

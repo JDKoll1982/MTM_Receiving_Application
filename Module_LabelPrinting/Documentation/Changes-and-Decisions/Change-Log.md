@@ -2,6 +2,29 @@
 
 Last Updated: 2026-12-18
 
+## 2026-12-18 - Message Label preview, bottom-line choices and PO vendor
+
+- **Live preview in the Message Label modal.** The dialog now shows a rendered preview of the tag, updating as the message, bottom line, quantity and box count change, using the same preview card style as the location label pages.
+- **Bottom label is now a choice.** The bottom line selector is a ComboBox between `Attention` and `PO Number`. Attention prints `Attention: {text}`. PO Number validates the entered PO against Infor Visual before printing, prints `PO Number: {PO}` and adds `Vendor: {vendor}` on the label when the PO exists; a missing or invalid PO blocks printing with a message.
+- **Clearer tag header.** The header caption changed from `MESSAGE` to `MATERIAL TAG`.
+- Files: `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_MessageLabelDialog.cs`, `Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_MessageLabel.xaml(.cs)`, `Module_LabelPrinting/Labels/Message/Label_MessageTemplate.cs`, `Module_LabelPrinting/Models/Model_MessageLabelContent.cs`, `Module_LabelPrinting/Models/Model_PrintLabels_MessageLabelInput.cs`, `Module_LabelPrinting/Helpers/Helper_PrintLabelsDocumentInputs.cs`, `Module_LabelPrinting/Contracts/IService_LabelPrinting.cs`, `Module_LabelPrinting/Services/Service_LabelPrinting.cs`, `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs`.
+- Tests: `LabelMessageTemplateTests`, `Helper_PrintLabelsDocumentInputsTests`, `ViewModel_LabelPrinting_DocumentDialogsTests`, `Service_LabelPrintingTests`.
+
+## 2026-12-18 - MTM Raffle Label for raffle dunnage loads
+
+- **Raffle loads print a dedicated 6 x 4 label.** When a non-inventoried load's dunnage type is `Raffle`, `PreviewDunnageMiniLabelsAsync` routes it to `Label_RaffleTemplate` instead of the miniature dunnage tag, so it keeps printing from the Non-Inventoried Mini Dunnage workflow and uses the same `mini-labels` printer setup (including mixed runs with other dunnage loads).
+- **Raffle tag contents.** The tag shows the MTM logo, a bold `RAFFLE PRIZE` header, the item, quantity, PO number, who received it, the date/time, and a `RAFFLE PRIZE - NO INVENTORY REQUIRED` footer. It no longer prints the dunnage UDC lines. The gift box graphic is `Assets/RaffleGift.png` (Apache-2.0 Android Emoji wrapped gift, Copyright © 2012 Google; license notice in `Assets/RaffleGift.LICENSE.txt`).
+- **Empty synthetic UDC slots no longer print.** `Helper_DunnageLabelContent.ReadUdcs` now emits only the slots that hold a value when a dunnage type declares no custom fields, so a type without fields cannot print blank `UDC1:` lines.
+- Files: `Module_LabelPrinting/Labels/Raffle/Label_RaffleTemplate.cs`, `Module_LabelPrinting/Services/Service_LabelPrinting.cs`, `Module_LabelPrinting/Services/Helper_LabelPurchaseOrderLine.cs`, `Module_Dunnage/Helpers/Helper_DunnageLabelContent.cs`, `Assets/RaffleGift.png`, `Assets/RaffleGift.LICENSE.txt`, `MTM_Receiving_Application.csproj`.
+- Tests: `LabelRaffleTemplateTests`, `Service_LabelPrintingTests`, `Helper_DunnageLabelContentTests`.
+
+## 2026-12-18 - MTM Message Label added to Print Labels
+
+- **New MTM Message Label.** Redesigned from the LABELVIEW `Misc - 6 x 9 Message ver. 1.0` label with the MTM logo header, bold Arial message type and a footer inside safe margins. It reproduces the label's behavior: one large message line, two half-height lines, or a `CO-`/`WO-` Line 1 that prints `CO Number` / `Work Order Number` above the full number; the optional bottom-left box-count line `{BoxName}: {n} of {total}` and bottom-right `{BottomLabel}: {Attention}` line; and How Many labels numbered from 1. It prints on the shared `mini-labels` print type.
+- **Message Label modal.** The Utilities panel on Print Labels has a new Message Label button that opens a modal for Line 1, optional Line 2, bottom label (default `Attention`), attention text, How Many, and the Box Count checkbox with box name. Validation requires a message line, a box name when box count is on, and a count from 1 to 50.
+- Files: `Module_LabelPrinting/Labels/Message/Label_MessageTemplate.cs`, `Models/Model_MessageLabelContent.cs`, `Models/Model_PrintLabels_MessageLabelInput.cs`, `Dialogs/Dialog_LabelPrinting_MessageLabel.xaml(.cs)`, `ViewModels/ViewModel_LabelPrinting_MessageLabelDialog.cs`, `Contracts/IService_LabelPrinting.cs`, `Services/Service_LabelPrinting.cs`, `Helpers/Helper_PrintLabelsCatalog.cs`, `Helpers/Helper_PrintLabelsDocumentInputs.cs`, `ViewModels/ViewModel_LabelPrinting_OtherLabels.cs`, `Module_Shared/Settings/LabelCatalog.cs`, `MainWindow.Search.cs`.
+- Tests: `LabelMessageTemplateTests`, `LabelCatalogTests`, `Helper_PrintLabelsCatalogTests`, `Helper_PrintLabelsDocumentInputsTests`, `ViewModel_LabelPrinting_DocumentDialogsTests`.
+
 ## 2026-12-18 - Print Labels page trimmed to five panels
 
 - **Receiving Labels, Non-Inventoried Labels, and Volvo Labels panels removed from the Print Labels page.** The page now lists Location Labels, Saved & Reprint, Reporting, Analysis, and Utilities. The label buttons from the removed panels stay available from their own Receiving, Non-Inventoried, and Volvo workflow pages and shell print menus.

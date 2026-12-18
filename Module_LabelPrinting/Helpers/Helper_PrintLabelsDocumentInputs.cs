@@ -1,4 +1,5 @@
 using System;
+using MTM_Receiving_Application.Module_Dunnage.Helpers;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Helpers;
@@ -8,6 +9,15 @@ namespace MTM_Receiving_Application.Module_LabelPrinting.Helpers;
 /// </summary>
 public static class Helper_PrintLabelsDocumentInputs
 {
+    /// <summary>The most message labels one print run can build.</summary>
+    public const int MaximumMessageLabelCount = 50;
+
+    /// <summary>The message label's free-text attention bottom line.</summary>
+    public const string MessageBottomLabelAttention = "Attention";
+
+    /// <summary>The message label's validated PO-number bottom line.</summary>
+    public const string MessageBottomLabelPurchaseOrder = "PO Number";
+
     /// <summary>Validates the End of Day Report modal inputs.</summary>
     /// <param name="input">The modal inputs.</param>
     /// <returns>The reason printing is blocked, or null when valid.</returns>
@@ -200,6 +210,62 @@ public static class Helper_PrintLabelsDocumentInputs
         if (input.SelectedPartIds is null || input.SelectedPartIds.Count == 0)
         {
             return "Tick at least one part to build the book.";
+        }
+
+        return null;
+    }
+
+    /// <summary>Validates the Message Label modal inputs.</summary>
+    /// <param name="input">The modal inputs.</param>
+    /// <returns>The reason printing is blocked, or null when valid.</returns>
+    public static string? ValidateMessageLabel(Model_PrintLabels_MessageLabelInput input)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (string.IsNullOrWhiteSpace(input.Line1) && string.IsNullOrWhiteSpace(input.Line2))
+        {
+            return "Enter a message on Line 1 or Line 2 before printing.";
+        }
+
+        if (input.LabelCount < 1 || input.LabelCount > MaximumMessageLabelCount)
+        {
+            return $"Choose how many labels to print from 1 to {MaximumMessageLabelCount}.";
+        }
+
+        if (input.IsBoxCounted && string.IsNullOrWhiteSpace(input.BoxName))
+        {
+            return "Enter a box name when the box count is on.";
+        }
+
+        var bottomLabel = input.BottomLabel?.Trim() ?? string.Empty;
+        var isAttention = string.Equals(
+            bottomLabel,
+            MessageBottomLabelAttention,
+            StringComparison.OrdinalIgnoreCase
+        );
+        var isPurchaseOrder = string.Equals(
+            bottomLabel,
+            MessageBottomLabelPurchaseOrder,
+            StringComparison.OrdinalIgnoreCase
+        );
+
+        if (!isAttention && !isPurchaseOrder)
+        {
+            return "Choose Attention or PO Number as the bottom label.";
+        }
+
+        if (isPurchaseOrder)
+        {
+            if (string.IsNullOrWhiteSpace(input.BottomText))
+            {
+                return "Enter a PO number when PO Number is selected.";
+            }
+
+            var normalized = Helper_DunnagePoNumber.FormatForEntry(input.BottomText);
+            if (!Helper_DunnagePoNumber.IsValidLookupInput(normalized))
+            {
+                return "Enter a valid PO number such as PO-073464.";
+            }
         }
 
         return null;

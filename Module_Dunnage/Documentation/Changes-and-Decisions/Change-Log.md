@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-17
+- Last Updated: 2026-12-18
 - Quick TOC:
   - Line 17-21: ## 2026-12-16 - Saved-label picker groups dunnage rows by receiving sequence
   - Line 23-33: ## 2026-12-15 - Clear Label Data previews the dunnage rows it will archive
@@ -16,6 +16,13 @@
 -->
 
 # Change Log
+
+## 2026-12-18 - Raffle loads print the MTM Raffle Label
+
+- **Raffle items keep printing from the Non-Inventoried workflow.** When a saved load's dunnage type is `Raffle`, the mini dunnage print now routes that load to `Label_RaffleTemplate`, which shows the item, quantity, PO number, received-by, and date on a dedicated 6 x 4 Raffle Prize tag with the MTM logo and a gift box graphic. Mixed runs of raffle and non-raffle loads print side by side on the same `mini-labels` setup.
+- **Blank synthetic UDC lines are gone.** A dunnage type that declares no custom fields now returns only the populated slots from `Helper_DunnageLabelContent`, so labels no longer print blank `UDC1:` through `UDC4:` lines. This matches the LABELVIEW label logic, where an undeclared UDC name is empty and suppressed.
+- Files: `Helpers/Helper_DunnageLabelContent.cs`, `Module_LabelPrinting/Labels/Raffle/Label_RaffleTemplate.cs`, `Module_LabelPrinting/Services/Service_LabelPrinting.cs`, `Assets/RaffleGift.png`, `Assets/RaffleGift.LICENSE.txt`.
+- Tests: `Helper_DunnageLabelContentTests`, `LabelRaffleTemplateTests`, `Service_LabelPrintingTests`.
 
 ## 2026-12-17 - Mini Part Labels print four cut labels per 6 x 4 sheet
 

@@ -40,7 +40,7 @@ public sealed class Helper_DunnageLabelContentTests
     }
 
     [Fact]
-    public void Build_ShouldNameTheSlots_WhenTheTypeDeclaresNoFields()
+    public void Build_ShouldNameThePopulatedSlots_WhenTheTypeDeclaresNoFields()
     {
         var load = Load();
         load.UdcFields = null;
@@ -48,8 +48,23 @@ public sealed class Helper_DunnageLabelContentTests
 
         var content = Helper_DunnageLabelContent.Build(load, 1, 1);
 
-        content.Udcs.Should().HaveCount(10);
-        content.Udcs.Should().Contain(udc => udc.Name == "UDC3" && udc.Value == "TEST-VALUE");
+        content.Udcs.Should().ContainSingle();
+        content.Udcs[0].Slot.Should().Be(3);
+        content.Udcs[0].Name.Should().Be("UDC3");
+        content.Udcs[0].Value.Should().Be("TEST-VALUE");
+    }
+
+    [Fact]
+    public void Build_ShouldOmitBlankSlots_WhenTheTypeDeclaresNoFields()
+    {
+        var load = Load();
+        load.UdcFields = null;
+
+        var content = Helper_DunnageLabelContent.Build(load, 1, 1);
+
+        content.Udcs.Should().BeEmpty(
+            "a type with no custom fields must not print empty UDC1..UDC10 lines"
+        );
     }
 
     [Fact]

@@ -144,6 +144,9 @@
     <None Include="Assets\DunnageBookNoImage.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <Content Include="Assets\RaffleGift.LICENSE.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <!-- Exclude .github folder from PRI generation -->
   <ItemGroup>

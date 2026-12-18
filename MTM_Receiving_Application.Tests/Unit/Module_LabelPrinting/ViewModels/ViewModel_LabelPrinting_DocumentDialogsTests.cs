@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using FluentAssertions;
+using Moq;
+using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_LabelPrinting.ViewModels;
@@ -162,6 +167,107 @@ public sealed class ViewModel_LabelPrinting_DocumentDialogsTests
 
         viewModel.VisibleEntries.Should().HaveCount(1);
         viewModel.VisibleEntries[0].PartId.Should().Be("TEST-PART-B");
+    }
+
+    [Fact]
+    public void MessageLabelDialog_ShouldBuildNumberedLabels_WhenHowManyIsSet()
+    {
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog
+        {
+            Line1 = "TEST-MESSAGE",
+            HowManyValue = 3,
+            IsBoxCounted = true,
+            BoxName = "TEST-BOX",
+        };
+
+        var labels = viewModel.BuildLabels();
+
+        labels.Should().HaveCount(3);
+        labels.Select(label => label.LabelNumber).Should().Equal(1, 2, 3);
+        labels.Should().OnlyContain(label => label.TotalLabels == 3);
+        labels.Should().OnlyContain(label => label.BoxName == "TEST-BOX");
+    }
+
+    [Fact]
+    public void MessageLabelDialog_ShouldValidateAndExposeMessage_WhenBoxCountNameIsMissing()
+    {
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog
+        {
+            Line1 = "TEST-MESSAGE",
+            IsBoxCounted = true,
+            BoxName = string.Empty,
+        };
+
+        viewModel.Validate().Should().BeFalse();
+        viewModel.HasValidationMessage.Should().BeTrue();
+        viewModel.ValidationMessage.Should().Contain("box name");
+    }
+
+    [Fact]
+    public void MessageLabelDialog_ShouldSwapTheValueHeader_WhenPurchaseOrderBottomIsSelected()
+    {
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog
+        {
+            BottomLabel = "PO Number",
+        };
+
+        viewModel.IsPurchaseOrderBottom.Should().BeTrue();
+        viewModel.ValueHeader.Should().Be("PO Number");
+        viewModel.ValuePlaceholder.Should().Contain("PO-");
+        viewModel.BottomLabelOptions.Should().Equal("Attention", "PO Number");
+    }
+
+    [Fact]
+    public async Task MessageLabelDialog_ShouldValidatePoAndLoadVendor_WhenPurchaseOrderExists()
+    {
+        var inforVisual = new Mock<IService_InforVisual>();
+        inforVisual
+            .Setup(service => service.GetPOWithPartsAsync("PO-073464"))
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success<Model_InforVisualPO?>(
+                    new Model_InforVisualPO { PONumber = "PO-073464", Vendor = "TEST-VENDOR" }
+                )
+            );
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog(
+            inforVisual: inforVisual.Object
+        )
+        {
+            Line1 = "TEST-CO-123",
+            BottomLabel = "PO Number",
+            BottomText = "073464",
+        };
+
+        var valid = await viewModel.ValidateAsync();
+
+        valid.Should().BeTrue();
+        viewModel.VendorName.Should().Be("TEST-VENDOR");
+        viewModel.PurchaseOrderError.Should().BeEmpty();
+        viewModel.BuildLabels()[0].VendorName.Should().Be("TEST-VENDOR");
+        viewModel.BuildPreviewContent().VendorName.Should().Be("TEST-VENDOR");
+    }
+
+    [Fact]
+    public async Task MessageLabelDialog_ShouldRejectPo_WhenPurchaseOrderIsNotFound()
+    {
+        var inforVisual = new Mock<IService_InforVisual>();
+        inforVisual
+            .Setup(service => service.GetPOWithPartsAsync("PO-073464"))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success<Model_InforVisualPO?>(null));
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog(
+            inforVisual: inforVisual.Object
+        )
+        {
+            Line1 = "TEST-CO-123",
+            BottomLabel = "PO Number",
+            BottomText = "PO-073464",
+        };
+
+        var valid = await viewModel.ValidateAsync();
+
+        valid.Should().BeFalse();
+        viewModel.PurchaseOrderError.Should().Contain("not found");
+        viewModel.ValidationMessage.Should().Contain("not found");
+        viewModel.VendorName.Should().BeEmpty();
     }
 
     private static List<Model_Tool_DunnageBook_TypeGroup> CreateBookGroups()

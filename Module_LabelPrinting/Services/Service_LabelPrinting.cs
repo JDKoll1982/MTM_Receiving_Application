@@ -13,8 +13,10 @@ using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.HomeLocation;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Message;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.MiniPart;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.RackLabel;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Raffle;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Volvo;
@@ -89,6 +91,19 @@ public class Service_LabelPrinting : IService_LabelPrinting
     /// document and setup rather than rebuilding it from a queue (FR-057, FR-058).
     /// </summary>
     private Model_PrintPreviewRequest? _retainedPreview;
+
+    /// <inheritdoc />
+    public Task<Model_PrintJobResult> PreviewMessageLabelsAsync(
+        IReadOnlyList<Model_MessageLabelContent> labels,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    ) =>
+        PreviewAsync(
+            BuildMessageLayouts(labels),
+            Label_MessageTemplate.LabelKey,
+            ownerHandle,
+            cancellationToken
+        );
 
     /// <inheritdoc />
     public Task<Model_PrintJobResult> PreviewLotCodeCardSheetsAsync(
@@ -199,13 +214,20 @@ public class Service_LabelPrinting : IService_LabelPrinting
         IReadOnlyList<Model_DunnageLabelContent> tags,
         IntPtr ownerHandle,
         CancellationToken cancellationToken = default
-    ) =>
-        PreviewAsync(
+    )
+    {
+        var raffleOnly =
+            tags is { Count: > 0 }
+            && tags.All(tag => Label_RaffleTemplate.IsRaffle(tag));
+
+        return PreviewAsync(
             BuildDunnageMiniLayouts(tags),
             Label_DunnageMiniTemplate.LabelKey,
             ownerHandle,
-            cancellationToken
+            cancellationToken,
+            documentTitle: raffleOnly ? Label_RaffleTemplate.LabelName : null
         );
+    }
 
     /// <inheritdoc />
     public Task<Model_PrintJobResult> PreviewVolvoLabelsAsync(
@@ -263,6 +285,13 @@ public class Service_LabelPrinting : IService_LabelPrinting
         IReadOnlyList<Model_ReceivingLabelContent> tags
     ) => tags is null ? [] : tags.Select(tag => Label_ReceivingTemplate.Create(tag)).ToList();
 
+    private static IReadOnlyList<Model_LabelLayout> BuildMessageLayouts(
+        IReadOnlyList<Model_MessageLabelContent> labels
+    ) =>
+        labels is null
+            ? []
+            : labels.Select(label => Label_MessageTemplate.Create(label)).ToList();
+
     private static IReadOnlyList<Model_LabelLayout> BuildLotCodeCardLayouts(
         IReadOnlyList<Model_LotCodeCardContent> sheets
     ) =>
@@ -290,7 +319,13 @@ public class Service_LabelPrinting : IService_LabelPrinting
     ) =>
         tags is null
             ? []
-            : tags.Select(tag => Label_DunnageMiniTemplate.Create(tag)).ToList();
+            : tags
+                .Select(tag =>
+                    Label_RaffleTemplate.IsRaffle(tag)
+                        ? Label_RaffleTemplate.Create(tag)
+                        : Label_DunnageMiniTemplate.Create(tag)
+                )
+                .ToList();
 
     private static IReadOnlyList<Model_LabelLayout> BuildVolvoLayouts(
         IReadOnlyList<Model_VolvoLabelContent> tags
@@ -541,6 +576,17 @@ public class Service_LabelPrinting : IService_LabelPrinting
     {
         return Helper_LabelPageRenderer.Render(
             Label_DieLocationTemplate.Create(content),
+            Math.Clamp(dotsPerInch, 72f, 600f)
+        );
+    }
+
+    /// <inheritdoc />
+    public Bitmap RenderMessageLabel(Model_MessageLabelContent content, float dotsPerInch = 150f)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        return Helper_LabelPageRenderer.Render(
+            Label_MessageTemplate.Create(content),
             Math.Clamp(dotsPerInch, 72f, 600f)
         );
     }

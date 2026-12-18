@@ -271,4 +271,108 @@ public sealed class Helper_PrintLabelsDocumentInputsTests
 
         result.Should().Contain("at least one part");
     }
+
+    [Fact]
+    public void ValidateMessageLabel_ShouldRejectNoMessage_WhenBothLinesAreBlank()
+    {
+        var input = new Model_PrintLabels_MessageLabelInput(
+            "   ",
+            string.Empty,
+            "Attention",
+            string.Empty,
+            1,
+            false,
+            string.Empty
+        );
+
+        var result = Helper_PrintLabelsDocumentInputs.ValidateMessageLabel(input);
+
+        result.Should().Contain("Line 1 or Line 2");
+    }
+
+    [Fact]
+    public void ValidateMessageLabel_ShouldRejectMissingBoxName_WhenBoxCountIsOn()
+    {
+        var input = new Model_PrintLabels_MessageLabelInput(
+            "TEST-MESSAGE",
+            string.Empty,
+            "Attention",
+            string.Empty,
+            1,
+            true,
+            "  "
+        );
+
+        var result = Helper_PrintLabelsDocumentInputs.ValidateMessageLabel(input);
+
+        result.Should().Contain("box name");
+    }
+
+    [Fact]
+    public void ValidateMessageLabel_ShouldRejectOutOfRangeCount_WhenCountIsAboveMaximum()
+    {
+        var input = new Model_PrintLabels_MessageLabelInput(
+            "TEST-MESSAGE",
+            string.Empty,
+            "Attention",
+            string.Empty,
+            Helper_PrintLabelsDocumentInputs.MaximumMessageLabelCount + 1,
+            false,
+            string.Empty
+        );
+
+        var result = Helper_PrintLabelsDocumentInputs.ValidateMessageLabel(input);
+
+        result.Should().Contain("1 to");
+    }
+
+    [Fact]
+    public void ValidateMessageLabel_ShouldReturnNull_WhenMessageAndBoxNameAreValid()
+    {
+        var input = new Model_PrintLabels_MessageLabelInput(
+            "TEST-MESSAGE",
+            "TEST-LINE-2",
+            "Attention",
+            "TEST-ATTENTION",
+            3,
+            true,
+            "TEST-BOX"
+        );
+
+        Helper_PrintLabelsDocumentInputs.ValidateMessageLabel(input).Should().BeNull();
+    }
+
+    [Fact]
+    public void ValidateMessageLabel_ShouldRejectInvalidPoNumber_WhenPurchaseOrderIsSelected()
+    {
+        var input = new Model_PrintLabels_MessageLabelInput(
+            "TEST-MESSAGE",
+            string.Empty,
+            "PO Number",
+            "TEST-BAD",
+            1,
+            false,
+            string.Empty
+        );
+
+        var result = Helper_PrintLabelsDocumentInputs.ValidateMessageLabel(input);
+
+        result.Should().Contain("valid PO number");
+    }
+
+    [Fact]
+    public void ValidateMessageLabel_ShouldReturnNull_WhenPurchaseOrderIsValid()
+    {
+        var input = new Model_PrintLabels_MessageLabelInput(
+            "TEST-MESSAGE",
+            string.Empty,
+            "PO Number",
+            "073464",
+            1,
+            false,
+            string.Empty
+        );
+
+        Helper_PrintLabelsDocumentInputs.ValidateMessageLabel(input).Should().BeNull();
+    }
 }

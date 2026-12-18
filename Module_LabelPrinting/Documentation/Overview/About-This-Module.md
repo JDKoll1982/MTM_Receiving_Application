@@ -23,6 +23,8 @@ another:
 | `Labels\RackLabel` | MTM Rack Label Ver. 1.1 (6 x 4 landscape) | Printing from the Print Labels page |
 | `Labels\HomeLocation` | MTM Home Location Label (6 x 4 landscape) | Printing from the Print Labels page |
 | `Labels\DieLocation` | MTM Die Location Label (6 x 4 landscape, single-die and multi-die layouts) | Printing from the Home Location Label page's Die Location tab |
+| `Labels\Message` | MTM Message Label (6 x 4 landscape, redesigned from Misc - 6 x 9 Message ver. 1.0) | Printing from the Print Labels page's Utilities panel |
+| `Labels\Raffle` | MTM Raffle Label (6 x 4 landscape, for dunnage loads whose type is Raffle) | Printing from the Non-Inventoried workflow's Mini Dunnage print |
 
 The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), bar-code encoders
 (`Helper_Code128` and `Helper_Code39`), one print screen (`Helper_PrintPreview` with
@@ -54,7 +56,22 @@ rack range and add every match to the list. The same page's Die Location tab wor
 names its die (`FGT#`), the die row's `USER_2` field is its location, and entries sharing a die location
 are grouped onto one 6 x 4 label of up to four dies (single-die layout for one die, multi-die grid for
 two to four). All three labels share the `mini-labels` print type with the other 6 x 4 inch labels, so
-they use the same configured printer and print setup.
+they use the same configured printer and print setup. The Utilities panel's Message Label
+button opens a modal for Line 1, an optional Line 2, a bottom label choice (Attention or
+PO Number) with its value, How Many, and a Box Count checkbox with a box name, plus a live
+label preview like the location label pages. Line 1 containing `CO-` or `WO-` prints
+`CO Number` or `Work Order Number` as its caption with the full number on Line 2; a single
+line prints at full height. The tag header reads `MATERIAL TAG`. The box-count line prints
+`{BoxName}: {n} of {total}` on each label. An Attention bottom line prints
+`Attention: {text}`; a PO Number bottom line validates the PO against Infor Visual, prints
+`PO Number: {PO}`, and adds `Vendor: {vendor}` when the PO exists.
+
+A dunnage load whose type is `Raffle` prints the MTM Raffle Label instead of the miniature dunnage
+tag, through the same Non-Inventoried Mini Dunnage workflow and `mini-labels` printer setup. The
+raffle tag shows the item, quantity, PO number, who received it, the date and a footer stating no
+inventory is required; it does not print the dunnage UDC lines. Its gift box graphic is
+`Assets\RaffleGift.png`, the Apache-2.0 Android Emoji wrapped-gift image (Copyright © 2012 Google,
+see `Assets\RaffleGift.LICENSE.txt`).
 
 ## How a label is printed
 

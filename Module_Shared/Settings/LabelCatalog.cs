@@ -56,6 +56,9 @@ public static class LabelCatalog
     /// <summary>The die location label reached from the Print Labels page's Home Location Label page.</summary>
     public const string DieLocationLabelKey = "DieLocation";
 
+    /// <summary>The message label reached from the Print Labels page's Utilities panel.</summary>
+    public const string MessageLabelKey = "Message";
+
     /// <summary>Every label the application can print.</summary>
     public static IReadOnlyList<Model_LabelDefinition> All { get; } =
         new List<Model_LabelDefinition>
@@ -223,6 +226,21 @@ public static class LabelCatalog
                     "The label carries no barcodes, as the operator asked.",
                     "The part-to-die mapping is Infor Visual PART.USER_1 joined to the die's PART row (TOOL_OR_FIXTURE = 'Y'); the die location is the die row's USER_2 field.",
                     "One die prints on the single-die layout; two to four dies sharing a location print on the multi-die grid, splitting onto additional labels when a location holds more than four entries.",
+                    "It prints on the shared mini-labels print type so it uses the same 6 x 4 inch label printer as the other 6 x 4 inch labels.",
+                ],
+            },
+            new()
+            {
+                LabelKey = MessageLabelKey,
+                LabelName = "MTM Message Label",
+                PrintTypeKey = PrintTypeCatalog.MiniLabelsKey,
+                TemplateRevision = "1.0",
+                IsNativeReady = true,
+                OffersLabelViewFallback = false,
+                VerificationFixture = "LabelMessageTemplateTests",
+                Assumptions =
+                (string[])[
+                    "Redesigned from the LABELVIEW 6 x 9 Message label with the MTM logo header, bold message type and a footer inside the printable area; the header reads MATERIAL TAG, the CO-/WO- caption detection matches the source, and the bottom line is either Attention or a validated PO Number with its vendor name.",
                     "It prints on the shared mini-labels print type so it uses the same 6 x 4 inch label printer as the other 6 x 4 inch labels.",
                 ],
             },

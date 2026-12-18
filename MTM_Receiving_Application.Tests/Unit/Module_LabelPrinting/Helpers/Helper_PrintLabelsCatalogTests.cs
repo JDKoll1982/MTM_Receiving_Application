@@ -50,9 +50,10 @@ public sealed class Helper_PrintLabelsCatalogTests
                     "Stock & Supply Transaction Sheet",
                     "Heat / Lot Management Report",
                     "Non-Inventoried Book",
+                    "Message Label",
                 ]
             );
-        allItems.Should().HaveCount(13);
+        allItems.Should().HaveCount(14);
     }
 
     [Fact]

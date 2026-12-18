@@ -346,7 +346,10 @@ public sealed partial class MainWindow
                 "home location",
                 "home location label",
                 "die location",
-                "die location label"
+                "die location label",
+                "message label",
+                "message labels",
+                "6 x 9 message"
             ),
             CreateFrameDestination(
                 "ScannerMainPage",

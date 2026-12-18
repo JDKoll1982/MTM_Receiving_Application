@@ -101,6 +101,7 @@ public sealed class Helper_PrintLabelsGateTests
     [InlineData("rack-label")]
     [InlineData("end-of-day-report")]
     [InlineData("non-inventoried-book")]
+    [InlineData("message-label")]
     public void ResolveDisabledReason_ShouldEnableAlwaysOnItems_WhenGateFactsAreFalse(
         string itemKey
     )

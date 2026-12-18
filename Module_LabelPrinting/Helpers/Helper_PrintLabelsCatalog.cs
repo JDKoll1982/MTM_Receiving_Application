@@ -82,6 +82,9 @@ public static class Helper_PrintLabelsCatalog
     /// <summary>Button key: the Non-Inventoried Book modal.</summary>
     public const string NonInventoriedBookKey = "non-inventoried-book";
 
+    /// <summary>Button key: the Message Label modal.</summary>
+    public const string MessageLabelKey = "message-label";
+
     /// <summary>Creates the five panels with fresh item instances for one page load.</summary>
     /// <returns>The panels in display order.</returns>
     public static IReadOnlyList<Model_PrintLabelsPanel> CreatePanels() =>
@@ -147,6 +150,11 @@ public static class Helper_PrintLabelsCatalog
             ),
             Panel(
                 "Utilities",
+                new Model_PrintLabelsItem(
+                    MessageLabelKey,
+                    "Message Label",
+                    "Print custom message labels with optional CO / WO caption, box count, and attention line."
+                ),
                 new Model_PrintLabelsItem(
                     HeatLotReportKey,
                     "Heat / Lot Management Report",

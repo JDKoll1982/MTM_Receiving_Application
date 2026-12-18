@@ -316,6 +316,10 @@ public partial class ViewModel_LabelPrinting_OtherLabels
                     await ShowNonInventoriedBookDialogAsync();
                     break;
 
+                case Helper_PrintLabelsCatalog.MessageLabelKey:
+                    await ShowMessageLabelDialogAsync();
+                    break;
+
                 default:
                     _logger.LogWarning($"Unknown Print Labels item '{key}'.");
                     break;
@@ -394,6 +398,7 @@ public partial class ViewModel_LabelPrinting_OtherLabels
         if (_labelPrinting is null)
         {
             unavailable.Add(Helper_PrintLabelsCatalog.BlankLabelsKey);
+            unavailable.Add(Helper_PrintLabelsCatalog.MessageLabelKey);
         }
 
         if (_lotCodeCardsWindowFactory is null)
@@ -1385,6 +1390,45 @@ public partial class ViewModel_LabelPrinting_OtherLabels
 
         var result = await _printDocuments.PreviewNonInventoriedBookAsync(
             dialogViewModel.BuildInput(),
+            GetOwnerHandle()
+        );
+        ShowPrintResult(result);
+    }
+
+    private async Task ShowMessageLabelDialogAsync()
+    {
+        if (_labelPrinting is null)
+        {
+            ShowStatus(
+                "The application label printer is not available. Print the message label through LabelView instead.",
+                InfoBarSeverity.Warning
+            );
+            return;
+        }
+
+        var xamlRoot = TryGetXamlRoot();
+        if (xamlRoot is null)
+        {
+            return;
+        }
+
+        var dialogViewModel = new ViewModel_LabelPrinting_MessageLabelDialog(
+            _labelPrinting,
+            _inforVisual,
+            _logger
+        );
+        var dialog = new Dialog_LabelPrinting_MessageLabel(dialogViewModel)
+        {
+            XamlRoot = xamlRoot,
+        };
+
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        var result = await _labelPrinting.PreviewMessageLabelsAsync(
+            dialogViewModel.BuildLabels(),
             GetOwnerHandle()
         );
         ShowPrintResult(result);

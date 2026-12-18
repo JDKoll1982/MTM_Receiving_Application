@@ -1,6 +1,21 @@
 # Daily Tasks
 
-Last Updated: 2026-12-17
+Last Updated: 2026-12-18
+
+## Print a raffle item
+
+1. In the Non-Inventoried Labels workflow, select the **Raffle** dunnage type and the raffle item.
+2. Print the mini dunnage label as usual. Raffle items automatically print the dedicated **Raffle Prize** label (item, quantity, PO number, received-by, date) instead of the normal mini dunnage tag.
+3. Raffle and non-raffle loads can be saved in the same run; each load prints its own layout on the same `mini-labels` printer setup.
+
+## Print a message label
+
+1. Open **Print Labels** and expand **Utilities**.
+2. Press **Message Label**. The modal shows a live preview of the tag on the right.
+3. Enter Line 1 (and Line 2 if wanted). A Line 1 containing `CO-` or `WO-` prints a CO Number or Work Order Number caption with the full number on Line 2.
+4. Choose the bottom label: **Attention** for a free-text note, or **PO Number** for a PO number. PO Number is checked against Infor Visual and the vendor appears on the label when found.
+5. Choose **How Many**, and tick **Print box count** with a box name to print `{BoxName}: 1 of N` and so on for each label.
+6. Press **Print** to open the print preview, then print from there.
 
 ## Print the receiving labels without LABELVIEW
 

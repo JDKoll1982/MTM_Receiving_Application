@@ -48,7 +48,8 @@ public sealed class LabelCatalogTests
                 "LotCodeCards",
                 "RackLabel",
                 "HomeLocation",
-                "DieLocation"
+                "DieLocation",
+                "Message"
             );
     }
 
@@ -82,6 +83,12 @@ public sealed class LabelCatalogTests
     public void PrintTypeFor_ShouldReturnTheMiniLabelsType_WhenTheDieLocationLabelIsRead()
     {
         LabelCatalog.PrintTypeFor("DieLocation").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
+    }
+
+    [Fact]
+    public void PrintTypeFor_ShouldReturnTheMiniLabelsType_WhenTheMessageLabelIsRead()
+    {
+        LabelCatalog.PrintTypeFor("Message").Key.Should().Be(PrintTypeCatalog.MiniLabelsKey);
     }
 
     [Fact]

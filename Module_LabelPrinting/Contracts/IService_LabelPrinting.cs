@@ -158,6 +158,20 @@ public interface IService_LabelPrinting
     );
 
     /// <summary>
+    /// Shows the message labels in the print preview and, if the operator confirms, prints them.
+    /// Each label carries the message lines, the optional box count and the optional attention line.
+    /// </summary>
+    /// <param name="labels">The labels to print, in print order.</param>
+    /// <param name="ownerHandle">The window the preview belongs to; <see cref="IntPtr.Zero"/> for none.</param>
+    /// <param name="cancellationToken">Abandons the preparation, and with it the job, when cancelled.</param>
+    /// <returns>The job's result; a refused or cancelled job sent nothing.</returns>
+    public Task<Model_PrintJobResult> PreviewMessageLabelsAsync(
+        IReadOnlyList<Model_MessageLabelContent> labels,
+        IntPtr ownerHandle,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
     /// Shows the cut-out lot code card sheets in the print preview and, if the operator confirms, prints
     /// them. Cards print on the normal label's own setup, so no second printer has to be configured.
     /// </summary>
@@ -236,6 +250,14 @@ public interface IService_LabelPrinting
     /// <param name="dotsPerInch">The resolution to render at.</param>
     /// <returns>The rendered label.</returns>
     public Bitmap RenderDieLocationLabel(Model_DieLocationLabel content, float dotsPerInch = 150f);
+
+    /// <summary>
+    /// Renders one message label to an image without printing it, for the dialog's live preview.
+    /// </summary>
+    /// <param name="content">The message label to render.</param>
+    /// <param name="dotsPerInch">The resolution to render at.</param>
+    /// <returns>The rendered label.</returns>
+    public Bitmap RenderMessageLabel(Model_MessageLabelContent content, float dotsPerInch = 150f);
 
     /// <summary>
     /// Repeats the job that was previewed last, from the snapshot the service kept, so <c>Print again</c>
