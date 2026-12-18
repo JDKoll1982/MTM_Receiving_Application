@@ -34,4 +34,16 @@ public class Service_Window : IService_Window
 
         return Task.FromResult(false);
     }
+
+    public Task<bool> NavigateToRouteTagAsync(string routeTag)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(routeTag);
+
+        if (App.MainWindow is MainWindow mainWindow)
+        {
+            return mainWindow.NavigateToRouteAsync(routeTag);
+        }
+
+        return Task.FromResult(false);
+    }
 }

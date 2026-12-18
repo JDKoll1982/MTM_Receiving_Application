@@ -47,13 +47,13 @@ public static class LabelCatalog
     /// </summary>
     public const string LotCodeCardsKey = "LotCodeCards";
 
-    /// <summary>The rack location label reached from the Other Labels hub.</summary>
+    /// <summary>The rack location label reached from the Print Labels page.</summary>
     public const string RackLabelKey = "RackLabel";
 
-    /// <summary>The home location label reached from the Other Labels hub.</summary>
+    /// <summary>The home location label reached from the Print Labels page.</summary>
     public const string HomeLocationLabelKey = "HomeLocation";
 
-    /// <summary>The die location label reached from the Other Labels hub's Home Location Label page.</summary>
+    /// <summary>The die location label reached from the Print Labels page's Home Location Label page.</summary>
     public const string DieLocationLabelKey = "DieLocation";
 
     /// <summary>Every label the application can print.</summary>

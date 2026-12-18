@@ -111,7 +111,7 @@ public sealed partial class MainWindow
         ),
         ["OtherLabelsPage"] = (
             typeof(Module_LabelPrinting.Views.View_LabelPrinting_OtherLabels),
-            "Other Labels"
+            "Print Labels"
         ),
         ["ReportingMainPage"] = (
             typeof(Module_Reporting.Views.View_Reporting_Main),
@@ -334,8 +334,10 @@ public sealed partial class MainWindow
             ),
             CreateFrameDestination(
                 "OtherLabelsPage",
-                "Other Labels",
-                "Hub of additional printable labels such as the MTM Rack Label, Home Location Label and Die Location Label",
+                "Print Labels",
+                "Directory of every printable label and document, grouped into collapsible panels",
+                "print labels",
+                "print label",
                 "other labels",
                 "labels",
                 "rack label",
@@ -1170,6 +1172,14 @@ public sealed partial class MainWindow
 
         TitleBarSearchBox.Hide();
     }
+
+    /// <summary>
+    /// Safe entry point for services that need the same route navigation as the navigation pane,
+    /// carrying the scanner allow-list check and the leave confirmation.
+    /// </summary>
+    /// <param name="routeTag">The navigation route tag.</param>
+    /// <returns>True when navigation succeeded.</returns>
+    public Task<bool> NavigateToRouteAsync(string routeTag) => NavigateToRouteTagAsync(routeTag);
 
     /// <summary>
     /// Opens a route, whether the navigation pane or the search box asked for it. Both paths
