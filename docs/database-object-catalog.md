@@ -1,6 +1,6 @@
 # Database Object Catalog
 
-Last Updated: 2026-12-11
+Last Updated: 2026-12-18
 
 Generated from `Database/Database_Deployment/Sql_Files` by `SqlObjectCatalogTools.ps1`.
 Every object listed here is deployed idempotently by `MTM_Database_Deployment`; no migration layer is required.
@@ -11,10 +11,10 @@ Every object listed here is deployed idempotently by `MTM_Database_Deployment`; 
 | --- | --- |
 | schema_file | 51 |
 | seed_file | 7 |
-| stored_procedure_file | 216 |
+| stored_procedure_file | 217 |
 | trigger_file | 1 |
 | view_file | 5 |
-| **Total** | **280** |
+| **Total** | **281** |
 
 ## Tables
 
@@ -185,8 +185,9 @@ Every object listed here is deployed idempotently by `MTM_Database_Deployment`; 
 | `sp_Receiving_LabelData_ClearToHistory` | `StoredProcedures/Receiving/sp_Receiving_LabelData_ClearToHistory.sql` | 7 | 2 | 2 |
 | `sp_Receiving_LabelData_Delete` | `StoredProcedures/Receiving/sp_Receiving_LabelData_Delete.sql` | 2 | 1 | 2 |
 | `sp_Receiving_LabelData_GetAll` | `StoredProcedures/Receiving/sp_Receiving_LabelData_GetAll.sql` | 0 | 0 | 1 |
-| `sp_Receiving_LabelData_Insert` | `StoredProcedures/Receiving/sp_Receiving_LabelData_Insert.sql` | 36 | 0 | 2 |
+| `sp_Receiving_LabelData_Insert` | `StoredProcedures/Receiving/sp_Receiving_LabelData_Insert.sql` | 35 | 0 | 0 |
 | `sp_Receiving_LabelData_InsertFromHistory` | `StoredProcedures/Receiving/sp_Receiving_LabelData_InsertFromHistory.sql` | 3 | 2 | 1 |
+| `sp_Receiving_LabelData_InsertWithTimestamp` | `StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql` | 36 | 0 | 2 |
 | `sp_Receiving_LabelData_SetMarking` | `StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql` | 3 | 2 | 1 |
 | `sp_Receiving_LabelData_Update` | `StoredProcedures/Receiving/sp_Receiving_LabelData_Update.sql` | 36 | 2 | 1 |
 | `sp_Receiving_Line_Insert` | `StoredProcedures/Receiving/sp_Receiving_Line_Insert.sql` | 12 | 0 | 1 |

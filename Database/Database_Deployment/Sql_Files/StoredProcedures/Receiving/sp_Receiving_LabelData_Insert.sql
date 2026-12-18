@@ -1,7 +1,7 @@
 -- Stored Procedure: sp_Receiving_LabelData_Insert
--- Description: Inserts one row into receiving_label_data (active print queue for LabelView2022)
+-- Description: Legacy 35-parameter insert kept for deployed/live builds that predate p_created_at.
 -- Lifecycle: Workflow Complete -> Queue Insert
--- p_created_at is supplied by the caller so every row of one save shares the same batch timestamp.
+-- Current builds call sp_Receiving_LabelData_InsertWithTimestamp with a caller-supplied created_at.
 
 DROP PROCEDURE IF EXISTS `sp_Receiving_LabelData_Insert`;
 
@@ -42,8 +42,7 @@ CREATE PROCEDURE `sp_Receiving_LabelData_Insert`(
     IN p_is_quality_hold_acknowledged TINYINT(1),
     IN p_quality_hold_restriction_type VARCHAR(255),
     IN p_part_skid_sequence INT,
-    IN p_part_skid_total INT,
-    IN p_created_at DATETIME
+    IN p_part_skid_total INT
 )
 BEGIN
     DECLARE v_old_foreign_key_checks INT DEFAULT @@FOREIGN_KEY_CHECKS;
@@ -84,8 +83,7 @@ BEGIN
         is_quality_hold_acknowledged,
         quality_hold_restriction_type,
         part_skid_sequence,
-        part_skid_total,
-        created_at
+        part_skid_total
     )
     VALUES
     (
@@ -123,8 +121,7 @@ BEGIN
         p_is_quality_hold_acknowledged,
         p_quality_hold_restriction_type,
         p_part_skid_sequence,
-        p_part_skid_total,
-        p_created_at
+        p_part_skid_total
     );
     SET FOREIGN_KEY_CHECKS = v_old_foreign_key_checks;
 END $$

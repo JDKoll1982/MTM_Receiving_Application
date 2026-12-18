@@ -233,7 +233,6 @@ VALUES
         }
 
         var loadId = Guid.NewGuid().ToString();
-        var createdAt = new DateTime(2037, 5, 1, 12, 34, 56);
         int labelDataRecordId = 0;
 
         try
@@ -247,6 +246,111 @@ VALUES
                 new MySqlParameter("p_weight_quantity", 8.5m),
                 new MySqlParameter("p_part_id", "TEST-LABEL-PART"),
                 new MySqlParameter("p_part_description", "Label data integration test"),
+                new MySqlParameter("p_part_type", "Standard"),
+                new MySqlParameter("p_po_number", "PO-LABEL-001"),
+                new MySqlParameter("p_po_line_number", "1"),
+                new MySqlParameter("p_po_vendor", "Integration Vendor"),
+                new MySqlParameter("p_po_status", "Open"),
+                new MySqlParameter("p_po_due_date", DateTime.UtcNow.Date),
+                new MySqlParameter("p_qty_ordered", 8.0m),
+                new MySqlParameter("p_unit_of_measure", "EA"),
+                new MySqlParameter("p_remaining_quantity", (object)0),
+                new MySqlParameter("p_employee_number", 9004),
+                new MySqlParameter("p_user_id", "integration.user"),
+                new MySqlParameter("p_user_set_customer_name", DBNull.Value),
+                new MySqlParameter("p_user_set_variable", DBNull.Value),
+                new MySqlParameter("p_heat", "TEST-HEAT"),
+                new MySqlParameter("p_received_date", DateTime.UtcNow),
+                new MySqlParameter("p_transaction_date", DateTime.UtcNow.Date),
+                new MySqlParameter("p_initial_location", "RECV"),
+                new MySqlParameter("p_packages_per_load", 1),
+                new MySqlParameter("p_package_type_name", "Skid"),
+                new MySqlParameter("p_weight_per_package", 8.5m),
+                new MySqlParameter("p_coils_on_skid", (object)0),
+                new MySqlParameter("p_label_number", 1),
+                new MySqlParameter("p_vendor_name", "Integration Vendor"),
+                new MySqlParameter("p_is_non_po_item", (object)0),
+                new MySqlParameter("p_is_quality_hold_required", (object)0),
+                new MySqlParameter("p_is_quality_hold_acknowledged", (object)0),
+                new MySqlParameter("p_quality_hold_restriction_type", DBNull.Value),
+                new MySqlParameter("p_part_skid_sequence", 1),
+                new MySqlParameter("p_part_skid_total", 1)
+            );
+
+            insertResult.AffectedRows.Should().BeGreaterThanOrEqualTo(0);
+
+            labelDataRecordId = ConvertToInt(
+                await ExecuteSqlScalarAsync(
+                    connectionString,
+                    "SELECT id FROM receiving_label_data WHERE load_id = @loadId;",
+                    new MySqlParameter("@loadId", loadId)
+                )
+            );
+
+            labelDataRecordId.Should().BeGreaterThan(0);
+
+            var rowsWithDefaultTimestamp = ConvertToInt(
+                await ExecuteSqlScalarAsync(
+                    connectionString,
+                    "SELECT COUNT(*) FROM receiving_label_data WHERE id = @labelDataRecordId AND created_at IS NOT NULL;",
+                    new MySqlParameter("@labelDataRecordId", labelDataRecordId)
+                )
+            );
+            rowsWithDefaultTimestamp.Should().Be(1);
+
+            var deleteResult = await ExecuteStoredProcedureNonQueryAsync(
+                connectionString,
+                "sp_Receiving_LabelData_Delete",
+                new MySqlParameter("p_label_data_record_id", labelDataRecordId),
+                new MySqlParameter("p_load_id", loadId)
+            );
+            var remainingRows = ConvertToInt(
+                await ExecuteSqlScalarAsync(
+                    connectionString,
+                    "SELECT COUNT(*) FROM receiving_label_data WHERE id = @labelDataRecordId;",
+                    new MySqlParameter("@labelDataRecordId", labelDataRecordId)
+                )
+            );
+
+            remainingRows.Should().Be(0);
+        }
+        finally
+        {
+            if (labelDataRecordId > 0)
+            {
+                await ExecuteSqlNonQueryAsync(
+                    connectionString,
+                    "DELETE FROM receiving_label_data WHERE id = @labelDataRecordId;",
+                    new MySqlParameter("@labelDataRecordId", labelDataRecordId)
+                );
+            }
+        }
+    }
+
+    [Fact]
+    public async Task sp_Receiving_LabelData_InsertWithTimestamp_ShouldStoreCallerTimestamp_WhenIntegrationConnectionIsAvailable()
+    {
+        var connectionString = TryGetIntegrationConnectionString();
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            return;
+        }
+
+        var loadId = Guid.NewGuid().ToString();
+        var createdAt = new DateTime(2037, 5, 1, 12, 34, 56);
+        int labelDataRecordId = 0;
+
+        try
+        {
+            var insertResult = await ExecuteStoredProcedureNonQueryAsync(
+                connectionString,
+                "sp_Receiving_LabelData_InsertWithTimestamp",
+                new MySqlParameter("p_load_id", loadId),
+                new MySqlParameter("p_load_number", 602),
+                new MySqlParameter("p_quantity", 8),
+                new MySqlParameter("p_weight_quantity", 8.5m),
+                new MySqlParameter("p_part_id", "TEST-LABEL-PART"),
+                new MySqlParameter("p_part_description", "Label data timestamp integration test"),
                 new MySqlParameter("p_part_type", "Standard"),
                 new MySqlParameter("p_po_number", "PO-LABEL-001"),
                 new MySqlParameter("p_po_line_number", "1"),
@@ -300,22 +404,6 @@ VALUES
                 )
             );
             matchingCreatedAtRows.Should().Be(1);
-
-            var deleteResult = await ExecuteStoredProcedureNonQueryAsync(
-                connectionString,
-                "sp_Receiving_LabelData_Delete",
-                new MySqlParameter("p_label_data_record_id", labelDataRecordId),
-                new MySqlParameter("p_load_id", loadId)
-            );
-            var remainingRows = ConvertToInt(
-                await ExecuteSqlScalarAsync(
-                    connectionString,
-                    "SELECT COUNT(*) FROM receiving_label_data WHERE id = @labelDataRecordId;",
-                    new MySqlParameter("@labelDataRecordId", labelDataRecordId)
-                )
-            );
-
-            remainingRows.Should().Be(0);
         }
         finally
         {

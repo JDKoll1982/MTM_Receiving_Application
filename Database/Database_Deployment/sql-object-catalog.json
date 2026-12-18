@@ -10522,6 +10522,247 @@
       "objectType": "stored_procedure",
       "objectName": "sp_Receiving_LabelData_Insert",
       "procedureCount": 1,
+      "codebaseReferenceCount": 0,
+      "codebaseReferenceFileCount": 0,
+      "codebaseReferences": [],
+      "parameters": [
+        {
+          "direction": "IN",
+          "name": "p_load_id",
+          "sqlType": "CHAR(36)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_load_number",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_quantity",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_weight_quantity",
+          "sqlType": "DECIMAL(18"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_id",
+          "sqlType": "VARCHAR(50)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_description",
+          "sqlType": "VARCHAR(500)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_type",
+          "sqlType": "VARCHAR(50)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_po_number",
+          "sqlType": "VARCHAR(20)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_po_line_number",
+          "sqlType": "VARCHAR(10)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_po_vendor",
+          "sqlType": "VARCHAR(255)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_po_status",
+          "sqlType": "VARCHAR(100)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_po_due_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_qty_ordered",
+          "sqlType": "DECIMAL(18"
+        },
+        {
+          "direction": "IN",
+          "name": "p_unit_of_measure",
+          "sqlType": "VARCHAR(20)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_remaining_quantity",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_employee_number",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_user_id",
+          "sqlType": "VARCHAR(100)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_user_set_customer_name",
+          "sqlType": "VARCHAR(255)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_user_set_variable",
+          "sqlType": "VARCHAR(255)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_heat",
+          "sqlType": "VARCHAR(100)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_received_date",
+          "sqlType": "DATETIME"
+        },
+        {
+          "direction": "IN",
+          "name": "p_transaction_date",
+          "sqlType": "DATE"
+        },
+        {
+          "direction": "IN",
+          "name": "p_initial_location",
+          "sqlType": "VARCHAR(50)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_packages_per_load",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_package_type_name",
+          "sqlType": "VARCHAR(50)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_weight_per_package",
+          "sqlType": "DECIMAL(18"
+        },
+        {
+          "direction": "IN",
+          "name": "p_coils_on_skid",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_label_number",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_vendor_name",
+          "sqlType": "VARCHAR(255)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_is_non_po_item",
+          "sqlType": "TINYINT(1)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_is_quality_hold_required",
+          "sqlType": "TINYINT(1)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_is_quality_hold_acknowledged",
+          "sqlType": "TINYINT(1)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_quality_hold_restriction_type",
+          "sqlType": "VARCHAR(255)"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_skid_sequence",
+          "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_part_skid_total",
+          "sqlType": "INT"
+        }
+      ],
+      "declaredVariables": [
+        {
+          "name": "v_old_foreign_key_checks",
+          "sqlType": "INT DEFAULT"
+        }
+      ],
+      "referencedObjects": [],
+      "qualifiedColumns": [],
+      "insertTargets": [],
+      "updateTargets": [],
+      "deleteTargets": [],
+      "calledRoutines": [],
+      "parameterTokensUsed": [
+        "p_load_id",
+        "p_load_number",
+        "p_quantity",
+        "p_weight_quantity",
+        "p_part_id",
+        "p_part_description",
+        "p_part_type",
+        "p_po_number",
+        "p_po_line_number",
+        "p_po_vendor",
+        "p_po_status",
+        "p_po_due_date",
+        "p_qty_ordered",
+        "p_unit_of_measure",
+        "p_remaining_quantity",
+        "p_employee_number",
+        "p_user_id",
+        "p_user_set_customer_name",
+        "p_user_set_variable",
+        "p_heat",
+        "p_received_date",
+        "p_transaction_date",
+        "p_initial_location",
+        "p_packages_per_load",
+        "p_package_type_name",
+        "p_weight_per_package",
+        "p_coils_on_skid",
+        "p_label_number",
+        "p_vendor_name",
+        "p_is_non_po_item",
+        "p_is_quality_hold_required",
+        "p_is_quality_hold_acknowledged",
+        "p_quality_hold_restriction_type",
+        "p_part_skid_sequence",
+        "p_part_skid_total"
+      ],
+      "variableTokensUsed": [
+        "v_old_foreign_key_checks"
+      ],
+      "temporaryTables": [],
+      "aliasMap": []
+    },
+    {
+      "relativePath": "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+      "category": "stored_procedure_file",
+      "objectType": "stored_procedure",
+      "objectName": "sp_Receiving_LabelData_InsertWithTimestamp",
+      "procedureCount": 1,
       "codebaseReferenceCount": 2,
       "codebaseReferenceFileCount": 2,
       "codebaseReferences": [
@@ -21689,3 +21930,5 @@
     }
   ]
 }
+
+

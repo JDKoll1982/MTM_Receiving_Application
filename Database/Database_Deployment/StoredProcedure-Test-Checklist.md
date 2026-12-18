@@ -126,6 +126,7 @@ through the service with a substituted DAO, which does not count as procedure co
 - [x] sp_Receiving_LabelData_GetAll
 - [x] sp_Receiving_LabelData_Insert
 - [x] sp_Receiving_LabelData_InsertFromHistory
+- [x] sp_Receiving_LabelData_InsertWithTimestamp
 - [x] sp_Receiving_LabelData_Update
 - [x] sp_Receiving_Line_Insert
 - [x] sp_Receiving_Load_Delete

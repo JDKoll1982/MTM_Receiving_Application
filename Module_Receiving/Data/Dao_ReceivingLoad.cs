@@ -157,7 +157,7 @@ public class Dao_ReceivingLoad
                 var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
                     connection,
                     transaction,
-                    "sp_Receiving_LabelData_Insert",
+                    "sp_Receiving_LabelData_InsertWithTimestamp",
                     parameters
                 );
 
