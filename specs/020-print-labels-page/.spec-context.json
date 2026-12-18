@@ -1,0 +1,1065 @@
+{
+  "workflow": "companion",
+  "specName": "Print Labels Directory Page",
+  "branch": "feature/print-labels-page",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-18T02:01:55.149Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-18T02:02:18.012Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-18T02:02:21.487Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:06:56.311Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-18T02:07:00.641Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:07:18.275Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-18T02:07:29.972Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.108Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.109Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.299Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.300Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.300Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.492Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.493Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.493Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.493Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.494Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.494Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.681Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.681Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.682Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.869Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:41.870Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.064Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.064Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.064Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.256Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.442Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.443Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.631Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.631Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.817Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:42.818Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:43.008Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:43.008Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:20:43.072Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-18T02:34:36.390Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-18T02:38:38.384Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-18T02:39:43.562Z"
+    }
+  ],
+  "telemetryInstanceId": "3b976f8d-8449-4ec6-8c78-74c9224ad343",
+  "request": "Run the speckit.companion.auto pipeline end-to-end for this feature. We are already on the git branch feature/print-labels-page (created from master) â€” DO NOT create or switch to another branch; the before_specify git feature hook must not cut a new branch.\n\nFEATURE: Rework the existing \"Other Labels\" hub page (Module_LabelPrinting: View_LabelPrinting_OtherLabels / ViewModel_LabelPrinting_OtherLabels) into a \"Print Labels\" directory page, and add simple print-input modal dialogs for Reporting and Ship/Rec Tools printable documents.\n\nRequirements:\n1. RENAME: Main navigation button text \"Other Labels\" -> \"Print Labels\" (keep route tag OtherLabelsPage and internal class names unless rename is safe). Update print-labels page heading/hub title, header back tooltip (\"Back to Print Labels\"), search catalog label/aliases in MainWindow.Search.cs, and Module_LabelPrinting docs.\n2. PAGE LAYOUT: Replace square-card hub with collapsible Expander panels â€” one per category, all collapsed by default. Inside each panel a button per label/document navigating to the respective page/window. All new feature code lives inside Module_LabelPrinting.\n3. PANELS AND ITEMS (8 panels, no Lookup panel):\n   - Receiving Labels: Receiving Label -> Receiving workflow page (ReceivingWorkflowView); Mini Receiving Label -> same page; Master Receiving Label -> shared Master Label dialog initialized for Receiving; Lot Code Cards -> View_Receiving_LotCodeCardsWindow for saved receiving queue rows with lot marking; Blank Labels -> Dialog_Receiving_BlankLabel then print chosen type/count via existing preview path.\n   - Non-Inventoried Labels: Non-Inventoried Label -> DunnageLabelPage; Mini Non-Inventoried Label -> same page; Master Non-Inventoried Label -> shared Master Label dialog for Dunnage; Mini Part Labels -> View_Dunnage_MiniPartLabelsWindow.\n   - Volvo Labels: Volvo Label -> VolvoShipmentEntry; Master Volvo Label -> shared Master Label dialog for Volvo (Volvo MediatR queries, operator's queued rows, label path).\n   - Location Labels: Rack Label -> hosted View_LabelPrinting_RackLabel; Home Location Label -> hosted View_LabelPrinting_HomeLocation with Home Location tab selected; Die Location Label -> same hosted page with Die Location tab selected.\n   - Saved & Reprint: Print Saved Labels (Receiving) -> View_Shared_PrintSavedLabelsDialog for Receiving (normal + mini, lot code cards action); Print Saved Labels (Non-Inventoried) -> same for Dunnage; Reprint Labels -> ReprintLabelsPage.\n   - Reporting: End of Day Report -> modal with Start/End date range and area checkboxes (Receiving, Non-Inventoried Labels, Volvo); builds report and opens existing print preview (no Save PDF). Use the user's saved Reporting settings (row display mode and per-module column/sort preferences) for what is shown.\n   - Analysis (Ship/Rec Tools printable documents):\n     * Delivery Schedule -> modal with full filter set (From/To dates, Part/PO/Supplier/Carrier/Quick search, SearchAll, five scope checkboxes, near-filled toggle + percentage, open/closed/on-time/late toggles). On Print run the schedule search and open the schedule print preview.\n     * Receiving Analytics -> modal with From/To dates, History/Incoming mode, Day/Week/Month period, five category scope checkboxes. On Print load analytics and open print preview including rendered chart.\n     * Stock & Supply Report (Part Dossier) -> modal with search mode (Location, Part number, or Location range Start/Stop), search term(s), highlight window (30/60/90/All). On Print load board cards and open print preview of the dossier document.\n     * Stock & Supply Transaction Sheet -> modal with location range (Start/Stop) and receipt Start/End dates. On Print load cards for the range and open print preview of the transaction sheet document.\n   - Utilities (Ship/Rec Tools printable documents):\n     * Heat / Lot Management Report -> modal with optional search text (lot or part), optional part picker (from enabled parts), optional From/To dates; all blank = all enabled lots. On Print load the lot ledger using saved column/sort preferences and open print preview of the lot marking report.\n     * Non-Inventoried Book -> modal with Cover title, Include cover page, Include table of contents, type filter, search box, checklist to tick individual parts. On Print build the book document and open the print preview.\n   - No Lookup panel; Outside Service History and PO Line Spec Search excluded.\n4. PRINT FLOW: every document modal opens the existing shared print preview window (IService_SharedPrintPreviewLauncher.ShowAsync with PrintTypeCatalog.NormalPrintPaperKey and app main-window owner handle). No Save PDF.\n5. ENABLE/DISABLE LOGIC (mirror existing app gates; disabled buttons show tooltip stating why):\n   - Master Receiving / Master Non-Inventoried / Master Volvo, Mini Part Labels, and Volvo Label disabled when nobody is signed in (IService_UserSessionManager.CurrentSession?.User?.EmployeeNumber is null or <= 0).\n   - Lot Code Cards disabled when no saved receiving label row needs a lot code card (non-empty heat/lot and shape code and part on enabled lot marking list; handle unreadable list the same way the workflow does). Refresh this gate on page load.\n   - Print Saved Labels (Receiving) disabled when receiving active label data queue has no rows; Print Saved Labels (Non-Inventoried) disabled when dunnage active label data queue has no rows.\n   - Everything else always enabled unless a required service/factory is unavailable.\n   - Gate evaluation runs asynchronously on page load and must not crash on service failures.\n6. NAVIGATION BEHAVIOUR: top-level pages navigate through the main window's route navigation (expose a safe service method; do not duplicate routing). Hosted location pages stay inside Print Labels with back navigation to panels. Master Label and Saved Labels windows/dialogs opened fresh per use.\n7. CONSTRAINTS: Follow .github/copilot-instructions.md and ConventionGuardTests: MVVM, x:Bind only, [ObservableProperty] partial properties, file-scoped namespaces, _camelCase/s_camelCase, async methods end with Async, view model methods never async void, spacing scale 0/4/8/12/16/24/32/40/48, FontSize only TypeRamp tokens, colours only theme/palette resources, array cast for collection expressions assigned to interfaces, no raw MySQL SQL, Infor Visual read-only.\n8. TESTS AND DOCS: Focused unit tests for the new panel/category catalog, enable/disable gating logic and new document input validation (FluentAssertions; Method_ShouldResult_WhenCondition; TEST- prefix). Run dotnet build MTM_Receiving_Application.slnx, dotnet build test project, and tests; keep green. Update Module_LabelPrinting/Documentation (About-This-Module.md, Change-Log.md â€” Last Updated dates) and related docs mentioning \"Other Labels\".",
+  "expectations": [
+    "No changes to label templates, stored procedures, database schema, or Infor Visual queries",
+    "No Save PDF action in any new modal",
+    "No Lookup panel, Outside Service History, or PO Line Spec Search entries",
+    "No rework of the underlying Reporting or ShipRec Tools pages"
+  ],
+  "context": [
+    "area: Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml + ViewModel_LabelPrinting_OtherLabels.cs (current hub with square cards)",
+    "area: MainWindow.xaml nav item OtherLabelsPage and MainWindow.Search.cs catalog",
+    "area: Module_Shared/Views/View_Shared_MasterLabelDialog + View_Shared_PrintSavedLabelsDialog",
+    "area: Module_Receiving workflow (master label, lot code cards, blank label, saved labels), Module_Dunnage workflow, Module_Volvo shipment entry",
+    "area: Module_Reporting (IService_Reporting, IService_ReportingSettings, Helper_ReportingPrintDocument)",
+    "area: Module_ShipRec_Tools services/helpers for Delivery Schedule, Receiving Analytics, Material Availability Board, Lot Marking, Dunnage Book",
+    "constraint: MVVM View->ViewModel->Service; x:Bind only; partial ObservableProperty; file-scoped namespaces; async suffix; spacing/type ramp/theme resources; ConventionGuardTests"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Rename Other Labels to Print Labels across nav, page title, back tooltip, search catalog, docs",
+      "tasks": [
+        "T007",
+        "T012",
+        "T027"
+      ],
+      "tests": [
+        "Helper_PrintLabelsCatalogTests::CreatePanels_ShouldReturnEightPanelsInOrder_WhenCalled"
+      ]
+    },
+    "002": {
+      "title": "Eight collapsed Expander panels with one button per label or document"
+    },
+    "FR-002": {
+      "title": "Eight collapsed Expander panels with one button per label or document",
+      "tasks": [
+        "T003",
+        "T012",
+        "T015"
+      ],
+      "tests": [
+        "Helper_PrintLabelsCatalogTests::CreatePanels_ShouldIncludeEveryRequiredItemTitle_WhenCalled"
+      ]
+    },
+    "FR-003": {
+      "title": "Receiving Labels items open workflow, master dialog, lot code cards, blank labels",
+      "tasks": [
+        "T012",
+        "T020"
+      ],
+      "assumes": "Label actions wire existing services and factories verified by build and code review"
+    },
+    "FR-004": {
+      "title": "Non-Inventoried Labels items open workflow, master dialog, mini part labels",
+      "tasks": [
+        "T012",
+        "T020"
+      ],
+      "assumes": "Dunnage master/mini-part actions wire existing services and factories"
+    },
+    "FR-005": {
+      "title": "Volvo Labels items open shipment entry and Volvo master dialog",
+      "tasks": [
+        "T012",
+        "T020"
+      ],
+      "tests": [
+        "Helper_PrintLabelsLabelRowsTests::BuildVolvoMasterRows_ShouldAttachPoNumber_WhenShipmentKnown"
+      ]
+    },
+    "FR-006": {
+      "title": "Location Labels host Rack, Home, Die pages with back navigation",
+      "tasks": [
+        "T008",
+        "T012",
+        "T016"
+      ],
+      "assumes": "Hosted pages and tab selection verified by build and code review"
+    },
+    "FR-007": {
+      "title": "Saved & Reprint items open saved label windows and Reprint route",
+      "tasks": [
+        "T012",
+        "T020"
+      ],
+      "assumes": "Saved label windows configured through existing dialog callbacks"
+    },
+    "FR-008": {
+      "title": "End of Day Report modal builds report with saved settings and opens preview",
+      "tasks": [
+        "T021",
+        "T022"
+      ],
+      "tests": [
+        "ViewModel_LabelPrinting_DocumentDialogsTests::EndOfDayDialog_ShouldBuildInput_WhenDatesAndAreasAreValid"
+      ]
+    },
+    "FR-009": {
+      "title": "Analysis modals run tool queries and open preview documents",
+      "tasks": [
+        "T023",
+        "T024"
+      ],
+      "tests": [
+        "Helper_PrintLabels_DocumentsTests::CreateDeliveryScheduleDocument_ShouldIncludeThirteenColumns_WhenRowsProvided"
+      ]
+    },
+    "FR-010": {
+      "title": "Utilities modals load data and open preview documents",
+      "tasks": [
+        "T025",
+        "T026"
+      ],
+      "tests": [
+        "ViewModel_LabelPrinting_DocumentDialogsTests::NonInventoriedBookDialog_ShouldCollectSelectedParts_WhenEntriesAreTicked"
+      ]
+    },
+    "FR-011": {
+      "title": "No Lookup panel or excluded tools",
+      "tasks": [
+        "T003",
+        "T015"
+      ],
+      "tests": [
+        "Helper_PrintLabelsCatalogTests::CreatePanels_ShouldExcludeLookupAndExcludedTools_WhenCalled"
+      ]
+    },
+    "FR-012": {
+      "title": "Every document modal uses shared print preview with normal print paper key",
+      "tasks": [
+        "T011",
+        "T022",
+        "T024",
+        "T026"
+      ],
+      "assumes": "Service methods call IService_SharedPrintPreviewLauncher with NormalPrintPaperKey"
+    },
+    "FR-013": {
+      "title": "Operator-dependent buttons disabled when nobody signed in",
+      "tasks": [
+        "T004",
+        "T017",
+        "T019"
+      ],
+      "tests": [
+        "Helper_PrintLabelsGateTests::ResolveDisabledReason_ShouldDisableSignedInItems_WhenNobodySignedIn"
+      ]
+    },
+    "FR-014": {
+      "title": "Lot Code Cards gate mirrors receiving lot code rule on page load",
+      "tasks": [
+        "T004",
+        "T017",
+        "T019"
+      ],
+      "tests": [
+        "Helper_PrintLabelsLabelRowsTests::NeedsLotCodeCard_ShouldReturnTrue_WhenEnabledListUnreadableAndLotShapePresent"
+      ]
+    },
+    "FR-015": {
+      "title": "Saved label buttons gated by queue rows",
+      "tasks": [
+        "T004",
+        "T017",
+        "T019"
+      ],
+      "tests": [
+        "Helper_PrintLabelsGateTests::ResolveDisabledReason_ShouldDisableSavedDunnageLabels_WhenQueueEmpty"
+      ]
+    },
+    "FR-016": {
+      "title": "Everything else enabled unless service/factory unavailable",
+      "tasks": [
+        "T004",
+        "T017",
+        "T019"
+      ],
+      "tests": [
+        "Helper_PrintLabelsGateTests::ResolveDisabledReason_ShouldEnableAlwaysOnItems_WhenGateFactsAreFalse"
+      ]
+    },
+    "FR-017": {
+      "title": "Disabled items show tooltip reason",
+      "tasks": [
+        "T012",
+        "T019"
+      ],
+      "tests": [
+        "Helper_PrintLabelsGateTests::Apply_ShouldSetIsEnabledAndTooltipReason_WhenApplied"
+      ]
+    },
+    "FR-018": {
+      "title": "Gate evaluation async and does not crash on failures",
+      "tasks": [
+        "T018",
+        "T019"
+      ],
+      "tests": [
+        "ViewModel_LabelPrinting_OtherLabelsGateTests::LoadGatesAsync_ShouldMarkUnavailable_WhenQueueServiceThrows"
+      ]
+    },
+    "FR-019": {
+      "title": "Top-level navigation through main window route navigation service method",
+      "tasks": [
+        "T006",
+        "T012"
+      ],
+      "assumes": "IService_Window.NavigateToRouteTagAsync delegates to MainWindow.NavigateToRouteAsync"
+    },
+    "FR-020": {
+      "title": "Master Label and Saved Labels opened fresh per use",
+      "tasks": [
+        "T020"
+      ],
+      "assumes": "Master Label and Saved Labels factories return fresh instances"
+    },
+    "FR-021": {
+      "title": "Repository conventions followed",
+      "tasks": [
+        "T012",
+        "T013",
+        "T028"
+      ],
+      "tests": [
+        "ConventionGuardTests (filtered suite passed)"
+      ]
+    },
+    "FR-022": {
+      "title": "Focused unit tests for catalog, gating, modal validation",
+      "tasks": [
+        "T015",
+        "T017",
+        "T018",
+        "T021",
+        "T023",
+        "T025"
+      ],
+      "tests": [
+        "Helper_PrintLabelsDocumentInputsTests",
+        "Helper_PrintLabelsGateTests",
+        "Helper_PrintLabelsCatalogTests"
+      ]
+    },
+    "FR-023": {
+      "title": "Module_LabelPrinting docs updated",
+      "tasks": [
+        "T027"
+      ],
+      "assumes": "Module_LabelPrinting About-This-Module and Change-Log updated"
+    }
+  },
+  "classification": {
+    "projectedFiles": 35,
+    "projectedTasks": 28,
+    "scopeSignal": "larger",
+    "verdict": "oversized"
+  },
+  "intent": "Rework the Other Labels hub into a Print Labels directory page with eight collapsible panels and add simple print-input modal dialogs for Reporting and ShipRec Tools documents",
+  "size": "oversized",
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/020-print-labels-page --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 2 call paths, 11 lines, 1 screen, 12 parts, 1 code block, 1 state block (2 states). Every cited file and line checks out."
+    },
+    {
+      "what": "solution build",
+      "command": "dotnet build MTM_Receiving_Application.slnx -v minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 35.3,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:35.13",
+      "commit": "88cbc4ae",
+      "tree": "e7a5d8cbbfa9f37b466f703999611af069b5e7cc"
+    },
+    {
+      "what": "test project build",
+      "command": "dotnet build MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj -v minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 40.5,
+      "result": "    0 Warning(s) ·     0 Error(s) · Time Elapsed 00:00:40.31",
+      "commit": "88cbc4ae",
+      "tree": "ce5f51b7595080b71eaf5547063186716e239c23"
+    },
+    {
+      "what": "label printing and conventions tests",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --no-build --filter \"FullyQualifiedName~Module_LabelPrinting|FullyQualifiedName~Conventions\" -v minimal",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.7,
+      "result": "[xUnit.net 00:00:00.88]     MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting.PreviewPrintControllerProbeTests.Print_ShouldKeepTheLabelOnTheSheet_WhenTheLabelIsDrawnThroughThePreviewController [SKIP] ·   Skipped MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting.PreviewPrintControllerProbeTests.Print_ShouldKeepTheLabelOnTheSheet_WhenTheLabelIsDrawnThroughThePreviewController [1 ms] · Passed!  - Failed:     0, Passed:   533, Skipped:     1, Total:   534, Duration: 2 s - MTM_Receiving_Application.Tests.dll (net10.0)",
+      "commit": "88cbc4ae",
+      "tree": "e4e36e1c09384625443835bdc4c04b53d82f926f"
+    },
+    {
+      "what": "full test suite",
+      "command": "dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj --no-build -v minimal",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 7.9,
+      "result": "  Skipped MTM_Receiving_Application.Tests.Integration.Database.Dao_ReceivingLoadReprintTests.GetReprintHistoryAsync_ShouldMapLocationHeatQueuedByAndQueuedAt_WhenTheRowIsQueuedForReprint [1 ms] · Failed!  - Failed:     1, Passed:  3028, Skipped:   303, Total:  3332, Duration: 6 s - MTM_Receiving_Application.Tests.dll (net10.0) · [xUnit.net 00:00:01.73]     MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCoverage.StoredProcedureCoverageTests.EveryProcedure_ShouldBeNamed_ByATest [FAIL]",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "88cbc4ae",
+      "tree": "353eb385f6cb00ec6f46b10e837b1ea500d4104c"
+    },
+    {
+      "what": "Print Labels page panels, navigation actions, gating and seven document modals implemented per spec",
+      "result": "Code reviewed inline against FR-001..FR-023; new tests cover catalog, gates, validation, row mapping and document builders"
+    },
+    {
+      "what": "ConventionGuardTests remain green",
+      "result": "Passed in the filtered label-printing + conventions test run"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Catalog and gate rules live in Module_LabelPrinting helpers",
+      "why": "Panel definitions and disabled reasons are shared by the page, gates, and unit tests",
+      "rejected": "Hard-coded XAML panels or inline VM logic",
+      "by": "agent",
+      "at": "2026-12-18T02:06:55.976Z"
+    },
+    {
+      "decision": "Add NavigateToRouteTagAsync to IService_Window delegating to MainWindow",
+      "why": "Reuses route table, scanner allow-list, draft clearing, and leave confirmation",
+      "rejected": "Casting to App.MainWindow in a ViewModel or calling NavigateToPage",
+      "by": "agent",
+      "at": "2026-12-18T02:06:55.976Z"
+    },
+    {
+      "decision": "Apply saved Reporting preview settings in a LabelPrinting document helper using Model_ReportRow.GetColumnValue",
+      "why": "Honors row display mode, module columns and sort without changing Reporting",
+      "rejected": "Reusing Helper_ReportingPrintDocument.Create which ignores saved settings",
+      "by": "agent",
+      "at": "2026-12-18T02:06:55.976Z"
+    },
+    {
+      "decision": "Build block documents for Stock & Supply dossier and transaction sheet from board cards",
+      "why": "Shared print preview accepts Model_PrintDocument blocks only; same cards and content as tool",
+      "rejected": "Opening browser via IService_SharedHtmlPrinter",
+      "by": "agent",
+      "at": "2026-12-18T02:06:55.976Z"
+    },
+    {
+      "decision": "Seven simple ContentDialog modals with pure input validation helper",
+      "why": "Keeps UI simple and validation unit-testable",
+      "rejected": "Reusing full tool pages",
+      "by": "agent",
+      "at": "2026-12-18T02:06:55.976Z"
+    },
+    {
+      "decision": "Added Func<View_Shared_MasterLabelDialog> DI factory",
+      "why": "Master Label dialog must open fresh per use from Print Labels",
+      "rejected": "Injecting one shared view instance into the page view model",
+      "by": "agent",
+      "at": "2026-12-18T02:22:28.758Z"
+    },
+    {
+      "decision": "Built Stock & Supply dossier and transaction sheet as block print documents from board cards",
+      "why": "Every document modal must open the shared print preview launcher",
+      "rejected": "Using the browser HTML printer",
+      "by": "agent",
+      "at": "2026-12-18T02:22:28.758Z"
+    },
+    {
+      "decision": "Applied saved Reporting preview settings in Helper_PrintLabels_Documents using Model_ReportRow.GetColumnValue",
+      "why": "Honors row display mode, module columns and sort without modifying Reporting",
+      "rejected": "Using Helper_ReportingPrintDocument.Create which ignores saved settings",
+      "by": "agent",
+      "at": "2026-12-18T02:22:28.758Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Oversized plan for Print Labels directory plus seven document modals",
+      "key_finding": "Saved Reporting settings must be applied in LabelPrinting because Reporting's preview transform is UI-bound"
+    },
+    "tasks": {
+      "summary": "28 tasks across Setup, Foundational, 6 user stories and Polish in 10 waves"
+    },
+    "implement": {
+      "summary": "Implemented Print Labels directory page, gating, label actions, seven document modals, DI, tests and docs",
+      "key_finding": "Full suite has one pre-existing stored-procedure coverage failure unrelated to this feature"
+    }
+  },
+  "approach": "Rewrite the hub as eight Expander panels driven by a catalog helper and pure gate helper; add a document service and seven ContentDialog modals; route top-level navigation through IService_Window; support hosted location tab selection; wire DI and tests.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added Print Labels page and modal input models",
+      "files": [
+        "Module_LabelPrinting/Models/Model_PrintLabelsItem.cs",
+        "Model_PrintLabelsPanel.cs",
+        "Model_PrintLabelsGateInputs.cs",
+        "Model_PrintLabels_*.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added Print Labels page and modal input models",
+      "files": [
+        "Module_LabelPrinting/Models/Model_PrintLabelsItem.cs",
+        "Model_PrintLabelsPanel.cs",
+        "Model_PrintLabelsGateInputs.cs",
+        "Model_PrintLabels_*.cs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added catalog, gate, and document input validation helpers",
+      "files": [
+        "Module_LabelPrinting/Helpers/Helper_PrintLabelsCatalog.cs",
+        "Helper_PrintLabelsGate.cs",
+        "Helper_PrintLabelsDocumentInputs.cs"
+      ],
+      "wave": "T003-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added catalog, gate, and document input validation helpers",
+      "files": [
+        "Module_LabelPrinting/Helpers/Helper_PrintLabelsCatalog.cs",
+        "Helper_PrintLabelsGate.cs",
+        "Helper_PrintLabelsDocumentInputs.cs"
+      ],
+      "wave": "T003-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added catalog, gate, and document input validation helpers",
+      "files": [
+        "Module_LabelPrinting/Helpers/Helper_PrintLabelsCatalog.cs",
+        "Helper_PrintLabelsGate.cs",
+        "Helper_PrintLabelsDocumentInputs.cs"
+      ],
+      "wave": "T003-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Added route navigation seam, Print Labels rename, tab selection, document service and builders",
+      "files": [
+        "Module_Core/Contracts/Services/IWindowService.cs",
+        "Module_Core/Services/Service_Window.cs",
+        "MainWindow.xaml",
+        "MainWindow.Search.cs",
+        "Module_LabelPrinting/Views/View_LabelPrinting_HomeLocation.xaml(.cs)",
+        "Module_LabelPrinting/Contracts/IService_LabelPrinting_PrintDocuments.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T006-T011"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added route navigation seam, Print Labels rename, tab selection, document service and builders",
+      "files": [
+        "Module_Core/Contracts/Services/IWindowService.cs",
+        "Module_Core/Services/Service_Window.cs",
+        "MainWindow.xaml",
+        "MainWindow.Search.cs",
+        "Module_LabelPrinting/Views/View_LabelPrinting_HomeLocation.xaml(.cs)",
+        "Module_LabelPrinting/Contracts/IService_LabelPrinting_PrintDocuments.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T006-T011"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Added route navigation seam, Print Labels rename, tab selection, document service and builders",
+      "files": [
+        "Module_Core/Contracts/Services/IWindowService.cs",
+        "Module_Core/Services/Service_Window.cs",
+        "MainWindow.xaml",
+        "MainWindow.Search.cs",
+        "Module_LabelPrinting/Views/View_LabelPrinting_HomeLocation.xaml(.cs)",
+        "Module_LabelPrinting/Contracts/IService_LabelPrinting_PrintDocuments.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T006-T011"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Added route navigation seam, Print Labels rename, tab selection, document service and builders",
+      "files": [
+        "Module_Core/Contracts/Services/IWindowService.cs",
+        "Module_Core/Services/Service_Window.cs",
+        "MainWindow.xaml",
+        "MainWindow.Search.cs",
+        "Module_LabelPrinting/Views/View_LabelPrinting_HomeLocation.xaml(.cs)",
+        "Module_LabelPrinting/Contracts/IService_LabelPrinting_PrintDocuments.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T006-T011"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Added route navigation seam, Print Labels rename, tab selection, document service and builders",
+      "files": [
+        "Module_Core/Contracts/Services/IWindowService.cs",
+        "Module_Core/Services/Service_Window.cs",
+        "MainWindow.xaml",
+        "MainWindow.Search.cs",
+        "Module_LabelPrinting/Views/View_LabelPrinting_HomeLocation.xaml(.cs)",
+        "Module_LabelPrinting/Contracts/IService_LabelPrinting_PrintDocuments.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T006-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Added route navigation seam, Print Labels rename, tab selection, document service and builders",
+      "files": [
+        "Module_Core/Contracts/Services/IWindowService.cs",
+        "Module_Core/Services/Service_Window.cs",
+        "MainWindow.xaml",
+        "MainWindow.Search.cs",
+        "Module_LabelPrinting/Views/View_LabelPrinting_HomeLocation.xaml(.cs)",
+        "Module_LabelPrinting/Contracts/IService_LabelPrinting_PrintDocuments.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T006-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Rewrote Print Labels page, added seven dialogs, registered DI",
+      "files": [
+        "Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml(.cs)",
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs",
+        "Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_*.xaml(.cs)",
+        "Infrastructure/DependencyInjection/ModuleServicesExtensions.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Rewrote Print Labels page, added seven dialogs, registered DI",
+      "files": [
+        "Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml(.cs)",
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs",
+        "Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_*.xaml(.cs)",
+        "Infrastructure/DependencyInjection/ModuleServicesExtensions.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Rewrote Print Labels page, added seven dialogs, registered DI",
+      "files": [
+        "Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml(.cs)",
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs",
+        "Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_*.xaml(.cs)",
+        "Infrastructure/DependencyInjection/ModuleServicesExtensions.cs"
+      ],
+      "wave": "T012-T014"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Catalog tests and directory navigation actions",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/Helpers/Helper_PrintLabelsCatalogTests.cs"
+      ],
+      "wave": "T015-T016"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Catalog tests and directory navigation actions",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/Helpers/Helper_PrintLabelsCatalogTests.cs"
+      ],
+      "wave": "T015-T016"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Gate helper tests, VM gate tests, async gate evaluation",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/Helpers/Helper_PrintLabelsGateTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabelsGateTests.cs"
+      ],
+      "wave": "T017-T019"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Gate helper tests, VM gate tests, async gate evaluation",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/Helpers/Helper_PrintLabelsGateTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabelsGateTests.cs"
+      ],
+      "wave": "T017-T019"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Gate helper tests, VM gate tests, async gate evaluation",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/Helpers/Helper_PrintLabelsGateTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabelsGateTests.cs"
+      ],
+      "wave": "T017-T019"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Implemented label and saved label actions",
+      "files": [
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabelsLabelRows.cs"
+      ]
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "End of Day modal validation and document builder",
+      "files": [
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_EndOfDayReportDialog.cs",
+        "Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_EndOfDayReport.xaml(.cs)",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs"
+      ],
+      "wave": "T021-T022"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "End of Day modal validation and document builder",
+      "files": [
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_EndOfDayReportDialog.cs",
+        "Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_EndOfDayReport.xaml(.cs)",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs"
+      ],
+      "wave": "T021-T022"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Analysis modal validation and document builders",
+      "files": [
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_DeliveryScheduleDialog.cs",
+        "ViewModel_LabelPrinting_ReceivingAnalyticsDialog.cs",
+        "ViewModel_LabelPrinting_PartDossierDialog.cs",
+        "ViewModel_LabelPrinting_TransactionSheetDialog.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T023-T024"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Analysis modal validation and document builders",
+      "files": [
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_DeliveryScheduleDialog.cs",
+        "ViewModel_LabelPrinting_ReceivingAnalyticsDialog.cs",
+        "ViewModel_LabelPrinting_PartDossierDialog.cs",
+        "ViewModel_LabelPrinting_TransactionSheetDialog.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T023-T024"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Utilities modal validation and document builders",
+      "files": [
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_HeatLotReportDialog.cs",
+        "ViewModel_LabelPrinting_NonInventoriedBookDialog.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T025-T026"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Utilities modal validation and document builders",
+      "files": [
+        "Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_HeatLotReportDialog.cs",
+        "ViewModel_LabelPrinting_NonInventoriedBookDialog.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs",
+        "Module_LabelPrinting/Services/Service_LabelPrinting_PrintDocuments.cs"
+      ],
+      "wave": "T025-T026"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Updated docs and ran solution build and test suite",
+      "files": [
+        "Module_LabelPrinting/Documentation/Overview/About-This-Module.md",
+        "Module_LabelPrinting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Settings/LabelCatalog.cs"
+      ],
+      "wave": "T027-T028"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Updated docs and ran solution build and test suite",
+      "files": [
+        "Module_LabelPrinting/Documentation/Overview/About-This-Module.md",
+        "Module_LabelPrinting/Documentation/Changes-and-Decisions/Change-Log.md",
+        "Module_Shared/Settings/LabelCatalog.cs"
+      ],
+      "wave": "T027-T028"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Added service preview tests proving all seven document preview methods use the shared preview, NormalPrintPaperKey and owner handle",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_LabelPrinting/Service_LabelPrinting_PrintDocumentsTests.cs"
+      ]
+    }
+  },
+  "concerns": [
+    {
+      "note": "Pre-existing full-suite failure unrelated to this change: StoredProcedureCoverageTests.EveryProcedure_ShouldBeNamed_ByATest reports six untested Dunnage procedures (sp_Dunnage_PartAliases_* and sp_Dunnage_PartLinks_*). All 533 label-printing and convention tests pass.",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Recorded implementation verification and concerns",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "60 files changed"
+    ]
+  },
+  "convergeStartedAt": "2026-12-18T02:39:37.847Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-18T02:34:36.579Z",
+      "by": "extension",
+      "finishedAt": "2026-12-18T02:39:43.749Z",
+      "added": [
+        "T029"
+      ],
+      "completed": true
+    }
+  ],
+  "unattended": true
+}

@@ -20,8 +20,8 @@ another:
 | Sub-module | Label | Status |
 | --- | --- | --- |
 | `Labels\Receiving` | Expo - Receiving Label App ver 1.1 (11 x 8.5 landscape) | Printing |
-| `Labels\RackLabel` | MTM Rack Label Ver. 1.1 (6 x 4 landscape) | Printing from the Other Labels hub |
-| `Labels\HomeLocation` | MTM Home Location Label (6 x 4 landscape) | Printing from the Other Labels hub |
+| `Labels\RackLabel` | MTM Rack Label Ver. 1.1 (6 x 4 landscape) | Printing from the Print Labels page |
+| `Labels\HomeLocation` | MTM Home Location Label (6 x 4 landscape) | Printing from the Print Labels page |
 | `Labels\DieLocation` | MTM Die Location Label (6 x 4 landscape, single-die and multi-die layouts) | Printing from the Home Location Label page's Die Location tab |
 
 The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), bar-code encoders
@@ -29,10 +29,27 @@ The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), bar-code
 `Helper_PrintDialog`, both from `Module_Shared`) and one facade (`IService_LabelPrinting`). A workflow
 calls the facade; it never builds a label or picks a printer.
 
-The Other Labels hub (`View_LabelPrinting_OtherLabels`) is the home for labels that are not part of
-the receiving or dunnage workflows. Its cards open each label's own page; the MTM Rack Label validates
-every location against Infor Visual and prints one label per number in a start-to-stop range, and the
-MTM Home Location Label prints one part number and its home location per label. The home location page
+The Print Labels page (`View_LabelPrinting_OtherLabels`, route tag `OtherLabelsPage`) is the directory
+for every printable label and document. It shows eight collapsible panels, all collapsed at start:
+Receiving Labels, Non-Inventoried Labels, Volvo Labels, Location Labels, Saved & Reprint, Reporting,
+Analysis, and Utilities. Each panel holds one button per label, window, dialog, or document modal.
+Buttons that depend on a signed-in operator, a queued label, or a lot code card are disabled with a
+tooltip naming why, matching the workflow gates.
+
+The label buttons open the Receiving, Non-Inventoried, Volvo, and Reprint pages through the main
+window's route navigation, open the shared Master Label dialog and Saved Labels window fresh per use,
+open the lot code cards window for saved receiving rows that carry a marking, open the blank label
+dialog and print the chosen type and count, and open the Mini Part Labels window. The location buttons
+host the rack label page and the home/die location page (with the requested tab selected) inside the
+Print Labels page, returning to the panels through the header back action (`Back to Print Labels`).
+
+The Reporting and ShipRec Tools buttons open simple modal dialogs with each tool's print inputs. On
+Print, the dialog validates its inputs, loads the same data through the existing services and helpers,
+and opens the shared print preview with the normal print paper type. The End of Day Report modal uses
+the user's saved Reporting preview settings (row display mode and per-module columns and sort) instead
+of adding preview controls. The MTM Rack Label validates every location against Infor Visual and prints
+one label per number in a start-to-stop range, and the MTM Home Location Label prints one part number
+and its home location per label. The home location page
 resolves each part across the non-inventoried parts list and Infor Visual, validates its home location
 with the rack label's own check, and saves a non-inventoried part's changed home location back to the
 database. Its Show by Range boxes search the receiving app's saved home locations across a start-to-stop
