@@ -28,7 +28,10 @@ public partial class App : Application
 {
     private readonly IHost _host;
     private readonly object _shutdownSync = new();
-    private System.Threading.Tasks.Task? _shutdownTask;
+    private readonly TaskCompletionSource<bool> _shutdownCompleted = new(
+        TaskCreationOptions.RunContinuationsAsynchronously
+    );
+    private bool _shutdownStarted;
 
     /// <summary>
     /// Upper bound for graceful shutdown cleanup. If session-end / host-stop / pool
@@ -236,51 +239,73 @@ public partial class App : Application
     /// </summary>
     /// <param name="sender"></param>
     /// <param name="args"></param>
-    private async void OnMainWindowClosed(object sender, WindowEventArgs args)
+    private void OnMainWindowClosed(object sender, WindowEventArgs args)
     {
         var shutdownService = _host.Services.GetRequiredService<IService_ApplicationShutdown>();
         var reason = shutdownService.Reason ?? "manual_close";
-        await EnsureShutdownAsync(reason, shutdownService.ExitCode);
+        _ = EnsureShutdownAsync(reason, shutdownService.ExitCode);
     }
 
     private Task EnsureShutdownAsync(string reason, int exitCode = 0)
     {
         lock (_shutdownSync)
         {
-            _shutdownTask ??= ShutdownCoreAsync(reason, exitCode);
-            return _shutdownTask;
+            if (_shutdownStarted)
+            {
+                return _shutdownCompleted.Task;
+            }
+
+            _shutdownStarted = true;
         }
+
+        // Started after the guard is set: ShutdownCoreAsync synchronously closes the main
+        // window, whose Closed handler re-enters EnsureShutdownAsync on this same thread.
+        // Without the guard, the re-entrant call started a second shutdown and left its
+        // UI-context continuations to fail once the first shutdown called Exit().
+        _ = ShutdownCoreAsync(reason, exitCode);
+        return _shutdownCompleted.Task;
     }
 
     private async Task ShutdownCoreAsync(string reason, int exitCode)
     {
-        var shutdownService = _host.Services.GetRequiredService<IService_ApplicationShutdown>();
-        shutdownService.RequestShutdown(reason, exitCode);
-
-        // Every close-point converges on this method, so close the main window here
-        // (a no-op when it is already closed or closing).
         try
         {
-            MainWindow?.Close();
-        }
-        catch
-        {
-            // Window is already closed or closing.
-        }
+            var shutdownService =
+                _host.Services.GetRequiredService<IService_ApplicationShutdown>();
+            shutdownService.RequestShutdown(reason, exitCode);
 
-        // Bound the graceful cleanup: a slow or hung step must never keep the process
-        // alive after the last window closes, so fail-fast to Exit() below.
-        var cleanup = RunShutdownCleanupAsync(reason);
-        var completed = await Task.WhenAny(cleanup, Task.Delay(s_shutdownTimeout));
-        if (completed != cleanup)
-        {
-            Log.Warning(
-                $"App shutdown cleanup did not finish within {s_shutdownTimeout.TotalSeconds:0} seconds; forcing exit."
-            );
-        }
+            // Every close-point converges on this method, so close the main window here
+            // (a no-op when it is already closed or closing).
+            try
+            {
+                MainWindow?.Close();
+            }
+            catch
+            {
+                // Window is already closed or closing.
+            }
 
-        Environment.ExitCode = exitCode;
-        Exit();
+            // Bound the graceful cleanup: a slow or hung step must never keep the process
+            // alive after the last window closes, so fail-fast to Exit() below.
+            var cleanup = RunShutdownCleanupAsync(reason);
+            var completed = await Task.WhenAny(cleanup, Task.Delay(s_shutdownTimeout));
+            if (completed != cleanup)
+            {
+                Log.Warning(
+                    $"App shutdown cleanup did not finish within {s_shutdownTimeout.TotalSeconds:0} seconds; forcing exit."
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Error during application shutdown");
+        }
+        finally
+        {
+            Environment.ExitCode = exitCode;
+            _shutdownCompleted.TrySetResult(true);
+            Exit();
+        }
     }
 
     private async Task RunShutdownCleanupAsync(string reason)

@@ -1,0 +1,17 @@
+{
+  "section_id": "overview",
+  "section_label": "GUIDE OVERVIEW",
+  "section_number": "01 / PURPOSE",
+  "heading": "What this guide helps you do",
+  "purpose": "Use this guide to complete one defined task in MTM Receiving Application. Each numbered step shows the screen, the action to take, and how to confirm the result.",
+  "before_you_begin": [
+    "Open the approved application environment.",
+    "Confirm you are working in the designated test environment during validation.",
+    "Have the required transaction references available."
+  ],
+  "at_a_glance": {
+    "audience": "To be confirmed",
+    "prerequisites": "Workflow-specific",
+    "expected_result": "Verified completion"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MTM How-To Procedure Section",
+  "type": "object", "additionalProperties": false,
+  "required": ["section_id", "section_label", "section_number", "heading", "intro", "steps"],
+  "properties": {
+    "section_id": {"const": "procedure"},
+    "section_label": {"type": "string"},
+    "section_number": {"type": "string"},
+    "heading": {"type": "string"},
+    "intro": {"type": "string"},
+    "steps": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "instruction", "screenshot_caption"],
+      "properties": {
+        "title": {"type": "string", "minLength": 3},
+        "instruction": {"type": "string", "minLength": 10},
+        "details": {"type": "array", "items": {"type": "string"}},
+        "screenshot_path": {"type": ["string", "null"]},
+        "screenshot_caption": {"type": "string"},
+        "screenshot_alt": {"type": "string"},
+        "screenshot_required": {"type": "boolean"}
+      }
+    }}
+  }
+}
