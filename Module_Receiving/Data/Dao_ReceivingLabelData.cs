@@ -81,6 +81,10 @@ public class Dao_ReceivingLabelData
             .ThenBy(load => load.LoadID)
             .ToList();
 
+        // One timestamp for the whole save so every row lands in the same receiving batch,
+        // independent of how long the individual inserts take.
+        var savedAt = DateTime.Now;
+
         for (var attempt = 1; attempt <= MaxTransactionRetries; attempt++)
         {
             await using var connection = new MySqlConnection(_connectionString);
@@ -177,6 +181,7 @@ public class Dao_ReceivingLabelData
                         { "quality_hold_restriction_type", qualityHoldRestrictionType },
                         { "part_skid_sequence", skidSequence },
                         { "part_skid_total", skidTotal },
+                        { "created_at", savedAt },
                     };
 
                     var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(

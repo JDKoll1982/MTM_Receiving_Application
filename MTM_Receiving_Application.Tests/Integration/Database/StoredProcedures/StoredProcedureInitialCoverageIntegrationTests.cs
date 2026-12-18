@@ -233,6 +233,7 @@ VALUES
         }
 
         var loadId = Guid.NewGuid().ToString();
+        var createdAt = new DateTime(2037, 5, 1, 12, 34, 56);
         int labelDataRecordId = 0;
 
         try
@@ -274,7 +275,8 @@ VALUES
                 new MySqlParameter("p_is_quality_hold_acknowledged", (object)0),
                 new MySqlParameter("p_quality_hold_restriction_type", DBNull.Value),
                 new MySqlParameter("p_part_skid_sequence", 1),
-                new MySqlParameter("p_part_skid_total", 1)
+                new MySqlParameter("p_part_skid_total", 1),
+                new MySqlParameter("p_created_at", createdAt)
             );
 
             insertResult.AffectedRows.Should().BeGreaterThanOrEqualTo(0);
@@ -288,6 +290,16 @@ VALUES
             );
 
             labelDataRecordId.Should().BeGreaterThan(0);
+
+            var matchingCreatedAtRows = ConvertToInt(
+                await ExecuteSqlScalarAsync(
+                    connectionString,
+                    "SELECT COUNT(*) FROM receiving_label_data WHERE id = @labelDataRecordId AND created_at = @createdAt;",
+                    new MySqlParameter("@labelDataRecordId", labelDataRecordId),
+                    new MySqlParameter("@createdAt", createdAt)
+                )
+            );
+            matchingCreatedAtRows.Should().Be(1);
 
             var deleteResult = await ExecuteStoredProcedureNonQueryAsync(
                 connectionString,

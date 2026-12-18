@@ -185,7 +185,7 @@ Every object listed here is deployed idempotently by `MTM_Database_Deployment`; 
 | `sp_Receiving_LabelData_ClearToHistory` | `StoredProcedures/Receiving/sp_Receiving_LabelData_ClearToHistory.sql` | 7 | 2 | 2 |
 | `sp_Receiving_LabelData_Delete` | `StoredProcedures/Receiving/sp_Receiving_LabelData_Delete.sql` | 2 | 1 | 2 |
 | `sp_Receiving_LabelData_GetAll` | `StoredProcedures/Receiving/sp_Receiving_LabelData_GetAll.sql` | 0 | 0 | 1 |
-| `sp_Receiving_LabelData_Insert` | `StoredProcedures/Receiving/sp_Receiving_LabelData_Insert.sql` | 35 | 0 | 2 |
+| `sp_Receiving_LabelData_Insert` | `StoredProcedures/Receiving/sp_Receiving_LabelData_Insert.sql` | 36 | 0 | 2 |
 | `sp_Receiving_LabelData_InsertFromHistory` | `StoredProcedures/Receiving/sp_Receiving_LabelData_InsertFromHistory.sql` | 3 | 2 | 1 |
 | `sp_Receiving_LabelData_SetMarking` | `StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql` | 3 | 2 | 1 |
 | `sp_Receiving_LabelData_Update` | `StoredProcedures/Receiving/sp_Receiving_LabelData_Update.sql` | 36 | 2 | 1 |

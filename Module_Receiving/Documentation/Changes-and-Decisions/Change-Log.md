@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-16
+- Last Updated: 2026-12-18
 - Quick TOC:
   - Line 26-38: ## 2026-12-14 - New heat/lot presets keep their casing
   - Line 39-48: ## 2026-12-14 - The receiver search matches any readable column
@@ -33,6 +33,7 @@
 - 2026-12-16 follow-up: auto-fill now also fills leading blank rows from the first entered value, and the preview resolves its printer and driver block in the worker setup before opening.
 - 2026-12-16 print order: duplicate-queue rows, master-label source rows, and reprint history rows now come back in database entry order so the picker, preview, and printed label sequence stay in the order the rows were saved.
 - 2026-12-16 saved-label groups: the saved-label picker receives each receiving load's batch key and save timestamp so rows saved together in one guided sequence appear in one collapsible panel.
+- 2026-12-18 saved-label groups no longer split when a save crosses a second: `sp_Receiving_LabelData_Insert` now takes `p_created_at`, and both receiving save DAOs pass one timestamp for the whole save so all rows of a batch share the same group key. The three already-split MMC0000652 queue rows were aligned to the same `created_at`.
 
 ## 2026-12-15 - Receiving button panel prints blank labels
 

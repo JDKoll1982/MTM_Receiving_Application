@@ -10715,6 +10715,11 @@
           "direction": "IN",
           "name": "p_part_skid_total",
           "sqlType": "INT"
+        },
+        {
+          "direction": "IN",
+          "name": "p_created_at",
+          "sqlType": "DATETIME"
         }
       ],
       "declaredVariables": [
@@ -10764,7 +10769,8 @@
         "p_is_quality_hold_acknowledged",
         "p_quality_hold_restriction_type",
         "p_part_skid_sequence",
-        "p_part_skid_total"
+        "p_part_skid_total",
+        "p_created_at"
       ],
       "variableTokensUsed": [
         "v_old_foreign_key_checks"

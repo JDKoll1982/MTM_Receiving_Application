@@ -73,6 +73,7 @@ public class Dao_ReceivingLoad
         try
         {
             int savedCount = 0;
+            var savedAt = DateTime.Now;
 
             // Pre-compute per-part skid totals and sequences for the "N of M" label counter.
             var partTotals = loads
@@ -150,6 +151,7 @@ public class Dao_ReceivingLoad
                     { "quality_hold_restriction_type", qualityHoldRestrictionType },
                     { "part_skid_sequence", skidSequence },
                     { "part_skid_total", skidTotal },
+                    { "created_at", savedAt },
                 };
 
                 var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
