@@ -29,15 +29,21 @@
                 Text="Prints a 6 x 4 landscape material tag with the MTM header. A Line 1 containing CO- or WO- becomes a CO Number or Work Order Number caption, with the full number on Line 2. Choosing PO Number as the bottom label validates the PO and prints its vendor."
                 TextWrapping="Wrap" />
 
+            <CheckBox
+                Content="Send To (Vits Drive)"
+                IsChecked="{x:Bind ViewModel.IsSendToVitsDrive, Mode=TwoWay}" />
+
             <TextBox
                 AutomationProperties.Name="Line 1"
                 Header="Line 1"
+                IsEnabled="{x:Bind ViewModel.CanEditMessage, Mode=OneWay}"
                 PlaceholderText="Main line, or CO- / WO- number"
                 Text="{x:Bind ViewModel.Line1, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
             <TextBox
                 AutomationProperties.Name="Line 2"
                 Header="Line 2 (optional)"
+                IsEnabled="{x:Bind ViewModel.CanEditMessage, Mode=OneWay}"
                 PlaceholderText="Second line"
                 Text="{x:Bind ViewModel.Line2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
@@ -51,6 +57,7 @@
                     HorizontalAlignment="Stretch"
                     AutomationProperties.Name="Bottom label"
                     Header="Bottom label"
+                    IsEnabled="{x:Bind ViewModel.CanEditMessage, Mode=OneWay}"
                     ItemsSource="{x:Bind ViewModel.BottomLabelOptions, Mode=OneTime}"
                     SelectedItem="{x:Bind ViewModel.BottomLabel, Mode=TwoWay}" />
                 <TextBox

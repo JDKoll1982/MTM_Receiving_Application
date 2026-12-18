@@ -59,7 +59,10 @@ two to four). All three labels share the `mini-labels` print type with the other
 they use the same configured printer and print setup. The Utilities panel's Message Label
 button opens a modal for Line 1, an optional Line 2, a bottom label choice (Attention or
 PO Number) with its value, How Many, and a Box Count checkbox with a box name, plus a live
-label preview like the location label pages. Line 1 containing `CO-` or `WO-` prints
+label preview like the location label pages. A Send To (Vits Drive) checkbox fills Line 1
+with `Send To` and Line 2 with `Vits Drive`, locks both lines and the bottom label to
+Attention, and leaves the attention text box available for entering who it is for;
+unchecking restores the previous values. Line 1 containing `CO-` or `WO-` prints
 `CO Number` or `Work Order Number` as its caption with the full number on Line 2; a single
 line prints at full height. The tag header reads `MATERIAL TAG`. The box-count line prints
 `{BoxName}: {n} of {total}` on each label. An Attention bottom line prints

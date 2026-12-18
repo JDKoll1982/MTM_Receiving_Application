@@ -218,6 +218,56 @@ public sealed class ViewModel_LabelPrinting_DocumentDialogsTests
     }
 
     [Fact]
+    public void MessageLabelDialog_ShouldApplySendToPreset_WhenSendToIsChecked()
+    {
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog
+        {
+            Line1 = "TEST-ORIGINAL",
+            Line2 = "TEST-SECOND",
+            BottomLabel = "PO Number",
+            BottomText = "PO-073464",
+        };
+
+        viewModel.IsSendToVitsDrive = true;
+
+        viewModel.Line1.Should().Be("Send To");
+        viewModel.Line2.Should().Be("Vits Drive");
+        viewModel.BottomLabel.Should().Be("Attention");
+        viewModel.CanEditMessage.Should().BeFalse();
+        viewModel.IsPurchaseOrderBottom.Should().BeFalse();
+        viewModel.BottomText.Should().BeEmpty("the operator can still type who it is for");
+
+        viewModel.BottomText = "TEST-PERSON";
+        var label = viewModel.BuildLabels()[0];
+        label.Line1.Should().Be("Send To");
+        label.Line2.Should().Be("Vits Drive");
+        label.BottomLabel.Should().Be("Attention");
+        label.BottomText.Should().Be("TEST-PERSON");
+    }
+
+    [Fact]
+    public void MessageLabelDialog_ShouldRestoreFields_WhenSendToIsUnchecked()
+    {
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog
+        {
+            Line1 = "TEST-ORIGINAL",
+            Line2 = "TEST-SECOND",
+            BottomLabel = "Attention",
+            BottomText = "TEST-ORIGINAL-ATTENTION",
+        };
+
+        viewModel.IsSendToVitsDrive = true;
+        viewModel.BottomText = "TEST-NEW-PERSON";
+        viewModel.IsSendToVitsDrive = false;
+
+        viewModel.Line1.Should().Be("TEST-ORIGINAL");
+        viewModel.Line2.Should().Be("TEST-SECOND");
+        viewModel.BottomLabel.Should().Be("Attention");
+        viewModel.BottomText.Should().Be("TEST-ORIGINAL-ATTENTION");
+        viewModel.CanEditMessage.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task MessageLabelDialog_ShouldValidatePoAndLoadVendor_WhenPurchaseOrderExists()
     {
         var inforVisual = new Mock<IService_InforVisual>();

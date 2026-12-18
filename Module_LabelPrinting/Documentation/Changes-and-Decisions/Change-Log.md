@@ -2,6 +2,12 @@
 
 Last Updated: 2026-12-18
 
+## 2026-12-18 - Send To Vits Drive preset on Message Label
+
+- **New Send To (Vits Drive) checkbox.** Checking it fills Line 1 with `Send To` and Line 2 with `Vits Drive`, locks both lines and the bottom label ComboBox to `Attention`, and leaves the Attention text box open so the operator can still enter who it is for. Unchecking restores the previous message lines, bottom label, and bottom text.
+- Files: `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_MessageLabelDialog.cs`, `Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_MessageLabel.xaml`.
+- Tests: `ViewModel_LabelPrinting_DocumentDialogsTests`.
+
 ## 2026-12-18 - Message Label preview, bottom-line choices and PO vendor
 
 - **Live preview in the Message Label modal.** The dialog now shows a rendered preview of the tag, updating as the message, bottom line, quantity and box count change, using the same preview card style as the location label pages.

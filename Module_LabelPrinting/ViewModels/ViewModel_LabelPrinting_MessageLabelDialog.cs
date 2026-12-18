@@ -31,6 +31,11 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
     private int _purchaseOrderVersion;
     private string _validatedPurchaseOrder = string.Empty;
     private CancellationTokenSource? _purchaseOrderDelay;
+    private string _savedLine1 = string.Empty;
+    private string _savedLine2 = string.Empty;
+    private string _savedBottomLabel =
+        Helper_PrintLabelsDocumentInputs.MessageBottomLabelAttention;
+    private string _savedBottomText = string.Empty;
 
     /// <summary>Creates the modal view model with the bottom caption set to Attention.</summary>
     /// <param name="labelPrinting">Renders the live preview; optional for tests.</param>
@@ -57,6 +62,11 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
 
     /// <summary>The most labels one run can build.</summary>
     public int MaximumLabels => Helper_PrintLabelsDocumentInputs.MaximumMessageLabelCount;
+
+    /// <summary>True to apply the fixed Send To / Vits Drive message with an Attention bottom line.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEditMessage))]
+    public partial bool IsSendToVitsDrive { get; set; }
 
     /// <summary>The main message line, or the CO-/WO- number.</summary>
     [ObservableProperty]
@@ -116,6 +126,9 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
     [ObservableProperty]
     public partial bool IsPreviewUpdating { get; set; }
 
+    /// <summary>True when the message lines and bottom label can be edited.</summary>
+    public bool CanEditMessage => !IsSendToVitsDrive;
+
     /// <summary>True when the bottom line is a validated PO number.</summary>
     public bool IsPurchaseOrderBottom =>
         string.Equals(
@@ -160,6 +173,33 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
 
     /// <summary>True when the thumbnail area shows its placeholder instead of an image.</summary>
     public bool ShowThumbnailPlaceholder => SelectedThumbnail is null;
+
+    partial void OnIsSendToVitsDriveChanged(bool value)
+    {
+        if (value)
+        {
+            _savedLine1 = Line1;
+            _savedLine2 = Line2;
+            _savedBottomLabel = BottomLabel;
+            _savedBottomText = BottomText;
+
+            Line1 = "Send To";
+            Line2 = "Vits Drive";
+            BottomLabel = Helper_PrintLabelsDocumentInputs.MessageBottomLabelAttention;
+            BottomText = string.Empty;
+        }
+        else
+        {
+            Line1 = _savedLine1;
+            Line2 = _savedLine2;
+            BottomLabel = string.IsNullOrWhiteSpace(_savedBottomLabel)
+                ? Helper_PrintLabelsDocumentInputs.MessageBottomLabelAttention
+                : _savedBottomLabel;
+            BottomText = _savedBottomText;
+        }
+
+        _ = RefreshPreviewAsync();
+    }
 
     partial void OnLine1Changed(string value) => _ = RefreshPreviewAsync();
 
