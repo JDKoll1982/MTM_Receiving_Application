@@ -87,6 +87,10 @@ public static class ModuleServicesExtensions
         services.AddSingleton<IService_LabelRack, Service_LabelRack>();
         services.AddTransient<IService_LabelHomeLocation, Service_LabelHomeLocation>();
         services.AddTransient<IService_LabelDieLocation, Service_LabelDieLocation>();
+        services.AddTransient<
+            IService_LabelPrinting_PrintDocuments,
+            Service_LabelPrinting_PrintDocuments
+        >();
 
         services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.ViewModels.ViewModel_LabelPrinting_OtherLabels>();
         services.AddTransient<MTM_Receiving_Application.Module_LabelPrinting.ViewModels.ViewModel_LabelPrinting_RackLabel>();
@@ -793,6 +797,12 @@ public static class ModuleServicesExtensions
         services.AddTransient<Module_Shared.Views.View_Shared_NewUserSetupDialog>();
         services.AddTransient<Module_Shared.Views.View_Shared_IconSelectorWindow>();
         services.AddTransient<Module_Shared.Views.View_Shared_MasterLabelDialog>();
+        services.AddTransient<Func<Module_Shared.Views.View_Shared_MasterLabelDialog>>(provider =>
+            () =>
+                new Module_Shared.Views.View_Shared_MasterLabelDialog(
+                    provider.GetRequiredService<ViewModel_Shared_MasterLabelDialog>()
+                )
+        );
 
         // A window cannot be shown twice, so a surface that opens on every press takes a factory and builds
         // a fresh window, with a fresh view model, each time.

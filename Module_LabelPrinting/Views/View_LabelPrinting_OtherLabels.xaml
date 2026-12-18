@@ -19,56 +19,54 @@
                 <StackPanel Spacing="{StaticResource SpacingSnug}">
                     <TextBlock
                         Style="{StaticResource SubtitleTextBlockStyle}"
-                        Text="Other Labels" />
+                        Text="Print Labels" />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource BodyTextBlockStyle}"
-                        Text="Choose the label you want to print."
+                        Text="Expand a category to choose the label or document you want to print."
                         TextWrapping="Wrap" />
                 </StackPanel>
 
-                <GridView
-                    HorizontalAlignment="Stretch"
-                    IsItemClickEnabled="True"
-                    ItemClick="LabelCard_ItemClick"
-                    ItemsSource="{x:Bind ViewModel.Cards, Mode=OneWay}"
-                    SelectionMode="None">
-                    <GridView.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <ItemsWrapGrid
-                                ItemHeight="200"
-                                ItemWidth="200"
-                                MaximumRowsOrColumns="4"
-                                Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </GridView.ItemsPanel>
-                    <GridView.ItemContainerStyle>
-                        <Style TargetType="GridViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="VerticalContentAlignment" Value="Stretch" />
-                        </Style>
-                    </GridView.ItemContainerStyle>
-                    <GridView.ItemTemplate>
-                        <DataTemplate x:DataType="models:Model_OtherLabelCard">
-                            <Border
-                                Padding="{StaticResource PaddingCard}"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8">
-                                <Grid>
-                                    <TextBlock
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                                        Text="{x:Bind Title}"
-                                        TextAlignment="Center"
-                                        TextWrapping="Wrap" />
-                                </Grid>
-                            </Border>
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Panels, Mode=OneTime}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:Model_PrintLabelsPanel">
+                            <Expander
+                                HorizontalAlignment="Stretch"
+                                Header="{x:Bind Title, Mode=OneTime}"
+                                IsExpanded="False"
+                                Margin="0,0,0,8">
+                                <ItemsControl ItemsSource="{x:Bind Items, Mode=OneTime}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="models:Model_PrintLabelsItem">
+                                            <Grid
+                                                Margin="0,0,0,8"
+                                                ToolTipService.ToolTip="{x:Bind DisabledReason, Mode=OneWay}">
+                                                <Button
+                                                    HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Left"
+                                                    AutomationProperties.Name="{x:Bind Title, Mode=OneTime}"
+                                                    Click="LabelButton_Click"
+                                                    IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
+                                                    Tag="{x:Bind Key, Mode=OneTime}">
+                                                    <StackPanel Spacing="{StaticResource SpacingHairline}">
+                                                        <TextBlock
+                                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                            Text="{x:Bind Title, Mode=OneTime}" />
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            Text="{x:Bind Description, Mode=OneTime}"
+                                                            TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
                         </DataTemplate>
-                    </GridView.ItemTemplate>
-                </GridView>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
             </StackPanel>
         </ScrollViewer>
 

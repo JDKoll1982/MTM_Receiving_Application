@@ -13,11 +13,13 @@
 
     <Grid>
         <TabView
+            x:Name="LocationTabView"
             HorizontalAlignment="Stretch"
             VerticalAlignment="Stretch"
             IsAddTabButtonVisible="False"
             TabWidthMode="SizeToContent">
             <TabViewItem
+                x:Name="HomeLocationTab"
                 Header="Home Location"
                 HorizontalContentAlignment="Stretch"
                 IsClosable="False"
@@ -383,6 +385,7 @@
                 </ScrollViewer>
             </TabViewItem>
             <TabViewItem
+                x:Name="DieLocationTab"
                 Header="Die Location"
                 HorizontalContentAlignment="Stretch"
                 IsClosable="False"

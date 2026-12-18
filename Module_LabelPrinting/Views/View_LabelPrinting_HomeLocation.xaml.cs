@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_LabelPrinting.ViewModels;
+
 using Windows.System;
 
 namespace MTM_Receiving_Application.Module_LabelPrinting.Views;
@@ -32,6 +33,19 @@ public sealed partial class View_LabelPrinting_HomeLocation : UserControl
         InitializeComponent();
         DieLocationHost.Content = dieLocationView;
         ViewModel.GetWindowHandle = GetOwnerWindowHandle;
+    }
+
+    /// <summary>Selects the Home Location or Die Location tab.</summary>
+    /// <param name="tab">The tab to show.</param>
+    public void SelectTab(Enum_PrintLabels_LocationTab tab)
+    {
+        if (LocationTabView is null)
+        {
+            return;
+        }
+
+        LocationTabView.SelectedIndex =
+            tab == Enum_PrintLabels_LocationTab.DieLocation ? 1 : 0;
     }
 
     private static IntPtr GetOwnerWindowHandle() =>
