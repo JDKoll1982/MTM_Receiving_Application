@@ -76,8 +76,22 @@ $ErrorActionPreference = 'Stop'
 $repo = $PSScriptRoot
 $reportRelative = 'artifacts/coverage/cobertura.xml'
 $settingsFile = Join-Path $repo 'SonarQube.Analysis.xml'
+$sonarWorkingDir = Join-Path $repo '.sonarqube'
+$script:scanStarted = $false
+
+function Remove-SonarWorkingDirectory {
+    # `end` uninstalls SonarQube.Integration.targets from the working directory but leaves
+    # .sonarqube\conf\SonarQubeAnalysisConfig.xml behind. The global MSBuild ImportBefore hook sees
+    # that config on every later build and reports the uninstalled targets file as missing.
+    if (Test-Path -LiteralPath $sonarWorkingDir) {
+        Remove-Item -LiteralPath $sonarWorkingDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
 
 function Stop-Scan([string]$Message) {
+    if ($script:scanStarted) {
+        Remove-SonarWorkingDirectory
+    }
     Write-Host ''
     Write-Host "STOPPED: $Message" -ForegroundColor Red
     exit 1
@@ -183,6 +197,7 @@ Write-Host "    report   : $reportRelative"
 Write-Host ''
 
 Write-Host '[1/4] begin'
+$script:scanStarted = $true
 $beginLog = Join-Path ([System.IO.Path]::GetTempPath()) "sonar-begin-$ProjectKey.log"
 & dotnet sonarscanner @beginArgs *>&1 | Tee-Object -FilePath $beginLog
 if ($LASTEXITCODE -ne 0) {
@@ -222,6 +237,7 @@ Write-Host '[4/4] end'
 if ($LASTEXITCODE -ne 0) {
     Stop-Scan "sonarscanner end failed with exit code $LASTEXITCODE. The analysis was not uploaded."
 }
+Remove-SonarWorkingDirectory
 
 Write-Host ''
 Write-Host "Analysis submitted for '$ProjectKey': $ServerUrl/dashboard?id=$ProjectKey"

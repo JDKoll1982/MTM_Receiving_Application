@@ -2,11 +2,17 @@
 
 Last Updated: 2026-12-18
 
-## 2026-12-18 - Send To Vits Drive preset on Message Label
+## 2026-12-18 - Main window search covers print features
 
-- **New Send To (Vits Drive) checkbox.** Checking it fills Line 1 with `Send To` and Line 2 with `Vits Drive`, locks both lines and the bottom label ComboBox to `Attention`, and leaves the Attention text box open so the operator can still enter who it is for. Unchecking restores the previous message lines, bottom label, and bottom text.
-- Files: `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_MessageLabelDialog.cs`, `Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_MessageLabel.xaml`.
-- Tests: `ViewModel_LabelPrinting_DocumentDialogsTests`.
+- **Print feature aliases.** The title-bar search now finds every Print Labels panel item and the print actions on the Receiving, Non-Inventoried, Volvo, Reprint, Reporting, and Extra Tools pages by name. Files: `MainWindow.Search.cs`.
+- Tests: `SearchDestinationCatalogTests`.
+
+## 2026-12-18 - Send To Vits Drive and Expo Drive presets on Message Label
+
+- **Send To checkboxes.** Checking **Send To (Vits Drive)** or **Send To (Expo Drive)** fills Line 1 with `Send To` and Line 2 with the drive name, locks both lines and the bottom label ComboBox to `Attention`, and leaves the Attention text box open so the operator can still enter who it is for. The two drive options are mutually exclusive; unchecking restores the previous message lines, bottom label, and bottom text.
+- **Message preview concurrency fix.** The cached label image is now drawn under a per-image lock and decoded from memory, so quick preview refreshes such as ticking a Send To checkbox no longer throw GDI+ `Object is currently in use elsewhere`.
+- Files: `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_MessageLabelDialog.cs`, `Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_MessageLabel.xaml`, `Module_LabelPrinting/Services/Helper_LabelPageRenderer.cs`.
+- Tests: `ViewModel_LabelPrinting_DocumentDialogsTests`, `Helper_LabelPageRendererImageCacheTests`.
 
 ## 2026-12-18 - Message Label preview, bottom-line choices and PO vendor
 

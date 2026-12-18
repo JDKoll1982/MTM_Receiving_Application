@@ -12,7 +12,7 @@ Last Updated: 2026-12-18
 
 1. Open **Print Labels** and expand **Utilities**.
 2. Press **Message Label**. The modal shows a live preview of the tag on the right.
-3. Enter Line 1 (and Line 2 if wanted). A Line 1 containing `CO-` or `WO-` prints a CO Number or Work Order Number caption with the full number on Line 2. Or tick **Send To (Vits Drive)** to fill Line 1 with `Send To` and Line 2 with `Vits Drive` and lock the bottom label to Attention; enter who it is for in the Attention text box.
+3. Enter Line 1 (and Line 2 if wanted). A Line 1 containing `CO-` or `WO-` prints a CO Number or Work Order Number caption with the full number on Line 2. Or tick **Send To (Vits Drive)** or **Send To (Expo Drive)** to fill Line 1 with `Send To` and Line 2 with the drive name and lock the bottom label to Attention; enter who it is for in the Attention text box.
 4. Choose the bottom label: **Attention** for a free-text note, or **PO Number** for a PO number. PO Number is checked against Infor Visual and the vendor appears on the label when found.
 5. Choose **How Many**, and tick **Print box count** with a box name to print `{BoxName}: 1 of N` and so on for each label.
 6. Press **Print** to open the print preview, then print from there.

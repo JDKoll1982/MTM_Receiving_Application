@@ -549,15 +549,20 @@ public static class Helper_LabelPageRenderer
             return;
         }
 
-        graphics.DrawImage(
-            image,
-            new RectangleF(
-                (float)element.LeftMillimeters,
-                (float)element.TopMillimeters,
-                (float)element.WidthMillimeters,
-                (float)element.HeightMillimeters
-            )
-        );
+        // GDI+ rejects a cached Image that is drawn on two threads at once, which happens when
+        // previews are refreshed faster than they finish. Serialise each cached image's draw calls.
+        lock (image)
+        {
+            graphics.DrawImage(
+                image,
+                new RectangleF(
+                    (float)element.LeftMillimeters,
+                    (float)element.TopMillimeters,
+                    (float)element.WidthMillimeters,
+                    (float)element.HeightMillimeters
+                )
+            );
+        }
     }
 
     /// <summary>
@@ -565,7 +570,7 @@ public static class Helper_LabelPageRenderer
     /// used to decode the logo and the weld graphic forty times; the key carries the file's write time, so
     /// a replaced logo is picked up on the next render rather than masked by a stale copy.
     /// </summary>
-    private static readonly ConcurrentDictionary<ImageKey, Image> s_images = new();
+    private static readonly ConcurrentDictionary<ImageKey, Lazy<Image?>> s_images = new();
 
     private readonly record struct ImageKey(string Path, long WrittenTicks);
 
@@ -587,7 +592,29 @@ public static class Helper_LabelPageRenderer
             return null;
         }
 
-        return s_images.GetOrAdd(key, static entry => Image.FromFile(entry.Path));
+        return s_images
+            .GetOrAdd(key, static entry => new Lazy<Image?>(() => ReadImage(entry.Path)))
+            .Value;
+    }
+
+    private static Image? ReadImage(string path)
+    {
+        try
+        {
+            using var stream = new MemoryStream(File.ReadAllBytes(path));
+            using var source = Image.FromStream(stream);
+            return new Bitmap(source);
+        }
+        catch (Exception exception)
+            when (
+                exception is IOException
+                    or UnauthorizedAccessException
+                    or ArgumentException
+                    or OutOfMemoryException
+            )
+        {
+            return null;
+        }
     }
 
     private static void DrawBarcode(Graphics graphics, Model_LabelBarcodeElement element)

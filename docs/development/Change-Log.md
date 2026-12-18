@@ -63,6 +63,16 @@
 - `[ObservableProperty]` partial properties may keep their initializer only when no constructor also
   assigns the member; `S3604` flags the redundant pair, so the constructor assignment wins.
 
+## 2026-12-18 - A finished SonarQube scan leaves no stale MSBuild targets warning
+
+- `sonarscanner end` uninstalls `.sonarqube\bin\targets\SonarQube.Integration.targets` but leaves
+  `.sonarqube\conf\SonarQubeAnalysisConfig.xml` behind. The global SonarQube MSBuild `ImportBefore`
+  hook still reads that config on every plain build, so each project reports `Sonar: (...) The
+  analysis targets file not found` — including excluded projects such as
+  `MTM_Database_Deployment.csproj`.
+- `Invoke-SonarScan.ps1` now removes the generated `.sonarqube` working directory after `end` and
+  when a started scan stops early, so the next build starts clean.
+
 ## 2026-12-13 - The Problems panel is part of the work
 
 - Two pre-existing warnings cleared in files opened for other reasons, which is the new standing rule:

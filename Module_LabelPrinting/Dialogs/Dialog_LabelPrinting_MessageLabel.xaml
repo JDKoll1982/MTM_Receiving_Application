@@ -29,9 +29,14 @@
                 Text="Prints a 6 x 4 landscape material tag with the MTM header. A Line 1 containing CO- or WO- becomes a CO Number or Work Order Number caption, with the full number on Line 2. Choosing PO Number as the bottom label validates the PO and prints its vendor."
                 TextWrapping="Wrap" />
 
-            <CheckBox
-                Content="Send To (Vits Drive)"
-                IsChecked="{x:Bind ViewModel.IsSendToVitsDrive, Mode=TwoWay}" />
+            <StackPanel Spacing="{StaticResource SpacingHairline}">
+                <CheckBox
+                    Content="Send To (Vits Drive)"
+                    IsChecked="{x:Bind ViewModel.IsSendToVitsDrive, Mode=TwoWay}" />
+                <CheckBox
+                    Content="Send To (Expo Drive)"
+                    IsChecked="{x:Bind ViewModel.IsSendToExpoDrive, Mode=TwoWay}" />
+            </StackPanel>
 
             <TextBox
                 AutomationProperties.Name="Line 1"

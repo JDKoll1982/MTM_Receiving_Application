@@ -135,6 +135,53 @@ public sealed class SearchDestinationCatalogTests
             );
     }
 
+    [Theory]
+    [InlineData("Rack Label", "OtherLabelsPage")]
+    [InlineData("Home Location Label", "OtherLabelsPage")]
+    [InlineData("Die Location Label", "OtherLabelsPage")]
+    [InlineData("Print Saved Labels (Receiving)", "OtherLabelsPage")]
+    [InlineData("Print Saved Labels (Non-Inventoried)", "OtherLabelsPage")]
+    [InlineData("Message Label", "OtherLabelsPage")]
+    [InlineData("Material Tag", "OtherLabelsPage")]
+    [InlineData("Stock & Supply Report (Part Dossier)", "OtherLabelsPage")]
+    [InlineData("Stock & Supply Transaction Sheet", "OtherLabelsPage")]
+    [InlineData("Heat / Lot Management Report", "OtherLabelsPage")]
+    [InlineData("End of Day Report", "ReportingMainPage")]
+    [InlineData("Reprint Receiving Labels", "ReprintLabelsPage")]
+    [InlineData("Delivery Schedule", "ShipRecToolsPage")]
+    [InlineData("Receiving Analytics", "ShipRecToolsPage")]
+    [InlineData("Non-Inventoried Book", "ShipRecToolsPage")]
+    [InlineData("Print Blank Label", "ReceivingWorkflowView")]
+    [InlineData("Print Blank Label", "DunnageLabelPage")]
+    [InlineData("Master Label", "ReceivingWorkflowView")]
+    [InlineData("Master Label", "DunnageLabelPage")]
+    [InlineData("Master Label", "VolvoShipmentEntry")]
+    [InlineData("Lot Code Cards", "ReceivingWorkflowView")]
+    [InlineData("Mini Dunnage Label", "DunnageLabelPage")]
+    [InlineData("Mini Part Labels", "DunnageLabelPage")]
+    [InlineData("Raffle Label", "DunnageLabelPage")]
+    [InlineData("Print Mini Receiving Label", "ReceivingWorkflowView")]
+    [InlineData("Volvo Master Label", "VolvoShipmentEntry")]
+    [InlineData("Print Saved Labels", "OtherLabelsPage")]
+    public void Catalog_ShouldFindPrintFeature_WhenSearchedByName(
+        string query,
+        string expectedRoute
+    )
+    {
+        var method = s_windowType.GetMethod(
+            "GetSearchMatches",
+            BindingFlags.NonPublic | BindingFlags.Static
+        );
+        method.Should().NotBeNull("the title-bar search filters its catalog in one place");
+
+        var matches = ((IEnumerable)method!.Invoke(null, [query])!).Cast<object>().ToArray();
+
+        matches
+            .Select(RouteTag)
+            .Should()
+            .Contain(expectedRoute, $"searching '{query}' should offer '{expectedRoute}'");
+    }
+
     [Fact]
     public void BothEntryPaths_ShouldUseThe_OneOpenerThatCarriesTheScannerGateAndTheLeaveConfirmation()
     {

@@ -23,6 +23,12 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
 
     private const int PurchaseOrderDelayMilliseconds = 350;
 
+    private const string SendToLine1 = "Send To";
+
+    private const string VitsDriveName = "Vits Drive";
+
+    private const string ExpoDriveName = "Expo Drive";
+
     private readonly IService_LabelPrinting? _labelPrinting;
     private readonly IService_InforVisual? _inforVisual;
     private readonly IService_LoggingUtility? _logger;
@@ -31,6 +37,8 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
     private int _purchaseOrderVersion;
     private string _validatedPurchaseOrder = string.Empty;
     private CancellationTokenSource? _purchaseOrderDelay;
+    private bool _hasSendToPreset;
+    private bool _isSwitchingSendToPreset;
     private string _savedLine1 = string.Empty;
     private string _savedLine2 = string.Empty;
     private string _savedBottomLabel =
@@ -67,6 +75,11 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEditMessage))]
     public partial bool IsSendToVitsDrive { get; set; }
+
+    /// <summary>True to apply the fixed Send To / Expo Drive message with an Attention bottom line.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanEditMessage))]
+    public partial bool IsSendToExpoDrive { get; set; }
 
     /// <summary>The main message line, or the CO-/WO- number.</summary>
     [ObservableProperty]
@@ -127,7 +140,7 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
     public partial bool IsPreviewUpdating { get; set; }
 
     /// <summary>True when the message lines and bottom label can be edited.</summary>
-    public bool CanEditMessage => !IsSendToVitsDrive;
+    public bool CanEditMessage => !IsSendToVitsDrive && !IsSendToExpoDrive;
 
     /// <summary>True when the bottom line is a validated PO number.</summary>
     public bool IsPurchaseOrderBottom =>
@@ -176,20 +189,66 @@ public partial class ViewModel_LabelPrinting_MessageLabelDialog : ObservableObje
 
     partial void OnIsSendToVitsDriveChanged(bool value)
     {
-        if (value)
+        if (value && IsSendToExpoDrive)
         {
-            _savedLine1 = Line1;
-            _savedLine2 = Line2;
-            _savedBottomLabel = BottomLabel;
-            _savedBottomText = BottomText;
-
-            Line1 = "Send To";
-            Line2 = "Vits Drive";
-            BottomLabel = Helper_PrintLabelsDocumentInputs.MessageBottomLabelAttention;
-            BottomText = string.Empty;
+            _isSwitchingSendToPreset = true;
+            IsSendToExpoDrive = false;
+            _isSwitchingSendToPreset = false;
         }
-        else
+
+        if (!_isSwitchingSendToPreset)
         {
+            ApplySendToPreset();
+        }
+    }
+
+    partial void OnIsSendToExpoDriveChanged(bool value)
+    {
+        if (value && IsSendToVitsDrive)
+        {
+            _isSwitchingSendToPreset = true;
+            IsSendToVitsDrive = false;
+            _isSwitchingSendToPreset = false;
+        }
+
+        if (!_isSwitchingSendToPreset)
+        {
+            ApplySendToPreset();
+        }
+    }
+
+    private void ApplySendToPreset()
+    {
+        var driveName = IsSendToVitsDrive
+            ? VitsDriveName
+            : IsSendToExpoDrive
+                ? ExpoDriveName
+                : null;
+
+        if (driveName is not null)
+        {
+            var isEnteringPreset = !_hasSendToPreset;
+            if (isEnteringPreset)
+            {
+                _savedLine1 = Line1;
+                _savedLine2 = Line2;
+                _savedBottomLabel = BottomLabel;
+                _savedBottomText = BottomText;
+                _hasSendToPreset = true;
+            }
+
+            Line1 = SendToLine1;
+            Line2 = driveName;
+
+            if (isEnteringPreset)
+            {
+                BottomLabel = Helper_PrintLabelsDocumentInputs.MessageBottomLabelAttention;
+                BottomText = string.Empty;
+            }
+        }
+        else if (_hasSendToPreset)
+        {
+            _hasSendToPreset = false;
             Line1 = _savedLine1;
             Line2 = _savedLine2;
             BottomLabel = string.IsNullOrWhiteSpace(_savedBottomLabel)

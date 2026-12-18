@@ -268,6 +268,57 @@ public sealed class ViewModel_LabelPrinting_DocumentDialogsTests
     }
 
     [Fact]
+    public void MessageLabelDialog_ShouldApplyExpoPreset_WhenExpoDriveIsChecked()
+    {
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog
+        {
+            Line1 = "TEST-ORIGINAL",
+            Line2 = "TEST-SECOND",
+            BottomLabel = "PO Number",
+            BottomText = "PO-073464",
+        };
+
+        viewModel.IsSendToExpoDrive = true;
+
+        viewModel.Line1.Should().Be("Send To");
+        viewModel.Line2.Should().Be("Expo Drive");
+        viewModel.BottomLabel.Should().Be("Attention");
+        viewModel.CanEditMessage.Should().BeFalse();
+        viewModel.IsPurchaseOrderBottom.Should().BeFalse();
+        viewModel.BottomText.Should().BeEmpty("the operator can still type who it is for");
+    }
+
+    [Fact]
+    public void MessageLabelDialog_ShouldSwitchBetweenDrivePresets_WhenOtherDriveIsChecked()
+    {
+        var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog
+        {
+            Line1 = "TEST-ORIGINAL",
+            Line2 = "TEST-SECOND",
+            BottomLabel = "Attention",
+            BottomText = "TEST-ORIGINAL-ATTENTION",
+        };
+
+        viewModel.IsSendToVitsDrive = true;
+        viewModel.BottomText = "TEST-PERSON";
+        viewModel.IsSendToExpoDrive = true;
+
+        viewModel.IsSendToVitsDrive.Should().BeFalse();
+        viewModel.IsSendToExpoDrive.Should().BeTrue();
+        viewModel.Line1.Should().Be("Send To");
+        viewModel.Line2.Should().Be("Expo Drive");
+        viewModel.BottomLabel.Should().Be("Attention");
+        viewModel.BottomText.Should().Be("TEST-PERSON");
+
+        viewModel.IsSendToExpoDrive = false;
+
+        viewModel.Line1.Should().Be("TEST-ORIGINAL");
+        viewModel.Line2.Should().Be("TEST-SECOND");
+        viewModel.BottomText.Should().Be("TEST-ORIGINAL-ATTENTION");
+        viewModel.CanEditMessage.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task MessageLabelDialog_ShouldValidatePoAndLoadVendor_WhenPurchaseOrderExists()
     {
         var inforVisual = new Mock<IService_InforVisual>();
