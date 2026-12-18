@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/mtm/test-run-values.schema.json",
+  "title": "MTM Receiving Application Test Run Values",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "database",
+    "suites",
+    "values",
+    "workflowMappings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string"
+    },
+    "database": {
+      "type": "object",
+      "required": [
+        "targetDatabase",
+        "baselineId",
+        "restorePolicy"
+      ],
+      "properties": {
+        "sourceDatabase": {
+          "type": "string",
+          "const": "mtm_receiving_application"
+        },
+        "targetDatabase": {
+          "type": "string",
+          "const": "mtm_receiving_application_test"
+        },
+        "baselineId": {
+          "type": "string"
+        },
+        "baselineManifestPath": {
+          "type": "string"
+        },
+        "restorePolicy": {
+          "type": "string",
+          "enum": [
+            "between-suites-and-at-end"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "suites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "suiteId",
+          "workflowIds",
+          "restoreBefore",
+          "restoreAfter"
+        ],
+        "properties": {
+          "suiteId": {
+            "type": "string"
+          },
+          "workflowIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "restoreBefore": {
+            "type": "boolean",
+            "const": true
+          },
+          "restoreAfter": {
+            "type": "boolean"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "valueId",
+          "purpose",
+          "valueSource",
+          "sensitivity",
+          "workflows",
+          "lifecycle"
+        ],
+        "properties": {
+          "valueId": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "string",
+              "number",
+              "integer",
+              "boolean",
+              "null"
+            ]
+          },
+          "valueSource": {
+            "type": "string",
+            "enum": [
+              "existing-cloned-record",
+              "synthetic-test-record",
+              "deterministic-run-value",
+              "application-default"
+            ]
+          },
+          "sensitivity": {
+            "type": "string",
+            "enum": [
+              "non-sensitive",
+              "sensitive-reference-only"
+            ]
+          },
+          "recordLocator": {
+            "type": "string"
+          },
+          "table": {
+            "type": "string"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workflows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lifecycle": {
+            "type": "object",
+            "required": [
+              "create",
+              "reuse",
+              "mutates",
+              "cleanup"
+            ],
+            "properties": {
+              "create": {
+                "type": "string"
+              },
+              "reuse": {
+                "type": "string"
+              },
+              "mutates": {
+                "type": "boolean"
+              },
+              "cleanup": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "expectedResult": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "workflowMappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "workflowId",
+          "suiteId",
+          "valueIds",
+          "preconditions",
+          "expectedResult"
+        ],
+        "properties": {
+          "workflowId": {
+            "type": "string"
+          },
+          "suiteId": {
+            "type": "string"
+          },
+          "valueIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expectedResult": {
+            "type": "string"
+          },
+          "blockedReason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
