@@ -7,7 +7,7 @@ using MTM_Receiving_Application.Module_LabelPrinting.ViewModels;
 namespace MTM_Receiving_Application.Module_LabelPrinting.Views;
 
 /// <summary>
-/// The Print Labels directory page: eight collapsible panels that open each label's page, window,
+/// The Print Labels directory page: five collapsible panels that open each label's page, window,
 /// dialog, or print flow, and hosts the location label pages.
 /// </summary>
 public sealed partial class View_LabelPrinting_OtherLabels : Page

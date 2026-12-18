@@ -1,6 +1,12 @@
 # Change Log
 
-Last Updated: 2026-12-17
+Last Updated: 2026-12-18
+
+## 2026-12-18 - Print Labels page trimmed to five panels
+
+- **Receiving Labels, Non-Inventoried Labels, and Volvo Labels panels removed from the Print Labels page.** The page now lists Location Labels, Saved & Reprint, Reporting, Analysis, and Utilities. The label buttons from the removed panels stay available from their own Receiving, Non-Inventoried, and Volvo workflow pages and shell print menus.
+- Files: `Module_LabelPrinting/Helpers/Helper_PrintLabelsCatalog.cs`, `ViewModels/ViewModel_LabelPrinting_OtherLabels.cs`, `Views/View_LabelPrinting_OtherLabels.xaml.cs`.
+- Tests: `Helper_PrintLabelsCatalogTests`, `Helper_PrintLabelsGateTests`, `ViewModel_LabelPrinting_OtherLabelsGateTests`.
 
 ## 2026-12-17 - Print Labels directory page and document modals
 

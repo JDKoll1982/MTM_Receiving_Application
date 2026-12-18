@@ -6,7 +6,7 @@ using MTM_Receiving_Application.Module_LabelPrinting.Models;
 namespace MTM_Receiving_Application.Module_LabelPrinting.Helpers;
 
 /// <summary>
-/// Owns the Print Labels directory: the eight category panels and the stable keys of each button.
+/// Owns the Print Labels directory: the five category panels and the stable keys of each button.
 /// </summary>
 public static class Helper_PrintLabelsCatalog
 {
@@ -82,74 +82,10 @@ public static class Helper_PrintLabelsCatalog
     /// <summary>Button key: the Non-Inventoried Book modal.</summary>
     public const string NonInventoriedBookKey = "non-inventoried-book";
 
-    /// <summary>Creates the eight panels with fresh item instances for one page load.</summary>
+    /// <summary>Creates the five panels with fresh item instances for one page load.</summary>
     /// <returns>The panels in display order.</returns>
     public static IReadOnlyList<Model_PrintLabelsPanel> CreatePanels() =>
         (Model_PrintLabelsPanel[])[
-            Panel(
-                "Receiving Labels",
-                new Model_PrintLabelsItem(
-                    ReceivingLabelKey,
-                    "Receiving Label",
-                    "Open the receiving workflow and print the full receiving label."
-                ),
-                new Model_PrintLabelsItem(
-                    MiniReceivingLabelKey,
-                    "Mini Receiving Label",
-                    "Open the receiving workflow and print the miniature receiving label."
-                ),
-                new Model_PrintLabelsItem(
-                    MasterReceivingLabelKey,
-                    "Master Receiving Label",
-                    "Print the shared master label for receiving rows."
-                ),
-                new Model_PrintLabelsItem(
-                    LotCodeCardsKey,
-                    "Lot Code Cards",
-                    "Cut out lot code cards for the saved receiving rows that carry a marking."
-                ),
-                new Model_PrintLabelsItem(
-                    BlankLabelsKey,
-                    "Blank Labels",
-                    "Print writable blank labels when the system is down."
-                )
-            ),
-            Panel(
-                "Non-Inventoried Labels",
-                new Model_PrintLabelsItem(
-                    NonInventoriedLabelKey,
-                    "Non-Inventoried Label",
-                    "Open the non-inventoried workflow and print dunnage labels."
-                ),
-                new Model_PrintLabelsItem(
-                    MiniNonInventoriedLabelKey,
-                    "Mini Non-Inventoried Label",
-                    "Open the non-inventoried workflow and print mini dunnage labels."
-                ),
-                new Model_PrintLabelsItem(
-                    MasterNonInventoriedLabelKey,
-                    "Master Non-Inventoried Label",
-                    "Print the shared master label for non-inventoried rows."
-                ),
-                new Model_PrintLabelsItem(
-                    MiniPartLabelsKey,
-                    "Mini Part Labels",
-                    "Print cut-apart miniature part labels."
-                )
-            ),
-            Panel(
-                "Volvo Labels",
-                new Model_PrintLabelsItem(
-                    VolvoLabelKey,
-                    "Volvo Label",
-                    "Open the Volvo dunnage requisition page."
-                ),
-                new Model_PrintLabelsItem(
-                    MasterVolvoLabelKey,
-                    "Master Volvo Label",
-                    "Print the shared master label for Volvo rows."
-                )
-            ),
             Panel(
                 "Location Labels",
                 new Model_PrintLabelsItem(RackLabelKey, "Rack Label", "Print rack location labels."),

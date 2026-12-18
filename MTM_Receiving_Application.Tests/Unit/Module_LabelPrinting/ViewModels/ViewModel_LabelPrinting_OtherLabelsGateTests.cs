@@ -104,55 +104,6 @@ public sealed class ViewModel_LabelPrinting_OtherLabelsGateTests
     }
 
     [Fact]
-    public async Task LoadGatesAsync_ShouldDisableSignedInItems_WhenNoSessionExists()
-    {
-        var sessionManager = new Mock<IService_UserSessionManager>();
-        sessionManager.SetupGet(service => service.CurrentSession).Returns((Model_UserSession?)null);
-        var receivingWorkflow = new Mock<IService_ReceivingWorkflow>();
-        receivingWorkflow
-            .Setup(service => service.HasActiveLabelDataAsync())
-            .ReturnsAsync(true);
-        var dunnageWorkflow = new Mock<IService_DunnageWorkflow>();
-        dunnageWorkflow.Setup(service => service.HasActiveLabelDataAsync()).ReturnsAsync(true);
-        var viewModel = CreateViewModel(
-            sessionManager,
-            receivingWorkflow,
-            dunnageWorkflow,
-            ReceivingWithOneQueuedCardRow()
-        );
-
-        await viewModel.LoadGatesAsync();
-
-        var master = FindItem(viewModel, Helper_PrintLabelsCatalog.MasterVolvoLabelKey);
-        master.IsEnabled.Should().BeFalse();
-        master.DisabledReason.Should().Be(Helper_PrintLabelsGate.SignedInRequiredReason);
-    }
-
-    [Fact]
-    public async Task LoadGatesAsync_ShouldEnableLotCodeCards_WhenQueuedRowNeedsACard()
-    {
-        var receivingWorkflow = new Mock<IService_ReceivingWorkflow>();
-        receivingWorkflow
-            .Setup(service => service.HasActiveLabelDataAsync())
-            .ReturnsAsync(true);
-        var dunnageWorkflow = new Mock<IService_DunnageWorkflow>();
-        dunnageWorkflow.Setup(service => service.HasActiveLabelDataAsync()).ReturnsAsync(true);
-        var viewModel = CreateViewModel(
-            SignedInSession(),
-            receivingWorkflow,
-            dunnageWorkflow,
-            ReceivingWithOneQueuedCardRow()
-        );
-
-        await viewModel.LoadGatesAsync();
-
-        FindItem(viewModel, Helper_PrintLabelsCatalog.LotCodeCardsKey).IsEnabled.Should().BeTrue();
-        FindItem(viewModel, Helper_PrintLabelsCatalog.MasterVolvoLabelKey)
-            .IsEnabled.Should()
-            .BeTrue();
-    }
-
-    [Fact]
     public async Task LoadGatesAsync_ShouldDisableSavedDunnageLabels_WhenDunnageQueueEmpty()
     {
         var receivingWorkflow = new Mock<IService_ReceivingWorkflow>();

@@ -120,15 +120,15 @@ public sealed class Helper_PrintLabelsGateTests
 
         Helper_PrintLabelsGate.Apply(panels, inputs);
 
-        var lotCard = panels
+        var savedDunnage = panels
             .SelectMany(panel => panel.Items)
-            .Single(item => item.Key == Helper_PrintLabelsCatalog.LotCodeCardsKey);
+            .Single(item => item.Key == Helper_PrintLabelsCatalog.PrintSavedLabelsDunnageKey);
         var rack = panels
             .SelectMany(panel => panel.Items)
             .Single(item => item.Key == Helper_PrintLabelsCatalog.RackLabelKey);
 
-        lotCard.IsEnabled.Should().BeFalse();
-        lotCard.DisabledReason.Should().Be(Helper_PrintLabelsGate.NoLotCodeCardsReason);
+        savedDunnage.IsEnabled.Should().BeFalse();
+        savedDunnage.DisabledReason.Should().Be(Helper_PrintLabelsGate.NoDunnageSavedLabelsReason);
         rack.IsEnabled.Should().BeTrue();
         rack.DisabledReason.Should().BeNull();
     }

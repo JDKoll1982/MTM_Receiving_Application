@@ -38,7 +38,7 @@ using InfoBarSeverity = MTM_Receiving_Application.Module_Core.Models.Enums.InfoB
 namespace MTM_Receiving_Application.Module_LabelPrinting.ViewModels;
 
 /// <summary>
-/// The Print Labels directory page: eight collapsible panels that open every label page, window,
+/// The Print Labels directory page: five collapsible panels that open every label page, window,
 /// dialog, and printable document, with the workflow gates applied on load.
 /// </summary>
 public partial class ViewModel_LabelPrinting_OtherLabels
@@ -137,7 +137,7 @@ public partial class ViewModel_LabelPrinting_OtherLabels
         Panels = Helper_PrintLabelsCatalog.CreatePanels();
     }
 
-    /// <summary>The eight panels shown on the page.</summary>
+    /// <summary>The five panels shown on the page.</summary>
     public IReadOnlyList<Model_PrintLabelsPanel> Panels { get; }
 
     /// <summary>Raised when a hosted location label page should select a tab.</summary>

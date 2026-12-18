@@ -8,7 +8,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting.Helpers;
 public sealed class Helper_PrintLabelsCatalogTests
 {
     [Fact]
-    public void CreatePanels_ShouldReturnEightPanelsInOrder_WhenCalled()
+    public void CreatePanels_ShouldReturnFivePanelsInOrder_WhenCalled()
     {
         var panels = Helper_PrintLabelsCatalog.CreatePanels();
 
@@ -16,9 +16,6 @@ public sealed class Helper_PrintLabelsCatalogTests
             .Select(panel => panel.Title)
             .Should()
             .Equal(
-                "Receiving Labels",
-                "Non-Inventoried Labels",
-                "Volvo Labels",
                 "Location Labels",
                 "Saved & Reprint",
                 "Reporting",
@@ -40,17 +37,6 @@ public sealed class Helper_PrintLabelsCatalogTests
             .Should()
             .Contain(
                 (string[])[
-                    "Receiving Label",
-                    "Mini Receiving Label",
-                    "Master Receiving Label",
-                    "Lot Code Cards",
-                    "Blank Labels",
-                    "Non-Inventoried Label",
-                    "Mini Non-Inventoried Label",
-                    "Master Non-Inventoried Label",
-                    "Mini Part Labels",
-                    "Volvo Label",
-                    "Master Volvo Label",
                     "Rack Label",
                     "Home Location Label",
                     "Die Location Label",
@@ -66,7 +52,7 @@ public sealed class Helper_PrintLabelsCatalogTests
                     "Non-Inventoried Book",
                 ]
             );
-        allItems.Should().HaveCount(24);
+        allItems.Should().HaveCount(13);
     }
 
     [Fact]
@@ -75,6 +61,10 @@ public sealed class Helper_PrintLabelsCatalogTests
         var panels = Helper_PrintLabelsCatalog.CreatePanels();
 
         panels.Select(panel => panel.Title).Should().NotContain("Lookup");
+        panels
+            .Select(panel => panel.Title)
+            .Should()
+            .NotContain((string[])["Receiving Labels", "Non-Inventoried Labels", "Volvo Labels"]);
         panels
             .SelectMany(panel => panel.Items)
             .Select(item => item.Title)

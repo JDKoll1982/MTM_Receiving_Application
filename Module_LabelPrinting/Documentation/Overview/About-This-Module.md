@@ -1,6 +1,6 @@
 # About This Module
 
-Last Updated: 2026-12-17
+Last Updated: 2026-12-18
 
 Prints the company's labels from inside the application, so a tag no longer depends on LABELVIEW being
 installed, configured and licensed on the machine that is printing.
@@ -30,18 +30,15 @@ The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), bar-code
 calls the facade; it never builds a label or picks a printer.
 
 The Print Labels page (`View_LabelPrinting_OtherLabels`, route tag `OtherLabelsPage`) is the directory
-for every printable label and document. It shows eight collapsible panels, all collapsed at start:
-Receiving Labels, Non-Inventoried Labels, Volvo Labels, Location Labels, Saved & Reprint, Reporting,
-Analysis, and Utilities. Each panel holds one button per label, window, dialog, or document modal.
-Buttons that depend on a signed-in operator, a queued label, or a lot code card are disabled with a
+for printable labels and documents. It shows five collapsible panels, all collapsed at start:
+Location Labels, Saved & Reprint, Reporting, Analysis, and Utilities. Each panel holds one button per
+label, window, dialog, or document modal. Buttons that depend on a queued label are disabled with a
 tooltip naming why, matching the workflow gates.
 
-The label buttons open the Receiving, Non-Inventoried, Volvo, and Reprint pages through the main
-window's route navigation, open the shared Master Label dialog and Saved Labels window fresh per use,
-open the lot code cards window for saved receiving rows that carry a marking, open the blank label
-dialog and print the chosen type and count, and open the Mini Part Labels window. The location buttons
-host the rack label page and the home/die location page (with the requested tab selected) inside the
-Print Labels page, returning to the panels through the header back action (`Back to Print Labels`).
+The label buttons open the Reprint page through the main window's route navigation and open the shared
+Saved Labels window fresh per use. The location buttons host the rack label page and the home/die
+location page (with the requested tab selected) inside the Print Labels page, returning to the panels
+through the header back action (`Back to Print Labels`).
 
 The Reporting and ShipRec Tools buttons open simple modal dialogs with each tool's print inputs. On
 Print, the dialog validates its inputs, loads the same data through the existing services and helpers,
