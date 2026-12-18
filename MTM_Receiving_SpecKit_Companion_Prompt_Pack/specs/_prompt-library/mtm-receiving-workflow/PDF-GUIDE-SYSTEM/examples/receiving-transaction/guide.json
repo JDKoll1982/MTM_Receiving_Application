@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "workflow_id": "REC-XXX",
+  "title": "How to Complete a Receiving Transaction",
+  "subtitle": "USER HOW-TO GUIDE",
+  "description": "A sample layout for a clear, screenshot-led guide. Final wording and steps must be replaced with instructions verified against the application source and an actual test-database run.",
+  "module": "Receiving",
+  "revision": "Draft 0.2",
+  "status": "review",
+  "audience": "To be confirmed",
+  "expected_result": "Verified completion",
+  "brand": {
+    "application_name": "MTM RECEIVING APPLICATION",
+    "logo_path": null,
+    "fallback_wordmark": "MTM"
+  },
+  "footer_notice": "REVIEW DRAFT | Illustrative content - verify against the live application",
+  "page_size": "LETTER",
+  "sections": ["overview", "procedure", "completion"],
+  "output_filename": "How-To-REC-XXX.pdf",
+  "require_screenshots": false,
+  "terminology_reference": null
+}

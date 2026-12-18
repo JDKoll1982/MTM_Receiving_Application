@@ -1,11 +1,11 @@
 # Session 2 finalization: restore original application and printer configuration
 
-This is a mandatory final step. Do not run it until every workflow in the master inventory is executed, blocked with a documented reason, or explicitly classified non-automatable; all screenshots and generated print PDFs are saved; all applicable How-To PDFs are generated; and the final coverage review is complete.
+This is a mandatory final step. Do not run it until every workflow in the master inventory is executed, blocked with a documented reason, or explicitly classified non-automatable; all screenshots and generated print PDFs are saved; all applicable How-To PDFs are generated, assembled from their JSON section sources, rendered page-by-page, visually reviewed, corrected, rebuilt, and recorded in PDF-Review-Record.md; and the final coverage review is complete.
 
 ## Required order
 
 1. Stop all workflow automation and close the application cleanly.
-2. Confirm all suite execution logs and outputs are written. Do not delete screenshots, How-To PDFs, or generated print-output PDFs.
+2. Confirm all suite execution logs, source JSON files, individual section PDFs, assembled How-To PDFs, every-page PNG renders, contact sheets, and PDF review records are written and retained. Do not delete screenshots, How-To PDFs, or generated print-output PDFs.
 3. Restore the protected database baseline to exactly `mtm_receiving_application_test`. Independently validate the exact target immediately before destructive restore. Never point restore at any other database.
 4. Verify test database object and row counts match the original baseline manifest.
 5. Restore the exact original values for both application-level printer-type settings. Do not alter the Windows default printer unless this project explicitly changed it with separate approval; if changed, restore its captured original value too.
@@ -24,6 +24,7 @@ If the original configuration cannot be restored safely, do not guess. Preserve 
 ## Final acceptance
 
 - All workflow execution and documentation is complete or explicitly dispositioned.
+- Every completed workflow guide is reproducible from JSON and scripts, with a passing render-and-review record.
 - `mtm_receiving_application_test` has been restored to the original full-clone baseline.
 - The local application configuration is restored to the original main-database target `mtm_receiving_application`.
 - Both app-level printer settings are restored to their original values.

@@ -4,6 +4,8 @@ Read `../00-SHARED-CONTEXT.md` and `docs/user-guides/automation/Workflow-Executi
 
 Do not execute any business workflow until all checks below pass.
 
+Read `docs/user-guides/pdf-system/README.md`, `PRODUCTION-RUNBOOK.md`, `STYLE-GUIDE.md`, `DESIGN-SPEC.md`, and `QA-AND-RENDER-REVIEW.md` (or the exact canonical equivalent recorded by Session 1). Confirm the section builder, assembler, validator, renderer, and quality-check scripts are installed and pass their tests before generating any How-To guide.
+
 ## Required preflight
 
 1. Read the completed workflow inventory, module coverage matrix, UI-control traceability, every relevant `Workflow.md`, `Test-Run-Values.md`, `Test-Run-Values.json`, suite map, baseline manifest, WinApp MCP reference, and printer-setting map.

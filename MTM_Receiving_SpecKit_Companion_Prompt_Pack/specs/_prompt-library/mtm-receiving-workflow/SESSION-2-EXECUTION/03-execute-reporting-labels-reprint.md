@@ -2,6 +2,10 @@
 
 Read `../00-SHARED-CONTEXT.md`, `00-SESSION-2-READINESS.md`, and the final workflow inventory. Execute every not-yet-executed workflow assigned to `Module_Reporting`, `Module_LabelPrinting`, and `Module_Reprint`, plus any additional workflow assigned to this batch by the final suite map.
 
+## Mandatory JSON-driven PDF production
+
+For each completed workflow, create/update the workflow-local `guide.json` and section JSON files (`01-overview.json`, `02-procedure.json`, `03-completion.json`). Follow `PDF-GUIDE-SYSTEM/STYLE-GUIDE.md`; do not add a standalone `02 / EXAMPLE VALUES` section. Compile each section independently, assemble the combined guide, render every page to PNG, and inspect every page. Correct wording in JSON and layout/image defects in the source builder or assets, then rebuild and rerender. Follow `PDF-GUIDE-SYSTEM/QA-AND-RENDER-REVIEW.md` and create a `PDF-Review-Record.md`. A PDF is not complete just because the build command succeeded.
+
 ## Execution protocol
 
 1. Verify the effective MySQL server and database equal the test target. Restore the protected baseline before this suite.

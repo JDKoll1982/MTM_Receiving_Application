@@ -22,7 +22,9 @@ Read `../00-SHARED-CONTEXT.md` before any prompt. Run one bounded prompt at a ti
 16. `16-audit-module-scanner-transaction-helper.md`
 17. `17-deterministic-test-data-and-suites.md`
 18. `18-winapp-automation-and-pdf-printing.md`
-19. `19-session-two-handoff.md`
+19. `20-json-driven-pdf-generation-system.md`
+20. `21-pdf-editorial-and-visual-qa.md`
+21. `22-session-two-handoff.md`
 
 The audit prompts are intentionally divided by module or tightly related feature family to avoid oversized Companion specs. If any resulting spec is still classified `oversized`, split it again into smaller independent features before planning.
 
@@ -53,3 +55,8 @@ Do not start Session 2 until all are true:
 - The development connection remains pointed at the test database.
 
 Create a concise Session 1 readiness report with links to all evidence and exact remaining blockers.
+
+
+## PDF generation prerequisites before handoff
+
+Complete `20-json-driven-pdf-generation-system.md` and `21-pdf-editorial-and-visual-qa.md` before `22-session-two-handoff.md`. The PDF system must support independent JSON-driven section compilation, combined assembly, full-page PNG rendering, and final-build checks for logo/screenshots. The handoff prompt is the final Session 1 feature and must reference the canonical editorial style and render-review protocol.

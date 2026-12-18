@@ -1,0 +1,27 @@
+{
+  "section_id": "procedure",
+  "section_label": "STEP-BY-STEP",
+  "section_number": "03 / PROCEDURE",
+  "heading": "Follow the steps in order",
+  "intro": "The final guide will use screenshots captured from the actual running application. The panels below are layout placeholders only; they are not application screenshots.",
+  "steps": [
+    {
+      "title": "Open the receiving task",
+      "instruction": "Navigate to the receiving function using the application entry point confirmed during workflow discovery. Check that the correct screen is visible before continuing. The final guide will name the exact navigation items and controls.",
+      "details": [],
+      "screenshot_path": null,
+      "screenshot_caption": "Required capture: confirmed receiving screen with the correct task selected.",
+      "screenshot_alt": "Placeholder for verified receiving screen capture.",
+      "screenshot_required": true
+    },
+    {
+      "title": "Enter the required information",
+      "instruction": "Enter each value from the approved Test-Run-Values inventory. Follow the field order documented for this workflow. Do not substitute guessed values or use records outside the designated test data set.",
+      "details": [],
+      "screenshot_path": null,
+      "screenshot_caption": "Required capture: populated form before the final action; exclude sensitive values.",
+      "screenshot_alt": "Placeholder for populated receiving form capture.",
+      "screenshot_required": true
+    }
+  ]
+}

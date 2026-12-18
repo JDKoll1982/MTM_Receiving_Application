@@ -86,3 +86,13 @@ Session 2 executes documented workflows on the test clone, captures genuine scre
 ## SpecKit size control
 
 Each prompt is one bounded feature input. Do not combine unrelated prompts. After Companion specify, read `.spec-context.json`. If `size` is `oversized`, stop before planning and split the feature again by independently verifiable outcome or module. Never edit the size value to force a smaller classification. Do not use Companion auto-run for database or environment-changing features. Run phases separately and review approvals.
+
+## How-To PDF generation and writing standards
+
+The approved guide design is the revised sample with the standalone `02 / EXAMPLE VALUES` section removed. Do not reintroduce that section. Put only necessary, verified, non-sensitive values in the applicable prerequisite or procedure step, and use the central test-value inventory as the source of truth.
+
+The PDF system is JSON-driven and modular. Session 1 must implement the reusable system at `docs/user-guides/pdf-system/` unless an equivalent existing system is already established. Each workflow guide has a shared `guide.json` manifest and independently compiled section JSON files for overview, procedure, and completion. Scripts validate the JSON/assets, compile each section to an intermediate PDF, assemble the combined PDF, render every page to PNG, and perform structural checks.
+
+Follow the canonical `STYLE-GUIDE.md` for consistent professional wording and the `DESIGN-SPEC.md` for the approved appearance. The agent must inspect every full-page PNG after compilation, not just a contact sheet. It must manually correct inaccurate/sloppy text in JSON, replace incorrect screenshots with genuine recaptures, and correct layout defects in the builder/assets; then rebuild and rerender until all pages pass review. Do not edit the final PDF with ad hoc overlays to conceal defects. Final PDFs must have the official repository MTM logo and real WinApp captures, with no placeholders, draft labels, review notes, sensitive information, or unverified claims. Record the review in `PDF-Review-Record.md`.
+
+The approved sample is a visual baseline, not a three-page limit. Allow as many procedure pages as the workflow requires; never shrink screenshots or omit steps to force a page count.

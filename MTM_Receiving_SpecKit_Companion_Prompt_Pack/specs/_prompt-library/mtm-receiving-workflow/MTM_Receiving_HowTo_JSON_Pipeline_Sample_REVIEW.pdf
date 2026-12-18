@@ -1,0 +1,1351 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+/Title (MTM How\055To Guide)
+/Author (MTM Receiving Application Documentation)
+/Subject (User\055facing workflow instructions)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 3
+/Kids [ 4 0 R 9 0 R 14 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Contents 5 0 R
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 6 0 R
+/F1-0 7 0 R
+/F2 8 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+5 0 obj
+<<
+/Length 6563
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.082353 .164706 .258824 rg
+n 0 728 612 64 re f*
+.105882 .45098 .607843 rg
+n
+55 738 m
+85 738 l
+89.9752 738 94 742.0248 94 747 c
+94 769 l
+94 773.9752 89.9752 778 85 778 c
+55 778 l
+50.0248 778 46 773.9752 46 769 c
+46 747 l
+46 742.0248 50.0248 738 55 738 c
+h
+f*
+1 1 1 rg
+BT /F2 16 Tf 19.2 TL ET
+BT 1 0 0 1 51.784 753 Tm (MTM) Tj T* ET
+.952941 .768627 .435294 rg
+BT /F2 5.8 Tf 6.96 TL ET
+BT 1 0 0 1 101 737 Tm (TEMPORARY WORDMARK) Tj T* ET
+1 1 1 rg
+BT /F2 10.5 Tf 12.6 TL ET
+BT 1 0 0 1 110 762 Tm (MTM RECEIVING APPLICATION) Tj T* ET
+.780392 .831373 .878431 rg
+BT /F2 7.8 Tf 9.36 TL ET
+BT 1 0 0 1 110 747 Tm (USER HOW-TO GUIDE) Tj T* ET
+.831373 .882353 .921569 rg
+BT /F2 7.7 Tf 9.24 TL ET
+BT 1 0 0 1 497.9705 755 Tm (GUIDE OVERVIEW) Tj T* ET
+.85098 .882353 .905882 RG
+.6 w
+n 46 32 m 566 32 l S
+.376471 .443137 .513725 rg
+BT /F1 7.1 Tf 8.52 TL ET
+BT 1 0 0 1 46 19 Tm (REVIEW DRAFT | Illustrative content - verify against the live application) Tj T* ET
+BT 1 0 0 1 468.2756 19 Tm (SECTION PREVIEW | PAGE 1) Tj T* ET
+Q
+q
+1 0 0 1 46 695 cm
+Q
+q
+1 0 0 1 46 675 cm
+q
+1 .94902 .870588 rg
+n 0 20 520 -20 re f*
+.580392 .313725 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 4 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (REVIEW | DESIGN REVIEW) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+1 1 1 RG
+n 0 20 m 520 20 l S
+n 0 0 m 520 0 l S
+n 0 0 m 0 20 l S
+n 520 0 m 520 20 l S
+Q
+Q
+Q
+q
+1 0 0 1 46 663 cm
+Q
+q
+1 0 0 1 46 601 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 35 Tm /F2 27 Tf 31 TL (How to Complete a Receiving) Tj T* (Transaction) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 562 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 19.8 Tm /F1 11.2 Tf 15.5 TL (A sample layout for a clear, screenshot-led guide. Final wording and steps must be replaced with) Tj T* (instructions verified against the application source and an actual test-database run.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 501.6 cm
+q
+%begin table rect clip
+n 9 0 m 511 0 l 515.9752 0 520 4.0248 520 9 c 520 38.4 l 520 43.3752 515.9752 47.4 511 47.4 c 9 47.4 l 4.0248 47.4 0 43.3752 0 38.4 c 0 9 l 0 4.0248 4.0248 0 9 0 c h W* n
+%end table rect clip
+.082353 .164706 .258824 rg
+n 0 47.4 520 -47.4 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 12 28.4 cm
+q
+.721569 .784314 .839216 rg
+BT 1 0 0 1 0 1.4 Tm /F2 7.6 Tf 9 TL (WORKFLOW ID) Tj T* ET
+Q
+Q
+q
+1 0 0 1 136.8 28.4 cm
+q
+.721569 .784314 .839216 rg
+BT 1 0 0 1 0 1.4 Tm /F2 7.6 Tf 9 TL (MODULE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 256.4 28.4 cm
+q
+.721569 .784314 .839216 rg
+BT 1 0 0 1 0 1.4 Tm /F2 7.6 Tf 9 TL (GUIDE STATUS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 402 28.4 cm
+q
+.721569 .784314 .839216 rg
+BT 1 0 0 1 0 1.4 Tm /F2 7.6 Tf 9 TL (REVISION) Tj T* ET
+Q
+Q
+q
+1 0 0 1 12 10 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 3.4 Tm /F2 10 Tf 13.4 TL (REC-XXX) Tj T* ET
+Q
+Q
+q
+1 0 0 1 136.8 10 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 3.4 Tm /F2 10 Tf 13.4 TL (Receiving) Tj T* ET
+Q
+Q
+q
+1 0 0 1 256.4 10 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 3.4 Tm /F2 10 Tf 13.4 TL (Review) Tj T* ET
+Q
+Q
+q
+1 0 0 1 402 10 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 3.4 Tm /F2 10 Tf 13.4 TL (Draft 0.2) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.082353 .164706 .258824 RG
+Q
+Q
+q
+1 J
+1 j
+.082353 .164706 .258824 RG
+n 2.6343 44.7657 m 4.2624 46.3938 6.5124 47.4 9 47.4 c 511 47.4 l 513.4876 47.4 515.7376 46.3938 517.3657 44.7657 c
+S
+n 2.6343 2.6343 m 4.2624 1.0062 6.5124 0 9 0 c 511 0 l 513.4876 0 515.7376 1.0062 517.3657 2.6343 c
+S
+n 2.6343 2.6343 m 1.0062 4.2624 0 6.5124 0 9 c 0 38.4 l 0 40.8876 1.0062 43.1376 2.6343 44.7657 c
+S
+n 517.3657 2.6343 m 518.9938 4.2624 520 6.5124 520 9 c 520 38.4 l 520 40.8876 518.9938 43.1376 517.3657 44.7657 c
+S
+Q
+Q
+q
+1 0 0 1 46 479.6 cm
+Q
+q
+1 0 0 1 46 469.6 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (01 / PURPOSE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 445.6 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 3 Tm /F2 17 Tf 20 TL (What this guide helps you do) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 436.2 cm
+q
+2.4 w
+1 J
+.94902 .631373 .164706 RG
+n 0 0 m 48 0 l S
+Q
+Q
+q
+1 0 0 1 46 400.4 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 17.6 Tm /F1 9.2 Tf 13.4 TL -0.07878 Tw (Use this guide to complete one defined task in MTM Receiving Application. Each numbered step shows the screen, the action to) Tj T* 0 Tw (take, and how to confirm the result.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 380.4 cm
+Q
+q
+1 0 0 1 56 259.8 cm
+q
+.94902 .964706 .972549 rg
+n 0 120.6 250 -120.6 re f*
+.913725 .952941 .972549 rg
+n 250 120.6 250 -120.6 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 16 95.6 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (BEFORE YOU BEGIN) Tj T* ET
+Q
+Q
+q
+1 0 0 1 16 72.2 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 4.2 Tm /F1 9.2 Tf 13.4 TL (- Open the approved application environment.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 16 36.4 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 17.6 Tm /F1 9.2 Tf 13.4 TL (- Confirm you are working in the designated test) Tj T* (environment during validation.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 16 14 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 4.2 Tm /F1 9.2 Tf 13.4 TL (- Have the required transaction references available.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 266 95.6 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (AT A GLANCE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 266 72.2 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 6.9 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 2.5 Tm /F1 8 Tf 10.5 TL (Audience) Tj T* ET
+Q
+Q
+q
+1 0 0 1 85 4 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 4.2 Tm /F1 9.2 Tf 13.4 TL (To be confirmed) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 266 68.2 cm
+Q
+q
+1 0 0 1 266 48.8 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 6.9 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 2.5 Tm /F1 8 Tf 10.5 TL (Prerequisites) Tj T* ET
+Q
+Q
+q
+1 0 0 1 85 4 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 4.2 Tm /F1 9.2 Tf 13.4 TL (Workflow-specific) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 266 44.8 cm
+Q
+q
+1 0 0 1 266 25.4 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 6.9 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 2.5 Tm /F1 8 Tf 10.5 TL (Expected result) Tj T* ET
+Q
+Q
+q
+1 0 0 1 85 4 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 4.2 Tm /F1 9.2 Tf 13.4 TL (Verified completion) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 266 21.4 cm
+Q
+q
+1 J
+1 j
+1 1 1 RG
+n 0 120.6 m 500 120.6 l S
+n 0 0 m 500 0 l S
+n 0 0 m 0 120.6 l S
+n 500 0 m 500 120.6 l S
+Q
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 612 792 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+n
+46 8 520 23 re
+f*
+0.85098 0.882353 0.905882 RG
+0.6 w
+n
+46 32 m
+566 32 l
+S
+0.376471 0.443137 0.513725 rg
+BT
+/F1-0 7.1 Tf
+8.52 TL
+ET
+BT
+1 0 0 1 46 19 Tm
+(REVIEW DRAFT \174 Illustrative content \055 verify against the live application) Tj
+T*
+ET
+BT
+1 0 0 1 410.6733 19 Tm
+(PAGE 1 OF 3 \174 MTM RECEIVING APPLICATION) Tj
+T*
+ET
+Q
+
+
+endstream
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+8 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+9 0 obj
+<<
+/Contents 10 0 R
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 11 0 R
+/F1-0 12 0 R
+/F2 13 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+10 0 obj
+<<
+/Length 5423
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.082353 .164706 .258824 rg
+n 0 728 612 64 re f*
+.105882 .45098 .607843 rg
+n
+55 738 m
+85 738 l
+89.9752 738 94 742.0248 94 747 c
+94 769 l
+94 773.9752 89.9752 778 85 778 c
+55 778 l
+50.0248 778 46 773.9752 46 769 c
+46 747 l
+46 742.0248 50.0248 738 55 738 c
+h
+f*
+1 1 1 rg
+BT /F2 16 Tf 19.2 TL ET
+BT 1 0 0 1 51.784 753 Tm (MTM) Tj T* ET
+.952941 .768627 .435294 rg
+BT /F2 5.8 Tf 6.96 TL ET
+BT 1 0 0 1 101 737 Tm (TEMPORARY WORDMARK) Tj T* ET
+1 1 1 rg
+BT /F2 10.5 Tf 12.6 TL ET
+BT 1 0 0 1 110 762 Tm (MTM RECEIVING APPLICATION) Tj T* ET
+.780392 .831373 .878431 rg
+BT /F2 7.8 Tf 9.36 TL ET
+BT 1 0 0 1 110 747 Tm (USER HOW-TO GUIDE) Tj T* ET
+.831373 .882353 .921569 rg
+BT /F2 7.7 Tf 9.24 TL ET
+BT 1 0 0 1 509.9517 755 Tm (STEP-BY-STEP) Tj T* ET
+.85098 .882353 .905882 RG
+.6 w
+n 46 32 m 566 32 l S
+.376471 .443137 .513725 rg
+BT /F1 7.1 Tf 8.52 TL ET
+BT 1 0 0 1 46 19 Tm (REVIEW DRAFT | Illustrative content - verify against the live application) Tj T* ET
+BT 1 0 0 1 468.2756 19 Tm (SECTION PREVIEW | PAGE 1) Tj T* ET
+Q
+q
+1 0 0 1 46 697 cm
+Q
+q
+1 0 0 1 46 687 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (03 / PROCEDURE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 663 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 3 Tm /F2 17 Tf 20 TL (Follow the steps in order) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 653.6 cm
+q
+2.4 w
+1 J
+.94902 .631373 .164706 RG
+n 0 0 m 48 0 l S
+Q
+Q
+q
+1 0 0 1 46 617.8 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 17.6 Tm /F1 9.2 Tf 13.4 TL (The final guide will use screenshots captured from the actual running application. The panels below are layout placeholders) Tj T* (only; they are not application screenshots.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 607.8 cm
+Q
+q
+1 0 0 1 46 471 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 75 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 26.8 cm
+q
+.031373 .470588 .721569 rg
+n 0 28 30 -28 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 7.3 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.4 Tm /F2 11 Tf 13.4 TL 2.884 0 Td (01) Tj T* -2.884 0 Td ET
+Q
+Q
+q
+1 J
+1 j
+.031373 .470588 .721569 RG
+n 0 28 m 30 28 l S
+n 0 0 m 30 0 l S
+n 0 0 m 0 28 l S
+n 30 0 m 30 28 l S
+Q
+Q
+Q
+q
+1 0 0 1 38 39.8 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 2.8 Tm /F2 12.2 Tf 15 TL (Open the receiving task) Tj T* ET
+Q
+Q
+q
+1 0 0 1 38 3 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 17.6 Tm /F1 9.2 Tf 13.4 TL (Navigate to the receiving function using the application entry point confirmed during workflow discovery. Check that) Tj T* (the correct screen is visible before continuing. The final guide will name the exact navigation items and controls.) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 8 8 cm
+q
+.913725 .952941 .972549 rg
+n 0 61 455 -61 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 46 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (SCREENSHOT SLOT) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 25.5 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 2.5 Tm /F1 8 Tf 10.5 TL (Replace with verified WinApp MCP capture) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 5 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 2.5 Tm /F1 8 Tf 10.5 TL (Required capture: confirmed receiving screen with the correct task selected.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.772549 .839216 .882353 RG
+.7 w
+n 0 61 m 455 61 l S
+n 0 0 m 455 0 l S
+n 0 0 m 0 61 l S
+n 455 0 m 455 61 l S
+Q
+Q
+Q
+q
+1 J
+1 j
+.85098 .882353 .905882 RG
+.6 w
+n 0 71 m 520 71 l S
+n 0 0 m 520 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 46 462 cm
+Q
+q
+1 0 0 1 46 325.2 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 75 cm
+q
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 0 26.8 cm
+q
+.031373 .470588 .721569 rg
+n 0 28 30 -28 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 6 7.3 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 2.4 Tm /F2 11 Tf 13.4 TL 2.884 0 Td (02) Tj T* -2.884 0 Td ET
+Q
+Q
+q
+1 J
+1 j
+.031373 .470588 .721569 RG
+n 0 28 m 30 28 l S
+n 0 0 m 30 0 l S
+n 0 0 m 0 28 l S
+n 30 0 m 30 28 l S
+Q
+Q
+Q
+q
+1 0 0 1 38 39.8 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 2.8 Tm /F2 12.2 Tf 15 TL (Enter the required information) Tj T* ET
+Q
+Q
+q
+1 0 0 1 38 3 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 17.6 Tm /F1 9.2 Tf 13.4 TL (Enter each value from the approved Test-Run-Values inventory. Follow the field order documented for this workflow.) Tj T* (Do not substitute guessed values or use records outside the designated test data set.) Tj T* ET
+Q
+Q
+q
+Q
+Q
+Q
+q
+1 0 0 1 8 8 cm
+q
+.913725 .952941 .972549 rg
+n 0 61 455 -61 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 46 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (SCREENSHOT SLOT) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 25.5 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 2.5 Tm /F1 8 Tf 10.5 TL (Replace with verified WinApp MCP capture) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 5 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 2.5 Tm /F1 8 Tf 10.5 TL (Required capture: populated form before the final action; exclude sensitive values.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.772549 .839216 .882353 RG
+.7 w
+n 0 61 m 455 61 l S
+n 0 0 m 455 0 l S
+n 0 0 m 0 61 l S
+n 455 0 m 455 61 l S
+Q
+Q
+Q
+q
+1 J
+1 j
+.85098 .882353 .905882 RG
+.6 w
+n 0 71 m 520 71 l S
+n 0 0 m 520 0 l S
+Q
+Q
+Q
+q
+1 0 0 1 46 316.2 cm
+Q
+ 
+
+Q
+
+q
+0.0 0.0 612 792 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+n
+46 8 520 23 re
+f*
+0.85098 0.882353 0.905882 RG
+0.6 w
+n
+46 32 m
+566 32 l
+S
+0.376471 0.443137 0.513725 rg
+BT
+/F1-0 7.1 Tf
+8.52 TL
+ET
+BT
+1 0 0 1 46 19 Tm
+(REVIEW DRAFT \174 Illustrative content \055 verify against the live application) Tj
+T*
+ET
+BT
+1 0 0 1 410.6733 19 Tm
+(PAGE 2 OF 3 \174 MTM RECEIVING APPLICATION) Tj
+T*
+ET
+Q
+
+
+endstream
+endobj
+11 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+12 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+13 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+14 0 obj
+<<
+/Contents 15 0 R
+/MediaBox [ 0 0 612 792 ]
+/Resources <<
+/Font <<
+/F1 16 0 R
+/F1-0 17 0 R
+/F2 18 0 R
+>>
+/ProcSet [ /ImageB /ImageC /ImageI /PDF /Text ]
+>>
+/Rotate 0
+/Trans <<
+>>
+/Type /Page
+/Annots [ ]
+/Parent 2 0 R
+>>
+endobj
+15 0 obj
+<<
+/Length 5926
+>>
+stream
+q
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+q
+.082353 .164706 .258824 rg
+n 0 728 612 64 re f*
+.105882 .45098 .607843 rg
+n
+55 738 m
+85 738 l
+89.9752 738 94 742.0248 94 747 c
+94 769 l
+94 773.9752 89.9752 778 85 778 c
+55 778 l
+50.0248 778 46 773.9752 46 769 c
+46 747 l
+46 742.0248 50.0248 738 55 738 c
+h
+f*
+1 1 1 rg
+BT /F2 16 Tf 19.2 TL ET
+BT 1 0 0 1 51.784 753 Tm (MTM) Tj T* ET
+.952941 .768627 .435294 rg
+BT /F2 5.8 Tf 6.96 TL ET
+BT 1 0 0 1 101 737 Tm (TEMPORARY WORDMARK) Tj T* ET
+1 1 1 rg
+BT /F2 10.5 Tf 12.6 TL ET
+BT 1 0 0 1 110 762 Tm (MTM RECEIVING APPLICATION) Tj T* ET
+.780392 .831373 .878431 rg
+BT /F2 7.8 Tf 9.36 TL ET
+BT 1 0 0 1 110 747 Tm (USER HOW-TO GUIDE) Tj T* ET
+.831373 .882353 .921569 rg
+BT /F2 7.7 Tf 9.24 TL ET
+BT 1 0 0 1 491.9876 755 Tm (VERIFY AND FINISH) Tj T* ET
+.85098 .882353 .905882 RG
+.6 w
+n 46 32 m 566 32 l S
+.376471 .443137 .513725 rg
+BT /F1 7.1 Tf 8.52 TL ET
+BT 1 0 0 1 46 19 Tm (REVIEW DRAFT | Illustrative content - verify against the live application) Tj T* ET
+BT 1 0 0 1 468.2756 19 Tm (SECTION PREVIEW | PAGE 1) Tj T* ET
+Q
+q
+1 0 0 1 46 697 cm
+Q
+q
+1 0 0 1 46 687 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (04 / COMPLETION) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 663 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 3 Tm /F2 17 Tf 20 TL (Review before you finish) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 653.6 cm
+q
+2.4 w
+1 J
+.94902 .631373 .164706 RG
+n 0 0 m 48 0 l S
+Q
+Q
+q
+1 0 0 1 46 617.8 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 17.6 Tm /F1 9.2 Tf 13.4 TL (The exact completion control and resulting message must be verified from the code and live test run. This section demonstrates) Tj T* (how the guide makes verification explicit.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 606.8 cm
+Q
+q
+1 0 0 1 46 577.8 cm
+q
+.913725 .952941 .972549 rg
+n 0 29 520 -29 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 12 9 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 2.4 Tm /F2 8.6 Tf 11 TL (SUCCESS MUST BE VERIFIED - A click is not proof.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.913725 .952941 .972549 RG
+n 0 29 m 520 29 l S
+n 0 0 m 520 0 l S
+n 0 0 m 0 29 l S
+n 520 0 m 520 29 l S
+Q
+Q
+Q
+q
+1 0 0 1 46 562.8 cm
+Q
+q
+1 0 0 1 46 552.8 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (05 / VERIFICATION) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 528.8 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 3 Tm /F2 17 Tf 20 TL (What successful completion looks like) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 519.4 cm
+q
+2.4 w
+1 J
+.94902 .631373 .164706 RG
+n 0 0 m 48 0 l S
+Q
+Q
+q
+1 0 0 1 46 497 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 4.2 Tm /F1 9.2 Tf 13.4 TL (- The application displays the expected completion state or confirmation.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 477.6 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 4.2 Tm /F1 9.2 Tf 13.4 TL (- The resulting record or status matches the workflow expectation.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 458.2 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 4.2 Tm /F1 9.2 Tf 13.4 TL (- No unexpected validation or error dialog remains open.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 441.2 cm
+Q
+q
+1 0 0 1 46 431.2 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (06 / TROUBLESHOOTING) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 407.2 cm
+q
+.082353 .164706 .258824 rg
+BT 1 0 0 1 0 3 Tm /F2 17 Tf 20 TL (If something does not look right) Tj T* ET
+Q
+Q
+q
+1 0 0 1 46 397.8 cm
+q
+2.4 w
+1 J
+.94902 .631373 .164706 RG
+n 0 0 m 48 0 l S
+Q
+Q
+q
+1 0 0 1 46 300 cm
+q
+.082353 .164706 .258824 rg
+n 0 88.8 520 -21 re f*
+1 1 1 rg
+n 0 67.8 520 -22.6 re f*
+.94902 .964706 .972549 rg
+n 0 45.2 520 -22.6 re f*
+1 1 1 rg
+n 0 22.6 520 -22.6 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 8 73.8 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 1.2 Tm /F2 7.8 Tf 9 TL (OBSERVATION) Tj T* ET
+Q
+Q
+q
+1 0 0 1 195.2 73.8 cm
+q
+1 1 1 rg
+BT 1 0 0 1 0 1.2 Tm /F2 7.8 Tf 9 TL (SAFE RESPONSE) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 51.2 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 2.4 Tm /F1 8.2 Tf 10.6 TL (A required field is missing) Tj T* ET
+Q
+Q
+q
+1 0 0 1 195.2 51.2 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 2.4 Tm /F1 8.2 Tf 10.6 TL (Check the workflow field list; do not guess a value.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 28.6 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 2.4 Tm /F1 8.2 Tf 10.6 TL (A reference cannot be found) Tj T* ET
+Q
+Q
+q
+1 0 0 1 195.2 28.6 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 2.4 Tm /F1 8.2 Tf 10.6 TL (Verify the test-value inventory and prerequisites.) Tj T* ET
+Q
+Q
+q
+1 0 0 1 8 6 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 2.4 Tm /F1 8.2 Tf 10.6 TL (An unexpected error appears) Tj T* ET
+Q
+Q
+q
+1 0 0 1 195.2 6 cm
+q
+.12549 .196078 .27451 rg
+BT 1 0 0 1 0 2.4 Tm /F1 8.2 Tf 10.6 TL (Stop, capture diagnostics, and record the exact message.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.85098 .882353 .905882 RG
+.4 w
+n 0 88.8 m 520 88.8 l S
+n 0 0 m 520 0 l S
+n 0 0 m 0 88.8 l S
+n 520 0 m 520 88.8 l S
+n 0 67.8 m 520 67.8 l S
+n 0 45.2 m 520 45.2 l S
+n 0 22.6 m 520 22.6 l S
+n 187.2 0 m 187.2 88.8 l S
+Q
+Q
+Q
+q
+1 0 0 1 46 288 cm
+Q
+q
+1 0 0 1 46 233 cm
+q
+.94902 .964706 .972549 rg
+n 0 55 520 -55 re f*
+0 0 0 rg
+BT /F1 10 Tf 12 TL ET
+q
+1 0 0 1 10 39 cm
+q
+.031373 .470588 .721569 rg
+BT 1 0 0 1 0 1.8 Tm /F2 8.2 Tf 10 TL (REVIEW NOTES - NOT FINAL USER INSTRUCTIONS) Tj T* ET
+Q
+Q
+q
+1 0 0 1 10 6 cm
+q
+.376471 .443137 .513725 rg
+BT 1 0 0 1 0 13 Tm /F1 8 Tf 10.5 TL (This sample demonstrates page hierarchy, navigation, step cards, screenshot placement, verification, and troubleshooting. Workflow names,) Tj T* (roles, screenshots, and expected results must be replaced with verified content.) Tj T* ET
+Q
+Q
+q
+1 J
+1 j
+.94902 .964706 .972549 RG
+n 0 55 m 520 55 l S
+n 0 0 m 520 0 l S
+n 0 0 m 0 55 l S
+n 520 0 m 520 55 l S
+Q
+Q
+Q
+ 
+
+Q
+
+q
+0.0 0.0 612 792 re
+W
+n
+1 0 0 1 0 0 cm
+BT
+/F1-0 12 Tf
+14.4 TL
+ET
+1 1 1 rg
+n
+46 8 520 23 re
+f*
+0.85098 0.882353 0.905882 RG
+0.6 w
+n
+46 32 m
+566 32 l
+S
+0.376471 0.443137 0.513725 rg
+BT
+/F1-0 7.1 Tf
+8.52 TL
+ET
+BT
+1 0 0 1 46 19 Tm
+(REVIEW DRAFT \174 Illustrative content \055 verify against the live application) Tj
+T*
+ET
+BT
+1 0 0 1 410.6733 19 Tm
+(PAGE 3 OF 3 \174 MTM RECEIVING APPLICATION) Tj
+T*
+ET
+Q
+
+
+endstream
+endobj
+16 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+17 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Name /F1
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+18 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Name /F2
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+xref
+0 19
+0000000000 65535 f 
+0000000015 00000 n 
+0000000181 00000 n 
+0000000253 00000 n 
+0000000302 00000 n 
+0000000535 00000 n 
+0000007150 00000 n 
+0000007257 00000 n 
+0000007364 00000 n 
+0000007476 00000 n 
+0000007713 00000 n 
+0000013189 00000 n 
+0000013297 00000 n 
+0000013405 00000 n 
+0000013518 00000 n 
+0000013756 00000 n 
+0000019735 00000 n 
+0000019843 00000 n 
+0000019951 00000 n 
+trailer
+<<
+/Size 19
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+20064
+%%EOF
+3 1 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+ /AF [20 0 R] /Names << /EmbeddedFiles << /Names [(Content Credentials) 20 0 R] >> >> >>
+endobj
+19 0 obj
+<< /Length 24300 /Type /EmbeddedFile /Subtype /application#2Fc2pa >>
+stream
+  ^Ïjumb   jumdc2pa  Ä  ™ 8õqc2pa   ^∆jumb   Gjumdc2ma  Ä  ™ 8õqurn:c2pa:57770f97-fbe6-49ad-862e-5f193a74f021   ∂jumb   )jumdc2as  Ä  ™ 8õqc2pa.assertions   	πjumb   #jumd@À2ªäHùß*÷ÙCic2pa.icon    bfdb image/svg+xml   	wbidb<svg width="716" height="716" viewBox="0 0 716 716" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z" fill="black"/>
+</svg>
+  (jumb   )jumdcbor  Ä  ™ 8õqc2pa.actions.v2    ˜cbor¢gactionsÅ§factionlc2pa.createdqdigitalSourceTypexFhttp://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMediamsoftwareAgent¢dnameqgpt-6-t-mini-minigversionqgpt-6-t-mini-minidwhenx2026-12-18T16:39:56.473992ZrallActionsIncludedÙ   §jumb   (jumdcbor  Ä  ™ 8õqc2pa.hash.data    tcbor•jexclusionsÅ¢estartQflength^Ïdnamenjumbf manifestcalgfsha256dhashX înC‹;¿ÃõÏâƒtÖÈFgÖ1p°≠~ŒØó\∏?∑·cpad@  âjumb   'jumdc2cl  Ä  ™ 8õqc2pa.claim.v2   Zcbor¶jinstanceIDx,xmp:iid:4d39c8a9-5d20-4546-bb62-b897f8cd88e1tclaim_generator_info£dnamegChatGPTdicon¢curlx$self#jumbf=c2pa.assertions/c2pa.icondhashX u>=W1í≥®NÎL˚¡åt∑'w÷–6«e6„ÒkspecVersione2.2.0isignaturexMself#jumbf=/c2pa/urn:c2pa:57770f97-fbe6-49ad-862e-5f193a74f021/c2pa.signaturercreated_assertionsÉ¢curlx$self#jumbf=c2pa.assertions/c2pa.icondhashX u>=W1í≥®NÎL˚¡åt∑'w÷–6«e6„Ò¢curlx*self#jumbf=c2pa.assertions/c2pa.actions.v2dhashX Æü„&† €K:	Ωz§A›µˆwÈNd’¢curlx)self#jumbf=c2pa.assertions/c2pa.hash.datadhashX á„π–[Ä±º6(Œ•éEöºuoìπdìUG[Wt√µhdc:titleiimage.pdfcalgfsha256  P8jumb   (jumdc2cs  Ä  ™ 8õqc2pa.signature   Pcbor“ÑYË¢8$!ÇYà0ÇÑ0Çl†•¸ÈpåÚÄ1ÓDds0	*ÜHÜ˜ 0J1!0USSL.com C2PA ICA R1 202510U
+SSL Corporation10	UUS0260422155105Z270423155104Z0G10	UUS10U
+OpenAI OpCo, LLC10UOpenAI Media Service0Ç"0	*ÜHÜ˜ Ç 0Ç
+Ç ù∫jLMóÍÅâ∂—æ^XNr°ôﬂiq|Â!#”Å¢5úL£J<Ôn+øÊdÆ◊ÑKi$ZcœÍv
+ê≤e€|<ç·˛¡3wØ'ﬁ; :¥cáòÕMúø¥3D™T07F∏˝öyDsWU£c|›¨X/ÊzÆﬁ•ò√ìNHZ¯‡|§íK’l∫ ¬*»íæu‘îgµW™jöm00,◊Uaåj“S∂ x^ECûNí£ÄÒØ[—≤Î˛ãÔ∫◊7	ï´d-ô…áö¯ø.–ÁcÄñöy†7ì6£5…H…,òcÈDõ5¨πßSlúhs»
+9ÃIÛ £Çg0Çc0Uˇ0 0U#0Ä9=G‹óèØà{MsÕÂÓ§•*0o+c0a09+0Ü-http://crt-c2pa.ssl.com/SSL.com-C2PA-I-R1.cer0$+0Ühttp://ocsp-c2pa.ssl.com0U 00
++ÉË^0)U%"0 ++$
++ÉË^0UÛùM‘Àùr¯F
+vG•hOt0Uˇ¿0	+ÉË^
++ÉË^
+03	+ÉË^&$019bc403-5cd7-7669-afe6-fdb17177d4280	*ÜHÜ˜ Ç Ç8óle°7 Ò˘Ìt∫’¶[5ıglœ+fi@Õı¸“rVﬂ ï(Í¯fﬁBC=¯x†h(â≠µÓ¸ı2“å∏_ÁlÄnÎ[|ó[0Á.B∏∆pö˛˛ 	¨5F’†åIEÄ√∫íU«Zùo“Îÿyõñ:ºDê44}ÙA•3ó/.lQR
+m=I∞À«ÜXÃ‹Óû.È∆9∏3\ ⁄Ó W3T.p(J%)Oí|.“˙›g.zËPx9Q∫É:⁄à~ê#êíıbXöÂ¬®sÜû≈ÿqÈÔ\d{ëÓ7/vòxVdÁoB—}íºÖjomdÖÿˇ"ñÌπÔ≤–\Ñ}h]5[K±≈iHyÊhé†ƒaò:L¯¿$yÂ¶h‡Ô˝÷ê÷.-AduV_ìî∂°úä<∂¿ËmÛ≈CÁv,h§ÚÊÀãàïË{*r$Å=!∆cm/%Ä£ô[™)•˝GÍ·˜kÂ˚[P&m+°Ç]1ı›b®|2‹L«•,r0PÄWìÇ‚ËÆ≥ßØY4ÆrÔ*ùÆx¨‚3ÏSµ…ô“(®*7°N´¸Ã~Xõ'mE·¥*úΩ0W°1. .…‚»T€°íOæ$5ò˛/i‹∏M„ﬁ/Ëlı¡ä‚”˛rw”®+‘WóÆáÿ æì∂âYS0ÇO0Ç7†'+c»ÃM-õÑQrlÙú^2QÆﬁ0	*ÜHÜ˜ 0O1&0$USSL.com C2PA RSA Root CA 202510U
+SSL Corporation10	UUS0251222181730Z301221181730Z0J1!0USSL.com C2PA ICA R1 202510U
+SSL Corporation10	UUS0Ç"0	*ÜHÜ˜ Ç 0Ç
+Ç À:¥Õ∏úÀ)V∏yß¯kˆ˘ÿèr√¶ò≠*A⁄a.GRΩtQæ]ÏzÇ∂¿˚˙Ë'•ãË˛bÛ`Ò_H ssï‰NnÃNz5ﬁX·◊Ç‹“GCwõﬂHàyü£9§YN^‡NGóÚuB◊v=∂§"‹Ì∆o‘rFå÷Q«µ∑zÚì˘#'’ÄPuäp†hÈÁºÑ(|ú*Í)©¿/˛…vFU∞/cÍ}ûÙ∞D§@ﬁ@6\DäTkWHˇªo§’Íé¬◊|ÿºŒiø† MìE;ô.y“œûü)ªFŸxc0ñ3Qú^ìm˙Â4JXx≥)l]|∏uï<ôw!{ÿ¥JÎ⁄Õ«
+÷…¢ﬁÆó≥∂Qñ⁄íõ√≤ªPƒ˛∂§Lï]-íjObÂ‡*˜i†ú’πì ⁄—ª^O∆Ø˘)L–…ÏÎÛ≤qP{v'hë˘Pà∏w5ÿÕ°·◊”)ÁJ∆áTY$¬g≤m	5€∫Œ∏F•‡ã⁄·ßüjŒ`“ƒ˜¡ﬁsyU‡p¥ÔÍÃ«˛vâNf
+ià-Ì√F¢*‰å‘úWF-Xb’ ®˙~¯¬ŸajÀ5]†ì£≤e®/ÌÔòÁ¸~∫HÙ™°q¸ìØÍßNsài’B¿˘ÑíÖOÀT≥=:¯›)ey Cûñ∏áXñ!Ô—ë{ £Ç&0Ç"0Uˇ0ˇ 0Uˇ0)U%"0 ++$
++ÉË^0U9=G‹óèØà{MsÕÂÓ§•*0U 00
++ÉË^0U#0Ä¸*Ju:Ä˙ôcìsWÏæì∞}√{0x+l0j0$+0Ühttp://ocsp-c2pa.ssl.com0B+0Ü6http://crt-c2pa.ssl.com/SSL.com-C2PA-Root-2025-RSA.cer0	*ÜHÜ˜ Ç Œ6˙>Ôñ6-éØUfˇ{+ kVıÀ≠Ω*Å≠•¶–M£>ì‰ìi’‰å®nÊ7T‚%úÏef(<3=¢ö¢ªÕgdJÁæt!°n√´&ƒ;,⁄Uπ˝GN‡çxõ7Éƒt;≈GaÔmAr§€]CS…ñNÂ‡:ﬂ®›.—ØXó÷ÁÙ_r#<kœΩ9´åì®èßvY>·íı˜Ÿ˚Fb´nn‘àF†≥/*j_•N⁄¯‘¸ÃŸ£<©wE
+¡˘òπ9ÀÃ°q¿*Çq”‰ˆ%‚Q!m÷ﬂ‰SçoJ}é^¿∫’wy!ÅzŒÌ˜õé∂≤äBVùèkA*˛kúãÓ£(œ_ÛÈ–d÷Ó¬âKÎíœıØ¬'M∏ë°7%ôÊ˝Ä‹Ùº«7{æ¥-gX/Á√≥ãqÂDz0∂•≤u>[#~;”T¶:π«Ã3’j5zÅv/˛W⁄i¯>?ÔTèã{F√cû˙Ìƒ/pÑ+ˆVÇÙßÀ$◊l^${:Ω©X;i≥úè“ptˇãn&ª√´E«SñúGµ∆F´^ı¸àãh£5Â|jïeµ´Îπˇ∫∏‡õJG≤ŒÏ/â}ÓØúMƒ…Œı2=è˜&4˛"ãzÌ˘^^g_Q[€$V˚—Y°∑ﬁöf	∂—Ü.˙}~ïyõDf|6Öˆı£gsigTst2°itstTokensÅ°cvalYã0Çá	*ÜHÜ˜†Çx0Çt10	`ÜHe 0Åá*ÜHÜ˜	†xv0t
++Éø0010	`ÜHe  îä8≥û®Ã#F≥Ê”†?_ëÔπúﬁàß&	 ˚ñ2Å>ÕO20261218163957.951015Z0ÄrsúVúBÖ†Çf0Çˆ0Ç^†a€F(2äåçJ∑ø˛`„l?q∑0	*ÜHÜ˜ 0{10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Issuing CA0260408174626Z370709174626Z0u10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Leaf0Ç¢0	*ÜHÜ˜ Çè 0ÇäÇÅ Í ≈≠î˝˝'ü«xßa ˇ)a*˚°àÕ_®¢óùâ/ãë»º∞ñê=UÇ¡ñé6j≠âiËê€,D2É®
+ÕwÂ5ËÓ®d[˛∏‡éùÁ °(√5›ß7È"˜	Móö¥Ñs¿.|©PG(†¥i∞á)zY˛5B˘ŸiRJ 7ÚhÃÒ-∑Çñ KF\=§Ü∏KEf8¢NM' ï∫uÃNájüt√ $_ƒ~\Æ˛ÛïÌ ëﬂ<ıÜõ*^÷–›…˙»M√…ÑZI,‰8s`R∏LÓ∆Û∑∂ÿ›j©Œ ∫]÷ƒ\5dÚ#S?bée]p+‘…k	ÅERËWÌZF]⁄]vú%yhÉQ§òÑuëròUˇÿ„Cb±Ìig'Aº≈èÚj+ÉIË·-4ª9ØgΩ¥ï»≤ΩEgÕràî_UK,≠ØÌ•Ù$Øw>ÉädQèëå9ñK∞=Æ˙ô°>å=æ6°.ıcµ £x0v0Uˇ0 0Uˇ¿0U%ˇ0
++0U§'TÇ¢äÄ{=≈ÜÕ?pŸ¬ÉôQx0U#0ÄÚ∞«T=#CÖ‹ s–rÄ=∏®0	*ÜHÜ˜ ÇÅ  ˚$OA¿¿ºò≤2 ç ôH5OƒFV~ß>?∂•#˘*H>‡QùE@x¡ªÉNìP…õ'ñhﬂMŒÚˆ“y´ÔÍ¡⁄?ıòYÊpÕâÙÓGã™ÀÏˇå~·FÿëÊú∏‰4Fˇa“x¯}89„RÌ_fËs¿ r;‰®´éÜ*£7!˘;ﬂ{\TÿL«j*KœCt`Äs£…—wØá©˝µ±Ñjnøà*Œö°ö´¢ûÇH7≈cQó€R|og…iB’œı˚≠^ãê‚‡y<.Éjû•Ë%AèÖÌ‰¡†:ç˛ùRPÔáﬁ·dÕU˘! ﬂ∂)Ôü'n—∫4F´J"OÁbw›E#›a-¬1)èƒπ~y´¥W‘¡Ïœ·\{eI∞ÎM´§«'@N¶¥µèœ|√¥Cßv”^0cÓ®Æ5(td´Z5„[/:>N
+a÷0MCõˇN.∆!π>:, W0ujédK¢–	—◊†g&Amg¯pv∏%&V˘ë&'√KI0Ç~0Çf†ç ∆≈≈⁄∞ºÒNï•Íº0	*ÜHÜ˜ 0x10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Root CA0 260408174626Z21260409174626Z0{10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Issuing CA0Ç¢0	*ÜHÜ˜ Çè 0ÇäÇÅ âº‘π‚»°æaªﬁ<df~ßæúm”©0&<Ù‡k 9ﬂï4Ì©¢eH€7Ü2ÉéÃ
+J†¿Û4l†¿òÕ+ü•ÙÀ|Ÿ&ﬁ~…M¢Ôc[ëÊˆY®“˙N˘Ÿ8+ZÕ`ZòÅò®◊S∆„÷.H¨CW	ÈîÚG˘lEä`∑˜Æ/^¢5NÖ8Öiü4ù–MÿC=Õ4m¸cì¸”pªJËvËjNfI†Ì¸¯æÔö∑®w¨Ô∑8Ãπ‘*3ƒv÷@wÀ˛«]-@”ﬁã<¿÷@AôÀî?,} kR¸û P∑	GE·#U˙±OoTòïÙ}∫¯h·"z‹äëCã∂.C±b†æ $é.Ôø§—MË∏?1œ&=≈ PÍÚŸ$ dÌ’sû.px™ﬁV<˘‘Ä¢Ë≠Øˆ˚®£\Àh´D€0wÚƒ4tkUm∆á˚Ú2<ûqE˜ÏP˚˛÷1&ª–ƒMa‚B€Ø√+n_+Ê‚∞Ôç\DÕ¿s}è¢ÈΩmÇº%eÑ0iÌ £{0y0Uˇ0ˇ 0Uˇ0U%0
++0UÚ∞«T=#CÖ‹ s–rÄ=∏®0U#0ÄX¬@†<Gv+®Ên®ëñéñ»∑Ÿ‰0	*ÜHÜ˜ Ç íÏ7\ﬁlÎd⁄Æ°	0rÆ‹rı;ºz=÷∆·/ˆÉ3}ËW@NLô™k‘ôŸã€k÷L¯ –Y3”°†8\#àD$˚á·ˆì'º°ÌL_g]ˇ5´1“Ï{‘@C7O¬Ñú∫d»∞¢~ö6¯·–Ç≥PC≤‡UΩÄî»YRNJtﬁ]«EXõ∑˙0™;‹Gº’.,π8c,yZ∑›U≠=BﬂàœÒh˛s ‘Z∑ﬁ$óë¿Ág˛‹¶
+Û•F≥QœçØ_„»∏@∆Ω„˘÷Kq–d]Âd¬K¿^w—=«[ûœ{˝îîÁKQ⁄˚dÙ´5îÒˆæ~+›≤ö=P›P√ñdém´sü(;w–óÌoEO±3._FÎÉ∂©aº◊ÇÆ¯Äo¬„i0Êm|:Dí+ò-Ø‹4¡æ•*HÁá»ﬁ8µ3 „ÑPpÒ≤KﬁçOˆë‹_Ö˙ÒÊ—◊ ßÓ¥üˆ!x)Å„pXwÜ§:KóÉFË⁄¬jv…©À!Eæe±†Ü.ÄºYKMõCm¥◊Ñ‡¸’»aêCéjù√Ò!<Ñ]˛;÷ÿ#9E_q˙2˝†ÄïDµO Â√t˝‚NárÜÙQáΩ‘µ+5lí§;kjù∫˝¿;úv¬’9I⁄„î>Pj◊L‚âaùÔÎœ≈√@npz80ÇÊ0ÇŒ†P;lâå$3,è˜Oé˚}ÇÏ0	*ÜHÜ˜ 0x10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Root CA0 260408174625Z21260409174625Z0x10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Root CA0Ç"0	*ÜHÜ˜ Ç 0Ç
+Ç ˆíÈ“∫≠û·¨u®Vÿ™±≥jí_ñyıí∑-$¯ø¿Ø`æ¡öÕyö‹lö˛6ö¡ò§?‰,ù∫••Ps≥
+¬˘ÛƒI/xΩ“ÏºÁ?Ùõ—Ú†a¢,â% Q˘%ú“∆/ÙâƒA˛&”m5ÕÏª5`@®ÖQæˆÓêòÒ*ÿùzkjŸ.ŸcÛÂ\)≈Ü"¡ähÕÎ8û©Pñ[#C˚8ˇB|;:°Q/%…H‹1ˇPrÓ|°wÕoÅaÛ?ønË“±¶6‰k2˚˛w®^õ\››1êLéeˇÅÀAŒ(1S CŒHn}÷d≥)‰¥.:∑TZrVWÛ®j}ÔÊa›e»H	Iô2t
+¢Ã›ì S¨#ΩÇÖ ±ÔæÌ°w Ó:F3¢ûÏØÈ1f¥fo≤âì†~ï!ŒA¯^éÈÕπ¿’3]x––'1œP0rs⁄j¬¿ìœ≠‹dáˆ˚Nàvı>Ôˇí,ôw.ˆ‹ò∂ù	:˝Ù	«è_ZÈ~H	+µäÉÚ[<,Øë¢ùA∑Rh—ø∞¿⁄O`ΩÓ)™Ìáçq\(åçà£%cEÿ¸{aèlFT;\…∞ÇØÉ»±#?ü[Ó¢◊Tµ*SÆªÖ€¶˙óûÏÑârÛz@…∂ÖXG[Ò$a9¢Lﬁÿ∆®"Úûø[L,À £f0d0Uˇ0ˇ0Uˇ0UX¬@†<Gv+®Ên®ëñéñ»∑Ÿ‰0U#0ÄX¬@†<Gv+®Ên®ëñéñ»∑Ÿ‰0	*ÜHÜ˜ Ç X¯ÅëòÚla˛»Ü÷[Ñ¶÷æ∏¶]]IÀ∏°)Õ-ù∏X˘Ñâ=<¯o’j¥*¢UígÅô^µT˚öFÄ„Q S¿¡àWﬁÔÇU~„Ù}Î&¸Éˇ!®¡¨ﬁ€ì´Õ–0v:ìùŒ™g9.Ätﬂm~v/ÈÍPAã8=lÂ‡>Ó/€dT6^æbE∂—!¥Ä<åÎ⁄ú÷J©’Te[k—X~¿IáÎÎK_í;î◊öÜˆ°YŒG8¨√∞td—¿R;°±{(k·ió¯(;'ˇÆ§û˜eÀ†ÙÍπΩîŒD‚ò±
+HhÓU©!•`è˛ ÷}—{Ü úÛ®x–∆⁄@.»Å\b®*¡˚VÁyéØÏÂ€”p˛FÃc®dÒ<ÈØ•dº^øÖ-∞Œ„π”§◊RªpãÜù˚.ø
+ˆ“U+#B+C\Ï°Ça?œqÌ∞˜óÈ‰À¬<¸¨w∑∂‹ ¡LÈâ≤≤/√~ídúµÑﬁÃñ˝â∞KµC}“È≠Ü˝Ÿ-üΩ Ó¿¥GV#|HëNgâ {b¡…^UÒˆ∆Q#WoÔáæ Fyæî±» (ùïäà&UfRÔŸK∫®ZÈ¬,≠ü√\BÛ°ı'dyqå
+Zû˝π˘Eyp·jµ7ñéX˝EøT%åÉ=Ÿ&3#–Xw¶∏1Çh0Çd0Åì0{10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Issuing CAa€F(2äåçJ∑ø˛`„l?q∑0	`ÜHe †Ç%0	*ÜHÜ˜	1*ÜHÜ˜	0/	*ÜHÜ˜	1" #tÙë˚OLùÀ®cÕ!¯‘ê«}w…	s≠#Àû≤0Å’*ÜHÜ˜	/1Å≈0Å¬0Åø0Åº ΩOπ≤êLÅ6gànÔA·m˛Ÿ"ùø[íJ–¢ƒ`F"z0Åó0§}0{10	UUS10	UCA10USan Francisco10U
+OpenAI OpCo, LLC10
+UTSA10UOpenAI TSA Issuing CAa€F(2äåçJ∑ø˛`„l?q∑0	*ÜHÜ˜ ÇÄø‰≈£Ä÷hıM†g≠†UŒÜåNÆö2SÌäÉB≤Æ∂á "”Ä"êR≤i£€ºí’°±≤vÂ-ı¶Î_Å‡Û≈˝i ?ö˝%	!¨6ÌΩ1⁄∞∞{ñb9IQD¡‚ï€˜˜dU¯='¬‹d‹ÑLËóúa‘i£ÔM£ﬁ§•ÒîŒU>êâ›û!s¸jÆ˛û|„•Cı∑˘å\2ŒpZ¬∂êÎÃE…¡„GØé¯≥~Ó–¢ªÉsKMy® w'†Zò,¡ŸrÑ≥;öÕØáªèˆ^±}·hsX∆Ê
+,Ì-.Ü.‘Óƒ+…◊R!‚˚3ÇÑÍ˙fl!z•üø‚›blv<xYég/≠◊[Õ# ÜDﬁ7 î'èõbu[› √*TÀµÙﬂøf
+RSåVıEêuÍ2ak($ª›‹$¶kW∂°ü¿Ó«x§ê√FU≠sj€\A<Ët;Lœ/A?;$.•PÌÙù⁄πÕ};Æ◊deTC}wﬁq/|4A5X{‘ç£(>erVals°hocspValsÅY≤0ÇÆ
+ †Çß0Ç£	+0Çî0Çê0Åƒ¢-“Ä3óç∂û¸∏5A“§:÷20261217170905Z0Åò0Åï0I0	+ ﬂÇ7S^Sÿ3±‡=$5ÒuÊ·
+9=G‹óèØà{MsÕÂÓ§•*•¸ÈpåÚÄ1ÓDdsÄ 20261217170905Z†20261224170904Z°"0 0	+020161219170905Z0	*ÜHÜ˜ ÇÅ áîÒ’¬Ó2ob◊≠™lc˛`„OE˜we¶¯7êˇë˝OY’Vl˝B‡IBfl2æùﬂWá∂	êÎ∞lj˚ºN 9PxO˘á_k©¡[:fÿ¶Ç qÆŒ{Ïng¥¯ŒuªÏL(Ÿﬁ¡ö.®ø‡—ık
+¸ë®<<6˙?©=“H! ≤Ú9·Œ¨è∂±B`£¨‰ëO^äΩ+Î"“GxU•qøP¬ú|∆ı5◊à⁄"¥†%Ü÷Ü˘:7ﬁ≠Â„Æd·≥?I‘ó{óÂVèh∑Èw˚}xâ
+}MﬁîÎãªP≤zëá+¿Éê∂ln|æÍcj'5Êï¥,•Ä3#ßxy	7jÖCyMÿlXØï#á‘e·2kl≥ê’WÉ∂œ›‰ÊHÓJÉ)ÓÒÀØ∏AËo]ßõ8óÖ	…È“åÒº»Pƒ°êœn;∂†7ãlg√	lÍ˘R_Rñ≤zä™lRcÏ'öËUËËá–R…°à£˜Ü—J˛£„∞5!†Ç10Ç-0Ç)0Ç†S!22y[<W3◊;]0	*ÜHÜ˜ 0J1!0USSL.com C2PA ICA R1 202510U
+SSL Corporation10	UUS0261104111800Z271104111759Z0M10	UUS10U
+SSL Corp1+0)U"SSL.com C2PA ICA R1 OCSP Responder0Ç¢0	*ÜHÜ˜ Çè 0ÇäÇÅ ∫#è05p!"ﬁ-3•.h€ﬁXB´8;˛Õæ9÷åo¿ÆsXè•vÃqmÔL»/”†|lH)Aƒ§y«êæÖ∆ZztOÓ0[õ:í›ïCÊü¨›6çú ïàäÜ:Âœ£Jˆ8µíˆï[”rç`\F∞˘˘¥€,8’é  0QÂ¢ìã¯,êÒ{å’é`ÏHÏŒ£/≠¥àcgˇΩn*Ó´Dk–x•-y„˛£4 ‡îÚ/:jXf˚J◊›vù≤ﬁy‰™√à`6OqÂêÂZ/^•DïÒ§!fmSªÿv. ·‘a⁄™»¬∏ãL])[ÌVÉÈ;€≠}º!œX…‹<1pﬂqâä~æ>Ü^ﬁL›‹ÃÙÁÅ>Û»m˛ìrÆ‹Ú€Æ_√ q≤$Axﬂ?Q!¨Û≤<PÌ1ƒ≠(èÇf ø7#‹c÷|ËzÆgÌ∆π¯ã¨ÈîäXMπ)P—bXØ^ÜR ˚~åOC⁄Dípê~°øò„ £Åá0ÅÑ0Uˇ0 0U#0Ä9=G‹óèØà{MsÕÂÓ§•*0	+0 0U%0
++	0U-“Ä3óç∂û¸∏5A“§:÷0UˇÄ0	*ÜHÜ˜ Ç √ú‹U‰qú/ﬁz˛Aõ‘9†e8§–J=‡≤¶#{v(iOíênaΩˆœËÅÏ
+ˆép˛‹Ÿ7∂g	ÆcÒ¸í∫A"ZDi…4’Æ)[ÿ3ó®bb'R˘;6ï"cf√e+‰rf;=A»sòßØ{òejæX˚æN “_˘ßæˆT8“÷˝F•'üê“–âjp^ºYìÄZM;Háº3°Ô@~ˆÛäµ[ﬁ~Æ$75â§!—VÔp§Ï€‘<@ºC«√%Bç˜˙?·;;Dﬁõ1Xá#‰Ë”K£àóKÿ¶©ø/´N‹˛Gs	n)M# ÈIlK0äOÌ„ﬁFGÎ |Î“âÇÜ˙‹ D†T†Û–+â∞ﬂZ∞8Y`Ú@JÕ_œ¨’†¨Ms√¶Ïø°a#ﬂ9ækﬂTÓ…ÑÏAvôa÷®ù“['©PäÈ_Ò¡ï1≈˙|bˇÏÓ—Z	]ò÷+Qôßmô{~&”}?üÈ’∑©‡ iß‡*»$bï0j/dê—Ò4£©u
+Ò*Óî|v$˚npÃ€…È§ñ>Qßá?}„îe`K}∑Ïß÷Ωòö¥™¸GËx«éTı≤À˝9ìª4%À‘≈∂OÆ•)äHaâ∑PàˆxQ‘®5Œ1v¿•∞ìüÙ≠?≠R¯Ÿ\ó∏ÌLª&cpadY&ö                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          ˆY óƒ—0‹ø8—OAÍ∑(¿=)S•d®*~hæ3ŒA<„$ªVÎéd"1Ôõ¸ﬁI¢¬cˆ”JO {è@„¬îƒÉ4Ó ëúé·≈≈VÏª$£Ëñâ‚Ç¡≈,t¨áèb’û˙cûêç£„oŸQ6u⁄”I—%t&À…O›é?!;4ªWz»≤“óÇıˆ;6Ü;ø_MY6@dD¡<Ô£j{fgœ¡+q˙Sù£Oéû	ı`Ä…H_rÜ¡á\?‡HW'}øÎOL“ŒΩoWÒæß·òı¥_A_‡N™:s«‚ß@^ÕQy∑Gê8ùÈıeôb(Æ•√Íã8÷Æ,§Kßã”˚5√>
+endstream
+endobj
+20 0 obj
+<< /AFRelationship /C2PA_Manifest /Desc (Content Credentials) /F (Content Credentials) /EF << /F 19 0 R >> /Subtype (application/c2pa) /Type /Filespec /UF (Content Credentials) >>
+endobj
+xref
+3 1
+0000020523 00001 n 
+19 2
+0000020658 00000 n 
+0000045061 00000 n 
+trailer
+<< /Size 21 /Root 3 1 R /Prev 20064 >>
+startxref
+45257
+%%EOF

@@ -1,0 +1,23 @@
+{
+  "section_id": "completion",
+  "section_label": "VERIFY AND FINISH",
+  "completion": {
+    "heading": "Review before you finish",
+    "instruction": "Describe the final user action and the exact observable response. Do not treat a click as proof of success.",
+    "success_callout": "SUCCESS MUST BE VERIFIED - State the verified success condition."
+  },
+  "verification": {
+    "heading": "What successful completion looks like",
+    "items": [
+      "The application displays the verified completion state.",
+      "The resulting record or status matches the expected result."
+    ]
+  },
+  "troubleshooting": {
+    "heading": "If something does not look right",
+    "items": [
+      {"observation": "A required field is missing", "response": "Check the workflow field instructions; do not guess a value."},
+      {"observation": "An unexpected error appears", "response": "Stop, capture the exact message, and follow the approved support process."}
+    ]
+  }
+}
