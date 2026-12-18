@@ -115,7 +115,14 @@ public sealed partial class View_Dunnage_QuantityEntryView : UserControl
     /// <summary>Tab or Enter advances to the next field instead of being swallowed by the box.</summary>
     private void QuantityBox_NavigationRequested(object sender, EventArgs e)
     {
-        FocusManager.TryMoveFocus(FocusNavigationDirection.Next);
+        if (IsLoaded is false)
+        {
+            return;
+        }
+
+        var searchRoot = XamlRoot?.Content ?? (DependencyObject)this;
+        var options = new FindNextElementOptions { SearchRoot = searchRoot };
+        FocusManager.TryMoveFocus(FocusNavigationDirection.Next, options);
     }
 
     private static int? ParseWholeNumber(string? text)
