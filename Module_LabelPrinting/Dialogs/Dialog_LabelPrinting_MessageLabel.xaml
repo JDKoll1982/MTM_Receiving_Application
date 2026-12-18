@@ -128,7 +128,7 @@
                 </StackPanel>
 
                 <Border
-                    HorizontalAlignment="Center"
+                    HorizontalAlignment="Stretch"
                     Padding="{StaticResource PaddingSection}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -136,8 +136,8 @@
                     CornerRadius="4"
                     Visibility="{x:Bind ViewModel.HasSelectedThumbnail, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Image
-                        Width="336"
-                        Height="224"
+                        Height="204"
+                        HorizontalAlignment="Stretch"
                         AutomationProperties.Name="Message label preview"
                         Source="{x:Bind ViewModel.SelectedThumbnail, Mode=OneWay}"
                         Stretch="Uniform" />
