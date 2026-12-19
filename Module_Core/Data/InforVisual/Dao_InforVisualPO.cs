@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
@@ -13,15 +14,18 @@ public class Dao_InforVisualPO
 {
     private readonly string _connectionString;
     private readonly IService_LoggingUtility? _logger;
+    private readonly Interface_InforVisualQueryGateway _queries;
 
     public Dao_InforVisualPO(
         string inforVisualConnectionString,
-        IService_LoggingUtility? logger = null
+        IService_LoggingUtility? logger = null,
+        Interface_InforVisualQueryGateway? queries = null
     )
     {
         ValidateReadOnlyConnection(inforVisualConnectionString);
         _connectionString = inforVisualConnectionString;
         _logger = logger;
+        _queries = queries ?? new Service_InforVisualQueryGateway(inforVisualConnectionString, logger);
     }
 
     private static void ValidateReadOnlyConnection(string connectionString)
@@ -61,16 +65,19 @@ public class Dao_InforVisualPO
         try
         {
             _logger?.LogInfo($"Retrieving PO by number: {poNumber}");
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("01_GetPOWithParts.sql");
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PoNumber", poNumber);
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_po_with_parts",
+                "01_GetPOWithParts.sql",
+                new Dictionary<string, object?> { ["@PoNumber"] = poNumber },
+                new Dictionary<string, object?> { ["p_po_number"] = poNumber });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualPOLine>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
             var list = new List<Model_InforVisualPOLine>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
             while (await reader.ReadAsync())
             {
                 list.Add(
@@ -123,14 +130,22 @@ public class Dao_InforVisualPO
         try
         {
             _logger?.LogInfo($"Validating PO number: {poNumber}");
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_po_exists",
+                "02_ValidatePONumber.sql",
+                new Dictionary<string, object?> { ["@PoNumber"] = poNumber },
+                new Dictionary<string, object?> { ["p_po_number"] = poNumber });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<bool>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("02_ValidatePONumber.sql");
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PoNumber", poNumber);
-
-            var count = Convert.ToInt32(await command.ExecuteScalarAsync());
+            var count = rowsResult.Rows.Count > 0
+                ? Convert.ToInt32(
+                    rowsResult.Rows[0]["POExists"] ?? 0,
+                    System.Globalization.CultureInfo.InvariantCulture)
+                : 0;
             bool isValid = count > 0;
             _logger?.LogInfo($"PO validation result for {poNumber}: {isValid}");
             return Model_Dao_Result_Factory.Success(isValid);

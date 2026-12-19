@@ -132,7 +132,8 @@ public static class ModuleServicesExtensions
         ));
         services.AddSingleton(provider => new Module_Reconciliation.Data.Dao_ReconciliationInforVisual(
             inforVisualConnectionString,
-            provider.GetService<IService_LoggingUtility>()
+            provider.GetService<IService_LoggingUtility>(),
+            provider.GetRequiredService<MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache.Interface_InforVisualQueryGateway>()
         ));
 
         // Collaborators and services (Singleton, they hold no per-day state)

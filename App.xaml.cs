@@ -192,6 +192,11 @@ public partial class App : Application
     {
         await _host.StartAsync();
 
+        // Start the independent Infor Visual reachability probe so cached reads and recovery have a verdict.
+        _host.Services
+            .GetService<MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache.Service_InforVisualProbeHost>()
+            ?.Start();
+
         var shutdownService = _host.Services.GetRequiredService<IService_ApplicationShutdown>();
         var sessionManager = _host.Services.GetRequiredService<IService_UserSessionManager>();
         sessionManager.SessionTimedOut += OnSessionTimedOut;

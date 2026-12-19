@@ -41,7 +41,7 @@ function Get-MethodBlocks {
         [pscustomobject]@{
             Line = $start + 1
             Method = $nameMatch.Groups['name'].Value
-            UsesJsonMockMode = [bool]($blockText -match 'if\s*\(UseMockData\)'),
+            UsesJsonMockMode = [bool]($blockText -match 'if\s*\(UseMockData\)')
             DaoCalls = (([regex]::Matches($blockText, '(?:_dao|_receiverDao)\.(?<call>\w+Async)') | ForEach-Object { $_.Groups['call'].Value } | Select-Object -Unique) -join ';')
             SqlFiles = ((@($queryNames) + @($sqlNames) | Where-Object { $_ } | Select-Object -Unique) -join ';')
         }

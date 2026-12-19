@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
@@ -22,6 +23,7 @@ public class Dao_InforVisualReceiver
 {
     private readonly string _connectionString;
     private readonly IService_LoggingUtility? _logger;
+    private readonly Interface_InforVisualQueryGateway _queries;
 
     /// <summary>
     /// Creates the DAO for one connection string, rejecting any connection that is not read only.
@@ -31,12 +33,14 @@ public class Dao_InforVisualReceiver
     /// <exception cref="InvalidOperationException">The connection string is not read only.</exception>
     public Dao_InforVisualReceiver(
         string inforVisualConnectionString,
-        IService_LoggingUtility? logger = null
+        IService_LoggingUtility? logger = null,
+        Interface_InforVisualQueryGateway? queries = null
     )
     {
         ValidateReadOnlyConnection(inforVisualConnectionString);
         _connectionString = inforVisualConnectionString;
         _logger = logger;
+        _queries = queries ?? new Service_InforVisualQueryGateway(inforVisualConnectionString, logger);
     }
 
     private static void ValidateReadOnlyConnection(string connectionString)
@@ -82,16 +86,19 @@ public class Dao_InforVisualReceiver
         try
         {
             _logger?.LogInfo($"Retrieving up to {maxRows} recent Infor Visual receivers.");
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("35_GetRecentReceivers.sql");
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@MaxRows", maxRows);
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_recent_receivers",
+                "35_GetRecentReceivers.sql",
+                new Dictionary<string, object?> { ["@MaxRows"] = maxRows },
+                new Dictionary<string, object?> { ["p_max_rows"] = maxRows });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualReceiverRow>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
             var list = new List<Model_InforVisualReceiverRow>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
             while (await reader.ReadAsync())
             {
                 list.Add(

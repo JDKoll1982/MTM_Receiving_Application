@@ -13,6 +13,15 @@ The implementation must reuse the Waitlist cache contract and refresh pipeline w
 
 This is a multi-repository change. The refresh service and its cache schema live in `MTM_Waitlist`; the caller integration lives in `MTM_Receiving_Application`. `MTM_WIP` is a secondary reference, not the authoritative cache implementation.
 
+## Resume here (read first)
+
+Phases 1-7 are **already implemented and committed** (2026-12-19) across `MTM_Waitlist` and
+`MTM_Receiving_Application`. Do **not** redo the shape catalog, mirror SQL, or DAO routing work.
+Read `references/implementation-status.md` for the completed inventory, approved decisions,
+verification results, and the ordered remaining work list (Receiving test run, Phase 8 cached-data
+status notice, mirror deployment, live parity validation, seed decision, final report). Verify the
+current commits and working trees in all three repositories before relying on the recorded state.
+
 ## Required repositories and revisions
 
 Inspect these exact repositories before changing anything:

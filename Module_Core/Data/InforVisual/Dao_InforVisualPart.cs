@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
@@ -13,15 +14,34 @@ public class Dao_InforVisualPart
 {
     private readonly string _connectionString;
     private readonly IService_LoggingUtility? _logger;
+    private readonly Interface_InforVisualQueryGateway _queries;
 
     public Dao_InforVisualPart(
         string inforVisualConnectionString,
-        IService_LoggingUtility? logger = null
+        IService_LoggingUtility? logger = null,
+        Interface_InforVisualQueryGateway? queries = null
     )
     {
         ValidateReadOnlyConnection(inforVisualConnectionString);
         _connectionString = inforVisualConnectionString;
         _logger = logger;
+        _queries = queries ?? new Service_InforVisualQueryGateway(inforVisualConnectionString, logger);
+    }
+
+
+    private static string ReadOptionalString(System.Data.IDataRecord reader, string columnName)
+    {
+        for (var index = 0; index < reader.FieldCount; index++)
+        {
+            if (!string.Equals(reader.GetName(index), columnName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            return reader.IsDBNull(index) ? string.Empty : reader.GetValue(index)?.ToString() ?? string.Empty;
+        }
+
+        return string.Empty;
     }
 
     private static void ValidateReadOnlyConnection(string connectionString)
@@ -61,22 +81,25 @@ public class Dao_InforVisualPart
         try
         {
             _logger?.LogInfo($"Retrieving part by number: {partNumber}");
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_part_by_number",
+                "03_GetPartByNumber.sql",
+                new Dictionary<string, object?> { ["@PartNumber"] = partNumber },
+                new Dictionary<string, object?> { ["p_part_number"] = partNumber });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<Model_InforVisualPartInfo>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("03_GetPartByNumber.sql");
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PartNumber", partNumber);
-
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
             if (await reader.ReadAsync())
             {
                 var part = new Model_InforVisualPartInfo
                 {
                     PartNumber = reader["PartNumber"].ToString() ?? string.Empty,
                     Description = reader["Description"].ToString() ?? string.Empty,
-                    PartType = reader["PartType"].ToString() ?? string.Empty,
+                    PartType = ReadOptionalString(reader, "PartType"),
                     UnitCost = Convert.ToDecimal(reader["UnitCost"]),
                     PrimaryUom = reader["PrimaryUom"].ToString() ?? "EA",
                     OnHandQty = Convert.ToDecimal(reader["OnHandQty"]),
@@ -110,19 +133,27 @@ public class Dao_InforVisualPart
         try
         {
             _logger?.LogInfo($"Searching parts by description: '{searchTerm}' (Max: {maxResults})");
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "04_SearchPartsByDescription.sql"
-            );
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@SearchTerm", searchTerm);
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_part_description_search",
+                "04_SearchPartsByDescription.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@SearchTerm"] = searchTerm,
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_search_term"] = searchTerm,
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualPartInfo>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
             var list = new List<Model_InforVisualPartInfo>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
             while (await reader.ReadAsync())
             {
                 list.Add(
@@ -130,7 +161,7 @@ public class Dao_InforVisualPart
                     {
                         PartNumber = reader["PartNumber"].ToString() ?? string.Empty,
                         Description = reader["Description"].ToString() ?? string.Empty,
-                        PartType = reader["PartType"].ToString() ?? string.Empty,
+                        PartType = ReadOptionalString(reader, "PartType"),
                         UnitCost = Convert.ToDecimal(reader["UnitCost"]),
                         PrimaryUom = reader["PrimaryUom"].ToString() ?? "EA",
                         OnHandQty = Convert.ToDecimal(reader["OnHandQty"]),

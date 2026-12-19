@@ -1,0 +1,212 @@
+# Implementation status and resume plan
+
+Last Updated: 2026-12-19
+
+This file is the resume point for the `mtm-infor-visual-cache-fallback` skill. Read it first on the
+work PC, then verify the facts against the current checkouts before editing anything (the skill's
+rule "inspect before changing" still applies).
+
+## Repository state at the last session (2026-12-19)
+
+| Repository | Branch | HEAD before the implementation work | Audit revision in `source-audit.md` |
+|---|---|---|---|
+| `MTM_Receiving_Application` | `024-database-full-snapshot-clone` | `ac6204807d09c144931c658f2d2e0a5fc8896c70` | `ac6204807d09c144931c658f2d2e0a5fc8896c70` (matches) |
+| `MTM_Waitlist` | `master` | `3a1d499f3f7b6c49ea27ee9da29af8bd6ec71101`; remote had moved to `bc5471f4` (the audit revision) before push | `bc5471f48deee80ffd1c4fd82449f9c59a32d7a2` (matches after rebase) |
+| `MTM_WIP` | `master` | `9bcbcc6de59f29aae9e257d24651ad889f5dca38` | `8201656337ba92c6bbdff12a7bb0f3e10f49fc0d` (moved; audit SHA not present locally) |
+
+The implementation below was completed in the working trees of `MTM_Waitlist` and
+`MTM_Receiving_Application` and then committed/pushed on 2026-12-19. On the work PC, run
+`git log -1 --oneline` in both repositories and use the commits from that date as the baseline.
+
+The local `MTM_WIP` checkout was clean and unchanged.
+
+## Decisions already approved by the user (do not re-ask)
+
+- **Integration boundary:** Option A - direct `mtm_mock` mirror reads from the Receiving app through
+  its own MySQL adapter. Option B (HTTP `/api/visual`) remains unavailable because the Waitlist
+  endpoint still serves `MOCK-*` fixtures.
+- **Scope:** every code path that directly interacts with the MTMFG database should be supported.
+- **Transaction snapshot horizon:** 24 months for transaction/receipt-derived shapes (operator
+  decision 2026-12-19); master-data shapes hold the complete table.
+- **Scanner transfer:** `ScannerTransferExistsAsync` is **excluded** - the module scanner drives
+  Visual through UI automation and cannot work while Visual is down. Its live SQL file
+  `28_ScannerTransferTransactionLookup.sql` is also missing from the repository.
+- **`mtm_mock` connection on Receiving:** `MTM_MOCK_DB_CONNECTION_STRING` first; otherwise the
+  app's configured `ConnectionStrings:MySql` with the database rewritten to `mtm_mock`.
+- **JSON mock mode** (`UseInforVisualMockData`) remains a separate development/test mode and is not
+  reinterpreted as outage cache mode.
+
+## Completed - Batch 1: Waitlist producer side (`MTM_Waitlist`)
+
+32 new shapes were added to `MTM_Waitlist.Mock/Services/VisualReadShapeCatalog.cs` (the catalog now
+has 44 shapes: the original 12 plus the new Receiving/Reconciliation shapes). The shipped keys are
+the 32 entries in `InforVisualCacheShapeCatalog.ShapeKeys` on the Receiving side:
+
+- `receiving_po_with_parts` (extended with `HeaderPromiseDate`, `HeaderDesiredRecvDate`,
+  `FreeOnBoard` so `Dao_InforVisualPO` maps the same columns as the live query)
+- `receiving_po_exists`, `receiving_part_by_number`, `receiving_part_description_search`,
+  `receiving_po_unique_parts_on_hand`, `receiving_part_id_search`, `receiving_vendor_search`,
+  `receiving_customer_search`, `receiving_location_search`, `receiving_locations_in_range`,
+  `receiving_part_exists`, `receiving_location_exists`, `receiving_purchase_orders_by_part`,
+  `receiving_outside_service_by_part`, `receiving_outside_service_by_vendor`,
+  `receiving_outside_service_by_vendor_part`, `receiving_vendor_parts`, `receiving_part_die`,
+  `receiving_dies_in_location_range`, `receiving_material_current_stock`,
+  `receiving_material_incoming_supply`, `receiving_material_associated_part_runs`,
+  `receiving_recent_receivers`, `receiving_location_evidence`,
+  `receiving_delivery_schedule_lines`, `receiving_analytics_history`,
+  `receiving_analytics_forecast`, `receiving_analytics_coverage`,
+  `receiving_po_line_spec_matches` (consolidated live contract covering the six
+  `22`-`27_SearchPurchaseOrderLineSpecs*.sql` variants), `reconciliation_transfer_movements`,
+  `reconciliation_location_balances`, `reconciliation_receiving_receipts`.
+
+Waitlist files created/modified:
+
+- `MTM_Waitlist.Mock/Models/VisualReadShapeModule.cs` and `...Extensions.cs`: added
+  `ModuleReceiving` / `ModuleReconciliation`.
+- `MTM_Waitlist.Mock/Services/VisualReadShapeCatalog.cs`: the 32 catalog entries.
+- `MTM_Waitlist.Mock.Service/Services/VisualShapePayloadSource.cs`: `byte[]` values now travel as
+  Base64 so the PO line spec `BinaryBits` column can be stored as `LONGBLOB`.
+- `Database/InforVisual/Queues/Module_Receiving/Queries/` and
+  `Database/InforVisual/Queues/Module_Reconciliation/Queries/`: cleaned live query copies; the PO
+  line spec shape uses one consolidated `22_SearchPurchaseOrderLineSpecs_Unified.sql`.
+- `Database/InforVisual/Queues/Module_Mock/Populations/<shape>_population.sql`: 32 set-based
+  population queries (24-month transaction window where applicable).
+- `Database/Mock/Tables/visual_<shape>_result/` and `_result_stage/`: create + rollback for every
+  shape (64 table folders).
+- `Database/Mock/StoredProcedures/sp_visual_<shape>_{get,refresh}/`: create + rollback for every
+  shape (refresh procedures use a 6-digit tally covering 0..999,999 rows).
+- `Database/Mock/StoredProcedures/sp_visual_read_shape_freshness_get/create.sql`: one `UNION ALL`
+  branch per new shape (32 added).
+- `Database/Mock/Bootstrap/update_table_descriptions.sql`: descriptions for the new tables, plus a
+  follow-up block for the three columns added to `receiving_po_with_parts`.
+- `Database/Mock/AllTables.sql` and `AllSPs.sql`: regenerated with
+  `Database/CopilotScripts/build_mtm_mock_masters.ps1`; `-Check` passes.
+- `MTM_Waitlist.csproj` and `MTM_Waitlist.Mock.Service/MTM_Waitlist.Mock.Service.csproj`: content
+  shipping for the new `Module_Receiving` / `Module_Reconciliation` script folders.
+- Waitlist tests updated: `ShapeAdditionNoDowntimeTests` (44 keys; fallback audit scoped to
+  Waitlist-served modules), `VisualReadRouteAuditTests`, `RefreshShapeCatalogProviderTests`,
+  `ServiceApiTests`, `ServiceStartupTests`, `EmployeeByNumberShapeParityTests`,
+  `WorkOrderSearchShapeParityTests`.
+
+Excluded from shapes (documented, do not add without a new contract): `TestConnectionAsync`
+(probe), `GetSameDayReceivingQuantityAsync` (no live query; returns 0), `GetRemainingQuantityAsync`
+(derived from `GetPOWithPartsAsync`), reconciliation 18a candidate-pair precheck (optimisation only;
+18b performs the same filter), orphan scripts `15_`, `32_GetInventoryDiscrepancyPartProfile`, `33_`
+(no code references), and `ScannerTransferExistsAsync`.
+
+## Completed - Batch 2: Receiving application (`MTM_Receiving_Application`)
+
+New folder `Module_Core/Data/InforVisual/Cache/`:
+
+- `Model_InforVisualReadStatus.cs`, `Model_InforVisualQueryResult.cs`
+- `Service_InforVisualErrorClassifier.cs` (same narrow SQL error-number set as Waitlist)
+- `Interface_InforVisualConnectivityProbe.cs` + `Service_InforVisualConnectivityProbe.cs`
+- `Interface_InforVisualReachabilityDetector.cs` + `Service_InforVisualReachabilityDetector.cs`
+- `Service_InforVisualProbeHost.cs` (30s live / 5m cached; startable from App start)
+- `Service_InforVisualMirrorConnectionProvider.cs` (env var then app MySQL settings -> `mtm_mock`)
+- `Interface_InforVisualMirrorReader.cs` + `Service_InforVisualMirrorReader.cs` (MySql.Data)
+- `Interface_InforVisualQueryGateway.cs` + `Service_InforVisualQueryGateway.cs`
+- `Helper_InforVisualRowData.cs` (materialized rows -> `DbDataReader` so DAO mapping code is shared)
+- `InforVisualCacheShapeCatalog.cs` (the 32 shape keys; derives `sp_visual_<key>_get`)
+
+DAO routing (contracts preserved; `Model_Dao_Result` still returned):
+
+- `Dao_InforVisualConnection.cs`: all read methods routed except `ScannerTransferExistsAsync`
+  (excluded) and `TestConnectionAsync` (connection test only). Includes the six-in-one PO line
+  spec search, the scalar existence checks, delivery schedule and analytics.
+- `Dao_InforVisualReceiver.cs`: `GetRecentReceiversAsync`.
+- `Dao_InforVisualPart.cs`: `GetByPartNumberAsync`, `SearchPartsByDescriptionAsync` (with
+  optional `PartType` read because the live query does not project it).
+- `Dao_InforVisualPO.cs`: `GetByPoNumberAsync`, `ValidatePoNumberAsync`.
+- `Module_Reconciliation/Data/Dao_ReconciliationInforVisual.cs`: all three reads; the 18a
+  candidate-pair precheck was removed from the live path.
+- DI: `Infrastructure/DependencyInjection/CoreServiceExtensions.cs`,
+  `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`; probe host started in
+  `App.xaml.cs` after `_host.StartAsync()`.
+
+Fallback-routing tests added (each Infor Visual call has a test):
+
+- `MTM_Receiving_Application.Tests/Unit/Module_Core/Data/InforVisual/Service_InforVisualReachabilityDetectorTests.cs`
+- `MTM_Receiving_Application.Tests/Unit/Module_Core/Data/InforVisual/Helper_InforVisualRowDataTests.cs`
+- `MTM_Receiving_Application.Tests/Unit/Module_Core/Data/InforVisual/Service_InforVisualQueryGatewayTests.cs`
+  (live connection failure reads mirror, cached detector skips live, missing script/cancellation
+  surface without mirror, mirror failure surfaces).
+- `MTM_Receiving_Application.Tests/Unit/Module_Core/Data/InforVisual/InforVisualDaoFallbackRoutingTests.cs`
+  (one test per routed DAO method: 28 `Dao_InforVisualConnection` calls, 1 receiver, 2 PO DAO,
+  2 part DAO, 3 reconciliation DAO = 36 tests).
+- `MTM_Receiving_Application.Tests/Unit/Module_Core/Data/InforVisual/Service_InforVisualConnectFallbackTests.cs`
+  (one test per DB-backed `IService_InforVisual` method = 28 tests, including
+  `GetRemainingQuantityAsync` through `receiving_po_with_parts`).
+- `MTM_Receiving_Application.Tests/Unit/Module_Core/Data/InforVisual/InforVisualFallbackSurfaceAuditTests.cs`
+  (DAO shape keys equal the shared 32-shape catalog; `new SqlConnection(` appears only in the
+  gateway, the probe, and the two approved live-only methods in `Dao_InforVisualConnection`).
+- `Service_InforVisualQueryGateway.BoundConnectAttempt` now also disables SqlClient's blind
+  connect retry (`ConnectRetryCount = 0`), matching the probe's fast-fail behaviour.
+
+## Verification done on 2026-12-19
+
+- Waitlist app builds clean; `Module_Mock` + `Module_Mock_Service` tests after rebasing onto
+  `bc5471f4`: **374 passed, 0 failed, 2 skipped**; `build_mtm_mock_masters.ps1 -Check` passes.
+- Disposable MySQL validation of all 32 shapes (create tables/procedures, empty refresh, get with
+  no rows, payload round-trip for `receiving_po_with_parts`, `receiving_po_line_spec_matches`
+  Base64/status filter, `receiving_analytics_history`, rollback) - **0 failures**; disposable DB
+  dropped. No production SQL was run.
+- Receiving `dotnet build MTM_Receiving_Application.csproj`: **0 warnings, 0 errors**.
+- Receiving unit tests: **2988 passed, 0 failed, 2 skipped** (Infor Visual subset includes the
+  new per-call fallback tests: 77 in `Module_Core.Data.InforVisual`). On this machine the test
+  project hit the pre-existing MAX_PATH copy failure from
+  `MTM_Receiving_SpecKit_Companion_Prompt_Pack`; it was validated with a shortened temporary
+  output path (restored afterwards). On the work PC use the plain
+  `dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj` first.
+- Integration tests requiring the configured live sources were skipped (10 receiver integration
+  tests). Live SQL Server / Infor VISUAL parity validation has not been run.
+
+## What to do next (in order)
+
+1. **Confirm repositories.** In both checkouts record `git status --short --branch`,
+   `git rev-parse HEAD`. Confirm the 2026-12-19 implementation commits are present and the
+   Waitlist commit sits on `bc5471f4`.
+2. **Run the Receiving tests** once on the work PC with the plain
+   `dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj`
+   (unit suite already verified locally; integration tests still need the configured sources).
+3. **Implement Phase 8 status surface (not done yet).**
+   - Add a freshness reader over `sp_visual_read_shape_freshness_get` (reuse
+     `Interface_InforVisualMirrorReader.ExecuteQueryAsync` with parameter `p_shape_key`).
+   - Add a visible, non-interactive cached-data notice (e.g. an `InfoBar` in the shell/MainWindow
+     bound through its ViewModel to the reachability detector/probe host) showing: Infor Visual is
+     unreachable, cached data is in use, last successful mirror refresh time/age, and a seed-only
+     distinction. Never refuse a cached response solely because it is old.
+   - Keep ordinary callers unaware of provenance.
+4. **Deploy and validate the mirror with approval.** Apply the Waitlist `Database/Mock` artifacts
+   to the shared `mtm_mock` schema using the existing deployment path (do not use the Receiving
+   snapshot-clone tool for this; never target `mtm_mock`, `mtm_receiving_application`, or anything
+   other than `mtm_receiving_application_test` with snapshot clone). Check `AllTables.sql` /
+   `AllSPs.sql` / `sp_visual_read_shape_freshness_get` and table descriptions are applied.
+5. **Live parity and refresh validation against Infor VISUAL.** On the plant network:
+   refresh each shape through the Waitlist service, confirm row counts stay under the 999,999
+   tally cap and the refresh duration is acceptable, then compare live vs cached output for each
+   shape. Watch the known parity caveats:
+   - MySQL `LIKE` vs SQL Server `LIKE` (case/`[`/`%`/`_` handling) on search shapes
+     (`receiving_part_id_search`, `receiving_vendor_search`, `receiving_customer_search`,
+     `receiving_location_search`, `receiving_po_line_spec_matches`).
+   - 24-month transaction horizon applies to `receiving_recent_receivers`,
+     `receiving_location_evidence`, `receiving_delivery_schedule_lines`,
+     `receiving_analytics_history`, `receiving_analytics_coverage`,
+     `reconciliation_transfer_movements`, `reconciliation_location_balances`,
+     `reconciliation_receiving_receipts`, and the PO line spec candidates.
+   - `receiving_location_evidence` precomputes anchors per receipt date; results for a date with
+     no receipt anchor are limited to the no-date anchor row.
+   - `receiving_delivery_schedule_lines` carrier search uses the stored carrier key column.
+   - `receiving_material_associated_part_runs` time-relative flags (`IsFutureOrTodayRun`,
+     `IsCurrentlyRunning`) are computed at refresh time.
+6. **Decide on baseline seeds.** No seeds were created for the new shapes. If the service
+   requires a seed baseline before first refresh, add it only with explicit approval and never
+   fabricate production-like identifiers.
+7. **Update documentation / final report.** Record the final test results, deployment order,
+   rollback steps and unresolved questions per Phase 10 of `SKILL.md`.
+
+## Known script issue fixed in the skill package
+
+`scripts/Get-MtmReceivingVisualOperationInventory.ps1` had a trailing comma in its hashtable
+(`UsesJsonMockMode = ...),`) that caused a parse error under PowerShell 7; it has been corrected so
+the Phase 1 inventory script runs directly on the work PC.

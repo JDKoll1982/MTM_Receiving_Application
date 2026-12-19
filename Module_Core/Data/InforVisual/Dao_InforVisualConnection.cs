@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
@@ -20,11 +21,13 @@ public class Dao_InforVisualConnection
 {
     private readonly string _connectionString;
     private readonly IService_LoggingUtility? _logger;
+    private readonly Interface_InforVisualQueryGateway _queries;
 
     public Dao_InforVisualConnection(
         string connectionString,
         IService_LoggingUtility? logger = null,
-        string siteId = "002"
+        string siteId = "002",
+        Interface_InforVisualQueryGateway? queries = null
     )
     {
         ValidateReadOnlyConnection(connectionString);
@@ -32,6 +35,7 @@ public class Dao_InforVisualConnection
             connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         ArgumentNullException.ThrowIfNull(siteId);
         _logger = logger;
+        _queries = queries ?? new Service_InforVisualQueryGateway(connectionString, logger);
     }
 
     private static void ValidateReadOnlyConnection(string connectionString)
@@ -101,16 +105,24 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Retrieving PO with parts: {poNumber}");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("01_GetPOWithParts.sql");
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PoNumber", poNumber);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_po_with_parts",
+                "01_GetPOWithParts.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@PoNumber"] = poNumber,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_po_number"] = poNumber,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualPOLine>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var poLines = new List<Model_InforVisualPOLine>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -161,18 +173,24 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Retrieving unique parts with on-hand for PO: {poNumber}");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "28_GetPOUniquePartsWithOnHand.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PoNumber", poNumber);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_po_unique_parts_on_hand",
+                "28_GetPOUniquePartsWithOnHand.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@PoNumber"] = poNumber,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_po_number"] = poNumber,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualPOUniquePart>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var rows = new List<Model_InforVisualPOUniquePart>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -219,15 +237,22 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Validating PO number: {poNumber}");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("02_ValidatePONumber.sql");
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_po_exists",
+                "02_ValidatePONumber.sql",
+                new Dictionary<string, object?> { ["@PoNumber"] = poNumber },
+                new Dictionary<string, object?> { ["p_po_number"] = poNumber });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<bool>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PoNumber", poNumber);
-
-            var count = (int?)await command.ExecuteScalarAsync() ?? 0;
+            var count = rowsResult.Rows.Count > 0
+                ? Convert.ToInt32(
+                    rowsResult.Rows[0]["POExists"] ?? 0,
+                    System.Globalization.CultureInfo.InvariantCulture)
+                : 0;
             bool isValid = count > 0;
             _logger?.LogInfo($"PO validation result for {poNumber}: {isValid}");
             return Model_Dao_Result_Factory.Success(isValid);
@@ -270,24 +295,52 @@ public class Dao_InforVisualConnection
                 $"Retrieving receiving location evidence for PO {poNumber}, part {partNumber}, line {poLineNumber ?? "(any)"}"
             );
 
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "16_GetReceivingLocationEvidence.sql"
-            );
+            var rowsResult = await _queries.ReadAsync(
 
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
+                "receiving_location_evidence",
 
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PoNumber", poNumber);
-            command.Parameters.AddWithValue("@PartId", partNumber);
-            command.Parameters.AddWithValue(
-                "@PoLineNumber",
-                string.IsNullOrWhiteSpace(poLineNumber) ? DBNull.Value : poLineNumber
-            );
-            command.Parameters.AddWithValue("@ReceivedDate", receivedDate ?? (object)DBNull.Value);
+                "16_GetReceivingLocationEvidence.sql",
 
+                new Dictionary<string, object?>
+
+                {
+
+                    ["@PoNumber"] = poNumber,
+
+                    ["@PartId"] = partNumber,
+
+                    ["@PoLineNumber"] = string.IsNullOrWhiteSpace(poLineNumber) ? DBNull.Value : poLineNumber,
+
+                    ["@ReceivedDate"] = receivedDate ?? (object)DBNull.Value,
+
+                },
+
+                new Dictionary<string, object?>
+
+                {
+
+                    ["p_po_number"] = poNumber,
+
+                    ["p_part_id"] = partNumber,
+
+                    ["p_po_line_number"] = string.IsNullOrWhiteSpace(poLineNumber) ? DBNull.Value : poLineNumber,
+
+                    ["p_received_date"] = receivedDate ?? (object)DBNull.Value,
+
+                });
+
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+
+            {
+
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualLocationEvidence>>(
+
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+
+            }
             var evidenceRows = new List<Model_InforVisualLocationEvidence>();
-            await using var reader = await command.ExecuteReaderAsync();
+
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -386,15 +439,23 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Retrieving part by number: {partNumber}");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("03_GetPartByNumber.sql");
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PartNumber", partNumber);
-
-            await using var reader = await command.ExecuteReaderAsync();
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_part_by_number",
+                "03_GetPartByNumber.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@PartNumber"] = partNumber,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_part_number"] = partNumber,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<Model_InforVisualPartInfo?>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             if (await reader.ReadAsync())
             {
@@ -449,19 +510,26 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Searching parts by description: '{searchTerm}' (Max: {maxResults})");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "04_SearchPartsByDescription.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@SearchTerm", searchTerm);
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_part_description_search",
+                "04_SearchPartsByDescription.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@SearchTerm"] = searchTerm,
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_search_term"] = searchTerm,
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualPartInfo>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var parts = new List<Model_InforVisualPartInfo>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -515,18 +583,24 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Querying outside service history for part: {partNumber}");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "05_GetOutsideServiceHistoryByPart.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PartNumber", partNumber);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_outside_service_by_part",
+                "05_GetOutsideServiceHistoryByPart.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@PartNumber"] = partNumber,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_part_number"] = partNumber,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_OutsideServiceHistory>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var records = new List<Model_OutsideServiceHistory>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -581,17 +655,26 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Fuzzy-searching parts by ID: '{term}' (max {maxResults})");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("06_FuzzySearchPartsByID.sql");
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@Term", $"%{term}%");
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_part_id_search",
+                "06_FuzzySearchPartsByID.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@Term"] = $"%{term}%",
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_term"] = $"%{term}%",
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_FuzzySearchResult>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var results = new List<Model_FuzzySearchResult>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -636,17 +719,26 @@ public class Dao_InforVisualConnection
             _logger?.LogInfo(
                 $"Retrieving purchase orders containing part '{partId}' (max {maxResults})"
             );
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("14_FuzzySearchPOsByPart.sql");
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PartId", partId);
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_purchase_orders_by_part",
+                "14_FuzzySearchPOsByPart.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@PartId"] = partId,
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_part_id"] = partId,
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_FuzzySearchResult>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var results = new List<Model_FuzzySearchResult>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -709,27 +801,40 @@ public class Dao_InforVisualConnection
                 $"Searching PO line specs for term '{normalizedSearchTerm}' (max {maxResults}) with script '{selectedQueryFile}' and status codes '{poStatusCodeFilters}'"
             );
 
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(selectedQueryFile);
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.Add("@SearchTerm", SqlDbType.NVarChar, 200).Value =
-                normalizedSearchTerm;
-            command.Parameters.Add("@SearchLike", SqlDbType.NVarChar, 260).Value = searchLike;
-            command.Parameters.Add("@NormalizedWildcard", SqlDbType.NVarChar, 260).Value =
-                normalizedWildcard;
-            command.Parameters.Add("@FirstTokenLike", SqlDbType.NVarChar, 260).Value =
-                firstTokenLike;
-            command.Parameters.Add("@MaxResults", SqlDbType.Int).Value = maxResults;
-            command.Parameters.Add("@PoStatusCodes", SqlDbType.NVarChar, 40).Value =
-                string.IsNullOrWhiteSpace(poStatusCodeFilters)
-                    ? DBNull.Value
-                    : poStatusCodeFilters.Trim().ToUpperInvariant();
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_po_line_spec_matches",
+                selectedQueryFile,
+                new Dictionary<string, object?>
+                {
+                    ["@SearchTerm"] = normalizedSearchTerm,
+                    ["@SearchLike"] = searchLike,
+                    ["@NormalizedWildcard"] = normalizedWildcard,
+                    ["@FirstTokenLike"] = firstTokenLike,
+                    ["@MaxResults"] = maxResults,
+                    ["@PoStatusCodes"] = string.IsNullOrWhiteSpace(poStatusCodeFilters)
+                        ? DBNull.Value
+                        : poStatusCodeFilters.Trim().ToUpperInvariant(),
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_search_term"] = normalizedSearchTerm,
+                    ["p_search_like"] = searchLike,
+                    ["p_normalized_wildcard"] = normalizedWildcard,
+                    ["p_first_token_like"] = firstTokenLike,
+                    ["p_max_results"] = maxResults,
+                    ["p_search_mode"] = searchMode ?? "Weighted Ranking",
+                    ["p_po_status_code_filters"] = string.IsNullOrWhiteSpace(poStatusCodeFilters)
+                        ? ""
+                        : poStatusCodeFilters.Trim().ToUpperInvariant(),
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualPOLineSpecSearchRow>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
             var rows = new List<Model_InforVisualPOLineSpecSearchRow>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -834,19 +939,26 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Fuzzy-searching vendors by name: '{term}' (max {maxResults})");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "07_FuzzySearchVendorsByName.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@Term", $"%{term}%");
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_vendor_search",
+                "07_FuzzySearchVendorsByName.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@Term"] = $"%{term}%",
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_term"] = $"%{term}%",
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_FuzzySearchResult>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var results = new List<Model_FuzzySearchResult>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -899,19 +1011,26 @@ public class Dao_InforVisualConnection
             _logger?.LogInfo(
                 $"Fuzzy-searching customers by ID or name: '{term}' (max {maxResults})"
             );
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "21_FuzzySearchCustomersByIdOrName.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@Term", $"%{term}%");
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_customer_search",
+                "21_FuzzySearchCustomersByIdOrName.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@Term"] = $"%{term}%",
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_term"] = $"%{term}%",
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_FuzzySearchResult>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var results = new List<Model_FuzzySearchResult>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -957,18 +1076,24 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Querying outside service history for vendor: {vendorId}");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "08_GetOutsideServiceHistoryByVendor.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@VendorID", vendorId);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_outside_service_by_vendor",
+                "08_GetOutsideServiceHistoryByVendor.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@VendorID"] = vendorId,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_vendor_i_d"] = vendorId,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_OutsideServiceHistory>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var records = new List<Model_OutsideServiceHistory>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1024,18 +1149,24 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Querying distinct parts for vendor: {vendorId}");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "09_GetDistinctPartsByVendor.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@VendorID", vendorId);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_vendor_parts",
+                "09_GetDistinctPartsByVendor.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@VendorID"] = vendorId,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_vendor_i_d"] = vendorId,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_FuzzySearchResult>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var results = new List<Model_FuzzySearchResult>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1085,19 +1216,26 @@ public class Dao_InforVisualConnection
             _logger?.LogInfo(
                 $"Querying outside service history for vendor {vendorId}, part {partNumber}"
             );
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "10_GetOutsideServiceByVendorAndPart.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@VendorID", vendorId);
-            command.Parameters.AddWithValue("@PartNumber", partNumber);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_outside_service_by_vendor_part",
+                "10_GetOutsideServiceByVendorAndPart.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@VendorID"] = vendorId,
+                    ["@PartNumber"] = partNumber,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_vendor_i_d"] = vendorId,
+                    ["p_part_number"] = partNumber,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_OutsideServiceHistory>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var records = new List<Model_OutsideServiceHistory>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1166,21 +1304,30 @@ public class Dao_InforVisualConnection
             _logger?.LogInfo(
                 $"Fuzzy-searching locations in warehouse '{warehouseCode}' for term '{term}' (max {maxResults})"
             );
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "11_FuzzySearchLocationsByWarehouse.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@Term", $"%{rawTerm}%");
-            command.Parameters.AddWithValue("@NormalizedTerm", $"%{normalizedTerm}%");
-            command.Parameters.AddWithValue("@WarehouseCode", warehouseCode);
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_location_search",
+                "11_FuzzySearchLocationsByWarehouse.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@Term"] = $"%{rawTerm}%",
+                    ["@NormalizedTerm"] = $"%{normalizedTerm}%",
+                    ["@WarehouseCode"] = warehouseCode,
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_term"] = $"%{rawTerm}%",
+                    ["p_normalized_term"] = $"%{normalizedTerm}%",
+                    ["p_warehouse_code"] = warehouseCode,
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_FuzzySearchResult>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var results = new List<Model_FuzzySearchResult>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1236,19 +1383,30 @@ public class Dao_InforVisualConnection
             _logger?.LogInfo(
                 $"Listing locations between '{locationIdStart}' and '{locationIdEnd}' in warehouse '{warehouseCode}' (max {maxResults})"
             );
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("34_GetLocationsInRange.sql");
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@LocationIdStart", locationIdStart);
-            command.Parameters.AddWithValue("@LocationIdEnd", locationIdEnd);
-            command.Parameters.AddWithValue("@WarehouseCode", warehouseCode);
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_locations_in_range",
+                "34_GetLocationsInRange.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@LocationIdStart"] = locationIdStart,
+                    ["@LocationIdEnd"] = locationIdEnd,
+                    ["@WarehouseCode"] = warehouseCode,
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_location_id_start"] = locationIdStart,
+                    ["p_location_id_end"] = locationIdEnd,
+                    ["p_warehouse_code"] = warehouseCode,
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualLocationRow>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var results = new List<Model_InforVisualLocationRow>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1288,15 +1446,23 @@ public class Dao_InforVisualConnection
         try
         {
             _logger?.LogInfo($"Resolving die assignment for part '{partId}'");
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("36_GetPartDie.sql");
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PartId", partId);
-
-            await using var reader = await command.ExecuteReaderAsync();
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_part_die",
+                "36_GetPartDie.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@PartId"] = partId,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_part_id"] = partId,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<Model_InforVisualPartDie?>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             if (await reader.ReadAsync())
             {
@@ -1352,21 +1518,30 @@ public class Dao_InforVisualConnection
             _logger?.LogInfo(
                 $"Listing dies in location range '{startLocationId}'..'{endLocationId}' in warehouse '{warehouseCode}' (max {maxResults})"
             );
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "37_GetDiesInLocationRange.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@StartLocation", startLocationId);
-            command.Parameters.AddWithValue("@EndLocation", endLocationId);
-            command.Parameters.AddWithValue("@WarehouseCode", warehouseCode);
-            command.Parameters.AddWithValue("@MaxResults", maxResults);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_dies_in_location_range",
+                "37_GetDiesInLocationRange.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@StartLocation"] = startLocationId,
+                    ["@EndLocation"] = endLocationId,
+                    ["@WarehouseCode"] = warehouseCode,
+                    ["@MaxResults"] = maxResults,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_start_location"] = startLocationId,
+                    ["p_end_location"] = endLocationId,
+                    ["p_warehouse_code"] = warehouseCode,
+                    ["p_max_results"] = maxResults,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualDieLocationRow>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var results = new List<Model_InforVisualDieLocationRow>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1411,26 +1586,28 @@ public class Dao_InforVisualConnection
     {
         try
         {
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "18_GetMaterialAvailabilityCurrentStock.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@WarehouseCode", warehouseCode);
-            command.Parameters.AddWithValue(
-                "@LocationId",
-                string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId
-            );
-            command.Parameters.AddWithValue(
-                "@PartId",
-                string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId
-            );
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_material_current_stock",
+                "18_GetMaterialAvailabilityCurrentStock.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@WarehouseCode"] = warehouseCode,
+                    ["@LocationId"] = string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId,
+                    ["@PartId"] = string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_warehouse_code"] = warehouseCode,
+                    ["p_location_id"] = string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId,
+                    ["p_part_id"] = string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualMaterialLocationRow>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var rows = new List<Model_InforVisualMaterialLocationRow>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1486,26 +1663,28 @@ public class Dao_InforVisualConnection
     {
         try
         {
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "19_GetMaterialAvailabilityIncomingSupply.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@WarehouseCode", warehouseCode);
-            command.Parameters.AddWithValue(
-                "@LocationId",
-                string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId
-            );
-            command.Parameters.AddWithValue(
-                "@PartId",
-                string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId
-            );
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_material_incoming_supply",
+                "19_GetMaterialAvailabilityIncomingSupply.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@WarehouseCode"] = warehouseCode,
+                    ["@LocationId"] = string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId,
+                    ["@PartId"] = string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_warehouse_code"] = warehouseCode,
+                    ["p_location_id"] = string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId,
+                    ["p_part_id"] = string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualIncomingSupplyRow>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var rows = new List<Model_InforVisualIncomingSupplyRow>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1580,27 +1759,30 @@ public class Dao_InforVisualConnection
     {
         try
         {
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "20_GetMaterialAvailabilityAssociatedPartRuns.sql"
-            );
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@WarehouseCode", warehouseCode);
-            command.Parameters.AddWithValue(
-                "@LocationId",
-                string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId
-            );
-            command.Parameters.AddWithValue(
-                "@PartId",
-                string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId
-            );
-            command.Parameters.AddWithValue("@MaxResults", 200);
-
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_material_associated_part_runs",
+                "20_GetMaterialAvailabilityAssociatedPartRuns.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@WarehouseCode"] = warehouseCode,
+                    ["@LocationId"] = string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId,
+                    ["@PartId"] = string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId,
+                    ["@MaxResults"] = 200,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_warehouse_code"] = warehouseCode,
+                    ["p_location_id"] = string.IsNullOrWhiteSpace(locationId) ? DBNull.Value : locationId,
+                    ["p_part_id"] = string.IsNullOrWhiteSpace(partId) ? DBNull.Value : partId,
+                    ["p_max_results"] = 200,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualAssociatedPartRunRow>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
             var rows = new List<Model_InforVisualAssociatedPartRunRow>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -1746,15 +1928,22 @@ public class Dao_InforVisualConnection
         {
             _logger?.LogInfo($"Checking part existence for '{partId}'");
             var stopwatch = Stopwatch.StartNew();
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery("12_ValidatePartExists.sql");
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_part_exists",
+                "12_ValidatePartExists.sql",
+                new Dictionary<string, object?> { ["@PartId"] = partId },
+                new Dictionary<string, object?> { ["p_part_id"] = partId });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<bool>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PartId", partId);
-
-            var count = (int)(await command.ExecuteScalarAsync() ?? 0);
+            var count = rowsResult.Rows.Count > 0
+                ? Convert.ToInt32(
+                    rowsResult.Rows[0]["PartExists"] ?? 0,
+                    System.Globalization.CultureInfo.InvariantCulture)
+                : 0;
             _logger?.LogInfo(
                 $"Part existence check for '{partId}' returned {count > 0} in {stopwatch.ElapsedMilliseconds}ms"
             );
@@ -1790,18 +1979,30 @@ public class Dao_InforVisualConnection
                 $"Checking location existence for '{locationId}' in warehouse '{warehouseCode}'"
             );
             var stopwatch = Stopwatch.StartNew();
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                resourcePath: "13_ValidateLocationExists.sql"
-            );
+            var rowsResult = await _queries.ReadAsync(
+                "receiving_location_exists",
+                "13_ValidateLocationExists.sql",
+                new Dictionary<string, object?>
+                {
+                    ["@LocationId"] = locationId,
+                    ["@WarehouseCode"] = warehouseCode,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_location_id"] = locationId,
+                    ["p_warehouse_code"] = warehouseCode,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<bool>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@LocationId", locationId);
-            command.Parameters.AddWithValue("@WarehouseCode", warehouseCode);
-
-            var count = (int)(await command.ExecuteScalarAsync() ?? 0);
+            var count = rowsResult.Rows.Count > 0
+                ? Convert.ToInt32(
+                    rowsResult.Rows[0]["LocationExists"] ?? 0,
+                    System.Globalization.CultureInfo.InvariantCulture)
+                : 0;
             _logger?.LogInfo(
                 $"Location existence check for '{locationId}' in warehouse '{warehouseCode}' returned {count > 0} in {stopwatch.ElapsedMilliseconds}ms"
             );
@@ -1904,49 +2105,116 @@ public class Dao_InforVisualConnection
                     + $"to {filter.ToDate?.ToShortDateString() ?? "-"}, max {filter.MaxResults})"
             );
 
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "29_GetDeliveryScheduleLines.sql"
-            );
+            var rowsResult = await _queries.ReadAsync(
 
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
+                "receiving_delivery_schedule_lines",
 
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@FromDate", (object?)filter.FromDate ?? DBNull.Value);
-            command.Parameters.AddWithValue("@ToDate", (object?)filter.ToDate ?? DBNull.Value);
-            command.Parameters.AddWithValue(
-                "@PartSearch",
-                (object?)ToLikePattern(filter.PartSearch) ?? DBNull.Value
-            );
-            command.Parameters.AddWithValue(
-                "@PoSearch",
-                (object?)ToLikePattern(filter.PoSearch) ?? DBNull.Value
-            );
-            command.Parameters.AddWithValue(
-                "@SupplierSearch",
-                (object?)ToLikePattern(filter.SupplierSearch) ?? DBNull.Value
-            );
-            command.Parameters.AddWithValue(
-                "@CarrierSearch",
-                (object?)ToLikePattern(filter.CarrierSearch) ?? DBNull.Value
-            );
-            command.Parameters.AddWithValue("@SearchAll", filter.SearchAll);
-            command.Parameters.AddWithValue("@ScopeParts", filter.ScopeParts);
-            command.Parameters.AddWithValue("@ScopeCoils", filter.ScopeCoils);
-            command.Parameters.AddWithValue("@ScopeFlat", filter.ScopeFlat);
-            command.Parameters.AddWithValue("@ScopeOutside", filter.ScopeOutside);
-            command.Parameters.AddWithValue("@ScopeUninv", filter.ScopeUninventoried);
-            command.Parameters.AddWithValue("@ShowNearFilled", filter.ShowNearFilled);
-            command.Parameters.AddWithValue("@NearFillPct", Math.Clamp(filter.NearFillPct, 1, 99));
-            command.Parameters.AddWithValue("@ShowOpen", filter.ShowOpen);
-            command.Parameters.AddWithValue("@ShowClosed", filter.ShowClosed);
-            command.Parameters.AddWithValue("@ShowOnTime", filter.ShowOnTime);
-            command.Parameters.AddWithValue("@ShowLate", filter.ShowLate);
-            command.Parameters.AddWithValue("@Today", filter.Today);
-            command.Parameters.AddWithValue("@MaxResults", Math.Max(1, filter.MaxResults));
+                "29_GetDeliveryScheduleLines.sql",
 
+                new Dictionary<string, object?>
+
+                {
+
+                    ["@FromDate"] = (object?)filter.FromDate ?? DBNull.Value,
+
+                    ["@ToDate"] = (object?)filter.ToDate ?? DBNull.Value,
+
+                    ["@PartSearch"] = (object?)ToLikePattern(filter.PartSearch) ?? DBNull.Value,
+
+                    ["@PoSearch"] = (object?)ToLikePattern(filter.PoSearch) ?? DBNull.Value,
+
+                    ["@SupplierSearch"] = (object?)ToLikePattern(filter.SupplierSearch) ?? DBNull.Value,
+
+                    ["@CarrierSearch"] = (object?)ToLikePattern(filter.CarrierSearch) ?? DBNull.Value,
+
+                    ["@SearchAll"] = filter.SearchAll,
+
+                    ["@ScopeParts"] = filter.ScopeParts,
+
+                    ["@ScopeCoils"] = filter.ScopeCoils,
+
+                    ["@ScopeFlat"] = filter.ScopeFlat,
+
+                    ["@ScopeOutside"] = filter.ScopeOutside,
+
+                    ["@ScopeUninv"] = filter.ScopeUninventoried,
+
+                    ["@ShowNearFilled"] = filter.ShowNearFilled,
+
+                    ["@NearFillPct"] = Math.Clamp(filter.NearFillPct, 1, 99),
+
+                    ["@ShowOpen"] = filter.ShowOpen,
+
+                    ["@ShowClosed"] = filter.ShowClosed,
+
+                    ["@ShowOnTime"] = filter.ShowOnTime,
+
+                    ["@ShowLate"] = filter.ShowLate,
+
+                    ["@Today"] = filter.Today,
+
+                    ["@MaxResults"] = Math.Max(1, filter.MaxResults),
+
+                },
+
+                new Dictionary<string, object?>
+
+                {
+
+                    ["p_from_date"] = (object?)filter.FromDate ?? DBNull.Value,
+
+                    ["p_to_date"] = (object?)filter.ToDate ?? DBNull.Value,
+
+                    ["p_part_search"] = (object?)ToLikePattern(filter.PartSearch) ?? DBNull.Value,
+
+                    ["p_po_search"] = (object?)ToLikePattern(filter.PoSearch) ?? DBNull.Value,
+
+                    ["p_supplier_search"] = (object?)ToLikePattern(filter.SupplierSearch) ?? DBNull.Value,
+
+                    ["p_carrier_search"] = (object?)ToLikePattern(filter.CarrierSearch) ?? DBNull.Value,
+
+                    ["p_search_all"] = filter.SearchAll,
+
+                    ["p_scope_parts"] = filter.ScopeParts,
+
+                    ["p_scope_coils"] = filter.ScopeCoils,
+
+                    ["p_scope_flat"] = filter.ScopeFlat,
+
+                    ["p_scope_outside"] = filter.ScopeOutside,
+
+                    ["p_scope_uninv"] = filter.ScopeUninventoried,
+
+                    ["p_show_near_filled"] = filter.ShowNearFilled,
+
+                    ["p_near_fill_pct"] = Math.Clamp(filter.NearFillPct, 1, 99),
+
+                    ["p_show_open"] = filter.ShowOpen,
+
+                    ["p_show_closed"] = filter.ShowClosed,
+
+                    ["p_show_on_time"] = filter.ShowOnTime,
+
+                    ["p_show_late"] = filter.ShowLate,
+
+                    ["p_today"] = filter.Today,
+
+                    ["p_max_results"] = Math.Max(1, filter.MaxResults),
+
+                });
+
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+
+            {
+
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualDeliveryScheduleLine>>(
+
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+
+            }
             var rows = new List<Model_InforVisualDeliveryScheduleLine>();
-            await using var reader = await command.ExecuteReaderAsync();
+
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -2001,6 +2269,7 @@ public class Dao_InforVisualConnection
     > GetReceivingAnalyticsHistoryAsync(Model_InforVisualReceivingAnalyticsFilter filter)
     {
         return await QueryReceivingAnalyticsByDateAsync(
+            "receiving_analytics_history",
             "30_GetReceivingAnalyticsHistory.sql",
             "receiving history",
             filter
@@ -2019,6 +2288,7 @@ public class Dao_InforVisualConnection
     > GetReceivingAnalyticsForecastAsync(Model_InforVisualReceivingAnalyticsFilter filter)
     {
         return await QueryReceivingAnalyticsByDateAsync(
+            "receiving_analytics_forecast",
             "31_GetReceivingAnalyticsForecast.sql",
             "receiving forecast",
             filter
@@ -2044,20 +2314,48 @@ public class Dao_InforVisualConnection
                     + $"to {filter.ToDate?.ToShortDateString() ?? "-"}, max {filter.MaxResults})"
             );
 
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(
-                "32_GetReceivingAnalyticsCoverageByPart.sql"
-            );
+            var rowsResult = await _queries.ReadAsync(
 
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
+                "receiving_analytics_coverage",
 
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@FromDate", (object?)filter.FromDate ?? DBNull.Value);
-            command.Parameters.AddWithValue("@ToDate", (object?)filter.ToDate ?? DBNull.Value);
-            command.Parameters.AddWithValue("@MaxResults", Math.Max(1, filter.MaxResults));
+                "32_GetReceivingAnalyticsCoverageByPart.sql",
 
+                new Dictionary<string, object?>
+
+                {
+
+                    ["@FromDate"] = (object?)filter.FromDate ?? DBNull.Value,
+
+                    ["@ToDate"] = (object?)filter.ToDate ?? DBNull.Value,
+
+                    ["@MaxResults"] = Math.Max(1, filter.MaxResults),
+
+                },
+
+                new Dictionary<string, object?>
+
+                {
+
+                    ["p_from_date"] = (object?)filter.FromDate ?? DBNull.Value,
+
+                    ["p_to_date"] = (object?)filter.ToDate ?? DBNull.Value,
+
+                    ["p_max_results"] = Math.Max(1, filter.MaxResults),
+
+                });
+
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+
+            {
+
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualReceivingCoveragePoint>>(
+
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+
+            }
             var rows = new List<Model_InforVisualReceivingCoveragePoint>();
-            await using var reader = await command.ExecuteReaderAsync();
+
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -2087,6 +2385,7 @@ public class Dao_InforVisualConnection
     private async Task<
         Model_Dao_Result<List<Model_InforVisualReceivingAnalyticsPoint>>
     > QueryReceivingAnalyticsByDateAsync(
+        string shapeKey,
         string queryFile,
         string label,
         Model_InforVisualReceivingAnalyticsFilter filter
@@ -2100,23 +2399,66 @@ public class Dao_InforVisualConnection
                     + $"to {filter.ToDate?.ToShortDateString() ?? "-"}, max {filter.MaxResults})"
             );
 
-            var query = Helper_SqlQueryLoader.LoadAndPrepareQuery(queryFile);
+            var rowsResult = await _queries.ReadAsync(
+                shapeKey,
+                queryFile,
 
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
+                new Dictionary<string, object?>
 
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@FromDate", (object?)filter.FromDate ?? DBNull.Value);
-            command.Parameters.AddWithValue("@ToDate", (object?)filter.ToDate ?? DBNull.Value);
-            command.Parameters.AddWithValue("@ScopeParts", filter.ScopeParts);
-            command.Parameters.AddWithValue("@ScopeCoils", filter.ScopeCoils);
-            command.Parameters.AddWithValue("@ScopeFlat", filter.ScopeFlat);
-            command.Parameters.AddWithValue("@ScopeOutside", filter.ScopeOutside);
-            command.Parameters.AddWithValue("@ScopeUninv", filter.ScopeUninventoried);
-            command.Parameters.AddWithValue("@MaxResults", Math.Max(1, filter.MaxResults));
+                {
 
+                    ["@FromDate"] = (object?)filter.FromDate ?? DBNull.Value,
+
+                    ["@ToDate"] = (object?)filter.ToDate ?? DBNull.Value,
+
+                    ["@ScopeParts"] = filter.ScopeParts,
+
+                    ["@ScopeCoils"] = filter.ScopeCoils,
+
+                    ["@ScopeFlat"] = filter.ScopeFlat,
+
+                    ["@ScopeOutside"] = filter.ScopeOutside,
+
+                    ["@ScopeUninv"] = filter.ScopeUninventoried,
+
+                    ["@MaxResults"] = Math.Max(1, filter.MaxResults),
+
+                },
+
+                new Dictionary<string, object?>
+
+                {
+
+                    ["p_from_date"] = (object?)filter.FromDate ?? DBNull.Value,
+
+                    ["p_to_date"] = (object?)filter.ToDate ?? DBNull.Value,
+
+                    ["p_scope_parts"] = filter.ScopeParts,
+
+                    ["p_scope_coils"] = filter.ScopeCoils,
+
+                    ["p_scope_flat"] = filter.ScopeFlat,
+
+                    ["p_scope_outside"] = filter.ScopeOutside,
+
+                    ["p_scope_uninv"] = filter.ScopeUninventoried,
+
+                    ["p_max_results"] = Math.Max(1, filter.MaxResults),
+
+                });
+
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+
+            {
+
+                return Model_Dao_Result_Factory.Failure<List<Model_InforVisualReceivingAnalyticsPoint>>(
+
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+
+            }
             var rows = new List<Model_InforVisualReceivingAnalyticsPoint>();
-            await using var reader = await command.ExecuteReaderAsync();
+
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -2161,7 +2503,7 @@ public class Dao_InforVisualConnection
     /// <param name="reader">The open reader.</param>
     /// <param name="columnName">The column to read.</param>
     /// <returns>The value, or an empty string when the column is absent or null.</returns>
-    private static string ReadOptionalString(SqlDataReader reader, string columnName)
+    private static string ReadOptionalString(System.Data.IDataRecord reader, string columnName)
     {
         for (var index = 0; index < reader.FieldCount; index++)
         {

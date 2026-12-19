@@ -7,6 +7,7 @@ using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Data.Application;
 using MTM_Receiving_Application.Module_Core.Data.Authentication;
 using MTM_Receiving_Application.Module_Core.Data.InforVisual;
+using MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Services;
 using MTM_Receiving_Application.Module_Core.Services.Authentication;
@@ -201,25 +202,56 @@ public static class CoreServiceExtensions
                 "InforVisual connection string not found in configuration"
             );
 
+        // Infor Visual cache fallback: live-first with the shared mtm_mock mirror on confirmed unreachability.
+        services.AddSingleton(sp => new Service_InforVisualMirrorConnectionProvider(
+            () => configuration.GetConnectionString("MySql")));
+        services.AddSingleton<Interface_InforVisualMirrorReader>(sp =>
+            new Service_InforVisualMirrorReader(
+                sp.GetRequiredService<Service_InforVisualMirrorConnectionProvider>()));
+        services.AddSingleton<Interface_InforVisualConnectivityProbe>(sp =>
+            new Service_InforVisualConnectivityProbe(
+                inforVisualConnectionString,
+                sp.GetService<IService_LoggingUtility>()));
+        services.AddSingleton<Interface_InforVisualReachabilityDetector>(sp =>
+            new Service_InforVisualReachabilityDetector(
+                sp.GetRequiredService<Interface_InforVisualConnectivityProbe>()));
+        services.AddSingleton(sp => new Service_InforVisualProbeHost(
+            sp.GetRequiredService<Interface_InforVisualReachabilityDetector>()));
+        services.AddSingleton<Interface_InforVisualQueryGateway>(sp =>
+            new Service_InforVisualQueryGateway(
+                inforVisualConnectionString,
+                sp.GetService<IService_LoggingUtility>(),
+                sp.GetRequiredService<Interface_InforVisualReachabilityDetector>(),
+                sp.GetService<Interface_InforVisualMirrorReader>()));
+
         // Infor Visual Connection DAO (Singleton - Stateless data access)
         services.AddSingleton(sp =>
         {
             var logger = sp.GetService<IService_LoggingUtility>();
-            return new Dao_InforVisualConnection(inforVisualConnectionString, logger);
+            return new Dao_InforVisualConnection(
+                inforVisualConnectionString,
+                logger,
+                queries: sp.GetRequiredService<Interface_InforVisualQueryGateway>());
         });
 
         // Infor Visual Part DAO (Singleton - Stateless data access)
         services.AddSingleton(sp =>
         {
             var logger = sp.GetService<IService_LoggingUtility>();
-            return new Dao_InforVisualPart(inforVisualConnectionString, logger);
+            return new Dao_InforVisualPart(
+                inforVisualConnectionString,
+                logger,
+                sp.GetRequiredService<Interface_InforVisualQueryGateway>());
         });
 
         // Infor Visual Receiver DAO (Singleton - Stateless read-only data access)
         services.AddSingleton(sp =>
         {
             var logger = sp.GetService<IService_LoggingUtility>();
-            return new Dao_InforVisualReceiver(inforVisualConnectionString, logger);
+            return new Dao_InforVisualReceiver(
+                inforVisualConnectionString,
+                logger,
+                sp.GetRequiredService<Interface_InforVisualQueryGateway>());
         });
 
         services.AddSingleton<IService_InforVisualMockDataCatalog>(sp =>

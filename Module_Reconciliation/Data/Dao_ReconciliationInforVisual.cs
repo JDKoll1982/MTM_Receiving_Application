@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Reconciliation.Models;
@@ -18,7 +19,6 @@ namespace MTM_Receiving_Application.Module_Reconciliation.Data;
 /// </summary>
 public class Dao_ReconciliationInforVisual
 {
-    private const string CandidatePairsQuery = "Reconciliation/18a_GetTransferCandidatePairs.sql";
     private const string PairDetailsQuery = "Reconciliation/18b_GetTransferPairDetails.sql";
     private const string LocationBalancesQuery =
         "Reconciliation/18c_GetLocationMovementAfterWindow.sql";
@@ -27,6 +27,7 @@ public class Dao_ReconciliationInforVisual
 
     private readonly string _connectionString;
     private readonly IService_LoggingUtility? _logger;
+    private readonly Interface_InforVisualQueryGateway _queries;
 
     /// <summary>Creates the DAO over a Visual connection string.</summary>
     /// <param name="connectionString">A Visual connection string carrying read-only intent.</param>
@@ -38,11 +39,19 @@ public class Dao_ReconciliationInforVisual
         string connectionString,
         IService_LoggingUtility? logger = null
     )
+        : this(connectionString, logger, queries: null) { }
+
+    public Dao_ReconciliationInforVisual(
+        string connectionString,
+        IService_LoggingUtility? logger,
+        Interface_InforVisualQueryGateway? queries
+    )
     {
         ValidateReadOnlyConnection(connectionString);
 
         _connectionString = connectionString;
         _logger = logger;
+        _queries = queries ?? new Service_InforVisualQueryGateway(connectionString, logger);
     }
 
     /// <summary>
@@ -60,29 +69,29 @@ public class Dao_ReconciliationInforVisual
     {
         try
         {
-            var parameters = new List<SqlParameter>
+            var rowsResult = await _queries.ReadAsync(
+                "reconciliation_transfer_movements",
+                PairDetailsQuery,
+                new Dictionary<string, object?>
+                {
+                    ["@PartId"] = partId,
+                    ["@ReceivedDate"] = ToDatabaseDate(receivedDate),
+                    ["@WindowDays"] = windowDays,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_part_id"] = partId,
+                    ["p_received_date"] = ToDatabaseDate(receivedDate),
+                    ["p_window_days"] = windowDays,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
             {
-                new("@PartId", partId),
-                new("@ReceivedDate", ToDatabaseDate(receivedDate)),
-                new("@WindowDays", windowDays),
-            };
-
-            int candidateCount = await CountCandidatePairsAsync(parameters);
-            if (candidateCount is 0)
-            {
-                return Model_Dao_Result_Factory.Success(new List<Model_ReconciliationMovement>());
+                return Model_Dao_Result_Factory.Failure<List<Model_ReconciliationMovement>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
             }
 
-            string detailsQuery = Helper_SqlQueryLoader.LoadAndPrepareQuery(PairDetailsQuery);
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(detailsQuery, connection);
-            command.Parameters.AddRange(parameters.ToArray());
-
             var movements = new List<Model_ReconciliationMovement>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -117,18 +126,29 @@ public class Dao_ReconciliationInforVisual
     {
         try
         {
-            string query = Helper_SqlQueryLoader.LoadAndPrepareQuery(ReceivingReceiptsQuery);
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PartId", partId);
-            command.Parameters.AddWithValue("@ReceivedDate", ToDatabaseDate(receivedDate));
-            command.Parameters.AddWithValue("@WindowDays", windowDays);
+            var rowsResult = await _queries.ReadAsync(
+                "reconciliation_receiving_receipts",
+                ReceivingReceiptsQuery,
+                new Dictionary<string, object?>
+                {
+                    ["@PartId"] = partId,
+                    ["@ReceivedDate"] = ToDatabaseDate(receivedDate),
+                    ["@WindowDays"] = windowDays,
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_part_id"] = partId,
+                    ["p_received_date"] = ToDatabaseDate(receivedDate),
+                    ["p_window_days"] = windowDays,
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_ReconciliationReceipt>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
             var receipts = new List<Model_ReconciliationReceipt>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -174,17 +194,27 @@ public class Dao_ReconciliationInforVisual
     {
         try
         {
-            string query = Helper_SqlQueryLoader.LoadAndPrepareQuery(LocationBalancesQuery);
-
-            await using var connection = new SqlConnection(_connectionString);
-            await connection.OpenAsync();
-
-            await using var command = new SqlCommand(query, connection);
-            command.Parameters.AddWithValue("@PartId", partId);
-            command.Parameters.AddWithValue("@AfterDate", ToDatabaseDate(afterDate));
+            var rowsResult = await _queries.ReadAsync(
+                "reconciliation_location_balances",
+                LocationBalancesQuery,
+                new Dictionary<string, object?>
+                {
+                    ["@PartId"] = partId,
+                    ["@AfterDate"] = ToDatabaseDate(afterDate),
+                },
+                new Dictionary<string, object?>
+                {
+                    ["p_part_id"] = partId,
+                    ["p_after_date"] = ToDatabaseDate(afterDate),
+                });
+            if (rowsResult.Status != InforVisualQueryStatus.Ok)
+            {
+                return Model_Dao_Result_Factory.Failure<List<Model_ReconciliationLocationBalance>>(
+                    rowsResult.Reason ?? "Infor Visual read failed.");
+            }
 
             var balances = new List<Model_ReconciliationLocationBalance>();
-            await using var reader = await command.ExecuteReaderAsync();
+            await using var reader = Helper_InforVisualRowData.CreateReader(rowsResult.Rows);
 
             while (await reader.ReadAsync())
             {
@@ -215,39 +245,7 @@ public class Dao_ReconciliationInforVisual
         }
     }
 
-    private async Task<int> CountCandidatePairsAsync(IReadOnlyList<SqlParameter> parameters)
-    {
-        string query = Helper_SqlQueryLoader.LoadAndPrepareQuery(CandidatePairsQuery);
 
-        await using var connection = new SqlConnection(_connectionString);
-        await connection.OpenAsync();
-
-        await using var command = new SqlCommand(query, connection);
-        command.Parameters.AddRange(CopyParameters(parameters));
-
-        int count = 0;
-        await using var reader = await command.ExecuteReaderAsync();
-
-        while (await reader.ReadAsync())
-        {
-            count++;
-        }
-
-        return count;
-    }
-
-    private static SqlParameter[] CopyParameters(IReadOnlyList<SqlParameter> parameters)
-    {
-        var copy = new SqlParameter[parameters.Count];
-
-        for (int index = 0; index < parameters.Count; index++)
-        {
-            SqlParameter source = parameters[index];
-            copy[index] = new SqlParameter(source.ParameterName, source.Value);
-        }
-
-        return copy;
-    }
 
     private static Model_ReconciliationMovement MapMovement(System.Data.IDataRecord record) =>
         new()
