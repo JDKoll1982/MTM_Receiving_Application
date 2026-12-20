@@ -202,14 +202,36 @@ Verification on the work PC:
   (`sp_Dunnage_PartAliases_*`, `sp_Dunnage_PartLinks_*`) have no test naming them. Integration tests
   that need configured live sources remain skipped.
 
+## Deployment - 2026-12-20: shared `mtm_mock` updated
+
+Approved by the user ("push the database artifacts" and "only the mtm_mock, leave the receiving
+app db alone"). Only `mtm_mock` was deployed. `mtm_receiving_application` was left unchanged
+(verified before/after: 54 base tables, 262 routines, 3 triggers). No Receiving-app tables or
+procedures were part of this change.
+
+- Pre-deploy backup: `C:\Users\jkoll\AppData\Local\MTM\DatabaseBackups\mtm_mock_pre_deploy_20261220-092055.sql`
+  (12.63 MB, full `mtm_mock` dump).
+- Command: `Database/CopilotScripts/deploy_mtm_mock.ps1 -Server 172.16.1.104 -Port 3306 -User root -SkipSeedCapture`.
+  `-SkipSeedCapture` was used because the plant `mtm_mock` is a warm shared mirror: the committed
+  seed was applied as-is and the Waitlist working tree stayed clean. Tables use
+  `CREATE TABLE IF NOT EXISTS`; procedures are dropped and recreated by their create scripts;
+  seeds use `INSERT IGNORE`.
+- Result on `172.16.1.104` `mtm_mock`: 91 base tables (all 90 repo mock table artifacts plus the
+  existing `deployment_seed_ledger`), 92 routines (all 92 repo procedure artifacts), 0 views,
+  0 triggers.
+- Verification:
+  - every one of the 90 repo table artifacts and 92 repo procedure artifacts exists on the server;
+  - `sp_visual_read_shape_metadata_get(NULL)` and `sp_visual_read_shape_freshness_get(NULL)` each
+    return 45 shape rows;
+  - `sp_visual_read_shape_metadata_get('receiving_po_with_parts')` reports the mirror table, stage
+    table, get procedure and refresh procedure all present;
+  - the 13 pre-existing mirror result tables kept their row counts (no data loss); the 32 new
+    Receiving/Reconciliation mirrors exist and are empty until their first refresh;
+  - `Database/CopilotScripts/build_mtm_mock_masters.ps1 -Check` passes; Waitlist working tree is clean.
+
 ## What to do next (in order)
 
-1. **Deploy and validate the mirror with approval.** Apply the Waitlist `Database/Mock` artifacts
-   to the shared `mtm_mock` schema using the existing deployment path (do not use the Receiving
-   snapshot-clone tool for this; never target `mtm_mock`, `mtm_receiving_application`, or anything
-   other than `mtm_receiving_application_test` with snapshot clone). Check `AllTables.sql` /
-   `AllSPs.sql` / `sp_visual_read_shape_freshness_get` and table descriptions are applied.
-2. **Live parity and refresh validation against Infor VISUAL.** On the plant network:
+1. **Live parity and refresh validation against Infor VISUAL.** On the plant network:
    refresh each shape through the Waitlist service, confirm row counts stay under the 999,999
    tally cap and the refresh duration is acceptable, then compare live vs cached output for each
    shape. Watch the known parity caveats:
@@ -226,10 +248,10 @@ Verification on the work PC:
    - `receiving_delivery_schedule_lines` carrier search uses the stored carrier key column.
    - `receiving_material_associated_part_runs` time-relative flags (`IsFutureOrTodayRun`,
      `IsCurrentlyRunning`) are computed at refresh time.
-3. **Decide on baseline seeds.** No seeds were created for the new shapes. If the service
+2. **Decide on baseline seeds.** No seeds were created for the new shapes. If the service
    requires a seed baseline before first refresh, add it only with explicit approval and never
    fabricate production-like identifiers.
-4. **Update documentation / final report.** Record the final test results, deployment order,
+3. **Update documentation / final report.** Record the final test results, deployment order,
    rollback steps and unresolved questions per Phase 10 of `SKILL.md`.
 
 ## Known script issue fixed in the skill package
