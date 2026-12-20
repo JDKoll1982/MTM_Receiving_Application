@@ -82,9 +82,9 @@
       "installed_at": "2026-11-17T16:38:22.252950+00:00"
     },
     "companion": {
-      "version": "0.30.0",
+      "version": "0.31.0",
       "source": "local",
-      "manifest_hash": "sha256:5c1c9beb01523d2613a8e4f779ba4fd50a1dc733025f43687a68a3afb26c4117",
+      "manifest_hash": "sha256:a9925c9a5c8a4a3c4088855a2df6e452ad3a31c29d15f365ad16ed5ffa744ca2",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
@@ -101,6 +101,7 @@
           "speckit.companion.status",
           "speckit.companion.resume",
           "speckit.companion.amend",
+          "speckit.companion.project",
           "speckit.companion.specify",
           "speckit.companion.plan",
           "speckit.companion.tasks",
@@ -114,7 +115,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-01T15:54:55.582147+00:00"
+      "installed_at": "2026-12-20T17:03:13.974025+00:00"
     }
   }
 }
