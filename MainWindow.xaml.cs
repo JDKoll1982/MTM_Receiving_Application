@@ -43,6 +43,11 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     /// </summary>
     public ViewModel_Shared_ShellActionBar ShellActionBar { get; }
 
+    /// <summary>
+    /// Gets the shell's cached-data notice view model.
+    /// </summary>
+    public ViewModel_Shared_InforVisualCacheNotice CacheNoticeViewModel { get; }
+
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_LoggingUtility _logger;
     private readonly IServiceProvider _serviceProvider;
@@ -109,13 +114,18 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         IService_SettingsUserLabelButtons labelButtonSettings,
         IService_HeaderBackNavigation headerBackNavigation,
         IService_ErrorHandler errorHandler,
-        Module_Shared.Contracts.IService_SharedPrintSetupReadiness printSetupReadiness
+        Module_Shared.Contracts.IService_SharedPrintSetupReadiness printSetupReadiness,
+        ViewModel_Shared_InforVisualCacheNotice cacheNoticeViewModel
     )
     {
         InitializeComponent();
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         ShellActionBar =
             shellActionBar ?? throw new ArgumentNullException(nameof(shellActionBar));
+        CacheNoticeViewModel =
+            cacheNoticeViewModel ?? throw new ArgumentNullException(nameof(cacheNoticeViewModel));
+        CacheNoticeViewModel.Attach();
+        Closed += (_, _) => CacheNoticeViewModel.Detach();
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));

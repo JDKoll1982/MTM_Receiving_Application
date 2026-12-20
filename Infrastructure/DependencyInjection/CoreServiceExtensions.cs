@@ -208,6 +208,9 @@ public static class CoreServiceExtensions
         services.AddSingleton<Interface_InforVisualMirrorReader>(sp =>
             new Service_InforVisualMirrorReader(
                 sp.GetRequiredService<Service_InforVisualMirrorConnectionProvider>()));
+        services.AddSingleton<Interface_InforVisualMirrorFreshnessReader>(sp =>
+            new Service_InforVisualMirrorFreshnessReader(
+                sp.GetRequiredService<Interface_InforVisualMirrorReader>()));
         services.AddSingleton<Interface_InforVisualConnectivityProbe>(sp =>
             new Service_InforVisualConnectivityProbe(
                 inforVisualConnectionString,
@@ -215,8 +218,13 @@ public static class CoreServiceExtensions
         services.AddSingleton<Interface_InforVisualReachabilityDetector>(sp =>
             new Service_InforVisualReachabilityDetector(
                 sp.GetRequiredService<Interface_InforVisualConnectivityProbe>()));
+        services.AddSingleton<Interface_InforVisualCachedDataStatusProvider>(sp =>
+            new Service_InforVisualCachedDataStatusProvider(
+                sp.GetRequiredService<Interface_InforVisualReachabilityDetector>(),
+                sp.GetService<Interface_InforVisualMirrorFreshnessReader>()));
         services.AddSingleton(sp => new Service_InforVisualProbeHost(
-            sp.GetRequiredService<Interface_InforVisualReachabilityDetector>()));
+            sp.GetRequiredService<Interface_InforVisualReachabilityDetector>(),
+            statusProvider: sp.GetRequiredService<Interface_InforVisualCachedDataStatusProvider>()));
         services.AddSingleton<Interface_InforVisualQueryGateway>(sp =>
             new Service_InforVisualQueryGateway(
                 inforVisualConnectionString,

@@ -226,6 +226,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <Border
@@ -380,6 +381,18 @@
                                 Visibility="Collapsed" />
                         </InfoBar.ActionButton>
                     </InfoBar>
+
+                    <InfoBar
+                        x:Name="CachedDataInfoBar"
+                        Grid.Row="2"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Center"
+                        CornerRadius="8"
+                        IsClosable="False"
+                        IsOpen="{x:Bind CacheNoticeViewModel.IsNoticeOpen, Mode=OneWay}"
+                        Message="{x:Bind CacheNoticeViewModel.NoticeMessage, Mode=OneWay}"
+                        Severity="Warning"
+                        Title="{x:Bind CacheNoticeViewModel.NoticeTitle, Mode=OneWay}" />
                 </Grid>
             </NavigationView.Header>
 

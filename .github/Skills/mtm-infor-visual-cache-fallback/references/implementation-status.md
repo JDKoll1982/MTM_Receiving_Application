@@ -161,28 +161,55 @@ Fallback-routing tests added (each Infor Visual call has a test):
 - Integration tests requiring the configured live sources were skipped (10 receiver integration
   tests). Live SQL Server / Infor VISUAL parity validation has not been run.
 
+## Work PC session - 2026-12-19 (Phase 8 complete)
+
+Repository state on the work PC:
+
+- `MTM_Receiving_Application`: branch `024-database-full-snapshot-clone`, HEAD
+  `6074562f81d00fdb79e2a84ffd71aa8c97ea983b`, clean.
+- `MTM_Waitlist`: `master` fast-forwarded from audit revision `bc5471f4` to `origin/master`
+  `1165d44b461212b43d9a821cd2be3eca72039435` (`Add Receiving and Reconciliation cache shapes to mock mirror`), clean.
+- `MTM_WIP`: `master` at `8201656337ba92c6bbdff12a7bb0f3e10f49fc0d` with a pre-existing unstaged
+  `Directory.Build.props` change; left untouched.
+
+Phase 8 status surface implemented (no SQL, schema or deployment change):
+
+- New cache contracts/services in `Module_Core/Data/InforVisual/Cache/`:
+  `Model_InforVisualMirrorFreshness`, `Interface_InforVisualMirrorFreshnessReader`,
+  `Service_InforVisualMirrorFreshnessReader` (calls `sp_visual_read_shape_freshness_get` through
+  `Interface_InforVisualMirrorReader` with `p_shape_key`), `Model_InforVisualCachedDataSnapshot`,
+  `Interface_InforVisualCachedDataStatusProvider`, `Service_InforVisualCachedDataStatusProvider`
+  (latest successful refresh, age via `TimeProvider`, seed-only state; freshness failures leave
+  age unknown and never throw).
+- `Service_InforVisualProbeHost` takes an optional status provider and refreshes it after every
+  probe; `CoreServiceExtensions.RegisterInforVisualServices` registers the freshness reader and
+  status provider and wires it into the probe host.
+- Shell notice: `ViewModel_Shared_InforVisualCacheNotice` (Module_Shared) plus `CachedDataInfoBar`
+  in `MainWindow.xaml` (Warning, non-closable, below `StatusInfoBar`, `x:Bind`). Hidden when
+  Live/Unknown and while `UseInforVisualMockData` is enabled; messages cover last mirror refresh
+  local time and age, baseline seed-only content, and unknown freshness.
+- Tests added (18 cases): `Service_InforVisualMirrorFreshnessReaderTests`,
+  `Service_InforVisualCachedDataStatusProviderTests`, `Service_InforVisualProbeHostTests`,
+  `ViewModel_Shared_InforVisualCacheNoticeTests`.
+
+Verification on the work PC:
+
+- `dotnet build MTM_Receiving_Application.csproj`: succeeded, 0 warnings, 0 errors.
+- Targeted Phase 8 + Infor Visual cache + ConventionGuard tests: 106 passed, 0 failed.
+- Full `dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj`:
+  3,202 passed, 303 skipped, 1 failed. The failure is the pre-existing unrelated
+  `StoredProcedureCoverageTests.EveryProcedure_ShouldBeNamed_ByATest`: six dunnage procedures
+  (`sp_Dunnage_PartAliases_*`, `sp_Dunnage_PartLinks_*`) have no test naming them. Integration tests
+  that need configured live sources remain skipped.
+
 ## What to do next (in order)
 
-1. **Confirm repositories.** In both checkouts record `git status --short --branch`,
-   `git rev-parse HEAD`. Confirm the 2026-12-19 implementation commits are present and the
-   Waitlist commit sits on `bc5471f4`.
-2. **Run the Receiving tests** once on the work PC with the plain
-   `dotnet test MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj`
-   (unit suite already verified locally; integration tests still need the configured sources).
-3. **Implement Phase 8 status surface (not done yet).**
-   - Add a freshness reader over `sp_visual_read_shape_freshness_get` (reuse
-     `Interface_InforVisualMirrorReader.ExecuteQueryAsync` with parameter `p_shape_key`).
-   - Add a visible, non-interactive cached-data notice (e.g. an `InfoBar` in the shell/MainWindow
-     bound through its ViewModel to the reachability detector/probe host) showing: Infor Visual is
-     unreachable, cached data is in use, last successful mirror refresh time/age, and a seed-only
-     distinction. Never refuse a cached response solely because it is old.
-   - Keep ordinary callers unaware of provenance.
-4. **Deploy and validate the mirror with approval.** Apply the Waitlist `Database/Mock` artifacts
+1. **Deploy and validate the mirror with approval.** Apply the Waitlist `Database/Mock` artifacts
    to the shared `mtm_mock` schema using the existing deployment path (do not use the Receiving
    snapshot-clone tool for this; never target `mtm_mock`, `mtm_receiving_application`, or anything
    other than `mtm_receiving_application_test` with snapshot clone). Check `AllTables.sql` /
    `AllSPs.sql` / `sp_visual_read_shape_freshness_get` and table descriptions are applied.
-5. **Live parity and refresh validation against Infor VISUAL.** On the plant network:
+2. **Live parity and refresh validation against Infor VISUAL.** On the plant network:
    refresh each shape through the Waitlist service, confirm row counts stay under the 999,999
    tally cap and the refresh duration is acceptable, then compare live vs cached output for each
    shape. Watch the known parity caveats:
@@ -199,10 +226,10 @@ Fallback-routing tests added (each Infor Visual call has a test):
    - `receiving_delivery_schedule_lines` carrier search uses the stored carrier key column.
    - `receiving_material_associated_part_runs` time-relative flags (`IsFutureOrTodayRun`,
      `IsCurrentlyRunning`) are computed at refresh time.
-6. **Decide on baseline seeds.** No seeds were created for the new shapes. If the service
+3. **Decide on baseline seeds.** No seeds were created for the new shapes. If the service
    requires a seed baseline before first refresh, add it only with explicit approval and never
    fabricate production-like identifiers.
-7. **Update documentation / final report.** Record the final test results, deployment order,
+4. **Update documentation / final report.** Record the final test results, deployment order,
    rollback steps and unresolved questions per Phase 10 of `SKILL.md`.
 
 ## Known script issue fixed in the skill package

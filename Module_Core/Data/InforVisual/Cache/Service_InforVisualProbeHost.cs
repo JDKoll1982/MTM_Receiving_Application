@@ -14,6 +14,7 @@ public sealed class Service_InforVisualProbeHost : IAsyncDisposable
     public static readonly TimeSpan CachedProbeInterval = TimeSpan.FromMinutes(5);
 
     private readonly Interface_InforVisualReachabilityDetector _detector;
+    private readonly Interface_InforVisualCachedDataStatusProvider? _statusProvider;
     private readonly TimeSpan _liveInterval;
     private readonly TimeSpan _cachedInterval;
     private readonly SemaphoreSlim _probeGate = new(1, 1);
@@ -23,11 +24,13 @@ public sealed class Service_InforVisualProbeHost : IAsyncDisposable
     public Service_InforVisualProbeHost(
         Interface_InforVisualReachabilityDetector detector,
         TimeSpan? liveInterval = null,
-        TimeSpan? cachedInterval = null)
+        TimeSpan? cachedInterval = null,
+        Interface_InforVisualCachedDataStatusProvider? statusProvider = null)
     {
         _detector = detector ?? throw new ArgumentNullException(nameof(detector));
         _liveInterval = liveInterval ?? LiveProbeInterval;
         _cachedInterval = cachedInterval ?? CachedProbeInterval;
+        _statusProvider = statusProvider;
     }
 
     /// <summary>Whether the background probe loop is running.</summary>
@@ -107,6 +110,11 @@ public sealed class Service_InforVisualProbeHost : IAsyncDisposable
         try
         {
             await _detector.ProbeAsync(cancellationToken).ConfigureAwait(false);
+
+            if (_statusProvider is not null)
+            {
+                await _statusProvider.RefreshAsync(cancellationToken).ConfigureAwait(false);
+            }
         }
         finally
         {

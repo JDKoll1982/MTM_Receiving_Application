@@ -777,6 +777,7 @@ public static class ModuleServicesExtensions
 
         // Shared ViewModels (Transient)
         services.AddTransient<ViewModel_Shared_MainWindow>();
+        services.AddTransient<ViewModel_Shared_InforVisualCacheNotice>();
         services.AddTransient<ViewModel_Shared_SplashScreen>();
         services.AddTransient<ViewModel_Shared_SharedTerminalLogin>();
         services.AddTransient<ViewModel_Shared_NewUserSetup>();
