@@ -229,6 +229,51 @@ procedures were part of this change.
     Receiving/Reconciliation mirrors exist and are empty until their first refresh;
   - `Database/CopilotScripts/build_mtm_mock_masters.ps1 -Check` passes; Waitlist working tree is clean.
 
+## Log triage and fixes - 2026-12-20
+
+The first refresh cycle against the deployed 45-shape catalog logged `Succeeded=24, Skipped=3, Failed=18`
+(`X:\Software Development\service_daily_2026_12_20.jsonl`). Root causes and fixes in the `MTM_Waitlist`
+working tree:
+
+- **Date serialization**: `VisualShapePayloadSource` sent dates as ISO-8601 `"O"` text, which MySQL
+  `CAST(... AS DATETIME/DATE)` rejects (`Truncated incorrect INTEGER value: '2026-12-31T00:00:00.0000000'`).
+  Now sends `yyyy-MM-dd HH:mm:ss.ffffff`; 11 shapes were affected. Unit test added in
+  `VisualShapePayloadSourceTests`.
+- **Column widths narrower than the live source** (33 columns across the new shapes: UOM/site/warehouse
+  10-12 chars, `DieNumber`/`DieLocation` 30 vs nvarchar(80), `Dimensions`, `DimensionExpression`, etc.).
+  Catalog types, both mirror tables, get-procedure parameter widths and `update_table_descriptions.sql`
+  are aligned to the source metadata (`sys.dm_exec_describe_first_result_set`).
+- **`receiving_po_unique_parts_on_hand`**: live query returns `VendorCode` (missing from catalog, tables,
+  both procedures, population); its population also had an `INNER JOIN POMerge pm ON 1 = 1` cross join.
+  Catalog/tables/procedures/descriptions now carry `vendor_code` (with a guarded `ADD COLUMN` for the
+  already-deployed mirror); population rewritten to join per PO and match the live output (verified for
+  PO-073810: 5 rows, identical values).
+- **Population SQL syntax**: `receiving_location_search` / `receiving_locations_in_range` omitted the
+  `MaxResults` input column from the payload (schema validation error); `receiving_material_incoming_supply`
+  used `ORDER BY` expressions not in the `SELECT DISTINCT` list (SQL Server error 145); the
+  `receiving_location_evidence` population used reserved keyword `LineNo` (error 156) and did not alias
+  `AnchorDate AS ReceivedDate`. All fixed and metadata-validated.
+- **Command timeout**: `VisualQueryExecutor` used a 15 s command timeout, so `die_search` (~113 s),
+  `receiving_po_unique_parts_on_hand` (~40 s), `receiving_location_evidence` (~33 s) and
+  `reconciliation_location_balances` (~22 s) were classified as unreachable/timeout. The executor now
+  accepts a command timeout; the refresh service registers 300 s
+  (`ServiceHostBuilder.RefreshQueryCommandTimeoutSeconds`), the in-app default stays 15 s.
+- **`max_allowed_packet`**: `reconciliation_transfer_movements` (102 MB), `reconciliation_location_balances`
+  (~106 MB) and `receiving_location_evidence` (~115 MB) exceed the server's 64 MB limit. On 172.16.1.104:
+  `SET PERSIST max_allowed_packet = 268435456` (verified global + persisted). Revert with
+  `SET PERSIST max_allowed_packet = 67108864`.
+- **Redeployed** the corrected `mtm_mock` artifacts to 172.16.1.104 (`deploy_mtm_mock.ps1
+  -SkipSeedCapture`); pre-redeploy backup:
+  `C:\Users\jkoll\AppData\Local\MTM\DatabaseBackups\mtm_mock_pre_redeploy_20261220-100509.sql`.
+  Verified: 91 tables/92 routines, metadata/freshness both 45 rows, widths and `vendor_code` present on
+  both result and stage twins, `mtm_receiving_application` unchanged (54/262/3).
+- **Waitlist tests**: full `MTM_Waitlist.Tests` 3,352 passed, 0 failed, 68 skipped; solution build clean
+  (only pre-existing `ServiceShellWindow.xaml.cs(209,15)` warning).
+- **Still required**: publish/redeploy `MTM_Waitlist.Mock.Service` to the service host (172.16.1.104, per
+  `docs/operations/operations-mock-service-deploy-and-run.md` / `install-mock-service.ps1 -Publish`) so the
+  binary carries the date-format and 300 s command-timeout fixes, then trigger a refresh cycle and review
+  the new log.
+
 ## What to do next (in order)
 
 1. **Live parity and refresh validation against Infor VISUAL.** On the plant network:
