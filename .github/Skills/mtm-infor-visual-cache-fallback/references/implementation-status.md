@@ -235,10 +235,10 @@ The first refresh cycle against the deployed 45-shape catalog logged `Succeeded=
 (`X:\Software Development\service_daily_2026_12_20.jsonl`). Root causes and fixes in the `MTM_Waitlist`
 working tree:
 
-- **Date serialization**: `VisualShapePayloadSource` sent dates as ISO-8601 `"O"` text, which MySQL
-  `CAST(... AS DATETIME/DATE)` rejects (`Truncated incorrect INTEGER value: '2026-12-31T00:00:00.0000000'`).
-  Now sends `yyyy-MM-dd HH:mm:ss.ffffff`; 11 shapes were affected. Unit test added in
-  `VisualShapePayloadSourceTests`.
+- **Date serialization (partly superseded — see "Second pass" below):** `VisualShapePayloadSource` sent
+  dates as ISO-8601 `"O"` text. Changed to `yyyy-MM-dd HH:mm:ss.ffffff`; unit test added in
+  `VisualShapePayloadSourceTests`. NOTE: this was not the real cause of the MySQL failures; the broken
+  `CAST(NULLIF(...) AS DATETIME)` expression was. The space format is still the cleaner payload form.
 - **Column widths narrower than the live source** (33 columns across the new shapes: UOM/site/warehouse
   10-12 chars, `DieNumber`/`DieLocation` 30 vs nvarchar(80), `Dimensions`, `DimensionExpression`, etc.).
   Catalog types, both mirror tables, get-procedure parameter widths and `update_table_descriptions.sql`
@@ -273,6 +273,37 @@ working tree:
   `docs/operations/operations-mock-service-deploy-and-run.md` / `install-mock-service.ps1 -Publish`) so the
   binary carries the date-format and 300 s command-timeout fixes, then trigger a refresh cycle and review
   the new log.
+
+## Second pass - newest log review (17:39-17:41 UTC cycle)
+
+The service host's newest cycle (44 shapes: 25 succeeded, 17 failed, 2 skipped, 1 excluded at startup)
+showed the running service was still an **old build**: its catalog lacked `vendor_code` (so
+`receiving_po_unique_parts_on_hand` was excluded against the updated mirror), its population scripts still
+had the `MaxResults`/`LineNo`/`ORDER BY` errors, and the 15 s command timeout still applied
+(`die_search`, `reconciliation_location_balances`). Those four items were already fixed in the working tree
+and the 10:08 publish output (`bin\publish\win-x64`) — the host must be re-installed from it.
+
+The **genuine remaining bug** was the MySQL date cast. Reproduced on the 172.16.1.104 MySQL 8.0.46:
+`CAST(NULLIF('<any datetime text>', 'null') AS DATETIME)` returns NULL + warnings 1292 for BOTH ISO
+`T` text and space-separated text; `CAST(COALESCE(NULLIF('<text>', 'null'), NULL) AS DATETIME|DATE)`
+works for both forms and preserves NULL.
+
+- Rewrote all 41 `CAST(NULLIF(JSON_UNQUOTE(JSON_EXTRACT(...)), 'null') AS DATETIME|DATE)` sites across
+  16 refresh procedures to `CAST(COALESCE(NULLIF(..., 'null'), NULL) AS DATETIME|DATE)`.
+- Regenerated `Database/Mock/AllSPs.sql` (`build_mtm_mock_masters.ps1 -Check` passes).
+- Verified with a scratch local database (127.0.0.1 MySQL 8.0.46): deployed
+  `visual_receiving_po_with_parts_result` + `_stage` + the fixed refresh procedure and called it with a
+  JSON payload carrying `T`-format dates, a space-format date and NULLs — rows loaded, dates parsed,
+  NULLs preserved; scratch database dropped.
+- Waitlist tests after the change: 3,352 passed, 0 failed, 68 skipped.
+- Backed up and redeployed `mtm_mock` to 172.16.1.104 (backup
+  `C:\Users\jkoll\AppData\Local\MTM\DatabaseBackups\mtm_mock_pre_castfix_20261220-115628.sql`); remote
+  `information_schema.ROUTINES` shows 0 remaining `CAST(NULLIF(... AS DATETIME|DATE))` definitions and
+  the fixed `COALESCE` casts. `max_allowed_packet` is still 268435456 (persisted).
+- Schema drift check: catalog-derived columns vs remote `information_schema.COLUMNS` for all 45 shapes on
+  both `_result` and `_result_stage` tables — 0 drift.
+- Publish output population scripts match the repo (45 files, sha256 identical) and the published DLL
+  (10:08) contains the new date format. No service source changed this pass, so no republish was needed.
 
 ## What to do next (in order)
 
