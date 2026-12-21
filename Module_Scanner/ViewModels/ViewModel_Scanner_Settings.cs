@@ -96,12 +96,6 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
     }
 
     [RelayCommand]
-    private void NavigateToHistory()
-    {
-        _navigationService.ShowHistory();
-    }
-
-    [RelayCommand]
     private void NavigateToSettings()
     {
         _navigationService.ShowSettings();

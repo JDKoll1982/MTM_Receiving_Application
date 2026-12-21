@@ -1,6 +1,6 @@
 # App-Wide View / Page / Modal Audit Checklist
 
-Last Updated: 2026-12-04
+Last Updated: 2026-12-21
 
 Audit scope: every view, page, and modal in the application. Each item is checked for:
 
@@ -38,7 +38,6 @@ Legend: ✅ present / covered · ❌ missing · ➖ not applicable (contextual s
 | View | Help button | Searchable |
 | --- | --- | --- |
 | `View_Scanner_Workbench` | ❌ | ➖ |
-| `View_Scanner_History` | ❌ | ➖ |
 | `View_Scanner_Settings` | ❌ | ➖ |
 | `View_ShipRecTools_ToolSelection` | ❌ | ➖ |
 | `View_Tool_DeliverySchedule` | ❌ | ➖ |

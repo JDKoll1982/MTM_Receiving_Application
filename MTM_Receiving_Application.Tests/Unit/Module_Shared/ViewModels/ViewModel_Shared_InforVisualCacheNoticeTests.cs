@@ -168,6 +168,174 @@ public sealed class ViewModel_Shared_InforVisualCacheNoticeTests
         viewModel.IsNoticeOpen.Should().BeTrue();
     }
 
+    [Fact]
+    public void Attach_ShouldShowLivePillWithConnectedDetail_WhenProviderCurrentIsLive()
+    {
+        var provider = new StubStatusProvider
+        {
+            Current = new Model_InforVisualCachedDataSnapshot
+            {
+                Status = Model_InforVisualReadStatus.Live,
+            },
+        };
+        var viewModel = CreateViewModel(provider);
+
+        viewModel.Attach();
+
+        viewModel.IsVisualDatabaseLive.Should().BeTrue();
+        viewModel.IsVisualDatabaseCached.Should().BeFalse();
+        viewModel.IsVisualDatabaseChecking.Should().BeFalse();
+        viewModel.IsVisualDatabaseOffline.Should().BeFalse();
+        viewModel.VisualDatabaseDetail.Should().Be("Reads are coming from the Infor Visual database.");
+        viewModel
+            .VisualDatabaseAccessibleName.Should()
+            .Be("Infor Visual database in use");
+    }
+
+    [Fact]
+    public void Attach_ShouldShowCachedPillWithRefreshDetail_WhenCachedWithReadableFreshness()
+    {
+        var refreshedUtc = new DateTime(2026, 12, 19, 18, 30, 0, DateTimeKind.Utc);
+        var provider = new StubStatusProvider
+        {
+            Current = new Model_InforVisualCachedDataSnapshot
+            {
+                Status = Model_InforVisualReadStatus.Cached,
+                IsFreshnessAvailable = true,
+                LastRefreshedUtc = refreshedUtc,
+                CachedDataAge = TimeSpan.FromMinutes(12),
+            },
+        };
+        var viewModel = CreateViewModel(provider);
+
+        viewModel.Attach();
+
+        viewModel.IsVisualDatabaseCached.Should().BeTrue();
+        viewModel.IsVisualDatabaseLive.Should().BeFalse();
+        viewModel.IsVisualDatabaseChecking.Should().BeFalse();
+        viewModel.IsVisualDatabaseOffline.Should().BeFalse();
+        var localTime = refreshedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+        viewModel
+            .VisualDatabaseDetail.Should()
+            .Be(
+                $"Infor Visual is unreachable; reads are served from the cache. Last mirror refresh: {localTime} (12 minutes ago)."
+            );
+        viewModel
+            .VisualDatabaseAccessibleName.Should()
+            .Be("Infor Visual cache in use");
+    }
+
+    [Fact]
+    public void Attach_ShouldShowSeedCacheDetail_WhenNoMirrorRefreshHasSucceeded()
+    {
+        var provider = new StubStatusProvider
+        {
+            Current = new Model_InforVisualCachedDataSnapshot
+            {
+                Status = Model_InforVisualReadStatus.Cached,
+                IsFreshnessAvailable = true,
+                IsSeedContentOnly = true,
+            },
+        };
+        var viewModel = CreateViewModel(provider);
+
+        viewModel.Attach();
+
+        viewModel.IsVisualDatabaseCached.Should().BeTrue();
+        viewModel
+            .VisualDatabaseDetail.Should()
+            .Be(
+                "Infor Visual is unreachable; reads are served from the cache. No mirror refresh has succeeded yet; showing baseline seed data."
+            );
+    }
+
+    [Fact]
+    public void Attach_ShouldShowOfflinePill_WhenCachedAndTheMirrorCannotBeRead()
+    {
+        var provider = new StubStatusProvider
+        {
+            Current = new Model_InforVisualCachedDataSnapshot
+            {
+                Status = Model_InforVisualReadStatus.Cached,
+                IsFreshnessAvailable = false,
+            },
+        };
+        var viewModel = CreateViewModel(provider);
+
+        viewModel.Attach();
+
+        viewModel.IsVisualDatabaseOffline.Should().BeTrue();
+        viewModel.IsVisualDatabaseCached.Should().BeFalse();
+        viewModel.IsVisualDatabaseLive.Should().BeFalse();
+        viewModel.IsVisualDatabaseChecking.Should().BeFalse();
+        viewModel
+            .VisualDatabaseDetail.Should()
+            .Be("Infor Visual is unreachable and the cached data cannot be read.");
+        viewModel
+            .VisualDatabaseAccessibleName.Should()
+            .Be("Infor Visual is unreachable and the cache cannot be read");
+    }
+
+    [Fact]
+    public void Attach_ShouldShowCheckingPill_WhenTheFirstProbeHasNotSettled()
+    {
+        var provider = new StubStatusProvider();
+        var viewModel = CreateViewModel(provider);
+
+        viewModel.Attach();
+
+        viewModel.IsVisualDatabaseChecking.Should().BeTrue();
+        viewModel.IsVisualDatabaseLive.Should().BeFalse();
+        viewModel.IsVisualDatabaseCached.Should().BeFalse();
+        viewModel.IsVisualDatabaseOffline.Should().BeFalse();
+        viewModel
+            .VisualDatabaseDetail.Should()
+            .Be("Checking the connection to Infor Visual\u2026");
+    }
+
+    [Fact]
+    public void Attach_ShouldKeepThePillState_WhenJsonMockModeIsEnabled()
+    {
+        var provider = new StubStatusProvider
+        {
+            Current = new Model_InforVisualCachedDataSnapshot
+            {
+                Status = Model_InforVisualReadStatus.Live,
+            },
+        };
+        var viewModel = CreateViewModel(provider, useInforVisualMockData: true);
+
+        viewModel.Attach();
+
+        viewModel.IsNoticeOpen.Should().BeFalse();
+        viewModel.IsVisualDatabaseLive.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Attach_ShouldSwitchPillToLive_WhenProviderReturnsToLive()
+    {
+        var provider = new StubStatusProvider
+        {
+            Current = new Model_InforVisualCachedDataSnapshot
+            {
+                Status = Model_InforVisualReadStatus.Cached,
+                IsFreshnessAvailable = true,
+                IsSeedContentOnly = true,
+            },
+        };
+        var viewModel = CreateViewModel(provider);
+        viewModel.Attach();
+        viewModel.IsVisualDatabaseCached.Should().BeTrue();
+
+        provider.Raise(
+            new Model_InforVisualCachedDataSnapshot { Status = Model_InforVisualReadStatus.Live }
+        );
+
+        viewModel.IsVisualDatabaseLive.Should().BeTrue();
+        viewModel.IsVisualDatabaseCached.Should().BeFalse();
+        viewModel.VisualDatabaseDetail.Should().Be("Reads are coming from the Infor Visual database.");
+    }
+
     private static ViewModel_Shared_InforVisualCacheNotice CreateViewModel(
         StubStatusProvider provider,
         bool useInforVisualMockData = false,

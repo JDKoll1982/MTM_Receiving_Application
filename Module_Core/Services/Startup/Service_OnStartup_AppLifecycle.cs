@@ -455,6 +455,9 @@ public class Service_OnStartup_AppLifecycle : IService_OnStartup_AppLifecycle
                 _splashScreen.Close();
             }
             _splashScreen = null;
+            // Re-apply after the splash window is gone so the taskbar rebuilds the group icon
+            // from the main window's icon instead of keeping the generic default.
+            App.MainWindow?.ApplySharedIcon();
             MarkStartupSection("Main window shown");
 
             // CSV reset dialog removed - only appears when user explicitly clicks Reset CSV button

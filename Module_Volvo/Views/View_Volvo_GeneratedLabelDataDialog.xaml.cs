@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Volvo.ViewModels;
@@ -21,9 +22,28 @@ public sealed partial class View_Volvo_GeneratedLabelDataDialog : ContentDialog
         ViewModel = viewModel;
         InitializeComponent();
         Helper_UI_ContentDialogTheme.ApplyTheme(this);
+        KeyDown += OnDialogKeyDown;
     }
 
-    
+    private void OnCloseDialogClick(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        Hide();
+    }
+
+    private void OnDialogKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        _ = sender;
+        if (e.Key != VirtualKey.Escape)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        Hide();
+    }
+
     public async Task InitializeAsync()
     {
         await ViewModel.LoadAsync();

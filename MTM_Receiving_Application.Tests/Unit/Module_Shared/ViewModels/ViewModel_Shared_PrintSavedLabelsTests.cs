@@ -155,7 +155,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
     }
 
     [Fact]
-    public async Task GroupHeaderCheckBox_ShouldReportAllPartialAndNone_WhenRowsAreTicked()
+    public async Task GroupHeaderCheckBox_ShouldReportAllOrNone_WhenRowsAreTicked()
     {
         var savedAt = new DateTime(2026, 12, 16, 8, 15, 0);
         var viewModel = await CreateViewModelAsync(
@@ -170,7 +170,7 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
 
         viewModel.Rows[0].IsSelected = true;
 
-        group.IsSelectionChecked.Should().BeNull();
+        group.IsSelectionChecked.Should().BeFalse();
         group.SelectionStateDescription.Should().Be("Some rows selected");
 
         viewModel.Rows[1].IsSelected = true;
@@ -185,6 +185,90 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
         group.SelectAllCommand.Execute(null);
 
         group.IsSelectionChecked.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task GroupHeaderCheckBox_ShouldToggleAllAndNone_WhenTheCheckBoxSelectionChanges()
+    {
+        var savedAt = new DateTime(2026, 12, 16, 8, 15, 0);
+        var viewModel = await CreateViewModelAsync(
+            Row("1", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: savedAt),
+            Row("2", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: savedAt)
+        );
+
+        var group = viewModel.Groups.Should().ContainSingle().Subject;
+        group.IsSelectionChecked.Should().BeFalse();
+
+        var raised = new List<string?>();
+        group.PropertyChanged += (_, args) => raised.Add(args.PropertyName);
+
+        group.IsSelectionChecked = true;
+
+        viewModel.Rows.Should().OnlyContain(row => row.IsSelected);
+        group.IsSelectionChecked.Should().BeTrue();
+
+        // One notification for the finished state, never one per row: an intermediate notification
+        // makes x:Bind's two-way write-back re-enter the setter with a half-applied value.
+        raised
+            .Should()
+            .Equal(
+                nameof(Model_PrintSavedLabelGroupViewModel.IsSelectionChecked),
+                nameof(Model_PrintSavedLabelGroupViewModel.SelectionStateDescription)
+            );
+
+        group.IsSelectionChecked = false;
+
+        viewModel.Rows.Should().OnlyContain(row => !row.IsSelected);
+        group.IsSelectionChecked.Should().BeFalse();
+
+        viewModel.Rows[0].IsSelected = true;
+        group.IsSelectionChecked.Should().BeFalse();
+
+        // x:Bind's two-way listener writes every target change back, including the binding's own
+        // update; a write-back that already matches the rows must not flip them again.
+        group.IsSelectionChecked = false;
+        viewModel.Rows[0].IsSelected.Should().BeTrue();
+
+        // Clicking a partly selected panel shows checked, which selects every row.
+        group.IsSelectionChecked = true;
+
+        viewModel.Rows.Should().OnlyContain(row => row.IsSelected);
+        group.IsSelectionChecked.Should().BeTrue();
+
+        group.IsSelectionChecked = true;
+        viewModel.Rows.Should().OnlyContain(row => row.IsSelected);
+    }
+
+    [Fact]
+    public async Task GroupHeaderCheckBox_ShouldNotReenterTheSetter_WhenTheTwoWayBindingWritesTheCheckedValueBack()
+    {
+        var savedAt = new DateTime(2026, 12, 16, 8, 15, 0);
+        var viewModel = await CreateViewModelAsync(
+            Row("1", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: savedAt),
+            Row("2", partId: "MMC0000565", groupKey: "MMC0000565|1", groupTimestamp: savedAt)
+        );
+
+        var group = viewModel.Groups.Should().ContainSingle().Subject;
+
+        // x:Bind's two-way listener writes every IsChecked change back into the property, including
+        // the change the binding itself made from a notification.
+        group.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(Model_PrintSavedLabelGroupViewModel.IsSelectionChecked))
+            {
+                group.IsSelectionChecked = group.IsSelectionChecked;
+            }
+        };
+
+        group.IsSelectionChecked = true;
+
+        viewModel.Rows.Should().OnlyContain(row => row.IsSelected);
+        group.IsSelectionChecked.Should().BeTrue();
+
+        group.IsSelectionChecked = false;
+
+        viewModel.Rows.Should().OnlyContain(row => !row.IsSelected);
+        group.IsSelectionChecked.Should().BeFalse();
     }
 
     [Fact]

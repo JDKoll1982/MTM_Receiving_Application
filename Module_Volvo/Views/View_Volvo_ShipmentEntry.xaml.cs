@@ -54,6 +54,14 @@ public sealed partial class View_Volvo_ShipmentEntry : Page
         }
     }
 
+    private async void EditDiscrepancyButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is Model_VolvoShipmentLine line)
+        {
+            await ViewModel.EditDiscrepancyCommand.ExecuteAsync(line);
+        }
+    }
+
     private async void RemoveDiscrepancyButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button button || button.Tag is not Model_VolvoShipmentLine line)

@@ -28,6 +28,21 @@ public sealed class View_Volvo_ShipmentEntryContractTests
     }
 
     [Fact]
+    public void ShipmentEntryView_ShouldPlaceEditButtonBetweenReportAndRemove_WhenTheActionRowIsRead()
+    {
+        var markup = File.ReadAllText(ViewPath());
+
+        var reportIndex = markup.IndexOf("Content=\"Report\"", StringComparison.Ordinal);
+        var editIndex = markup.IndexOf("Content=\"Edit\"", StringComparison.Ordinal);
+        var removeIndex = markup.IndexOf("Content=\"Remove\"", StringComparison.Ordinal);
+
+        reportIndex.Should().BeGreaterThanOrEqualTo(0);
+        editIndex.Should().BeGreaterThan(reportIndex);
+        removeIndex.Should().BeGreaterThan(editIndex);
+        markup.Should().Contain("Click=\"EditDiscrepancyButton_Click\"");
+    }
+
+    [Fact]
     public void ShipmentEntryView_ShouldNotShowTheLabelViewOrSavedActions_WhenTheActionRowIsRead()
     {
         var markup = File.ReadAllText(ViewPath());

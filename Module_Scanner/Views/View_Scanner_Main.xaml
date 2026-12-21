@@ -9,66 +9,77 @@
 
     <Page.Resources>
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
+        <Style x:Key="ScannerSegmentedButtonStyle" TargetType="ToggleButton">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
     </Page.Resources>
 
     <Grid
         x:Name="ScannerMainRootGrid"
-        Margin="16,0,16,16"
+        Padding="16"
+        Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
         HorizontalAlignment="Stretch"
+        RowSpacing="{StaticResource SpacingDefault}"
         VerticalAlignment="Stretch">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Module page switcher: Workbench / History / Settings. Each tab reports its
-             checked state from the navigation service so the active page is always reflected. -->
-        <StackPanel
+        <!--  Module page switcher: Workbench / Settings plus the workbench search mode.  -->
+        <Border
             Grid.Row="0"
-            Margin="0,0,0,8"
-            AutomationProperties.AutomationId="ScannerPageSwitcher"
-            Orientation="Horizontal"
-            Spacing="8">
-            <ToggleButton
-                AutomationProperties.AutomationId="ScannerWorkbenchTab"
-                AutomationProperties.Name="Workbench"
-                Command="{x:Bind ViewModel.ShowWorkbenchCommand}"
-                Content="Workbench"
-                IsChecked="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay}" />
-            <ToggleButton
-                AutomationProperties.AutomationId="ScannerHistoryTab"
-                AutomationProperties.Name="History"
-                Command="{x:Bind ViewModel.ShowHistoryCommand}"
-                Content="History"
-                IsChecked="{x:Bind ViewModel.IsHistoryVisible, Mode=OneWay}" />
-            <ToggleButton
-                AutomationProperties.AutomationId="ScannerSettingsTab"
-                AutomationProperties.Name="Settings"
-                Command="{x:Bind ViewModel.ShowSettingsCommand}"
-                Content="Settings"
-                IsChecked="{x:Bind ViewModel.IsSettingsVisible, Mode=OneWay}" />
+            Padding="8"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="8">
+            <StackPanel
+                AutomationProperties.AutomationId="ScannerPageSwitcher"
+                Orientation="Horizontal"
+                Spacing="{StaticResource SpacingSnug}">
+                <ToggleButton
+                    AutomationProperties.AutomationId="ScannerWorkbenchTab"
+                    AutomationProperties.Name="Workbench"
+                    Command="{x:Bind ViewModel.ShowWorkbenchCommand}"
+                    Content="Workbench"
+                    IsChecked="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay}"
+                    Style="{StaticResource ScannerSegmentedButtonStyle}" />
+                <ToggleButton
+                    AutomationProperties.AutomationId="ScannerSettingsTab"
+                    AutomationProperties.Name="Settings"
+                    Command="{x:Bind ViewModel.ShowSettingsCommand}"
+                    Content="Settings"
+                    IsChecked="{x:Bind ViewModel.IsSettingsVisible, Mode=OneWay}"
+                    Style="{StaticResource ScannerSegmentedButtonStyle}" />
 
-            <!--  Search-by mode, kept beside the tabs and only while the workbench is the page on show.  -->
-            <Rectangle
-                Width="1"
-                Height="24"
-                Margin="4,0"
-                VerticalAlignment="Center"
-                Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
-                Visibility="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-            <TextBlock
-                VerticalAlignment="Center"
-                Text="Search By:"
-                Visibility="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-            <ToggleSwitch
-                MinWidth="0"
-                VerticalAlignment="Center"
-                AutomationProperties.AutomationId="ScannerSearchByToggle"
-                IsOn="{x:Bind WorkbenchViewModel.IsLocationModeEnabled, Mode=TwoWay}"
-                OffContent="Part"
-                OnContent="Location"
-                Visibility="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-        </StackPanel>
+                <!--  Search-by mode, kept beside the tabs and only while the workbench is the page on show.  -->
+                <Rectangle
+                    Width="1"
+                    Height="24"
+                    Margin="4,0"
+                    VerticalAlignment="Center"
+                    Fill="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    Visibility="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="Search By:"
+                    Visibility="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <ToggleSwitch
+                    MinWidth="0"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ScannerSearchByToggle"
+                    IsOn="{x:Bind WorkbenchViewModel.IsLocationModeEnabled, Mode=TwoWay}"
+                    OffContent="Part"
+                    OnContent="Location"
+                    Visibility="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            </StackPanel>
+        </Border>
 
         <Grid Grid.Row="1">
             <ContentControl
@@ -77,13 +88,6 @@
                 HorizontalContentAlignment="Stretch"
                 VerticalContentAlignment="Stretch"
                 Visibility="{x:Bind ViewModel.IsWorkbenchVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-
-            <ContentControl
-                x:Name="HistoryHost"
-                AutomationProperties.AutomationId="ScannerHistoryHost"
-                HorizontalContentAlignment="Stretch"
-                VerticalContentAlignment="Stretch"
-                Visibility="{x:Bind ViewModel.IsHistoryVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
             <ContentControl
                 x:Name="SettingsHost"

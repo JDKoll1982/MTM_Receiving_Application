@@ -1181,18 +1181,20 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
 
             var result = await dialog.ShowAsync();
 
-            if (result == ContentDialogResult.Primary)
+            var copySucceeded = dialog.EmailBodyCopied;
+            if (!copySucceeded && result == ContentDialogResult.Primary)
             {
-                var copySucceeded = await dialog.CopyEmailBodyAsync();
-                if (!copySucceeded)
-                {
-                    return;
-                }
-
-                SuccessMessage =
-                    "Email copied to clipboard (paste into Outlook as formatted table)!";
-                IsSuccessMessageVisible = true;
+                copySucceeded = await dialog.CopyEmailBodyAsync();
             }
+
+            if (!copySucceeded)
+            {
+                return;
+            }
+
+            SuccessMessage =
+                "Email copied to clipboard (paste into Outlook as formatted table)!";
+            IsSuccessMessageVisible = true;
         }
         catch (Exception ex)
         {
@@ -1920,6 +1922,28 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             return;
         }
 
+        await ShowDiscrepancyEditorAsync(line, "Report Discrepancy");
+    }
+
+    [RelayCommand]
+    private async Task EditDiscrepancyAsync(Model_VolvoShipmentLine? line)
+    {
+        if (line is null || !line.HasDiscrepancy)
+        {
+            return;
+        }
+
+        await ShowDiscrepancyEditorAsync(line, "Edit Discrepancy");
+    }
+
+    private async Task ShowDiscrepancyEditorAsync(Model_VolvoShipmentLine line, string title)
+    {
+        var xamlRoot = _windowService.GetXamlRoot();
+        if (xamlRoot == null)
+        {
+            return;
+        }
+
         var expectedSkidsBox = new NumberBox
         {
             Header = "Expected Skids",
@@ -1941,7 +1965,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
 
         var dialog = new ContentDialog
         {
-            Title = "Report Discrepancy",
+            Title = title,
             Content = panel,
             PrimaryButtonText = "Save",
             CloseButtonText = "Cancel",

@@ -192,6 +192,20 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
 
         try
         {
+            // Apply the shared window icon before custom title bar setup so later title bar
+            // initialization cannot replace the icon the taskbar reads for this window.
+            this.ApplySharedIcon(_logger);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                $"Unable to apply shared window icon during startup: {ex.Message}",
+                nameof(MainWindow)
+            );
+        }
+
+        try
+        {
             // Configure custom title bar
             ConfigureTitleBar();
         }
@@ -199,19 +213,6 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         {
             _logger.LogWarning(
                 $"Unable to configure title bar during startup: {ex.Message}",
-                nameof(MainWindow)
-            );
-        }
-
-        try
-        {
-            // Apply the shared window icon so published builds match debug behavior.
-            this.ApplySharedIcon(_logger);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(
-                $"Unable to apply shared window icon during startup: {ex.Message}",
                 nameof(MainWindow)
             );
         }
@@ -2203,6 +2204,21 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
                         0,
                         TitleBarSearchBox.ActualWidth,
                         TitleBarSearchBox.ActualHeight
+                    )
+                );
+                rectArray.Add(GetRect(bounds, scaleAdjustment));
+            }
+
+            // Add the Infor Visual source pill region so its tooltip receives pointer input.
+            if (VisualSourcePillHost != null)
+            {
+                var transform = VisualSourcePillHost.TransformToVisual(null);
+                var bounds = transform.TransformBounds(
+                    new Windows.Foundation.Rect(
+                        0,
+                        0,
+                        VisualSourcePillHost.ActualWidth,
+                        VisualSourcePillHost.ActualHeight
                     )
                 );
                 rectArray.Add(GetRect(bounds, scaleAdjustment));

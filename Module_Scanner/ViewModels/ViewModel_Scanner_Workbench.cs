@@ -73,6 +73,8 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     public string LookupPlaceholderText =>
         IsLocationModeEnabled ? "Enter location" : "Enter part number";
 
+    public string LookupTrailingGlyph => IsLocationModeEnabled ? "\uE707" : string.Empty;
+
     // ── Location range (Location mode only) ──────────────────────────────────────
     /// <summary>
     /// When on, the single location lookup is swapped for the Start/Stop range inputs. Only
@@ -119,6 +121,7 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
         OnPropertyChanged(nameof(LookupType));
         OnPropertyChanged(nameof(LookupHeaderText));
         OnPropertyChanged(nameof(LookupPlaceholderText));
+        OnPropertyChanged(nameof(LookupTrailingGlyph));
         OnPropertyChanged(nameof(IsLocationRangeToggleVisible));
         OnPropertyChanged(nameof(IsLocationRangeInputVisible));
         OnPropertyChanged(nameof(IsSingleLocationLookupVisible));
@@ -1244,12 +1247,6 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
     private void NavigateToWorkbench()
     {
         _navigationService.ShowWorkbench();
-    }
-
-    [RelayCommand]
-    private void NavigateToHistory()
-    {
-        _navigationService.ShowHistory();
     }
 
     [RelayCommand]

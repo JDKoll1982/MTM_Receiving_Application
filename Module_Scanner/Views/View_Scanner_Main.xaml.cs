@@ -6,7 +6,7 @@ namespace MTM_Receiving_Application.Module_Scanner.Views;
 
 /// <summary>
 /// Main container page for the scanner module.
-/// Hosts the Workbench, History, and Settings views using DI-injected subviews.
+/// Hosts the Workbench and Settings views using DI-injected subviews.
 /// </summary>
 public sealed partial class View_Scanner_Main : Page
 {
@@ -22,13 +22,11 @@ public sealed partial class View_Scanner_Main : Page
     public View_Scanner_Main(
         ViewModel_Scanner_Main viewModel,
         View_Scanner_Workbench workbenchView,
-        View_Scanner_History historyView,
         View_Scanner_Settings settingsView
     )
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         ArgumentNullException.ThrowIfNull(workbenchView);
-        ArgumentNullException.ThrowIfNull(historyView);
         ArgumentNullException.ThrowIfNull(settingsView);
 
         ViewModel = viewModel;
@@ -40,7 +38,6 @@ public sealed partial class View_Scanner_Main : Page
         DataContext = ViewModel;
 
         WorkbenchHost.Content = workbenchView;
-        HistoryHost.Content = historyView;
         SettingsHost.Content = settingsView;
 
         Loaded += View_Scanner_Main_Loaded;

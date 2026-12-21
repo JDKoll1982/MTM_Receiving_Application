@@ -2,24 +2,43 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-16
+- Last Updated: 2026-12-21
 - Quick TOC:
-  - Line 19-23: ## 2026-12-16 - Volvo footer print actions move into a Print menu
-  - Line 25-37: ## 2026-12-15 - Clear Label Data previews the Volvo rows it will archive
-  - Line 39-51: ## 2026-12-14 - Add Part dialog follows the shipment mock-up
-  - Line 35-37: ## 2026-12-11 - Shipment history filters by the shared date flyout
-  - Line 25-35: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
-  - Line 37-46: ## 2026-12-10 - Print Label prints the application's own Volvo tag
-  - Line 48-52: ## 2026-12-07 - Print Master Label and Print Label
-  - Line 54-58: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
-  - Line 60-64: ## 2026-12-04 - Date range row uses the shared control
-  - Line 66-72: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
-  - Line 74-78: ## 2026-12-01 - Three async void shipment members
-  - Line 80-94: ## 2026-12-01 - Convention remediation (specs 011, 012, 014, 015, 016)
+  - Line 27-42: ## 2026-12-21 - Volvo discrepancy editing and Fluent preview dialogs
+  - Line 43-48: ## 2026-12-16 - Volvo footer print actions move into a Print menu
+  - Line 49-54: ## 2026-12-15 - Clear Label Data previews the Volvo rows it will archive
+  - Line 55-64: ## 2026-12-15 - Volvo print row trimmed to the two working actions
+  - Line 65-73: ## 2026-12-14 - Volvo shipment card padding and discrepancy colour
+  - Line 74-85: ## 2026-12-14 - Add Part dialog follows the shipment mock-up
+  - Line 86-89: ## 2026-12-11 - Shipment history filters by the shared date flyout
+  - Line 90-101: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
+  - Line 102-112: ## 2026-12-10 - Print Label prints the application's own Volvo tag
+  - Line 113-118: ## 2026-12-07 - Print Master Label and Print Label
+  - Line 119-124: ## 2026-12-07 - Print Label and Print Mini Label at the end of the shipment
+  - Line 125-130: ## 2026-12-04 - Date range row uses the shared control
+  - Line 131-138: ## 2026-12-01 - Removed dead interfaces, a dead model and a dead helper
+  - Line 139-144: ## 2026-12-01 - Three async void shipment members
+  - Line 145-160: ## 2026-12-01 - Convention remediation (specs 011, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-21 - Volvo discrepancy editing and Fluent preview dialogs
+
+- **An existing line discrepancy can be edited.** The File Discrepancy row now puts Edit between
+  Report and Remove; it enables only when the line has a discrepancy and opens the same editor
+  prefilled with the current expected skid count and note. Files:
+  `Views/View_Volvo_ShipmentEntry.xaml`, `Views/View_Volvo_ShipmentEntry.xaml.cs`,
+  `ViewModels/ViewModel_Volvo_ShipmentEntry.cs`.
+- **Generated Label Data and Email Preview share the layered dialog design.** Both use a rounded
+  bordered dialog surface, a top-right close control, custom footers with a primary accent action,
+  card-backed table/preview containers and theme-aware text hierarchy. The label table right-aligns
+  numeric columns and ellipsizes Description; the email metadata fields ellipsize their display
+  text while the full recipient/subject values remain the clipboard source. Files:
+  `Views/View_Volvo_GeneratedLabelDataDialog.xaml`, `Views/View_Volvo_GeneratedLabelDataDialog.xaml.cs`,
+  `Views/View_Volvo_EmailPreviewDialog.xaml`, `Views/View_Volvo_EmailPreviewDialog.xaml.cs`.
+- Tests: `View_Volvo_ShipmentEntryContractTests`.
 
 ## 2026-12-16 - Volvo footer print actions move into a Print menu
 

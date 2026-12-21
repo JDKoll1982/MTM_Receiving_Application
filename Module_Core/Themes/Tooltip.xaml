@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    The shared custom tooltip chrome, ported from the MTM_Waitlist tooltip styles. The chrome style
+    strips the ToolTip control's own border and padding, and the container carries the rounded
+    surface, stroke and reading size. Colours come from the framework's tooltip theme resources, so
+    the card follows the light and dark themes, and the developer variant outlines in the accent.
+
+    The keys are read by Service_SharedTooltip: change one here and the matching constant there.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style x:Key="TooltipStandardChromeStyle" TargetType="ToolTip">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="MaxWidth" Value="800" />
+        <Setter Property="MaxHeight" Value="600" />
+    </Style>
+
+    <Style x:Key="TooltipStandardContainerStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ToolTipBackground}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ToolTipBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <Style x:Key="TooltipStandardTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource ToolTipForeground}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodySmall}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="TooltipDeveloperChromeStyle" TargetType="ToolTip">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="MaxWidth" Value="1000" />
+        <Setter Property="MaxHeight" Value="600" />
+    </Style>
+
+    <Style x:Key="TooltipDeveloperContainerStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ToolTipBackground}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,12" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <Style x:Key="TooltipDeveloperRootPanelStyle" TargetType="StackPanel">
+        <Setter Property="Spacing" Value="8" />
+        <Setter Property="MinWidth" Value="220" />
+        <Setter Property="MaxWidth" Value="420" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <Style x:Key="TooltipDeveloperTitleStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource ToolTipForeground}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="WrapWholeWords" />
+    </Style>
+
+</ResourceDictionary>

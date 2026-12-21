@@ -5,14 +5,17 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     x:Name="Root">
-    <StackPanel Spacing="8">
+    <StackPanel Spacing="4">
         <TextBlock
             x:Name="HeaderTextBlock"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
             Text="{x:Bind HeaderText, Mode=OneWay}" />
 
-        <Grid ColumnSpacing="8">
+        <Grid ColumnSpacing="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
@@ -30,6 +33,14 @@
                 Width="16"
                 Height="16"
                 IsActive="{x:Bind IsValidationInProgress, Mode=OneWay}" />
+
+            <FontIcon
+                x:Name="TrailingGlyphIcon"
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                FontSize="{StaticResource FontSizeBody}"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Visibility="Collapsed" />
         </Grid>
     </StackPanel>
 </UserControl>

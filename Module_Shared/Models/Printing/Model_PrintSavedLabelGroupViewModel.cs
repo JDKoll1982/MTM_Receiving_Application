@@ -43,11 +43,19 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
     /// <summary>The rows in this sequence, in the order they print.</summary>
     public ObservableCollection<Model_PrintSavedLabelRowViewModel> Rows { get; }
 
+    private bool _isApplyingSelection;
+
     /// <summary>
-    /// True when every row in this panel is ticked, false when none is, and null when only some are,
-    /// so the read-only panel checkbox shows a dash for a partial selection instead of lying.
+    /// True when every row in this panel is ticked; false when any row is not, including none.
     /// </summary>
-    public bool? IsSelectionChecked
+    /// <remarks>
+    /// The checkbox is two-state and bound two-way: the panel is either all selected or not, and a
+    /// click makes every row match the checkbox's new value. The setter is idempotent and re-entrancy
+    /// safe: x:Bind's two-way listener writes back every target change, including the one the binding
+    /// itself makes, so during a bulk change the rows' own notifications are withheld and raised once
+    /// afterwards, and a write-back that already matches the rows is ignored.
+    /// </remarks>
+    public bool IsSelectionChecked
     {
         get
         {
@@ -56,28 +64,48 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
                 return false;
             }
 
-            var selected = 0;
+            foreach (var row in Rows)
+            {
+                if (!row.IsSelected)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+        set
+        {
+            if (_isApplyingSelection || value == IsSelectionChecked)
+            {
+                return;
+            }
+
+            SetAllSelected(value);
+        }
+    }
+
+    /// <summary>The panel checkbox state in words for a screen reader.</summary>
+    public string SelectionStateDescription
+    {
+        get
+        {
+            if (IsSelectionChecked)
+            {
+                return "All rows selected";
+            }
 
             foreach (var row in Rows)
             {
                 if (row.IsSelected)
                 {
-                    selected++;
+                    return "Some rows selected";
                 }
             }
 
-            return selected == 0 ? false : selected == Rows.Count ? true : null;
+            return "No rows selected";
         }
     }
-
-    /// <summary>The panel checkbox state in words for a screen reader.</summary>
-    public string SelectionStateDescription =>
-        IsSelectionChecked switch
-        {
-            true => "All rows selected",
-            null => "Some rows selected",
-            _ => "No rows selected",
-        };
 
     /// <summary>Whether this sequence's panel is open.</summary>
     [ObservableProperty]
@@ -94,27 +122,48 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
 
     /// <summary>Ticks every row in this sequence only.</summary>
     [RelayCommand]
-    private void SelectAll()
-    {
-        foreach (var row in Rows)
-        {
-            row.IsSelected = true;
-        }
-    }
+    private void SelectAll() => SetAllSelected(true);
 
     /// <summary>Clears every tick in this sequence only.</summary>
     [RelayCommand]
-    private void SelectNone()
+    private void SelectNone() => SetAllSelected(false);
+
+    private void SetAllSelected(bool selected)
     {
-        foreach (var row in Rows)
+        if (_isApplyingSelection)
         {
-            row.IsSelected = false;
+            return;
         }
+
+        _isApplyingSelection = true;
+
+        try
+        {
+            foreach (var row in Rows)
+            {
+                if (row.IsSelected != selected)
+                {
+                    row.IsSelected = selected;
+                }
+            }
+        }
+        finally
+        {
+            _isApplyingSelection = false;
+        }
+
+        OnPropertyChanged(nameof(IsSelectionChecked));
+        OnPropertyChanged(nameof(SelectionStateDescription));
     }
 
     private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs args)
     {
         _ = sender;
+
+        if (_isApplyingSelection)
+        {
+            return;
+        }
 
         if (args.PropertyName == nameof(Model_PrintSavedLabelRowViewModel.IsSelected))
         {

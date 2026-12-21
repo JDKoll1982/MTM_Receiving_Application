@@ -926,6 +926,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         viewModel.LookupType.Should().Be(Enum_SharedLookupType.PartNumber);
         viewModel.LookupHeaderText.Should().Be("Part");
         viewModel.LookupPlaceholderText.Should().Be("Enter part number");
+        viewModel.LookupTrailingGlyph.Should().BeEmpty();
 
         viewModel.IsLocationModeEnabled = true;
 
@@ -933,6 +934,7 @@ public sealed class ViewModel_Scanner_WorkbenchTests
         viewModel.LookupType.Should().Be(Enum_SharedLookupType.Location);
         viewModel.LookupHeaderText.Should().Be("Location");
         viewModel.LookupPlaceholderText.Should().Be("Enter location");
+        viewModel.LookupTrailingGlyph.Should().Be("\uE707");
         viewModel.NewPartId.Should().BeEmpty();
     }
 

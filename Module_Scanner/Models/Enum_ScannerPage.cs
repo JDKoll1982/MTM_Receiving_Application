@@ -6,6 +6,5 @@ namespace MTM_Receiving_Application.Module_Scanner.Models;
 public enum Enum_ScannerPage
 {
     Workbench,
-    History,
     Settings,
 }

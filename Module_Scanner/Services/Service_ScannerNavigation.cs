@@ -19,12 +19,6 @@ public partial class Service_ScannerNavigation : ObservableObject, IService_Scan
     }
 
     /// <inheritdoc />
-    public void ShowHistory()
-    {
-        CurrentPage = Enum_ScannerPage.History;
-    }
-
-    /// <inheritdoc />
     public void ShowSettings()
     {
         CurrentPage = Enum_ScannerPage.Settings;

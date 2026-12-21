@@ -15,6 +15,8 @@ using MTM_Receiving_Application.Infrastructure.Logging;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Models.Systems;
+using MTM_Receiving_Application.Module_Shared.Contracts;
+using MTM_Receiving_Application.Module_Shared.Services;
 using MySql.Data.MySqlClient;
 using Serilog;
 
@@ -31,14 +33,26 @@ public partial class App : Application
     private readonly TaskCompletionSource<bool> _shutdownCompleted = new(
         TaskCreationOptions.RunContinuationsAsynchronously
     );
+    private readonly Microsoft.UI.Dispatching.DispatcherQueue? _uiDispatcher;
     private bool _shutdownStarted;
 
     /// <summary>
     /// Upper bound for graceful shutdown cleanup. If session-end / host-stop / pool
-    /// clearing does not finish in this window, the app fails fast to Exit() so the
-    /// process can never linger after the last window closes.
+    /// clearing does not finish in this window, the app stops waiting, ends the XAML
+    /// message loop and makes sure the process terminates.
     /// </summary>
     private static readonly TimeSpan s_shutdownTimeout = TimeSpan.FromSeconds(8);
+
+    /// <summary>
+    /// Upper bound for the session-end database log during shutdown, leaving room inside
+    /// <see cref="s_shutdownTimeout"/> for host stop and pool clearing.
+    /// </summary>
+    private static readonly TimeSpan s_sessionEndTimeout = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// Grace period given to Application.Exit() before the process is terminated directly.
+    /// </summary>
+    private static readonly TimeSpan s_exitGracePeriod = TimeSpan.FromSeconds(1);
 
     /// <summary>
     /// Gets the main window for the application.
@@ -51,6 +65,7 @@ public partial class App : Application
     /// </summary>
     public App()
     {
+        _uiDispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
         InitializeComponent();
         DispatcherShutdownMode = DispatcherShutdownMode.OnExplicitShutdown;
 
@@ -192,6 +207,10 @@ public partial class App : Application
     {
         await _host.StartAsync();
 
+        // XAML-instantiated behaviours cannot take DI, so the shared tooltip service is published here
+        // before the startup service builds the main window and its title bar.
+        SharedServiceLocator.TooltipService = _host.Services.GetService<IService_SharedTooltip>();
+
         // Start the independent Infor Visual reachability probe so cached reads and recovery have a verdict.
         _host.Services
             .GetService<MTM_Receiving_Application.Module_Core.Data.InforVisual.Cache.Service_InforVisualProbeHost>()
@@ -263,11 +282,37 @@ public partial class App : Application
             _shutdownStarted = true;
         }
 
+        // Armed before any UI work: a stuck UI thread or message loop must not be able to keep the
+        // process alive past the shutdown budget, whether or not the continuation below ever runs.
+        ScheduleProcessTermination(
+            exitCode,
+            s_shutdownTimeout + s_exitGracePeriod,
+            "The application process was still alive after its shutdown deadline; terminating it."
+        );
+
         // Started after the guard is set: ShutdownCoreAsync synchronously closes the main
         // window, whose Closed handler re-enters EnsureShutdownAsync on this same thread.
         // Without the guard, the re-entrant call started a second shutdown and left its
-        // UI-context continuations to fail once the first shutdown called Exit().
-        _ = ShutdownCoreAsync(reason, exitCode);
+        // UI-context continuations to fail once the first shutdown called Exit(). Closing the
+        // window and calling Application.Exit() must happen on the thread that owns XAML, so a
+        // request made from a background caller is marshalled onto the UI dispatcher.
+        if (_uiDispatcher is { } dispatcher && !dispatcher.HasThreadAccess)
+        {
+            if (
+                !dispatcher.TryEnqueue(() =>
+                {
+                    _ = ShutdownCoreAsync(reason, exitCode);
+                })
+            )
+            {
+                _ = ShutdownCoreAsync(reason, exitCode);
+            }
+        }
+        else
+        {
+            _ = ShutdownCoreAsync(reason, exitCode);
+        }
+
         return _shutdownCompleted.Task;
     }
 
@@ -291,7 +336,7 @@ public partial class App : Application
             }
 
             // Bound the graceful cleanup: a slow or hung step must never keep the process
-            // alive after the last window closes, so fail-fast to Exit() below.
+            // alive after the last window closes.
             var cleanup = RunShutdownCleanupAsync(reason);
             var completed = await Task.WhenAny(cleanup, Task.Delay(s_shutdownTimeout));
             if (completed != cleanup)
@@ -309,8 +354,87 @@ public partial class App : Application
         {
             Environment.ExitCode = exitCode;
             _shutdownCompleted.TrySetResult(true);
-            Exit();
+
+            // Armed first so nothing in the Exit request can keep the fallback from running.
+            // Application.Exit() can return without ending the process once no window is left for it
+            // to close, or when it closes a window set mid-iteration. This thread-pool timer does not
+            // depend on the message loop, so the process ends even then.
+            ScheduleProcessTermination(
+                exitCode,
+                s_exitGracePeriod,
+                "The process did not end after Application.Exit(); terminating it."
+            );
+
+            RequestWinUiExit();
         }
+    }
+
+    private void RequestWinUiExit()
+    {
+        void ExitOnUiThread()
+        {
+            try
+            {
+                Exit();
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    Log.Warning(ex, "Application.Exit failed during shutdown");
+                }
+                catch
+                {
+                    // The host may already be disposed; the process exit fallback is still armed.
+                }
+            }
+        }
+
+        try
+        {
+            if (_uiDispatcher is not { } dispatcher || dispatcher.HasThreadAccess)
+            {
+                ExitOnUiThread();
+                return;
+            }
+
+            if (!dispatcher.TryEnqueue(ExitOnUiThread))
+            {
+                Log.Warning(
+                    "The UI dispatcher was unavailable to request Application.Exit during shutdown"
+                );
+            }
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                Log.Warning(ex, "Requesting Application.Exit failed during shutdown");
+            }
+            catch
+            {
+                // The host may already be disposed; the process exit fallback is still armed.
+            }
+        }
+    }
+
+    private static void ScheduleProcessTermination(int exitCode, TimeSpan delay, string message)
+    {
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(delay).ConfigureAwait(false);
+
+            try
+            {
+                Log.Warning(message);
+            }
+            catch
+            {
+                // Logging must not prevent the process from ending.
+            }
+
+            Environment.Exit(exitCode);
+        });
     }
 
     private async Task RunShutdownCleanupAsync(string reason)
@@ -327,7 +451,21 @@ public partial class App : Application
                 MainWindow.Closed -= OnMainWindowClosed;
             }
 
-            await sessionManager.EndSessionAsync(reason);
+            // The session-end log is a best-effort audit write. Bound it so an unreachable MySQL
+            // server cannot consume the whole shutdown budget before the pools are cleared and the
+            // host is stopped.
+            var sessionEnd = sessionManager.EndSessionAsync(reason);
+            var completed = await Task.WhenAny(sessionEnd, Task.Delay(s_sessionEndTimeout));
+            if (completed == sessionEnd)
+            {
+                await sessionEnd;
+            }
+            else
+            {
+                Log.Warning(
+                    $"Session end logging did not finish within {s_sessionEndTimeout.TotalSeconds:0} seconds; continuing shutdown."
+                );
+            }
         }
         catch (Exception ex)
         {

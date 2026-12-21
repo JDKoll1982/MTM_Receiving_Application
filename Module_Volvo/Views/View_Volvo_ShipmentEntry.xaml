@@ -211,6 +211,11 @@
                                                         IsEnabled="{x:Bind HasDiscrepancy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"
                                                         Tag="{x:Bind}" />
                                                     <Button
+                                                        Click="EditDiscrepancyButton_Click"
+                                                        Content="Edit"
+                                                        IsEnabled="{x:Bind HasDiscrepancy, Mode=OneWay}"
+                                                        Tag="{x:Bind}" />
+                                                    <Button
                                                         Click="RemoveDiscrepancyButton_Click"
                                                         Content="Remove"
                                                         IsEnabled="{x:Bind HasDiscrepancy, Mode=OneWay}"

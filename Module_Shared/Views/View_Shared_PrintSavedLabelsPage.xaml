@@ -177,7 +177,8 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <!--  Read-only tri-state summary: checked for all rows, dash for some, empty for none.  -->
+                                    <!--  Two-state group checkbox: checked when every row in the panel is ticked,
+                                          empty otherwise. Clicking selects every row in the panel or clears them all.  -->
                                     <CheckBox
                                         Grid.Column="0"
                                         MinWidth="0"
@@ -185,10 +186,7 @@
                                         Padding="0"
                                         VerticalAlignment="Center"
                                         AutomationProperties.Name="{x:Bind SelectionStateDescription, Mode=OneWay}"
-                                        IsChecked="{x:Bind IsSelectionChecked, Mode=OneWay}"
-                                        IsHitTestVisible="False"
-                                        IsTabStop="False"
-                                        IsThreeState="True"
+                                        IsChecked="{x:Bind IsSelectionChecked, Mode=TwoWay}"
                                         ToolTipService.ToolTip="{x:Bind SelectionStateDescription, Mode=OneWay}" />
                                     <TextBlock
                                         Grid.Column="1"

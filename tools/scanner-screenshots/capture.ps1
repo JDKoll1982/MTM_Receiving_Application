@@ -177,17 +177,6 @@ $scenes = @(
         )
     }
     @{
-        Name = 'history-main'
-        File = 'Scanner-History.png'
-        NeedsData = $false
-        Steps = @(
-            @{ nav = 'Scanner' }
-            @{ invoke = 'ScannerHistoryTab' }
-            @{ keys = 'esc' }
-            @{ wait = 'ScannerHistoryHost' }
-        )
-    }
-    @{
         Name = 'settings-main'
         File = 'Scanner-Settings.png'
         NeedsData = $false

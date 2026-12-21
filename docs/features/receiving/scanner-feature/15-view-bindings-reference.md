@@ -1,6 +1,6 @@
 # Scanner View Bindings Reference
 
-Last Updated: 2026-08-24
+Last Updated: 2026-12-21
 
 This document defines the required x:Bind map for scanner views and is used as the implementation baseline for Step 5.
 
@@ -10,7 +10,6 @@ The binding map covers these required scanner views:
 
 - View_Scanner_Main
 - View_Scanner_Workbench
-- View_Scanner_History
 - View_Scanner_Settings
 
 ## View Scanner Main
@@ -20,7 +19,6 @@ Source ViewModel: ViewModel_Scanner_Main
 Required bindings:
 
 - Workbench host visibility: ViewModel.IsWorkbenchVisible
-- History host visibility: ViewModel.IsHistoryVisible
 - Settings host visibility: ViewModel.IsSettingsVisible
 - Header title source: ViewModel.CurrentHeaderTitle
 
@@ -68,40 +66,6 @@ Workbench detail and control bindings:
 Bottom navigation bindings:
 
 - Workbench tab command: ViewModel.NavigateToWorkbenchCommand
-- History tab command: ViewModel.NavigateToHistoryCommand
-- Settings tab command: ViewModel.NavigateToSettingsCommand
-
-## View Scanner History
-
-Source ViewModel: ViewModel_Scanner_History
-
-Filter and command bindings:
-
-- Owner user id: ViewModel.OwnerUserId (TwoWay)
-- Date from: ViewModel.DateFromUtc (TwoWay)
-- Date to: ViewModel.DateToUtc (TwoWay)
-- Status options source: ViewModel.StatusOptions
-- Status selected value: ViewModel.StatusFilter (TwoWay)
-- Max results: ViewModel.MaxResults (TwoWay)
-- Refresh command: ViewModel.RefreshHistoryCommand
-- Clear-filters command: ViewModel.ClearFiltersCommand
-
-Run list bindings:
-
-- Items source: ViewModel.Runs
-- Selected run: ViewModel.SelectedRun (TwoWay)
-- Item columns: StartedUtc, FinalStatus, SessionId, SentItems, FailedItems, WaitingItems, FailureSummary
-
-Detail and item-result bindings:
-
-- Selected run summary fields: SelectedRun.OwnerDisplayName, SelectedRun.OwnerUserId, SelectedRun.FailureSummary
-- Selected run item source: ViewModel.SelectedRunItems
-- Item result columns: SequenceNumber, PartId, FromWarehouse, FromLocation, ToWarehouse, ToLocation, ExecutionState, ValidationState, IssueType, IssueMessage
-
-Bottom navigation bindings:
-
-- Workbench tab command: ViewModel.NavigateToWorkbenchCommand
-- History tab command: ViewModel.NavigateToHistoryCommand
 - Settings tab command: ViewModel.NavigateToSettingsCommand
 
 ## View Scanner Settings
@@ -146,7 +110,6 @@ Profile list bindings:
 Bottom navigation bindings:
 
 - Workbench tab command: ViewModel.NavigateToWorkbenchCommand
-- History tab command: ViewModel.NavigateToHistoryCommand
 - Settings tab command: ViewModel.NavigateToSettingsCommand
 
 ## Validation Checklist

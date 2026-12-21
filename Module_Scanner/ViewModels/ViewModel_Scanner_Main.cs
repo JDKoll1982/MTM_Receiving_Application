@@ -27,9 +27,6 @@ public partial class ViewModel_Scanner_Main
     public partial bool IsWorkbenchVisible { get; set; } = true;
 
     [ObservableProperty]
-    public partial bool IsHistoryVisible { get; set; }
-
-    [ObservableProperty]
     public partial bool IsSettingsVisible { get; set; }
 
     public string CurrentHeaderTitle => CurrentPageTitle;
@@ -72,13 +69,11 @@ public partial class ViewModel_Scanner_Main
     private void UpdateVisiblePage()
     {
         IsWorkbenchVisible = _navigationService.CurrentPage == Enum_ScannerPage.Workbench;
-        IsHistoryVisible = _navigationService.CurrentPage == Enum_ScannerPage.History;
         IsSettingsVisible = _navigationService.CurrentPage == Enum_ScannerPage.Settings;
 
         CurrentPageTitle = _navigationService.CurrentPage switch
         {
             Enum_ScannerPage.Workbench => "Scanner - Workbench",
-            Enum_ScannerPage.History => "Scanner - History",
             Enum_ScannerPage.Settings => "Scanner - Settings",
             _ => "Scanner",
         };
@@ -87,10 +82,6 @@ public partial class ViewModel_Scanner_Main
     /// <summary>Switches the module host to the Workbench page.</summary>
     [RelayCommand]
     private void ShowWorkbench() => _navigationService.ShowWorkbench();
-
-    /// <summary>Switches the module host to the History page.</summary>
-    [RelayCommand]
-    private void ShowHistory() => _navigationService.ShowHistory();
 
     /// <summary>Switches the module host to the Settings page.</summary>
     [RelayCommand]

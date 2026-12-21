@@ -2,49 +2,64 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-16
+- Last Updated: 2026-12-21
   - Quick TOC:
-  - Line 49-55: ## 2026-12-11 - The last date filters move onto the shared flyout
-  - Line 57-65: ## 2026-12-11 - The date-range flyout no longer scrolls sideways
-  - Line 67-84: ## 2026-12-11 - One date-range flyout, the same on every page
-  - Line 86-101: ## 2026-12-11 - Printing help moved into the preview, off the print buttons
-  - Line 103-115: ## 2026-12-11 - A preview opened from Print Saved Labels holds the rows, not the page behind them
-  - Line 117-137: ## 2026-12-11 - One search box instead of a filter card, and it searches every column
-  - Line 139-153: ## 2026-12-11 - Print Saved Labels can close itself once the labels are printed
-  - Line 155-169: ## 2026-12-11 - Print Saved Labels and the preview hold the window that opened them
-  - Line 171-203: ## 2026-12-11 - The preview draws its pages, and a status page says what a print is doing
-  - Line 205-220: ## 2026-12-11 - Print Saved Labels is a table, with sorting and filters
-  - Line 222-234: ## 2026-12-11 - The miniature tags pass the pre-print rules
-  - Line 236-250: ## 2026-12-11 - A master label marks a welded coil
-  - Line 252-262: ## 2026-12-10 - The print window is gone: every page prints from its own buttons
-  - Line 264-281: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
-  - Line 283-303: ## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
-  - Line 305-336: ## 2026-12-10 - The print control is a button that opens the one print window
-  - Line 338-357: ## 2026-12-09 - The print control is a window with one Close button
-  - Line 359-376: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
-  - Line 378-398: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
-  - Line 400-419: ## 2026-12-10 - The saved-label control reads like a table, not a form
-  - Line 421-440: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
-  - Line 442-456: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
-  - Line 458-474: ## 2026-12-09 - One control prints labels already saved on a label data table
-  - Line 476-497: ## 2026-12-09 - The preview shows the whole sheet, on paper
-  - Line 499-514: ## 2026-12-09 - The master label dialog filters by the shared date flyout
-  - Line 516-546: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
-  - Line 548-616: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
-  - Line 618-649: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
-  - Line 651-674: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
-  - Line 676-685: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
-  - Line 687-697: ## 2026-12-08 - Shared print stack
-  - Line 699-705: ## 2026-12-07 - Shared master label dialog
-  - Line 707-711: ## 2026-12-04 - Shared date range controls
-  - Line 713-717: ## 2026-12-01 - Private field naming
-  - Line 719-723: ## 2026-12-01 - File-scoped namespaces
-  - Line 725-730: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
-  - Line 732-746: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
+  - Line 49-54: ## 2026-12-21 - Title-bar Infor Visual pill, shared custom tooltip, and clickable group ticks
+  - Line 56-67: ## 2026-12-16 - Print preview opens without stalling and holds Print until ready
+  - Line 69-74: ## 2026-12-15 - Clear Label Data confirmation modal lists the rows being archived
+  - Line 76-80: ## 2026-12-15 - Preview pages larger than one stream buffer arrive whole
+  - Line 82-86: ## 2026-12-14 - Preview keeps the printer's page margins
+  - Line 88-95: ## 2026-12-14 - The dunnage tag passes the pre-print rules
+  - Line 97-107: ## 2026-12-14 - Preview controls wait for the page image
+  - Line 109-118: ## 2026-12-14 - Reprint rows show the quantity LABELVIEW prints
+  - Line 120-126: ## 2026-12-11 - The last date filters move onto the shared flyout
+  - Line 128-136: ## 2026-12-11 - The date-range flyout no longer scrolls sideways
+  - Line 138-155: ## 2026-12-11 - One date-range flyout, the same on every page
+  - Line 157-172: ## 2026-12-11 - Printing help moved into the preview, off the print buttons
+  - Line 174-186: ## 2026-12-11 - A preview opened from Print Saved Labels holds the rows, not the page behind them
+  - Line 188-208: ## 2026-12-11 - One search box instead of a filter card, and it searches every column
+  - Line 210-224: ## 2026-12-11 - Print Saved Labels can close itself once the labels are printed
+  - Line 226-240: ## 2026-12-11 - Print Saved Labels and the preview hold the window that opened them
+  - Line 242-274: ## 2026-12-11 - The preview draws its pages, and a status page says what a print is doing
+  - Line 276-291: ## 2026-12-11 - Print Saved Labels is a table, with sorting and filters
+  - Line 293-305: ## 2026-12-11 - The miniature tags pass the pre-print rules
+  - Line 307-321: ## 2026-12-11 - A master label marks a welded coil
+  - Line 323-333: ## 2026-12-10 - The print window is gone: every page prints from its own buttons
+  - Line 335-352: ## 2026-12-10 - The print window's buttons size to their words, and the setup page stops offering Print
+  - Line 354-374: ## 2026-12-10 - A receipt whose part takes a lot code prints its cards in the same window
+  - Line 376-407: ## 2026-12-10 - The print control is a button that opens the one print window
+  - Line 409-428: ## 2026-12-09 - The print control is a window with one Close button
+  - Line 430-447: ## 2026-12-10 - The print control offers a marked lot's cards, and the preview closes once it has printed
+  - Line 449-469: ## 2026-12-09 - The preview opens as one page: title, one toolbar, the sheet, and a footer
+  - Line 471-490: ## 2026-12-10 - The saved-label control reads like a table, not a form
+  - Line 492-511: ## 2026-12-09 - Print Saved Labels lights up only when there is something to print
+  - Line 513-527: ## 2026-12-09 - Startup says which print types have no printer, and opens the page that fixes it
+  - Line 529-545: ## 2026-12-09 - One control prints labels already saved on a label data table
+  - Line 547-568: ## 2026-12-09 - The preview shows the whole sheet, on paper
+  - Line 570-585: ## 2026-12-09 - The master label dialog filters by the shared date flyout
+  - Line 587-617: ## 2026-12-09 - Print and Preview stop failing on a printer that spells paper its own way
+  - Line 619-687: ## 2026-12-10 - The preview opens on a broken printer, and a repeat outlives a failure
+  - Line 689-720: ## 2026-12-10 - The preview states its outcome, and the table controls are reachable
+  - Line 722-745: ## 2026-12-10 - What the shared print stack settled, and what it deliberately did not do
+  - Line 747-756: ## 2026-12-08 - Document orientation, uncalled HTML builders, and a label layout holds its own size
+  - Line 758-768: ## 2026-12-08 - Shared print stack
+  - Line 770-776: ## 2026-12-07 - Shared master label dialog
+  - Line 778-782: ## 2026-12-04 - Shared date range controls
+  - Line 784-788: ## 2026-12-01 - Private field naming
+  - Line 790-794: ## 2026-12-01 - File-scoped namespaces
+  - Line 796-800: ## 2026-12-01 - One padding-rule parser and a canonical lookup value
+  - Line 803-817: ## 2026-12-01 - Convention remediation (specs 008, 009, 011, 012, 014, 015)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-21 - Title-bar Infor Visual pill, shared custom tooltip, and clickable group ticks
+
+- **The title bar states which Infor Visual source is answering.** A circular pill beside the search box shows `V` while reads go to the Infor Visual database, `C` while they come from the cache, `?` until the first probe settles, and `!` when Infor Visual is unreachable and the cache cannot be read. `ViewModel_Shared_InforVisualCacheNotice` exposes the states and the detail text from the snapshot it already follows; `MainWindow.xaml` renders the pill and `MainWindow.xaml.cs` registers it as a title-bar passthrough region. Files: `MainWindow.xaml`, `MainWindow.xaml.cs`, `ViewModels/ViewModel_Shared_InforVisualCacheNotice.cs`, `Module_Core/Themes/Tooltip.xaml`, `App.xaml`, `App.xaml.cs`, `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`.
+- **The shared custom tooltip is ported from MTM_Waitlist.** `TooltipBehavior` (attached `ResourceKey`, `AssociatedFiles`, `FallbackText`), `IService_SharedTooltip` / `Service_SharedTooltip` (a themed tooltip card whose text resolves through `IService_Help`, with a Developer-role variant) and `SharedServiceLocator` live in `Module_Shared`; the chrome styles are `TooltipStandard*` and `TooltipDeveloper*` in `Module_Core/Themes/Tooltip.xaml`. The title-bar pill declares `shared:TooltipBehavior.FallbackText` bound to `VisualDatabaseDetail`.
+- **The saved-label group checkbox toggles instead of only reporting.** The part ID card checkbox is two-state — checked only when every row in that card is ticked, empty otherwise — and clicking it selects every row in the card or clears them all. The group view model applies the selection once, idempotently, so x:Bind's two-way write-back cannot re-enter the setter. Files: `Models/Printing/Model_PrintSavedLabelGroupViewModel.cs`, `Views/View_Shared_PrintSavedLabelsPage.xaml`.
+- Tests: `ViewModel_Shared_InforVisualCacheNoticeTests`, `Service_SharedTooltipTests`, `TitleBarVisualSourcePillTests`, `ViewModel_Shared_PrintSavedLabelsTests`.
 
 ## 2026-12-16 - Print preview opens without stalling and holds Print until ready
 

@@ -9,6 +9,7 @@
     xmlns:helpers="using:MTM_Receiving_Application.Module_Core.Helpers.UI"
     xmlns:local="using:MTM_Receiving_Application"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     x:Name="MainWindowRoot"
     Title="MTM_Receiving_Application"
     mc:Ignorable="d">
@@ -197,6 +198,88 @@
                 PlaceholderText="Search"
                 QueryChanged="TitleBarSearchBox_QueryChanged"
                 ResultInvoked="TitleBarSearchBox_ResultInvoked" />
+
+            <!--
+                Infor Visual source pill: V while reads go to the Infor Visual database, C while they
+                come from the cache, ? until the first probe settles, and ! when Infor Visual is
+                unreachable and the cache cannot be read. One circle, one glyph; the shared custom
+                tooltip carries the detail. The host is always present so its title-bar passthrough
+                region is stable while the inner borders switch.
+            -->
+            <Grid
+                x:Name="VisualSourcePillHost"
+                Grid.Column="6"
+                Width="24"
+                Height="24"
+                Margin="0,0,12,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="ShellVisualSourcePill"
+                AutomationProperties.Name="{x:Bind CacheNoticeViewModel.VisualDatabaseAccessibleName, Mode=OneWay}"
+                Background="Transparent"
+                shared:TooltipBehavior.AssociatedFiles="MainWindow.xaml|MainWindow.xaml.cs|Module_Shared/ViewModels/ViewModel_Shared_InforVisualCacheNotice.cs|Module_Core/Data/InforVisual/Cache/Service_InforVisualCachedDataStatusProvider.cs"
+                shared:TooltipBehavior.FallbackText="{x:Bind CacheNoticeViewModel.VisualDatabaseDetail, Mode=OneWay}">
+                <Border
+                    AutomationProperties.AutomationId="ShellVisualSourceLive"
+                    Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                    BorderBrush="{ThemeResource SystemFillColorSuccessBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseLive), Mode=OneWay}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                        Text="V" />
+                </Border>
+                <Border
+                    AutomationProperties.AutomationId="ShellVisualSourceCached"
+                    Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+                    BorderBrush="{ThemeResource SystemFillColorCautionBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseCached), Mode=OneWay}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                        Text="C" />
+                </Border>
+                <Border
+                    AutomationProperties.AutomationId="ShellVisualSourceChecking"
+                    Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseChecking), Mode=OneWay}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="?" />
+                </Border>
+                <Border
+                    AutomationProperties.AutomationId="ShellVisualSourceOffline"
+                    Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                    BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseOffline), Mode=OneWay}">
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource FontSizeCaptionLarge}"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Text="!" />
+                </Border>
+            </Grid>
         </Grid>
 
         <!--

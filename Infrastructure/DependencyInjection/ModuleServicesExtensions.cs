@@ -227,12 +227,10 @@ public static class ModuleServicesExtensions
 
         services.AddTransient<ViewModel_Scanner_Main>();
         services.AddTransient<ViewModel_Scanner_Workbench>();
-        services.AddTransient<ViewModel_Scanner_History>();
         services.AddTransient<ViewModel_Scanner_Settings>();
 
         services.AddTransient<Module_Scanner.Views.View_Scanner_Main>();
         services.AddTransient<Module_Scanner.Views.View_Scanner_Workbench>();
-        services.AddTransient<Module_Scanner.Views.View_Scanner_History>();
         services.AddTransient<Module_Scanner.Views.View_Scanner_Settings>();
 
         return services;
@@ -774,6 +772,9 @@ public static class ModuleServicesExtensions
 
         // The startup check the shell runs before the first print: which print types still have no printer.
         services.AddSingleton<Module_Shared.Contracts.IService_SharedPrintSetupReadiness, Module_Shared.Services.Service_SharedPrintSetupReadiness>();
+
+        // The shared custom tooltip: a themed tooltip card in place of the platform default.
+        services.AddSingleton<Module_Shared.Contracts.IService_SharedTooltip, Module_Shared.Services.Service_SharedTooltip>();
 
         // Shared ViewModels (Transient)
         services.AddTransient<ViewModel_Shared_MainWindow>();

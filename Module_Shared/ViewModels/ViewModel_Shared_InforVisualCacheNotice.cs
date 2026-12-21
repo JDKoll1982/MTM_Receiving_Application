@@ -14,11 +14,40 @@ namespace MTM_Receiving_Application.Module_Shared.ViewModels;
 /// The notice opens while the reachability detector reports Cached and closes when it returns to Live.
 /// It is hidden while the explicit JSON mock-data mode is enabled, because that mode never reads the
 /// cache. Age is stated, never enforced: cached data is never refused because it is old.
+/// <para>
+/// The same snapshot drives the title bar's Infor Visual source pill: V while reads go to the
+/// database, C while they come from the cache, ? until the first probe settles, and ! when Infor
+/// Visual is unreachable and the cache cannot be read. The pill stays visible in JSON mock-data mode,
+/// because it states where the Infor Visual path itself is answered from.
+/// </para>
 /// </remarks>
 public partial class ViewModel_Shared_InforVisualCacheNotice : ObservableObject
 {
     /// <summary>Title shown beside the cached-data notice.</summary>
     internal const string UnreachableTitle = "Infor Visual is unreachable";
+
+    /// <summary>Pill tooltip while the first Infor Visual probe is still running.</summary>
+    internal const string CheckingDetail = "Checking the connection to Infor Visual\u2026";
+
+    /// <summary>Pill tooltip while reads go straight to the Infor Visual database.</summary>
+    internal const string LiveDetail = "Reads are coming from the Infor Visual database.";
+
+    /// <summary>Pill tooltip while Infor Visual is unreachable and the cache cannot be read.</summary>
+    internal const string OfflineDetail =
+        "Infor Visual is unreachable and the cached data cannot be read.";
+
+    /// <summary>Pill accessible name while the first Infor Visual probe is still running.</summary>
+    internal const string CheckingAccessibleName = "Checking the Infor Visual connection";
+
+    /// <summary>Pill accessible name while reads go straight to the Infor Visual database.</summary>
+    internal const string LiveAccessibleName = "Infor Visual database in use";
+
+    /// <summary>Pill accessible name while reads are served from the Visual cache.</summary>
+    internal const string CacheAccessibleName = "Infor Visual cache in use";
+
+    /// <summary>Pill accessible name while the cache cannot be read.</summary>
+    internal const string OfflineAccessibleName =
+        "Infor Visual is unreachable and the cache cannot be read";
 
     private readonly Interface_InforVisualCachedDataStatusProvider _statusProvider;
     private readonly IService_Dispatcher _dispatcher;
@@ -32,6 +61,33 @@ public partial class ViewModel_Shared_InforVisualCacheNotice : ObservableObject
 
     [ObservableProperty]
     public partial string NoticeMessage { get; private set; } = string.Empty;
+
+    /// <summary>Gets a value indicating whether reads go to the live Infor Visual database.</summary>
+    [ObservableProperty]
+    public partial bool IsVisualDatabaseLive { get; private set; }
+
+    /// <summary>Gets a value indicating whether reads are served from the Visual cache.</summary>
+    [ObservableProperty]
+    public partial bool IsVisualDatabaseCached { get; private set; }
+
+    /// <summary>Gets a value indicating whether the Infor Visual connection has not been checked yet.</summary>
+    [ObservableProperty]
+    public partial bool IsVisualDatabaseChecking { get; private set; } = true;
+
+    /// <summary>
+    /// Gets a value indicating whether Infor Visual is unreachable and the cached data cannot be read.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsVisualDatabaseOffline { get; private set; }
+
+    /// <summary>Gets the explanation the title-bar pill's tooltip shows.</summary>
+    [ObservableProperty]
+    public partial string VisualDatabaseDetail { get; private set; } = CheckingDetail;
+
+    /// <summary>Gets the screen-reader name for the title-bar pill.</summary>
+    [ObservableProperty]
+    public partial string VisualDatabaseAccessibleName { get; private set; } =
+        CheckingAccessibleName;
 
     /// <summary>Creates the notice view model.</summary>
     /// <param name="statusProvider">Publishes the reachability and freshness snapshot.</param>
@@ -71,6 +127,8 @@ public partial class ViewModel_Shared_InforVisualCacheNotice : ObservableObject
 
     private void Apply(Model_InforVisualCachedDataSnapshot snapshot)
     {
+        ApplyVisualDatabasePill(snapshot);
+
         if (!snapshot.IsCachedDataInUse || _appSettings.GetUseInforVisualMockData())
         {
             IsNoticeOpen = false;
@@ -82,6 +140,50 @@ public partial class ViewModel_Shared_InforVisualCacheNotice : ObservableObject
         NoticeTitle = UnreachableTitle;
         NoticeMessage = BuildMessage(snapshot);
         IsNoticeOpen = true;
+    }
+
+    private void ApplyVisualDatabasePill(Model_InforVisualCachedDataSnapshot snapshot)
+    {
+        // Entering Cached waits for the freshness read; when that read fails the mirror cannot be
+        // read either, which is the only "offline" evidence the reachability detector produces.
+        var isCacheUnreadable =
+            snapshot.Status == Model_InforVisualReadStatus.Cached && !snapshot.IsFreshnessAvailable;
+
+        IsVisualDatabaseLive = snapshot.Status == Model_InforVisualReadStatus.Live;
+        IsVisualDatabaseCached =
+            snapshot.Status == Model_InforVisualReadStatus.Cached && !isCacheUnreadable;
+        IsVisualDatabaseOffline = isCacheUnreadable;
+        IsVisualDatabaseChecking = snapshot.Status == Model_InforVisualReadStatus.Unknown;
+
+        (VisualDatabaseDetail, VisualDatabaseAccessibleName) = snapshot.Status switch
+        {
+            Model_InforVisualReadStatus.Live => (LiveDetail, LiveAccessibleName),
+            Model_InforVisualReadStatus.Cached when isCacheUnreadable
+                => (OfflineDetail, OfflineAccessibleName),
+            Model_InforVisualReadStatus.Cached => (BuildCacheDetail(snapshot), CacheAccessibleName),
+            _ => (CheckingDetail, CheckingAccessibleName),
+        };
+    }
+
+    internal static string BuildCacheDetail(Model_InforVisualCachedDataSnapshot snapshot)
+    {
+        const string prefix = "Infor Visual is unreachable; reads are served from the cache.";
+
+        if (snapshot.IsSeedContentOnly)
+        {
+            return $"{prefix} No mirror refresh has succeeded yet; showing baseline seed data.";
+        }
+
+        if (
+            snapshot.LastRefreshedUtc is { } refreshedUtc
+            && snapshot.CachedDataAge is { } age
+        )
+        {
+            var localTime = refreshedUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+            return $"{prefix} Last mirror refresh: {localTime} ({FormatAge(age)}).";
+        }
+
+        return $"{prefix} Mirror freshness is currently unavailable.";
     }
 
     internal static string BuildMessage(Model_InforVisualCachedDataSnapshot snapshot)

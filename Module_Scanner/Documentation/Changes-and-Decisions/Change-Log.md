@@ -2,17 +2,48 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-14
+- Last Updated: 2026-12-21
 - Quick TOC:
-  - Line 17-19: ## 2026-12-11 - Scanner history filters by the shared date flyout
-  - Line 21-29: ## 2026-12-11 - Select All / Select None ticks the boxes in the location-range picker
-  - Line 31-35: ## 2026-12-01 - Private field naming
-  - Line 37-41: ## 2026-12-01 - Part-number padding read through one shared parser
-  - Line 43-55: ## 2026-12-01 - Convention remediation (specs 008, 012, 014, 015, 016)
+  - Line 22-34: ## 2026-12-21 - Scanner workbench and settings use layered cards and grouped controls
+  - Line 35-47: ## 2026-12-21 - The History page and its tab are removed
+  - Line 48-55: ## 2026-12-14 - The stock-location picker accepts math quantities
+  - Line 56-64: ## 2026-12-14 - The focused editor row is highlighted
+  - Line 65-74: ## 2026-12-14 - Scanner service listeners detach when the page unloads
+  - Line 75-78: ## 2026-12-11 - Scanner history filters by the shared date flyout
+  - Line 79-88: ## 2026-12-11 - Select All / Select None ticks the boxes in the location-range picker
+  - Line 89-94: ## 2026-12-01 - Private field naming
+  - Line 95-100: ## 2026-12-01 - Part-number padding read through one shared parser
+  - Line 101-114: ## 2026-12-01 - Convention remediation (specs 008, 012, 014, 015, 016)
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-21 - Scanner workbench and settings use layered cards and grouped controls
+
+- **The scanner pages follow the Fluent surface hierarchy.** The module host sets a base surface
+  behind a compact segmented toolbar; the workbench entry row, table card with its own header strip
+  and empty state, footer action card, Settings master/detail cards, default-profile indicator,
+  grouped profile fields and primary Save action all use theme-aware card resources.
+- **The shared lookup control has a trailing glyph slot and tighter label spacing.** Location mode
+  shows the pin glyph; the scanner view binds the glyph to the lookup mode. Files:
+  `Views/View_Scanner_Main.xaml`, `Views/View_Scanner_Workbench.xaml`,
+  `Views/View_Scanner_Settings.xaml`, `ViewModels/ViewModel_Scanner_Workbench.cs`,
+  `Module_Shared/Views/Controls/Control_Shared_TypedLookupTextBox.xaml`,
+  `Module_Shared/Views/Controls/Control_Shared_TypedLookupTextBox.xaml.cs`.
+
+## 2026-12-21 - The History page and its tab are removed
+
+- **Scanner now shows only Workbench and Settings.** The History tab, its host, page, view model,
+  navigation entry and DI registrations were removed. The History workflow service methods and
+  query models remain for callers that still query completed sessions.
+- Files: `Views/View_Scanner_Main.xaml`, `Views/View_Scanner_Main.xaml.cs`,
+  `ViewModels/ViewModel_Scanner_Main.cs`, `Contracts/IService_ScannerNavigation.cs`,
+  `Services/Service_ScannerNavigation.cs`, `Models/Enum_ScannerPage.cs`,
+  `ViewModels/ViewModel_Scanner_Workbench.cs`, `ViewModels/ViewModel_Scanner_Settings.cs`,
+  `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`.
+- Removed files: `Views/View_Scanner_History.xaml`, `Views/View_Scanner_History.xaml.cs`,
+  `ViewModels/ViewModel_Scanner_History.cs`.
 
 ## 2026-12-14 - The stock-location picker accepts math quantities
 

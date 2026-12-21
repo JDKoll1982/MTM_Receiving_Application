@@ -23,6 +23,7 @@
                 <ResourceDictionary Source="ms-appx:///Module_Core/Themes/ChartPalette.xaml" />
                 <ResourceDictionary Source="ms-appx:///Module_Core/Themes/LabelArtworkPalette.xaml" />
                 <ResourceDictionary Source="ms-appx:///Module_Core/Themes/HelpButton.xaml" />
+                <ResourceDictionary Source="ms-appx:///Module_Core/Themes/Tooltip.xaml" />
                 <!--  Other merged dictionaries here  -->
             </ResourceDictionary.MergedDictionaries>
             <ResourceDictionary.ThemeDictionaries>

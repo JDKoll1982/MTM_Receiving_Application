@@ -158,10 +158,10 @@ public static class Helper_WindowExtensions
             );
         }
 
-        // AppWindow.SetIcon can be ignored by the taskbar when it is applied before the window
-        // is shown/activated (e.g. windows created hidden during startup, like the main window).
-        // Re-apply the icon once on the first activation so every window shows the app icon on
-        // the taskbar, matching the splash screen.
+        // AppWindow.SetIcon can be overwritten while the window is first shown or while the
+        // custom title bar is applied (e.g. windows created hidden during startup, like the main
+        // window). Re-apply the icon once on the first activation and again after the activation
+        // turn completes so every window keeps the app icon on the taskbar, matching the splash.
         if (!s_iconReapplyHookRegistry.TryGetValue(window, out _))
         {
             s_iconReapplyHookRegistry.Add(window, new object());
@@ -184,6 +184,23 @@ public static class Helper_WindowExtensions
             return;
         }
 
+        window.Activated -= Window_Activated_ReapplySharedIcon;
+
+        ApplySharedWindowIcon(window);
+
+        if (
+            window.DispatcherQueue?.TryEnqueue(
+                Microsoft.UI.Dispatching.DispatcherQueuePriority.Low,
+                () => ApplySharedWindowIcon(window)
+            ) != true
+        )
+        {
+            ApplySharedWindowIcon(window);
+        }
+    }
+
+    private static void ApplySharedWindowIcon(Window window)
+    {
         try
         {
             var iconPath = ResolveSharedWindowIconPath();
@@ -196,10 +213,6 @@ public static class Helper_WindowExtensions
         {
             // Best-effort re-apply. The initial ApplySharedIcon call already logged any
             // configuration problems.
-        }
-        finally
-        {
-            window.Activated -= Window_Activated_ReapplySharedIcon;
         }
     }
 

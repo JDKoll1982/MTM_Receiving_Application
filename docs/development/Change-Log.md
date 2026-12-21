@@ -2,29 +2,57 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes to the application shell: `App`, `MainWindow`, and their partial files, plus developer-toolchain changes.
-- Last Updated: 2026-12-19
+- Last Updated: 2026-12-21
 - Quick TOC:
-  - Line 28-47: ## 2026-12-19 - 3,012 compiler warnings cleared at the source
-  - Line 49-59: ## 2026-12-13 - The Problems panel is part of the work
-  - Line 40-53: ## 2026-12-13 - A practice database switches the integration suite on
-  - Line 55-66: ## 2026-12-13 - Coverage counts the logic, not the screens
-  - Line 68-80: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
-  - Line 82-99: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
-  - Line 101-130: ## 2026-12-12 - New-code coverage clears the gate, module by module
-  - Line 132-145: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
-  - Line 147-169: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
-  - Line 171-188: ## 2026-12-10 - Developer toolchain audit
-  - Line 190-198: ## 2026-12-10 - The shell hands every print to one preview
-  - Line 200-212: ## 2026-12-01 - Private field naming
-  - Line 214-218: ## 2026-12-01 - File-scoped namespaces
-  - Line 220-224: ## 2026-12-01 - Test method names
-  - Line 226-232: ## 2026-12-01 - Type ramp
-  - Line 234-240: ## 2026-12-01 - Spacing scale
-  - Line 242-248: ## 2026-12-01 - Theme resources for colours
+  - Line 29-47: ## 2026-12-21 - Closing the window ends the process, and the title bar states the Infor Visual source
+  - Line 49-84: ## 2026-12-19 - 3,012 compiler warnings cleared at the source
+  - Line 86-94: ## 2026-12-18 - A finished SonarQube scan leaves no stale MSBuild targets warning
+  - Line 96-106: ## 2026-12-13 - The Problems panel is part of the work
+  - Line 108-121: ## 2026-12-13 - A practice database switches the integration suite on
+  - Line 123-134: ## 2026-12-13 - Coverage counts the logic, not the screens
+  - Line 136-148: ## 2026-12-13 - Module_Reconciliation coverage: settings, residual sentences, outcome text
+  - Line 150-167: ## 2026-12-13 - Module_Reporting coverage: preview cards, settings, report commands
+  - Line 169-198: ## 2026-12-12 - New-code coverage clears the gate, module by module
+  - Line 200-213: ## 2026-12-12 - SonarQube is the only analyzer, and its scope is the application
+  - Line 215-237: ## 2026-12-10 - CI, artifact hygiene, and analyzer signal
+  - Line 239-256: ## 2026-12-10 - Developer toolchain audit
+  - Line 258-266: ## 2026-12-10 - The shell hands every print to one preview
+  - Line 268-280: ## 2026-12-01 - Private field naming
+  - Line 282-286: ## 2026-12-01 - File-scoped namespaces
+  - Line 288-292: ## 2026-12-01 - Test method names
+  - Line 294-300: ## 2026-12-01 - Type ramp
+  - Line 302-308: ## 2026-12-01 - Spacing scale
+  - Line 310-316: ## 2026-12-01 - Theme resources for colours
 [DOC-META-END]
 -->
 
 # Change Log — Application Shell
+
+## 2026-12-21 - Closing the window ends the process, and the title bar states the Infor Visual source
+
+- **Shutdown cannot leave the process behind.** Session-end database logging is bounded to 2 seconds
+  inside the 8-second shutdown budget, so an unreachable MySQL server no longer consumes the whole
+  window before pool clearing and host stop run. `Application.Exit()` is requested on the XAML UI
+  dispatcher (a shutdown requested from a background caller is marshalled there), and a thread-pool
+  grace timer terminates the process directly when `Exit()` returns without ending the message loop.
+  A hard deadline is armed as soon as shutdown starts, so even a stuck UI thread cannot keep the
+  process alive. File: `App.xaml.cs`.
+- **The title bar states which Infor Visual source is answering.** A circular pill beside the search
+  box shows `V` for the Infor Visual database, `C` for the cache, `?` until the first probe settles
+  and `!` when the cache cannot be read; the shared custom tooltip carries the detail. Files:
+  `MainWindow.xaml`, `MainWindow.xaml.cs`, `Module_Shared/ViewModels/ViewModel_Shared_InforVisualCacheNotice.cs`,
+  `Module_Core/Themes/Tooltip.xaml`, `Module_Shared/Services/TooltipBehavior.cs`,
+  `Module_Shared/Services/Service_SharedTooltip.cs`.
+- **Saved-label group checkboxes toggle their card.** A part ID card checkbox is two-state and
+  clicking it selects every row in that card or clears them all; no partial dash is shown. Files:
+  `Module_Shared/Models/Printing/Model_PrintSavedLabelGroupViewModel.cs`,
+  `Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml`.
+- **Every window keeps the shared taskbar icon.** The main window applies the shared icon before
+  configuring its custom title bar, the window helper re-applies the icon after activation on a low
+  priority dispatcher callback, and the startup lifecycle re-applies it after the splash window
+  closes so the taskbar rebuilds the group icon instead of showing the generic default. Files:
+  `MainWindow.xaml.cs`, `Module_Core/Helpers/UI/Helper_WindowExtensions.cs`,
+  `Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs`.
 
 ## 2026-12-19 - 3,012 compiler warnings cleared at the source
 

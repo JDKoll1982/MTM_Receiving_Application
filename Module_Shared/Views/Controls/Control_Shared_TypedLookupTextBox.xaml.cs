@@ -125,6 +125,14 @@ public sealed partial class Control_Shared_TypedLookupTextBox : UserControl
             new PropertyMetadata(false)
         );
 
+    public static readonly DependencyProperty TrailingGlyphProperty =
+        DependencyProperty.Register(
+            nameof(TrailingGlyph),
+            typeof(string),
+            typeof(Control_Shared_TypedLookupTextBox),
+            new PropertyMetadata(string.Empty, OnTrailingGlyphChanged)
+        );
+
     private static readonly TimeSpan s_validationTimeout = TimeSpan.FromSeconds(20);
 
     private int _validationGate;
@@ -231,6 +239,12 @@ public sealed partial class Control_Shared_TypedLookupTextBox : UserControl
     {
         get => (bool)GetValue(IsValidationInProgressProperty);
         set => SetValue(IsValidationInProgressProperty, value);
+    }
+
+    public string TrailingGlyph
+    {
+        get => (string)GetValue(TrailingGlyphProperty);
+        set => SetValue(TrailingGlyphProperty, value);
     }
 
     /// <summary>
@@ -413,6 +427,23 @@ public sealed partial class Control_Shared_TypedLookupTextBox : UserControl
         {
             control.ApplyLookupDefaults();
         }
+    }
+
+    private static void OnTrailingGlyphChanged(
+        DependencyObject d,
+        DependencyPropertyChangedEventArgs e
+    )
+    {
+        if (d is not Control_Shared_TypedLookupTextBox control)
+        {
+            return;
+        }
+
+        var glyph = control.TrailingGlyph;
+        control.TrailingGlyphIcon.Glyph = string.IsNullOrWhiteSpace(glyph) ? string.Empty : glyph;
+        control.TrailingGlyphIcon.Visibility = string.IsNullOrWhiteSpace(glyph)
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 
     private void ApplyLookupDefaults()

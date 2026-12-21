@@ -11,6 +11,7 @@
 
     <Page.Resources>
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
+        <converters:Converter_IntToVisibility x:Key="IntToVisibilityConverter" />
         <converters:Converter_ValidationStatusToBrush x:Key="ValidationStatusToBrushConverter" />
         <Style x:Key="ScannerSectionHeaderStyle" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -30,7 +31,7 @@
         </Style>
     </Page.Resources>
 
-    <Grid x:Name="WorkbenchRootGrid">
+    <Grid x:Name="WorkbenchRootGrid" RowSpacing="{StaticResource SpacingDefault}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -41,8 +42,8 @@
         <InfoBar
             x:Name="HeaderErrorBar"
             Grid.Row="0"
-            Margin="16,8,16,0"
             AutomationProperties.AutomationId="ScannerHeaderErrorBar"
+            CornerRadius="8"
             IsClosable="False"
             IsOpen="{x:Bind ViewModel.IsHeaderErrorVisible, Mode=OneWay}"
             Message="{x:Bind ViewModel.HeaderErrorText, Mode=OneWay}"
@@ -50,9 +51,8 @@
 
         <Grid
             Grid.Row="1"
-            Padding="{StaticResource PaddingSection}"
-            ColumnSpacing="{StaticResource SpacingRoomy}"
-            RowSpacing="{StaticResource SpacingRoomy}">
+            ColumnSpacing="{StaticResource SpacingDefault}"
+            RowSpacing="{StaticResource SpacingDefault}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
@@ -70,6 +70,7 @@
                     x:Name="LocationRangeToggle"
                     Grid.Column="0"
                     MinWidth="0"
+                    Margin="0,0,0,4"
                     VerticalAlignment="Bottom"
                     AutomationProperties.AutomationId="ScannerLocationRangeToggle"
                     OffContent="Single location"
@@ -87,13 +88,14 @@
                     IsEnabled="{x:Bind ViewModel.IsPartEditable, Mode=OneWay}"
                     LookupType="{x:Bind ViewModel.LookupType, Mode=OneWay}"
                     PlaceholderText="{x:Bind ViewModel.LookupPlaceholderText, Mode=OneWay}"
+                    TrailingGlyph="{x:Bind ViewModel.LookupTrailingGlyph, Mode=OneWay}"
                     ValidationCompleted="PartIdLookupControl_ValidationCompleted"
                     Visibility="{x:Bind ViewModel.IsSingleLocationLookupVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
                 <!-- Start/Stop range replaces the single lookup while the range toggle is on -->
                 <Grid
                     Grid.Column="1"
-                    ColumnSpacing="{StaticResource SpacingSnug}"
+                    ColumnSpacing="{StaticResource SpacingDefault}"
                     Visibility="{x:Bind ViewModel.IsLocationRangeInputVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -133,168 +135,223 @@
             </Grid>
 
             <!-- Current list -->
-            <Grid Grid.Row="1" RowSpacing="{StaticResource SpacingHairline}">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-                <!-- Right padding matches the row items' right inset so header columns stay\n                     aligned with the row content. -->
-                <Grid Padding="0,0,16,0" ColumnSpacing="{StaticResource SpacingDefault}">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="0.5*" />
-                        <ColumnDefinition Width="1.6*" />
-                        <ColumnDefinition Width="1.1*" />
-                        <ColumnDefinition Width="1.1*" />
-                        <ColumnDefinition Width="0.8*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="#" />
-                    <TextBlock Grid.Column="1" Text="Part" />
-                    <TextBlock Grid.Column="2" Text="From" />
-                    <TextBlock Grid.Column="3" Text="To" />
-                    <TextBlock Grid.Column="4" Text="Qty" />
-                    <TextBlock Grid.Column="5" Text="Status" VerticalAlignment="Center" />
-                    <!--  Spacer keeps the star columns aligned with the row's add-lines button  -->
-                    <Border Grid.Column="6" Width="30" />
+            <Border
+                Grid.Row="1"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!--  Column headers sit in their own strip so the grid reads as a table.  -->
+                    <Border
+                        Grid.Row="0"
+                        Padding="12,8,16,8"
+                        Background="{ThemeResource LayerFillColorAltBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="0,0,0,1"
+                        CornerRadius="8,8,0,0">
+                        <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="0.5*" />
+                                <ColumnDefinition Width="1.6*" />
+                                <ColumnDefinition Width="1.1*" />
+                                <ColumnDefinition Width="1.1*" />
+                                <ColumnDefinition Width="0.8*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock
+                                Grid.Column="0"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="#" />
+                            <TextBlock
+                                Grid.Column="1"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Part" />
+                            <TextBlock
+                                Grid.Column="2"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="From" />
+                            <TextBlock
+                                Grid.Column="3"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="To" />
+                            <TextBlock
+                                Grid.Column="4"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Qty" />
+                            <TextBlock
+                                Grid.Column="5"
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Status" />
+                            <!--  Spacer keeps the star columns aligned with the row's add-lines button  -->
+                            <Border Grid.Column="6" Width="30" />
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1">
+                        <ListView
+                            x:Name="SessionItemsListView"
+                            VerticalAlignment="Stretch"
+                            AutomationProperties.AutomationId="ScannerSessionList"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            ItemsSource="{x:Bind ViewModel.SessionItems, Mode=OneWay}"
+                            SelectedItem="{x:Bind ViewModel.SelectedSessionItem, Mode=TwoWay}">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Model_ScannerBatchItem">
+                                    <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="0.5*" />
+                                            <ColumnDefinition Width="1.6*" />
+                                            <ColumnDefinition Width="1.1*" />
+                                            <ColumnDefinition Width="1.1*" />
+                                            <ColumnDefinition Width="0.8*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{x:Bind SequenceNumber}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{x:Bind PayloadPartId}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{x:Bind PayloadFromLocation}" VerticalAlignment="Center" />
+                                        <TextBox
+                                            Grid.Column="3"
+                                            MinWidth="0"
+                                            Tag="ToCell"
+                                            AutomationProperties.AutomationId="ScannerRowToBox"
+                                            PlaceholderText="To"
+                                            Text="{x:Bind PayloadToLocation, Mode=TwoWay}"
+                                            GotFocus="SessionItemCell_GotFocus"
+                                            LostFocus="SessionItemToTextBox_LostFocus"
+                                            KeyDown="SessionItemTextBox_KeyDown"
+                                            VerticalAlignment="Center" />
+                                        <sharedControls:Control_Shared_MathQuantityTextBox
+                                            Grid.Column="4"
+                                            Tag="QtyCell"
+                                            VerticalAlignment="Center"
+                                            GotFocus="SessionItemCell_GotFocus"
+                                            InputAutomationId="ScannerRowQtyBox"
+                                            LostFocus="SessionItemCell_LostFocus"
+                                            NavigationRequested="SessionItemQtyBox_NavigationRequested"
+                                            PlaceholderText="Qty"
+                                            Text="{x:Bind PayloadQuantity, Mode=TwoWay}"
+                                            ValueCommitted="SessionItemQtyBox_ValueCommitted" />
+
+                                        <!--  Status - colored icon opens the explainer modal. OneWay so the
+                                              icon re-checks itself after the To / Qty validation runs.  -->
+                                        <Button
+                                            Grid.Column="5"
+                                            Width="30"
+                                            Height="30"
+                                            Padding="0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="ScannerRowStatusButton"
+                                            Click="StatusIconButton_Click"
+                                            Tag="{x:Bind}"
+                                            ToolTipService.ToolTip="{x:Bind StatusText, Mode=OneWay}">
+                                            <FontIcon
+                                                FontSize="{StaticResource FontSizeBodyLarge}"
+                                                Foreground="{x:Bind StatusIsValid, Mode=OneWay, Converter={StaticResource ValidationStatusToBrushConverter}}"
+                                                Glyph="&#xE946;" />
+                                        </Button>
+
+                                        <!--  Add-lines button. A plain button (not a split button) so the
+                                              30px action column cannot overflow the row.  -->
+                                        <Button
+                                            Grid.Column="6"
+                                            Width="30"
+                                            Height="30"
+                                            Padding="0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.AutomationId="ScannerRowAddLinesButton"
+                                            Tag="{x:Bind}"
+                                            ToolTipService.ToolTip="Add lines of this part">
+                                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
+                                            <Button.Flyout>
+                                                <Flyout>
+                                                    <StackPanel MinWidth="220" Padding="8" Spacing="{StaticResource SpacingDefault}">
+                                                        <TextBlock
+                                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                            Text="Add additional lines" />
+                                                        <NumberBox
+                                                            Minimum="1"
+                                                            Maximum="100"
+                                                            SmallChange="1"
+                                                            SpinButtonPlacementMode="Compact"
+                                                            Header="How many additional lines?"
+                                                            Value="1" />
+                                                        <Button
+                                                            HorizontalAlignment="Stretch"
+                                                            Click="AddLinesConfirmButton_Click"
+                                                            Content="Add Lines"
+                                                            Style="{StaticResource ScannerPrimaryActionButtonStyle}" />
+                                                    </StackPanel>
+                                                </Flyout>
+                                            </Button.Flyout>
+                                        </Button>
+
+                                        <!--  Focus highlight: shown while the To or Qty textbox in this row has focus.  -->
+                                        <Border
+                                            Grid.ColumnSpan="7"
+                                            Background="{ThemeResource AccentFillColorTertiaryBrush}"
+                                            BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            IsHitTestVisible="False"
+                                            Opacity="0.3"
+                                            Visibility="{x:Bind IsRowFocused, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <!--  Left/right insets match the header strip so columns line up.  -->
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="12,4,16,4" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                        </ListView>
+
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            IsHitTestVisible="False"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="No parts scanned yet"
+                            Visibility="{x:Bind ViewModel.SessionItems.Count, Mode=OneWay, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter=Inverse}" />
+                    </Grid>
                 </Grid>
-                <ListView
-                    x:Name="SessionItemsListView"
-                    Grid.Row="1"
-                    VerticalAlignment="Stretch"
-                    AutomationProperties.AutomationId="ScannerSessionList"
-                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                    ScrollViewer.VerticalScrollBarVisibility="Auto"
-                    ItemsSource="{x:Bind ViewModel.SessionItems, Mode=OneWay}"
-                    SelectedItem="{x:Bind ViewModel.SelectedSessionItem, Mode=TwoWay}">
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="models:Model_ScannerBatchItem">
-                            <Grid ColumnSpacing="{StaticResource SpacingDefault}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="0.5*" />
-                                    <ColumnDefinition Width="1.6*" />
-                                    <ColumnDefinition Width="1.1*" />
-                                    <ColumnDefinition Width="1.1*" />
-                                    <ColumnDefinition Width="0.8*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{x:Bind SequenceNumber}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="1" Text="{x:Bind PayloadPartId}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="2" Text="{x:Bind PayloadFromLocation}" VerticalAlignment="Center" />
-                                <TextBox
-                                    Grid.Column="3"
-                                    MinWidth="0"
-                                    Tag="ToCell"
-                                    AutomationProperties.AutomationId="ScannerRowToBox"
-                                    PlaceholderText="To"
-                                    Text="{x:Bind PayloadToLocation, Mode=TwoWay}"
-                                    GotFocus="SessionItemCell_GotFocus"
-                                    LostFocus="SessionItemToTextBox_LostFocus"
-                                    KeyDown="SessionItemTextBox_KeyDown"
-                                    VerticalAlignment="Center" />
-                                <sharedControls:Control_Shared_MathQuantityTextBox
-                                    Grid.Column="4"
-                                    Tag="QtyCell"
-                                    VerticalAlignment="Center"
-                                    GotFocus="SessionItemCell_GotFocus"
-                                    InputAutomationId="ScannerRowQtyBox"
-                                    LostFocus="SessionItemCell_LostFocus"
-                                    NavigationRequested="SessionItemQtyBox_NavigationRequested"
-                                    PlaceholderText="Qty"
-                                    Text="{x:Bind PayloadQuantity, Mode=TwoWay}"
-                                    ValueCommitted="SessionItemQtyBox_ValueCommitted" />
-
-                                <!--  Status - colored icon opens the explainer modal. OneWay so the
-                                      icon re-checks itself after the To / Qty validation runs.  -->
-                                <Button
-                                    Grid.Column="5"
-                                    Width="30"
-                                    Height="30"
-                                    Padding="0"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    AutomationProperties.AutomationId="ScannerRowStatusButton"
-                                    Click="StatusIconButton_Click"
-                                    Tag="{x:Bind}"
-                                    ToolTipService.ToolTip="{x:Bind StatusText, Mode=OneWay}">
-                                    <FontIcon
-                                        FontSize="{StaticResource FontSizeBodyLarge}"
-                                        Foreground="{x:Bind StatusIsValid, Mode=OneWay, Converter={StaticResource ValidationStatusToBrushConverter}}"
-                                        Glyph="&#xE946;" />
-                                </Button>
-
-                                <!--  Add-lines button. A plain button (not a split button) so the
-                                      30px action column cannot overflow the row.  -->
-                                <Button
-                                    Grid.Column="6"
-                                    Width="30"
-                                    Height="30"
-                                    Padding="0"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    AutomationProperties.AutomationId="ScannerRowAddLinesButton"
-                                    Tag="{x:Bind}"
-                                    ToolTipService.ToolTip="Add lines of this part">
-                                    <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
-                                    <Button.Flyout>
-                                        <Flyout>
-                                            <StackPanel MinWidth="220" Padding="8" Spacing="{StaticResource SpacingDefault}">
-                                                <TextBlock
-                                                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                                                    Text="Add additional lines" />
-                                                <NumberBox
-                                                    Minimum="1"
-                                                    Maximum="100"
-                                                    SmallChange="1"
-                                                    SpinButtonPlacementMode="Compact"
-                                                    Header="How many additional lines?"
-                                                    Value="1" />
-                                                <Button
-                                                    HorizontalAlignment="Stretch"
-                                                    Click="AddLinesConfirmButton_Click"
-                                                    Content="Add Lines"
-                                                    Style="{StaticResource ScannerPrimaryActionButtonStyle}" />
-                                            </StackPanel>
-                                        </Flyout>
-                                    </Button.Flyout>
-                                </Button>
-
-                                <!--  Focus highlight: shown while the To or Qty textbox in this row has focus.  -->
-                                <Border
-                                    Grid.ColumnSpan="7"
-                                    Background="{ThemeResource AccentFillColorTertiaryBrush}"
-                                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="6"
-                                    IsHitTestVisible="False"
-                                    Opacity="0.3"
-                                    Visibility="{x:Bind IsRowFocused, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                            </Grid>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <!-- Stretch + right padding so row columns line up with the header
-                                 grid (ListViewItem defaults to left-aligned content) and the last
-                                 column clears the ListView's right-edge scrollbar gutter. -->
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Padding" Value="0,2,14,2" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
-                </ListView>
-            </Grid>
+            </Border>
         </Grid>
 
         <!-- Footer action bar (ribbon card) -->
         <Border
             Grid.Row="2"
-            Margin="16,0,16,12"
             Padding="12,8"
-            Background="{ThemeResource LayerFillColorDefaultBrush}"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
-            CornerRadius="6">
+            CornerRadius="8">
             <Grid>
                 <Grid ColumnSpacing="{StaticResource SpacingSnug}">
                     <Grid.ColumnDefinitions>
@@ -348,6 +405,7 @@
                             VerticalAlignment="Center"
                             AutomationProperties.AutomationId="ScannerInventoryWindowClosedNotice"
                             Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
                             Text="{x:Bind ViewModel.InventoryWindowClosedMessage}"
                             TextWrapping="Wrap"
                             Visibility="{x:Bind ViewModel.IsInventoryWindowClosed, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />

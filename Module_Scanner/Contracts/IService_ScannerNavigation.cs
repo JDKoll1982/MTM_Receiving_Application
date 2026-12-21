@@ -19,11 +19,6 @@ public interface IService_ScannerNavigation : INotifyPropertyChanged
     void ShowWorkbench();
 
     /// <summary>
-    /// Shows the history page.
-    /// </summary>
-    void ShowHistory();
-
-    /// <summary>
     /// Shows the settings page.
     /// </summary>
     void ShowSettings();
