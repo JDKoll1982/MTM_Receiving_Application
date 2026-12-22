@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Dunnage.Enums;
@@ -13,6 +14,7 @@ public interface IService_DunnageWorkflow
     public int NumberOfLoads { get; set; }
     public bool IsNavigationLocked { get; }
     public Model_SaveResult? LastSaveResult { get; }
+    public IReadOnlyList<Model_DunnageLoad> LastSavedLoads { get; }
 
     public event EventHandler StepChanged;
     public event EventHandler<string> StatusMessageRaised;

@@ -780,8 +780,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         OpenLabelAsync(s_miniDunnageLabelSource, "Mini Dunnage Label");
 
     /// <summary>
-    /// Prints the operator's queued dunnage loads on the application's own tag through the one preview. The
-    /// load rows are already written, so the tag and the record describe the same loads.
+    /// Prints only the dunnage loads written by the save that just completed on the application's own
+    /// tag through the one preview, so older rows in the label queue are never included.
     /// </summary>
     /// <param name="mini">True for the miniature tag, false for the full one.</param>
     private async Task PrintDunnageLabelsAsync(bool mini)
@@ -804,6 +804,20 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
 
         try
         {
+            var savedLoadUuids = (_workflowService.LastSavedLoads ?? (Model_DunnageLoad[])[])
+                .Where(load => load.LoadUuid != Guid.Empty)
+                .Select(load => load.LoadUuid)
+                .ToHashSet();
+
+            if (savedLoadUuids.Count == 0)
+            {
+                ShowStatus(
+                    "There are no labels from the completed save to print.",
+                    InfoBarSeverity.Warning
+                );
+                return;
+            }
+
             var rowsResult = await _dunnageService.GetActiveLabelDataAsync();
 
             if (!rowsResult.IsSuccess)
@@ -813,13 +827,13 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
             }
 
             var loads = (rowsResult.Data ?? new List<Model_DunnageLoad>())
-                .Where(load => (load.EmployeeNumber ?? 0) == operatorEmployeeNumber)
+                .Where(load => savedLoadUuids.Contains(load.LoadUuid))
                 .ToList();
 
             if (loads.Count == 0)
             {
                 ShowStatus(
-                    "There are no queued dunnage labels for the signed-in operator to print.",
+                    "There are no labels from the completed save to print.",
                     InfoBarSeverity.Warning
                 );
                 return;

@@ -341,7 +341,13 @@ public sealed class Service_DunnageWorkflowTests
             .Setup(service => service.SaveLoadsAsync(It.IsAny<List<Model_DunnageLoad>>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
         var service = CreateService(dunnageService: dunnageService.Object);
-        service.CurrentSession.Loads.Add(new Model_DunnageLoad { PartId = "TEST-A", Quantity = 1 });
+        var savedLoad = new Model_DunnageLoad
+        {
+            LoadUuid = Guid.NewGuid(),
+            PartId = "TEST-A",
+            Quantity = 1,
+        };
+        service.CurrentSession.Loads.Add(savedLoad);
 
         var result = await service.SaveSessionAsync();
 
@@ -350,6 +356,57 @@ public sealed class Service_DunnageWorkflowTests
         service.LastSaveResult!.DatabaseSuccess.Should().BeTrue();
         service.LastSaveResult.LabelQueueSuccess.Should().BeTrue();
         service.LastSaveResult.LoadsSaved.Should().Be(1);
+        service.LastSavedLoads.Should().ContainSingle().Which.Should().BeSameAs(savedLoad);
+    }
+
+    [Fact]
+    public async Task SaveSessionAsync_ShouldClearLastSavedLoads_WhenTheSelectedPartNeedsNoLabel()
+    {
+        var dunnageService = new Mock<IService_MySQL_Dunnage>();
+        dunnageService
+            .Setup(service => service.SaveLoadsAsync(It.IsAny<List<Model_DunnageLoad>>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+        var service = CreateService(dunnageService: dunnageService.Object);
+        service.CurrentSession.SelectedPart = new Model_DunnagePart
+        {
+            PartId = "TEST-NO-LABEL",
+            RequiresLabel = false,
+        };
+        service.CurrentSession.Loads.Add(
+            new Model_DunnageLoad
+            {
+                LoadUuid = Guid.NewGuid(),
+                PartId = "TEST-NO-LABEL",
+                Quantity = 1,
+            }
+        );
+
+        await service.SaveSessionAsync();
+
+        service.LastSavedLoads.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task ClearSession_ShouldClearLastSavedLoads_WhenTheSessionEnds()
+    {
+        var dunnageService = new Mock<IService_MySQL_Dunnage>();
+        dunnageService
+            .Setup(service => service.SaveLoadsAsync(It.IsAny<List<Model_DunnageLoad>>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+        var service = CreateService(dunnageService: dunnageService.Object);
+        service.CurrentSession.Loads.Add(
+            new Model_DunnageLoad
+            {
+                LoadUuid = Guid.NewGuid(),
+                PartId = "TEST-A",
+                Quantity = 1,
+            }
+        );
+        await service.SaveSessionAsync();
+
+        service.ClearSession();
+
+        service.LastSavedLoads.Should().BeEmpty();
     }
 
     private static Service_DunnageWorkflow CreateService(

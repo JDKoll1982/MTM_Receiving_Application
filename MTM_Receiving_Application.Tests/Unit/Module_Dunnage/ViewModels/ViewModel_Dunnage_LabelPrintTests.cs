@@ -24,7 +24,7 @@ public sealed class ViewModel_Dunnage_LabelPrintTests
     private const int s_operatorEmployeeNumber = 4321;
 
     [Fact]
-    public async Task OpenDunnageLabelCommand_ShouldPreviewTheFullTag_WhenTheOperatorHasQueuedLoads()
+    public async Task OpenDunnageLabelCommand_ShouldPreviewTheFullTag_WhenTheOperatorHasSavedLoads()
     {
         IReadOnlyList<Model_DunnageLabelContent>? printed = null;
         var labelPrinting = new Mock<IService_LabelPrinting>();
@@ -54,6 +54,75 @@ public sealed class ViewModel_Dunnage_LabelPrintTests
     }
 
     [Fact]
+    public async Task OpenDunnageLabelCommand_ShouldPrintOnlyTheJustSavedLoads_WhenTheQueueAlsoHasOlderLoads()
+    {
+        IReadOnlyList<Model_DunnageLabelContent>? printed = null;
+        var saved = Load("TEST-JUST-SAVED");
+        var older = Load("TEST-OLDER");
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        labelPrinting
+            .Setup(service =>
+                service.PreviewDunnageLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_DunnageLabelContent>>(),
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .Returns(
+                (IReadOnlyList<Model_DunnageLabelContent> tags, IntPtr _, CancellationToken _) =>
+                {
+                    printed = tags;
+                    return Task.FromResult(SentJob(tags.Count));
+                }
+            );
+
+        var viewModel = CreateViewModel(
+            labelPrinting: labelPrinting,
+            savedLoads: (Model_DunnageLoad[])[saved],
+            activeLabelData: (Model_DunnageLoad[])[older, saved]
+        );
+
+        await viewModel.OpenDunnageLabelCommand.ExecuteAsync(null);
+
+        printed.Should().NotBeNull();
+        printed!.Should().ContainSingle();
+        printed[0].PoNumber.Should().Be("TEST-JUST-SAVED");
+    }
+
+    [Fact]
+    public async Task OpenDunnageLabelCommand_ShouldNotPreviewAnyLabels_WhenTheCompletedSaveHasNoSavedLoads()
+    {
+        var previewCalled = false;
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        labelPrinting
+            .Setup(service =>
+                service.PreviewDunnageLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_DunnageLabelContent>>(),
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .Callback(
+                (
+                    IReadOnlyList<Model_DunnageLabelContent> _,
+                    IntPtr _,
+                    CancellationToken _
+                ) => previewCalled = true
+            )
+            .ReturnsAsync(SentJob(0));
+
+        var viewModel = CreateViewModel(
+            labelPrinting: labelPrinting,
+            savedLoads: (Model_DunnageLoad[])[]
+        );
+
+        await viewModel.OpenDunnageLabelCommand.ExecuteAsync(null);
+
+        previewCalled.Should().BeFalse();
+        viewModel.StatusMessage.Should().Contain("completed save");
+    }
+
+    [Fact]
     public async Task OpenDunnageLabelCommand_ShouldNotResolveTheLabelViewExecutable_WhenItPrintsNatively()
     {
         var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
@@ -74,7 +143,7 @@ public sealed class ViewModel_Dunnage_LabelPrintTests
     }
 
     [Fact]
-    public async Task OpenMiniDunnageLabelCommand_ShouldPreviewTheMiniatureTag_WhenTheOperatorHasQueuedLoads()
+    public async Task OpenMiniDunnageLabelCommand_ShouldPreviewTheMiniatureTag_WhenTheOperatorHasSavedLoads()
     {
         var miniatureCalled = false;
         var labelPrinting = new Mock<IService_LabelPrinting>();
@@ -99,6 +168,42 @@ public sealed class ViewModel_Dunnage_LabelPrintTests
         await viewModel.OpenMiniDunnageLabelCommand.ExecuteAsync(null);
 
         miniatureCalled.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task OpenMiniDunnageLabelCommand_ShouldPrintOnlyTheJustSavedLoads_WhenTheQueueAlsoHasOlderLoads()
+    {
+        IReadOnlyList<Model_DunnageLabelContent>? printed = null;
+        var saved = Load("TEST-JUST-SAVED");
+        var older = Load("TEST-OLDER");
+        var labelPrinting = new Mock<IService_LabelPrinting>();
+        labelPrinting
+            .Setup(service =>
+                service.PreviewDunnageMiniLabelsAsync(
+                    It.IsAny<IReadOnlyList<Model_DunnageLabelContent>>(),
+                    It.IsAny<IntPtr>(),
+                    It.IsAny<CancellationToken>()
+                )
+            )
+            .Returns(
+                (IReadOnlyList<Model_DunnageLabelContent> tags, IntPtr _, CancellationToken _) =>
+                {
+                    printed = tags;
+                    return Task.FromResult(SentJob(tags.Count));
+                }
+            );
+
+        var viewModel = CreateViewModel(
+            labelPrinting: labelPrinting,
+            savedLoads: (Model_DunnageLoad[])[saved],
+            activeLabelData: (Model_DunnageLoad[])[older, saved]
+        );
+
+        await viewModel.OpenMiniDunnageLabelCommand.ExecuteAsync(null);
+
+        printed.Should().NotBeNull();
+        printed!.Should().ContainSingle();
+        printed[0].PoNumber.Should().Be("TEST-JUST-SAVED");
     }
 
     [Fact]
@@ -145,11 +250,17 @@ public sealed class ViewModel_Dunnage_LabelPrintTests
     private static ViewModel_Dunnage_WorkFlowViewModel CreateViewModel(
         Mock<IService_LabelViewLauncher>? labelViewLauncher = null,
         Mock<IService_LabelPrinting>? labelPrinting = null,
-        bool withLabelPrinting = true
+        bool withLabelPrinting = true,
+        IReadOnlyList<Model_DunnageLoad>? savedLoads = null,
+        IReadOnlyList<Model_DunnageLoad>? activeLabelData = null
     )
     {
+        var saved = savedLoads ?? (Model_DunnageLoad[])[Load("TEST-SAVED")];
+        var active = activeLabelData ?? saved;
+
         var workflow = new Mock<IService_DunnageWorkflow>();
         workflow.SetupGet(service => service.CurrentSession).Returns(new Model_DunnageSession());
+        workflow.SetupGet(service => service.LastSavedLoads).Returns(saved);
         workflow.Setup(service => service.HasActiveLabelDataAsync()).ReturnsAsync(false);
         workflow.Setup(service => service.HasUnsavedData()).Returns(false);
 
@@ -157,9 +268,7 @@ public sealed class ViewModel_Dunnage_LabelPrintTests
         dunnageService
             .Setup(service => service.GetActiveLabelDataAsync())
             .ReturnsAsync(
-                Model_Dao_Result_Factory.Success<List<Model_DunnageLoad>>(
-                    [Load("TEST-QUEUED")]
-                )
+                Model_Dao_Result_Factory.Success<List<Model_DunnageLoad>>(active.ToList())
             );
 
         var sessionManager = new Mock<IService_UserSessionManager>();

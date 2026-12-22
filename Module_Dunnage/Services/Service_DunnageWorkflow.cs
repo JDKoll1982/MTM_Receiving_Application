@@ -35,6 +35,7 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
     public Enum_DunnageWorkflowStep CurrentStep { get; private set; }
     public Model_DunnageSession CurrentSession { get; private set; } = new();
     public Model_SaveResult? LastSaveResult { get; private set; }
+    public IReadOnlyList<Model_DunnageLoad> LastSavedLoads { get; private set; } = (Model_DunnageLoad[])[];
     public bool IsNavigationLocked { get; private set; }
 
     public int NumberOfLoads
@@ -306,6 +307,8 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
 
     public async Task<Model_SaveResult> SaveToDatabaseOnlyAsync()
     {
+        LastSavedLoads = (Model_DunnageLoad[])[];
+
         try
         {
             if (CurrentSession.Loads.Count == 0)
@@ -331,6 +334,11 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
             var errorMessage = dbResult.IsSuccess
                 ? string.Empty
                 : dbResult.ErrorMessage ?? "Failed to save loads.";
+
+            if (dbResult.IsSuccess && CurrentSession.SelectedPart?.NeedsNoLabel != true)
+            {
+                LastSavedLoads = loads.ToArray();
+            }
 
             LastSaveResult = new Model_SaveResult
             {
@@ -379,6 +387,7 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
         _currentEntryLoads.Clear();
         CurrentSession = new Model_DunnageSession();
         LastSaveResult = null;
+        LastSavedLoads = (Model_DunnageLoad[])[];
         NumberOfLoads = 1;
         SetNavigationLock(false);
         _viewModelRegistry.ClearAllInputs();
