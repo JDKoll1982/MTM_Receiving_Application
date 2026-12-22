@@ -3,8 +3,8 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:behaviors="using:MTM_Receiving_Application.Module_Core.Behaviors"
-    xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
+    xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:MTM_Receiving_Application.Module_Receiving.Models"
@@ -23,31 +23,28 @@
                 <VisualState x:Name="ReceivingDefaultState" />
                 <VisualState x:Name="ReceivingCompactState">
                     <VisualState.Setters>
-                        <Setter Target="HeatLotRootGrid.Padding" Value="10" />
                         <Setter Target="HeatLotContentGrid.RowSpacing" Value="12" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="ReceivingWideState">
                     <VisualState.Setters>
-                        <Setter Target="HeatLotRootGrid.Padding" Value="20" />
                         <Setter Target="HeatLotContentGrid.RowSpacing" Value="20" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <!--  Replaced layout-breaking StackPanel with a functional Grid  -->
         <Grid
             x:Name="HeatLotContentGrid"
             RowSpacing="16">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
-                <!--  Header Card Section  -->
+                <!--  Top card: metadata strip and controls  -->
                 <RowDefinition Height="*" />
-                <!--  ScrollViewer consumes remaining space  -->
+                <!--  Load Quantities card consumes remaining space  -->
             </Grid.RowDefinitions>
 
-            <!--  Header Card Section  -->
+            <!--  Top Card  -->
             <Border
                 Grid.Row="0"
                 Padding="16,12"
@@ -55,12 +52,7 @@
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="8">
-
-                <Grid ColumnSpacing="16" RowSpacing="4">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                <Grid RowSpacing="12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -68,10 +60,203 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
+                    <!--  Consolidated metadata strip: part, PO, description, status badge  -->
+                    <Grid
+                        Grid.Row="0"
+                        ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid
+                            Grid.Column="0"
+                            ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <FontIcon
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                FontSize="{StaticResource FontSizeBodyLarge}"
+                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                Glyph="&#xE7B8;" />
+
+                            <StackPanel
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="4">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="Part:" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.CurrentPartId, Mode=OneWay}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                Text="•" />
+
+                            <StackPanel
+                                Grid.Column="3"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                Visibility="{x:Bind ViewModel.HasPoNumber, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="PO:" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.CurrentPoNumber, Mode=OneWay}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Grid.Column="4"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                Text="•" />
+
+                            <TextBlock
+                                Grid.Column="5"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="{x:Bind ViewModel.CurrentPartDescription, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                        </Grid>
+
+                        <Border
+                            Grid.Column="1"
+                            Padding="12,4"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="Loads:" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.LoadCount, Mode=OneWay}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border
+                        Grid.Row="1"
+                        Height="1"
+                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                    <!--  Action strip: preset fillers stay left justified; auto-fill sits right justified  -->
+                    <Grid
+                        Grid.Row="2"
+                        ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid
+                            Grid.Column="0"
+                            HorizontalAlignment="Left"
+                            ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Preset Fillers:"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+
+                            <!--  Editable, so a name that is not in the list yet can be typed and then added  -->
+                            <ComboBox
+                                Grid.Column="1"
+                                Width="220"
+                                Height="32"
+                                VerticalAlignment="Center"
+                                IsEditable="True"
+                                IsTextSearchEnabled="False"
+                                ItemsSource="{x:Bind ViewModel.HeatLotPresetFillers, Mode=OneWay}"
+                                PlaceholderText="Preset or new name"
+                                Text="{x:Bind ViewModel.SelectedHeatLotPresetFiller, Mode=TwoWay}" />
+
+                            <Button
+                                Grid.Column="2"
+                                Height="32"
+                                Padding="12,0"
+                                VerticalAlignment="Center"
+                                Command="{x:Bind ViewModel.ApplyHeatLotPresetCommand}"
+                                Content="Apply"
+                                CornerRadius="6"
+                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ApplyHeatLotPreset'), Mode=OneWay}" />
+
+                            <Button
+                                Grid.Column="3"
+                                Width="40"
+                                Height="32"
+                                Padding="0"
+                                VerticalAlignment="Center"
+                                Command="{x:Bind ViewModel.AddHeatLotPresetCommand}"
+                                CornerRadius="6"
+                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.AddHeatLotPreset'), Mode=OneWay}">
+
+                                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
+
+                            </Button>
+                        </Grid>
+
+                        <Button
+                            Grid.Column="1"
+                            Height="36"
+                            Padding="16,0"
+                            VerticalAlignment="Center"
+                            Command="{x:Bind ViewModel.AutoFillCommand}"
+                            Content="{x:Bind ViewModel.HeatLotAutoFillText, Mode=OneWay}"
+                            CornerRadius="6"
+                            FontSize="{StaticResource FontSizeBody}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind ViewModel.HeatLotAutoFillTooltipText, Mode=OneWay}" />
+                    </Grid>
+
                     <!--  Receipt marking: hidden when no line on the receipt is marked  -->
                     <StackPanel
                         Grid.Row="3"
-                        Grid.ColumnSpan="2"
                         Orientation="Horizontal"
                         Spacing="8"
                         Visibility="{x:Bind ViewModel.HasReceiptLotMarkings, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -87,281 +272,167 @@
                             Text="{x:Bind ViewModel.ReceiptLotMarkingsText, Mode=OneWay}"
                             TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-
-                    <!--  Identity row: part, PO number, description  -->
-                    <Grid
-                        Grid.Row="0"
-                        Grid.ColumnSpan="2"
-                        ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <!--  Left: part number  -->
-                        <StackPanel
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            Orientation="Horizontal"
-                            Spacing="8">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                MaxLines="1"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="Part Number:"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                MaxLines="1"
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="{x:Bind ViewModel.CurrentPartId, Mode=OneWay}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap" />
-                        </StackPanel>
-
-                        <!--  Center: PO number, hidden when the workflow has none  -->
-                        <StackPanel
-                            Grid.Column="1"
-                            HorizontalAlignment="Center"
-                            Orientation="Horizontal"
-                            Spacing="8"
-                            Visibility="{x:Bind ViewModel.HasPoNumber, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                MaxLines="1"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="PO Number:"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                MaxLines="1"
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="{x:Bind ViewModel.CurrentPoNumber, Mode=OneWay}"
-                                TextTrimming="CharacterEllipsis"
-                                TextWrapping="NoWrap" />
-                        </StackPanel>
-
-                        <!--  Right: description  -->
-                        <TextBlock
-                            Grid.Column="2"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            MaxLines="1"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="{x:Bind ViewModel.CurrentPartDescription, Mode=OneWay}"
-                            TextAlignment="Right"
-                            TextTrimming="CharacterEllipsis"
-                            TextWrapping="NoWrap" />
-                    </Grid>
-
-                    <Border
-                        Grid.Row="1"
-                        Grid.ColumnSpan="2"
-                        Height="1"
-                        Margin="0,4"
-                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-
-                    <!--  Preset fillers stay left justified; auto-fill sits right justified  -->
-                    <Grid
-                        Grid.Row="2"
-                        Grid.Column="0"
-                        HorizontalAlignment="Left"
-                        ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock
-                            Grid.Column="0"
-                            VerticalAlignment="Center"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="Preset Fillers:"
-                            TextTrimming="CharacterEllipsis"
-                            TextWrapping="NoWrap" />
-
-                        <!--  Editable, so a name that is not in the list yet can be typed and then added  -->
-                        <ComboBox
-                            Grid.Column="1"
-                            Width="220"
-                            Height="32"
-                            VerticalAlignment="Center"
-                            IsEditable="True"
-                            IsTextSearchEnabled="False"
-                            ItemsSource="{x:Bind ViewModel.HeatLotPresetFillers, Mode=OneWay}"
-                            PlaceholderText="Preset or new name"
-                            Text="{x:Bind ViewModel.SelectedHeatLotPresetFiller, Mode=TwoWay}" />
-
-                        <Button
-                            Grid.Column="2"
-                            Height="32"
-                            Padding="12,0"
-                            VerticalAlignment="Center"
-                            Command="{x:Bind ViewModel.ApplyHeatLotPresetCommand}"
-                            Content="Apply"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ApplyHeatLotPreset'), Mode=OneWay}" />
-
-                        <Button
-                            Grid.Column="3"
-                            Width="40"
-                            Height="32"
-                            Padding="0"
-                            VerticalAlignment="Center"
-                            Command="{x:Bind ViewModel.AddHeatLotPresetCommand}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.AddHeatLotPreset'), Mode=OneWay}">
-
-                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
-
-                        </Button>
-                    </Grid>
-
-                    <Button
-                        Grid.Row="2"
-                        Grid.Column="1"
-                        Height="32"
-                        Margin="16,0,0,0"
-                        Padding="16,0"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Command="{x:Bind ViewModel.AutoFillCommand}"
-                        Content="{x:Bind ViewModel.HeatLotAutoFillText, Mode=OneWay}"
-                        CornerRadius="8"
-                        FontSize="{StaticResource FontSizeBody}"
-                        Style="{StaticResource AccentButtonStyle}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.HeatLotAutoFillTooltipText, Mode=OneWay}" />
                 </Grid>
             </Border>
 
-            <!--  Fully Dynamic ScrollViewer Layout Panel  -->
-            <ScrollViewer
+            <!--  Load Quantities Card  -->
+            <Border
                 Grid.Row="1"
-                VerticalAlignment="Stretch"
-                HorizontalScrollBarVisibility="Disabled"
-                HorizontalScrollMode="Disabled"
-                Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}"
-                VerticalScrollBarVisibility="Auto"
-                VerticalScrollMode="Enabled">
+                Padding="16"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+                <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                <ItemsControl
-                    x:Name="LoadsItemsControl"
-                    FlowDirection="LeftToRight"
-                    ItemsSource="{Binding ElementName=Root, Path=ViewModel.Loads}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <!--  FIXED: Added Orientation="Horizontal" to ensure rows hug content height  -->
-                            <controls:UniformGrid
-                                HorizontalAlignment="Stretch"
-                                VerticalAlignment="Top"
-                                Columns="2"
-                                Orientation="Horizontal" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
+                    <StackPanel
+                        Grid.Row="0"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <FontIcon
+                            VerticalAlignment="Center"
+                            FontSize="{StaticResource FontSizeBody}"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Glyph="&#xE8FD;" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="Load Quantities" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="{x:Bind ViewModel.HeatLotFieldHeaderText, Mode=OneWay}" />
+                    </StackPanel>
 
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="models:Model_ReceivingLoad">
-                            <Grid
-                                MinHeight="54"
-                                Margin="0,0,4,4"
-                                Padding="16,8"
-                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8">
-                                <Grid.ColumnDefinitions>
-                                    <!--  Load Number Identifier  -->
-                                    <ColumnDefinition Width="Auto" />
-                                    <!--  Heat or Lot Number Input  -->
-                                    <ColumnDefinition Width="*" />
-                                    <!--  DM # / Custom Vendor Variable Input  -->
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                    <!--  Fully Dynamic ScrollViewer Layout Panel  -->
+                    <ScrollViewer
+                        Grid.Row="1"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        HorizontalScrollBarVisibility="Disabled"
+                        HorizontalScrollMode="Disabled"
+                        Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}"
+                        VerticalScrollBarVisibility="Auto"
+                        VerticalScrollMode="Enabled">
 
-                                <!--  Column 0: Load Label  -->
-                                <StackPanel
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    Orientation="Horizontal"
-                                    Spacing="8">
-                                    <FontIcon
-                                        FontSize="{StaticResource FontSizeBody}"
-                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                        Glyph="&#xE7B8;" />
-                                    <TextBlock
-                                        Padding="0,0,12,0"
-                                        VerticalAlignment="Center"
-                                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                                        Text="{Binding LoadNumber, Converter={StaticResource StringFormatConverter}, ConverterParameter='Load #{0}'}" />
-                                </StackPanel>
-
-                                <!--  Column 1: Heat/Lot Input Group (Inline Header and Box)  -->
-                                <Grid
-                                    Grid.Column="1"
-                                    Margin="0,0,12,0"
-                                    VerticalAlignment="Center">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock
-                                        Grid.Column="0"
-                                        Margin="0,0,8,0"
-                                        VerticalAlignment="Center"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{StaticResource BodyTextBlockStyle}"
-                                        Text="Heat/Lot:" />
-                                    <!--  Header property removed to layout inline manually  -->
-                                    <TextBox
-                                        Grid.Column="1"
+                        <ItemsControl
+                            x:Name="LoadsItemsControl"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{x:Bind ViewModel.Loads, Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <controls:UniformGrid
                                         HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Center"
-                                        behaviors:Behavior_TextBoxCharacterCasing.ForceUppercase="True"
-                                        AutomationProperties.Name="{Binding ElementName=Root, Path=ViewModel.HeatLotAccessibilityName}"
-                                        Text="{x:Bind HeatLotNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                </Grid>
+                                        VerticalAlignment="Top"
+                                        Columns="2"
+                                        Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
 
-                                <!--  Column 2: Custom Variable Input Group (Inline Header and Box)  -->
-                                <!--  Managed by Visibility attribute dynamically via x:Bind  -->
-                                <Grid
-                                    Grid.Column="2"
-                                    Margin="12,0,0,0"
-                                    VerticalAlignment="Center"
-                                    Visibility="{x:Bind UserSetVariableFieldVisibility, Mode=OneWay}">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock
-                                        Grid.Column="0"
-                                        Margin="0,0,8,0"
-                                        VerticalAlignment="Center"
-                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                        Style="{StaticResource BodyTextBlockStyle}"
-                                        Text="{x:Bind UserSetVariableFieldHeaderText, Mode=OneWay}" />
-                                    <!--  Header property removed to layout inline manually  -->
-                                    <TextBox
-                                        Grid.Column="1"
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:Model_ReceivingLoad">
+                                    <Grid
+                                        MinHeight="54"
+                                        Margin="0,0,4,4"
+                                        Padding="12,8"
                                         HorizontalAlignment="Stretch"
-                                        VerticalAlignment="Center"
-                                        AutomationProperties.Name="{x:Bind UserSetVariableAccessibilityName, Mode=OneWay}"
-                                        Text="{x:Bind UserSetVariable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                </Grid>
-                            </Grid>
+                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="6">
+                                        <Grid.ColumnDefinitions>
+                                            <!--  Load Number Identifier  -->
+                                            <ColumnDefinition Width="Auto" />
+                                            <!--  Heat or Lot Number Input  -->
+                                            <ColumnDefinition Width="*" />
+                                            <!--  DM # / Custom Vendor Variable Input  -->
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
 
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
+                                        <!--  Column 0: Load Label  -->
+                                        <StackPanel
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            Orientation="Horizontal"
+                                            Spacing="8">
+                                            <FontIcon
+                                                FontSize="{StaticResource FontSizeBody}"
+                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                Glyph="&#xE7B8;" />
+                                            <TextBlock
+                                                Padding="0,0,12,0"
+                                                VerticalAlignment="Center"
+                                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                Text="{Binding LoadNumber, Converter={StaticResource StringFormatConverter}, ConverterParameter='Load #{0}'}" />
+                                        </StackPanel>
+
+                                        <!--  Column 1: Heat/Lot Input Group (Inline Header and Box)  -->
+                                        <Grid
+                                            Grid.Column="1"
+                                            Margin="0,0,12,0"
+                                            VerticalAlignment="Center">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Margin="0,0,8,0"
+                                                VerticalAlignment="Center"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource BodyTextBlockStyle}"
+                                                Text="Heat/Lot:" />
+                                            <!--  Header property removed to layout inline manually  -->
+                                            <TextBox
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                behaviors:Behavior_TextBoxCharacterCasing.ForceUppercase="True"
+                                                AutomationProperties.Name="{Binding ElementName=Root, Path=ViewModel.HeatLotAccessibilityName}"
+                                                Text="{x:Bind HeatLotNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </Grid>
+
+                                        <!--  Column 2: Custom Variable Input Group (Inline Header and Box)  -->
+                                        <!--  Managed by Visibility attribute dynamically via x:Bind  -->
+                                        <Grid
+                                            Grid.Column="2"
+                                            Margin="12,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Visibility="{x:Bind UserSetVariableFieldVisibility, Mode=OneWay}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Margin="0,0,8,0"
+                                                VerticalAlignment="Center"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource BodyTextBlockStyle}"
+                                                Text="{x:Bind UserSetVariableFieldHeaderText, Mode=OneWay}" />
+                                            <!--  Header property removed to layout inline manually  -->
+                                            <TextBox
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Center"
+                                                AutomationProperties.Name="{x:Bind UserSetVariableAccessibilityName, Mode=OneWay}"
+                                                Text="{x:Bind UserSetVariable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </Grid>
+                                    </Grid>
+
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
         </Grid>
     </Grid>
 </UserControl>

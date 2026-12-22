@@ -16,7 +16,6 @@
 
     <Grid
         x:Name="POEntryRootGrid"
-        Padding="24,0,24,0"
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch"
         RowSpacing="24">
@@ -25,13 +24,11 @@
                 <VisualState x:Name="ReceivingDefaultState" />
                 <VisualState x:Name="ReceivingCompactState">
                     <VisualState.Setters>
-                        <Setter Target="POEntryRootGrid.Padding" Value="10,0,10,0" />
                         <Setter Target="POEntryRootGrid.RowSpacing" Value="12" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="ReceivingWideState">
                     <VisualState.Setters>
-                        <Setter Target="POEntryRootGrid.Padding" Value="20,0,20,0" />
                         <Setter Target="POEntryRootGrid.RowSpacing" Value="20" />
                     </VisualState.Setters>
                 </VisualState>

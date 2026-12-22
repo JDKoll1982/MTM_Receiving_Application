@@ -25,13 +25,26 @@
 
 # Change Log
 
+## 2026-12-22 - Load cards tab through every tile and pages share one outer margin
+
+- **Weight/Quantity, Package Type and Heat/Lot load cards use a non-virtualized `UniformGrid` panel, so Tab visits every load card in order again.** Restoring `ItemsControl` keeps every input in the tab order while the tiles still stretch to fill the card width.
+- **Hosted receiving step pages no longer add their own outer padding.** The workflow frame margin is the single page margin across PO Entry, Receiver Selection, Part Selection, Load Entry, Weight/Quantity, Heat/Lot, Package Type, Review, Manual Entry and Edit Mode.
+- Files: `Views/View_Receiving_WeightQuantity.xaml`, `Views/View_Receiving_PackageType.xaml`, `Views/View_Receiving_HeatLot.xaml`, `Views/View_Receiving_POEntry.xaml`, `Views/View_Receiving_PartSelection.xaml`, `Views/View_Receiving_ReceiverSelection.xaml`, `Views/View_Receiving_Review.xaml`, `Views/View_Receiving_EditMode.xaml`, `Views/View_Receiving_ManualEntry.xaml`.
+
+## 2026-12-22 - Step cards and the shared footer share the Fluent layout
+
+- **The Weight/Quantity, Package Type, and Heat/Lot step cards now use one metadata strip with dot-divided Part, PO, and description values and pill badges on the right.** Each Load Quantities grid sits in its own card with a list-icon header, and Weight/Quantity moves Current Total into that header and slims the pulsing Packing Slip reminder beside Auto Fill.
+- **The shared shell footer uses a top divider, a layer surface, and 32px, 6px-rounded buttons.** Active mode chips take a subtle fill, the right action group uses 8px spacing, and the help button shares the same corner radius.
+- Files: `Views/View_Receiving_WeightQuantity.xaml`, `Views/View_Receiving_PackageType.xaml`, `Views/View_Receiving_HeatLot.xaml`, `Views/View_Receiving_LoadEntry.xaml`, `ViewModels/ViewModel_Receiving_PackageType.cs`, `ViewModels/ViewModel_Receiving_HeatLot.cs`, `MainWindow.xaml`, `Module_Core/Helpers/UI/Helper_ShellBrush.cs`, `Module_Core/Themes/HelpButton.xaml`.
+
 ## 2026-12-22 - Load Entry cards align inputs and refresh recommended locations
 
 - **The Load Entry summary card groups Part, PO, and the part description in a metadata strip.** A divider separates the strip from the inputs, and the remaining-quantity readout sits in a pill badge on the right instead of under the inputs.
 - **Number of Labels and Location now share one aligned 50/50 row.** Both labels use the same text style and both inputs stretch across equal columns; the lookup control collapses its own header when none is supplied so the input heights line up.
 - **Recommended Locations tiles show location, activity, and on-hand stock at a glance.** Each fixed-width tile in the left-aligned horizontal strip carries a folder badge, the location and activity lines on the left, and the on-hand quantity in accent text on the right. Recommendations now carry the latest activity date from Infor Visual.
-- Files: `Views/View_Receiving_LoadEntry.xaml`, `Models/Model_ReceivingRecommendedLocation.cs`, `Services/Service_ReceivingLocationReconciliation.cs`, `ViewModels/ViewModel_Receiving_LoadEntry.cs`, `Module_Shared/Views/Controls/Control_Shared_TypedLookupTextBox.xaml`.
-- Tests: `Service_ReceivingLocationReconciliationTests`.
+- **The activity date is the last transfer of any kind for that location and material.** The tile reads `Last Activity: MM/dd/yyyy`, and the card is wide enough for the longer label. `16_GetReceivingLocationEvidence.sql` now returns `LocationLastActivityDate` from every `INVENTORY_TRANS` row for the part, warehouse, and location; the shared `receiving_location_evidence` mirror shape in `MTM_Waitlist` carries the same column.
+- Files: `Views/View_Receiving_LoadEntry.xaml`, `Models/Model_ReceivingRecommendedLocation.cs`, `Services/Service_ReceivingLocationReconciliation.cs`, `ViewModels/ViewModel_Receiving_LoadEntry.cs`, `Module_Shared/Views/Controls/Control_Shared_TypedLookupTextBox.xaml`, `Database/InforVisualScripts/Queries/16_GetReceivingLocationEvidence.sql`, `Module_Core/Models/InforVisual/Model_InforVisualLocationEvidence.cs`, `Module_Core/Data/InforVisual/Dao_InforVisualConnection.cs`, `Module_Core/Services/Database/Service_InforVisualConnect.cs`.
+- Tests: `Service_ReceivingLocationReconciliationTests`, `Service_InforVisualConnectTests`.
 
 ## 2026-12-16 - Receiving estimates remaining loads and offers partial auto-fill
 

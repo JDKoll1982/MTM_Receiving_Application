@@ -28,7 +28,11 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
     private readonly IService_ReceivingSettings _receivingSettings;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LoadCount))]
     public partial ObservableCollection<Model_ReceivingLoad> Loads { get; set; } = new();
+
+    /// <summary>Load rows in the current step, shown as the header status badge.</summary>
+    public int LoadCount => Loads.Count;
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]

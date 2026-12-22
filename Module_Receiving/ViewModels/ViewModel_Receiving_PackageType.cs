@@ -21,7 +21,11 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
     private readonly IService_ReceivingSettings _receivingSettings;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LoadCount))]
     public partial ObservableCollection<Model_ReceivingLoad> Loads { get; set; } = new();
+
+    /// <summary>Load rows in the current step, shown as the header status badge.</summary>
+    public int LoadCount => Loads.Count;
 
     [ObservableProperty]
     public partial ObservableCollection<string> PackageTypes { get; set; } = new()

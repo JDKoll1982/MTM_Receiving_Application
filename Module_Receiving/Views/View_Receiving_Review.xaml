@@ -20,7 +20,6 @@
 
     <Grid
         x:Name="ReviewRootGrid"
-        Padding="{StaticResource PaddingCard}"
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch"
         RowSpacing="{StaticResource SpacingRoomy}">
@@ -29,13 +28,11 @@
                 <VisualState x:Name="ReceivingDefaultState" />
                 <VisualState x:Name="ReceivingCompactState">
                     <VisualState.Setters>
-                        <Setter Target="ReviewRootGrid.Padding" Value="10" />
                         <Setter Target="ReviewRootGrid.RowSpacing" Value="12" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="ReceivingWideState">
                     <VisualState.Setters>
-                        <Setter Target="ReviewRootGrid.Padding" Value="20" />
                         <Setter Target="ReviewRootGrid.RowSpacing" Value="20" />
                     </VisualState.Setters>
                 </VisualState>

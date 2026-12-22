@@ -150,7 +150,7 @@
                             Grid.Column="1"
                             Padding="12,4"
                             VerticalAlignment="Center"
-                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                             BorderThickness="1"
                             CornerRadius="12"
@@ -300,7 +300,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:Model_ReceivingRecommendedLocation">
                                     <Button
-                                        Width="260"
+                                        Width="288"
                                         Padding="12,8"
                                         HorizontalContentAlignment="Stretch"
                                         Background="{ThemeResource LayerFillColorDefaultBrush}"

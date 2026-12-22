@@ -22,7 +22,6 @@
     </UserControl.Resources>
 
     <Grid
-        Padding="{StaticResource PaddingSection}"
         HorizontalAlignment="Stretch"
         VerticalAlignment="Stretch">
         <Grid.RowDefinitions>
