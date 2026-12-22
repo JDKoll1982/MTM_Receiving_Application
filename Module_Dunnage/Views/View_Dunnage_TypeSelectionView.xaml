@@ -83,6 +83,7 @@
                                 <!--  The type's picture sits behind the name at a quarter opacity, as the waitlist choice cards draw theirs.  -->
                                 <Grid Margin="-8" CornerRadius="8">
                                     <sharedControls:Control_Shared_ClickToEnlargeImage
+                                        Caption="{x:Bind TypeName, Mode=OneWay}"
                                         HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch"
                                         Source="{x:Bind ImageSource, Mode=OneWay}"

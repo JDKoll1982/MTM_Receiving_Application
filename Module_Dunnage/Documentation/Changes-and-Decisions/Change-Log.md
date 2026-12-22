@@ -2,8 +2,9 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-18
+- Last Updated: 2026-12-22
 - Quick TOC:
+  - Line 21-24: ## 2026-12-22 - Enlarged dunnage images name the part and category
   - Line 17-21: ## 2026-12-16 - Saved-label picker groups dunnage rows by receiving sequence
   - Line 23-33: ## 2026-12-15 - Clear Label Data previews the dunnage rows it will archive
   - Line 35-45: ## 2026-12-09 - Print Saved Labels sits beside Print Master Label
@@ -16,6 +17,11 @@
 -->
 
 # Change Log
+
+## 2026-12-22 - Enlarged dunnage images name the part and category
+
+- **Shift+clicking a dunnage card image now carries a caption bar along the bottom of the enlarged view.** The part cards (Part Selection and Search by Image) show the part ID in bold with its dunnage category underneath; type cards show the type name. The bar is omitted when there is no caption.
+- Files: `Module_Shared/Views/Controls/Control_Shared_ClickToEnlargeImage.xaml`, `Control_Shared_ClickToEnlargeImage.xaml.cs`, `Views/View_Dunnage_Dialog_ImagePartSearch.xaml`, `Views/View_Dunnage_PartSelectionView.xaml`, `Views/View_Dunnage_TypeSelectionView.xaml`.
 
 ## 2026-12-18 - Raffle loads print the MTM Raffle Label
 

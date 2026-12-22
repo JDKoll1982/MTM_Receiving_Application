@@ -2,9 +2,11 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-21
+- Last Updated: 2026-12-22
   - Quick TOC:
-  - Line 49-54: ## 2026-12-21 - Title-bar Infor Visual pill, shared custom tooltip, and clickable group ticks
+  - Line 59-62: ## 2026-12-22 - Typed lookup collapses an empty header
+  - Line 63-67: ## 2026-12-22 - Enlarge-image popup gains an optional caption bar
+  - Line 68-73: ## 2026-12-21 - Title-bar Infor Visual pill, shared custom tooltip, and clickable group ticks
   - Line 56-67: ## 2026-12-16 - Print preview opens without stalling and holds Print until ready
   - Line 69-74: ## 2026-12-15 - Clear Label Data confirmation modal lists the rows being archived
   - Line 76-80: ## 2026-12-15 - Preview pages larger than one stream buffer arrive whole
@@ -53,6 +55,15 @@
 -->
 
 # Change Log
+
+## 2026-12-22 - Typed lookup collapses an empty header
+
+- **`Control_Shared_TypedLookupTextBox` reserves no header space when `HeaderText` is empty.** The header text block now collapses and carries its own bottom margin instead of the outer stack spacing, so callers that draw their own label get the input aligned with sibling controls.
+
+## 2026-12-22 - Enlarge-image popup gains an optional caption bar
+
+- **The shared enlarge-image popup can label what it is showing.** `Control_Shared_ClickToEnlargeImage` now accepts `Caption` and `CaptionDetail` strings and draws them in a scrim-backed bar below the enlarged picture; both are optional, so callers that pass neither see the existing plain image view.
+- Files: `Views/Controls/Control_Shared_ClickToEnlargeImage.xaml`, `Views/Controls/Control_Shared_ClickToEnlargeImage.xaml.cs`.
 
 ## 2026-12-21 - Title-bar Infor Visual pill, shared custom tooltip, and clickable group ticks
 

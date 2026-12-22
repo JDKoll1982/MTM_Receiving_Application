@@ -2,8 +2,9 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-18
+- Last Updated: 2026-12-22
 - Quick TOC:
+  - Line 28-34: ## 2026-12-22 - Load Entry cards align inputs and refresh recommended locations
   - Line 26-38: ## 2026-12-14 - New heat/lot presets keep their casing
   - Line 39-48: ## 2026-12-14 - The receiver search matches any readable column
   - Line 49-63: ## 2026-12-14 - A revisit no longer saves the receipt twice
@@ -23,6 +24,14 @@
 -->
 
 # Change Log
+
+## 2026-12-22 - Load Entry cards align inputs and refresh recommended locations
+
+- **The Load Entry summary card groups Part, PO, and the part description in a metadata strip.** A divider separates the strip from the inputs, and the remaining-quantity readout sits in a pill badge on the right instead of under the inputs.
+- **Number of Labels and Location now share one aligned 50/50 row.** Both labels use the same text style and both inputs stretch across equal columns; the lookup control collapses its own header when none is supplied so the input heights line up.
+- **Recommended Locations tiles show location, activity, and on-hand stock at a glance.** Each fixed-width tile in the left-aligned horizontal strip carries a folder badge, the location and activity lines on the left, and the on-hand quantity in accent text on the right. Recommendations now carry the latest activity date from Infor Visual.
+- Files: `Views/View_Receiving_LoadEntry.xaml`, `Models/Model_ReceivingRecommendedLocation.cs`, `Services/Service_ReceivingLocationReconciliation.cs`, `ViewModels/ViewModel_Receiving_LoadEntry.cs`, `Module_Shared/Views/Controls/Control_Shared_TypedLookupTextBox.xaml`.
+- Tests: `Service_ReceivingLocationReconciliationTests`.
 
 ## 2026-12-16 - Receiving estimates remaining loads and offers partial auto-fill
 

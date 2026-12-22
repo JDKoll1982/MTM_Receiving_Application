@@ -33,6 +33,7 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
     public partial string SelectedPartId { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPartDescription))]
     public partial string SelectedPartDescription { get; set; } = string.Empty;
 
     /// <summary>
@@ -94,6 +95,9 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
 
     /// <summary>True when a PO number exists, which drives the PO segment's visibility.</summary>
     public bool HasPoNumber => !string.IsNullOrWhiteSpace(CurrentPoNumber);
+
+    /// <summary>True when the selected part has a description, which drives the metadata strip tail.</summary>
+    public bool HasPartDescription => !string.IsNullOrWhiteSpace(SelectedPartDescription);
 
     /// <summary>
     /// The remaining quantity as the readout shows it: up to two decimal places, trailing zeros

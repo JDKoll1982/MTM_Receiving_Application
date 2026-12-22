@@ -37,6 +37,20 @@ public sealed partial class Control_Shared_ClickToEnlargeImage : UserControl
         new PropertyMetadata(1.0)
     );
 
+    public static readonly DependencyProperty CaptionProperty = DependencyProperty.Register(
+        nameof(Caption),
+        typeof(string),
+        typeof(Control_Shared_ClickToEnlargeImage),
+        new PropertyMetadata(string.Empty)
+    );
+
+    public static readonly DependencyProperty CaptionDetailProperty = DependencyProperty.Register(
+        nameof(CaptionDetail),
+        typeof(string),
+        typeof(Control_Shared_ClickToEnlargeImage),
+        new PropertyMetadata(string.Empty)
+    );
+
     private readonly Control_Shared_ClickToEnlargeImageViewer _viewer;
 
     public Control_Shared_ClickToEnlargeImage()
@@ -73,6 +87,20 @@ public sealed partial class Control_Shared_ClickToEnlargeImage : UserControl
     {
         get => (double)GetValue(ThumbnailOpacityProperty);
         set => SetValue(ThumbnailOpacityProperty, value);
+    }
+
+    /// <summary>Primary line shown beneath the enlarged picture, such as the part ID.</summary>
+    public string Caption
+    {
+        get => (string)GetValue(CaptionProperty);
+        set => SetValue(CaptionProperty, value);
+    }
+
+    /// <summary>Secondary line shown under the caption, such as the dunnage category.</summary>
+    public string CaptionDetail
+    {
+        get => (string)GetValue(CaptionDetailProperty);
+        set => SetValue(CaptionDetailProperty, value);
     }
 
     /// <summary>Whether Shift is down for the current gesture, for pages that guard a card click.</summary>

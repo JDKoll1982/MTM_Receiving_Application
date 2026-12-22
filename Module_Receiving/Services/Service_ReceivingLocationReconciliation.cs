@@ -78,6 +78,7 @@ public sealed class Service_ReceivingLocationReconciliation
                     WarehouseId = sample.CurrentWarehouseId?.Trim() ?? string.Empty,
                     LocationId = sample.CurrentLocationId?.Trim() ?? string.Empty,
                     QuantityOnHand = group.Sum(row => row.CurrentQuantity),
+                    ActivityDate = latestActivityDate,
                     ReasonText = latestActivityDate.HasValue
                         ? $"latest activity {latestActivityDate.Value:MM/dd/yyyy}"
                         : "current stock evidence",

@@ -59,12 +59,172 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
+
+                    <!--  Part metadata strip with the remaining-quantity badge  -->
+                    <Grid
+                        Grid.Row="0"
+                        Grid.ColumnSpan="2"
+                        ColumnSpacing="{StaticResource SpacingDefault}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid
+                            Grid.Column="0"
+                            ColumnSpacing="{StaticResource SpacingSnug}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="{StaticResource SpacingSnug}">
+                                <FontIcon
+                                    VerticalAlignment="Center"
+                                    FontSize="{StaticResource FontSizeBodyLarge}"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Glyph="&#xE7B8;" />
+
+                                <StackPanel
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="4">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="Part:" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.SelectedPartId, Mode=OneWay}" />
+                                </StackPanel>
+
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                    Text="•"
+                                    Visibility="{x:Bind ViewModel.HasPoNumber, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                                <StackPanel
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="4"
+                                    Visibility="{x:Bind ViewModel.HasPoNumber, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="PO:" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.CurrentPoNumber, Mode=OneWay}" />
+                                </StackPanel>
+
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                    Text="•"
+                                    Visibility="{x:Bind ViewModel.HasPartDescription, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="{x:Bind ViewModel.SelectedPartDescription, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                        </Grid>
+
+                        <Border
+                            Grid.Column="1"
+                            Padding="12,4"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Visibility="{x:Bind ViewModel.ShowQtyRemainingOnLine, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.QtyRemainingOnLineLabelText, Mode=OneWay}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.QtyRemainingOnLineDisplay, Mode=OneWay}" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        Height="1"
+                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                    <Grid
+                        Grid.Row="2"
+                        Grid.ColumnSpan="2"
+                        ColumnSpacing="{StaticResource SpacingRoomy}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel
+                            Grid.Column="0"
+                            Spacing="{StaticResource SpacingSnug}">
+                            <TextBlock
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="{x:Bind ViewModel.LoadEntryHeaderText, Mode=OneWay}" />
+                            <NumberBox
+                                x:Name="NumberOfLoadsNumberBox"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="{x:Bind ViewModel.NumberOfLoadsAccessibilityName, Mode=OneWay}"
+                                LargeChange="10"
+                                Maximum="99"
+                                Minimum="1"
+                                SmallChange="1"
+                                SpinButtonPlacementMode="Inline"
+                                Value="{x:Bind ViewModel.NumberOfLoads, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+
+                        <StackPanel
+                            Grid.Column="1"
+                            Spacing="{StaticResource SpacingSnug}">
+                            <TextBlock
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="{x:Bind ViewModel.LoadEntryLocationHeaderText, Mode=OneWay}" />
+                            <sharedControls:Control_Shared_TypedLookupTextBox
+                                x:Name="LocationLookupControl"
+                                AutoResolveFuzzyMatches="False"
+                                HeaderText=""
+                                HorizontalAlignment="Stretch"
+                                InputValue="{x:Bind ViewModel.Location, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                LookupType="Location"
+                                PlaceholderText="Enter receiving location"
+                                ValidationCompleted="LocationLookupControl_ValidationCompleted"
+                                WarehouseCode="002" />
+                        </StackPanel>
+                    </Grid>
 
                     <!--  Receipt marking: hidden when no line on the receipt is marked  -->
                     <StackPanel
-                        Grid.Row="4"
+                        Grid.Row="3"
                         Grid.ColumnSpan="2"
                         Orientation="Horizontal"
                         Spacing="{StaticResource SpacingSnug}"
@@ -81,131 +241,6 @@
                             Text="{x:Bind ViewModel.ReceiptLotMarkingsText, Mode=OneWay}"
                             TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-
-                    <Grid
-                        Grid.Row="0"
-                        Grid.ColumnSpan="2"
-                        ColumnSpacing="{StaticResource SpacingDefault}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <!--  Left: part number  -->
-                        <StackPanel
-                            Grid.Column="0"
-                            HorizontalAlignment="Left"
-                            Orientation="Horizontal"
-                            Spacing="{StaticResource SpacingSnug}">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="Part Number:" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="{x:Bind ViewModel.SelectedPartId, Mode=OneWay}" />
-                        </StackPanel>
-
-                        <!--  Center: PO number, hidden when the workflow has none  -->
-                        <StackPanel
-                            Grid.Column="1"
-                            HorizontalAlignment="Center"
-                            Orientation="Horizontal"
-                            Spacing="{StaticResource SpacingSnug}"
-                            Visibility="{x:Bind ViewModel.HasPoNumber, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="PO Number:" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="{x:Bind ViewModel.CurrentPoNumber, Mode=OneWay}" />
-                        </StackPanel>
-
-                        <!--  Right: description  -->
-                        <TextBlock
-                            Grid.Column="2"
-                            HorizontalAlignment="Right"
-                            VerticalAlignment="Center"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="{x:Bind ViewModel.SelectedPartDescription, Mode=OneWay}"
-                            TextAlignment="Right"
-                            TextTrimming="WordEllipsis"
-                            TextWrapping="NoWrap" />
-                    </Grid>
-
-
-
-                    <Border
-                        Grid.Row="1"
-                        Grid.ColumnSpan="2"
-                        Height="1"
-                        Margin="0,4"
-                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-
-                    <Grid
-                        Grid.Row="2"
-                        Grid.ColumnSpan="2"
-                        ColumnSpacing="{StaticResource SpacingRoomy}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="1*" />
-                        </Grid.ColumnDefinitions>
-
-                        <NumberBox
-                            x:Name="NumberOfLoadsNumberBox"
-                            Grid.Column="0"
-                            MinWidth="220"
-                            HorizontalAlignment="Stretch"
-                            AutomationProperties.Name="{x:Bind ViewModel.NumberOfLoadsAccessibilityName, Mode=OneWay}"
-                            Header="{x:Bind ViewModel.LoadEntryHeaderText, Mode=OneWay}"
-                            LargeChange="10"
-                            Maximum="99"
-                            Minimum="1"
-                            SmallChange="1"
-                            SpinButtonPlacementMode="Inline"
-                            Value="{x:Bind ViewModel.NumberOfLoads, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                        <sharedControls:Control_Shared_TypedLookupTextBox
-                            x:Name="LocationLookupControl"
-                            AutoResolveFuzzyMatches="False"
-                            Grid.Column="1"
-                            MinWidth="220"
-                            HorizontalAlignment="Stretch"
-                            HeaderText="{x:Bind ViewModel.LoadEntryLocationHeaderText, Mode=OneWay}"
-                            InputValue="{x:Bind ViewModel.Location, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            LookupType="Location"
-                            PlaceholderText="Enter receiving location"
-                            ValidationCompleted="LocationLookupControl_ValidationCompleted"
-                            WarehouseCode="002" />
-                    </Grid>
-
-                    <StackPanel
-                        x:Name="QtyRemainingOnLineReadout"
-                        Grid.Row="3"
-                        Grid.ColumnSpan="2"
-                        Orientation="Horizontal"
-                        Spacing="{StaticResource SpacingSnug}"
-                        Visibility="{x:Bind ViewModel.ShowQtyRemainingOnLine, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind ViewModel.QtyRemainingOnLineLabelText, Mode=OneWay}" />
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                            Text="{x:Bind ViewModel.QtyRemainingOnLineDisplay, Mode=OneWay}" />
-                    </StackPanel>
                 </Grid>
             </Border>
 
@@ -220,12 +255,25 @@
                 CornerRadius="8">
                 <!--  Reduced Spacing from 12 to 6 to pull layout elements closer together  -->
                 <StackPanel Spacing="{StaticResource SpacingSnug}">
-                    <TextBlock
-                        x:Name="RecommendedLocationsHeaderTextBlock"
-                        Style="{StaticResource SubtitleTextBlockStyle}"
-                        Text="Recommended Locations"
-                        TextTrimming="WordEllipsis"
-                        TextWrapping="NoWrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                        <FontIcon
+                            VerticalAlignment="Center"
+                            FontSize="{StaticResource FontSizeBodyLarge}"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Glyph="&#xE707;" />
+                        <TextBlock
+                            x:Name="RecommendedLocationsHeaderTextBlock"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            Text="Recommended Locations"
+                            TextTrimming="WordEllipsis"
+                            TextWrapping="NoWrap" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="(Click to apply)" />
+                    </StackPanel>
 
                     <ProgressRing
                         x:Name="RecommendedLocationsProgressRing"
@@ -243,7 +291,7 @@
                         VerticalScrollBarVisibility="Disabled"
                         VerticalScrollMode="Disabled"
                         Visibility="{x:Bind ViewModel.HasRecommendedLocations, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                        <ItemsControl HorizontalAlignment="Center" ItemsSource="{x:Bind ViewModel.RecommendedLocations, Mode=OneWay}">
+                        <ItemsControl HorizontalAlignment="Left" ItemsSource="{x:Bind ViewModel.RecommendedLocations, Mode=OneWay}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}" />
@@ -251,9 +299,8 @@
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="models:Model_ReceivingRecommendedLocation">
-                                    <!--  Reduced vertical button padding from 12 to 6  -->
                                     <Button
-                                        MinWidth="210"
+                                        Width="260"
                                         Padding="12,8"
                                         HorizontalContentAlignment="Stretch"
                                         Background="{ThemeResource LayerFillColorDefaultBrush}"
@@ -262,28 +309,59 @@
                                         Click="RecommendedLocationButton_Click"
                                         CornerRadius="8"
                                         Tag="{x:Bind}">
-                                        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+                                        <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <FontIcon
+
+                                            <Border
                                                 Grid.Column="0"
+                                                Width="32"
+                                                Height="32"
                                                 VerticalAlignment="Center"
-                                                FontSize="{StaticResource FontSizeBodyLarge}"
-                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                Glyph="&#xE8B7;" />
-                                            <!--  Spacing set to 0 to keep the 3 metadata text lines tight  -->
-                                            <StackPanel Grid.Column="1" Spacing="0">
-                                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind DisplayLocation}" />
+                                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8">
+                                                <FontIcon
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    FontSize="{StaticResource FontSizeBody}"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Glyph="&#xE8B7;" />
+                                            </Border>
+
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Spacing="0">
+                                                <TextBlock
+                                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                    Text="{x:Bind DisplayLocation}"
+                                                    TextTrimming="CharacterEllipsis" />
                                                 <TextBlock
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                     Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="{x:Bind QuantityDisplay}" />
+                                                    Text="{x:Bind ActivityDisplay}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+
+                                            <StackPanel
+                                                Grid.Column="2"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center">
                                                 <TextBlock
+                                                    HorizontalAlignment="Right"
+                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                    Text="{x:Bind QuantityValueDisplay}" />
+                                                <TextBlock
+                                                    HorizontalAlignment="Right"
                                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                     Style="{StaticResource CaptionTextBlockStyle}"
-                                                    Text="{x:Bind ReasonText}" />
+                                                    Text="on hand" />
                                             </StackPanel>
                                         </Grid>
                                     </Button>

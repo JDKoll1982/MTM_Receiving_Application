@@ -1,3 +1,6 @@
+using System;
+using System.Globalization;
+
 namespace MTM_Receiving_Application.Module_Receiving.Models;
 
 /// <summary>
@@ -11,10 +14,19 @@ public sealed class Model_ReceivingRecommendedLocation
 
     public decimal QuantityOnHand { get; set; }
 
+    public DateTime? ActivityDate { get; set; }
+
     public string ReasonText { get; set; } = string.Empty;
 
     public string DisplayLocation =>
         string.IsNullOrWhiteSpace(WarehouseId) ? LocationId : $"{WarehouseId}/{LocationId}";
 
     public string QuantityDisplay => $"{QuantityOnHand:N2} on hand";
+
+    public string QuantityValueDisplay => QuantityOnHand.ToString("N2");
+
+    public string ActivityDisplay =>
+        ActivityDate.HasValue
+            ? $"Activity: {ActivityDate.Value.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)}"
+            : ReasonText;
 }

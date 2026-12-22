@@ -3,14 +3,20 @@
     x:Class="MTM_Receiving_Application.Module_Shared.Views.Controls.Control_Shared_TypedLookupTextBox"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:local="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     x:Name="Root">
-    <StackPanel Spacing="4">
+    <UserControl.Resources>
+        <converters:Converter_EmptyStringToVisibility x:Key="EmptyStringToVisibilityConverter" />
+    </UserControl.Resources>
+    <StackPanel>
         <TextBlock
             x:Name="HeaderTextBlock"
+            Margin="0,0,0,4"
             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
             Style="{StaticResource CaptionTextBlockStyle}"
-            Text="{x:Bind HeaderText, Mode=OneWay}" />
+            Text="{x:Bind HeaderText, Mode=OneWay}"
+            Visibility="{x:Bind HeaderText, Mode=OneWay, Converter={StaticResource EmptyStringToVisibilityConverter}}" />
 
         <Grid ColumnSpacing="4">
             <Grid.ColumnDefinitions>

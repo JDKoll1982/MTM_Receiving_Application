@@ -129,6 +129,8 @@
                                             Margin="-8"
                                             CornerRadius="8">
                                             <sharedControls:Control_Shared_ClickToEnlargeImage
+                                                Caption="{x:Bind PartId, Mode=OneWay}"
+                                                CaptionDetail="{x:Bind DunnageTypeName, Mode=OneWay}"
                                                 HorizontalAlignment="Stretch"
                                                 VerticalAlignment="Stretch"
                                                 Source="{x:Bind PreferredVisualSource, Mode=OneWay}"

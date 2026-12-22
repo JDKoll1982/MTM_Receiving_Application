@@ -72,6 +72,9 @@ public sealed class Service_ReceivingLocationReconciliationTests
         result.Data.Should().NotBeNull();
         result.Data!.Select(location => location.LocationId).Should().Equal("RECV", "FG");
         result.Data.Select(location => location.QuantityOnHand).Should().Equal(4m, 3m);
+        result.Data[0].ActivityDate.Should().Be(receivedDate.AddHours(1));
+        result.Data[0].ActivityDisplay.Should().Be("Activity: 05/07/2026");
+        result.Data[0].QuantityValueDisplay.Should().Be("4.00");
     }
 
     [Fact]
