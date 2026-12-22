@@ -618,17 +618,25 @@
                 <Button
                     x:Name="FooterDeleteButton"
                     MinWidth="100"
+                    Height="32"
+                    CornerRadius="6"
                     Click="OnFooterDeleteButtonClick"
-                    Content="Delete"
+                    Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Content="Delete"
                     Visibility="Collapsed" />
                 <Button
                     x:Name="FooterCancelButton"
                     MinWidth="100"
+                    Height="32"
+                    CornerRadius="6"
                     Click="OnFooterCancelButtonClick"
                     Content="Cancel" />
                 <Button
                     x:Name="FooterPrimaryButton"
                     MinWidth="100"
+                    Height="32"
+                    CornerRadius="6"
                     Click="OnFooterPrimaryButtonClick"
                     Content="{x:Bind ViewModel.PrimaryButtonText, Mode=OneWay}"
                     Style="{StaticResource AccentButtonStyle}" />

@@ -17,7 +17,7 @@
         <converters:Converter_InverseBooleanToVisibility x:Key="InverseBooleanToVisibilityConverter" />
     </UserControl.Resources>
 
-    <Grid Padding="{StaticResource PaddingSection}">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -399,74 +399,114 @@
                 Stretch="UniformToFill" />
         </Grid>
 
-        <!--  Footer: Pagination  -->
-        <Grid Grid.Row="2" Margin="0,12,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+        <!--  Footer: Pagination bar  -->
+        <Border
+            Grid.Row="2"
+            Margin="0,12,0,0"
+            Padding="16,8"
+            Background="{ThemeResource LayerFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
+            <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-            <!--  Pagination Controls  -->
-            <StackPanel
-                Grid.Column="0"
-                VerticalAlignment="Center"
-                Orientation="Horizontal"
-                Spacing="{StaticResource SpacingSnug}">
-                <Button Command="{x:Bind ViewModel.FirstPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FirstPage'), Mode=OneWay}">
-                    <FontIcon Glyph="&#xE892;" />
-                </Button>
-                <Button Command="{x:Bind ViewModel.PreviousPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.PreviousPage'), Mode=OneWay}">
-                    <FontIcon Glyph="&#xE76B;" />
-                </Button>
+                <!--  Pagination Controls  -->
+                <StackPanel
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource SpacingSnug}">
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        Command="{x:Bind ViewModel.FirstPageCommand}"
+                        CornerRadius="6"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FirstPage'), Mode=OneWay}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE892;" />
+                    </Button>
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        Command="{x:Bind ViewModel.PreviousPageCommand}"
+                        CornerRadius="6"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.PreviousPage'), Mode=OneWay}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76B;" />
+                    </Button>
 
-                <Rectangle
-                    Width="1"
-                    Height="24"
+                    <Border
+                        Width="1"
+                        Height="20"
+                        Margin="8,0"
+                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="Page" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="{x:Bind ViewModel.CurrentPage, Mode=OneWay}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="of" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="{x:Bind ViewModel.TotalPages, Mode=OneWay}" />
+
+                    <Border
+                        Width="1"
+                        Height="20"
+                        Margin="8,0"
+                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        Command="{x:Bind ViewModel.NextPageCommand}"
+                        CornerRadius="6"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.NextPage'), Mode=OneWay}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76C;" />
+                    </Button>
+                    <Button
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        Command="{x:Bind ViewModel.LastPageCommand}"
+                        CornerRadius="6"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LastPage'), Mode=OneWay}">
+                        <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE893;" />
+                    </Button>
+                </StackPanel>
+
+                <!--  Page size selector  -->
+                <StackPanel
+                    Grid.Column="1"
                     Margin="8,0"
-                    Fill="{ThemeResource SystemControlForegroundBaseLowBrush}" />
-
-                <TextBlock VerticalAlignment="Center" Text="Page" />
-                <TextBlock
                     VerticalAlignment="Center"
-                    FontWeight="SemiBold"
-                    Text="{x:Bind ViewModel.CurrentPage, Mode=OneWay}" />
-                <TextBlock VerticalAlignment="Center" Text="of" />
-                <TextBlock
-                    VerticalAlignment="Center"
-                    FontWeight="SemiBold"
-                    Text="{x:Bind ViewModel.TotalPages, Mode=OneWay}" />
-
-                <Rectangle
-                    Width="1"
-                    Height="24"
-                    Margin="8,0"
-                    Fill="{ThemeResource SystemControlForegroundBaseLowBrush}" />
-
-                <Button Command="{x:Bind ViewModel.NextPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.NextPage'), Mode=OneWay}">
-                    <FontIcon Glyph="&#xE76C;" />
-                </Button>
-                <Button Command="{x:Bind ViewModel.LastPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LastPage'), Mode=OneWay}">
-                    <FontIcon Glyph="&#xE893;" />
-                </Button>
-            </StackPanel>
-
-            <!--  Page size selector  -->
-            <StackPanel
-                Grid.Column="1"
-                Margin="8,0"
-                VerticalAlignment="Center"
-                Orientation="Horizontal"
-                Spacing="{StaticResource SpacingSnug}">
-                <TextBlock
-                    VerticalAlignment="Center"
-                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                    Text="Per page:" />
-                <ComboBox
-                    MinWidth="70"
-                    ItemsSource="{x:Bind ViewModel.PageSizeOptions}"
-                    SelectedItem="{x:Bind ViewModel.SelectedPageSize, Mode=TwoWay}" />
-            </StackPanel>
-        </Grid>
+                    Orientation="Horizontal"
+                    Spacing="{StaticResource SpacingSnug}">
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="Per page:" />
+                    <ComboBox
+                        MinWidth="70"
+                        Height="32"
+                        ItemsSource="{x:Bind ViewModel.PageSizeOptions}"
+                        SelectedItem="{x:Bind ViewModel.SelectedPageSize, Mode=TwoWay}" />
+                </StackPanel>
+            </Grid>
+        </Border>
 
         <!--  ============================================================ IsBusy Overlay  -->
         <Grid Grid.RowSpan="3" Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}">

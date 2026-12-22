@@ -9,7 +9,7 @@
     </UserControl.Resources>
 
     <Border
-        Padding="16"
+        Padding="16,12"
         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
         BorderThickness="1"
@@ -49,6 +49,7 @@
                 </Grid>
             </Border>
 
+            <!--  Consolidated metadata strip: type, part, home, quantity type  -->
             <StackPanel
                 Grid.Column="1"
                 VerticalAlignment="Center"
@@ -57,57 +58,92 @@
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Text="{x:Bind TypeName, Mode=OneWay}" />
-                <TextBlock
-                    FontSize="{StaticResource FontSizeSubtitle}"
-                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                    Text="{x:Bind PartId, Mode=OneWay}"
-                    TextTrimming="CharacterEllipsis" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource CaptionTextBlockStyle}"
-                    TextWrapping="Wrap">
-                    <Run Text="Home: " />
-                    <Run Text="{x:Bind HomeLocationDisplay, Mode=OneWay}" />
-                    <Run Text="  •  " />
-                    <Run Text="Quantity type: " />
-                    <Run Text="{x:Bind QuantityType, Mode=OneWay}" />
-                </TextBlock>
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <FontIcon
+                        VerticalAlignment="Center"
+                        FontSize="{StaticResource FontSizeBody}"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Glyph="&#xE7B8;" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="{x:Bind PartId, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        TextWrapping="Wrap">
+                        <Run Text="Home: " />
+                        <Run Text="{x:Bind HomeLocationDisplay, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="•" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        TextWrapping="Wrap">
+                        <Run Text="Quantity type: " />
+                        <Run Text="{x:Bind QuantityType, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
             </StackPanel>
 
+            <!--  Right-aligned status pills  -->
             <StackPanel
                 Grid.Column="2"
                 VerticalAlignment="Center"
-                Spacing="4">
-                <StackPanel
-                    HorizontalAlignment="Right"
-                    Orientation="Horizontal"
-                    Spacing="8">
-                    <TextBlock
-                        VerticalAlignment="Center"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="Loads:" />
-                    <TextBlock
-                        VerticalAlignment="Center"
-                        FontSize="{StaticResource FontSizeBody}"
-                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                        Text="{x:Bind LoadCount, Mode=OneWay}" />
-                </StackPanel>
-                <StackPanel
-                    HorizontalAlignment="Right"
-                    Orientation="Horizontal"
-                    Spacing="8">
-                    <TextBlock
-                        VerticalAlignment="Center"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="Current Total:" />
-                    <TextBlock
-                        VerticalAlignment="Center"
-                        FontSize="{StaticResource FontSizeBody}"
-                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                        Text="{x:Bind CurrentTotal, Mode=OneWay}" />
-                </StackPanel>
+                Orientation="Horizontal"
+                Spacing="8">
+                <Border
+                    Padding="12,4"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="Loads:" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind LoadCount, Mode=OneWay}" />
+                    </StackPanel>
+                </Border>
+                <Border
+                    Padding="12,4"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="Current Total:" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind CurrentTotal, Mode=OneWay}" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </Grid>
     </Border>

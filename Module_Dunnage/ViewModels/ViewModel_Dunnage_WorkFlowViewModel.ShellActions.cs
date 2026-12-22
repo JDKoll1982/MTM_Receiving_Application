@@ -662,6 +662,15 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
                     kind: Enum_ShellActionKind.Back
                 );
 
+            case Enum_DunnageWorkflowStep.Complete:
+                return CreateSlot(
+                    true,
+                    CanAct,
+                    CompletionStartNewEntryText,
+                    CompletionStartNewEntryText,
+                    StartNewEntryCommand
+                );
+
             default:
                 // Select Type and Edit Mode have no way back, so the control is absent rather
                 // than disabled.
@@ -730,7 +739,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
                 );
 
             default:
-                // Image Search offers no Next.
+                // Image Search and Complete offer no Next.
                 return Model_ShellActionSlot.Hidden;
         }
     }
@@ -750,6 +759,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel : IViewModel_ShellActio
             case Enum_DunnageWorkflowStep.QuantityEntry:
             case Enum_DunnageWorkflowStep.DetailsEntry:
             case Enum_DunnageWorkflowStep.Review:
+            case Enum_DunnageWorkflowStep.Complete:
                 _activeMode = GuidedModeValue;
                 break;
         }

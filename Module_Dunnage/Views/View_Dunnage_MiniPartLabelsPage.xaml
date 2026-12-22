@@ -307,7 +307,13 @@
             TextWrapping="Wrap"
             Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ViewModel.HasStatusMessage), Mode=OneWay}" />
 
-        <Grid Grid.Row="5" ColumnSpacing="{StaticResource SpacingDefault}">
+        <Border
+            Grid.Row="5"
+            Padding="16,8"
+            Background="{ThemeResource LayerFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
+        <Grid ColumnSpacing="{StaticResource SpacingSnug}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -317,15 +323,19 @@
             </Grid.ColumnDefinitions>
 
             <Button
+                Height="32"
                 AutomationProperties.Name="Tick every listed line"
                 Command="{x:Bind ViewModel.SelectAllCommand}"
                 Content="Select all"
+                CornerRadius="6"
                 IsEnabled="{x:Bind ViewModel.HasRows, Mode=OneWay}" />
             <Button
                 Grid.Column="1"
+                Height="32"
                 AutomationProperties.Name="Clear every tick"
                 Command="{x:Bind ViewModel.DeselectAllCommand}"
                 Content="Deselect all"
+                CornerRadius="6"
                 IsEnabled="{x:Bind ViewModel.HasRows, Mode=OneWay}" />
 
             <TextBlock
@@ -338,8 +348,10 @@
 
             <Button
                 Grid.Column="3"
+                Height="32"
                 AutomationProperties.Name="Print the ticked lines as cut-apart mini part labels"
                 Command="{x:Bind ViewModel.PrintCommand}"
+                CornerRadius="6"
                 IsEnabled="{x:Bind ViewModel.CanPrint, Mode=OneWay}"
                 Style="{StaticResource AccentButtonStyle}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
@@ -349,9 +361,12 @@
             </Button>
             <Button
                 Grid.Column="4"
+                Height="32"
                 AutomationProperties.Name="Close the mini part labels window"
                 Command="{x:Bind ViewModel.CloseCommand}"
-                Content="Close" />
+                Content="Close"
+                CornerRadius="6" />
         </Grid>
+        </Border>
     </Grid>
 </Page>

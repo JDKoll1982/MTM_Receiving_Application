@@ -17,10 +17,6 @@
         by the shared shell action bar, so this page draws no navigation row of its own.
     -->
     <Grid Margin="16,12,16,16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
         <views:View_Dunnage_Dialog_ImagePartSearch
             x:Name="ImagePartSearchView"
             HorizontalAlignment="Stretch"
@@ -78,79 +74,176 @@
             VerticalContentAlignment="Stretch"
             Visibility="{x:Bind ViewModel.IsEditModeVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
-        <!--  End of the walk: the operator can print either label or open a master label.  -->
-        <Grid
-            Grid.Row="1"
-            Margin="0,12,0,0"
+        <!--  Completion Summary: mirrors the Receiving label workflow finish screen.  -->
+        <StackPanel
+            MaxWidth="900"
             HorizontalAlignment="Center"
-            ColumnSpacing="8"
-            RowSpacing="8"
-            Visibility="{x:Bind ViewModel.IsReviewVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Button
-                Grid.Row="0"
-                Grid.Column="0"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                AutomationProperties.Name="Print Dunnage Label(s)"
-                Command="{x:Bind ViewModel.OpenDunnageLabelCommand}">
+            VerticalAlignment="Center"
+            Spacing="24"
+            Visibility="{x:Bind ViewModel.IsCompleteVisible, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <FontIcon
+                FontSize="{StaticResource FontSizeIconDisplay}"
+                Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                Glyph="&#xE930;"
+                Visibility="{x:Bind ViewModel.LastSaveResult.Success, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <FontIcon
+                FontSize="{StaticResource FontSizeIconDisplay}"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Glyph="&#xE783;"
+                Visibility="{x:Bind ViewModel.LastSaveResult.Success, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
+
+            <TextBlock
+                HorizontalAlignment="Center"
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="{x:Bind ViewModel.CompletionSuccessTitleText, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.LastSaveResult.Success, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            <TextBlock
+                HorizontalAlignment="Center"
+                Style="{StaticResource TitleTextBlockStyle}"
+                Text="{x:Bind ViewModel.CompletionFailureTitleText, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.LastSaveResult.Success, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
+
+            <TextBlock HorizontalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}">
+                <Run Text="{x:Bind ViewModel.LastSaveResult.LoadsSaved, Mode=OneWay}" />
+                <Run Text="{x:Bind ViewModel.CompletionLoadsSavedSuffixText, Mode=OneWay}" />
+            </TextBlock>
+
+            <StackPanel
+                Padding="16"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                CornerRadius="8"
+                Spacing="8">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind ViewModel.CompletionSaveDetailsTitleText, Mode=OneWay}" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                    <TextBlock Text="Print Dunnage Label(s)" />
+                    <TextBlock Text="{x:Bind ViewModel.CompletionLabelDataLabelText, Mode=OneWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                        Text="{x:Bind ViewModel.CompletionSavedText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.LastSaveResult.LabelQueueSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Text="{x:Bind ViewModel.CompletionFailedText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.LastSaveResult.LabelQueueSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
                 </StackPanel>
-            </Button>
-            <Button
-                Grid.Row="0"
-                Grid.Column="1"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                AutomationProperties.Name="Print Mini Dunnage Label(s)"
-                Command="{x:Bind ViewModel.OpenMiniDunnageLabelCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                    <TextBlock Text="Print Mini Dunnage Label(s)" />
+                    <TextBlock Text="{x:Bind ViewModel.CompletionDatabaseLabelText, Mode=OneWay}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                        Text="{x:Bind ViewModel.CompletionSavedText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.LastSaveResult.DatabaseSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    <TextBlock
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                        Text="{x:Bind ViewModel.CompletionFailedText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.LastSaveResult.DatabaseSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
                 </StackPanel>
-            </Button>
-            <Button
-                Grid.Row="1"
-                Grid.Column="0"
-                Grid.ColumnSpan="2"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                AutomationProperties.Name="Print Master Dunnage Label(s)"
-                Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE749;" />
-                    <TextBlock Text="Print Master Dunnage Label(s)" />
-                </StackPanel>
-            </Button>
-            <DropDownButton
-                Grid.Row="2"
-                Grid.Column="0"
-                Grid.ColumnSpan="2"
-                HorizontalAlignment="Stretch"
-                HorizontalContentAlignment="Center"
-                AutomationProperties.Name="Open a non-inventoried label file in LabelView"
-                Content="Open in LabelView">
-                <DropDownButton.Flyout>
-                    <MenuFlyout>
-                        <MenuFlyoutItem
-                            Command="{x:Bind ViewModel.OpenDunnageLabelFileCommand}"
-                            Text="Non-inventoried label" />
-                        <MenuFlyoutItem
-                            Command="{x:Bind ViewModel.OpenMiniDunnageLabelFileCommand}"
-                            Text="Mini non-inventoried label" />
-                    </MenuFlyout>
-                </DropDownButton.Flyout>
-            </DropDownButton>
-        </Grid>
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{x:Bind ViewModel.CompletionNoLabelNoteText, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ViewModel.ShowCompletionNoLabelNote, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+            </StackPanel>
+
+            <!--  End of the walk: print labels only when the part prints one and the save queued them.  -->
+            <Border
+                Padding="16,8"
+                HorizontalAlignment="Center"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                BorderThickness="0,1,0,0"
+                Visibility="{x:Bind ViewModel.CanPrintLabels, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid
+                    ColumnSpacing="8"
+                    RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Button
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Height="36"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        AutomationProperties.Name="Print Dunnage Label(s)"
+                        Command="{x:Bind ViewModel.OpenDunnageLabelCommand}"
+                        CornerRadius="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE749;" />
+                            <TextBlock Text="Print Dunnage Label(s)" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Height="36"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        AutomationProperties.Name="Print Mini Dunnage Label(s)"
+                        Command="{x:Bind ViewModel.OpenMiniDunnageLabelCommand}"
+                        CornerRadius="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE749;" />
+                            <TextBlock Text="Print Mini Dunnage Label(s)" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        Height="36"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        AutomationProperties.Name="Print Master Dunnage Label(s)"
+                        Command="{x:Bind ViewModel.OpenMasterLabelDialogCommand}"
+                        CornerRadius="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE749;" />
+                            <TextBlock Text="Print Master Dunnage Label(s)" />
+                        </StackPanel>
+                    </Button>
+                    <DropDownButton
+                        Grid.Row="2"
+                        Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        Height="36"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        AutomationProperties.Name="Open a non-inventoried label file in LabelView"
+                        Content="Open in LabelView"
+                        CornerRadius="6">
+                        <DropDownButton.Flyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.OpenDunnageLabelFileCommand}"
+                                    Text="Non-inventoried label" />
+                                <MenuFlyoutItem
+                                    Command="{x:Bind ViewModel.OpenMiniDunnageLabelFileCommand}"
+                                    Text="Mini non-inventoried label" />
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                </Grid>
+            </Border>
+
+            <!--  Failure Reason Display  -->
+            <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.LastSaveResult.Success, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}">
+                <TextBlock
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                    Text="{x:Bind ViewModel.LastSaveResult.LabelDataErrorMessage, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ViewModel.LastSaveResult.LabelDataSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
+                <TextBlock
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                    Text="{x:Bind ViewModel.LastSaveResult.DatabaseErrorMessage, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ViewModel.LastSaveResult.DatabaseSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter='Inverse'}" />
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </Page>

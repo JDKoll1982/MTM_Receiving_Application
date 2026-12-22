@@ -6,6 +6,7 @@ using MTM_Receiving_Application.Module_Dunnage.Contracts;
 using MTM_Receiving_Application.Module_Dunnage.Enums;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.ViewModels;
+using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.ViewModels;
@@ -276,6 +277,85 @@ public sealed class ViewModel_Dunnage_WorkFlowViewModelTests
             .IsHeaderStepBarVisible.Should()
             .BeFalse("edit mode is not part of the walk");
         viewModel.HeaderStepBarIndex.Should().Be(-1);
+    }
+
+    [Fact]
+    public async Task StepChanged_ShouldShowCompletionAndOfferPrinting_WhenALabelledPartSaved()
+    {
+        var workflow = CreateWorkflowMock();
+        Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.Review;
+        var session = new Model_DunnageSession
+        {
+            SelectedPart = new Model_DunnagePart { PartId = "TEST-LABEL", RequiresLabel = true },
+        };
+        workflow.SetupGet(service => service.CurrentStep).Returns(() => currentStep);
+        workflow.SetupGet(service => service.CurrentSession).Returns(session);
+        workflow
+            .SetupGet(service => service.LastSaveResult)
+            .Returns(
+                new Model_SaveResult
+                {
+                    IsSuccess = true,
+                    DatabaseSuccess = true,
+                    LabelQueueSuccess = true,
+                    RecordsSaved = 3,
+                }
+            );
+
+        var viewModel = CreateViewModel(workflow);
+        await Task.Delay(25);
+
+        currentStep = Enum_DunnageWorkflowStep.Complete;
+        workflow.Raise(
+            service => service.StepChanged += null,
+            workflow.Object,
+            System.EventArgs.Empty
+        );
+
+        viewModel.IsCompleteVisible.Should().BeTrue();
+        viewModel.CanPrintLabels.Should().BeTrue();
+        viewModel.IsNoLabelPart.Should().BeFalse();
+        viewModel.ShellActions.Back.Label.Should().Be("Start New Entry");
+        viewModel.ShellActions.Next.IsVisible.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task StepChanged_ShouldHidePrintingAndShowNoLabelNote_WhenTheSavedPartRequiresNoLabel()
+    {
+        var workflow = CreateWorkflowMock();
+        Enum_DunnageWorkflowStep currentStep = Enum_DunnageWorkflowStep.Review;
+        var session = new Model_DunnageSession
+        {
+            SelectedPart = new Model_DunnagePart { PartId = "TEST-NOLABEL", RequiresLabel = false },
+        };
+        workflow.SetupGet(service => service.CurrentStep).Returns(() => currentStep);
+        workflow.SetupGet(service => service.CurrentSession).Returns(session);
+        workflow
+            .SetupGet(service => service.LastSaveResult)
+            .Returns(
+                new Model_SaveResult
+                {
+                    IsSuccess = true,
+                    DatabaseSuccess = true,
+                    LabelQueueSuccess = true,
+                    RecordsSaved = 2,
+                }
+            );
+
+        var viewModel = CreateViewModel(workflow);
+        await Task.Delay(25);
+
+        currentStep = Enum_DunnageWorkflowStep.Complete;
+        workflow.Raise(
+            service => service.StepChanged += null,
+            workflow.Object,
+            System.EventArgs.Empty
+        );
+
+        viewModel.IsCompleteVisible.Should().BeTrue();
+        viewModel.IsNoLabelPart.Should().BeTrue();
+        viewModel.CanPrintLabels.Should().BeFalse();
+        viewModel.ShowCompletionNoLabelNote.Should().BeTrue();
     }
 
     private static Mock<IService_DunnageWorkflow> CreateWorkflowMock()

@@ -92,10 +92,19 @@ public sealed class ViewModel_Dunnage_ShellActionTests
             "Clear All Labels",
             "Help",
         ],
+        [Enum_DunnageWorkflowStep.Complete] =
+        [
+            "Guided",
+            "Edit",
+            "Image Search",
+            "Start New Entry",
+            "Clear All Labels",
+            "Help",
+        ],
     };
 
     [Fact]
-    public async Task ShellActions_ShouldBeVisibleWithItsActions_OnEveryOneOfTheSevenPages()
+    public async Task ShellActions_ShouldBeVisibleWithItsActions_OnEveryOneOfTheEightPages()
     {
         foreach (var step in s_matrix.Keys)
         {
@@ -326,7 +335,7 @@ public sealed class ViewModel_Dunnage_ShellActionTests
     }
 
     [Fact]
-    public async Task ShellActions_ShouldMatchThePerPageMatrixActionForAction_OnAllSevenPages()
+    public async Task ShellActions_ShouldMatchThePerPageMatrixActionForAction_OnAllEightPages()
     {
         foreach (var (step, expected) in s_matrix)
         {
@@ -671,10 +680,8 @@ public sealed class ViewModel_Dunnage_ShellActionTests
             ),
             new ViewModel_Dunnage_Review(
                 workflow.Object,
-                new Mock<IService_MySQL_Dunnage>().Object,
                 new Mock<IService_InforVisual>().Object,
                 new Mock<IService_Help>().Object,
-                new Mock<IService_Window>().Object,
                 new Mock<IService_ViewModelRegistry>().Object,
                 new Mock<IService_ErrorHandler>().Object,
                 new Mock<IService_LoggingUtility>().Object,

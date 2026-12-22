@@ -15,7 +15,7 @@
         <converters:Converter_EmptyStringToVisibility x:Key="EmptyStringToVisibilityConverter" />
     </UserControl.Resources>
 
-    <Grid Padding="8">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -247,33 +247,61 @@
                     </Border>
                 </Grid>
 
-                <!--  Navigation Bar for Single View  -->
-                <CommandBar
+                <!--  Navigation bar for single view  -->
+                <Border
                     Grid.Row="2"
                     Margin="0,12,0,0"
-                    DefaultLabelPosition="Right">
-                    <AppBarButton
-                        AutomationProperties.Name="Previous Entry"
-                        Command="{x:Bind ViewModel.PreviousEntryCommand}"
-                        Icon="Back"
-                        IsEnabled="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"
-                        Label="Previous" />
+                    Padding="16,8"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,0,0">
+                    <Grid ColumnSpacing="{StaticResource SpacingSnug}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <AppBarButton
-                        AutomationProperties.Name="Next Entry"
-                        Command="{x:Bind ViewModel.NextEntryCommand}"
-                        Icon="Forward"
-                        IsEnabled="{x:Bind ViewModel.CanGoNext, Mode=OneWay}"
-                        Label="Next" />
+                        <Button
+                            Grid.Column="0"
+                            Height="32"
+                            AutomationProperties.Name="Previous Entry"
+                            Command="{x:Bind ViewModel.PreviousEntryCommand}"
+                            CornerRadius="6"
+                            IsEnabled="{x:Bind ViewModel.CanGoBack, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72B;" />
+                                <TextBlock Text="Previous" />
+                            </StackPanel>
+                        </Button>
 
-                    <AppBarSeparator />
+                        <Button
+                            Grid.Column="1"
+                            Height="32"
+                            AutomationProperties.Name="Next Entry"
+                            Command="{x:Bind ViewModel.NextEntryCommand}"
+                            CornerRadius="6"
+                            IsEnabled="{x:Bind ViewModel.CanGoNext, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                <TextBlock Text="Next" />
+                                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72A;" />
+                            </StackPanel>
+                        </Button>
 
-                    <AppBarButton
-                        AutomationProperties.Name="Switch to Table View"
-                        Command="{x:Bind ViewModel.SwitchToTableViewCommand}"
-                        Icon="ViewAll"
-                        Label="Table View" />
-                </CommandBar>
+                        <Button
+                            Grid.Column="3"
+                            Height="32"
+                            AutomationProperties.Name="Switch to Table View"
+                            Command="{x:Bind ViewModel.SwitchToTableViewCommand}"
+                            CornerRadius="6">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE8FD;" />
+                                <TextBlock Text="Table View" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
             </Grid>
 
             <!--  Table View (DataGrid)  -->
@@ -335,20 +363,27 @@
                     </controls:DataGrid>
                 </Border>
 
-                <!--  Navigation Bar for Table View  -->
-                <CommandBar
+                <!--  Navigation bar for table view  -->
+                <Border
                     Grid.Row="1"
                     Margin="0,16,0,0"
-                    DefaultLabelPosition="Right">
-                    <AppBarButton
-                        AutomationProperties.Name="Switch to Single View"
-                        Command="{x:Bind ViewModel.SwitchToSingleViewCommand}"
-                        Label="Single View">
-                        <AppBarButton.Icon>
-                            <FontIcon Glyph="&#xE8FD;" />
-                        </AppBarButton.Icon>
-                    </AppBarButton>
-                </CommandBar>
+                    Padding="16,8"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                        <Button
+                            Height="32"
+                            AutomationProperties.Name="Switch to Single View"
+                            Command="{x:Bind ViewModel.SwitchToSingleViewCommand}"
+                            CornerRadius="6">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
+                                <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE8FD;" />
+                                <TextBlock Text="Single View" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
             </Grid>
         </Grid>
     </Grid>

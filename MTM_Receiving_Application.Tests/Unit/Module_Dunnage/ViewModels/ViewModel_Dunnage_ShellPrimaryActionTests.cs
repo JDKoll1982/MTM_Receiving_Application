@@ -146,10 +146,8 @@ public sealed class ViewModel_Dunnage_ShellPrimaryActionTests
             ),
             new ViewModel_Dunnage_Review(
                 workflow.Object,
-                new Mock<IService_MySQL_Dunnage>().Object,
                 new Mock<IService_InforVisual>().Object,
                 new Mock<IService_Help>().Object,
-                new Mock<IService_Window>().Object,
                 new Mock<IService_ViewModelRegistry>().Object,
                 new Mock<IService_ErrorHandler>().Object,
                 new Mock<IService_LoggingUtility>().Object,

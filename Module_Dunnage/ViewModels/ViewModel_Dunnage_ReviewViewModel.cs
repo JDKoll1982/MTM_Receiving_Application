@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
@@ -24,10 +22,8 @@ namespace MTM_Receiving_Application.Module_Dunnage.ViewModels;
 public partial class ViewModel_Dunnage_Review : ViewModel_Shared_Base, IResettableViewModel
 {
     private readonly IService_DunnageWorkflow _workflowService;
-    private readonly IService_MySQL_Dunnage _dunnageService;
     private readonly IService_InforVisual _inforVisualService;
     private readonly IService_Help _helpService;
-    private readonly IService_Window _windowService;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
     private readonly Dictionary<string, (string VendorName, string ErrorMessage)> _poVendorCache =
         new(StringComparer.OrdinalIgnoreCase);
@@ -35,10 +31,8 @@ public partial class ViewModel_Dunnage_Review : ViewModel_Shared_Base, IResettab
 
     public ViewModel_Dunnage_Review(
         IService_DunnageWorkflow workflowService,
-        IService_MySQL_Dunnage dunnageService,
         IService_InforVisual inforVisualService,
         IService_Help helpService,
-        IService_Window windowService,
         IService_ViewModelRegistry viewModelRegistry,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
@@ -47,10 +41,8 @@ public partial class ViewModel_Dunnage_Review : ViewModel_Shared_Base, IResettab
         : base(errorHandler, logger, notificationService)
     {
         _workflowService = workflowService;
-        _dunnageService = dunnageService;
         _inforVisualService = inforVisualService;
         _helpService = helpService;
-        _windowService = windowService;
         _viewModelRegistry = viewModelRegistry;
 
         Activate();
@@ -352,27 +344,29 @@ public partial class ViewModel_Dunnage_Review : ViewModel_Shared_Base, IResettab
 
             await _logger.LogInfoAsync($"Starting SaveAllAsync: {LoadCount} loads to save");
 
-            var saveResult = await _dunnageService.SaveLoadsAsync(SessionLoads.ToList());
+            var saveResult = await _workflowService.SaveSessionAsync();
 
             if (!saveResult.Success)
             {
                 await _logger.LogErrorAsync(
                     $"Failed to save {LoadCount} loads: {saveResult.ErrorMessage}"
                 );
-                await _errorHandler.HandleDaoErrorAsync(saveResult, nameof(SaveAllAsync), true);
+                await _errorHandler.HandleErrorAsync(
+                    $"Failed to save {LoadCount} load(s): {saveResult.ErrorMessage}",
+                    Enum_ErrorSeverity.Error,
+                    showDialog: true
+                );
                 return;
             }
 
             await _logger.LogInfoAsync($"Successfully saved {LoadCount} loads to database");
-
-            SuccessMessage = $"Successfully saved {LoadCount} load(s) to database";
-            IsSuccessMessageVisible = true;
             StatusMessage = string.Empty;
 
             await _logger.LogInfoAsync(
                 $"Completed SaveAllAsync: {LoadCount} loads processed successfully"
             );
-            await ShowSaveCompleteDialogAsync();
+
+            _workflowService.GoToStep(Enum_DunnageWorkflowStep.Complete);
         }
         catch (Exception ex)
         {
@@ -413,33 +407,6 @@ public partial class ViewModel_Dunnage_Review : ViewModel_Shared_Base, IResettab
         _logger.LogInfo("Cancelling review, clearing session", "Review");
         _workflowService.ClearSession();
         _workflowService.GoToStep(Enum_DunnageWorkflowStep.TypeSelection);
-    }
-
-    private async Task ShowSaveCompleteDialogAsync()
-    {
-        var xamlRoot = _windowService.GetXamlRoot();
-        if (xamlRoot is null)
-        {
-            _logger.LogWarning("Review success dialog skipped because XamlRoot is null", "Review");
-            return;
-        }
-
-        var dialog = new ContentDialog
-        {
-            Title = "Non-Inventoried Labels Saved",
-            Content = $"Successfully saved {LoadCount} load(s).",
-            PrimaryButtonText = "Start New Entry",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = xamlRoot,
-        };
-
-        MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
-            dialog,
-            xamlRoot
-        );
-
-        await dialog.ShowAsync();
-        await StartNewEntryAsync();
     }
 
     #endregion

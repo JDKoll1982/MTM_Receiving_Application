@@ -19,6 +19,7 @@ using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.Settings;
 using MTM_Receiving_Application.Module_Dunnage.Views;
 using MTM_Receiving_Application.Module_LabelPrinting.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Dialogs;
@@ -183,6 +184,65 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
 
     [ObservableProperty]
     public partial bool IsImagePartSearchVisible { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsCompleteVisible { get; set; }
+
+    [ObservableProperty]
+    public partial Model_SaveResult LastSaveResult { get; set; } = new();
+
+    [ObservableProperty]
+    public partial string CompletionSuccessTitleText { get; set; } = "Success!";
+
+    [ObservableProperty]
+    public partial string CompletionFailureTitleText { get; set; } = "Save Failed";
+
+    [ObservableProperty]
+    public partial string CompletionLoadsSavedSuffixText { get; set; } =
+        " loads saved successfully.";
+
+    [ObservableProperty]
+    public partial string CompletionSaveDetailsTitleText { get; set; } = "Save Details:";
+
+    [ObservableProperty]
+    public partial string CompletionLabelDataLabelText { get; set; } = "Label Queue:";
+
+    [ObservableProperty]
+    public partial string CompletionDatabaseLabelText { get; set; } = "Database:";
+
+    [ObservableProperty]
+    public partial string CompletionSavedText { get; set; } = "Saved";
+
+    [ObservableProperty]
+    public partial string CompletionFailedText { get; set; } = "Failed";
+
+    [ObservableProperty]
+    public partial string CompletionStartNewEntryText { get; set; } = "Start New Entry";
+
+    [ObservableProperty]
+    public partial string CompletionNoLabelNoteText { get; set; } =
+        "No printed label required — loads were saved straight to history.";
+
+    /// <summary>True when the selected part is on the no-label list, so nothing is queued to print.</summary>
+    public bool IsNoLabelPart => _workflowService.CurrentSession.SelectedPart?.NeedsNoLabel == true;
+
+    /// <summary>True on the finish page when the save produced labels that can be printed.</summary>
+    public bool CanPrintLabels =>
+        IsCompleteVisible && LastSaveResult.LabelQueueSuccess && !IsNoLabelPart;
+
+    /// <summary>True on the finish page when a no-label part was saved straight to history.</summary>
+    public bool ShowCompletionNoLabelNote =>
+        IsCompleteVisible && LastSaveResult.Success && IsNoLabelPart;
+
+    partial void OnIsCompleteVisibleChanged(bool value) => NotifyCompletionStateChanged();
+
+    partial void OnLastSaveResultChanged(Model_SaveResult value) => NotifyCompletionStateChanged();
+
+    private void NotifyCompletionStateChanged()
+    {
+        OnPropertyChanged(nameof(CanPrintLabels));
+        OnPropertyChanged(nameof(ShowCompletionNoLabelNote));
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
@@ -355,6 +415,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         IsReviewVisible = false;
         IsEditModeVisible = false;
         IsImagePartSearchVisible = false;
+        IsCompleteVisible = false;
 
         // Show current step
         switch (_workflowService.CurrentStep)
@@ -387,8 +448,15 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 IsImagePartSearchVisible = true;
                 CurrentStepTitle = "Non-Inventoried Labels - Search Parts by Image";
                 break;
+            case Enum_DunnageWorkflowStep.Complete:
+                LastSaveResult = _workflowService.LastSaveResult ?? new Model_SaveResult();
+                IsCompleteVisible = true;
+                CurrentStepTitle = "Non-Inventoried Labels - Complete";
+                break;
         }
 
+        OnPropertyChanged(nameof(IsNoLabelPart));
+        NotifyCompletionStateChanged();
         NotifyHeaderContextChanged();
         NotifyHeaderStepBarChanged();
         RefreshShellActions();
@@ -454,6 +522,12 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     }
 
     partial void OnCanClearLabelDataChanged(bool value) => RefreshShellActions();
+
+    [RelayCommand]
+    private async Task StartNewEntryAsync()
+    {
+        await _workflowService.StartWorkflowAsync();
+    }
 
     [RelayCommand]
     private async Task ClearLabelDataAsync(bool clearAllRows = false)

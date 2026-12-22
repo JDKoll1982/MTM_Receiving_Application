@@ -8,6 +8,7 @@ using MTM_Receiving_Application.Module_Dunnage.Contracts;
 using MTM_Receiving_Application.Module_Dunnage.Enums;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.ViewModels;
+using MTM_Receiving_Application.Module_Receiving.Models;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Dunnage.ViewModels;
 
@@ -134,6 +135,69 @@ public sealed class ViewModel_Dunnage_ReviewViewModelTests
         );
     }
 
+    [Fact]
+    public async Task SaveAllCommand_ShouldAdvanceToComplete_WhenTheWorkflowSaveSucceeds()
+    {
+        var workflowService = new Mock<IService_DunnageWorkflow>();
+        workflowService
+            .SetupGet(service => service.CurrentSession)
+            .Returns(
+                new Model_DunnageSession
+                {
+                    Loads = new ObservableCollection<Model_DunnageLoad>
+                    {
+                        new() { PartId = "TEST-A", Quantity = 2 },
+                    },
+                }
+            );
+        workflowService
+            .Setup(service => service.SaveSessionAsync())
+            .ReturnsAsync(
+                new Model_SaveResult
+                {
+                    IsSuccess = true,
+                    DatabaseSuccess = true,
+                    LabelQueueSuccess = true,
+                    RecordsSaved = 1,
+                }
+            );
+
+        var viewModel = CreateViewModel(workflowService.Object, new Mock<IService_InforVisual>().Object);
+
+        await viewModel.SaveAllCommand.ExecuteAsync(null);
+
+        workflowService.Verify(service => service.GoToStep(Enum_DunnageWorkflowStep.Complete), Times.Once);
+    }
+
+    [Fact]
+    public async Task SaveAllCommand_ShouldStayOnReview_WhenTheWorkflowSaveFails()
+    {
+        var workflowService = new Mock<IService_DunnageWorkflow>();
+        workflowService
+            .SetupGet(service => service.CurrentSession)
+            .Returns(
+                new Model_DunnageSession
+                {
+                    Loads = new ObservableCollection<Model_DunnageLoad>
+                    {
+                        new() { PartId = "TEST-A", Quantity = 2 },
+                    },
+                }
+            );
+        workflowService
+            .Setup(service => service.SaveSessionAsync())
+            .ReturnsAsync(new Model_SaveResult { IsSuccess = false, ErrorMessage = "database offline" });
+
+        var viewModel = CreateViewModel(workflowService.Object, new Mock<IService_InforVisual>().Object);
+
+        await viewModel.SaveAllCommand.ExecuteAsync(null);
+
+        workflowService.Verify(
+            service => service.GoToStep(It.IsAny<Enum_DunnageWorkflowStep>()),
+            Times.Never
+        );
+    }
+
     private static ViewModel_Dunnage_Review CreateViewModel(
         IService_DunnageWorkflow workflowService,
         IService_InforVisual inforVisualService
@@ -141,10 +205,8 @@ public sealed class ViewModel_Dunnage_ReviewViewModelTests
     {
         return new ViewModel_Dunnage_Review(
             workflowService,
-            new Mock<IService_MySQL_Dunnage>().Object,
             inforVisualService,
             new Mock<IService_Help>().Object,
-            new Mock<IService_Window>().Object,
             new Mock<IService_ViewModelRegistry>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,

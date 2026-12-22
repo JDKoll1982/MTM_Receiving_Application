@@ -18,6 +18,19 @@
 
 # Change Log
 
+## 2026-12-22 - Save finishes on a completion page and print moves there
+
+- **Saving Non-Inventoried Labels now opens a completion page modeled on the Receiving finish screen.** It shows the success or failure icon, the loads saved, the save details, and a Start New Entry shell action; the Review page no longer hosts the print card.
+- **A part on the no-label list hides the print card.** Its loads are written straight to history, the completion details explain that, and only label parts offer the Dunnage, Mini Dunnage, Master Dunnage and LabelView print actions.
+- **Every dunnage workflow step now shares one outer margin.** Quantity Entry, Details Entry, Review, Edit Mode, Part Selection and Search by Image rely on the workflow frame's 16px margin instead of adding differing inner padding.
+- Files: `Views/View_Dunnage_WorkflowView.xaml`, `Views/View_Dunnage_QuantityEntryView.xaml`, `Views/View_Dunnage_DetailsEntryView.xaml`, `Views/View_Dunnage_ReviewView.xaml`, `Views/View_Dunnage_EditModeView.xaml`, `Views/View_Dunnage_PartSelectionView.xaml`, `Views/View_Dunnage_Dialog_ImagePartSearch.xaml`, `ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs`, `ViewModels/ViewModel_Dunnage_WorkFlowViewModel.ShellActions.cs`, `ViewModels/ViewModel_Dunnage_ReviewViewModel.cs`, `Services/Service_DunnageWorkflow.cs`, `Enums/Enum_DunnageWorkflowStep.cs`.
+
+## 2026-12-22 - Dunnage cards and page footers match the shell layout
+
+- **The current-part summary uses a metadata strip with dot dividers and pill badges, and Quantity Entry wraps its load tiles in a Load Quantities card.** The card header carries the Current Total badge and the tiles use 6px-rounded borders.
+- **Page footers in the dunnage pages and dialogs use the shared Fluent style.** Part Selection, Type Selection, Review, Edit Mode pagination, the end-of-walk print area, Mini Part Labels, and dialog footers now draw a top divider over a layer surface with 32px, 6px-rounded buttons, and destructive buttons use the critical tint.
+- Files: `Views/View_Dunnage_Control_CurrentPartSummary.xaml`, `Views/View_Dunnage_QuantityEntryView.xaml`, `Views/View_Dunnage_TypeSelectionView.xaml`, `Views/View_Dunnage_PartSelectionView.xaml`, `Views/View_Dunnage_ReviewView.xaml`, `Views/View_Dunnage_EditModeView.xaml`, `Views/View_Dunnage_WorkflowView.xaml`, `Views/View_Dunnage_MiniPartLabelsPage.xaml`, `Views/View_Dunnage_QuickAddTypeDialog.xaml`, `Views/View_Dunnage_QuickAddPartDialog.xaml`, `Views/View_Dunnage_EditPartDialog.xaml`, `Views/View_Dunnage_EditModeColumnChooserDialog.xaml`, `Views/View_Dunnage_Window_ImageCrop.xaml`.
+
 ## 2026-12-22 - Enlarged dunnage images name the part and category
 
 - **Shift+clicking a dunnage card image now carries a caption bar along the bottom of the enlarged view.** The part cards (Part Selection and Search by Image) show the part ID in bold with its dunnage category underneath; type cards show the type name. The bar is omitted when there is no caption.

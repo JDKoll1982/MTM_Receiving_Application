@@ -34,6 +34,7 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
 
     public Enum_DunnageWorkflowStep CurrentStep { get; private set; }
     public Model_DunnageSession CurrentSession { get; private set; } = new();
+    public Model_SaveResult? LastSaveResult { get; private set; }
     public bool IsNavigationLocked { get; private set; }
 
     public int NumberOfLoads
@@ -316,21 +317,33 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
             var loads = new List<Model_DunnageLoad>(CurrentSession.Loads);
             if (loads.Count == 0)
             {
-                return new Model_SaveResult
+                LastSaveResult = new Model_SaveResult
                 {
                     IsSuccess = false,
                     ErrorMessage = "No data to save.",
+                    DatabaseErrorMessage = "No data to save.",
+                    LabelDataErrorMessage = "No data to save.",
                 };
+                return LastSaveResult;
             }
 
             var dbResult = await _dunnageService.SaveLoadsAsync(loads);
+            var errorMessage = dbResult.IsSuccess
+                ? string.Empty
+                : dbResult.ErrorMessage ?? "Failed to save loads.";
 
-            return new Model_SaveResult
+            LastSaveResult = new Model_SaveResult
             {
                 IsSuccess = dbResult.IsSuccess,
-                ErrorMessage = dbResult.ErrorMessage,
+                DatabaseSuccess = dbResult.IsSuccess,
+                LabelQueueSuccess = dbResult.IsSuccess,
                 RecordsSaved = dbResult.IsSuccess ? loads.Count : 0,
+                ErrorMessage = errorMessage,
+                DatabaseErrorMessage = errorMessage,
+                LabelDataErrorMessage = errorMessage,
             };
+
+            return LastSaveResult;
         }
         catch (Exception ex)
         {
@@ -340,7 +353,14 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
                 ex,
                 true
             );
-            return new Model_SaveResult { IsSuccess = false, ErrorMessage = ex.Message };
+            LastSaveResult = new Model_SaveResult
+            {
+                IsSuccess = false,
+                ErrorMessage = ex.Message,
+                DatabaseErrorMessage = ex.Message,
+                LabelDataErrorMessage = ex.Message,
+            };
+            return LastSaveResult;
         }
     }
 
@@ -358,6 +378,7 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
     {
         _currentEntryLoads.Clear();
         CurrentSession = new Model_DunnageSession();
+        LastSaveResult = null;
         NumberOfLoads = 1;
         SetNavigationLock(false);
         _viewModelRegistry.ClearAllInputs();
@@ -366,6 +387,11 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
 
     public bool HasUnsavedData()
     {
+        if (CurrentStep == Enum_DunnageWorkflowStep.Complete)
+        {
+            return false;
+        }
+
         if (CurrentSession.Loads.Count > 0 || _currentEntryLoads.Count > 0)
         {
             return true;

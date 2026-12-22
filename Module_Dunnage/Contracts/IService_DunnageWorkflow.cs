@@ -12,6 +12,7 @@ public interface IService_DunnageWorkflow
     public Model_DunnageSession CurrentSession { get; }
     public int NumberOfLoads { get; set; }
     public bool IsNavigationLocked { get; }
+    public Model_SaveResult? LastSaveResult { get; }
 
     public event EventHandler StepChanged;
     public event EventHandler<string> StatusMessageRaised;

@@ -124,11 +124,15 @@
                 <Button
                     x:Name="FooterCancelButton"
                     MinWidth="100"
+                    Height="32"
+                    CornerRadius="6"
                     Click="OnFooterCancelButtonClick"
                     Content="Cancel" />
                 <Button
                     x:Name="FooterApplyButton"
                     MinWidth="100"
+                    Height="32"
+                    CornerRadius="6"
                     Click="OnFooterApplyButtonClick"
                     Content="Apply"
                     Style="{StaticResource AccentButtonStyle}" />

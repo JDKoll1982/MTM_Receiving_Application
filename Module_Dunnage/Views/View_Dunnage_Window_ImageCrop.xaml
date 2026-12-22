@@ -90,12 +90,16 @@
             <Button
                 Grid.Column="1"
                 MinWidth="96"
+                Height="32"
+                CornerRadius="6"
                 Click="OnCancelClick"
                 Content="Cancel" />
             <Button
                 x:Name="ApplyButton"
                 Grid.Column="2"
                 MinWidth="120"
+                Height="32"
+                CornerRadius="6"
                 Click="OnApplyClick"
                 Content="Apply Crop"
                 Style="{StaticResource AccentButtonStyle}" />

@@ -122,9 +122,14 @@
         </Grid>
 
         <!--  Pagination Controls  -->
-        <Grid
+        <Border
             Grid.Row="2"
-            Padding="12"
+            Padding="16,8"
+            HorizontalAlignment="Stretch"
+            Background="{ThemeResource LayerFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
+        <Grid
             HorizontalAlignment="Stretch"
             ColumnSpacing="12">
             <Grid.ColumnDefinitions>
@@ -162,9 +167,10 @@
             <!--  Quick Add Button  -->
             <Button
                 Grid.Column="2"
-                Margin="24,0,0,0"
+                Height="32"
                 HorizontalAlignment="Right"
                 Command="{x:Bind ViewModel.QuickAddTypeCommand}"
+                CornerRadius="6"
                 Style="{StaticResource AccentButtonStyle}"
                 Visibility="{Binding ElementName=RootUserControl, Path=ViewModel.CanManageDefinitions, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -174,5 +180,6 @@
             </Button>
 
         </Grid>
+        </Border>
     </Grid>
 </UserControl>

@@ -333,11 +333,31 @@ public sealed class Service_DunnageWorkflowTests
         );
     }
 
+    [Fact]
+    public async Task SaveSessionAsync_ShouldRecordLastSaveResult_WhenTheSaveSucceeds()
+    {
+        var dunnageService = new Mock<IService_MySQL_Dunnage>();
+        dunnageService
+            .Setup(service => service.SaveLoadsAsync(It.IsAny<List<Model_DunnageLoad>>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+        var service = CreateService(dunnageService: dunnageService.Object);
+        service.CurrentSession.Loads.Add(new Model_DunnageLoad { PartId = "TEST-A", Quantity = 1 });
+
+        var result = await service.SaveSessionAsync();
+
+        result.Success.Should().BeTrue();
+        service.LastSaveResult.Should().BeSameAs(result);
+        service.LastSaveResult!.DatabaseSuccess.Should().BeTrue();
+        service.LastSaveResult.LabelQueueSuccess.Should().BeTrue();
+        service.LastSaveResult.LoadsSaved.Should().Be(1);
+    }
+
     private static Service_DunnageWorkflow CreateService(
         string defaultLocation = "RECV",
         Model_ReceivingValidationResult? locationValidationResult = null,
         IService_UserSessionManager? sessionManager = null,
-        IService_UserPreferences? userPreferences = null
+        IService_UserPreferences? userPreferences = null,
+        IService_MySQL_Dunnage? dunnageService = null
     )
     {
         var settingsCore = new Mock<IService_SettingsCoreFacade>();
@@ -369,7 +389,7 @@ public sealed class Service_DunnageWorkflowTests
             .ReturnsAsync(locationValidationResult ?? Model_ReceivingValidationResult.Success());
 
         return new Service_DunnageWorkflow(
-            new Mock<IService_MySQL_Dunnage>().Object,
+            dunnageService ?? new Mock<IService_MySQL_Dunnage>().Object,
             sessionManager ?? new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_ErrorHandler>().Object,

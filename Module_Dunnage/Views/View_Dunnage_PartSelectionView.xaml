@@ -45,7 +45,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid x:Name="RootGrid" Padding="24">
+    <Grid x:Name="RootGrid">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
@@ -311,16 +311,15 @@
 
         <Border
             Grid.Row="1"
-            Padding="12"
             Margin="0,12,0,0"
+            Padding="16,8"
             HorizontalAlignment="Stretch"
             Background="{ThemeResource LayerFillColorDefaultBrush}"
-            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-            BorderThickness="1"
-            CornerRadius="8">
+            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0">
             <!--  Action Buttons  -->
             <Grid Grid.Row="1"
-                  ColumnSpacing="12">
+                  ColumnSpacing="{StaticResource SpacingSnug}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
@@ -333,12 +332,14 @@
 
                 <Button
                     Grid.Column="0"
+                    Height="32"
                     Command="{x:Bind ViewModel.QuickAddPartCommand}"
+                    CornerRadius="6"
                     Style="{StaticResource AccentButtonStyle}"
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
+                        <FontIcon FontSize="{StaticResource FontSizeBody}"
                                   Glyph="&#xE710;"/>
                         <TextBlock Text="Add New Part"/>
                     </StackPanel>
@@ -346,12 +347,14 @@
 
                 <Button
                     Grid.Column="1"
+                    Height="32"
                     Command="{x:Bind ViewModel.EditPartCommand}"
+                    CornerRadius="6"
                     ToolTipService.ToolTip="Edit the selected part's specifications and home location"
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
+                        <FontIcon FontSize="{StaticResource FontSizeBody}"
                                   Glyph="&#xE70F;"/>
                         <TextBlock Text="Edit Part"/>
                     </StackPanel>
@@ -359,12 +362,16 @@
 
                 <Button
                     Grid.Column="2"
+                    Height="32"
+                    Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
                     Command="{x:Bind ViewModel.DeletePartCommand}"
+                    CornerRadius="6"
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                     ToolTipService.ToolTip="Permanently delete the selected part"
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
+                        <FontIcon FontSize="{StaticResource FontSizeBody}"
                                   Glyph="&#xE74D;"/>
                         <TextBlock Text="Delete Part"/>
                     </StackPanel>
@@ -372,11 +379,13 @@
 
                 <Button
                     Grid.Column="3"
+                    Height="32"
                     Command="{x:Bind ViewModel.LoadPartsCommand}"
+                    CornerRadius="6"
                     ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.Refresh'), Mode=OneWay}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
+                        <FontIcon FontSize="{StaticResource FontSizeBody}"
                                   Glyph="&#xE72C;"/>
                         <TextBlock Text="Refresh Parts"/>
                     </StackPanel>
@@ -384,12 +393,14 @@
 
                 <Button
                     Grid.Column="4"
+                    Height="32"
                     Command="{x:Bind ViewModel.ChangePartTypeCommand}"
+                    CornerRadius="6"
                     ToolTipService.ToolTip="Move the selected part to a different non-inventoried type"
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <FontIcon FontSize="{StaticResource FontSizeBodyLarge}"
+                        <FontIcon FontSize="{StaticResource FontSizeBody}"
                                   Glyph="&#xE8A9;"/>
                         <TextBlock Text="Change Type"/>
                     </StackPanel>

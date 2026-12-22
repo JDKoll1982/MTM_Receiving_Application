@@ -415,11 +415,15 @@
                     <Button
                         x:Name="BackStepButton"
                         MinWidth="96"
+                        Height="32"
+                        CornerRadius="6"
                         Click="OnBackStepClick"
                         Content="Back" />
                     <Button
                         x:Name="NextStepButton"
                         MinWidth="96"
+                        Height="32"
+                        CornerRadius="6"
                         Click="OnNextStepClick"
                         Content="Next" />
                 </StackPanel>
@@ -440,17 +444,25 @@
                     <Button
                         x:Name="FooterDeleteButton"
                         MinWidth="100"
+                        Height="32"
+                        CornerRadius="6"
                         Click="OnFooterDeleteButtonClick"
+                        Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                         Content="Delete"
                         Visibility="Collapsed" />
                     <Button
                         x:Name="FooterCancelButton"
                         MinWidth="100"
+                        Height="32"
+                        CornerRadius="6"
                         Click="OnFooterCancelButtonClick"
                         Content="Cancel" />
                     <Button
                         x:Name="FooterPrimaryButton"
                         MinWidth="100"
+                        Height="32"
+                        CornerRadius="6"
                         Click="OnFooterPrimaryButtonClick"
                         Content="Save Changes"
                         Style="{StaticResource AccentButtonStyle}" />

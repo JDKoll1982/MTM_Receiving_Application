@@ -8,4 +8,5 @@ public enum Enum_DunnageWorkflowStep
     Review = 4, // Review session before saving
     EditMode = 5, // Historical data editing mode
     ImagePartSearch = 6, // Browse image-backed parts and hand off into part selection
+    Complete = 7, // Save result and finish page
 }
