@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Version 7.0.0 - MTM Receiving Application</title>
+    <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-brand">
+                <img class="hero-logo" src="../../../Assets/MTMLogo.jpg" alt="MTM Tool and Manufacturing logo" />
+                <div>
+                    <p class="eyebrow">MTM Receiving Application</p>
+                    <h1>Version 7.0.0</h1>
+                    <p class="hero-copy">Printing, label tools, receiving guidance and Infor Visual fallback changes make daily work stay inside the application, with clearer status and recovery when something is unavailable.</p>
+                </div>
+            </div>
+            <div class="hero-meta">
+                <span class="badge">Version 7.0.0</span>
+                <span class="meta-text">Released December 22, 2026</span>
+                <div class="hero-actions">
+                    <button type="button" class="button button-primary" data-scroll-target="#highlights">View highlights</button>
+                    <button type="button" class="button button-secondary" id="toggle-details">Expand all details</button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content" class="content-grid">
+            <aside class="sidebar card">
+                <h2>On this page</h2>
+                <nav>
+                    <a href="#highlights">Highlights</a>
+                    <a href="#changes">What changed</a>
+                    <a href="#impact">Why it matters</a>
+                    <a href="#action">What you need to do</a>
+                    <a href="#support">Need help?</a>
+                </nav>
+                <button type="button" class="button button-secondary button-block" id="copy-version" data-copy-text="7.0.0">Copy version</button>
+                <p class="sidebar-note">Share this version number when reporting issues to your supervisor or the MTM IT support team.</p>
+            </aside>
+
+            <div class="main-column">
+                <section id="highlights" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Highlights</p>
+                        <h2>What is new in 7.0.0</h2>
+                    </div>
+                    <div class="highlight-grid">
+                        <article class="highlight-card accent-blue">
+                            <p class="highlight-title">Printing and label tools stay in one place</p>
+                            <p class="highlight-text">Labels and miniature tags print from the application's own layouts through a shared preview. Print Labels gathers rack, home location, die location, message, raffle and mini part labels plus printable reports, while printer and tray choices are saved for each print type.</p>
+                        </article>
+                        <article class="highlight-card accent-green">
+                            <p class="highlight-title">Your status is visible in the title bar</p>
+                            <p class="highlight-text">A Infor Visual source pill shows whether lookups use the live database, the saved copy, checking or an unavailable source. A version pill beside it shows whether the application matches the required database version, and a mismatch warns instead of blocking startup.</p>
+                        </article>
+                        <article class="highlight-card accent-gold">
+                            <p class="highlight-title">Clearer work on Receiving, Dunnage and Scanner</p>
+                            <p class="highlight-text">Receiving estimates the rest of the PO and offers auto-fill; Load Entry aligns its inputs and recommended locations; Dunnage cards show their pictures with a part and category caption; Scanner and Volvo preview dialogs use clearer cards.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="changes" class="card section-block">
+                    <div class="section-heading split-heading">
+                        <div>
+                            <p class="section-label">What changed</p>
+                            <h2>Details of this release</h2>
+                        </div>
+                        <div class="filter-row" role="group" aria-label="Filter update details">
+                            <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+                            <button type="button" class="filter-chip" data-filter="workflow">Workflow</button>
+                            <button type="button" class="filter-chip" data-filter="tools">Tools</button>
+                            <button type="button" class="filter-chip" data-filter="support">Support</button>
+                        </div>
+                    </div>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Print labels from the application</summary>
+                        <p>Receiving, Non-Inventoried Labels, Volvo, Reprint and master-label actions print from the application's layouts through one shared preview. Print actions are grouped in Print menus, printer and tray choices are saved per print type, cut-out lot-code cards print for marked lots, and welded coils print their weld notice on the receiving tag.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Print Labels brings label and document tools together</summary>
+                        <p>Other Labels is now Print Labels. Collapsible panels group Location Labels, Saved &amp; Reprint, Reporting, Analysis and Utilities. The page hosts the MTM Rack Label, MTM Home / Die Location Labels, the Message and Raffle labels, Mini Part Labels, Print Blank Label, and printable documents such as End of Day Report, Delivery Schedule, Receiving Analytics, Stock &amp; Supply reports, Heat / Lot Report and Non-Inventoried Book.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Receiving plans the rest of the PO and edits a batch of skids</summary>
+                        <p>Guided Part Selection and By Receiver show the historical average and expected remaining loads, and Weight / Quantity, Heat / Lot and Package Type offer to fill blank rows when some rows are entered. Edit Mode gains multi-skid selection, a reviewed batch edit window and a printed record of what changed; Reprint can find a saved batch and show where each skid is.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Load Entry and Dunnage cards are easier to read</summary>
+                        <p>Load Entry groups Part, PO and description in a metadata strip, puts Qty Remaining in a badge, aligns Number of Labels and Location in one 50/50 row and shows recommended locations as left-aligned tiles with activity date and on-hand quantity. Dunnage cards embed pictures, Shift+click opens an enlarged view with a Part ID and category caption, and Search by Image lays out four by two square cards.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Infor Visual fallback and title-bar status pills</summary>
+                        <p>Infor Visual reads try the live database first and use the saved mtm_mock mirror when needed. The title-bar source pill shows V for live database, C for saved copy, ? while checking and ! when neither can be read, with a cached-data notice and custom tooltip. Beside it, a version pill shows the running version in green when the database required version matches and red when it does not; a version mismatch now warns instead of stopping startup.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Clear Label Data previews the rows it will archive</summary>
+                        <p>Clear Label Data opens a confirmation listing each queued row with its item, quantity, owner, entry date, time and age. The confirmation turns red only for an Admin or Developer Shift-click; a Shift-click without clear-all access clears only the signed-in operator's rows.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Stock &amp; Supply, Reporting and Transaction Sheet provide more detail</summary>
+                        <p>Material Availability Board is renamed Stock &amp; Supply and starts its receipt window on today. Reporting exports PDF reports with summary cards, row-by-row detail and Dunnage image cards. Stock &amp; Supply prints its reports as browser documents, and the Transaction Sheet prints two columns of parts with blank placeholder cards for a short last page.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Scanner, Volvo and Settings follow the clearer card layout</summary>
+                        <p>Scanner workbench and settings use layered cards, the shared math quantity picker, highlighted focused rows and working Select All / Select None boxes. Volvo lines can edit a filed discrepancy, and its Generated Label Data and Email Preview dialogs use rounded layouts with truncated display text and full clipboard values. Shared date-range flyouts, custom tooltips, square help buttons, Printing settings and Label Files cards make settings easier to find.</p>
+                    </details>
+
+                    <details class="change-item" data-category="support" open>
+                        <summary>Startup, saving and printing recover more cleanly</summary>
+                        <p>Startup uses the spare MySQL server and reports clearly when no host answers. Closing the window ends the process within the shutdown budget and keeps the shared taskbar icon. Saved rows keep one batch timestamp, superseded Receiving, Dunnage and Scanner pages detach listeners, and print preview holds Print until the page is ready and prints rows in saved order.</p>
+                    </details>
+
+                    <details class="change-item" data-category="support" open>
+                        <summary>Scanner History and Receiving Label Overlay are removed</summary>
+                        <p>Scanner navigation now shows Workbench and Settings only; the History tab and page were removed, with no replacement history view confirmed. The Receiving Label Overlay window is gone; use the Receiving Print action or Print Saved Labels instead. Removing these views does not establish that historical records were deleted.</p>
+                    </details>
+                </section>
+
+                <section id="impact" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Why it matters</p>
+                        <h2>What this means on the floor</h2>
+                    </div>
+                    <div class="impact-list">
+                        <article>
+                            <h3>Fewer switches between applications</h3>
+                            <p>Routine labels, location tags, lot-code cards and reports print from one preview, so an operator can finish work without opening LABELVIEW or another print window.</p>
+                        </article>
+                        <article>
+                            <h3>Problems are visible before they become blockers</h3>
+                            <p>The title bar states whether Infor Visual is live or saved, and the version pill shows a mismatch without preventing the operator from opening the application and calling support.</p>
+                        </article>
+                        <article>
+                            <h3>Common mistakes are caught earlier</h3>
+                            <p>Load estimates, aligned input cards, reviewed batch edits, preview confirmation for Clear Label Data and reconciliation fixes reduce retyping and false shortages.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="action" class="card section-block action-panel">
+                    <div>
+                        <p class="section-label">What you need to do</p>
+                        <h2>Use the new print actions and check the title bar</h2>
+                    </div>
+                    <p class="action-state success">Action is required only for the two removed views and the new print settings.</p>
+                    <ul class="action-list">
+                        <li>For Scanner History, use Workbench for current transaction work and ask your supervisor or the MTM IT support team for prior-session information.</li>
+                        <li>Use the Receiving Print action or Print Saved Labels instead of the removed Label Overlay window.</li>
+                        <li>If a print type has no printer or tray selected, choose it in Printing settings when prompted.</li>
+                        <li>The MTM IT support team deploys the matching database updates before using the new receiving, Dunnage, printing and reconciliation features.</li>
+                    </ul>
+                </section>
+
+                <section id="support" class="card section-block support-panel">
+                    <div>
+                        <p class="section-label">Need help?</p>
+                        <h2>Reporting a problem</h2>
+                    </div>
+                    <p>If a label does not print, the title-bar source pill shows C or !, the version pill shows red, a Dunnage card image does not load, or the application will not start, contact your supervisor or the MTM IT support team and include the version number shown in the title-bar pill or at the top of this page.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">Top</button>
+
+    <script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# Agent execution checklist
+
+Use this checklist with the Copilot prompt. Keep evidence in the internal output folder. Mark complete only after verification; never clear a gate by assumption.
+
+- [ ] Installation (README Phase A)
+  - [ ] Verify repository and exact temporary kit folder.
+  - [ ] Map every staged file to its permanent destination; copy, hash and verify.
+  - [ ] Resolve collisions without overwriting existing user files.
+  - [ ] Confirm installed prompt paths, scripts, PDF, images and tests.
+  - [ ] Save the installation manifest under the permanent documentation folder.
+- [ ] 0. Scope
+  - [ ] Confirm repo, branch, clean/safe analysis workspace and available instructions.
+  - [ ] Fetch complete history if permitted; pin HEAD SHA.
+  - [ ] Locate all literal 6.0.0 message matches and verify original release candidate.
+  - [ ] Confirm ancestry, reachability, both endpoint versions, exhaustive count, first/last SHA.
+  - [ ] Ask User for an ambiguous boundary; record approval.
+- [ ] 1. History ledger
+  - [ ] Export commit inventory.
+  - [ ] Review each SHA, all relevant parents, path changes and diffs.
+  - [ ] Assign dispositions, including internal-only, reverts and duplicates.
+  - [ ] Reconcile unique SHA coverage with Git range.
+- [ ] 2. User-facing behavior
+  - [ ] Map baseline/tip modules, screens, roles, settings and navigation.
+  - [ ] Compare workflow endpoints, tests and source.
+  - [ ] Consolidate related commits into stable feature IDs.
+  - [ ] Classify New / Updated / Removed and subtype; identify urgent user actions.
+  - [ ] Record exclusions, uncertainty and previous/current evidence.
+  - [ ] Repeat module sweep; resolve or isolate unclear findings.
+- [ ] 3. Capture and verify
+  - [ ] Establish non-production-only environment or mark unavailable.
+  - [ ] Run targeted tests and safe UI checks where feasible.
+  - [ ] Capture sanitized real screenshots/verified diagrams, paired before/after where useful.
+  - [ ] Verify permissions, limitations and exact paths; restore test-only overrides.
+- [ ] 4. Author
+  - [ ] Draft overview with verified categories/counts, action items and contents.
+  - [ ] Write category pages, compact minor updates, removed alternatives and quick reference.
+  - [ ] Use consistent style and exact UI terminology; exclude developer details.
+  - [ ] Review data, screenshots, evidence and all text with the user when decisions needed.
+- [ ] 5. Generate
+  - [ ] Validate feature JSON and produce PDF + Markdown from the same dataset.
+  - [ ] Generate all PNGs and bookmarks/contents.
+  - [ ] Keep reproducible scripts, sanitized images, internal evidence and README.
+- [ ] 6. Review and deliver
+  - [ ] Reopen and verify PDF; reconcile category totals and all published IDs.
+  - [ ] Visually inspect every rendered page, fix source, re-render and recheck.
+  - [ ] Confirm no leaked data, missing steps or unsupported claims.
+  - [ ] Deliver draft and internal audit summary; request approval for distribution.
+  - [ ] Only after approval, prepare final PDF and reader-facing deliverable.
+
+- [ ] 7. Temporary kit cleanup (README Phase D)
+  - [ ] Verify all staged files are accounted for and outputs are complete without staging.
+  - [ ] Confirm exact staging path, no unaccounted files or linked paths, and no pre-existing tracked contents.
+  - [ ] Remove only the temporary kit folder; validate permanent files and Git status.
+  - [ ] Report cleanup success or retained staging and blockers.

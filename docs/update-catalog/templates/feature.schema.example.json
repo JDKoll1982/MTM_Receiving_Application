@@ -1,0 +1,38 @@
+{
+  "publication_status": "draft",
+  "baseline_version": "6.0.0",
+  "target_version": null,
+  "baseline_sha": null,
+  "head_sha": null,
+  "audited_commit_count": null,
+  "features": [
+    {
+      "id": "UPD-001",
+      "category": "Updated",
+      "subtype": "navigation",
+      "module": "Example module",
+      "title": "Example user task",
+      "audience": ["verified role"],
+      "priority": "routine",
+      "before": "Verified baseline behavior",
+      "after": "Verified target behavior",
+      "benefit": "Specific evidenced user consequence",
+      "where": "Verified exact navigation path",
+      "action_required": false,
+      "action": "No action required",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [{"file": "images/example.png", "kind": "screenshot", "caption": "Specific caption", "alt_text": "Specific alternative text", "redacted": true}],
+      "evidence": {
+        "commits": [],
+        "baseline_paths": [],
+        "target_paths": [],
+        "tests": [],
+        "runtime_status": "not-run",
+        "verification": "pending"
+      },
+      "include_in_publication": false
+    }
+  ]
+}

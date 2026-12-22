@@ -1,0 +1,772 @@
+{
+  "baseline_sha": "fbb64ec3d78e457005799b7bcac3eb4ea01b90cb",
+  "head_sha": "b4346af2aaae364ddbecc2d1535d888d3821a4c5",
+  "audited_commit_count": 279,
+  "publication_status": "draft",
+  "features": [
+    {
+      "id": "NEW-001",
+      "category": "New",
+      "title": "Print labels directly in the application",
+      "module": "Label Printing / Receiving / Dunnage / Volvo / Reprint",
+      "commits": [
+        "6d6f7e61",
+        "44ef1ced",
+        "9d72233c",
+        "71d192dc",
+        "71e1774a",
+        "097e5850",
+        "ea7524e5",
+        "62caa2b2",
+        "f871126e",
+        "e1884b2f",
+        "7c765f63",
+        "820b630c",
+        "47cf35be",
+        "545c124f",
+        "53451532",
+        "d9e3d1ea",
+        "f8f11a6d",
+        "54a24fdd",
+        "f8916622",
+        "d81f794a",
+        "3767a435",
+        "756ddcea",
+        "a1d0b038",
+        "a6fdb14e",
+        "53452e4c",
+        "ba9864bf",
+        "011c0f5b"
+      ],
+      "target_paths": [
+        "Module_LabelPrinting/Labels",
+        "Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml",
+        "Module_Receiving/Views/View_Receiving_LoadEntry.xaml"
+      ],
+      "baseline_paths": [
+        "Module_Receiving/Views/View_Receiving_LabelOverlayDialog.xaml"
+      ],
+      "tests": [
+        "LabelReceivingTemplateTests",
+        "Service_LabelPrintingTests",
+        "Helper_PrintLabelsDocumentInputsTests"
+      ],
+      "verification": "Verified from source paths, tests and module change logs; no production print was sent.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-002",
+      "category": "New",
+      "title": "Find labels and documents in Print Labels",
+      "module": "Label Printing",
+      "commits": [
+        "b9feb146",
+        "88cbc4ae",
+        "de09d0e6",
+        "ed07ba30",
+        "65236046",
+        "96730c31",
+        "159bb9ec",
+        "026d736a",
+        "78fa557a",
+        "c64fba68",
+        "77f48d9a",
+        "2e1750b0",
+        "a5dca605"
+      ],
+      "target_paths": [
+        "Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml",
+        "Module_LabelPrinting/Views/View_LabelPrinting_RackLabel.xaml",
+        "Module_LabelPrinting/Views/View_LabelPrinting_HomeLocation.xaml",
+        "Module_LabelPrinting/Views/View_LabelPrinting_DieLocation.xaml",
+        "Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_MessageLabel.xaml"
+      ],
+      "baseline_paths": [
+        "Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml"
+      ],
+      "tests": [
+        "ViewModel_LabelPrinting_RackLabelTests",
+        "Service_LabelHomeLocationTests",
+        "ViewModel_LabelPrinting_DieLocationTests",
+        "LabelMessageTemplateTests",
+        "LabelRaffleTemplateTests",
+        "ViewModel_Dunnage_MiniPartLabelsTests"
+      ],
+      "verification": "Verified from source paths, catalog helpers, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-003",
+      "category": "New",
+      "title": "Print blank labels for handwritten entries",
+      "module": "Receiving",
+      "commits": [
+        "d3aa8a95"
+      ],
+      "target_paths": [
+        "Module_Receiving/Dialogs/Dialog_Receiving_BlankLabel.xaml",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_BlankLabelDialog.cs"
+      ],
+      "baseline_paths": [],
+      "tests": [
+        "ViewModel_Receiving_BlankLabelDialogTests"
+      ],
+      "verification": "Verified from source and unit tests.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-004",
+      "category": "New",
+      "title": "Open Print Master Label from multiple workflows",
+      "module": "Shared",
+      "commits": [
+        "cda52a53",
+        "246c1469",
+        "89db7a68",
+        "a8cc4561",
+        "5dcd527f",
+        "1f782ef1",
+        "bdfd5197",
+        "a8f5d3b7",
+        "ae5e78c7",
+        "b0ba8cae"
+      ],
+      "target_paths": [
+        "Module_Shared/Views/View_Shared_MasterLabelDialog.xaml",
+        "Module_Shared/ViewModels/ViewModel_Shared_MasterLabelDialog.cs"
+      ],
+      "baseline_paths": [],
+      "tests": [
+        "ViewModel_Shared_MasterLabelDialogTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-005",
+      "category": "New",
+      "title": "Edit multiple receiving loads and find saved batches",
+      "module": "Receiving / Reprint",
+      "commits": [
+        "0fd5ab31",
+        "cea85358",
+        "8d867635",
+        "e74906d9",
+        "578defa4",
+        "3fc262cb",
+        "30c2ac6c"
+      ],
+      "target_paths": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs"
+      ],
+      "baseline_paths": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml"
+      ],
+      "tests": [
+        "ViewModel_Receiving_EditModeBatchTests",
+        "ViewModel_Reprint"
+      ],
+      "verification": "Verified from code, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-006",
+      "category": "New",
+      "title": "Estimate remaining purchase order loads and fill blank rows",
+      "module": "Receiving",
+      "commits": [
+        "b551a6fe"
+      ],
+      "target_paths": [
+        "Module_Receiving/Helpers/Helper_ReceivingPackageEstimate.cs",
+        "Module_Receiving/Services/Service_ReceivingPackageEstimate.cs"
+      ],
+      "baseline_paths": [],
+      "tests": [
+        "Helper_ReceivingPackageEstimateTests",
+        "Helper_ReceivingAutoFillTests",
+        "Service_ReceivingPackageEstimateTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-007",
+      "category": "New",
+      "title": "See which source answers Infor Visual lookups",
+      "module": "Shell / Infor Visual",
+      "commits": [
+        "6074562f",
+        "557105ba",
+        "6396d924"
+      ],
+      "target_paths": [
+        "Module_Core/Data/InforVisual/Cache",
+        "MainWindow.xaml",
+        "Module_Shared/ViewModels/ViewModel_Shared_InforVisualCacheNotice.cs"
+      ],
+      "baseline_paths": [
+        "Module_Core/Data/InforVisual/Dao_InforVisualConnection.cs"
+      ],
+      "tests": [
+        "ViewModel_Shared_InforVisualCacheNoticeTests",
+        "TitleBarVisualSourcePillTests",
+        "Service_InforVisualQueryGatewayTests"
+      ],
+      "verification": "Verified from source, tests and module change logs; no production mirror write was performed.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-008",
+      "category": "New",
+      "title": "See the running version in the title bar",
+      "module": "Shell / Startup",
+      "commits": [],
+      "target_paths": [
+        "MainWindow.xaml",
+        "Module_Shared/ViewModels/ViewModel_Shared_VersionStatus.cs",
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs",
+        "Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs"
+      ],
+      "baseline_paths": [
+        "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+      ],
+      "tests": [
+        "ViewModel_Shared_VersionStatusTests",
+        "TitleBarVisualSourcePillTests"
+      ],
+      "verification": "Implemented in the 7.0.0 working tree from the MTM_WIP version-status pattern; compiled and covered by source tests.",
+      "runtime_status": "source-verified",
+      "evidence_scope": "working-tree-only"
+    },
+    {
+      "id": "NEW-009",
+      "category": "New",
+      "title": "Save reports as PDF files",
+      "module": "Reporting",
+      "commits": [
+        "967abbb8",
+        "d1338977",
+        "4283cb93",
+        "63b85733",
+        "53efef7f",
+        "2cd9dd9d"
+      ],
+      "target_paths": [
+        "Module_Reporting/Services",
+        "Module_Reporting/Views"
+      ],
+      "baseline_paths": [
+        "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml"
+      ],
+      "tests": [
+        "Service_ReportingPdfTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-010",
+      "category": "New",
+      "title": "Mark Dunnage parts as waitlist items",
+      "module": "Dunnage / Settings",
+      "commits": [
+        "8adcf01b"
+      ],
+      "target_paths": [
+        "Module_Dunnage/Models/Model_DunnagePart.cs",
+        "Module_Settings.Dunnage"
+      ],
+      "baseline_paths": [],
+      "tests": [
+        "ViewModel_DunnageTest"
+      ],
+      "verification": "Verified from source and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "NEW-011",
+      "category": "New",
+      "title": "Search using multiple terms",
+      "module": "Shared / Settings",
+      "commits": [
+        "a5be47e8"
+      ],
+      "target_paths": [
+        "Module_Core/Services/Service_SearchTokenService.cs",
+        "MainWindow.Search.cs"
+      ],
+      "baseline_paths": [],
+      "tests": [
+        "Service_SearchTokenServiceTests"
+      ],
+      "verification": "Verified from source and tests.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-001",
+      "category": "Updated",
+      "title": "Find receipts in By Receiver and retain entry mode",
+      "module": "Receiving",
+      "commits": [
+        "1edef6b6",
+        "cabbc0fd",
+        "73c4d9fb",
+        "b4133af8",
+        "1f62bcb8",
+        "29afb4a3"
+      ],
+      "target_paths": [
+        "Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs"
+      ],
+      "baseline_paths": [
+        "Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml"
+      ],
+      "tests": [
+        "ViewModel_Receiving_ReceiverSearchTests",
+        "ViewModel_Receiving_ReceiverPagingTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-002",
+      "category": "Updated",
+      "title": "See key receiving details together in Load Entry",
+      "module": "Receiving",
+      "commits": [
+        "b4346af2"
+      ],
+      "target_paths": [
+        "Module_Receiving/Views/View_Receiving_LoadEntry.xaml",
+        "Module_Receiving/Models/Model_ReceivingRecommendedLocation.cs"
+      ],
+      "baseline_paths": [
+        "Module_Receiving/Views/View_Receiving_LoadEntry.xaml"
+      ],
+      "tests": [
+        "Service_ReceivingLocationReconciliationTests"
+      ],
+      "verification": "Verified from source and tests; layout follows the supplied mockup.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-003",
+      "category": "Updated",
+      "title": "Identify Dunnage parts using images",
+      "module": "Dunnage",
+      "commits": [
+        "df073f96",
+        "c240ee5f",
+        "2cb6637b",
+        "da8d2a35",
+        "2d606de9",
+        "ce547b44",
+        "d86d9b62",
+        "d773c12a",
+        "4b9d53a4",
+        "907c0b16",
+        "8dc98a55",
+        "b4346af2"
+      ],
+      "target_paths": [
+        "Module_Dunnage/Views/View_Dunnage_TypeSelectionView.xaml",
+        "Module_Dunnage/Views/View_Dunnage_PartSelectionView.xaml",
+        "Module_Dunnage/Views/View_Dunnage_Dialog_ImagePartSearch.xaml",
+        "Module_Shared/Views/Controls/Control_Shared_ClickToEnlargeImage.xaml"
+      ],
+      "baseline_paths": [
+        "Module_Dunnage/Views/View_Dunnage_TypeSelectionView.xaml"
+      ],
+      "tests": [
+        "ViewModel_Dunnage_TypeSelectionTests",
+        "ViewModel_Dunnage_ImagePartSearchDialogTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-004",
+      "category": "Updated",
+      "title": "Review and select saved labels more easily",
+      "module": "Shared / Receiving / Dunnage / Volvo",
+      "commits": [
+        "a8f5d3b7",
+        "756ddcea",
+        "ab224855",
+        "69ddf959",
+        "7ef90bdb",
+        "15871909",
+        "011c0f5b",
+        "ba9864bf",
+        "7c765f63",
+        "f8f11a6d",
+        "326f349f",
+        "ae5e78c7",
+        "b0ba8cae"
+      ],
+      "target_paths": [
+        "Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml",
+        "Module_Shared/ViewModels/ViewModel_Shared_PrintSavedLabels.cs",
+        "Module_Shared/Models/Printing/Model_PrintSavedLabelGroupViewModel.cs"
+      ],
+      "baseline_paths": [
+        "Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml"
+      ],
+      "tests": [
+        "ViewModel_Shared_PrintSavedLabelsTests",
+        "LabelLotCodeCardTemplateTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-005",
+      "category": "Updated",
+      "title": "Find and reprint saved labels with more detail",
+      "module": "Reprint / Label Printing",
+      "commits": [
+        "578defa4",
+        "3fc262cb",
+        "54a24fdd",
+        "b5271a10",
+        "f4b297d3",
+        "299096d6",
+        "393fd00a"
+      ],
+      "target_paths": [
+        "Module_Reprint/Views",
+        "Module_Reprint/ViewModels"
+      ],
+      "baseline_paths": [
+        "Module_Reprint/Views"
+      ],
+      "tests": [
+        "ViewModel_ReprintTests"
+      ],
+      "verification": "Verified from source and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-006",
+      "category": "Updated",
+      "title": "Find Stock & Supply and review Transaction Sheets",
+      "module": "Stock & Supply / Transaction Sheet",
+      "commits": [
+        "e1bc47bf",
+        "eb225388",
+        "7ca44852",
+        "f3339e2a",
+        "cf29839c",
+        "4e4fa0c0",
+        "7545ef9b",
+        "77f48d9a"
+      ],
+      "target_paths": [
+        "Module_ShipRec_Tools/Services/Service_Tool_MaterialAvailabilityBoard.cs",
+        "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs"
+      ],
+      "baseline_paths": [
+        "Module_ShipRec_Tools/Views/View_Tool_MaterialAvailabilityBoard.xaml"
+      ],
+      "tests": [
+        "Service_Tool_MaterialAvailabilityBoardTests",
+        "Helper_PrintLabels_DocumentsTests"
+      ],
+      "verification": "Verified from source and tests.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-007",
+      "category": "Updated",
+      "title": "Reconcile receiving transactions more accurately",
+      "module": "Receiving Validator / Reconciliation",
+      "commits": [
+        "858623f6",
+        "f265892f",
+        "2fb690be",
+        "979ed982",
+        "d42b801e",
+        "7101bc76",
+        "dc45a9f9",
+        "c42121db"
+      ],
+      "target_paths": [
+        "Module_Reconciliation/Services/Service_ReconciliationAllocator.cs",
+        "Module_Reconciliation/Services/Service_ReconciliationBucketBuilder.cs"
+      ],
+      "baseline_paths": [
+        "Module_Reconciliation/Services/Service_ReconciliationAllocator.cs"
+      ],
+      "tests": [
+        "Service_ReconciliationAllocatorTests",
+        "Service_ReconciliationBucketBuilderTests",
+        "Service_ReconciliationQuantityProofTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-008",
+      "category": "Updated",
+      "title": "Read and print more detailed reports",
+      "module": "Reporting",
+      "commits": [
+        "4283cb93",
+        "63b85733",
+        "53efef7f",
+        "2cd9dd9d",
+        "eb225388",
+        "f862162b",
+        "dd00a870"
+      ],
+      "target_paths": [
+        "Module_Reporting/Views",
+        "Module_Reporting/Services/Service_ReportingPdf.cs"
+      ],
+      "baseline_paths": [
+        "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml"
+      ],
+      "tests": [
+        "Service_ReportingPdfTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-009",
+      "category": "Updated",
+      "title": "Use clearer Scanner Workbench and Settings controls",
+      "module": "Scanner",
+      "commits": [
+        "9b9c3747",
+        "bc9acafa",
+        "e2055408",
+        "4192b574",
+        "89d70683",
+        "6396d924"
+      ],
+      "target_paths": [
+        "Module_Scanner/Views/View_Scanner_Workbench.xaml",
+        "Module_Scanner/Views/View_Scanner_Settings.xaml"
+      ],
+      "baseline_paths": [
+        "Module_Scanner/Views/View_Scanner_Workbench.xaml"
+      ],
+      "tests": [
+        "ViewModel_Scanner_WorkbenchTests"
+      ],
+      "verification": "Verified from source and tests.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-010",
+      "category": "Updated",
+      "title": "Edit Volvo discrepancies and review clearer previews",
+      "module": "Volvo",
+      "commits": [
+        "cedc9d67",
+        "393fd00a",
+        "6396d924"
+      ],
+      "target_paths": [
+        "Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml",
+        "Module_Volvo/Views/View_Volvo_EmailPreviewDialog.xaml",
+        "Module_Volvo/Views/View_Volvo_GeneratedLabelDataDialog.xaml"
+      ],
+      "baseline_paths": [
+        "Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml"
+      ],
+      "tests": [
+        "View_Volvo_ShipmentEntryContractTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-011",
+      "category": "Updated",
+      "title": "Find familiar controls across the application",
+      "module": "Shared / Settings",
+      "commits": [
+        "eb225388",
+        "cabbc0fd",
+        "a1d0b038",
+        "a5916198",
+        "868876a5",
+        "4f728fc5",
+        "097e5850",
+        "545c124f",
+        "8eb5ab43",
+        "e599bd90",
+        "6396d924"
+      ],
+      "target_paths": [
+        "MainWindow.xaml",
+        "Module_Shared/Views/Controls",
+        "Module_Core/Themes/Tooltip.xaml"
+      ],
+      "baseline_paths": [
+        "MainWindow.xaml"
+      ],
+      "tests": [
+        "Service_SharedTooltipTests",
+        "TitleBarVisualSourcePillTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-012",
+      "category": "Updated",
+      "title": "Review queued labels before clearing them",
+      "module": "Shared",
+      "commits": [
+        "69ddf959",
+        "da8d2a35",
+        "b5271a10",
+        "6396d924"
+      ],
+      "target_paths": [
+        "Module_Shared/Views/View_Shared_ClearLabelDataDialog.xaml"
+      ],
+      "baseline_paths": [],
+      "tests": [
+        "Helper_DunnageClearLabelDataTests"
+      ],
+      "verification": "Verified from source and tests.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-013",
+      "category": "Updated",
+      "title": "Share Heat / Lot presets while preserving capitalization",
+      "module": "Receiving / Heat-Lot",
+      "commits": [
+        "9b3b583d",
+        "7cafcf99",
+        "299096d6",
+        "fe7ae4c9"
+      ],
+      "target_paths": [
+        "Module_Receiving/Settings",
+        "Module_Receiving/ViewModels",
+        "Module_ShipRec_Tools/Views/View_Tool_LotMarking.xaml"
+      ],
+      "baseline_paths": [],
+      "tests": [
+        "ViewModel_Receiving_HeatLotPresetTests"
+      ],
+      "verification": "Verified from source and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-014",
+      "category": "Updated",
+      "title": "Review print previews before sending a job",
+      "module": "Shared / Printing",
+      "commits": [
+        "820b630c",
+        "47cf35be",
+        "3767a435",
+        "7656fc56",
+        "ba9864bf",
+        "011c0f5b",
+        "393fd00a",
+        "78fa557a"
+      ],
+      "target_paths": [
+        "Module_Shared/Services/Service_SharedPrintPdf.cs",
+        "Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml"
+      ],
+      "baseline_paths": [
+        "Module_Receiving/Helpers/Helper_LabelOverlayPrinter.cs"
+      ],
+      "tests": [
+        "PreviewPrintControllerProbeTests",
+        "Service_SharedPrintPdfTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-015",
+      "category": "Updated",
+      "title": "Clearer startup messages and more reliable closing and saving",
+      "module": "Shell / Startup / Data",
+      "commits": [
+        "ef68651e",
+        "ef137ce2",
+        "3e66da27",
+        "d43c76e8",
+        "7490ca7c",
+        "89d70683",
+        "1f62bcb8",
+        "29afb4a3",
+        "6396d924"
+      ],
+      "target_paths": [
+        "App.xaml.cs",
+        "Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs",
+        "Module_Core/Helpers/UI/Helper_WindowExtensions.cs"
+      ],
+      "baseline_paths": [
+        "Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs"
+      ],
+      "tests": [
+        "Service_OnStartup_AppLifecycleTests"
+      ],
+      "verification": "Verified from source, tests and module change logs.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "REM-001",
+      "category": "Removed",
+      "title": "Scanner History tab removed",
+      "module": "Scanner",
+      "commits": [
+        "6396d924"
+      ],
+      "target_paths": [
+        "Module_Scanner/Views/View_Scanner_Main.xaml"
+      ],
+      "baseline_paths": [
+        "Module_Scanner/Views/View_Scanner_History.xaml",
+        "Module_Scanner/Views/View_Scanner_Main.xaml"
+      ],
+      "tests": [
+        "ViewModel_Scanner_WorkbenchTests"
+      ],
+      "verification": "Baseline contains View_Scanner_History.xaml and History tab; tip deletes both and the History toggle.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "REM-002",
+      "category": "Removed",
+      "title": "Receiving Label Overlay window removed",
+      "module": "Receiving",
+      "commits": [
+        "62caa2b2",
+        "53451532",
+        "d9e3d1ea",
+        "326f349f",
+        "617e95ce"
+      ],
+      "target_paths": [
+        "Module_LabelPrinting/Labels/LotCodeCards/Label_LotCodeCardTemplate.cs",
+        "Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml"
+      ],
+      "baseline_paths": [
+        "Module_Receiving/Views/View_Receiving_LabelOverlayWindow.cs",
+        "Module_Receiving/Views/View_Receiving_LabelOverlayDialog.xaml"
+      ],
+      "tests": [
+        "LabelLotCodeCardTemplateTests"
+      ],
+      "verification": "Baseline contains the Label Overlay view, view model, service and settings files; tip deletes them.",
+      "runtime_status": "source-verified"
+    }
+  ]
+}

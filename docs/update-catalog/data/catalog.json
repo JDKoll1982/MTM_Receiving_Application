@@ -1,0 +1,1476 @@
+{
+  "app": "MTM Receiving Application",
+  "title": "What's new in version 7.0.0",
+  "subtitle": "Version 7.0.0",
+  "version_span": "Changes since version 6.0.0",
+  "baseline_version": "6.0.0",
+  "target_version": "7.0.0",
+  "publication_status": "draft",
+  "date": "December 22, 2026",
+  "summary": "A guide to the new printing tools, changes to daily receiving and other improvements. Review the two removed features before using the updated application.",
+  "notice": "Draft for review. Based on source and test evidence; no live application screenshots or deployment verification.",
+  "baseline_sha": "fbb64ec3d78e457005799b7bcac3eb4ea01b90cb",
+  "head_sha": "b4346af2aaae364ddbecc2d1535d888d3821a4c5",
+  "audited_commit_count": 279,
+  "features": [
+    {
+      "id": "NEW-001",
+      "category": "New",
+      "subtype": "printing",
+      "module": "Label Printing / Receiving / Dunnage / Volvo / Reprint",
+      "title": "Print labels directly in the application",
+      "summary": "Preview the label and complete printing without switching applications.",
+      "audience": [
+        "Receiving operators",
+        "Material handlers",
+        "Supervisors"
+      ],
+      "priority": "high",
+      "before": "Printing opened LABELVIEW or separate print windows. Label Overlay handled cut-out lot-code cards and its own printer setup.",
+      "after": "Receiving, Non-Inventoried Labels, Volvo, Reprint and master-label actions use a shared print preview. Each workflow groups its print actions in a Print menu. Printer and tray choices are saved by print type. Cut-out cards print for marked lots; receiving tags for welded coils include the weld notice.",
+      "benefit": "Preview the label and complete printing without switching applications.",
+      "where": "Print menus in the affected workflows; Settings > Printing.",
+      "action_required": false,
+      "action": "Choose a printer and tray if prompted.",
+      "steps": [],
+      "limitations": [
+        "Use the updated label layouts after the matching updates are deployed."
+      ],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-label-printing.png",
+          "kind": "diagram",
+          "caption": "Print actions use one preview and saved printer settings.",
+          "alt_text": "Three-step flow from a print action to preview to the selected printer and tray.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "6d6f7e61",
+          "44ef1ced",
+          "9d72233c",
+          "71d192dc",
+          "71e1774a",
+          "097e5850",
+          "ea7524e5",
+          "62caa2b2",
+          "f871126e",
+          "e1884b2f",
+          "7c765f63",
+          "820b630c",
+          "47cf35be",
+          "545c124f",
+          "53451532",
+          "d9e3d1ea",
+          "f8f11a6d",
+          "54a24fdd",
+          "f8916622",
+          "d81f794a",
+          "3767a435",
+          "756ddcea",
+          "a1d0b038",
+          "a6fdb14e",
+          "53452e4c",
+          "ba9864bf",
+          "011c0f5b"
+        ],
+        "baseline_paths": [
+          "Module_Receiving/Views/View_Receiving_LabelOverlayDialog.xaml"
+        ],
+        "target_paths": [
+          "Module_LabelPrinting/Labels",
+          "Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml",
+          "Module_Receiving/Views/View_Receiving_LoadEntry.xaml"
+        ],
+        "tests": [
+          "LabelReceivingTemplateTests",
+          "Service_LabelPrintingTests",
+          "Helper_PrintLabelsDocumentInputsTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source paths, tests and module change logs; no production print was sent."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-002",
+      "category": "New",
+      "subtype": "workflow",
+      "module": "Label Printing",
+      "title": "Find labels and documents in Print Labels",
+      "summary": "Find related labels and documents from a single page.",
+      "audience": [
+        "Receiving operators",
+        "Material handlers",
+        "Supervisors"
+      ],
+      "priority": "high",
+      "before": "Other Labels offered a smaller selection of label tools.",
+      "after": "Print Labels organizes its searchable tools into five expandable panels: Location Labels, Saved & Reprint, Reporting, Analysis and Utilities. Location tools include Rack and Home / Die Location labels with range searches and clear-list actions; rack labels use Code 39 barcodes. Message labels include a live preview and Send To drive presets. Raffle labels, Mini Part Labels and printable documents are also available.",
+      "benefit": "Find related labels and documents from a single page.",
+      "where": "Main navigation > Print Labels.",
+      "action_required": false,
+      "action": "Open Print Labels instead of Other Labels.",
+      "steps": [],
+      "limitations": [
+        "Some options are unavailable until you sign in or saved label rows exist. The application explains why."
+      ],
+      "replacement": "Print Labels replaces Other Labels in the main navigation.",
+      "visuals": [
+        {
+          "file": "images/illustration-print-labels-hub.png",
+          "kind": "diagram",
+          "caption": "The five Print Labels groups organize related tools.",
+          "alt_text": "Five expandable groups with examples of the tasks in each group.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "b9feb146",
+          "88cbc4ae",
+          "de09d0e6",
+          "ed07ba30",
+          "65236046",
+          "96730c31",
+          "159bb9ec",
+          "026d736a",
+          "78fa557a",
+          "c64fba68",
+          "77f48d9a",
+          "2e1750b0",
+          "a5dca605"
+        ],
+        "baseline_paths": [
+          "Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml"
+        ],
+        "target_paths": [
+          "Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml",
+          "Module_LabelPrinting/Views/View_LabelPrinting_RackLabel.xaml",
+          "Module_LabelPrinting/Views/View_LabelPrinting_HomeLocation.xaml",
+          "Module_LabelPrinting/Views/View_LabelPrinting_DieLocation.xaml",
+          "Module_LabelPrinting/Dialogs/Dialog_LabelPrinting_MessageLabel.xaml"
+        ],
+        "tests": [
+          "ViewModel_LabelPrinting_RackLabelTests",
+          "Service_LabelHomeLocationTests",
+          "ViewModel_LabelPrinting_DieLocationTests",
+          "LabelMessageTemplateTests",
+          "LabelRaffleTemplateTests",
+          "ViewModel_Dunnage_MiniPartLabelsTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source paths, catalog helpers, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-003",
+      "category": "New",
+      "subtype": "printing",
+      "module": "Receiving",
+      "title": "Print blank labels for handwritten entries",
+      "summary": "Prepare blank labels while the application and a printer are available, for later handwritten entries.",
+      "audience": [
+        "Receiving operators",
+        "Supervisors"
+      ],
+      "priority": "routine",
+      "before": "There was no dedicated button to print labels with blank writing lines.",
+      "after": "Print Blank Label opens a selection dialog. Choose a label type or enter a custom name, then preview and print 1 to 50 labels with writing lines.",
+      "benefit": "Prepare blank labels while the application and a printer are available, for later handwritten entries.",
+      "where": "Receiving action bar > Print Blank Label.",
+      "action_required": false,
+      "action": "Select the type and quantity, then review the preview before printing.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "d3aa8a95"
+        ],
+        "baseline_paths": [],
+        "target_paths": [
+          "Module_Receiving/Dialogs/Dialog_Receiving_BlankLabel.xaml",
+          "Module_Receiving/ViewModels/ViewModel_Receiving_BlankLabelDialog.cs"
+        ],
+        "tests": [
+          "ViewModel_Receiving_BlankLabelDialogTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and unit tests."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-004",
+      "category": "New",
+      "subtype": "printing",
+      "module": "Shared",
+      "title": "Open Print Master Label from multiple workflows",
+      "summary": "Find and print a master label using the part and date information you already have.",
+      "audience": [
+        "Receiving operators",
+        "Dunnage operators",
+        "Volvo operators"
+      ],
+      "priority": "high",
+      "before": "Master-label printing did not use one common action across workflows.",
+      "after": "Print Master Label is available beside Clear Label Data in Receiving, Non-Inventoried Labels and Volvo. Filter by part and date range; suggestions include parts from current and archived labels. The layout centers the label fields and includes a package summary.",
+      "benefit": "Find and print a master label using the part and date information you already have.",
+      "where": "Receiving, Non-Inventoried Labels or Volvo action bar > Print Master Label.",
+      "action_required": false,
+      "action": "Select the relevant part and date range.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "cda52a53",
+          "246c1469",
+          "89db7a68",
+          "a8cc4561",
+          "5dcd527f",
+          "1f782ef1",
+          "bdfd5197",
+          "a8f5d3b7",
+          "ae5e78c7",
+          "b0ba8cae"
+        ],
+        "baseline_paths": [],
+        "target_paths": [
+          "Module_Shared/Views/View_Shared_MasterLabelDialog.xaml",
+          "Module_Shared/ViewModels/ViewModel_Shared_MasterLabelDialog.cs"
+        ],
+        "tests": [
+          "ViewModel_Shared_MasterLabelDialogTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-005",
+      "category": "New",
+      "subtype": "workflow",
+      "module": "Receiving / Reprint",
+      "title": "Edit multiple receiving loads and find saved batches",
+      "summary": "Review batch corrections before saving and use the printed record to trace changes.",
+      "audience": [
+        "Receiving leads",
+        "Supervisors"
+      ],
+      "priority": "high",
+      "before": "Edit Mode changed selected rows individually; Reprint offered fewer history filters.",
+      "after": "Select several loads in Receiving Edit Mode. Review their reconciliation details, then change one field across the selected rows. Saving prints a record of the changes. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.",
+      "benefit": "Review batch corrections before saving and use the printed record to trace changes.",
+      "where": "Receiving > Edit Mode; Reprint.",
+      "action_required": false,
+      "action": "Review the selected loads and proposed changes before saving.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-receiving-batch.png",
+          "kind": "diagram",
+          "caption": "Review selected loads and changes before saving.",
+          "alt_text": "Selected example loads flow through a batch edit review to a printed change record.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "0fd5ab31",
+          "cea85358",
+          "8d867635",
+          "e74906d9",
+          "578defa4",
+          "3fc262cb",
+          "30c2ac6c"
+        ],
+        "baseline_paths": [
+          "Module_Receiving/Views/View_Receiving_EditMode.xaml"
+        ],
+        "target_paths": [
+          "Module_Receiving/Views/View_Receiving_EditMode.xaml",
+          "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs"
+        ],
+        "tests": [
+          "ViewModel_Receiving_EditModeBatchTests",
+          "ViewModel_Reprint"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from code, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-006",
+      "category": "New",
+      "subtype": "workflow",
+      "module": "Receiving",
+      "title": "Estimate remaining purchase order loads and fill blank rows",
+      "summary": "See an estimate of incoming loads and reduce repeated data entry.",
+      "audience": [
+        "Receiving operators",
+        "Supervisors"
+      ],
+      "priority": "high",
+      "before": "Operators calculated the loads remaining on a purchase order manually.",
+      "after": "Guided Part Selection and By Receiver show historical averages and estimated remaining loads. The Success screen includes the loads just received and updates the PO remainder. Weight / Quantity, Heat / Lot and Package Type can fill blank rows when other rows are already entered.",
+      "benefit": "See an estimate of incoming loads and reduce repeated data entry.",
+      "where": "Receiving > Guided Part Selection, By Receiver, load-detail pages and Success.",
+      "action_required": false,
+      "action": "Choose No at the auto-fill prompt to enter the remaining rows yourself.",
+      "steps": [],
+      "limitations": [
+        "Load estimates depend on available part history and are not guaranteed quantities."
+      ],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "b551a6fe"
+        ],
+        "baseline_paths": [],
+        "target_paths": [
+          "Module_Receiving/Helpers/Helper_ReceivingPackageEstimate.cs",
+          "Module_Receiving/Services/Service_ReceivingPackageEstimate.cs"
+        ],
+        "tests": [
+          "Helper_ReceivingPackageEstimateTests",
+          "Helper_ReceivingAutoFillTests",
+          "Service_ReceivingPackageEstimateTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-007",
+      "category": "New",
+      "subtype": "reliability",
+      "module": "Shell / Infor Visual",
+      "title": "See which source answers Infor Visual lookups",
+      "summary": "Identify when lookup results may be older than live data.",
+      "audience": [
+        "All operators"
+      ],
+      "priority": "high",
+      "before": "Infor Visual lookups relied on the live database without a title-bar source indicator.",
+      "after": "Lookups try the live Infor Visual database first, then a saved copy if needed. The title-bar indicator shows V (live), C (saved copy), ? (checking) or ! (unavailable). Hover over it for details; the saved-data notice shows the last available refresh information.",
+      "benefit": "Identify when lookup results may be older than live data.",
+      "where": "Application title bar, beside Search; Infor Visual lookup pages.",
+      "action_required": false,
+      "action": "Check the indicator before relying on a lookup during an outage.",
+      "steps": [],
+      "limitations": [
+        "A saved copy is not live data. Follow your approved support process when C or ! is shown."
+      ],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-cache-source.png",
+          "kind": "diagram",
+          "caption": "The four source indicator states explain where lookup information comes from.",
+          "alt_text": "The V, C, question mark and exclamation mark indicators with plain-English meanings.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "6074562f",
+          "557105ba",
+          "6396d924"
+        ],
+        "baseline_paths": [
+          "Module_Core/Data/InforVisual/Dao_InforVisualConnection.cs"
+        ],
+        "target_paths": [
+          "Module_Core/Data/InforVisual/Cache",
+          "MainWindow.xaml",
+          "Module_Shared/ViewModels/ViewModel_Shared_InforVisualCacheNotice.cs"
+        ],
+        "tests": [
+          "ViewModel_Shared_InforVisualCacheNoticeTests",
+          "TitleBarVisualSourcePillTests",
+          "Service_InforVisualQueryGatewayTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs; no production mirror write was performed."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-008",
+      "category": "New",
+      "subtype": "shell",
+      "module": "Shell / Startup",
+      "title": "See the running version in the title bar",
+      "summary": "Identify the running version when reporting a problem.",
+      "audience": [
+        "All operators",
+        "Supervisors"
+      ],
+      "priority": "high",
+      "before": "A version mismatch stopped startup and displayed a dialog.",
+      "after": "The version indicator shows the running version in green when it matches the required database version, or red when it differs. Hover for both versions. A mismatch now warns you rather than blocking startup.",
+      "benefit": "Identify the running version when reporting a problem.",
+      "where": "Application title bar, beside the Infor Visual source indicator.",
+      "action_required": false,
+      "action": "If the version is red, report both versions to your approved support contact.",
+      "steps": [],
+      "limitations": [
+        "A mismatch still requires review; opening the application does not confirm that every workflow is compatible.",
+        "Confirm that this indicator is included in the approved release before rollout."
+      ],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-titlebar-status.png",
+          "kind": "diagram",
+          "caption": "Version match and mismatch are shown beside the source indicator.",
+          "alt_text": "Green matching example version and red mismatched example version, each paired with a source indicator.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [],
+        "baseline_paths": [
+          "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+        ],
+        "target_paths": [
+          "MainWindow.xaml",
+          "Module_Shared/ViewModels/ViewModel_Shared_VersionStatus.cs",
+          "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs",
+          "Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs"
+        ],
+        "tests": [
+          "ViewModel_Shared_VersionStatusTests",
+          "TitleBarVisualSourcePillTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Implemented in the 7.0.0 working tree from the MTM_WIP version-status pattern; compiled and covered by source tests."
+      },
+      "include_in_publication": true,
+      "evidence_scope": "working-tree-only"
+    },
+    {
+      "id": "NEW-009",
+      "category": "New",
+      "subtype": "reporting",
+      "module": "Reporting",
+      "title": "Save reports as PDF files",
+      "summary": "Share or archive the report without creating it again in another application.",
+      "audience": [
+        "Supervisors",
+        "Office staff"
+      ],
+      "priority": "routine",
+      "before": "Report preview did not provide a PDF export with a folder choice.",
+      "after": "Export the report to PDF in a configured folder and open the saved file location. Reports use a portrait layout with summary cards, detailed rows and Dunnage image cards.",
+      "benefit": "Share or archive the report without creating it again in another application.",
+      "where": "Reporting > report preview.",
+      "action_required": false,
+      "action": "Choose the destination folder and save the report.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "967abbb8",
+          "d1338977",
+          "4283cb93",
+          "63b85733",
+          "53efef7f",
+          "2cd9dd9d"
+        ],
+        "baseline_paths": [
+          "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml"
+        ],
+        "target_paths": [
+          "Module_Reporting/Services",
+          "Module_Reporting/Views"
+        ],
+        "tests": [
+          "Service_ReportingPdfTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-010",
+      "category": "New",
+      "subtype": "settings",
+      "module": "Dunnage / Settings",
+      "title": "Mark Dunnage parts as waitlist items",
+      "summary": "Separate waitlist-related items from routine Dunnage items.",
+      "audience": [
+        "Dunnage operators",
+        "Supervisors"
+      ],
+      "priority": "routine",
+      "before": "Dunnage parts had no waitlist flag or waitlist-name choices.",
+      "after": "The part editor includes a Waitlist Item flag. Manage names in Waitlist Names settings; quick filters display waitlist parts and their assigned names.",
+      "benefit": "Separate waitlist-related items from routine Dunnage items.",
+      "where": "Non-Inventoried Labels > part editor; Settings > Dunnage > Waitlist Names.",
+      "action_required": false,
+      "action": "Mark a part as a Waitlist Item when appropriate.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "8adcf01b"
+        ],
+        "baseline_paths": [],
+        "target_paths": [
+          "Module_Dunnage/Models/Model_DunnagePart.cs",
+          "Module_Settings.Dunnage"
+        ],
+        "tests": [
+          "ViewModel_DunnageTest"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "NEW-011",
+      "category": "New",
+      "subtype": "search",
+      "module": "Shared / Settings",
+      "title": "Search using multiple terms",
+      "summary": "Narrow long lists using more than one detail from a row.",
+      "audience": [
+        "All operators"
+      ],
+      "priority": "routine",
+      "before": "Search treated your entry as a single filter.",
+      "after": "Choose a separator for entering multiple search terms. Supported lists use the terms to match several pieces of text.",
+      "benefit": "Narrow long lists using more than one detail from a row.",
+      "where": "Settings > Search; title-bar search and list filters.",
+      "action_required": false,
+      "action": "Set the separator in Search settings if you want to use multiple terms.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "a5be47e8"
+        ],
+        "baseline_paths": [],
+        "target_paths": [
+          "Module_Core/Services/Service_SearchTokenService.cs",
+          "MainWindow.Search.cs"
+        ],
+        "tests": [
+          "Service_SearchTokenServiceTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and tests."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-001",
+      "category": "Updated",
+      "subtype": "workflow",
+      "module": "Receiving",
+      "title": "Find receipts in By Receiver and retain entry mode",
+      "summary": "Find the receipt and continue entering loads without reselecting the mode.",
+      "audience": [
+        "Receiving operators"
+      ],
+      "priority": "routine",
+      "before": "By Receiver searched fewer columns, and Start New Entry did not always retain the receipt mode.",
+      "after": "Search across the visible columns, including PO, vendor, location, quantity and received date. The redesigned table and centered search field are easier to scan. Start New Entry retains the receipt mode. Labels from one save share a timestamp to keep them grouped.",
+      "benefit": "Find the receipt and continue entering loads without reselecting the mode.",
+      "where": "Receiving > By Receiver.",
+      "action_required": false,
+      "action": "",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "1edef6b6",
+          "cabbc0fd",
+          "73c4d9fb",
+          "b4133af8",
+          "1f62bcb8",
+          "29afb4a3"
+        ],
+        "baseline_paths": [
+          "Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml"
+        ],
+        "target_paths": [
+          "Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml",
+          "Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs"
+        ],
+        "tests": [
+          "ViewModel_Receiving_ReceiverSearchTests",
+          "ViewModel_Receiving_ReceiverPagingTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-002",
+      "category": "Updated",
+      "subtype": "layout",
+      "module": "Receiving",
+      "title": "See key receiving details together in Load Entry",
+      "summary": "Check the receipt identity and compare locations before entering label details.",
+      "audience": [
+        "Receiving operators"
+      ],
+      "priority": "routine",
+      "before": "Receipt details, remaining quantity and location recommendations were spread around the page.",
+      "after": "Part, PO and description appear together at the top. Number of Labels and Location are aligned side by side; Qty Remaining appears on the right. Recommended locations are aligned and show the location, activity date and on-hand quantity.",
+      "benefit": "Check the receipt identity and compare locations before entering label details.",
+      "where": "Receiving > Load Entry.",
+      "action_required": false,
+      "action": "Select a recommended location if it is appropriate for the receipt.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-load-entry.png",
+          "kind": "diagram",
+          "caption": "Key receipt details and recommended locations are grouped together.",
+          "alt_text": "Conceptual Load Entry arrangement with fictional part, PO, label count, location and remaining quantity.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "b4346af2"
+        ],
+        "baseline_paths": [
+          "Module_Receiving/Views/View_Receiving_LoadEntry.xaml"
+        ],
+        "target_paths": [
+          "Module_Receiving/Views/View_Receiving_LoadEntry.xaml",
+          "Module_Receiving/Models/Model_ReceivingRecommendedLocation.cs"
+        ],
+        "tests": [
+          "Service_ReceivingLocationReconciliationTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and tests; layout follows the supplied mockup."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-003",
+      "category": "Updated",
+      "subtype": "workflow",
+      "module": "Dunnage",
+      "title": "Identify Dunnage parts using images",
+      "summary": "Recognize parts visually and find relevant Dunnage types more easily.",
+      "audience": [
+        "Dunnage operators"
+      ],
+      "priority": "routine",
+      "before": "Cards did not show embedded pictures or enlarged previews with captions. Type sorting did not account for active labels.",
+      "after": "Type, part and Search by Image cards show embedded pictures. Hold Shift and select a card to enlarge its picture with the part and category. Search by Image uses a four-by-two grid and a placeholder for missing photos. Type sorting includes active label rows; current inventory status determines label eligibility. Clear Label Data also displays entry time and age.",
+      "benefit": "Recognize parts visually and find relevant Dunnage types more easily.",
+      "where": "Non-Inventoried Labels > type selection, part selection and Search by Image.",
+      "action_required": false,
+      "action": "Hold Shift while selecting a pictured card to inspect the larger image.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-dunnage-cards.png",
+          "kind": "diagram",
+          "caption": "A pictured card can be enlarged to identify the part and category.",
+          "alt_text": "A simple part image placeholder beside its enlarged view and caption.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "df073f96",
+          "c240ee5f",
+          "2cb6637b",
+          "da8d2a35",
+          "2d606de9",
+          "ce547b44",
+          "d86d9b62",
+          "d773c12a",
+          "4b9d53a4",
+          "907c0b16",
+          "8dc98a55",
+          "b4346af2"
+        ],
+        "baseline_paths": [
+          "Module_Dunnage/Views/View_Dunnage_TypeSelectionView.xaml"
+        ],
+        "target_paths": [
+          "Module_Dunnage/Views/View_Dunnage_TypeSelectionView.xaml",
+          "Module_Dunnage/Views/View_Dunnage_PartSelectionView.xaml",
+          "Module_Dunnage/Views/View_Dunnage_Dialog_ImagePartSearch.xaml",
+          "Module_Shared/Views/Controls/Control_Shared_ClickToEnlargeImage.xaml"
+        ],
+        "tests": [
+          "ViewModel_Dunnage_TypeSelectionTests",
+          "ViewModel_Dunnage_ImagePartSearchDialogTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-004",
+      "category": "Updated",
+      "subtype": "printing",
+      "module": "Shared / Receiving / Dunnage / Volvo",
+      "title": "Review and select saved labels more easily",
+      "summary": "Check quantities and select a complete group without selecting every row individually.",
+      "audience": [
+        "Receiving operators",
+        "Dunnage operators",
+        "Volvo operators"
+      ],
+      "priority": "routine",
+      "before": "Saved labels used a simpler row layout, and cut-out lot-code cards had limited setup.",
+      "after": "Print Saved Labels uses a sortable, grouped table with package summaries, row details, totals and vendor search. Select the group checkbox to select or clear every row in that group. The preview closes after printing. Master labels include the part/date filters and package breakdown available from the shared Print Master Label action; marked lot-code cards stay on one page per lot.",
+      "benefit": "Check quantities and select a complete group without selecting every row individually.",
+      "where": "Print Saved Labels; Print Master Label; Receiving lot-code card printing.",
+      "action_required": false,
+      "action": "Review the selected labels and totals before printing.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "a8f5d3b7",
+          "756ddcea",
+          "ab224855",
+          "69ddf959",
+          "7ef90bdb",
+          "15871909",
+          "011c0f5b",
+          "ba9864bf",
+          "7c765f63",
+          "f8f11a6d",
+          "326f349f",
+          "ae5e78c7",
+          "b0ba8cae"
+        ],
+        "baseline_paths": [
+          "Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml"
+        ],
+        "target_paths": [
+          "Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml",
+          "Module_Shared/ViewModels/ViewModel_Shared_PrintSavedLabels.cs",
+          "Module_Shared/Models/Printing/Model_PrintSavedLabelGroupViewModel.cs"
+        ],
+        "tests": [
+          "ViewModel_Shared_PrintSavedLabelsTests",
+          "LabelLotCodeCardTemplateTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-005",
+      "category": "Updated",
+      "subtype": "printing",
+      "module": "Reprint / Label Printing",
+      "title": "Find and reprint saved labels with more detail",
+      "summary": "Find the intended labels and preserve their stored quantities when reprinting.",
+      "audience": [
+        "Receiving operators",
+        "Supervisors"
+      ],
+      "priority": "routine",
+      "before": "Reprint used older print handling and fewer filters. Some saved rows lost quantities, and some text searches failed.",
+      "after": "Receiving, Non-Inventoried Labels and Volvo Reprint use the shared printing layouts. Filter by date range, location or how recently labels were saved; reprint a batch and see the owner. Archived quantities and lot markings are retained, and history text-search errors addressed by the update are corrected.",
+      "benefit": "Find the intended labels and preserve their stored quantities when reprinting.",
+      "where": "Reprint pages in Receiving, Non-Inventoried Labels and Volvo.",
+      "action_required": false,
+      "action": "",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "578defa4",
+          "3fc262cb",
+          "54a24fdd",
+          "b5271a10",
+          "f4b297d3",
+          "299096d6",
+          "393fd00a"
+        ],
+        "baseline_paths": [
+          "Module_Reprint/Views"
+        ],
+        "target_paths": [
+          "Module_Reprint/Views",
+          "Module_Reprint/ViewModels"
+        ],
+        "tests": [
+          "ViewModel_ReprintTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-006",
+      "category": "Updated",
+      "subtype": "reporting",
+      "module": "Stock & Supply / Transaction Sheet",
+      "title": "Find Stock & Supply and review Transaction Sheets",
+      "summary": "Review the current day's supply information and compare receipt totals on printed sheets.",
+      "audience": [
+        "Supervisors",
+        "Office staff"
+      ],
+      "priority": "routine",
+      "before": "The page was called Material Availability Board. Transaction Sheets used one column without received-label counts.",
+      "after": "The renamed Stock & Supply page defaults the receipt date to today, uses the common date-range selector and supports the Scanner-style search. Reports print as paginated documents. Transaction Sheets use two columns of parts, blank cards to complete a short last page and received-label counts.",
+      "benefit": "Review the current day's supply information and compare receipt totals on printed sheets.",
+      "where": "Extra Tools > Stock & Supply; Print Labels > Reporting and Analysis.",
+      "action_required": false,
+      "action": "Use Stock & Supply instead of Material Availability Board. Adjust the date range for older receipts.",
+      "steps": [],
+      "limitations": [],
+      "replacement": "Stock & Supply replaces Material Availability Board.",
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "e1bc47bf",
+          "eb225388",
+          "7ca44852",
+          "f3339e2a",
+          "cf29839c",
+          "4e4fa0c0",
+          "7545ef9b",
+          "77f48d9a"
+        ],
+        "baseline_paths": [
+          "Module_ShipRec_Tools/Views/View_Tool_MaterialAvailabilityBoard.xaml"
+        ],
+        "target_paths": [
+          "Module_ShipRec_Tools/Services/Service_Tool_MaterialAvailabilityBoard.cs",
+          "Module_LabelPrinting/Helpers/Helper_PrintLabels_Documents.cs"
+        ],
+        "tests": [
+          "Service_Tool_MaterialAvailabilityBoardTests",
+          "Helper_PrintLabels_DocumentsTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and tests."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-007",
+      "category": "Updated",
+      "subtype": "workflow",
+      "module": "Receiving Validator / Reconciliation",
+      "title": "Reconcile receiving transactions more accurately",
+      "summary": "Review more accurate receiving reconciliation results, particularly when material is transferred.",
+      "audience": [
+        "Receiving leads",
+        "Supervisors"
+      ],
+      "priority": "high",
+      "before": "Direct receipts could be missed. Transfers unrelated to a receipt, earlier-day transfers or out-of-order transactions could produce misleading totals.",
+      "after": "Needs Attention identifies an owner. Direct and forwarded receipts are matched to the location the material reached. Related transfers are limited to the group's received quantity for that day. The validator follows movement from the receipt location in time order and restores the page header.",
+      "benefit": "Review more accurate receiving reconciliation results, particularly when material is transferred.",
+      "where": "Receiving Validator > reconciliation groups and Needs Attention.",
+      "action_required": false,
+      "action": "Review flagged receipts and confirm the destination before acting.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-reconciliation.png",
+          "kind": "diagram",
+          "caption": "The validator follows the receipt through related transfers to the resulting location.",
+          "alt_text": "Receipt location, related transfers and destination connected in sequence; quantity limited to the group's daily receipt.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "858623f6",
+          "f265892f",
+          "2fb690be",
+          "979ed982",
+          "d42b801e",
+          "7101bc76",
+          "dc45a9f9",
+          "c42121db"
+        ],
+        "baseline_paths": [
+          "Module_Reconciliation/Services/Service_ReconciliationAllocator.cs"
+        ],
+        "target_paths": [
+          "Module_Reconciliation/Services/Service_ReconciliationAllocator.cs",
+          "Module_Reconciliation/Services/Service_ReconciliationBucketBuilder.cs"
+        ],
+        "tests": [
+          "Service_ReconciliationAllocatorTests",
+          "Service_ReconciliationBucketBuilderTests",
+          "Service_ReconciliationQuantityProofTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-008",
+      "category": "Updated",
+      "subtype": "reporting",
+      "module": "Reporting",
+      "title": "Read and print more detailed reports",
+      "summary": "Compare totals with individual records in a print-friendly layout.",
+      "audience": [
+        "Supervisors",
+        "Office staff"
+      ],
+      "priority": "routine",
+      "before": "Reports used an older preview dialog and layout.",
+      "after": "Portrait reports include summary cards, individual detail rows and Dunnage pictures. A common date-range selector stays open when a quick preset is selected, and the document title identifies the report rather than the preview.",
+      "benefit": "Compare totals with individual records in a print-friendly layout.",
+      "where": "Reporting > preview and PDF.",
+      "action_required": false,
+      "action": "",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-reporting.png",
+          "kind": "diagram",
+          "caption": "Portrait reports combine top-level totals, detail rows and item images.",
+          "alt_text": "A conceptual portrait report with summary cards, table and image section.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "4283cb93",
+          "63b85733",
+          "53efef7f",
+          "2cd9dd9d",
+          "eb225388",
+          "f862162b",
+          "dd00a870"
+        ],
+        "baseline_paths": [
+          "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml"
+        ],
+        "target_paths": [
+          "Module_Reporting/Views",
+          "Module_Reporting/Services/Service_ReportingPdf.cs"
+        ],
+        "tests": [
+          "Service_ReportingPdfTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-009",
+      "category": "Updated",
+      "subtype": "layout",
+      "module": "Scanner",
+      "title": "Use clearer Scanner Workbench and Settings controls",
+      "summary": "Identify the active row and select locations with fewer entry mistakes.",
+      "audience": [
+        "Receiving operators",
+        "Material handlers"
+      ],
+      "priority": "routine",
+      "before": "Scanner used simpler cards and quantity entry. Select All and Select None did not consistently update the location-range checkboxes.",
+      "after": "Workbench and Settings use grouped cards and profile controls. Location lookup has a pin icon; the active edit row is highlighted. Quantity entry accepts calculations. Select All and Select None update location checkboxes, date filters use the common selector and leaving a page stops its background updates.",
+      "benefit": "Identify the active row and select locations with fewer entry mistakes.",
+      "where": "Scanner > Workbench and Settings.",
+      "action_required": false,
+      "action": "",
+      "steps": [],
+      "limitations": [
+        "The Scanner History tab was removed; see the Removed section."
+      ],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-scanner-controls.png",
+          "kind": "diagram",
+          "caption": "The workbench highlights the active row and the stock-location picker supports group selection.",
+          "alt_text": "Conceptual workbench active row and location-picker Select All and Select None controls with example locations.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "9b9c3747",
+          "bc9acafa",
+          "e2055408",
+          "4192b574",
+          "89d70683",
+          "6396d924"
+        ],
+        "baseline_paths": [
+          "Module_Scanner/Views/View_Scanner_Workbench.xaml"
+        ],
+        "target_paths": [
+          "Module_Scanner/Views/View_Scanner_Workbench.xaml",
+          "Module_Scanner/Views/View_Scanner_Settings.xaml"
+        ],
+        "tests": [
+          "ViewModel_Scanner_WorkbenchTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and tests."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-010",
+      "category": "Updated",
+      "subtype": "workflow",
+      "module": "Volvo",
+      "title": "Edit Volvo discrepancies and review clearer previews",
+      "summary": "Correct a discrepancy before sending and read previews when window space is limited.",
+      "audience": [
+        "Volvo operators",
+        "Supervisors"
+      ],
+      "priority": "routine",
+      "before": "A filed discrepancy could not be edited. Shipment preview dialogs used an older layout.",
+      "after": "Select Edit on a filed discrepancy to reopen it with the current expected count and note. Generated Label Data and Email Preview align numeric columns and shorten long descriptions and recipients on screen while preserving full values when copied. Shipment cards and the Add Part dialog use the updated layout.",
+      "benefit": "Correct a discrepancy before sending and read previews when window space is limited.",
+      "where": "Volvo > Shipment Entry > File Discrepancy; Generated Label Data and Email Preview.",
+      "action_required": false,
+      "action": "Select Edit on the affected discrepancy to review or correct its details.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "cedc9d67",
+          "393fd00a",
+          "6396d924"
+        ],
+        "baseline_paths": [
+          "Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml"
+        ],
+        "target_paths": [
+          "Module_Volvo/Views/View_Volvo_ShipmentEntry.xaml",
+          "Module_Volvo/Views/View_Volvo_EmailPreviewDialog.xaml",
+          "Module_Volvo/Views/View_Volvo_GeneratedLabelDataDialog.xaml"
+        ],
+        "tests": [
+          "View_Volvo_ShipmentEntryContractTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-011",
+      "category": "Updated",
+      "subtype": "shell",
+      "module": "Shared / Settings",
+      "title": "Find familiar controls across the application",
+      "summary": "Find recurring controls and printing settings in predictable places.",
+      "audience": [
+        "All operators"
+      ],
+      "priority": "routine",
+      "before": "Date filters, help buttons, tooltips and settings used different layouts.",
+      "after": "Date-range selectors and help buttons follow a consistent design, with printing help in preview. Tooltips and the page header use a shared style; Settings displays its cards in four columns. Printing settings save printer and tray choices by print type and explain missing printer setup. Receiving and Volvo include protected Label Files controls.",
+      "benefit": "Find recurring controls and printing settings in predictable places.",
+      "where": "Settings > Printing, Receiving and Volvo; title bar, headers, date filters and help buttons.",
+      "action_required": false,
+      "action": "",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "eb225388",
+          "cabbc0fd",
+          "a1d0b038",
+          "a5916198",
+          "868876a5",
+          "4f728fc5",
+          "097e5850",
+          "545c124f",
+          "8eb5ab43",
+          "e599bd90",
+          "6396d924"
+        ],
+        "baseline_paths": [
+          "MainWindow.xaml"
+        ],
+        "target_paths": [
+          "MainWindow.xaml",
+          "Module_Shared/Views/Controls",
+          "Module_Core/Themes/Tooltip.xaml"
+        ],
+        "tests": [
+          "Service_SharedTooltipTests",
+          "TitleBarVisualSourcePillTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-012",
+      "category": "Updated",
+      "subtype": "workflow",
+      "module": "Shared",
+      "title": "Review queued labels before clearing them",
+      "summary": "Check what will be archived before confirming, including the scope of the operation.",
+      "audience": [
+        "Receiving operators",
+        "Dunnage operators",
+        "Volvo operators",
+        "Supervisors"
+      ],
+      "priority": "routine",
+      "before": "The Clear Label Data confirmation did not list the labels being archived.",
+      "after": "The confirmation dialog lists each queued item, quantity, owner, entry date, time and age. Holding Shift while selecting Clear Label Data expands the scope only for Admin or Developer roles, with a red confirmation. Without that permission, only the current operator's rows are cleared. Volvo's print row shows its two working actions.",
+      "benefit": "Check what will be archived before confirming, including the scope of the operation.",
+      "where": "Receiving, Non-Inventoried Labels and Volvo > Clear Label Data.",
+      "action_required": false,
+      "action": "Review every listed row and the clear scope before confirming.",
+      "steps": [],
+      "limitations": [
+        "The queue is archived; clearing labels does not erase historical records."
+      ],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-clear-label.png",
+          "kind": "diagram",
+          "caption": "The confirmation lists example rows before archiving.",
+          "alt_text": "A conceptual confirmation with two synthetic items, quantities, owners, entry times and ages.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "69ddf959",
+          "da8d2a35",
+          "b5271a10",
+          "6396d924"
+        ],
+        "baseline_paths": [],
+        "target_paths": [
+          "Module_Shared/Views/View_Shared_ClearLabelDataDialog.xaml"
+        ],
+        "tests": [
+          "Helper_DunnageClearLabelDataTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and tests."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-013",
+      "category": "Updated",
+      "subtype": "settings",
+      "module": "Receiving / Heat-Lot",
+      "title": "Share Heat / Lot presets while preserving capitalization",
+      "summary": "Use consistent preset names across terminals and identify the supplier in the lot list.",
+      "audience": [
+        "Receiving operators",
+        "Supervisors"
+      ],
+      "priority": "routine",
+      "before": "Presets could not be edited from the page, and custom capitalization could change.",
+      "after": "Enter a preset name on the page; it becomes available to other terminals on their next visit. The saved capitalization is retained. Heat / Lot Management uses the common date-range selector and shows the supplier name instead of its Infor Visual identifier.",
+      "benefit": "Use consistent preset names across terminals and identify the supplier in the lot list.",
+      "where": "Receiving > Heat / Lot Management; Receiving preset fields.",
+      "action_required": false,
+      "action": "",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "9b3b583d",
+          "7cafcf99",
+          "299096d6",
+          "fe7ae4c9"
+        ],
+        "baseline_paths": [],
+        "target_paths": [
+          "Module_Receiving/Settings",
+          "Module_Receiving/ViewModels",
+          "Module_ShipRec_Tools/Views/View_Tool_LotMarking.xaml"
+        ],
+        "tests": [
+          "ViewModel_Receiving_HeatLotPresetTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-014",
+      "category": "Updated",
+      "subtype": "reliability",
+      "module": "Shared / Printing",
+      "title": "Review print previews before sending a job",
+      "summary": "Review the page before sending a job, with the expected page order and paper settings.",
+      "audience": [
+        "All operators"
+      ],
+      "priority": "high",
+      "before": "Large previews could stall, print controls were usable while loading, saved rows could print out of order and some printer paper or tray names did not match.",
+      "after": "The Print button and other controls remain unavailable until the preview is ready. Large pages render as a whole, retain margins and print saved rows in their original entry order. Paper and tray names are matched to the printer. Print Saved Labels closes after printing; printing help is available in preview.",
+      "benefit": "Review the page before sending a job, with the expected page order and paper settings.",
+      "where": "Shared Print Preview; Print Saved Labels and Print Master Label.",
+      "action_required": false,
+      "action": "Wait for the preview to finish, then confirm the printer, paper and tray.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-print-preview.png",
+          "kind": "diagram",
+          "caption": "Printing is unavailable while the preview loads.",
+          "alt_text": "Two preview states, loading with Print unavailable and ready with Print available.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "820b630c",
+          "47cf35be",
+          "3767a435",
+          "7656fc56",
+          "ba9864bf",
+          "011c0f5b",
+          "393fd00a",
+          "78fa557a"
+        ],
+        "baseline_paths": [
+          "Module_Receiving/Helpers/Helper_LabelOverlayPrinter.cs"
+        ],
+        "target_paths": [
+          "Module_Shared/Services/Service_SharedPrintPdf.cs",
+          "Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml"
+        ],
+        "tests": [
+          "PreviewPrintControllerProbeTests",
+          "Service_SharedPrintPdfTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-015",
+      "category": "Updated",
+      "subtype": "reliability",
+      "module": "Shell / Startup / Data",
+      "title": "Clearer startup messages and more reliable closing and saving",
+      "summary": "Recognize a database connection problem and keep labels saved in the same batch together.",
+      "audience": [
+        "All operators"
+      ],
+      "priority": "high",
+      "before": "An unavailable database could delay startup, closing could leave the application running and pages could continue refreshing or saving after being left.",
+      "after": "Startup tries the backup database connection and displays a clear message if neither host is reachable. Closing the window exits the application within its configured time limit; the taskbar icon stays consistent. Receiving, Dunnage and Scanner stop background page updates when you leave. Labels saved together retain one batch timestamp.",
+      "benefit": "Recognize a database connection problem and keep labels saved in the same batch together.",
+      "where": "Application startup, closing and label-saving workflows.",
+      "action_required": false,
+      "action": "If the database cannot be reached, follow your approved support process.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "ef68651e",
+          "ef137ce2",
+          "3e66da27",
+          "d43c76e8",
+          "7490ca7c",
+          "89d70683",
+          "1f62bcb8",
+          "29afb4a3",
+          "6396d924"
+        ],
+        "baseline_paths": [
+          "Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs"
+        ],
+        "target_paths": [
+          "App.xaml.cs",
+          "Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs",
+          "Module_Core/Helpers/UI/Helper_WindowExtensions.cs"
+        ],
+        "tests": [
+          "Service_OnStartup_AppLifecycleTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "REM-001",
+      "category": "Removed",
+      "subtype": "navigation",
+      "module": "Scanner",
+      "title": "Scanner History tab removed",
+      "summary": "Earlier sessions can no longer be looked up through that tab.",
+      "audience": [
+        "Receiving operators",
+        "Material handlers"
+      ],
+      "priority": "action required",
+      "before": "Scanner showed Workbench, History and Settings. History listed completed Scanner sessions.",
+      "after": "Scanner shows Workbench and Settings only. The History tab and page are no longer available.",
+      "benefit": "Earlier sessions can no longer be looked up through that tab.",
+      "where": "Scanner > Workbench or Settings.",
+      "action_required": true,
+      "action": "Use Workbench for current transactions. For prior-session information, follow your approved supervisor or support process.",
+      "steps": [
+        "Open Scanner and select Workbench or Settings.",
+        "Ask your supervisor or the MTM IT support team for prior-session information."
+      ],
+      "limitations": [
+        "No replacement history view has been confirmed. Removing the view does not establish that records were deleted."
+      ],
+      "replacement": null,
+      "visuals": [
+        {
+          "file": "images/illustration-scanner-nav-removed.png",
+          "kind": "diagram",
+          "caption": "Workbench and Settings remain; History is no longer available.",
+          "alt_text": "Before and now Scanner navigation, with the old History option removed.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "6396d924"
+        ],
+        "baseline_paths": [
+          "Module_Scanner/Views/View_Scanner_History.xaml",
+          "Module_Scanner/Views/View_Scanner_Main.xaml"
+        ],
+        "target_paths": [
+          "Module_Scanner/Views/View_Scanner_Main.xaml"
+        ],
+        "tests": [
+          "ViewModel_Scanner_WorkbenchTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Baseline contains View_Scanner_History.xaml and History tab; tip deletes both and the History toggle."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "REM-002",
+      "category": "Removed",
+      "subtype": "workflow",
+      "module": "Receiving",
+      "title": "Receiving Label Overlay window removed",
+      "summary": "Printing now uses the same preview and printer settings as other workflows.",
+      "audience": [
+        "Receiving operators",
+        "Supervisors"
+      ],
+      "priority": "action required",
+      "before": "Label Overlay listed tags and cut-out card sheets and had its own printer setup.",
+      "after": "Label Overlay and its advanced settings are removed. Receiving Print Label, Print Saved Labels and lot-code cards use the shared Print Preview.",
+      "benefit": "Printing now uses the same preview and printer settings as other workflows.",
+      "where": "Receiving > Print menu / saved labels / lot-code card printing; Settings > Printing.",
+      "action_required": true,
+      "action": "Use the receiving Print action or Print Saved Labels instead of Label Overlay. Select a printer and tray if prompted.",
+      "steps": [
+        "Use Print Label or Print Saved Labels on Receiving.",
+        "Open Printing settings if a print type needs a printer or tray."
+      ],
+      "limitations": [
+        "Cut-out lot-code card printing remains available through the lot-code card print action."
+      ],
+      "replacement": "Receiving Print Label, Print Saved Labels and lot-code card printing through the shared preview.",
+      "visuals": [
+        {
+          "file": "images/illustration-label-overlay-removed.png",
+          "kind": "diagram",
+          "caption": "The previous Label Overlay workflow is replaced by shared print actions.",
+          "alt_text": "Comparison of Label Overlay with Print Label, Print Saved Labels and lot-code cards using one preview.",
+          "redacted": true
+        }
+      ],
+      "evidence": {
+        "commits": [
+          "62caa2b2",
+          "53451532",
+          "d9e3d1ea",
+          "326f349f",
+          "617e95ce"
+        ],
+        "baseline_paths": [
+          "Module_Receiving/Views/View_Receiving_LabelOverlayWindow.cs",
+          "Module_Receiving/Views/View_Receiving_LabelOverlayDialog.xaml"
+        ],
+        "target_paths": [
+          "Module_LabelPrinting/Labels/LotCodeCards/Label_LotCodeCardTemplate.cs",
+          "Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml"
+        ],
+        "tests": [
+          "LabelLotCodeCardTemplateTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Baseline contains the Label Overlay view, view model, service and settings files; tip deletes them."
+      },
+      "include_in_publication": true
+    }
+  ]
+}

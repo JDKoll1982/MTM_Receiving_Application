@@ -1,0 +1,165 @@
+{
+  "installed_at": "2026-12-22T08:52:20-06:00",
+  "repository": "JDKoll1982/MTM_Receiving_Application",
+  "branch": "024-database-full-snapshot-clone",
+  "staging_path": "MTM_Receiving_Update_Catalog_Kit",
+  "total_files": 19,
+  "files": [
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/.github/prompts/mtm-update-catalog.prompt.md",
+      "destination_path": ".github/prompts/mtm-update-catalog.prompt.md",
+      "sha256": "70957003af67f9d29f03bfbc0606d3e176070b85fdaae5e642be3609a86d8a43",
+      "bytes": 20205,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/README.md",
+      "destination_path": "docs/update-catalog/README.md",
+      "sha256": "3576ffe6fbf3bad8e69e5c584441eda7c34271bd9b37fd4d25bee5c0231ce949",
+      "bytes": 11609,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/references/DESIGN_AND_RESEARCH.md",
+      "destination_path": "docs/update-catalog/references/DESIGN_AND_RESEARCH.md",
+      "sha256": "d40f369927314289c2bdd0f7501b58dc89b56811514c47bfbb6392a2656acc6b",
+      "bytes": 8777,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/references/IMPLEMENTATION_CHECKLIST.md",
+      "destination_path": "docs/update-catalog/references/IMPLEMENTATION_CHECKLIST.md",
+      "sha256": "6bfbbf099e9bd859b59a48ab18fd502a08833ee461466d6fd4539223f7435668",
+      "bytes": 3468,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/references/MOCKUP_QA.md",
+      "destination_path": "docs/update-catalog/references/MOCKUP_QA.md",
+      "sha256": "905654b22cc6b07cd424570e258e28e6a1df57bd676336a0174a092d8abe0ff4",
+      "bytes": 1606,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/MTM_Receiving_Update_Catalog_MOCKUP.pdf",
+      "destination_path": "docs/update-catalog/mockup/MTM_Receiving_Update_Catalog_MOCKUP.pdf",
+      "sha256": "7cd039956fb2a1fe4be0b5a80e97a8ad57f5270e129fccdf81954473cbffa3a2",
+      "bytes": 49139,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/sample-catalog.json",
+      "destination_path": "docs/update-catalog/mockup/sample-catalog.json",
+      "sha256": "324a37c43fb2d97bc417dedc574986ff4f4fda4dc4ade09064149c77bc9488c1",
+      "bytes": 3607,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/fonts/Lato_400Regular.ttf",
+      "destination_path": "docs/update-catalog/mockup/fonts/Lato_400Regular.ttf",
+      "sha256": "e82542aed8293f49fc83c4aaea566b1f6b4fc7a9ab5da11e6fb9bc0973b5324b",
+      "bytes": 75152,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/fonts/Lato_700Bold.ttf",
+      "destination_path": "docs/update-catalog/mockup/fonts/Lato_700Bold.ttf",
+      "sha256": "d7f0b7f2570f2f28b504da1181b4d71b1420b10be2c4fd690927f1c8ee3b19c3",
+      "bytes": 73332,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/fonts/OFL.txt",
+      "destination_path": "docs/update-catalog/mockup/fonts/OFL.txt",
+      "sha256": "74ba064d03f1f1c4a952da936c3eb71866c34404916734de3cae73b34357e59e",
+      "bytes": 4407,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/pages/page-1.png",
+      "destination_path": "docs/update-catalog/mockup/pages/page-1.png",
+      "sha256": "bfd68a7171376bee63770f5c76d44117f777410aa00dd818bd96fe8929650085",
+      "bytes": 185918,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/pages/page-2.png",
+      "destination_path": "docs/update-catalog/mockup/pages/page-2.png",
+      "sha256": "4552f1c1aa19d31b63ac14deb175e68148e73cb83d4e2501c4d232fd4b172ff6",
+      "bytes": 171194,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/pages/page-3.png",
+      "destination_path": "docs/update-catalog/mockup/pages/page-3.png",
+      "sha256": "9f06a22ff94b94d90dd26b9cc997c35a92506ef2fdf11b1277c498e3c308664e",
+      "bytes": 139070,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/mockup/pages/page-4.png",
+      "destination_path": "docs/update-catalog/mockup/pages/page-4.png",
+      "sha256": "8e248b5f686bd03782179b82187f3e1578a3c73f95936b3c595e791807cae99f",
+      "bytes": 149571,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/scripts/build_mockup.py",
+      "destination_path": "docs/update-catalog/scripts/build_mockup.py",
+      "sha256": "a2f1b5f888f4bb71cfb90a4207dfcdee8e4fd069e88fc2957934b6a422049fee",
+      "bytes": 7915,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/scripts/inventory_history.py",
+      "destination_path": "docs/update-catalog/scripts/inventory_history.py",
+      "sha256": "65723219d0b41242a40139ad975e5eb96df0231a5af88db1265d0296925289a6",
+      "bytes": 4438,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/templates/commit-ledger.example.jsonl",
+      "destination_path": "docs/update-catalog/templates/commit-ledger.example.jsonl",
+      "sha256": "f4e697486ffd25a0abde76ce25cde5ffd68c93c47a32894f09bc25d20944b34d",
+      "bytes": 173,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/templates/feature.schema.example.json",
+      "destination_path": "docs/update-catalog/templates/feature.schema.example.json",
+      "sha256": "132128f8576d56f0f251797900165ce9c748e4983349d5657b59fdd9788d7459",
+      "bytes": 1159,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    },
+    {
+      "source_path": "MTM_Receiving_Update_Catalog_Kit/tests/test_inventory.py",
+      "destination_path": "docs/update-catalog/tests/test_inventory.py",
+      "sha256": "7baa5ab76ef73fb89f8a2baf39a9242c4f74390beea057dc0d4700d8ff1d0054",
+      "bytes": 2631,
+      "action": "moved",
+      "verification_status": "verified-identical"
+    }
+  ],
+  "notes": [
+    "All copied files were hash-verified against the staging copies before staging removal.",
+    "The staging folder remains present until final verification and cleanup."
+  ]
+}

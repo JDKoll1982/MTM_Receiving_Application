@@ -1,0 +1,85 @@
+{
+  "app": "MTM Receiving Application",
+  "label": "Design preview | December 22, 2026",
+  "title": "What's changed",
+  "subtitle": "Since version 6.0.0",
+  "description": "A practical guide to changes in everyday receiving, label printing and transaction workflows.",
+  "notice": "Sample catalog only. Before/now examples show recent changes; release-wide scope and categories still require verification.",
+  "highlights": [
+    {
+      "category": "New",
+      "title": "Check the Infor Visual data source",
+      "description": "Recognize live, cached, checking or unavailable lookup states.",
+      "page": 2
+    },
+    {
+      "category": "Updated",
+      "title": "Select saved labels by group",
+      "description": "Select or clear the labels in a group using its checkbox.",
+      "page": 3
+    },
+    {
+      "category": "Removed",
+      "title": "Scanner History tab",
+      "description": "The Scanner navigation now shows Workbench and Settings.",
+      "page": 4
+    }
+  ],
+  "new": {
+    "title": "Know which data source is answering",
+    "location": "Application title bar, next to Search",
+    "summary": "An indicator in the title bar identifies whether Infor Visual lookups are using the database, a saved copy, or an unavailable source.",
+    "why": "You can recognize when lookup information may be coming from a saved copy rather than the live database.",
+    "states": [
+      {
+        "symbol": "V",
+        "label": "Live database",
+        "detail": "Infor Visual is answering lookups."
+      },
+      {
+        "symbol": "C",
+        "label": "Saved copy (cache)",
+        "detail": "Lookups use saved data. The tooltip provides available refresh information."
+      },
+      {
+        "symbol": "?",
+        "label": "Checking",
+        "detail": "The application is still checking the connection."
+      },
+      {
+        "symbol": "!",
+        "label": "Unavailable",
+        "detail": "Neither Infor Visual nor the saved copy can be read."
+      }
+    ],
+    "action": "Hover over the indicator to read the source details. If the source is unavailable, follow your approved support process."
+  },
+  "updated": {
+    "title": "Select saved labels by group",
+    "location": "Saved-label printing",
+    "summary": "The group checkbox now selects every label in the group or clears the entire selection.",
+    "before": "The checkbox reported the group's selection state.",
+    "after": "The checkbox also controls selection: select all or clear all.",
+    "why": "You can change a whole group without selecting each row individually.",
+    "action": "Select the group's checkbox. Review the selected labels before printing.",
+    "additional_title": "Print Labels replaces Other Labels",
+    "additional_detail": "Look for Print Labels in the navigation instead of Other Labels."
+  },
+  "removed": {
+    "title": "Scanner History tab",
+    "location": "Scanner transaction helper",
+    "summary": "The History tab is no longer present in the Scanner navigation. The Workbench and Settings tabs remain.",
+    "before_tabs": [
+      "Workbench",
+      "History",
+      "Settings"
+    ],
+    "after_tabs": [
+      "Workbench",
+      "Settings"
+    ],
+    "why": "The previous navigation path to earlier Scanner sessions is no longer available.",
+    "action": "Continue current transaction work in Workbench. If you need prior-session information, ask your supervisor or support team for the approved process.",
+    "limitation": "No replacement history view has been confirmed in this sample. Removal of a tab does not establish whether historical records were deleted."
+  }
+}
