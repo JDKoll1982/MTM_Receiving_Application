@@ -14,8 +14,8 @@
         <Grid x:Name="ThumbnailFrame">
             <Image
                 x:Name="Thumbnail"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
                 AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), ElementName=Root}"
                 Opacity="{Binding ThumbnailOpacity, ElementName=Root}"
                 PointerPressed="OnThumbnailPointerPressed"
@@ -34,49 +34,55 @@
                 KeyDown="OnEnlargedBackdropKeyDown"
                 Tapped="OnEnlargedBackdropTapped">
                 <Grid Margin="48">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <Image
-                        x:Name="EnlargedPicture"
-                        Grid.Row="0"
+                    <Border
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), ElementName=Root}"
-                        Source="{Binding Source, ElementName=Root}"
-                        Stretch="Uniform"
-                        Tapped="OnEnlargedPictureTapped" />
+                        Background="{ThemeResource SolidBackgroundFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8">
+                        <Grid>
+                            <Image
+                                x:Name="EnlargedPicture"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="{Binding Path=(AutomationProperties.Name), ElementName=Root}"
+                                Source="{Binding Source, ElementName=Root}"
+                                Stretch="Uniform"
+                                Tapped="OnEnlargedPictureTapped" />
 
-                    <Border
-                        Grid.Row="1"
-                        Margin="0,16,0,0"
-                        Padding="24,12"
-                        HorizontalAlignment="Stretch"
-                        Background="{ThemeResource OverlayScrimStrongBrush}"
-                        CornerRadius="8"
-                        Visibility="{Binding Caption, ElementName=Root, Converter={StaticResource EmptyStringToVisibilityConverter}}">
-                        <StackPanel
-                            HorizontalAlignment="Left"
-                            Spacing="4">
-                            <TextBlock
-                                FontSize="{StaticResource FontSizeSubtitle}"
-                                FontWeight="SemiBold"
-                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                MaxLines="1"
-                                Text="{Binding Caption, ElementName=Root}"
-                                TextTrimming="CharacterEllipsis"
-                                ToolTipService.ToolTip="{Binding Caption, ElementName=Root}" />
-                            <TextBlock
-                                FontSize="{StaticResource FontSizeBody}"
-                                Foreground="{ThemeResource TextOnAccentFillColorSecondaryBrush}"
-                                MaxLines="1"
-                                Text="{Binding CaptionDetail, ElementName=Root}"
-                                TextTrimming="CharacterEllipsis"
-                                ToolTipService.ToolTip="{Binding CaptionDetail, ElementName=Root}"
-                                Visibility="{Binding CaptionDetail, ElementName=Root, Converter={StaticResource EmptyStringToVisibilityConverter}}" />
-                        </StackPanel>
+                            <!--  The caption is part of the image card and sits on its bottom edge in grey.  -->
+                            <Border
+                                VerticalAlignment="Bottom"
+                                Padding="24,12"
+                                HorizontalAlignment="Stretch"
+                                Background="{ThemeResource SolidBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                BorderThickness="0,1,0,0"
+                                CornerRadius="0,0,8,8"
+                                Visibility="{Binding Caption, ElementName=Root, Converter={StaticResource EmptyStringToVisibilityConverter}}">
+                                <StackPanel
+                                    HorizontalAlignment="Left"
+                                    Spacing="4">
+                                    <TextBlock
+                                        FontSize="{StaticResource FontSizeSubtitle}"
+                                        FontWeight="SemiBold"
+                                        Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                        MaxLines="1"
+                                        Text="{Binding Caption, ElementName=Root}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTipService.ToolTip="{Binding Caption, ElementName=Root}" />
+                                    <TextBlock
+                                        FontSize="{StaticResource FontSizeBody}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        MaxLines="1"
+                                        Text="{Binding CaptionDetail, ElementName=Root}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTipService.ToolTip="{Binding CaptionDetail, ElementName=Root}"
+                                        Visibility="{Binding CaptionDetail, ElementName=Root, Converter={StaticResource EmptyStringToVisibilityConverter}}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </Border>
                 </Grid>
 
