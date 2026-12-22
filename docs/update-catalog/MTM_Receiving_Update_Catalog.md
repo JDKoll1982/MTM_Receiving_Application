@@ -12,7 +12,7 @@ A guide to the new printing tools, changes to daily receiving and other improvem
 - **Receiving Label Overlay window removed:** Use the receiving Print action or Print Saved Labels instead of Label Overlay. Select a printer and tray if prompted.
 - **Scanner History tab removed:** Use Workbench for current transactions. For prior-session information, follow your approved supervisor or support process.
 
-Changes are based on source and test evidence. The diagrams are illustrations, not application screenshots. Publication approval is pending.
+Changes are based on source and test evidence. Visuals are cropped, annotated captures from the running 6.0.0 and 7.0.0 applications. Publication approval is pending.
 
 ## New features (11)
 
@@ -27,9 +27,9 @@ Label Printing / Receiving / Dunnage / Volvo / Reprint | Receiving operators, Ma
 - **What to do:** Choose a printer and tray if prompted.
 - **Note:** Use the updated label layouts after the matching updates are deployed.
 
-![Three-step flow from a print action to preview to the selected printer and tray.](images/illustration-label-printing.png)
+![Three cropped actual application captures: the Receiving Print menu, Print Saved Labels window and shared Print Preview.](images/illustration-label-printing.png)
 
-Print actions use one preview and saved printer settings. Illustration, not a screenshot.
+The workflow Print menu, Print Saved Labels and the shared Print Preview in version 7.0.0. Actual application capture, cropped and annotated.
 
 ### Print blank labels for handwritten entries
 
@@ -52,9 +52,9 @@ Label Printing | Receiving operators, Material handlers, Supervisors | NEW-002
 - **What to do:** Open Print Labels instead of Other Labels.
 - **Note:** Some options are unavailable until you sign in or saved label rows exist. The application explains why.
 
-![Five expandable groups with examples of the tasks in each group.](images/illustration-print-labels-hub.png)
+![Cropped Print Labels page showing Location Labels, Saved & Reprint, Reporting, Analysis and Utilities, with Reporting expanded.](images/illustration-print-labels-hub.png)
 
-The five Print Labels groups organize related tools. Illustration, not a screenshot.
+Print Labels with its five expandable groups and Reporting open in version 7.0.0. Actual application capture, cropped and annotated.
 
 ### Open Print Master Label from multiple workflows
 
@@ -86,9 +86,9 @@ Receiving / Reprint | Receiving leads, Supervisors | NEW-005
 - **Find it:** Receiving > Edit Mode; Reprint.
 - **What to do:** Review the selected loads and proposed changes before saving.
 
-![Selected example loads flow through a batch edit review to a printed change record.](images/illustration-receiving-batch.png)
+![Cropped Receiving Edit Mode selection bar above the Batch Edit dialog and its Apply to selected loads bar.](images/illustration-receiving-batch.png)
 
-Review selected loads and changes before saving. Illustration, not a screenshot.
+Selecting loads in Receiving Edit Mode, the Batch Edit dialog and its Apply action. Actual application capture, cropped and annotated.
 
 ### Estimate remaining purchase order loads and fill blank rows
 
@@ -112,9 +112,9 @@ Shell / Infor Visual | All operators | NEW-007
 - **What to do:** Check the indicator before relying on a lookup during an outage.
 - **Note:** A saved copy is not live data. Follow your approved support process when C or ! is shown.
 
-![The V, C, question mark and exclamation mark indicators with plain-English meanings.](images/illustration-cache-source.png)
+![Comparison of the 6.0.0 title bar with no source indicator and the 7.0.0 title bar with the green V source pill beside Search.](images/illustration-cache-source.png)
 
-The four source indicator states explain where lookup information comes from. Illustration, not a screenshot.
+Version 6.0.0 versus 7.0.0 title bar, showing the new V lookup-source indicator beside Search. Actual application capture, cropped and annotated.
 
 ### Search using multiple terms
 
@@ -137,9 +137,9 @@ Shell / Startup | All operators, Supervisors | NEW-008
 - **What to do:** If the version is red, report both versions to your approved support contact.
 - **Note:** A mismatch still requires review; opening the application does not confirm that every workflow is compatible. Confirm that this indicator is included in the approved release before rollout.
 
-![Green matching example version and red mismatched example version, each paired with a source indicator.](images/illustration-titlebar-status.png)
+![Comparison of the 6.0.0 title bar with no version pill and the 7.0.0 title bar with a red v7.0.0 badge beside the source indicator.](images/illustration-titlebar-status.png)
 
-Version match and mismatch are shown beside the source indicator. Illustration, not a screenshot.
+Version 6.0.0 versus 7.0.0 title bar, showing the running version pill in red on a mismatch. Actual application capture, cropped and annotated.
 
 ### Save reports as PDF files
 
@@ -163,9 +163,9 @@ Shared / Printing | All operators | UPD-014
 - **Find it:** Shared Print Preview; Print Saved Labels and Print Master Label.
 - **What to do:** Wait for the preview to finish, then confirm the printer, paper and tray.
 
-![Two preview states, loading with Print unavailable and ready with Print available.](images/illustration-print-preview.png)
+![Cropped Print Preview toolbar and ready print controls above a sample label page.](images/illustration-print-preview.png)
 
-Printing is unavailable while the preview loads. Illustration, not a screenshot.
+Shared Print Preview toolbar, ready print controls and a cropped preview page in version 7.0.0. Actual application capture, cropped and annotated.
 
 ### Review and select saved labels more easily
 
@@ -188,9 +188,9 @@ Shared | Receiving operators, Dunnage operators, Volvo operators, Supervisors | 
 - **What to do:** Review every listed row and the clear scope before confirming.
 - **Note:** The queue is archived; clearing labels does not erase historical records.
 
-![A conceptual confirmation with two synthetic items, quantities, owners, entry times and ages.](images/illustration-clear-label.png)
+![Cropped Clear Label Data dialog listing queued rows above the Clear and Cancel actions.](images/illustration-clear-label.png)
 
-The confirmation lists example rows before archiving. Illustration, not a screenshot.
+Clear Label Data confirmation listing queued rows, quantities, owners and entry times. Actual application capture, cropped and annotated.
 
 ### Find familiar controls across the application
 
@@ -230,9 +230,9 @@ Receiving | Receiving operators | UPD-002
 - **Find it:** Receiving > Load Entry.
 - **What to do:** Select a recommended location if it is appropriate for the receipt.
 
-![Conceptual Load Entry arrangement with fictional part, PO, label count, location and remaining quantity.](images/illustration-load-entry.png)
+![Cropped Load Entry card with numbered callouts around part and PO metadata, Qty Remaining, Number of Labels and Location fields, and Recommended Locations.](images/illustration-load-entry.png)
 
-Key receipt details and recommended locations are grouped together. Illustration, not a screenshot.
+Load Entry in version 7.0.0 with callouts for metadata, Qty Remaining, aligned inputs and Recommended Locations. Actual application capture, cropped and annotated.
 
 ### Find receipts in By Receiver and retain entry mode
 
@@ -253,9 +253,9 @@ Receiving Validator / Reconciliation | Receiving leads, Supervisors | UPD-007
 - **Find it:** Receiving Validator > reconciliation groups and Needs Attention.
 - **What to do:** Review flagged receipts and confirm the destination before acting.
 
-![Receipt location, related transfers and destination connected in sequence; quantity limited to the group's daily receipt.](images/illustration-reconciliation.png)
+![Cropped Receiving Validator day view with outcome filter, grouped lines and the detail pane for an Unchanged line.](images/illustration-reconciliation.png)
 
-The validator follows the receipt through related transfers to the resulting location. Illustration, not a screenshot.
+Receiving Validator outcome filter and a reconciliation line showing Saved location and Visual says. Actual application capture, cropped and annotated.
 
 ### Share Heat / Lot presets while preserving capitalization
 
@@ -276,9 +276,9 @@ Dunnage | Dunnage operators | UPD-003
 - **Find it:** Non-Inventoried Labels > type selection, part selection and Search by Image.
 - **What to do:** Hold Shift while selecting a pictured card to inspect the larger image.
 
-![A simple part image placeholder beside its enlarged view and caption.](images/illustration-dunnage-cards.png)
+![Cropped Non-Inventoried Labels Search by Image grid beside the enlarged part photo card showing its part and category caption.](images/illustration-dunnage-cards.png)
 
-A pictured card can be enlarged to identify the part and category. Illustration, not a screenshot.
+Search by Image picture grid and the Shift+click enlarged card with its part and category caption. Actual application capture, cropped and annotated.
 
 ### Edit Volvo discrepancies and review clearer previews
 
@@ -300,9 +300,9 @@ Scanner | Receiving operators, Material handlers | UPD-009
 - **Find it:** Scanner > Workbench and Settings.
 - **Note:** The Scanner History tab was removed; see the Removed section.
 
-![Conceptual workbench active row and location-picker Select All and Select None controls with example locations.](images/illustration-scanner-controls.png)
+![Cropped Scanner Workbench location controls beside the stock-location picker listing parts and quantities with Select All.](images/illustration-scanner-controls.png)
 
-The workbench highlights the active row and the stock-location picker supports group selection. Illustration, not a screenshot.
+Scanner location mode and the Parts at RECV stock-location picker with Select All. Actual application capture, cropped and annotated.
 
 ### Read and print more detailed reports
 
@@ -313,9 +313,9 @@ Reporting | Supervisors, Office staff | UPD-008
 - **Benefit:** Compare totals with individual records in a print-friendly layout.
 - **Find it:** Reporting > preview and PDF.
 
-![A conceptual portrait report with summary cards, table and image section.](images/illustration-reporting.png)
+![Cropped Print Labels Reporting group beside the End of Day Reports page with its date range selector and report areas.](images/illustration-reporting.png)
 
-Portrait reports combine top-level totals, detail rows and item images. Illustration, not a screenshot.
+Print Labels Reporting group and the End of Day Reports date range and area selection. Actual application capture, cropped and annotated.
 
 ### Find Stock & Supply and review Transaction Sheets
 
@@ -340,9 +340,9 @@ Receiving | Receiving operators, Supervisors | REM-002
 - **What to do:** Use the receiving Print action or Print Saved Labels instead of Label Overlay. Select a printer and tray if prompted.
 - **Note:** Cut-out lot-code card printing remains available through the lot-code card print action.
 
-![Comparison of Label Overlay with Print Label, Print Saved Labels and lot-code cards using one preview.](images/illustration-label-overlay-removed.png)
+![Cropped 6.0.0 Label Overlay tabs above the 7.0.0 Receiving Print menu and shared Print Preview.](images/illustration-label-overlay-removed.png)
 
-The previous Label Overlay workflow is replaced by shared print actions. Illustration, not a screenshot.
+The removed 6.0.0 Label Overlay window compared with the 7.0.0 Print menu and shared Print Preview. Actual application capture, cropped and annotated.
 
 ### Scanner History tab removed
 
@@ -355,7 +355,7 @@ Scanner | Receiving operators, Material handlers | REM-001
 - **What to do:** Use Workbench for current transactions. For prior-session information, follow your approved supervisor or support process.
 - **Note:** No replacement history view has been confirmed. Removing the view does not establish that records were deleted.
 
-![Before and now Scanner navigation, with the old History option removed.](images/illustration-scanner-nav-removed.png)
+![Before and after crops of Scanner navigation; the 6.0.0 History tab is outlined and struck through, while 7.0.0 shows only Workbench and Settings.](images/illustration-scanner-nav-removed.png)
 
-Workbench and Settings remain; History is no longer available. Illustration, not a screenshot.
+Scanner navigation in 6.0.0 with the History tab crossed out, compared with 7.0.0 Workbench and Settings only. Actual application capture, cropped and annotated.
 

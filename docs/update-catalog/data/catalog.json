@@ -8,7 +8,7 @@
   "publication_status": "draft",
   "date": "December 22, 2026",
   "summary": "A guide to the new printing tools, changes to daily receiving and other improvements. Review the two removed features before using the updated application.",
-  "notice": "Draft for review. Based on source and test evidence; no live application screenshots or deployment verification.",
+  "notice": "Draft for review. Based on source and test evidence; includes annotated captures from the running 7.0.0 application (with 6.0.0 comparisons where shown).",
   "baseline_sha": "fbb64ec3d78e457005799b7bcac3eb4ea01b90cb",
   "head_sha": "b4346af2aaae364ddbecc2d1535d888d3821a4c5",
   "audited_commit_count": 279,
@@ -40,10 +40,10 @@
       "visuals": [
         {
           "file": "images/illustration-label-printing.png",
-          "kind": "diagram",
-          "caption": "Print actions use one preview and saved printer settings.",
-          "alt_text": "Three-step flow from a print action to preview to the selected printer and tray.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "The workflow Print menu, Print Saved Labels and the shared Print Preview in version 7.0.0.",
+          "alt_text": "Three cropped actual application captures: the Receiving Print menu, Print Saved Labels window and shared Print Preview.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -121,10 +121,10 @@
       "visuals": [
         {
           "file": "images/illustration-print-labels-hub.png",
-          "kind": "diagram",
-          "caption": "The five Print Labels groups organize related tools.",
-          "alt_text": "Five expandable groups with examples of the tasks in each group.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Print Labels with its five expandable groups and Reporting open in version 7.0.0.",
+          "alt_text": "Cropped Print Labels page showing Location Labels, Saved & Reprint, Reporting, Analysis and Utilities, with Reporting expanded.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -278,10 +278,10 @@
       "visuals": [
         {
           "file": "images/illustration-receiving-batch.png",
-          "kind": "diagram",
-          "caption": "Review selected loads and changes before saving.",
-          "alt_text": "Selected example loads flow through a batch edit review to a printed change record.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Selecting loads in Receiving Edit Mode, the Batch Edit dialog and its Apply action.",
+          "alt_text": "Cropped Receiving Edit Mode selection bar above the Batch Edit dialog and its Apply to selected loads bar.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -378,10 +378,10 @@
       "visuals": [
         {
           "file": "images/illustration-cache-source.png",
-          "kind": "diagram",
-          "caption": "The four source indicator states explain where lookup information comes from.",
-          "alt_text": "The V, C, question mark and exclamation mark indicators with plain-English meanings.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Version 6.0.0 versus 7.0.0 title bar, showing the new V lookup-source indicator beside Search.",
+          "alt_text": "Comparison of the 6.0.0 title bar with no source indicator and the 7.0.0 title bar with the green V source pill beside Search.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -435,10 +435,10 @@
       "visuals": [
         {
           "file": "images/illustration-titlebar-status.png",
-          "kind": "diagram",
-          "caption": "Version match and mismatch are shown beside the source indicator.",
-          "alt_text": "Green matching example version and red mismatched example version, each paired with a source indicator.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Version 6.0.0 versus 7.0.0 title bar, showing the running version pill in red on a mismatch.",
+          "alt_text": "Comparison of the 6.0.0 title bar with no version pill and the 7.0.0 title bar with a red v7.0.0 badge beside the source indicator.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -654,10 +654,10 @@
       "visuals": [
         {
           "file": "images/illustration-load-entry.png",
-          "kind": "diagram",
-          "caption": "Key receipt details and recommended locations are grouped together.",
-          "alt_text": "Conceptual Load Entry arrangement with fictional part, PO, label count, location and remaining quantity.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Load Entry in version 7.0.0 with callouts for metadata, Qty Remaining, aligned inputs and Recommended Locations.",
+          "alt_text": "Cropped Load Entry card with numbered callouts around part and PO metadata, Qty Remaining, Number of Labels and Location fields, and Recommended Locations.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -702,10 +702,10 @@
       "visuals": [
         {
           "file": "images/illustration-dunnage-cards.png",
-          "kind": "diagram",
-          "caption": "A pictured card can be enlarged to identify the part and category.",
-          "alt_text": "A simple part image placeholder beside its enlarged view and caption.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Search by Image picture grid and the Shift+click enlarged card with its part and category caption.",
+          "alt_text": "Cropped Non-Inventoried Labels Search by Image grid beside the enlarged part photo card showing its part and category caption.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -917,10 +917,10 @@
       "visuals": [
         {
           "file": "images/illustration-reconciliation.png",
-          "kind": "diagram",
-          "caption": "The validator follows the receipt through related transfers to the resulting location.",
-          "alt_text": "Receipt location, related transfers and destination connected in sequence; quantity limited to the group's daily receipt.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Receiving Validator outcome filter and a reconciliation line showing Saved location and Visual says.",
+          "alt_text": "Cropped Receiving Validator day view with outcome filter, grouped lines and the detail pane for an Unchanged line.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -975,10 +975,10 @@
       "visuals": [
         {
           "file": "images/illustration-reporting.png",
-          "kind": "diagram",
-          "caption": "Portrait reports combine top-level totals, detail rows and item images.",
-          "alt_text": "A conceptual portrait report with summary cards, table and image section.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Print Labels Reporting group and the End of Day Reports date range and area selection.",
+          "alt_text": "Cropped Print Labels Reporting group beside the End of Day Reports page with its date range selector and report areas.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -1032,10 +1032,10 @@
       "visuals": [
         {
           "file": "images/illustration-scanner-controls.png",
-          "kind": "diagram",
-          "caption": "The workbench highlights the active row and the stock-location picker supports group selection.",
-          "alt_text": "Conceptual workbench active row and location-picker Select All and Select None controls with example locations.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Scanner location mode and the Parts at RECV stock-location picker with Select All.",
+          "alt_text": "Cropped Scanner Workbench location controls beside the stock-location picker listing parts and quantities with Select All.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -1186,10 +1186,10 @@
       "visuals": [
         {
           "file": "images/illustration-clear-label.png",
-          "kind": "diagram",
-          "caption": "The confirmation lists example rows before archiving.",
-          "alt_text": "A conceptual confirmation with two synthetic items, quantities, owners, entry times and ages.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Clear Label Data confirmation listing queued rows, quantities, owners and entry times.",
+          "alt_text": "Cropped Clear Label Data dialog listing queued rows above the Clear and Cancel actions.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -1277,10 +1277,10 @@
       "visuals": [
         {
           "file": "images/illustration-print-preview.png",
-          "kind": "diagram",
-          "caption": "Printing is unavailable while the preview loads.",
-          "alt_text": "Two preview states, loading with Print unavailable and ready with Print available.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Shared Print Preview toolbar, ready print controls and a cropped preview page in version 7.0.0.",
+          "alt_text": "Cropped Print Preview toolbar and ready print controls above a sample label page.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -1388,10 +1388,10 @@
       "visuals": [
         {
           "file": "images/illustration-scanner-nav-removed.png",
-          "kind": "diagram",
-          "caption": "Workbench and Settings remain; History is no longer available.",
-          "alt_text": "Before and now Scanner navigation, with the old History option removed.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "Scanner navigation in 6.0.0 with the History tab crossed out, compared with 7.0.0 Workbench and Settings only.",
+          "alt_text": "Before and after crops of Scanner navigation; the 6.0.0 History tab is outlined and struck through, while 7.0.0 shows only Workbench and Settings.",
+          "redacted": false
         }
       ],
       "evidence": {
@@ -1442,10 +1442,10 @@
       "visuals": [
         {
           "file": "images/illustration-label-overlay-removed.png",
-          "kind": "diagram",
-          "caption": "The previous Label Overlay workflow is replaced by shared print actions.",
-          "alt_text": "Comparison of Label Overlay with Print Label, Print Saved Labels and lot-code cards using one preview.",
-          "redacted": true
+          "kind": "capture",
+          "caption": "The removed 6.0.0 Label Overlay window compared with the 7.0.0 Print menu and shared Print Preview.",
+          "alt_text": "Cropped 6.0.0 Label Overlay tabs above the 7.0.0 Receiving Print menu and shared Print Preview.",
+          "redacted": false
         }
       ],
       "evidence": {

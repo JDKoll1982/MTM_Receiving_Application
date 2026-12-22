@@ -6,12 +6,12 @@ This is the completed catalog's editable documentation directory, not the tempor
 
 ## Read or review
 
-- [Update catalog PDF](MTM_Receiving_Update_Catalog.pdf) — 17 US Letter pages, selectable text, linked overview and 32 bookmarks.
-- [Markdown companion](MTM_Receiving_Update_Catalog.md) — equivalent text and 14 illustrations with descriptive alternative text.
-- [Page contact sheet](renders/contact-sheet.png) and individual `renders/page-001.png` through `page-017.png` — visual review at 144 dpi.
+- [Update catalog PDF](MTM_Receiving_Update_Catalog.pdf) — 26 US Letter pages, selectable text, linked overview and 32 bookmarks.
+- [Markdown companion](MTM_Receiving_Update_Catalog.md) — equivalent text and 14 cropped, annotated application captures with descriptive alternative text.
+- [Page contact sheet](renders/contact-sheet.png) and individual `renders/page-001.png` through `page-026.png` — visual review at 144 dpi.
 - [Editorial review](internal/editorial-review.md) and [current QA report](internal/qa-report.md) — internal only.
 
-The 28 draft entries comprise 11 New, 15 Updated and 2 Removed. Twenty-seven entries cite audited commits; NEW-008 (version-status indicator) was documented from the working tree by the original agent and requires release confirmation. No production UI screenshot, rollout confirmation or additional Git audit is claimed by this editorial review.
+The 28 draft entries comprise 11 New, 15 Updated and 2 Removed. Twenty-seven entries cite audited commits; NEW-008 (version-status indicator) was documented from the working tree by the original agent and requires release confirmation. The 14 visuals are cropped, annotated captures from the running 6.0.0 and 7.0.0 applications, including before/after comparisons where applicable. On-screen example data is shown as captured; rollout confirmation and additional Git audit are not claimed by this editorial review.
 
 ## Install the reviewed replacement
 
@@ -42,9 +42,9 @@ For full pinned Git-range verification from repository root:
 python docs/update-catalog/scripts/validate_catalog.py --repo .
 ```
 
-The latter requires the full pinned history; it compares the exact Git reachability range with the archived ledger. Standalone validation checks archived history and citations, not live Git. The build regenerates the PDF, Markdown, illustration PNGs, individual page PNGs and contact sheet. No Poppler or live application is needed for the catalog build.
+The latter requires the full pinned history; it compares the exact Git reachability range with the archived ledger. Standalone validation checks archived history and citations, not live Git. The build preserves the application capture PNGs and regenerates the PDF, Markdown, individual page PNGs and contact sheet. No Poppler or live application is needed for the catalog build.
 
-Edit `data/catalog.json` for language, feature metadata, captions and alt text. Edit `scripts/catalog_visuals.py` for the source-informed diagrams. Edit `scripts/build_catalog.py` for the layout and pagination; included Lato fonts are under `mockup/fonts/`. Keep the evidence index consistent with IDs and titles. Do not change commit citations without rechecking the pinned source. Do not edit generated documents independently of the editable source.
+Edit `data/catalog.json` for language, feature metadata, captions and alt text. Replace files under `images/` to update a capture; `kind: "diagram"` selects the optional schematic generator in `scripts/catalog_visuals.py`, while `kind: "capture"` preserves the supplied image. Edit `scripts/build_catalog.py` for the layout and pagination; included Lato fonts are under `mockup/fonts/`. Keep the evidence index consistent with IDs and titles. Do not change commit citations without rechecking the pinned source. Do not edit generated documents independently of the editable source.
 
 ## Pinned audit supplied by the original agent
 
@@ -54,15 +54,15 @@ Edit `data/catalog.json` for language, feature metadata, captions and alt text. 
 - Archived inventory: 279 commits; one disposition for each commit.
 - NEW-008: source/test record from working tree, not a commit-backed claim at the pinned tip.
 
-The original agent's build/test reports and Git audit were preserved for provenance; this editorial pass checks consistency of the archived evidence and does not repeat those source, runtime or application tests. The sample mockup and original kit design references remain separate historical resources. The PDF is selectable and bookmarked but has not been certified as PDF/UA. All diagrams are schematic examples, not screenshots.
+The original agent's build/test reports and Git audit were preserved for provenance; this editorial pass checks consistency of the archived evidence and does not repeat those source, runtime or application tests. The sample mockup and original kit design references remain separate historical resources. The PDF is selectable and bookmarked but has not been certified as PDF/UA. All visuals are cropped, annotated captures from the running applications, not full-window screenshots.
 
 ## Directory structure
 
 ```text
 update-catalog/
   data/catalog.json
-  scripts/                       # builder, diagram source, validation, history and mockup
-  images/                        # 14 sanitized diagrams
+  scripts/                       # builder, optional diagram source, validation, history and mockup
+  images/                        # 14 cropped, annotated application captures
   renders/                       # 17 pages + contact sheet
   internal/                      # evidence, original records, current QA and review
   mockup/                        # original visual reference and font files/license

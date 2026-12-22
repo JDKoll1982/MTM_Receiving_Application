@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the complete catalog, Markdown companion, diagrams and page renders from JSON."""
+"""Build the complete catalog, Markdown companion, visuals and page renders from JSON."""
 from __future__ import annotations
 import json, pathlib, re
 from collections import Counter
@@ -28,6 +28,9 @@ COL={"New":"#176E57","Updated":"#215D9A","Removed":"#A4482D"}
 TINT={"New":"#E9F5EF","Updated":"#EAF2FA","Removed":"#F8EFEA"}
 CATEGORIES=list(COL); GAP=9; TOP=119; BOTTOM=734
 LABEL_W=78; PAD=15; INNER=CW-2*PAD
+def visual_note(v):
+    suffix=". Illustration, not a screenshot." if v.get("kind")=="diagram" else ". Actual application capture, cropped and annotated."
+    return v["caption"].rstrip(".")+suffix
 SECTION={"New":("New features","Capabilities added since version 6.0.0."),
          "Updated":("Updated workflows","Changes to existing controls, reports and day-to-day tasks."),
          "Removed":("Removed features","Options no longer available and how to proceed.")}
@@ -95,7 +98,7 @@ def card_layout(f):
         with Image.open(path) as im: iw,ih=im.size
         h=INNER*ih/iw
         blocks.append(("image",path,PAD,y,INNER,h));y+=h+4
-        note=v["caption"].rstrip(".")+". Illustration, not a screenshot."
+        note=visual_note(v)
         p,th=paragraph(note,INNER,10,12.5,False,SUB)
         blocks.append(("text",p,PAD,y,th));y+=th+5
     return blocks,y+PAD-5
@@ -164,7 +167,7 @@ def cover(c,data,starts,acts,total):
         y+=28;line(c,M,y-2,W-M)
     y+=9
     y+=para(c,"Review draft | "+data["date"],M,y,CW,10.5,13,True,SUB)+4
-    y+=para(c,"Changes are based on source and test evidence. The diagrams are illustrations, not application screenshots. Publication approval is pending.",M,y,CW,10.5,13.5,False,SUB)
+    y+=para(c,"Changes are based on source and test evidence. Visuals are cropped, annotated captures from the running 6.0.0 and 7.0.0 applications. Publication approval is pending.",M,y,CW,10.5,13.5,False,SUB)
     if y>734:raise ValueError(f"Cover overflows: {y}")
     c.showPage()
 def build_pdf(data):
@@ -190,7 +193,7 @@ def build_markdown(data):
     lines=[f"# {data['app']} - {data['title']}","",data["version_span"],f"**Draft for review | {data['date']}**","",data["summary"],"",
            f"**{counts['New']} new | {counts['Updated']} updated | {counts['Removed']} removed**","","## Important workflow changes",""]
     for f in ordered(data,"Removed"):lines.append(f"- **{f['title']}:** {f['action']}")
-    lines+=["","Changes are based on source and test evidence. The diagrams are illustrations, not application screenshots. Publication approval is pending.",""]
+    lines+=["","Changes are based on source and test evidence. Visuals are cropped, annotated captures from the running 6.0.0 and 7.0.0 applications. Publication approval is pending.",""]
     for cat in CATEGORIES:
         items=ordered(data,cat)
         lines += [f"## {SECTION[cat][0]} ({len(items)})",""]
@@ -198,7 +201,7 @@ def build_markdown(data):
             lines += [f"### {f['title']}","",f"{f['module']} | {', '.join(f['audience'])} | {f['id']}",""]
             for label,value in feature_rows(f):lines.append(f"- **{label}:** {value}")
             for v in f.get("visuals",[]):
-                lines += ["",f"![{v['alt_text']}]({v['file']})","",v["caption"].rstrip(".")+". Illustration, not a screenshot."]
+                lines += ["",f"![{v['alt_text']}]({v['file']})","",visual_note(v)]
             lines+=[""]
     MD.write_text("\n".join(lines)+"\n",encoding="utf-8")
 def ensure_illustrations(data):

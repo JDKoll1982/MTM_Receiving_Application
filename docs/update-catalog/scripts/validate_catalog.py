@@ -125,12 +125,13 @@ def main():
                 check(vis.is_relative_to(ROOT) and vis.is_file(), f"{fid}: missing or invalid image path")
                 with Image.open(vis) as im:
                     im.verify()
-                check(bool(v.get("alt_text")) and v.get("redacted") is True, f"{fid}: missing visual accessibility/sanitization metadata")
-                caption = v["caption"].rstrip(".")+". Illustration, not a screenshot."
+                check(bool(v.get("alt_text")) and isinstance(v.get("redacted"), bool), f"{fid}: missing visual accessibility/sanitization metadata")
+                suffix = ". Illustration, not a screenshot." if v.get("kind")=="diagram" else ". Actual application capture, cropped and annotated."
+                caption = v["caption"].rstrip(".")+suffix
                 check(normalized(caption) in page_text, f"{fid}: PDF visual caption not on feature page")
                 check(f"![{v['alt_text']}]({v['file']})" in md and caption in md, f"{fid}: Markdown visual missing")
                 check(bool(doc[idx].get_images()), f"{fid}: no embedded image on feature page")
-        check(sum(len(p.get_images()) for p in doc)==visual_count, "Embedded illustration count differs from data.")
+        check(sum(len(p.get_images()) for p in doc)==visual_count, "Embedded visual count differs from data.")
         toc=doc.get_toc()
         check(len(toc)==len(features)+len(counts)+1, "Unexpected bookmark count.")
         for f in features:
@@ -165,7 +166,7 @@ def main():
         print("CATALOG VALIDATION FAILED")
         print("\n".join(" - "+e for e in errors))
         return 1
-    print(f"Catalog validation passed: {len(features)} features ({dict(counts)}), {len(known)} ledger entries, {pages} pages/renders, {visual_count} illustrations, {len(toc)} bookmarks.")
+    print(f"Catalog validation passed: {len(features)} features ({dict(counts)}), {len(known)} ledger entries, {pages} pages/renders, {visual_count} visuals, {len(toc)} bookmarks.")
     print(f"Evidence mode: {git_mode}. Working-tree-only draft features: {sum(f.get('evidence_scope')=='working-tree-only' for f in features)}.")
     return 0
 
