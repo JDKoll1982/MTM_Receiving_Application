@@ -68,7 +68,7 @@ public sealed class Service_ReceivingLocationReconciliation
             {
                 var sample = group.First();
                 var latestActivityDate = group
-                    .Select(row => row.MatchedTransactionDate ?? row.LatestTransactionDate)
+                    .Select(row => row.LocationLastActivityDate)
                     .Where(date => date.HasValue)
                     .OrderByDescending(date => date)
                     .FirstOrDefault();

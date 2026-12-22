@@ -390,7 +390,11 @@ public class Service_InforVisualConnect : IService_InforVisual
             var normalizedLine = string.IsNullOrWhiteSpace(poLineNumber)
                 ? string.Empty
                 : poLineNumber.Trim();
-            var candidateTransactions = (_mockDataCatalog.GetReceivingTransactions() ?? (Model_InforVisualMockReceivingTransaction[])[])
+            var allReceivingTransactions =
+                _mockDataCatalog.GetReceivingTransactions()
+                ?? (Model_InforVisualMockReceivingTransaction[])[];
+
+            var candidateTransactions = allReceivingTransactions
                 .Where(transaction =>
                     string.Equals(
                         transaction.PONumber,
@@ -409,6 +413,16 @@ public class Service_InforVisualConnect : IService_InforVisual
                             normalizedLine,
                             StringComparison.OrdinalIgnoreCase
                         )
+                    )
+                )
+                .ToList();
+
+            var partLocationTransactions = allReceivingTransactions
+                .Where(transaction =>
+                    string.Equals(
+                        transaction.PartID,
+                        normalizedPart,
+                        StringComparison.OrdinalIgnoreCase
                     )
                 )
                 .ToList();
@@ -460,6 +474,23 @@ public class Service_InforVisualConnect : IService_InforVisual
                         .ThenByDescending(transaction => transaction.ReceivedDate)
                         .First();
 
+                    var latestLocationActivityDate = partLocationTransactions
+                        .Where(transaction =>
+                            string.Equals(
+                                transaction.CurrentWarehouseId,
+                                group.Key.Warehouse,
+                                StringComparison.OrdinalIgnoreCase
+                            )
+                            && string.Equals(
+                                transaction.CurrentLocationId,
+                                group.Key.Location,
+                                StringComparison.OrdinalIgnoreCase
+                            )
+                        )
+                        .OrderByDescending(transaction => transaction.TransactionDate)
+                        .Select(transaction => (DateTime?)transaction.TransactionDate)
+                        .FirstOrDefault();
+
                     return new Model_InforVisualLocationEvidence
                     {
                         CurrentWarehouseId = group.Key.Warehouse,
@@ -482,6 +513,7 @@ public class Service_InforVisualConnect : IService_InforVisual
                         LatestTransactionDate = latestTransaction.TransactionDate,
                         LatestTransactionUserId = latestTransaction.UserId,
                         LatestTransactionId = null,
+                        LocationLastActivityDate = latestLocationActivityDate,
                     };
                 })
                 .ToList();

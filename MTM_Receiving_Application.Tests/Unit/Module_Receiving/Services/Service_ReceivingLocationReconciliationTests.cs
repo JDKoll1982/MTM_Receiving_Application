@@ -39,14 +39,18 @@ public sealed class Service_ReceivingLocationReconciliationTests
                             CurrentWarehouseId = "002",
                             CurrentLocationId = "RECV",
                             CurrentQuantity = 4m,
-                            LatestTransactionDate = receivedDate.AddHours(1),
+                            MatchedTransactionDate = receivedDate,
+                            LatestTransactionDate = receivedDate,
+                            LocationLastActivityDate = receivedDate.AddHours(1),
                         },
                         new()
                         {
                             CurrentWarehouseId = "002",
                             CurrentLocationId = "FG",
                             CurrentQuantity = 3m,
-                            LatestTransactionDate = receivedDate.AddHours(2),
+                            MatchedTransactionDate = receivedDate,
+                            LatestTransactionDate = receivedDate,
+                            LocationLastActivityDate = receivedDate.AddHours(2),
                         },
                         new()
                         {
@@ -54,6 +58,7 @@ public sealed class Service_ReceivingLocationReconciliationTests
                             CurrentLocationId = "WC",
                             CurrentQuantity = 0m,
                             LatestTransactionDate = receivedDate.AddHours(3),
+                            LocationLastActivityDate = receivedDate.AddHours(3),
                         },
                     }
                 )
@@ -73,7 +78,7 @@ public sealed class Service_ReceivingLocationReconciliationTests
         result.Data!.Select(location => location.LocationId).Should().Equal("RECV", "FG");
         result.Data.Select(location => location.QuantityOnHand).Should().Equal(4m, 3m);
         result.Data[0].ActivityDate.Should().Be(receivedDate.AddHours(1));
-        result.Data[0].ActivityDisplay.Should().Be("Activity: 05/07/2026");
+        result.Data[0].ActivityDisplay.Should().Be("Last Activity: 05/07/2026");
         result.Data[0].QuantityValueDisplay.Should().Be("4.00");
     }
 

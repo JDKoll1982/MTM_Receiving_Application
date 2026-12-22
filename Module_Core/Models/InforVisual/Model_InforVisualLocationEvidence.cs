@@ -50,4 +50,6 @@ public sealed class Model_InforVisualLocationEvidence
     public decimal LatestTransactionQuantity { get; set; }
 
     public string LatestTransactionUserId { get; set; } = string.Empty;
+
+    public DateTime? LocationLastActivityDate { get; set; }
 }

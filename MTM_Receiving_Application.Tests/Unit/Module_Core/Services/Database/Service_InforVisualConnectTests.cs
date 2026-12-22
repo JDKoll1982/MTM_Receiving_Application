@@ -234,7 +234,58 @@ public sealed class Service_InforVisualConnectTests
         result.Data[0].LatestTransactionLocationId.Should().Be("A-01");
         result.Data[0].LatestTransactionQuantity.Should().Be(10);
         result.Data[0].LatestTransactionUserId.Should().Be("seed-user");
+        result.Data[0].LocationLastActivityDate.Should().Be(new System.DateTime(2026, 4, 5, 8, 0, 0));
         result.Data[0].ReceiptCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task GetReceivingLocationEvidenceAsync_ShouldUseLatestPartLocationTransfer_WhenAnotherPurchaseOrderMovedThePart()
+    {
+        var service = CreateService(
+            useMockData: true,
+            catalog: new Model_InforVisualMockDataCatalog
+            {
+                ReceivingTransactions = new List<Model_InforVisualMockReceivingTransaction>
+                {
+                    new()
+                    {
+                        PONumber = "PO-066868",
+                        PartID = "MMC-100",
+                        POLineNumber = "1",
+                        Quantity = 10,
+                        ReceivedDate = new System.DateTime(2026, 4, 5, 8, 0, 0),
+                        TransactionDate = new System.DateTime(2026, 4, 5, 8, 0, 0),
+                        CurrentWarehouseId = "002",
+                        CurrentLocationId = "A-01",
+                        UserId = "seed-user",
+                    },
+                    new()
+                    {
+                        PONumber = "PO-999999",
+                        PartID = "MMC-100",
+                        POLineNumber = "2",
+                        Quantity = 4,
+                        ReceivedDate = new System.DateTime(2026, 5, 1, 9, 0, 0),
+                        TransactionDate = new System.DateTime(2026, 5, 1, 9, 0, 0),
+                        CurrentWarehouseId = "002",
+                        CurrentLocationId = "A-01",
+                        UserId = "other-user",
+                    },
+                },
+            }
+        );
+
+        var result = await service.GetReceivingLocationEvidenceAsync(
+            "PO-066868",
+            "MMC-100",
+            "1",
+            new System.DateTime(2026, 4, 5)
+        );
+
+        result.IsSuccess.Should().BeTrue();
+        result.Data.Should().ContainSingle();
+        result.Data![0].MatchedTransactionDate.Should().Be(new System.DateTime(2026, 4, 5, 8, 0, 0));
+        result.Data[0].LocationLastActivityDate.Should().Be(new System.DateTime(2026, 5, 1, 9, 0, 0));
     }
 
     [Fact]

@@ -145,6 +145,16 @@ CurrentInventory AS (
     WHERE pl.PART_ID = @PartId
       AND pl.QTY > 0
       AND NULLIF(LTRIM(RTRIM(pl.LOCATION_ID)), '') IS NOT NULL
+),
+LocationActivity AS (
+    SELECT
+        it.WAREHOUSE_ID AS WarehouseId,
+        it.LOCATION_ID AS LocationId,
+        MAX(it.TRANSACTION_DATE) AS LastActivityDate
+    FROM dbo.INVENTORY_TRANS it
+    WHERE it.PART_ID = @PartId
+      AND NULLIF(LTRIM(RTRIM(it.LOCATION_ID)), '') IS NOT NULL
+    GROUP BY it.WAREHOUSE_ID, it.LOCATION_ID
 )
 SELECT
     ISNULL(ci.WarehouseId, '') AS CurrentWarehouseId,
@@ -168,7 +178,8 @@ SELECT
     ISNULL(lpt.TransactionQuantity, 0) AS LatestTransactionQuantity,
     lpt.TransactionDate AS LatestTransactionDate,
     ISNULL(lpt.TransactionUserId, '') AS LatestTransactionUserId,
-    lpt.TransactionId AS LatestTransactionId
+    lpt.TransactionId AS LatestTransactionId,
+    la.LastActivityDate AS LocationLastActivityDate
 FROM ReceiptSummary rs
 LEFT JOIN CurrentInventory ci
     ON 1 = 1
@@ -178,4 +189,7 @@ LEFT JOIN LocationTransactionSummary lts
 LEFT JOIN PoTransactionOverallSummary ptos
     ON 1 = 1
 LEFT JOIN LatestPoTransaction lpt
-    ON 1 = 1;
+    ON 1 = 1
+LEFT JOIN LocationActivity la
+    ON la.WarehouseId = ci.WarehouseId
+   AND la.LocationId = ci.LocationId;

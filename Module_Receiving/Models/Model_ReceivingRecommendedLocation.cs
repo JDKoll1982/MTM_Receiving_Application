@@ -27,6 +27,6 @@ public sealed class Model_ReceivingRecommendedLocation
 
     public string ActivityDisplay =>
         ActivityDate.HasValue
-            ? $"Activity: {ActivityDate.Value.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)}"
+            ? $"Last Activity: {ActivityDate.Value.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)}"
             : ReasonText;
 }

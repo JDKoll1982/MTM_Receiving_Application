@@ -404,6 +404,8 @@ public class Dao_InforVisualConnection
                             reader["LatestTransactionId"] == DBNull.Value
                                 ? null
                                 : Convert.ToInt32(reader["LatestTransactionId"]),
+                        LocationLastActivityDate =
+                            reader["LocationLastActivityDate"] as DateTime?,
                     }
                 );
             }
