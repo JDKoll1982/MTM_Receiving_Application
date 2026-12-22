@@ -51,7 +51,7 @@ public partial class ViewModel_Receiving_Workflow
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_MySQL_Receiving? _mysqlService;
     private readonly IService_SettingsLabelPathResolver? _masterLabelPathResolver;
-    private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
+    private readonly Func<View_Shared_MasterLabelDialog>? _masterLabelDialogFactory;
     private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
     private readonly Func<View_Receiving_LotCodeCardsWindow>? _lotCodeCardsWindowFactory;
     private readonly Module_LabelPrinting.Contracts.IService_LabelPrinting? _labelPrinting;
@@ -412,7 +412,7 @@ public partial class ViewModel_Receiving_Workflow
         IService_Notification notificationService,
         IService_MySQL_Receiving? mysqlService = null,
         IService_SettingsLabelPathResolver? masterLabelPathResolver = null,
-        View_Shared_MasterLabelDialog? masterLabelDialog = null,
+        Func<View_Shared_MasterLabelDialog>? masterLabelDialogFactory = null,
         Module_LabelPrinting.Contracts.IService_LabelPrinting? labelPrinting = null,
         IService_InforVisual? inforVisual = null,
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
@@ -437,7 +437,7 @@ public partial class ViewModel_Receiving_Workflow
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         _mysqlService = mysqlService;
         _masterLabelPathResolver = masterLabelPathResolver;
-        _masterLabelDialog = masterLabelDialog;
+        _masterLabelDialogFactory = masterLabelDialogFactory;
         _savedLabelsDialogFactory = savedLabelsDialogFactory;
         _lotCodeCardsWindowFactory = lotCodeCardsWindowFactory;
         _labelPrinting = labelPrinting;
@@ -1468,13 +1468,14 @@ public partial class ViewModel_Receiving_Workflow
     [RelayCommand]
     private async Task OpenMasterLabelDialogAsync()
     {
-        if (_masterLabelDialog is null || _mysqlService is null || _labelPathResolver is null)
+        if (_masterLabelDialogFactory is null || _mysqlService is null || _labelPathResolver is null)
         {
             return;
         }
 
         try
         {
+            var dialog = _masterLabelDialogFactory();
             var operatorEmployeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
             if (operatorEmployeeNumber <= 0)
             {
@@ -1527,7 +1528,7 @@ public partial class ViewModel_Receiving_Workflow
                 Helper_MasterLabelPathRequest.ForReceiving()
             );
 
-            await _masterLabelDialog.ShowAsync(
+            await dialog.ShowAsync(
                 "Receiving",
                 operatorEmployeeNumber,
                 operatorName,
@@ -1538,7 +1539,7 @@ public partial class ViewModel_Receiving_Workflow
                 weldedPartsLoader: ReadWeldedCoilPartsAsync
             );
 
-            if (_masterLabelDialog.ViewModel.WantsLabelPathSettings)
+            if (dialog.ViewModel.WantsLabelPathSettings)
             {
                 await RedirectToSettingsPageAsync(
                     typeof(Module_Settings.Receiving.Views.View_Settings_Receiving_LabelPaths),

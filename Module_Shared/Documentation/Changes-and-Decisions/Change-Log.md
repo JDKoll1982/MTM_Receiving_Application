@@ -57,6 +57,11 @@
 
 # Change Log
 
+## 2026-12-22 - Master label dialog opens fresh on every press
+
+- **The shared master label dialog is built new for each open instead of being reopened after it closes.** Reusing one `WindowedContentDialog` threw "Element is already the child of another element" on the second press; Receiving, Dunnage, and Volvo now resolve a `Func<View_Shared_MasterLabelDialog>` per open, matching the saved-label window.
+- Files: `Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs`, `Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs`, `Module_Volvo/ViewModels/ViewModel_Volvo_ShipmentEntry.cs`.
+
 ## 2026-12-22 - Title-bar version status pill publishes match or mismatch
 
 - **The title bar shows the application version beside the Infor Visual source pill.** `ViewModel_Shared_VersionStatus` follows `IService_SoftwareVersionMonitor`, exposing the display text, match/mismatch state, accessible name and tooltip detail. `MainWindow.xaml` renders a green pill when the database required version matches and a red pill when it does not, with a tooltip naming both versions; a version that could not be read counts as a mismatch.

@@ -51,7 +51,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_UserPrivileges? _userPrivileges;
     private readonly Module_Settings.Core.Interfaces.IService_SettingsLabelPathResolver? _labelPathResolver;
-    private readonly Module_Shared.Views.View_Shared_MasterLabelDialog? _masterLabelDialog;
+    private readonly Func<Module_Shared.Views.View_Shared_MasterLabelDialog>? _masterLabelDialogFactory;
 
     // Public accessors for code-behind dialog
     public IService_ErrorHandler ErrorHandler => _errorHandler;
@@ -72,7 +72,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
         IService_Notification notificationService,
         Views.View_Volvo_GeneratedLabelDataDialog? generatedLabelDataDialog = null,
         Module_Settings.Core.Interfaces.IService_SettingsLabelPathResolver? labelPathResolver = null,
-        Module_Shared.Views.View_Shared_MasterLabelDialog? masterLabelDialog = null,
+        Func<Module_Shared.Views.View_Shared_MasterLabelDialog>? masterLabelDialogFactory = null,
         MTM_Receiving_Application.Module_LabelPrinting.Contracts.IService_LabelPrinting? labelPrinting = null,
         IService_UserPrivileges? userPrivileges = null
     )
@@ -88,7 +88,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
             recipientSettings ?? throw new ArgumentNullException(nameof(recipientSettings));
         _generatedLabelDataDialog = generatedLabelDataDialog;
         _labelPathResolver = labelPathResolver;
-        _masterLabelDialog = masterLabelDialog;
+        _masterLabelDialogFactory = masterLabelDialogFactory;
         _labelPrinting = labelPrinting;
         _windowService = windowService;
         _sessionManager = sessionManager;
@@ -956,13 +956,14 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
     [RelayCommand]
     private async Task OpenMasterLabelDialogAsync()
     {
-        if (_masterLabelDialog is null || _labelPathResolver is null)
+        if (_masterLabelDialogFactory is null || _labelPathResolver is null)
         {
             return;
         }
 
         try
         {
+            var dialog = _masterLabelDialogFactory();
             var operatorEmployeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
             if (operatorEmployeeNumber <= 0)
             {
@@ -1014,7 +1015,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
                 Helper_MasterLabelPathRequest.ForVolvo()
             );
 
-            await _masterLabelDialog.ShowAsync(
+            await dialog.ShowAsync(
                 "Volvo",
                 operatorEmployeeNumber,
                 operatorName,
@@ -1024,7 +1025,7 @@ public partial class ViewModel_Volvo_ShipmentEntry : ViewModel_Shared_Base
                 LoadMasterLabelPartSuggestionsAsync
             );
 
-            if (_masterLabelDialog.ViewModel.WantsLabelPathSettings)
+            if (dialog.ViewModel.WantsLabelPathSettings)
             {
                 await RedirectToSettingsPageAsync(
                     typeof(Module_Settings.Volvo.Views.View_Settings_Volvo_LabelPaths),

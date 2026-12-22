@@ -57,7 +57,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly IService_UserPrivileges? _userPrivileges;
     private readonly IService_MySQL_Dunnage? _dunnageService;
     private readonly IService_SettingsLabelPathResolver? _labelPathResolver;
-    private readonly View_Shared_MasterLabelDialog? _masterLabelDialog;
+    private readonly Func<View_Shared_MasterLabelDialog>? _masterLabelDialogFactory;
     private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
     private readonly Func<View_Dunnage_MiniPartLabelsWindow>? _miniPartLabelsWindowFactory;
     private readonly IService_InforVisual? _inforVisualService;
@@ -100,7 +100,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         IService_UserSessionManager sessionManager,
         IService_MySQL_Dunnage? dunnageService = null,
         IService_SettingsLabelPathResolver? labelPathResolver = null,
-        View_Shared_MasterLabelDialog? masterLabelDialog = null,
+        Func<View_Shared_MasterLabelDialog>? masterLabelDialogFactory = null,
         IService_LabelPrinting? labelPrinting = null,
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
         IService_UserPrivileges? userPrivileges = null,
@@ -121,7 +121,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _userPrivileges = userPrivileges;
         _dunnageService = dunnageService;
         _labelPathResolver = labelPathResolver;
-        _masterLabelDialog = masterLabelDialog;
+        _masterLabelDialogFactory = masterLabelDialogFactory;
         _savedLabelsDialogFactory = savedLabelsDialogFactory;
         _miniPartLabelsWindowFactory = miniPartLabelsWindowFactory;
         _inforVisualService = inforVisualService;
@@ -629,13 +629,14 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     [RelayCommand]
     private async Task OpenMasterLabelDialogAsync()
     {
-        if (_masterLabelDialog is null || _dunnageService is null || _labelPathResolver is null)
+        if (_masterLabelDialogFactory is null || _dunnageService is null || _labelPathResolver is null)
         {
             return;
         }
 
         try
         {
+            var dialog = _masterLabelDialogFactory();
             var operatorEmployeeNumber = _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
             if (operatorEmployeeNumber <= 0)
             {
@@ -678,7 +679,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 Helper_MasterLabelPathRequest.ForDunnage()
             );
 
-            await _masterLabelDialog.ShowAsync(
+            await dialog.ShowAsync(
                 "Dunnage",
                 operatorEmployeeNumber,
                 operatorName,
@@ -688,7 +689,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
                 LoadMasterLabelPartSuggestionsAsync
             );
 
-            if (_masterLabelDialog.ViewModel.WantsLabelPathSettings)
+            if (dialog.ViewModel.WantsLabelPathSettings)
             {
                 await RedirectToSettingsPageAsync(
                     typeof(Module_Settings.Dunnage.Views.View_Settings_Dunnage_LabelPaths),
