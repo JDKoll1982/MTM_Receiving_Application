@@ -2,8 +2,9 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-15
+- Last Updated: 2026-12-22
   - Quick TOC:
+  - Line 23-28: ## 2026-12-22 - Version mismatch becomes a title-bar status instead of a startup block
   - Line 24-38: ## 2026-12-14 - The main window title bar drags again
   - Line 40-54: ## 2026-12-12 - The fallback now recognises an unreachable host
   - Line 40-58: ## 2026-12-11 - The startup server probe is a real connection, not a bare socket
@@ -21,6 +22,12 @@
 -->
 
 # Change Log
+
+## 2026-12-22 - Version mismatch becomes a title-bar status instead of a startup block
+
+- **Startup no longer stops on a version mismatch.** `Service_SoftwareVersionMonitor` now publishes a `Model_AppVersion` comparison and a `StatusChanged` event instead of opening a shutdown dialog. `Service_OnStartup_AppLifecycle` refreshes the comparison and continues, and the five-minute monitor keeps the status current.
+- **Model compares application and database versions.** `Model_AppVersion` trims trailing zero components and formats the display as `v{major.minor.patch}`; missing database versions count as a mismatch.
+- Files: `Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs`, `Module_Core/Contracts/Services/IService_SoftwareVersionMonitor.cs`, `Module_Core/Models/Systems/Model_AppVersion.cs`, `Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs`.
 
 ## 2026-12-15 - Shared multi-term search token helper and user separator service
 

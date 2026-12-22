@@ -412,19 +412,9 @@ public class Service_OnStartup_AppLifecycle : IService_OnStartup_AppLifecycle
 
                 UpdateSplash(95, "Initializing core settings...");
 
-                UpdateSplash(97, "Verifying application version...");
-                await _softwareVersionMonitor.ValidateOnStartupAsync(
-                    (_splashScreen?.Content as Microsoft.UI.Xaml.UIElement)?.XamlRoot
-                );
+                UpdateSplash(97, "Checking application version...");
+                await _softwareVersionMonitor.RefreshAsync();
                 MarkStartupSection("Version check");
-                if (ShouldAbortStartup())
-                {
-                    RequestShutdown(
-                        _applicationShutdown.Reason ?? "software_version_mismatch",
-                        _applicationShutdown.ExitCode
-                    );
-                    return;
-                }
             }
             else
             {

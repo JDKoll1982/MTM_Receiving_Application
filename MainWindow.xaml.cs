@@ -48,6 +48,11 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     /// </summary>
     public ViewModel_Shared_InforVisualCacheNotice CacheNoticeViewModel { get; }
 
+    /// <summary>
+    /// Gets the shell's version status view model.
+    /// </summary>
+    public ViewModel_Shared_VersionStatus VersionStatusViewModel { get; }
+
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_LoggingUtility _logger;
     private readonly IServiceProvider _serviceProvider;
@@ -115,7 +120,8 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         IService_HeaderBackNavigation headerBackNavigation,
         IService_ErrorHandler errorHandler,
         Module_Shared.Contracts.IService_SharedPrintSetupReadiness printSetupReadiness,
-        ViewModel_Shared_InforVisualCacheNotice cacheNoticeViewModel
+        ViewModel_Shared_InforVisualCacheNotice cacheNoticeViewModel,
+        ViewModel_Shared_VersionStatus versionStatusViewModel
     )
     {
         InitializeComponent();
@@ -125,7 +131,15 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         CacheNoticeViewModel =
             cacheNoticeViewModel ?? throw new ArgumentNullException(nameof(cacheNoticeViewModel));
         CacheNoticeViewModel.Attach();
-        Closed += (_, _) => CacheNoticeViewModel.Detach();
+        VersionStatusViewModel =
+            versionStatusViewModel
+            ?? throw new ArgumentNullException(nameof(versionStatusViewModel));
+        VersionStatusViewModel.Attach();
+        Closed += (_, _) =>
+        {
+            CacheNoticeViewModel.Detach();
+            VersionStatusViewModel.Detach();
+        };
         _sessionManager = sessionManager ?? throw new ArgumentNullException(nameof(sessionManager));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
@@ -2204,6 +2218,21 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
                         0,
                         TitleBarSearchBox.ActualWidth,
                         TitleBarSearchBox.ActualHeight
+                    )
+                );
+                rectArray.Add(GetRect(bounds, scaleAdjustment));
+            }
+
+            // Add the version pill region so its tooltip receives pointer input.
+            if (VersionPillHost != null)
+            {
+                var transform = VersionPillHost.TransformToVisual(null);
+                var bounds = transform.TransformBounds(
+                    new Windows.Foundation.Rect(
+                        0,
+                        0,
+                        VersionPillHost.ActualWidth,
+                        VersionPillHost.ActualHeight
                     )
                 );
                 rectArray.Add(GetRect(bounds, scaleAdjustment));

@@ -4,6 +4,7 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-22
   - Quick TOC:
+  - Line 59-64: ## 2026-12-22 - Title-bar version status pill publishes match or mismatch
   - Line 59-62: ## 2026-12-22 - Typed lookup collapses an empty header
   - Line 63-67: ## 2026-12-22 - Enlarge-image popup gains an optional caption bar
   - Line 68-73: ## 2026-12-21 - Title-bar Infor Visual pill, shared custom tooltip, and clickable group ticks
@@ -55,6 +56,11 @@
 -->
 
 # Change Log
+
+## 2026-12-22 - Title-bar version status pill publishes match or mismatch
+
+- **The title bar shows the application version beside the Infor Visual source pill.** `ViewModel_Shared_VersionStatus` follows `IService_SoftwareVersionMonitor`, exposing the display text, match/mismatch state, accessible name and tooltip detail. `MainWindow.xaml` renders a green pill when the database required version matches and a red pill when it does not, with a tooltip naming both versions; a version that could not be read counts as a mismatch.
+- Files: `ViewModels/ViewModel_Shared_VersionStatus.cs`, `MainWindow.xaml`, `MainWindow.xaml.cs`, `Infrastructure/DependencyInjection/ModuleServicesExtensions.cs`.
 
 ## 2026-12-22 - Typed lookup collapses an empty header
 

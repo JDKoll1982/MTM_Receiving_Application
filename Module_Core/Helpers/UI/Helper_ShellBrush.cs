@@ -69,6 +69,17 @@ public static class Helper_ShellBrush
             : Resolve("CardStrokeColorDefaultBrush", Color.FromArgb(255, 0x3A, 0x3A, 0x3A));
 
     /// <summary>
+    /// Gets the fill for an entry-mode control: a subtle tint while the mode is active, otherwise
+    /// the ordinary card surface, so the active chip reads as pressed without losing its outline.
+    /// </summary>
+    /// <param name="isActive">True when the operator is working in this mode.</param>
+    /// <returns>The brush to fill the mode's chip with.</returns>
+    public static Brush ModeBackground(bool isActive) =>
+        isActive
+            ? Resolve("SubtleFillColorSecondaryBrush", Color.FromArgb(255, 0x2D, 0x2D, 0x2D))
+            : Resolve("CardBackgroundFillColorDefaultBrush", Color.FromArgb(255, 0x28, 0x28, 0x28));
+
+    /// <summary>
     /// Gets the brush for the active-mode mark that sits along the top edge of a chip.
     /// </summary>
     /// <param name="isActive">True when the operator is working in this mode.</param>

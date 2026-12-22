@@ -1,15 +1,22 @@
+using System;
 using System.Threading.Tasks;
-using Microsoft.UI.Xaml;
-using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.Systems;
 
 namespace MTM_Receiving_Application.Module_Core.Contracts.Services;
 
 /// <summary>
-/// Verifies the running application version against the required database version.
+/// Tracks whether the running application version matches the required database version.
 /// </summary>
 public interface IService_SoftwareVersionMonitor
 {
-    Task<Model_Dao_Result> ValidateOnStartupAsync(XamlRoot? dialogXamlRoot = null);
+    /// <summary>Gets the latest version comparison.</summary>
+    Model_AppVersion Current { get; }
+
+    /// <summary>Raised when the latest version comparison changes.</summary>
+    event EventHandler? StatusChanged;
+
+    /// <summary>Reads the required database version and updates <see cref="Current"/>.</summary>
+    Task RefreshAsync();
 
     void StartMonitoring();
 

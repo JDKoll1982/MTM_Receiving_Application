@@ -20,6 +20,12 @@ public sealed class TitleBarVisualSourcePillTests
             "shared:TooltipBehavior.FallbackText=\"{x:Bind CacheNoticeViewModel.VisualDatabaseDetail, Mode=OneWay}\""
         );
         xaml.Should().NotContain("ToolTipService.ToolTip=\"{x:Bind CacheNoticeViewModel");
+        xaml.Should().Contain("x:Name=\"VersionPillHost\"");
+        xaml.Should().Contain("AutomationProperties.AutomationId=\"ShellVersionCurrent\"");
+        xaml.Should().Contain("AutomationProperties.AutomationId=\"ShellVersionMismatch\"");
+        xaml.Should().Contain(
+            "shared:TooltipBehavior.FallbackText=\"{x:Bind VersionStatusViewModel.VersionDetail, Mode=OneWay}\""
+        );
     }
 
     [Fact]
@@ -28,6 +34,7 @@ public sealed class TitleBarVisualSourcePillTests
         var codeBehind = File.ReadAllText(FindRepoFile("MainWindow.xaml.cs"));
 
         codeBehind.Should().Contain("VisualSourcePillHost.TransformToVisual(null)");
+        codeBehind.Should().Contain("VersionPillHost.TransformToVisual(null)");
     }
 
     private static string FindRepoFile(string relativePath)

@@ -148,7 +148,7 @@
                 <ColumnDefinition
                     x:Name="RightDragColumn"
                     Width="*"
-                    MinWidth="48" />
+                    MinWidth="140" />
                 <ColumnDefinition x:Name="RightPaddingColumn" Width="0" />
             </Grid.ColumnDefinitions>
 
@@ -206,80 +206,152 @@
                 tooltip carries the detail. The host is always present so its title-bar passthrough
                 region is stable while the inner borders switch.
             -->
-            <Grid
-                x:Name="VisualSourcePillHost"
+            <StackPanel
                 Grid.Column="6"
-                Width="24"
-                Height="24"
                 Margin="0,0,12,0"
                 HorizontalAlignment="Right"
                 VerticalAlignment="Center"
-                AutomationProperties.AutomationId="ShellVisualSourcePill"
-                AutomationProperties.Name="{x:Bind CacheNoticeViewModel.VisualDatabaseAccessibleName, Mode=OneWay}"
-                Background="Transparent"
-                shared:TooltipBehavior.AssociatedFiles="MainWindow.xaml|MainWindow.xaml.cs|Module_Shared/ViewModels/ViewModel_Shared_InforVisualCacheNotice.cs|Module_Core/Data/InforVisual/Cache/Service_InforVisualCachedDataStatusProvider.cs"
-                shared:TooltipBehavior.FallbackText="{x:Bind CacheNoticeViewModel.VisualDatabaseDetail, Mode=OneWay}">
-                <Border
-                    AutomationProperties.AutomationId="ShellVisualSourceLive"
-                    Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                    BorderBrush="{ThemeResource SystemFillColorSuccessBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseLive), Mode=OneWay}">
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="{StaticResource FontSizeCaptionLarge}"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
-                        Text="V" />
-                </Border>
-                <Border
-                    AutomationProperties.AutomationId="ShellVisualSourceCached"
-                    Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
-                    BorderBrush="{ThemeResource SystemFillColorCautionBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseCached), Mode=OneWay}">
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="{StaticResource FontSizeCaptionLarge}"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                        Text="C" />
-                </Border>
-                <Border
-                    AutomationProperties.AutomationId="ShellVisualSourceChecking"
-                    Background="{ThemeResource ControlFillColorSecondaryBrush}"
-                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseChecking), Mode=OneWay}">
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="{StaticResource FontSizeCaptionLarge}"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Text="?" />
-                </Border>
-                <Border
-                    AutomationProperties.AutomationId="ShellVisualSourceOffline"
-                    Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
-                    BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseOffline), Mode=OneWay}">
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        FontSize="{StaticResource FontSizeCaptionLarge}"
-                        FontWeight="SemiBold"
-                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                        Text="!" />
-                </Border>
-            </Grid>
+                Orientation="Horizontal"
+                Spacing="8">
+                <!--
+                    Version pill: green when the database's required_version matches the running
+                    application version, red when it does not. A version that could not be read
+                    counts as a mismatch, because unknown is not the same as matching.
+                -->
+                <Grid
+                    x:Name="VersionPillHost"
+                    Height="24"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ShellVersionPill"
+                    AutomationProperties.Name="{x:Bind VersionStatusViewModel.VersionAccessibleName, Mode=OneWay}"
+                    Background="Transparent"
+                    shared:TooltipBehavior.AssociatedFiles="MainWindow.xaml|MainWindow.xaml.cs|Module_Shared/ViewModels/ViewModel_Shared_VersionStatus.cs|Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
+                    shared:TooltipBehavior.FallbackText="{x:Bind VersionStatusViewModel.VersionDetail, Mode=OneWay}">
+                    <Border
+                        AutomationProperties.AutomationId="ShellVersionCurrent"
+                        Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                        BorderBrush="{ThemeResource SystemFillColorSuccessBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="8,0"
+                        Visibility="{x:Bind helpers:Helper_Visibility.FromBool(VersionStatusViewModel.IsVersionCurrent), Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <FontIcon
+                                VerticalAlignment="Center"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
+                                Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                Glyph="&#xE946;" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                Text="{x:Bind VersionStatusViewModel.VersionText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+                    <Border
+                        AutomationProperties.AutomationId="ShellVersionMismatch"
+                        Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                        BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="8,0"
+                        Visibility="{x:Bind helpers:Helper_Visibility.FromBool(VersionStatusViewModel.IsVersionMismatch), Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <FontIcon
+                                VerticalAlignment="Center"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                Glyph="&#xE7BA;" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="{StaticResource FontSizeCaptionLarge}"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                Text="{x:Bind VersionStatusViewModel.VersionText, Mode=OneWay}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!--
+                    Infor Visual source pill: V while reads go to the Infor Visual database, C while they
+                    come from the cache, ? until the first probe settles, and ! when Infor Visual is
+                    unreachable and the cache cannot be read. One circle, one glyph; the shared custom
+                    tooltip carries the detail. The host is always present so its title-bar passthrough
+                    region is stable while the inner borders switch.
+                -->
+                <Grid
+                    x:Name="VisualSourcePillHost"
+                    Width="24"
+                    Height="24"
+                    VerticalAlignment="Center"
+                    AutomationProperties.AutomationId="ShellVisualSourcePill"
+                    AutomationProperties.Name="{x:Bind CacheNoticeViewModel.VisualDatabaseAccessibleName, Mode=OneWay}"
+                    Background="Transparent"
+                    shared:TooltipBehavior.AssociatedFiles="MainWindow.xaml|MainWindow.xaml.cs|Module_Shared/ViewModels/ViewModel_Shared_InforVisualCacheNotice.cs|Module_Core/Data/InforVisual/Cache/Service_InforVisualCachedDataStatusProvider.cs"
+                    shared:TooltipBehavior.FallbackText="{x:Bind CacheNoticeViewModel.VisualDatabaseDetail, Mode=OneWay}">
+                    <Border
+                        AutomationProperties.AutomationId="ShellVisualSourceLive"
+                        Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                        BorderBrush="{ThemeResource SystemFillColorSuccessBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseLive), Mode=OneWay}">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                            Text="V" />
+                    </Border>
+                    <Border
+                        AutomationProperties.AutomationId="ShellVisualSourceCached"
+                        Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+                        BorderBrush="{ThemeResource SystemFillColorCautionBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseCached), Mode=OneWay}">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                            Text="C" />
+                    </Border>
+                    <Border
+                        AutomationProperties.AutomationId="ShellVisualSourceChecking"
+                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseChecking), Mode=OneWay}">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Text="?" />
+                    </Border>
+                    <Border
+                        AutomationProperties.AutomationId="ShellVisualSourceOffline"
+                        Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                        BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Visibility="{x:Bind helpers:Helper_Visibility.FromBool(CacheNoticeViewModel.IsVisualDatabaseOffline), Mode=OneWay}">
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontSize="{StaticResource FontSizeCaptionLarge}"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                            Text="!" />
+                    </Border>
+                </Grid>
+            </StackPanel>
         </Grid>
 
         <!--
@@ -661,6 +733,7 @@
                     x:Name="ShellActionBarHost"
                     Grid.Row="1"
                     Padding="16,8"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                     BorderThickness="0,1,0,0"
                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsVisible), Mode=OneWay}">
@@ -730,8 +803,9 @@
                                     <Button
                                         x:Name="ShellGuidedButton"
                                         Grid.Row="0"
+                                        Height="32"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.Guided.AccessibilityName, Mode=OneWay}"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeBackground(ShellActionBar.Guided.IsActive), Mode=OneWay}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.Guided.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
@@ -742,11 +816,6 @@
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Guided.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Guided.Label, Mode=OneWay}" />
                                     </Button>
-                                    <Border
-                                        Height="2"
-                                        VerticalAlignment="Top"
-                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.Guided.IsActive), Mode=OneWay}"
-                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -776,8 +845,9 @@
                                     <Button
                                         x:Name="ShellByReceiverButton"
                                         Grid.Row="0"
+                                        Height="32"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.ByReceiver.AccessibilityName, Mode=OneWay}"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeBackground(ShellActionBar.ByReceiver.IsActive), Mode=OneWay}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.ByReceiver.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
@@ -788,11 +858,6 @@
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.ByReceiver.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.ByReceiver.Label, Mode=OneWay}" />
                                     </Button>
-                                    <Border
-                                        Height="2"
-                                        VerticalAlignment="Top"
-                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.ByReceiver.IsActive), Mode=OneWay}"
-                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -822,8 +887,9 @@
                                     <Button
                                         x:Name="ShellManualButton"
                                         Grid.Row="0"
+                                        Height="32"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.Manual.AccessibilityName, Mode=OneWay}"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeBackground(ShellActionBar.Manual.IsActive), Mode=OneWay}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.Manual.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
@@ -834,11 +900,6 @@
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Manual.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Manual.Label, Mode=OneWay}" />
                                     </Button>
-                                    <Border
-                                        Height="2"
-                                        VerticalAlignment="Top"
-                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.Manual.IsActive), Mode=OneWay}"
-                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -868,8 +929,9 @@
                                     <Button
                                         x:Name="ShellEditButton"
                                         Grid.Row="0"
+                                        Height="32"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.Edit.AccessibilityName, Mode=OneWay}"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeBackground(ShellActionBar.Edit.IsActive), Mode=OneWay}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.Edit.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
@@ -880,11 +942,6 @@
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Edit.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Edit.Label, Mode=OneWay}" />
                                     </Button>
-                                    <Border
-                                        Height="2"
-                                        VerticalAlignment="Top"
-                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.Edit.IsActive), Mode=OneWay}"
-                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -914,8 +971,9 @@
                                     <Button
                                         x:Name="ShellImageSearchButton"
                                         Grid.Row="0"
+                                        Height="32"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.ImageSearch.AccessibilityName, Mode=OneWay}"
-                                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeBackground(ShellActionBar.ImageSearch.IsActive), Mode=OneWay}"
                                         BorderBrush="{x:Bind helpers:Helper_ShellBrush.ModeBorder(ShellActionBar.ImageSearch.IsActive), Mode=OneWay}"
                                         BorderThickness="1"
                                         Click="ShellModeButton_Click"
@@ -926,11 +984,6 @@
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.ImageSearch.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.ImageSearch.Label, Mode=OneWay}" />
                                     </Button>
-                                    <Border
-                                        Height="2"
-                                        VerticalAlignment="Top"
-                                        Background="{x:Bind helpers:Helper_ShellBrush.ModeIndicator(ShellActionBar.ImageSearch.IsActive), Mode=OneWay}"
-                                        CornerRadius="6,6,0,0" />
                                     <TextBlock
                                         Grid.Row="1"
                                         HorizontalAlignment="Center"
@@ -964,8 +1017,10 @@
                                     <Button
                                         x:Name="ShellBackButton"
                                         Grid.Column="0"
+                                        Height="32"
                                         AutomationProperties.Name="{x:Bind ShellActionBar.Back.AccessibilityName, Mode=OneWay}"
                                         Command="{x:Bind ShellActionBar.Back.Command, Mode=OneWay}"
+                                        CornerRadius="6"
                                         IsEnabled="{x:Bind ShellActionBar.Back.IsEnabled, Mode=OneWay}"
                                         ToolTipService.ToolTip="{x:Bind ShellActionBar.Back.Tooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Back.IsVisible), Mode=OneWay}">
@@ -992,8 +1047,10 @@
                                 <Button
                                     x:Name="ShellNextButton"
                                     Grid.Column="2"
+                                    Height="32"
                                     AutomationProperties.Name="{x:Bind ShellActionBar.Next.AccessibilityName, Mode=OneWay}"
                                     Command="{x:Bind ShellActionBar.Next.Command, Mode=OneWay}"
+                                    CornerRadius="6"
                                     IsEnabled="{x:Bind ShellActionBar.Next.IsEnabled, Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind ShellActionBar.Next.Tooltip, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Next.IsVisible), Mode=OneWay}">
@@ -1013,7 +1070,7 @@
                                 Grid.Column="2"
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Top"
-                                ColumnSpacing="{StaticResource SpacingHairline}">
+                                ColumnSpacing="{StaticResource SpacingSnug}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
@@ -1023,7 +1080,9 @@
                                 <DropDownButton
                                     x:Name="ShellPrintMenuButton"
                                     Grid.Column="0"
+                                    Height="32"
                                     AutomationProperties.Name="Print"
+                                    CornerRadius="6"
                                     IsEnabled="{x:Bind ShellActionBar.IsPrintMenuEnabled, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsPrintMenuVisible), Mode=OneWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
@@ -1067,8 +1126,10 @@
                                 <Button
                                     x:Name="ShellClearLabelDataButton"
                                     Grid.Column="1"
+                                    Height="32"
                                     AutomationProperties.Name="{x:Bind ShellActionBar.ClearLabelData.AccessibilityName, Mode=OneWay}"
                                     Click="ShellClearLabelDataButton_Click"
+                                    CornerRadius="6"
                                     IsEnabled="{x:Bind ShellActionBar.ClearLabelData.IsEnabled, Mode=OneWay}"
                                     ToolTipService.ToolTip="{x:Bind ShellActionBar.ClearLabelData.Tooltip, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.ClearLabelData.IsVisible), Mode=OneWay}">
