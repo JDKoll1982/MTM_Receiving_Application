@@ -15,6 +15,7 @@ using MTM_Receiving_Application.Module_Core.Dialogs;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Shared.Models.Lookup;
@@ -36,6 +37,7 @@ public partial class ViewModel_Receiving_ManualEntry
     private readonly IService_ReceivingSettings _receivingSettings;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
     private readonly SemaphoreSlim _manualEntryDialogGate = new(1, 1);
+    private readonly Dictionary<Guid, string> _initialRowSnapshots = new();
     private static readonly Regex s_packageTypeRegex = new(@"^[\w\s\-\.\(\)]+$");
     private static readonly IReadOnlyDictionary<string, Enum_PackageType> s_packageTypeMap =
         new Dictionary<string, Enum_PackageType>(StringComparer.OrdinalIgnoreCase)
@@ -101,6 +103,12 @@ public partial class ViewModel_Receiving_ManualEntry
     public partial string ManualEntryColumnWtPerPkgText { get; set; } = "UOM/Pkg";
 
     public bool IsMockLocationMode => _validationService.UseMockLocationList;
+
+    /// <summary>
+    /// Replaces the row removal prompt for a host or a test that answers without a window. True
+    /// removes the row; false keeps it.
+    /// </summary>
+    public Func<Task<bool>>? ConfirmRemoveRow { get; set; }
 
     public string MockLocationListText => string.Join(", ", _validationService.PresetLocations);
 
@@ -655,48 +663,34 @@ public partial class ViewModel_Receiving_ManualEntry
             return;
         }
 
-        if (SelectedLoad == null)
+        var targetLoad = SelectedLoad;
+        if (targetLoad == null)
         {
             _logger.LogWarning("RemoveRow called with no selected load");
             return;
         }
 
-        // Confirm before destroying a row that already has data entered.
-        if (!string.IsNullOrWhiteSpace(SelectedLoad.PartID))
+        // Confirm before destroying a row that differs from its initial values on any editable field.
+        // A pristine row is removed without a prompt.
+        if (HasRowChangedSinceLoad(targetLoad))
         {
-            var xamlRoot = _windowService.GetXamlRoot();
-            if (xamlRoot != null)
+            if (ConfirmRemoveRow is { } confirmRemoveRow)
             {
-                var confirm = new Microsoft.UI.Xaml.Controls.ContentDialog
-                {
-                    Title = "Remove Row?",
-                    Content =
-                        $"Remove Load {SelectedLoad.LoadNumber} (Part ID: {SelectedLoad.PartID})?\nThis cannot be undone.",
-                    PrimaryButtonText = "Remove",
-                    CloseButtonText = "Cancel",
-                    DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Close,
-                    XamlRoot = xamlRoot,
-                };
-
-                MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
-                    confirm,
-                    xamlRoot
-                );
-
-                var dialogResult = await confirm.ShowAsync().AsTask();
-                if (dialogResult != Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary)
+                if (!await confirmRemoveRow())
                 {
                     _logger.LogInfo("User cancelled row removal");
                     return;
                 }
             }
+            else if (!await ConfirmRowRemovalWithDialogAsync(targetLoad))
+            {
+                return;
+            }
         }
 
-        _logger.LogInfo(
-            $"Removing load {SelectedLoad.LoadNumber} (Part ID: {SelectedLoad.PartID})"
-        );
-        _workflowService.CurrentSession.Loads.Remove(SelectedLoad);
-        Loads.Remove(SelectedLoad);
+        _logger.LogInfo($"Removing load {targetLoad.LoadNumber} (Part ID: {targetLoad.PartID})");
+        _workflowService.CurrentSession.Loads.Remove(targetLoad);
+        Loads.Remove(targetLoad);
 
         // Renumber remaining loads so label_number values in the DB are always sequential (1, 2, 3…)
         // and never contain gaps or duplicates caused by delete+add cycles.
@@ -706,6 +700,49 @@ public partial class ViewModel_Receiving_ManualEntry
         }
 
         SelectedLoad = Loads.Count > 0 ? Loads[^1] : null;
+    }
+
+    private async Task<bool> ConfirmRowRemovalWithDialogAsync(Model_ReceivingLoad targetLoad)
+    {
+        var xamlRoot = _windowService.GetXamlRoot();
+        if (xamlRoot == null)
+        {
+            _logger.LogError("Cannot show row removal confirmation: XamlRoot is null");
+            var incident = await Helper_Receiving_OperatorMessage.DescribeFailureAsync(
+                _errorHandler,
+                "The row was not removed because the confirmation dialog could not be opened. Select Remove Row again",
+                canRetry: true
+            );
+            await _errorHandler.HandleErrorAsync(
+                incident.OperatorMessage,
+                Enum_ErrorSeverity.Warning
+            );
+            return false;
+        }
+
+        var confirm = new Microsoft.UI.Xaml.Controls.ContentDialog
+        {
+            Title = "Remove Row?",
+            Content =
+                $"Remove Load {targetLoad.LoadNumber} (Part ID: {targetLoad.PartID})?\nThis cannot be undone.",
+            PrimaryButtonText = "Remove",
+            CloseButtonText = "Cancel",
+            DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Close,
+            XamlRoot = xamlRoot,
+        };
+
+        MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
+            confirm,
+            xamlRoot
+        );
+
+        var dialogResult = await confirm.ShowAsync().AsTask();
+        if (dialogResult != Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary)
+        {
+            _logger.LogInfo("User cancelled row removal");
+        }
+
+        return dialogResult == Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary;
     }
 
     [RelayCommand]
@@ -735,15 +772,16 @@ public partial class ViewModel_Receiving_ManualEntry
             // after ALL validation passes so the grid stays visually clean on failure / cancellation.
             foreach (var load in Loads)
             {
-                if (!string.IsNullOrWhiteSpace(load.PartID))
+                if (string.IsNullOrWhiteSpace(load.PartID))
                 {
-                    var (isRestricted, restrictionType) =
-                        await _validationService.IsRestrictedPartAsync(load.PartID);
-                    if (isRestricted)
-                    {
-                        load.IsQualityHoldRequired = true;
-                        load.QualityHoldRestrictionType = restrictionType;
-                    }
+                    continue;
+                }
+
+                var restrictionType = _qualityHoldWarning.GetRestrictionType(load.PartID);
+                if (string.IsNullOrWhiteSpace(restrictionType) is false)
+                {
+                    load.IsQualityHoldRequired = true;
+                    load.QualityHoldRestrictionType = restrictionType;
                 }
             }
 
@@ -754,8 +792,8 @@ public partial class ViewModel_Receiving_ManualEntry
 
             if (loadsWithUnacknowledgedHolds.Count > 0)
             {
-                // Show confirmation dialog for quality hold acknowledgment
-                var acknowledged = await ShowQualityHoldConfirmationAsync(
+                // Confirmation wording and styling come from the shared quality-hold service.
+                var acknowledged = await _qualityHoldWarning.ConfirmBeforeSaveAsync(
                     loadsWithUnacknowledgedHolds
                 );
                 if (!acknowledged)
@@ -960,71 +998,6 @@ public partial class ViewModel_Receiving_ManualEntry
         }
 
         return errors;
-    }
-
-    /// <summary>
-    /// Shows a confirmation dialog for quality hold acknowledgment before allowing save.
-    /// </summary>
-    /// <param name="loadsWithHolds">List of loads requiring quality acknowledgment</param>
-    /// <returns>True if user acknowledges; false if cancelled</returns>
-    private async Task<bool> ShowQualityHoldConfirmationAsync(
-        System.Collections.Generic.List<Model_ReceivingLoad> loadsWithHolds
-    )
-    {
-        ArgumentNullException.ThrowIfNull(loadsWithHolds);
-        var xamlRoot = _windowService.GetXamlRoot();
-        if (xamlRoot == null)
-        {
-            _logger.LogError("Cannot show quality hold dialog: XamlRoot is null");
-            await _errorHandler.HandleErrorAsync(
-                "Unable to display dialog",
-                Enum_ErrorSeverity.Error
-            );
-            return false;
-        }
-
-        // Build list of restricted parts
-        var restrictedPartsList = string.Join(
-            "\n",
-            loadsWithHolds.Select(l => $"  • {l.PartID} ({l.QualityHoldRestrictionType})")
-        );
-
-        var content =
-            $"⚠️ FINAL QUALITY HOLD CONFIRMATION ⚠️\n\n"
-            + $"This is your SECOND and FINAL acknowledgment.\n\n"
-            + $"The following parts require quality hold:\n\n{restrictedPartsList}\n\n"
-            + $"BEFORE YOU PROCEED:\n"
-            + $"✓ Have you contacted Quality?\n"
-            + $"✓ Has Quality physically inspected these loads?\n"
-            + $"✓ Has Quality accepted these loads?\n"
-            + $"This is a critical quality control checkpoint.\n"
-            + $"DO NOT proceed unless Quality has accepted.";
-
-        var dialog = new Microsoft.UI.Xaml.Controls.ContentDialog
-        {
-            Title = "⚠️ FINAL QUALITY HOLD CONFIRMATION - Action Required",
-            Content = new Microsoft.UI.Xaml.Controls.TextBlock
-            {
-                Text = content,
-                TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
-                FontSize = 14,
-                Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(
-                    Microsoft.UI.Colors.DarkRed
-                ),
-            },
-            PrimaryButtonText = "✓ YES - Save Now",
-            CloseButtonText = "✗ NO - Cancel Save",
-            DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Close,
-            XamlRoot = xamlRoot,
-        };
-
-        MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
-            dialog,
-            xamlRoot
-        );
-
-        var result = await dialog.ShowAsync().AsTask();
-        return result == Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary;
     }
 
     /// <summary>
@@ -1574,11 +1547,48 @@ public partial class ViewModel_Receiving_ManualEntry
     private void AttachLoadHandlers(Model_ReceivingLoad load)
     {
         load.PropertyChanged += Load_PropertyChanged;
+        _initialRowSnapshots.TryAdd(load.LoadID, BuildEditableSnapshot(load));
     }
 
     private void DetachLoadHandlers(Model_ReceivingLoad load)
     {
         load.PropertyChanged -= Load_PropertyChanged;
+        _initialRowSnapshots.Remove(load.LoadID);
+    }
+
+    /// <summary>
+    /// The editable fields a manual row is compared on, captured when the row enters the grid, so
+    /// removing a row confirms whenever any editable value differs from it (FR-038).
+    /// </summary>
+    private static string BuildEditableSnapshot(Model_ReceivingLoad load) =>
+        string.Join(
+            '\u001f',
+            load.IsNonPOItem,
+            load.PoNumber,
+            load.PoLineNumber,
+            load.SelectedPartSourcePONumber,
+            load.PartID,
+            load.PartType,
+            load.WeightQuantity,
+            load.HeatLotNumber,
+            load.InitialLocation,
+            load.PackageTypeName,
+            load.PackagesPerLoad,
+            load.WeightPerPackage
+        );
+
+    private bool HasRowChangedSinceLoad(Model_ReceivingLoad load)
+    {
+        if (!_initialRowSnapshots.TryGetValue(load.LoadID, out var initialSnapshot))
+        {
+            return true;
+        }
+
+        return !string.Equals(
+            initialSnapshot,
+            BuildEditableSnapshot(load),
+            StringComparison.Ordinal
+        );
     }
 
     partial void OnLoadsChanging(

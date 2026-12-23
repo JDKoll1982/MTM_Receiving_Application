@@ -2,19 +2,24 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 
 namespace MTM_Receiving_Application.Module_Receiving.Services;
 
 /// <summary>
-/// Service for displaying quality hold warnings when restricted parts are entered.
-/// Provides immediate user feedback for MMFSR and MMCSR parts that require quality inspection.
+/// The single quality-hold policy for the receiving module: part classification, the initial hold
+/// notice and the save-time acknowledgement. Manual Entry, Edit Mode and the workflow all delegate
+/// here so classification, wording and styling cannot drift between entry modes.
 /// </summary>
 public class Service_QualityHoldWarning : IService_QualityHoldWarning
 {
+    private const string DefaultMockRestrictionType = "Quality Hold Required";
+    private const string SheetRestrictionType = "Sheet Material - Quality Hold Required";
+    private const string CoilRestrictionType = "Coil Material - Quality Hold Required";
+
     private readonly IService_AppSettings _appSettings;
     private readonly IService_InforVisualMockDataCatalog _mockDataCatalog;
     private readonly IService_Window _windowService;
@@ -36,85 +41,74 @@ public class Service_QualityHoldWarning : IService_QualityHoldWarning
     }
 
     /// <inheritdoc/>
+    public string GetRestrictionType(string? partID)
+    {
+        if (string.IsNullOrWhiteSpace(partID))
+        {
+            return string.Empty;
+        }
+
+        var normalizedPartId = partID.Trim();
+
+        if (TryGetMockRestrictionType(normalizedPartId, out var mockRestrictionType))
+        {
+            return mockRestrictionType;
+        }
+
+        if (normalizedPartId.Contains("MMFSR", StringComparison.OrdinalIgnoreCase))
+        {
+            return SheetRestrictionType;
+        }
+
+        if (normalizedPartId.Contains("MMCSR", StringComparison.OrdinalIgnoreCase))
+        {
+            return CoilRestrictionType;
+        }
+
+        return string.Empty;
+    }
+
+    /// <inheritdoc/>
     public bool IsRestrictedPart(string? partID)
     {
-        return string.IsNullOrWhiteSpace(ResolveRestrictionType(partID)) is false;
+        return string.IsNullOrWhiteSpace(GetRestrictionType(partID)) is false;
     }
 
     /// <inheritdoc/>
     public async Task<bool> CheckAndWarnAsync(string? partID, Model_ReceivingLoad? load = null)
     {
-        var restrictionType = ResolveRestrictionType(partID);
+        var restrictionType = GetRestrictionType(partID);
         if (string.IsNullOrWhiteSpace(restrictionType))
         {
-            if (load is not null)
-            {
-                load.IsQualityHoldRequired = false;
-                load.IsQualityHoldAcknowledged = false;
-                load.QualityHoldRestrictionType = string.Empty;
-            }
-
-            return true; // No warning needed, proceed
+            ClearHoldState(load);
+            return true;
         }
 
-        var xamlRoot = _windowService.GetXamlRoot();
-        if (xamlRoot == null)
-        {
-            _logger.LogError("Cannot show quality hold warning: XamlRoot is null");
-            return true; // Don't block if we can't show dialog
-        }
-
-        // Update load if provided
-        if (load != null)
+        if (load is not null)
         {
             load.IsQualityHoldRequired = true;
             load.IsQualityHoldAcknowledged = false;
             load.QualityHoldRestrictionType = restrictionType;
         }
 
-        // Build warning message
-        var message =
-            $"⚠️ QUALITY HOLD REQUIRED ⚠️\n\n"
-            + $"ACKNOWLEDGMENT 1 of 2\n\n"
-            + $"Part ID: {partID}\n"
-            + $"Type: {restrictionType}\n\n"
-            + $"IMMEDIATE ACTION REQUIRED:\n"
-            + $"• Contact Quality NOW\n"
-            + $"• Quality MUST inspect and accept this load\n"
-            + $"• DO NOT sign any paperwork until Quality accepts\n\n"
-            + $"You will be asked to confirm again before saving.\n"
-            + $"This is a critical quality control checkpoint.";
-
-        var dialog = new ContentDialog
+        var xamlRoot = _windowService.GetXamlRoot();
+        if (xamlRoot is null)
         {
-            Title = "⚠️ QUALITY HOLD - Acknowledgment 1 of 2",
-            Content = new TextBlock
-            {
-                Text = message,
-                TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
-                FontSize = 14,
-            },
-            PrimaryButtonText = "I Understand - Will Contact Quality",
-            CloseButtonText = "Cancel Entry",
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = xamlRoot,
-        };
+            // The notice is information only; the save-time acknowledgement still guards the save
+            // and refuses it whenever no dialog can be shown.
+            _logger.LogError("Cannot show quality hold notice: XamlRoot is null");
+            return true;
+        }
 
-        MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
-            dialog,
-            xamlRoot
+        var acknowledged = await Helper_Receiving_QualityHoldDialog.ShowHoldNoticeAsync(
+            xamlRoot,
+            partID,
+            restrictionType
         );
 
-        var result = await dialog.ShowAsync();
-
-        bool acknowledged = result == ContentDialogResult.Primary;
-
-        // DO NOT set IsQualityHoldAcknowledged here - this is just the first warning
-        // The user must acknowledge again at save time for dual confirmation
-        // Only mark as "warned" but not "acknowledged" until final save confirmation
-
+        // The notice never acknowledges the hold - the save-time acknowledgement is a separate step.
         _logger.LogInfo(
-            $"Quality hold warning for part {partID}: {(acknowledged ? "Acknowledged" : "Cancelled")}"
+            $"Quality hold notice for part {partID}: {(acknowledged ? "Acknowledged" : "Cancelled")}"
         );
 
         return acknowledged;
@@ -133,97 +127,83 @@ public class Service_QualityHoldWarning : IService_QualityHoldWarning
         }
 
         var xamlRoot = _windowService.GetXamlRoot();
-        if (xamlRoot == null)
+        if (xamlRoot is null)
         {
-            _logger.LogError("Cannot show quality hold save confirmation: XamlRoot is null");
+            _logger.LogError("Cannot show quality hold acknowledgement: XamlRoot is null");
             return false;
         }
 
-        var restrictedPartsList = string.Join(
-            "\n",
-            loadsWithHolds.Select(load => $"  • {load.PartID} ({load.QualityHoldRestrictionType})")
+        var confirmed = await Helper_Receiving_QualityHoldDialog.ShowAcknowledgementAsync(
+            xamlRoot,
+            loadsWithHolds
         );
 
-        var content =
-            $"⚠️ FINAL QUALITY HOLD CONFIRMATION ⚠️\n\n"
-            + $"This is your SECOND and FINAL acknowledgment.\n\n"
-            + $"The following parts require quality hold:\n\n{restrictedPartsList}\n\n"
-            + $"BEFORE YOU PROCEED:\n"
-            + $"✓ Have you contacted Quality?\n"
-            + $"✓ Has Quality physically inspected these loads?\n"
-            + $"✓ Has Quality accepted these loads?\n"
-            + $"This is a critical quality control checkpoint.\n"
-            + $"DO NOT proceed unless Quality has accepted.";
-
-        var dialog = new ContentDialog
-        {
-            Title = "⚠️ FINAL QUALITY HOLD CONFIRMATION - Action Required",
-            Content = new TextBlock
-            {
-                Text = content,
-                TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
-                FontSize = 14,
-                Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(
-                    Microsoft.UI.Colors.DarkRed
-                ),
-            },
-            PrimaryButtonText = "✓ YES - Save Now",
-            CloseButtonText = "✗ NO - Cancel Save",
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = xamlRoot,
-        };
-
-        MTM_Receiving_Application.Module_Core.Helpers.Helper_UI_ContentDialogTheme.ApplyTheme(
-            dialog,
-            xamlRoot
+        _logger.LogInfo(
+            $"Quality hold acknowledgement for {loadsWithHolds.Count} load(s): {(confirmed ? "Confirmed" : "Cancelled")}"
         );
 
-        var result = await dialog.ShowAsync();
-        return result == ContentDialogResult.Primary;
+        return confirmed;
     }
 
-    private string ResolveRestrictionType(string? partID)
+    private static void ClearHoldState(Model_ReceivingLoad? load)
     {
-        if (string.IsNullOrWhiteSpace(partID))
+        if (load is null)
         {
-            return string.Empty;
+            return;
         }
 
-        var normalizedPartId = partID.Trim();
+        load.IsQualityHoldRequired = false;
+        load.IsQualityHoldAcknowledged = false;
+        load.QualityHoldRestrictionType = string.Empty;
+    }
 
-        if (_appSettings.GetUseInforVisualMockData())
+    private bool TryGetMockRestrictionType(string normalizedPartId, out string restrictionType)
+    {
+        restrictionType = string.Empty;
+
+        try
         {
-            var catalog = _mockDataCatalog.GetCatalog();
-            var mockPart = catalog.Parts.FirstOrDefault(part =>
-                string.Equals(part.PartID, normalizedPartId, StringComparison.OrdinalIgnoreCase)
-            );
-
-            mockPart ??= catalog
-                .PurchaseOrders.SelectMany(purchaseOrder => purchaseOrder.Parts)
-                .FirstOrDefault(part =>
-                    string.Equals(part.PartID, normalizedPartId, StringComparison.OrdinalIgnoreCase)
-                );
-
-            if (mockPart is not null)
+            if (_appSettings.GetUseInforVisualMockData() is false)
             {
-                return mockPart.RequiresQualityHold
-                    ? string.IsNullOrWhiteSpace(mockPart.QualityHoldRestrictionType)
-                        ? "Quality Hold Required"
-                        : mockPart.QualityHoldRestrictionType.Trim()
-                    : string.Empty;
+                return false;
             }
-        }
 
-        if (normalizedPartId.Contains("MMFSR", StringComparison.OrdinalIgnoreCase))
+            var catalog = _mockDataCatalog.GetCatalog();
+            var mockPart =
+                catalog.Parts.FirstOrDefault(part =>
+                    string.Equals(part.PartID, normalizedPartId, StringComparison.OrdinalIgnoreCase)
+                )
+                ?? catalog
+                    .PurchaseOrders.SelectMany(purchaseOrder => purchaseOrder.Parts)
+                    .FirstOrDefault(part =>
+                        string.Equals(
+                            part.PartID,
+                            normalizedPartId,
+                            StringComparison.OrdinalIgnoreCase
+                        )
+                    );
+
+            if (mockPart is null)
+            {
+                return false;
+            }
+
+            restrictionType = mockPart.RequiresQualityHold
+                ? string.IsNullOrWhiteSpace(mockPart.QualityHoldRestrictionType)
+                    ? DefaultMockRestrictionType
+                    : mockPart.QualityHoldRestrictionType.Trim()
+                : string.Empty;
+
+            return true;
+        }
+        catch (Exception ex)
         {
-            return "Sheet Material - Quality Hold Required";
+            // An unavailable classification source must resolve the same way for both entry modes,
+            // so fall back to the part-ID pattern below.
+            _logger.LogWarning(
+                $"Quality hold classification could not read mock data for {normalizedPartId}: {ex.Message}"
+            );
+            return false;
         }
-
-        if (normalizedPartId.Contains("MMCSR", StringComparison.OrdinalIgnoreCase))
-        {
-            return "Coil Material - Quality Hold Required";
-        }
-
-        return string.Empty;
     }
 }

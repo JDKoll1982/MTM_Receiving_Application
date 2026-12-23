@@ -188,7 +188,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!--  Reminder banner. Its border pulses from the view's code-behind.  -->
+                        <!--  Reminder banner. Its border cues once per total change from code-behind, or stays static when animations are disabled.  -->
                         <Border
                             x:Name="CurrentTotalReminderCard"
                             Grid.Column="0"

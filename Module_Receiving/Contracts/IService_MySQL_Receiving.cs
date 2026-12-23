@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
 using MTM_Receiving_Application.Module_Receiving.Models;
@@ -13,14 +14,55 @@ namespace MTM_Receiving_Application.Module_Receiving.Contracts;
 public interface IService_MySQL_Receiving
 {
     /// <summary>
-    /// Saves a batch of receiving loads to the database within a transaction.
-    /// All loads succeed or all fail (atomic operation).
+    /// Saves a batch of receipt rows to the label queue within one transaction. A row counts as saved
+    /// only when the queue confirms exactly one inserted row; a duplicate is classified against the
+    /// stored row as a verified replay or a conflict naming the load identifier, and a resolved lot
+    /// marking stores in the same transaction as its queue row.
     /// </summary>
     /// <param name="loads">List of receiving loads to save</param>
-    /// <returns>Number of loads successfully inserted</returns>
-    /// <exception cref="ArgumentException">If loads list is null or empty</exception>
-    /// <exception cref="InvalidOperationException">If database operation fails</exception>
-    public Task<int> SaveReceivingLoadsAsync(List<Model_ReceivingLoad> loads);
+    /// <returns>
+    /// The per-load outcome: inserted, replayed, conflicted and unmarked load identifiers reported
+    /// separately, with a safe failure description when the save did not succeed.
+    /// </returns>
+    public Task<Model_ReceivingReceiptSaveResult> SaveReceivingLoadsAsync(List<Model_ReceivingLoad> loads);
+
+    /// <summary>
+    /// Reconciles the rows an uncertain save submitted with the receipts already stored in the label
+    /// queue, so a retry never submits a row that was already stored. A stored row with identical
+    /// values is reported as a replay, a stored row with different values as a conflict naming the
+    /// load identifier, and a row missing from every list was never stored.
+    /// </summary>
+    /// <param name="submittedLoads">The rows the save whose outcome was uncertain submitted</param>
+    /// <returns>The reconciled outcome, marked uncertain when the stored receipts could not be read</returns>
+    public Task<Model_ReceivingReceiptSaveResult> ReconcileReceiptsAsync(
+        IReadOnlyList<Model_ReceivingLoad> submittedLoads
+    );
+
+    /// <summary>
+    /// Applies one Edit Mode save as a single transaction: every staged deletion and every changed row
+    /// commits together, or nothing is committed. A column the caller does not mark changed keeps its
+    /// stored value, and a row with no recorded identity fails rather than sharing one.
+    /// </summary>
+    /// <param name="dataSource">
+    /// The edit source: <see cref="Enum_DataSourceType.CurrentLabels"/> writes the label queue and
+    /// <see cref="Enum_DataSourceType.History"/> writes receiving history.
+    /// </param>
+    /// <param name="changedRows">The rows whose fields differ from what was loaded</param>
+    /// <param name="changedFieldsByKey">
+    /// The differing field names for each changed row, keyed by its persisted identity
+    /// (<c>history:{id}</c>, <c>queue:{id}</c> or <c>load:{guid}</c>).
+    /// </param>
+    /// <param name="deletedRows">The rows staged for deletion</param>
+    /// <returns>
+    /// The exact confirmed update and deletion counts, both zero when any statement fails and the
+    /// whole batch rolls back.
+    /// </returns>
+    public Task<Model_Dao_Result<Model_ReceivingEditBatchResult>> ApplyEditBatchAsync(
+        Enum_DataSourceType dataSource,
+        IReadOnlyList<Model_ReceivingLoad> changedRows,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> changedFieldsByKey,
+        IReadOnlyList<Model_ReceivingLoad> deletedRows
+    );
 
     /// <summary>
     /// Retrieves receiving history for a specific part (for reference/audit).
@@ -67,9 +109,9 @@ public interface IService_MySQL_Receiving
     public Task<int> DeleteReceivingLoadsAsync(List<Model_ReceivingLoad> loads);
 
     /// <summary>
-    /// Validates that the MySQL database connection is available.
+    /// Performs one bounded real connection check against the MySQL database.
     /// </summary>
-    /// <returns>True if connection successful, false otherwise</returns>
+    /// <returns>True only when the database answers; false with a logged error when it does not</returns>
     public Task<bool> TestConnectionAsync();
 
     /// <summary>

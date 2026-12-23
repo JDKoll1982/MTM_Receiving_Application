@@ -27,6 +27,9 @@ public class Model_SaveResult
     }
     public Model_LabelDataSaveResult? LabelDataSaveResult { get; set; }
 
+    /// <summary>The per-load receipt save outcome, or null when the save did not reach the queue.</summary>
+    public Model_ReceivingReceiptSaveResult? ReceiptSaveResult { get; set; }
+
     public bool LabelDataSuccess => LabelQueueSuccess;
     public string LabelDataErrorMessage { get; set; } = string.Empty;
     public string DatabaseErrorMessage { get; set; } = string.Empty;

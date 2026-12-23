@@ -1,7 +1,11 @@
 -- Stored Procedure: sp_Receiving_LabelData_InsertWithTimestamp
--- Description: Inserts one row into receiving_label_data with a caller-supplied batch timestamp.
+-- Description: Inserts one row into receiving_label_data with a caller-supplied batch timestamp and
+--              the resolved lot marking.
 -- Lifecycle: Workflow Complete -> Queue Insert
 -- p_created_at is supplied by the caller so every row of one save shares the same batch timestamp.
+-- The insert is plain INSERT (no INSERT IGNORE) so a duplicate load_id raises error 1062 and the
+-- caller can classify it as a replay or a conflict instead of counting a refused row as saved.
+-- p_heat_shape_code and p_heat_color_code stay NULL when no marking was resolved for the row.
 -- Kept beside the legacy sp_Receiving_LabelData_Insert so deployed live builds and current builds both work.
 
 DROP PROCEDURE IF EXISTS `sp_Receiving_LabelData_InsertWithTimestamp`;
@@ -44,12 +48,23 @@ CREATE PROCEDURE `sp_Receiving_LabelData_InsertWithTimestamp`(
     IN p_quality_hold_restriction_type VARCHAR(255),
     IN p_part_skid_sequence INT,
     IN p_part_skid_total INT,
-    IN p_created_at DATETIME
+    IN p_created_at DATETIME,
+    IN p_heat_shape_code VARCHAR(32),
+    IN p_heat_color_code VARCHAR(32)
 )
 BEGIN
     DECLARE v_old_foreign_key_checks INT DEFAULT @@FOREIGN_KEY_CHECKS;
+
+    -- A plain INSERT can raise (a duplicate load_id raises 1062), so the connection setting is
+    -- restored before the error reaches the caller instead of by the trailing SET below.
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        SET FOREIGN_KEY_CHECKS = v_old_foreign_key_checks;
+        RESIGNAL;
+    END;
+
     SET FOREIGN_KEY_CHECKS = 0;
-    INSERT IGNORE INTO receiving_label_data
+    INSERT INTO receiving_label_data
     (
         load_id,
         load_number,
@@ -86,7 +101,9 @@ BEGIN
         quality_hold_restriction_type,
         part_skid_sequence,
         part_skid_total,
-        created_at
+        created_at,
+        heat_shape_code,
+        heat_color_code
     )
     VALUES
     (
@@ -125,7 +142,9 @@ BEGIN
         p_quality_hold_restriction_type,
         p_part_skid_sequence,
         p_part_skid_total,
-        p_created_at
+        p_created_at,
+        p_heat_shape_code,
+        p_heat_color_code
     );
     SET FOREIGN_KEY_CHECKS = v_old_foreign_key_checks;
 END $$

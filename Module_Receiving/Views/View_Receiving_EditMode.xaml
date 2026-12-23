@@ -530,12 +530,31 @@
                     Header="{x:Bind ViewModel.EditModeColumnWeightQtyText, Mode=OneWay}"
                     Tag="WeightQuantity" />
 
-                <!--  HeatLotNumber  -->
-                <controls:DataGridTextColumn
+                <!--  HeatLotNumber — a blank heat/lot shows the display fallback; editing writes the stored value  -->
+                <controls:DataGridTemplateColumn
                     Width="Auto"
-                    Binding="{Binding HeatLotNumber}"
                     Header="{x:Bind ViewModel.EditModeColumnHeatLotText, Mode=OneWay}"
-                    Tag="HeatLotNumber" />
+                    Tag="HeatLotNumber">
+                    <controls:DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="models:Model_ReceivingLoad">
+                            <TextBlock
+                                Padding="12,0"
+                                VerticalAlignment="Center"
+                                Text="{x:Bind HeatLotNumberDisplay, Mode=OneWay}" />
+                        </DataTemplate>
+                    </controls:DataGridTemplateColumn.CellTemplate>
+                    <controls:DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate x:DataType="models:Model_ReceivingLoad">
+                            <TextBox
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Center"
+                                BorderThickness="0"
+                                Text="{x:Bind HeatLotNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </controls:DataGridTemplateColumn.CellEditingTemplate>
+                </controls:DataGridTemplateColumn>
 
                 <!--  HeatShapeCode — the lot's marking shape, drawn as a flat black glyph  -->
                 <controls:DataGridTemplateColumn
@@ -839,6 +858,7 @@
                 <TextBlock
                     HorizontalAlignment="Center"
                     FontSize="{StaticResource FontSizeBody}"
+                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                     Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
             </StackPanel>
         </Grid>

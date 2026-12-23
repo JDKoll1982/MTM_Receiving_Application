@@ -52,10 +52,6 @@ public sealed partial class View_Receiving_LoadEntry : UserControl, IReceivingWo
         ViewportWidth = ActualWidth > 0 ? ActualWidth : double.MaxValue;
         ViewportHeight = ActualHeight > 0 ? ActualHeight : double.MaxValue;
 
-        ReceivingLoadEntryRootGrid.Padding = _adaptiveLayout.GetReceivingContentPadding(
-            ActualWidth
-        );
-
         var state = _adaptiveLayout.ResolveReceivingLayoutState(ActualWidth);
         _ = VisualStateManager.GoToState(this, state, false);
 

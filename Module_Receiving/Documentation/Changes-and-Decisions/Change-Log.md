@@ -4,6 +4,7 @@
 - Description: Dated log of changes made in this module.
 - Last Updated: 2026-12-22
 - Quick TOC:
+  - Line 28-40: ## 2026-12-22 - Module Receiving audit remediation (24 findings)
   - Line 28-34: ## 2026-12-22 - Load Entry cards align inputs and refresh recommended locations
   - Line 26-38: ## 2026-12-14 - New heat/lot presets keep their casing
   - Line 39-48: ## 2026-12-14 - The receiver search matches any readable column
@@ -24,6 +25,20 @@
 -->
 
 # Change Log
+
+## 2026-12-22 - Module Receiving audit remediation (24 findings)
+
+- **History edits write only the fields the operator changed (C01, H02, H07).** `sp_Receiving_Load_GetAll` returns the recorded `weight_quantity`, `received_date` and the real `part_type`; `sp_Receiving_Load_Update` takes `p_ChangedColumns` and keeps every unmarked column as stored; Edit Mode snapshots rows under `history:{id}`, `queue:{id}` or `load:{guid}` and diffs against them, so untouched, filtered and blank-heat rows never update.
+- **An Edit Mode save is all-or-nothing (H03).** One connection and transaction covers every staged deletion and every changed row through `Dao_ReceivingLoad.ApplyEditBatchAsync`, commits only when every call confirms, and reports exact confirmed counts.
+- **A receipt counts as saved only when the queue confirms it (C02, H12).** `sp_Receiving_LabelData_InsertWithTimestamp` uses plain `INSERT` with nullable `p_heat_shape_code` and `p_heat_color_code`; a zero-row insert fails, a duplicate is classified by `Helper_Receiving_ReceiptReplay` as a replay or a conflict naming the load, and a resolved lot marking stores in the same save. `sp_Receiving_LabelData_SetMarking` stays as the idempotent marking-only retry.
+- **A failed or cancelled save keeps the operator on the working screen (H06).** `Service_ReceivingWorkflow` holds a save guard released on every outcome, never advances on failure, keeps the draft and returns a reconcile-ready `Model_ReceivingReceiptSaveResult` on `Model_SaveResult`; `ViewModel_Receiving_Workflow` reconciles before a retry after an uncertain outcome and offers only confirmed stored rows for printing.
+- **Switching edit sources clears stale state (H04, H05).** A source switch prompts when edits or staged deletions are pending; accept clears rows, snapshots, staged deletions and selection; an empty source shows the empty state and disables Save; history reads stay out of the live receipt draft.
+- **Stale reads cannot overwrite newer input (H09, H10, H11, H14).** Load Entry recommendation reads and PO Entry part lookups are versioned and discarded when the step, input or flow mode changes; the Non-PO default applies only to an untouched field and confirmation waits until it is known; Receiver Selection rows are selectable only for the current loaded result and a read finishing after leaving the step is rejected.
+- **Operator messages are safe and traceable (M06, M09).** `Helper_Receiving_OperatorMessage` builds `Reference {incident}` text with no provider, procedure, server or exception text and logs the detail under the same incident code; `TestConnectionAsync` performs one bounded real probe.
+- **Leaving the module asks when work is pending (H13).** `ConfirmLeaveModuleAsync` consults the shared draft state, blocks while a save is running and skips the prompt when clean.
+- **Compact-width, theme and consistency fixes (M01, M02, M03, M04, M05, M07, M08, M10).** The column chooser drops its fixed minimum and reflows one, two or three columns at 620 and 900 effective pixels; Receiver Selection uses a matched compact header and two-line row with keyboard-expandable estimates; status messages use `SystemFillColorSuccessBrush`, the shared critical brush and the themed warning template, with words as well as colour; every guided step uses one host-owned page inset; Manual Entry and Edit Mode share one quality-hold confirmation (M07); the Non-PO saved-reference delete is named `Remove saved reference {value}` with inline confirmation, focus move and retry (M05); the weight reminder plays once and stops when hidden (M08); manual row removal confirms any changed editable field (M10).
+- Files: `Module_Receiving/Models/`, `Module_Receiving/Helpers/Helper_Receiving_*.cs`, `Module_Receiving/Data/Dao_ReceivingLoad.cs`, `Module_Receiving/Data/Dao_ReceivingLabelData.cs`, `Module_Receiving/Services/Service_MySQL_Receiving.cs`, `Module_Receiving/Services/Service_ReceivingWorkflow.cs`, `Module_Receiving/Services/Service_QualityHoldWarning.cs`, `Module_Receiving/ViewModels/ViewModel_Receiving_*.cs`, `Module_Receiving/Views/View_Receiving_*.xaml(.cs)`, `Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml(.cs)`, `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql`, `sp_Receiving_Load_Update.sql`, `sp_Receiving_LabelData_InsertWithTimestamp.sql`, `sp_Receiving_LabelData_SetMarking.sql`.
+- **Decisions.** The history read now separates stored values from edited marks; the edit batch and the receipt save each use one transaction; receipt replays are classified against the stored payload instead of silently ignored; operator text is decoupled from logged detail through an incident code; Module_Receiving keeps its existing service and DAO contracts instead of adding MediatR handlers (see `specs/025-module-receiving-multifix/`).
 
 ## 2026-12-22 - Batch Edit is removed from Edit Mode
 

@@ -51,13 +51,42 @@ public sealed partial class Dialog_Receiving_EditModeColumnChooser : ContentDial
         ("Audit and ownership", ["UserId", "EmployeeNumber"]),
     ];
 
+    private const double OneColumnBreakpoint = 620;
+    private const double TwoColumnBreakpoint = 900;
+    private const double DialogChromeWidth = 32;
+    private const double DialogChromeHeight = 48;
+
     private readonly IReadOnlyList<Model_EditModeColumn> _columns;
     private readonly Dictionary<string, bool> _initialSelection;
     private readonly Dictionary<string, CheckBox> _checkBoxesByKey = new(
         StringComparer.OrdinalIgnoreCase
     );
+    private readonly List<(Grid Grid, List<FrameworkElement> Options)> _groupLayouts = [];
+    private int _columnCount = 3;
 
     public bool WasAccepted { get; private set; }
+
+    public static int ResolveColumnCount(double availableWidthEpx)
+    {
+        if (double.IsNaN(availableWidthEpx) || availableWidthEpx < OneColumnBreakpoint)
+        {
+            return 1;
+        }
+
+        return availableWidthEpx < TwoColumnBreakpoint ? 2 : 3;
+    }
+
+    public static (double Width, double Height) ResolveDialogSize(
+        double desiredWidthEpx,
+        double desiredHeightEpx,
+        double availableWidthEpx,
+        double availableHeightEpx
+    )
+    {
+        var width = Math.Min(Math.Max(desiredWidthEpx, 0), Math.Max(availableWidthEpx, 0));
+        var height = Math.Min(Math.Max(desiredHeightEpx, 0), Math.Max(availableHeightEpx, 0));
+        return (width, height);
+    }
 
     public Dialog_Receiving_EditModeColumnChooser(IEnumerable<Model_EditModeColumn> columns)
     {
@@ -82,16 +111,25 @@ public sealed partial class Dialog_Receiving_EditModeColumnChooser : ContentDial
             return;
         }
 
+        var availableWidth = Math.Max(0, XamlRoot.Size.Width - DialogChromeWidth);
+        var availableHeight = Math.Max(0, XamlRoot.Size.Height - DialogChromeHeight);
+
+        ApplyColumnCount(ResolveColumnCount(availableWidth));
+
         RootGrid.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
-        var desiredWidth = Math.Ceiling(Math.Max(RootGrid.DesiredSize.Width, 960) + 32);
-        var availableWidth = Math.Max(900, XamlRoot.Size.Width - 32);
-        var availableHeight = Math.Max(720, XamlRoot.Size.Height - 48);
+        var (width, height) = ResolveDialogSize(
+            RootGrid.DesiredSize.Width + DialogChromeWidth,
+            RootGrid.DesiredSize.Height + DialogChromeHeight,
+            availableWidth,
+            availableHeight
+        );
 
-        Width = Math.Min(desiredWidth, availableWidth);
-        MinWidth = Math.Min(900, availableWidth);
-        MinHeight = Math.Min(720, availableHeight);
-        MaxHeight = availableHeight;
+        MinWidth = 0;
+        MinHeight = 0;
+        MaxWidth = availableWidth;
+        MaxHeight = height;
+        Width = width;
     }
 
     private string BuildAlwaysVisibleText()
@@ -139,6 +177,8 @@ public sealed partial class Dialog_Receiving_EditModeColumnChooser : ContentDial
         {
             GroupsPanel.Children.Add(BuildGroupSection("Additional fields", uncategorizedColumns));
         }
+
+        LayoutGroups(_columnCount);
     }
 
     private FrameworkElement BuildGroupSection(
@@ -168,30 +208,16 @@ public sealed partial class Dialog_Receiving_EditModeColumnChooser : ContentDial
         sectionPanel.Children.Add(headerPanel);
 
         var grid = new Grid { ColumnSpacing = 16, RowSpacing = 12 };
+        var options = new List<FrameworkElement>();
 
-        for (int columnIndex = 0; columnIndex < 3; columnIndex++)
+        foreach (var column in columns)
         {
-            grid.ColumnDefinitions.Add(
-                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }
-            );
-        }
-
-        for (int itemIndex = 0; itemIndex < columns.Count; itemIndex++)
-        {
-            int rowIndex = itemIndex / 3;
-            int columnIndex = itemIndex % 3;
-
-            while (grid.RowDefinitions.Count <= rowIndex)
-            {
-                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            }
-
-            var option = BuildOptionCell(columns[itemIndex]);
-            Grid.SetRow(option, rowIndex);
-            Grid.SetColumn(option, columnIndex);
+            var option = BuildOptionCell(column);
+            options.Add(option);
             grid.Children.Add(option);
         }
 
+        _groupLayouts.Add((grid, options));
         sectionPanel.Children.Add(grid);
 
         return new Border
@@ -204,6 +230,54 @@ public sealed partial class Dialog_Receiving_EditModeColumnChooser : ContentDial
             CornerRadius = new CornerRadius(8),
             Child = sectionPanel,
         };
+    }
+
+    private void ApplyColumnCount(int columnCount)
+    {
+        columnCount = Math.Clamp(columnCount, 1, 3);
+        if (columnCount == _columnCount && _groupLayouts.Count > 0)
+        {
+            return;
+        }
+
+        _columnCount = columnCount;
+        LayoutGroups(columnCount);
+    }
+
+    private void LayoutGroups(int columnCount)
+    {
+        foreach (var (grid, options) in _groupLayouts)
+        {
+            LayoutGroupGrid(grid, options, columnCount);
+        }
+    }
+
+    private static void LayoutGroupGrid(
+        Grid grid,
+        IReadOnlyList<FrameworkElement> options,
+        int columnCount
+    )
+    {
+        grid.ColumnDefinitions.Clear();
+        for (var columnIndex = 0; columnIndex < columnCount; columnIndex++)
+        {
+            grid.ColumnDefinitions.Add(
+                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }
+            );
+        }
+
+        grid.RowDefinitions.Clear();
+        for (var itemIndex = 0; itemIndex < options.Count; itemIndex++)
+        {
+            var rowIndex = itemIndex / columnCount;
+            while (grid.RowDefinitions.Count <= rowIndex)
+            {
+                grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            }
+
+            Grid.SetRow(options[itemIndex], rowIndex);
+            Grid.SetColumn(options[itemIndex], itemIndex % columnCount);
+        }
     }
 
     private FrameworkElement BuildOptionCell(Model_EditModeColumn column)
@@ -293,6 +367,32 @@ public sealed partial class Dialog_Receiving_EditModeColumnChooser : ContentDial
 
     private void Dialog_Opened(ContentDialog sender, ContentDialogOpenedEventArgs args)
     {
+        _ = sender;
+        _ = args;
+        PrepareDialogSize();
+
+        if (XamlRoot is not null)
+        {
+            XamlRoot.Changed -= OnXamlRootChanged;
+            XamlRoot.Changed += OnXamlRootChanged;
+        }
+    }
+
+    private void Dialog_Closed(ContentDialog sender, ContentDialogClosedEventArgs args)
+    {
+        _ = sender;
+        _ = args;
+
+        if (XamlRoot is not null)
+        {
+            XamlRoot.Changed -= OnXamlRootChanged;
+        }
+    }
+
+    private void OnXamlRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
+    {
+        _ = sender;
+        _ = args;
         PrepareDialogSize();
     }
 

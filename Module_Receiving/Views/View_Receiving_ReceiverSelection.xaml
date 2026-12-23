@@ -26,6 +26,10 @@
                 <VisualState x:Name="ReceivingCompactState">
                     <VisualState.Setters>
                         <Setter Target="ReceiverSelectionGrid.RowSpacing" Value="6" />
+                        <Setter Target="ReceiverWideHeader.Visibility" Value="Collapsed" />
+                        <Setter Target="ReceiverCompactHeader.Visibility" Value="Visible" />
+                        <Setter Target="ReceiverList.Visibility" Value="Collapsed" />
+                        <Setter Target="ReceiverCompactList.Visibility" Value="Visible" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="ReceivingWideState">
@@ -141,8 +145,11 @@
                     Padding="12,8"
                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                     BorderThickness="0,0,0,1">
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
+                    <Grid>
+                        <Grid
+                            x:Name="ReceiverWideHeader"
+                            ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="1.4*" />
                             <ColumnDefinition Width="1.2*" />
                             <ColumnDefinition Width="0.6*" />
@@ -234,6 +241,38 @@
                             Text="{x:Bind ViewModel.ColumnEstRemainingText, Mode=OneWay}"
                             TextAlignment="Right" />
                     </Grid>
+                    <Grid
+                        x:Name="ReceiverCompactHeader"
+                        RowSpacing="4"
+                        Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel
+                            Grid.Row="0"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind ViewModel.ColumnReceiverNumberText, Mode=OneWay}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind ViewModel.ColumnPoNumberText, Mode=OneWay}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind ViewModel.ColumnLineNumberText, Mode=OneWay}" />
+                        </StackPanel>
+                        <TextBlock
+                            Grid.Row="1"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.ColumnPartNumberText, Mode=OneWay}" />
+                    </Grid>
+                    </Grid>
                 </Border>
 
                 <!--  The page of rows  -->
@@ -243,6 +282,7 @@
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
                     AutomationProperties.Name="{x:Bind ViewModel.ListAccessibilityName, Mode=OneWay}"
+                    IsEnabled="{x:Bind ViewModel.CanSelectRows, Mode=OneWay}"
                     IsItemClickEnabled="True"
                     ItemClick="ReceiverList_ItemClick"
                     ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
@@ -343,6 +383,112 @@
                                         Text="{x:Bind EstimatedRemainingDisplay}"
                                         TextAlignment="Right" />
                                 </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <!--  Compact rows: receiver and PO/line first, the full part number second  -->
+                <ListView
+                    x:Name="ReceiverCompactList"
+                    Grid.Row="1"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch"
+                    AutomationProperties.Name="{x:Bind ViewModel.ListAccessibilityName, Mode=OneWay}"
+                    IsEnabled="{x:Bind ViewModel.CanSelectRows, Mode=OneWay}"
+                    IsItemClickEnabled="True"
+                    ItemClick="ReceiverList_ItemClick"
+                    ItemsSource="{x:Bind ViewModel.Rows, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedRow, Mode=TwoWay}"
+                    SelectionMode="Single"
+                    Visibility="Collapsed">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="MinHeight" Value="36" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Model_InforVisualReceiverRow">
+                            <Border
+                                BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                                BorderThickness="0,0,0,1">
+                                <StackPanel
+                                    Padding="12,8"
+                                    Spacing="4">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1*" />
+                                            <ColumnDefinition Width="1.4*" />
+                                            <ColumnDefinition Width="0.6*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Grid.Column="0"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="{x:Bind ReceiverNumber}"
+                                            Text="{x:Bind ReceiverNumber}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTipService.ToolTip="{x:Bind ReceiverNumber}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="{x:Bind PONumber}"
+                                            Text="{x:Bind PONumber}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTipService.ToolTip="{x:Bind PONumber}" />
+                                        <TextBlock
+                                            Grid.Column="2"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="{x:Bind POLineNumber}"
+                                            Text="{x:Bind POLineNumber}"
+                                            TextTrimming="CharacterEllipsis"
+                                            ToolTipService.ToolTip="{x:Bind POLineNumber}" />
+                                    </Grid>
+                                    <TextBlock
+                                        AutomationProperties.Name="{x:Bind PartNumber}"
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind PartNumber}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTipService.ToolTip="{x:Bind PartNumber}" />
+                                    <Expander
+                                        HorizontalAlignment="Stretch"
+                                        AutomationProperties.Name="Expand this row for estimates"
+                                        Header="Estimates">
+                                        <Grid ColumnSpacing="8" RowSpacing="4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock
+                                                Grid.Row="0"
+                                                Grid.Column="0"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="Avg / Package" />
+                                            <TextBlock
+                                                Grid.Row="0"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Right"
+                                                Text="{x:Bind AveragePerPackageDisplay}" />
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Grid.Column="0"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="Est. Left" />
+                                            <TextBlock
+                                                Grid.Row="1"
+                                                Grid.Column="1"
+                                                HorizontalAlignment="Right"
+                                                Text="{x:Bind EstimatedRemainingDisplay}" />
+                                        </Grid>
+                                    </Expander>
+                                </StackPanel>
                             </Border>
                         </DataTemplate>
                     </ListView.ItemTemplate>

@@ -388,6 +388,47 @@ public partial class ViewModel_Receiving_Workflow
     public partial Microsoft.UI.Xaml.UIElement? HelpContent { get; set; }
 
     private bool _isSaving = false;
+
+    // The last step the operator worked on before a save started; a failed save returns here.
+    private Enum_ReceivingWorkflowStep _originStep = Enum_ReceivingWorkflowStep.POEntry;
+
+    // The rows an outcome-uncertain save submitted, kept so the next attempt reconciles with the
+    // stored receipts before it resubmits anything (FR-018).
+    private IReadOnlyList<Model_ReceivingLoad>? _uncertainSubmittedLoads;
+
+    /// <summary>
+    /// True while a receipt save is running here, in the workflow service or in an Edit Mode save,
+    /// including the window where the workflow is already on its Saving step before the save begins.
+    /// </summary>
+    public bool IsSaveInProgress =>
+        _isSaving
+        || _workflowService.IsSaving
+        || _workflowService.CurrentStep == Enum_ReceivingWorkflowStep.Saving
+        || HasEditorSaveRunning();
+
+    /// <summary>
+    /// The shared draft check both navigation paths consult: true while a save is running, while
+    /// the workflow holds unsaved receipt data, or while the editor holds changed rows or staged
+    /// deletions (including filtered-out rows). A running save blocks leaving, and a clean view
+    /// does not prompt (FR-029).
+    /// </summary>
+    public bool HasPendingDraftWork =>
+        IsSaveInProgress || HasUnsavedData() || HasEditorDraftWork();
+
+    private bool HasEditorSaveRunning()
+    {
+        var editModeViewModels = _viewModelRegistry.GetViewModels<ViewModel_Receiving_EditMode>();
+        return editModeViewModels is not null
+            && editModeViewModels.Any(editMode => editMode?.IsSavingChanges == true);
+    }
+
+    private bool HasEditorDraftWork()
+    {
+        var editModeViewModels = _viewModelRegistry.GetViewModels<ViewModel_Receiving_EditMode>();
+        return editModeViewModels is not null
+            && editModeViewModels.Any(editMode => editMode?.HasUnsavedDraft == true);
+    }
+
     private readonly IService_Dispatcher _dispatcherService;
     private readonly IService_Window _windowService;
     private readonly System.Collections.Generic.Dictionary<
@@ -671,6 +712,16 @@ public partial class ViewModel_Receiving_Workflow
             _logger.LogWarning(
                 "Step is Saving but already in progress. Skipping duplicate save."
             );
+        }
+
+        // The step the operator left for Saving is where a failed save sends them back.
+        if (
+            _workflowService.CurrentStep
+                is not Enum_ReceivingWorkflowStep.Saving
+                    and not Enum_ReceivingWorkflowStep.Complete
+        )
+        {
+            _originStep = _workflowService.CurrentStep;
         }
 
         UpdateStartNewEntryTarget(_workflowService.CurrentStep);
@@ -968,8 +1019,6 @@ public partial class ViewModel_Receiving_Workflow
                 SaveProgressValue = pct;
             });
 
-            _logger.LogInfo("Calling _workflowService.SaveSessionAsync...");
-
             // Held before the save, because the workflow clears the session once the receipt is
             // written and the finish page still needs to print the tags this save created.
             var savedLoads = _workflowService.CurrentSession?.Loads.ToList() ?? [];
@@ -987,38 +1036,353 @@ public partial class ViewModel_Receiving_Workflow
             CompletionEstimateText = string.Empty;
             PrintControl.SetSurfaceItem(LotCodeCardsChoice, false);
 
-            LastSaveResult = await _workflowService.SaveSessionAsync(
-                messageProgress,
-                percentProgress
-            );
-            _logger.LogInfo($"SaveSessionAsync returned. Success: {LastSaveResult.Success}");
-
-            if (LastSaveResult.Success)
+            // An uncertain outcome is reconciled with the stored receipts before anything resubmits.
+            var retry = await PrepareUncertainRetryAsync();
+            if (retry.Aborted)
             {
-                _labelsFromLastSave = savedLoads;
-                SetReceiptScope(savedLoads.Count);
-
-                // The card page follows the parts that were just saved: a lot-but-no-shape-code part needs
-                // no card, and a part off the lot-marking list keeps none.
-                SetLotCodeCardsOffered(savedLoads, await ReadEnabledLotMarkingPartsAsync());
-                RefreshCompletionEstimate(savedLoads, priorAverages);
+                await CompleteFailedSaveAsync(retry.AbortResult ?? CreateUncertainFailureResult());
+                return;
             }
 
-            // Advance to Complete step
-            await _workflowService.AdvanceToNextStepAsync();
+            Model_SaveResult saveResult;
+            IReadOnlyList<Model_ReceivingLoad> submittedLoads = retry.SkipSubmission
+                ? (Model_ReceivingLoad[])[]
+                : _workflowService.CurrentSession?.Loads.ToList() ?? [];
+
+            if (retry.SkipSubmission)
+            {
+                saveResult = CreateReconciledOnlySaveResult(retry);
+            }
+            else
+            {
+                _logger.LogInfo("Calling _workflowService.SaveSessionAsync...");
+                saveResult =
+                    await _workflowService.SaveSessionAsync(messageProgress, percentProgress)
+                    ?? new Model_SaveResult
+                    {
+                        Success = false,
+                        ReceiptSaveResult = new Model_ReceivingReceiptSaveResult
+                        {
+                            IsUncertain = true,
+                        },
+                    };
+            }
+
+            // Conflicted rows stay in the draft even when the remaining rows saved and cleared it.
+            RestoreLoadsToSession(retry.ConflictedLoadsToRestore);
+            saveResult = MergeReconciledOutcome(saveResult, retry);
+
+            LastSaveResult = saveResult;
+            _logger.LogInfo($"SaveSessionAsync returned. Success: {saveResult.Success}");
+
+            _uncertainSubmittedLoads =
+                saveResult.ReceiptSaveResult?.IsUncertain == true ? submittedLoads : null;
+
+            if (!saveResult.Success)
+            {
+                await CompleteFailedSaveAsync(saveResult);
+                return;
+            }
+
+            // Only the rows the queue confirmed are offered for printing.
+            var confirmedLoads = SelectConfirmedLoads(saveResult, savedLoads);
+            _labelsFromLastSave = confirmedLoads;
+            SetReceiptScope(confirmedLoads.Count);
+
+            // The card page follows the parts that were just saved: a lot-but-no-shape-code part needs
+            // no card, and a part off the lot-marking list keeps none.
+            SetLotCodeCardsOffered(confirmedLoads, await ReadEnabledLotMarkingPartsAsync());
+            RefreshCompletionEstimate(confirmedLoads, priorAverages);
+
+            if (retry.SkipSubmission)
+            {
+                // Every row was already stored with identical values, so the save is confirmed even
+                // though this attempt submitted nothing new.
+                _workflowService.GoToStep(Enum_ReceivingWorkflowStep.Complete);
+                return;
+            }
+
+            var advance = await _workflowService.AdvanceToNextStepAsync();
+            if (advance is { Success: false })
+            {
+                _logger.LogWarning(
+                    $"Advance to completion refused: {string.Join("; ", advance.ValidationErrors)}"
+                );
+            }
         }
         catch (Exception ex)
         {
             _logger.LogError($"Error in PerformSaveAsync: {ex.Message}", ex);
-            await _errorHandler.HandleErrorAsync(
-                $"Save failed: {ex.Message}",
-                Enum_ErrorSeverity.Error
+            _uncertainSubmittedLoads = _workflowService.CurrentSession?.Loads.ToList()
+                ?? _uncertainSubmittedLoads;
+            var failure = await Helper_Receiving_OperatorMessage.DescribeFailureAsync(
+                _errorHandler,
+                "The receipt was not saved. Select Save to retry",
+                ex
+            );
+            await CompleteFailedSaveAsync(
+                new Model_SaveResult
+                {
+                    Success = false,
+                    DatabaseSuccess = false,
+                    Errors = [failure.OperatorMessage],
+                    ReceiptSaveResult = new Model_ReceivingReceiptSaveResult
+                    {
+                        IsUncertain = true,
+                        Failure = failure,
+                    },
+                }
             );
         }
         finally
         {
             _isSaving = false;
         }
+    }
+
+    private sealed class RetryPreparation
+    {
+        public bool Aborted { get; init; }
+
+        public Model_SaveResult? AbortResult { get; init; }
+
+        public bool SkipSubmission { get; init; }
+
+        public IReadOnlyList<Guid> ReconciledReplayedLoadIds { get; init; } = (Guid[])[];
+
+        public IReadOnlyList<Guid> ReconciledConflictedLoadIds { get; init; } = (Guid[])[];
+
+        public IReadOnlyList<Model_ReceivingLoad> ConflictedLoadsToRestore { get; init; } =
+            (Model_ReceivingLoad[])[];
+    }
+
+    /// <summary>
+    /// Reconciles an outcome-uncertain save with the stored receipts. Rows already stored are removed
+    /// from the retry submission; conflicted rows are held back from it but restored to the draft.
+    /// </summary>
+    private async Task<RetryPreparation> PrepareUncertainRetryAsync()
+    {
+        if (_uncertainSubmittedLoads is not { Count: > 0 } uncertainLoads)
+        {
+            return new RetryPreparation();
+        }
+
+        var reconciliation = await _workflowService.ReconcileReceiptsAsync(uncertainLoads);
+        if (reconciliation is null || reconciliation.IsUncertain || reconciliation.HasFailure)
+        {
+            _logger.LogWarning(
+                "The previous receipt save outcome could not be reconciled, so resubmission was refused."
+            );
+            return new RetryPreparation
+            {
+                Aborted = true,
+                AbortResult = new Model_SaveResult
+                {
+                    Success = false,
+                    DatabaseSuccess = false,
+                    Errors =
+                        reconciliation?.Failure is { OperatorMessage.Length: > 0 } failure
+                            ? [failure.OperatorMessage]
+                            : ["The previous save outcome could not be confirmed. Select Retry."],
+                    ReceiptSaveResult =
+                        reconciliation
+                        ?? new Model_ReceivingReceiptSaveResult { IsUncertain = true },
+                },
+            };
+        }
+
+        var replayedIds = reconciliation.ReplayedLoadIds.ToList();
+        var conflictedIds = reconciliation.ConflictedLoadIds.ToList();
+        var settledIds = new HashSet<Guid>(replayedIds.Concat(conflictedIds));
+        var sessionLoads = _workflowService.CurrentSession?.Loads;
+        var conflictedLoads = new List<Model_ReceivingLoad>();
+
+        if (sessionLoads is not null && settledIds.Count > 0)
+        {
+            conflictedLoads.AddRange(
+                sessionLoads.Where(load => conflictedIds.Contains(load.LoadID))
+            );
+
+            foreach (var settled in sessionLoads.Where(load => settledIds.Contains(load.LoadID)).ToList())
+            {
+                sessionLoads.Remove(settled);
+            }
+        }
+
+        _uncertainSubmittedLoads = null;
+
+        return new RetryPreparation
+        {
+            SkipSubmission = (sessionLoads?.Count ?? 0) == 0,
+            ReconciledReplayedLoadIds = replayedIds,
+            ReconciledConflictedLoadIds = conflictedIds,
+            ConflictedLoadsToRestore = conflictedLoads,
+        };
+    }
+
+    private static Model_SaveResult CreateUncertainFailureResult() =>
+        new()
+        {
+            Success = false,
+            DatabaseSuccess = false,
+            ReceiptSaveResult = new Model_ReceivingReceiptSaveResult { IsUncertain = true },
+        };
+
+    private static Model_SaveResult CreateReconciledOnlySaveResult(RetryPreparation retry)
+    {
+        var receipt = new Model_ReceivingReceiptSaveResult
+        {
+            ReplayedLoadIds = retry.ReconciledReplayedLoadIds,
+            ConflictedLoadIds = retry.ReconciledConflictedLoadIds,
+        };
+        var success = receipt.IsSuccess;
+
+        return new Model_SaveResult
+        {
+            Success = success,
+            DatabaseSuccess = success,
+            LabelQueueSuccess = success,
+            ArchiveQueueSuccess = success,
+            LoadsSaved = receipt.ConfirmedLoadIds.Count,
+            ReceiptSaveResult = receipt,
+        };
+    }
+
+    private static Model_SaveResult MergeReconciledOutcome(
+        Model_SaveResult retryResult,
+        RetryPreparation retry
+    )
+    {
+        if (
+            retry.ReconciledReplayedLoadIds.Count == 0
+            && retry.ReconciledConflictedLoadIds.Count == 0
+        )
+        {
+            return retryResult;
+        }
+
+        var retryReceipt = retryResult.ReceiptSaveResult ?? new Model_ReceivingReceiptSaveResult();
+        var receipt = new Model_ReceivingReceiptSaveResult
+        {
+            InsertedLoadIds = retryReceipt.InsertedLoadIds,
+            ReplayedLoadIds = retry
+                .ReconciledReplayedLoadIds.Concat(retryReceipt.ReplayedLoadIds)
+                .Distinct()
+                .ToList(),
+            ConflictedLoadIds = retry
+                .ReconciledConflictedLoadIds.Concat(retryReceipt.ConflictedLoadIds)
+                .Distinct()
+                .ToList(),
+            UnresolvedMarkingLoadIds = retryReceipt.UnresolvedMarkingLoadIds,
+            Failure = retryReceipt.Failure,
+            IsUncertain = retryReceipt.IsUncertain,
+        };
+        var success =
+            retryResult.Success
+            && !receipt.HasConflicts
+            && !receipt.IsUncertain
+            && !receipt.HasFailure;
+        var confirmedCount = receipt.ConfirmedLoadIds.Count;
+
+        return new Model_SaveResult
+        {
+            Success = success,
+            DatabaseSuccess = success,
+            LabelQueueSuccess = success,
+            ArchiveQueueSuccess = retryResult.ArchiveQueueSuccess || success,
+            LabelQueuePath = retryResult.LabelQueuePath,
+            ArchiveQueuePath = retryResult.ArchiveQueuePath,
+            LoadsSaved = Math.Max(retryResult.LoadsSaved, confirmedCount),
+            Errors = retryResult.Errors,
+            Warnings = retryResult.Warnings,
+            ErrorMessage = retryResult.ErrorMessage,
+            DatabaseErrorMessage = retryResult.DatabaseErrorMessage,
+            LabelDataErrorMessage = retryResult.LabelDataErrorMessage,
+            ReceiptSaveResult = receipt,
+        };
+    }
+
+    private static IReadOnlyList<Model_ReceivingLoad> SelectConfirmedLoads(
+        Model_SaveResult saveResult,
+        IReadOnlyList<Model_ReceivingLoad> submittedLoads
+    )
+    {
+        var receipt = saveResult.ReceiptSaveResult;
+        if (receipt is null)
+        {
+            return submittedLoads;
+        }
+
+        var confirmedIds = receipt.ConfirmedLoadIds.ToHashSet();
+        return submittedLoads.Where(load => confirmedIds.Contains(load.LoadID)).ToList();
+    }
+
+    private void RestoreLoadsToSession(IReadOnlyList<Model_ReceivingLoad> conflictedLoads)
+    {
+        if (conflictedLoads.Count == 0)
+        {
+            return;
+        }
+
+        var sessionLoads = _workflowService.CurrentSession?.Loads;
+        if (sessionLoads is null)
+        {
+            return;
+        }
+
+        foreach (var load in conflictedLoads)
+        {
+            if (!sessionLoads.Contains(load))
+            {
+                sessionLoads.Add(load);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Keeps the draft, returns the workflow to the step the save started from and shows a safe
+    /// message. The completion screen is never reached from here (FR-016).
+    /// </summary>
+    private async Task CompleteFailedSaveAsync(Model_SaveResult saveResult)
+    {
+        LastSaveResult = saveResult;
+        _labelsFromLastSave = (Model_ReceivingLoad[])[];
+        SetReceiptScope(0);
+        PrintControl.SetSurfaceItem(LotCodeCardsChoice, false);
+
+        if (_workflowService.CurrentStep != _originStep)
+        {
+            _workflowService.GoToStep(_originStep);
+        }
+
+        var message = ResolveFailureMessage(saveResult);
+        if (!string.IsNullOrWhiteSpace(message))
+        {
+            await _errorHandler.HandleErrorAsync(message, Enum_ErrorSeverity.Error);
+        }
+    }
+
+    private static string ResolveFailureMessage(Model_SaveResult? saveResult)
+    {
+        if (
+            saveResult?.ReceiptSaveResult?.Failure is
+            { OperatorMessage: { Length: > 0 } failureMessage }
+        )
+        {
+            return failureMessage;
+        }
+
+        if (saveResult?.Errors is { Count: > 0 } errors)
+        {
+            return string.Join("\n", errors);
+        }
+
+        if (saveResult?.Warnings is { Count: > 0 } warnings)
+        {
+            return string.Join("\n", warnings);
+        }
+
+        return "The receipt was not saved. Select Save to retry.";
     }
 
     private void RefreshCompletionEstimate(
@@ -2789,12 +3153,21 @@ public partial class ViewModel_Receiving_Workflow
     /// </summary>
     private async Task<bool> ConfirmModeChangeAsync()
     {
+        if (IsSaveInProgress)
+        {
+            ShowStatus(
+                "Please wait for the current Receiving save to finish before changing modes.",
+                InfoBarSeverity.Warning
+            );
+            return false;
+        }
+
         var shouldConfirm = await _receivingSettings.GetBoolAsync(
             ReceivingSettingsKeys.BusinessRules.ConfirmModeChange,
             _sessionManager.CurrentSession?.User?.EmployeeNumber
         );
 
-        if (!shouldConfirm || !HasUnsavedData())
+        if (!shouldConfirm || !HasPendingDraftWork)
         {
             return true;
         }
@@ -2802,8 +3175,10 @@ public partial class ViewModel_Receiving_Workflow
         var xamlRoot = _windowService.GetXamlRoot();
         if (xamlRoot is null)
         {
-            _logger.LogWarning("XamlRoot is null, proceeding without confirmation");
-            return true;
+            _logger.LogWarning(
+                "XamlRoot is null, keeping the unsaved work without a mode-change prompt"
+            );
+            return false;
         }
 
         try
@@ -2837,7 +3212,7 @@ public partial class ViewModel_Receiving_Workflow
         catch (Exception ex)
         {
             _logger.LogError($"Error showing mode-change confirmation: {ex.Message}", ex);
-            return true;
+            return false;
         }
     }
 

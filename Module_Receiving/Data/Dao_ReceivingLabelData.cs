@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MySql.Data.MySqlClient;
 
@@ -14,6 +15,8 @@ public class Dao_ReceivingLabelData
 {
     private readonly string _connectionString;
     private const string DefaultInitialLocation = "Nothing Entered";
+    private const string SaveFailureOperatorAction =
+        "The receipt could not be confirmed as saved. Select Retry.";
     private const int MaxTransactionRetries = 3;
     private static readonly int[] s_retryDelaysMs = [150, 400, 900];
 
@@ -75,6 +78,38 @@ public class Dao_ReceivingLabelData
             return Model_Dao_Result_Factory.Failure<int>("Loads list cannot be null or empty");
         }
 
+        var result = await SaveReceiptsAsync(loads);
+
+        if (!result.IsSuccess)
+        {
+            return Model_Dao_Result_Factory.Failure<int>(
+                result.Failure?.OperatorMessage
+                    ?? "One or more receipt rows conflicted with the stored label queue row."
+            );
+        }
+
+        return Model_Dao_Result_Factory.Success<int>(
+            result.InsertedLoadIds.Count + result.ReplayedLoadIds.Count
+        );
+    }
+
+    /// <summary>
+    /// Saves a batch of receipt rows with plain inserts, carrying each resolved lot marking in the same
+    /// statement and transaction. A duplicate is classified against the stored row as a verified replay
+    /// or a conflict naming the load identifier, and an insert the queue does not confirm exactly once
+    /// fails the whole save.
+    /// </summary>
+    /// <param name="loads">The receipt rows to save.</param>
+    /// <returns>The per-load outcome, with a safe failure description when nothing committed.</returns>
+    public async Task<Model_ReceivingReceiptSaveResult> SaveReceiptsAsync(
+        List<Model_ReceivingLoad> loads
+    )
+    {
+        if (loads == null || loads.Count == 0)
+        {
+            return new Model_ReceivingReceiptSaveResult();
+        }
+
         var orderedLoads = loads
             .OrderBy(load => load.PartID, StringComparer.OrdinalIgnoreCase)
             .ThenBy(load => load.LoadNumber)
@@ -84,6 +119,7 @@ public class Dao_ReceivingLabelData
         // One timestamp for the whole save so every row lands in the same receiving batch,
         // independent of how long the individual inserts take.
         var savedAt = DateTime.Now;
+        var skidPositions = BuildSkidPositions(orderedLoads);
 
         for (var attempt = 1; attempt <= MaxTransactionRetries; attempt++)
         {
@@ -91,126 +127,65 @@ public class Dao_ReceivingLabelData
             await connection.OpenAsync();
 
             await using var transaction = await connection.BeginTransactionAsync();
+            var commitAttempted = false;
+
             try
             {
-                int savedCount = 0;
+                var inserted = new List<Guid>();
+                var replayed = new List<Guid>();
+                var conflicted = new List<Guid>();
+                var unresolvedMarking = new List<Guid>();
 
-                // Pre-compute per-part skid totals and sequences for the "N of M" label counter.
-                // Group by PartID to get the total skids per part, then track per-part position.
-                var partTotals = orderedLoads
-                    .GroupBy(load => load.PartID, StringComparer.OrdinalIgnoreCase)
-                    .ToDictionary(
-                        group => group.Key,
-                        group => group.Count(),
-                        StringComparer.OrdinalIgnoreCase
-                    );
-                var partSequenceCounters = new Dictionary<string, int>(
-                    StringComparer.OrdinalIgnoreCase
-                );
-
-                foreach (var load in orderedLoads)
+                for (var index = 0; index < orderedLoads.Count; index++)
                 {
-                    if (!partSequenceCounters.ContainsKey(load.PartID))
-                    {
-                        partSequenceCounters[load.PartID] = 0;
-                    }
-                    partSequenceCounters[load.PartID]++;
-                    int skidSequence = partSequenceCounters[load.PartID];
-                    int skidTotal = partTotals[load.PartID];
-
-                    var roundedQuantity = Convert.ToInt32(
-                        Math.Round(load.WeightQuantity, 0, MidpointRounding.AwayFromZero)
-                    );
-                    var cleanedPoNumber = CleanPONumber(load.PoNumber);
-                    object poNumber = cleanedPoNumber is null ? DBNull.Value : cleanedPoNumber;
-                    object poVendor = string.IsNullOrWhiteSpace(load.PoVendor)
-                        ? DBNull.Value
-                        : load.PoVendor;
-                    object poStatus = string.IsNullOrWhiteSpace(load.PoStatus)
-                        ? DBNull.Value
-                        : load.PoStatus;
-                    object poDueDate = load.PoDueDate.HasValue
-                        ? load.PoDueDate.Value.Date
-                        : DBNull.Value;
-                    object userId = string.IsNullOrWhiteSpace(load.UserId)
-                        ? DBNull.Value
-                        : load.UserId;
-                    object vendorName = string.IsNullOrWhiteSpace(load.PoVendor)
-                        ? DBNull.Value
-                        : load.PoVendor;
-                    object qualityHoldRestrictionType = string.IsNullOrWhiteSpace(
-                        load.QualityHoldRestrictionType
-                    )
-                        ? DBNull.Value
-                        : load.QualityHoldRestrictionType;
-
-                    var parameters = new Dictionary<string, object>
-                    {
-                        { "load_id", load.LoadID.ToString() },
-                        { "load_number", load.LoadNumber },
-                        { "quantity", roundedQuantity },
-                        { "weight_quantity", load.WeightQuantity },
-                        { "part_id", load.PartID },
-                        { "part_description", load.PartDescription ?? string.Empty },
-                        { "part_type", load.PartType ?? string.Empty },
-                        { "po_number", poNumber },
-                        { "po_line_number", load.PoLineNumber ?? string.Empty },
-                        { "po_vendor", poVendor },
-                        { "po_status", poStatus },
-                        { "po_due_date", poDueDate },
-                        { "qty_ordered", load.QtyOrdered },
-                        { "unit_of_measure", load.UnitOfMeasure ?? "EA" },
-                        { "remaining_quantity", load.RemainingQuantity },
-                        { "employee_number", load.EmployeeNumber },
-                        { "user_id", userId },
-                        { "user_set_customer_name", load.UserSetCustomerName },
-                        { "user_set_variable", load.UserSetVariable },
-                        { "heat", load.HeatLotNumber ?? string.Empty },
-                        { "received_date", load.ReceivedDate },
-                        { "transaction_date", load.ReceivedDate.Date },
-                        { "initial_location", NormalizeLocation(load.InitialLocation) },
-                        { "packages_per_load", load.PackagesPerLoad },
-                        { "package_type_name", load.PackageTypeName ?? string.Empty },
-                        { "weight_per_package", load.WeightPerPackage },
-                        { "coils_on_skid", (object)DBNull.Value },
-                        { "label_number", load.LoadNumber },
-                        { "vendor_name", vendorName },
-                        { "is_non_po_item", load.IsNonPOItem },
-                        { "is_quality_hold_required", load.IsQualityHoldRequired },
-                        { "is_quality_hold_acknowledged", load.IsQualityHoldAcknowledged },
-                        { "quality_hold_restriction_type", qualityHoldRestrictionType },
-                        { "part_skid_sequence", skidSequence },
-                        { "part_skid_total", skidTotal },
-                        { "created_at", savedAt },
-                    };
-
-                    var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
+                    var load = orderedLoads[index];
+                    var position = skidPositions[index];
+                    var outcome = await SaveOneReceiptAsync(
                         connection,
                         transaction,
-                        "sp_Receiving_LabelData_InsertWithTimestamp",
-                        parameters
+                        load,
+                        position.Sequence,
+                        position.Total,
+                        savedAt
                     );
 
-                    if (!result.Success)
+                    if (outcome == ReceiptSaveOutcome.Conflicted)
                     {
-                        if (IsDuplicateKeyError(result))
-                        {
-                            continue;
-                        }
-
-                        throw result.Exception
-                            ?? new InvalidOperationException(result.ErrorMessage);
+                        conflicted.Add(load.LoadID);
+                        continue;
                     }
 
-                    savedCount++;
+                    if (outcome == ReceiptSaveOutcome.Inserted)
+                    {
+                        inserted.Add(load.LoadID);
+                    }
+                    else
+                    {
+                        replayed.Add(load.LoadID);
+                    }
+
+                    if (!HasResolvedMarking(load))
+                    {
+                        unresolvedMarking.Add(load.LoadID);
+                    }
                 }
 
+                await ConfirmInsertedReceiptsAsync(connection, transaction, inserted);
+
+                commitAttempted = true;
                 await transaction.CommitAsync();
-                return Model_Dao_Result_Factory.Success<int>(savedCount);
+
+                return new Model_ReceivingReceiptSaveResult
+                {
+                    InsertedLoadIds = inserted,
+                    ReplayedLoadIds = replayed,
+                    ConflictedLoadIds = conflicted,
+                    UnresolvedMarkingLoadIds = unresolvedMarking,
+                };
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
+                await TryRollbackAsync(transaction);
 
                 if (attempt < MaxTransactionRetries && IsTransientTransactionError(ex))
                 {
@@ -218,16 +193,50 @@ public class Dao_ReceivingLabelData
                     continue;
                 }
 
-                return Model_Dao_Result_Factory.Failure<int>(
-                    $"Failed to save label data loads: {ex.Message}",
-                    ex
-                );
+                return CreateSaveFailureResult(commitAttempted);
             }
         }
 
-        return Model_Dao_Result_Factory.Failure<int>(
-            "Failed to save label data loads after retrying transient database errors."
-        );
+        return CreateSaveFailureResult(false);
+    }
+
+    /// <summary>
+    /// Reads the queued receipt rows that match the supplied load identifiers, so an uncertain save can
+    /// be reconciled against what is already stored without resubmitting it.
+    /// </summary>
+    /// <param name="loadIds">The load identifiers to read from the active label queue.</param>
+    /// <returns>The matching stored rows, or the failure that stopped the read.</returns>
+    public async Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetReceiptsByLoadIdsAsync(
+        IReadOnlyCollection<Guid> loadIds
+    )
+    {
+        if (loadIds == null || loadIds.Count == 0)
+        {
+            return Model_Dao_Result_Factory.Success(new List<Model_ReceivingLoad>());
+        }
+
+        var wanted = loadIds.Where(loadId => loadId != Guid.Empty).ToHashSet();
+
+        if (wanted.Count == 0)
+        {
+            return Model_Dao_Result_Factory.Success(new List<Model_ReceivingLoad>());
+        }
+
+        var storedResult = await GetCurrentLabelDataAsync();
+
+        if (!storedResult.IsSuccess || storedResult.Data is null)
+        {
+            return Model_Dao_Result_Factory.Failure<List<Model_ReceivingLoad>>(
+                storedResult.ErrorMessage ?? "Failed to read the stored receipt rows.",
+                storedResult.Exception
+            );
+        }
+
+        var matches = storedResult
+            .Data.Where(row => row is not null && wanted.Contains(row.LoadID))
+            .ToList();
+
+        return Model_Dao_Result_Factory.Success(matches);
     }
 
     public async Task<Model_Dao_Result<int>> ClearLabelDataToHistoryAsync(
@@ -665,6 +674,354 @@ LIMIT 1;";
                 ex
             );
         }
+    }
+
+    private enum ReceiptSaveOutcome
+    {
+        Inserted,
+        Replayed,
+        Conflicted,
+    }
+
+    private static async Task<ReceiptSaveOutcome> SaveOneReceiptAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction,
+        Model_ReceivingLoad load,
+        int skidSequence,
+        int skidTotal,
+        DateTime savedAt
+    )
+    {
+        var parameters = CreateInsertParameters(load, skidSequence, skidTotal, savedAt);
+
+        var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
+            connection,
+            transaction,
+            "sp_Receiving_LabelData_InsertWithTimestamp",
+            parameters
+        );
+
+        if (result.Success)
+        {
+            if (result.AffectedRows > 1)
+            {
+                throw new InvalidOperationException(
+                    $"The label queue reported more than one inserted row for load '{load.LoadID:D}'."
+                );
+            }
+
+            return ReceiptSaveOutcome.Inserted;
+        }
+
+        if (!IsDuplicateKeyError(result))
+        {
+            throw result.Exception ?? new InvalidOperationException(result.ErrorMessage);
+        }
+
+        var comparison = await CompareWithStoredReceiptAsync(connection, transaction, load);
+
+        if (comparison is null)
+        {
+            throw new InvalidOperationException(
+                $"The label queue refused load '{load.LoadID:D}' as a duplicate but the stored row could not be read."
+            );
+        }
+
+        return comparison.IsReplay ? ReceiptSaveOutcome.Replayed : ReceiptSaveOutcome.Conflicted;
+    }
+
+    private static async Task<Helper_Receiving_ReceiptReplay.ReplayComparison?>
+        CompareWithStoredReceiptAsync(
+            MySqlConnection connection,
+            MySqlTransaction transaction,
+            Model_ReceivingLoad submitted
+        )
+    {
+        var stored = await ReadStoredReceiptAsync(connection, transaction, submitted.LoadID);
+        if (stored is null)
+        {
+            return null;
+        }
+
+        return Helper_Receiving_ReceiptReplay.Compare(
+            stored,
+            NormalizeForReplayComparison(submitted)
+        );
+    }
+
+    private static async Task ConfirmInsertedReceiptsAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction,
+        IReadOnlyCollection<Guid> insertedLoadIds
+    )
+    {
+        if (insertedLoadIds.Count == 0)
+        {
+            return;
+        }
+
+        // MySQL reports the affected rows of a CALL's last statement, and this procedure ends with
+        // SET FOREIGN_KEY_CHECKS, so the stored row is what confirms the insert instead.
+        var storedLoadIds = await ReadQueuedLoadIdsAsync(connection, transaction);
+
+        if (insertedLoadIds.Any(loadId => !storedLoadIds.Contains(loadId)))
+        {
+            throw new InvalidOperationException(
+                "The label queue did not confirm an inserted row for every saved receipt."
+            );
+        }
+    }
+
+    private static async Task<HashSet<Guid>> ReadQueuedLoadIdsAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction
+    )
+    {
+        var table = await ReadQueuedRowsAsync(connection, transaction);
+        var loadIds = new HashSet<Guid>();
+
+        foreach (DataRow row in table.Rows)
+        {
+            var value = ReadValue(row, "load_id", "load_guid")?.ToString();
+            if (Guid.TryParse(value, out var loadId))
+            {
+                loadIds.Add(loadId);
+            }
+        }
+
+        return loadIds;
+    }
+
+    private static async Task<Model_ReceivingLoad?> ReadStoredReceiptAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction,
+        Guid loadId
+    )
+    {
+        var table = await ReadQueuedRowsAsync(connection, transaction);
+
+        foreach (DataRow row in table.Rows)
+        {
+            var value = ReadValue(row, "load_id", "load_guid")?.ToString();
+            if (Guid.TryParse(value, out var rowLoadId) && rowLoadId == loadId)
+            {
+                return MapRowToLoad(row);
+            }
+        }
+
+        return null;
+    }
+
+    private static async Task<DataTable> ReadQueuedRowsAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction
+    )
+    {
+        await using var command = new MySqlCommand(
+            "sp_Receiving_LabelData_GetAll",
+            connection,
+            transaction
+        )
+        {
+            CommandType = CommandType.StoredProcedure,
+        };
+
+        await using var reader = await command.ExecuteReaderAsync();
+        var table = new DataTable();
+        table.Load(reader);
+        return table;
+    }
+
+    private static Model_ReceivingLoad NormalizeForReplayComparison(Model_ReceivingLoad load)
+    {
+        // Ordered so the model's change handlers settle on the values the insert actually writes.
+        return new Model_ReceivingLoad
+        {
+            LoadID = load.LoadID,
+            LoadNumber = load.LoadNumber,
+            WeightQuantity = RoundToStoredScale(load.WeightQuantity),
+            PartID = load.PartID ?? string.Empty,
+            PartType = load.PartType ?? string.Empty,
+            PartDescription = load.PartDescription ?? string.Empty,
+            PoNumber = CleanPONumber(load.PoNumber),
+            PoLineNumber = load.PoLineNumber ?? string.Empty,
+            PoVendor = load.PoVendor ?? string.Empty,
+            PoStatus = load.PoStatus ?? string.Empty,
+            PoDueDate = load.PoDueDate?.Date,
+            QtyOrdered = RoundToStoredScale(load.QtyOrdered),
+            UnitOfMeasure = string.IsNullOrWhiteSpace(load.UnitOfMeasure)
+                ? "EA"
+                : load.UnitOfMeasure,
+            RemainingQuantity = load.RemainingQuantity,
+            EmployeeNumber = load.EmployeeNumber,
+            UserId = string.IsNullOrWhiteSpace(load.UserId) ? null : load.UserId,
+            UserSetCustomerName = load.UserSetCustomerName ?? string.Empty,
+            UserSetVariable = load.UserSetVariable ?? string.Empty,
+            HeatLotNumber = load.HeatLotNumber ?? string.Empty,
+            ReceivedDate = RoundToStoredSecond(load.ReceivedDate),
+            InitialLocation = NormalizeLocation(load.InitialLocation),
+            PackagesPerLoad = load.PackagesPerLoad,
+            PackageTypeName = load.PackageTypeName ?? string.Empty,
+            WeightPerPackage = RoundToStoredScale(load.WeightPerPackage),
+            IsNonPOItem = load.IsNonPOItem,
+            IsQualityHoldRequired = load.IsQualityHoldRequired,
+            IsQualityHoldAcknowledged = load.IsQualityHoldAcknowledged,
+            QualityHoldRestrictionType = load.QualityHoldRestrictionType ?? string.Empty,
+            HeatShapeCode = NormalizeMarkingCode(load.HeatShapeCode) ?? string.Empty,
+            HeatColorCode = NormalizeMarkingCode(load.HeatColorCode) ?? string.Empty,
+        };
+    }
+
+    private static Dictionary<string, object> CreateInsertParameters(
+        Model_ReceivingLoad load,
+        int skidSequence,
+        int skidTotal,
+        DateTime savedAt
+    )
+    {
+        var roundedQuantity = Convert.ToInt32(
+            Math.Round(load.WeightQuantity, 0, MidpointRounding.AwayFromZero)
+        );
+        var cleanedPoNumber = CleanPONumber(load.PoNumber);
+        object poNumber = cleanedPoNumber is null ? DBNull.Value : cleanedPoNumber;
+        object poVendor = string.IsNullOrWhiteSpace(load.PoVendor)
+            ? DBNull.Value
+            : load.PoVendor;
+        object poStatus = string.IsNullOrWhiteSpace(load.PoStatus)
+            ? DBNull.Value
+            : load.PoStatus;
+        object poDueDate = load.PoDueDate.HasValue ? load.PoDueDate.Value.Date : DBNull.Value;
+        object userId = string.IsNullOrWhiteSpace(load.UserId) ? DBNull.Value : load.UserId;
+        object qualityHoldRestrictionType = string.IsNullOrWhiteSpace(
+            load.QualityHoldRestrictionType
+        )
+            ? DBNull.Value
+            : load.QualityHoldRestrictionType;
+        var normalizedShapeCode = NormalizeMarkingCode(load.HeatShapeCode);
+        object heatShapeCode = normalizedShapeCode is null ? DBNull.Value : normalizedShapeCode;
+        var normalizedColorCode = NormalizeMarkingCode(load.HeatColorCode);
+        object heatColorCode = normalizedColorCode is null ? DBNull.Value : normalizedColorCode;
+
+        return new Dictionary<string, object>
+        {
+            { "load_id", load.LoadID.ToString() },
+            { "load_number", load.LoadNumber },
+            { "quantity", roundedQuantity },
+            { "weight_quantity", load.WeightQuantity },
+            { "part_id", load.PartID },
+            { "part_description", load.PartDescription ?? string.Empty },
+            { "part_type", load.PartType ?? string.Empty },
+            { "po_number", poNumber },
+            { "po_line_number", load.PoLineNumber ?? string.Empty },
+            { "po_vendor", poVendor },
+            { "po_status", poStatus },
+            { "po_due_date", poDueDate },
+            { "qty_ordered", load.QtyOrdered },
+            { "unit_of_measure", load.UnitOfMeasure ?? "EA" },
+            { "remaining_quantity", load.RemainingQuantity },
+            { "employee_number", load.EmployeeNumber },
+            { "user_id", userId },
+            { "user_set_customer_name", load.UserSetCustomerName },
+            { "user_set_variable", load.UserSetVariable },
+            { "heat", load.HeatLotNumber ?? string.Empty },
+            { "received_date", load.ReceivedDate },
+            { "transaction_date", load.ReceivedDate.Date },
+            { "initial_location", NormalizeLocation(load.InitialLocation) },
+            { "packages_per_load", load.PackagesPerLoad },
+            { "package_type_name", load.PackageTypeName ?? string.Empty },
+            { "weight_per_package", load.WeightPerPackage },
+            { "coils_on_skid", (object)DBNull.Value },
+            { "label_number", load.LoadNumber },
+            { "vendor_name", poVendor },
+            { "is_non_po_item", load.IsNonPOItem },
+            { "is_quality_hold_required", load.IsQualityHoldRequired },
+            { "is_quality_hold_acknowledged", load.IsQualityHoldAcknowledged },
+            { "quality_hold_restriction_type", qualityHoldRestrictionType },
+            { "part_skid_sequence", skidSequence },
+            { "part_skid_total", skidTotal },
+            { "created_at", savedAt },
+            { "heat_shape_code", heatShapeCode },
+            { "heat_color_code", heatColorCode },
+        };
+    }
+
+    private static List<(int Sequence, int Total)> BuildSkidPositions(
+        List<Model_ReceivingLoad> orderedLoads
+    )
+    {
+        // Group by PartID to get the total skids per part, then track per-part position.
+        var partTotals = orderedLoads
+            .GroupBy(load => load.PartID ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                group => group.Key,
+                group => group.Count(),
+                StringComparer.OrdinalIgnoreCase
+            );
+        var partSequenceCounters = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var positions = new List<(int Sequence, int Total)>(orderedLoads.Count);
+
+        foreach (var load in orderedLoads)
+        {
+            var partKey = load.PartID ?? string.Empty;
+            partSequenceCounters[partKey] = partSequenceCounters.GetValueOrDefault(partKey) + 1;
+            positions.Add((partSequenceCounters[partKey], partTotals[partKey]));
+        }
+
+        return positions;
+    }
+
+    private static bool HasResolvedMarking(Model_ReceivingLoad load) =>
+        NormalizeMarkingCode(load.HeatShapeCode) is not null
+        && NormalizeMarkingCode(load.HeatColorCode) is not null;
+
+    private static string? NormalizeMarkingCode(string? code) =>
+        string.IsNullOrWhiteSpace(code) ? null : code;
+
+    private static decimal RoundToStoredScale(decimal value) =>
+        Math.Round(value, 2, MidpointRounding.AwayFromZero);
+
+    private static DateTime RoundToStoredSecond(DateTime value)
+    {
+        var subSecondTicks = value.Ticks % TimeSpan.TicksPerSecond;
+        var wholeSecondTicks = value.Ticks - subSecondTicks;
+
+        if (subSecondTicks >= TimeSpan.TicksPerSecond / 2)
+        {
+            wholeSecondTicks += TimeSpan.TicksPerSecond;
+        }
+
+        return new DateTime(wholeSecondTicks, value.Kind);
+    }
+
+    private static async Task TryRollbackAsync(MySqlTransaction transaction)
+    {
+        try
+        {
+            await transaction.RollbackAsync();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DB] Rollback failed: {ex.Message}");
+        }
+    }
+
+    private static Model_ReceivingReceiptSaveResult CreateSaveFailureResult(bool isUncertain)
+    {
+        var incidentCode = Helper_Receiving_OperatorMessage.CreateIncidentCode();
+
+        return new Model_ReceivingReceiptSaveResult
+        {
+            IsUncertain = isUncertain,
+            Failure = new Model_ReceivingIncidentResult
+            {
+                IncidentCode = incidentCode,
+                OperatorMessage = Helper_Receiving_OperatorMessage.BuildOperatorMessage(
+                    SaveFailureOperatorAction,
+                    incidentCode
+                ),
+                CanRetry = true,
+            },
+        };
     }
 
     private static bool HasColumn(DataRow row, string columnName) =>

@@ -35,7 +35,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private readonly IService_Pagination _paginationService;
     private readonly IService_Help _helpService;
     private readonly IService_ReceivingSettings _receivingSettings;
-    private readonly IService_ReceivingValidation _validationService;
+    private readonly IService_QualityHoldWarning _qualityHoldWarning;
     private readonly IService_Window _windowService;
     private readonly IService_UserSessionManager _sessionManager;
     private readonly IService_UserPrivileges _userPrivileges;
@@ -67,10 +67,20 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private readonly List<Model_ReceivingLoad> _deletedLoads = new();
 
     /// <summary>
-    /// Each row as storage last returned it, keyed by load id. A save compares against these so
-    /// only the rows the operator actually touched reach the database.
+    /// Each loaded row's field values as storage returned them, keyed by the row's persisted identity
+    /// (<c>history:{id}</c>, <c>queue:{id}</c>, <c>load:{guid}</c>). The pending edit diff compares the
+    /// live row against its snapshot, so only the rows the operator actually touched reach storage.
     /// </summary>
-    private readonly Dictionary<Guid, string> _persistedRowSnapshots = new();
+    private readonly Dictionary<string, Model_ReceivingEditSnapshot> _editSnapshots =
+        new(StringComparer.Ordinal);
+
+    private bool _isSavingChanges;
+
+    /// <summary>
+    /// Replaces the discard prompt for a host or a test that answers without a window. True discards
+    /// the pending edits and continues the load; false keeps them.
+    /// </summary>
+    public Func<Task<bool>>? ConfirmDiscardPendingEdits { get; set; }
 
     // ------------------------------------------------------------------ bindable collections
     [ObservableProperty]
@@ -131,6 +141,13 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     // ------------------------------------------------------------------ result summary
     [ObservableProperty]
     public partial string ResultSummary { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The counts the last stored save confirmed: the updates and deletions the transaction actually
+    /// committed. Null until a stored save completes (FR-009).
+    /// </summary>
+    [ObservableProperty]
+    public partial Model_ReceivingEditBatchResult? LastConfirmedEditBatch { get; set; }
 
     // ------------------------------------------------------------------ empty state
     private bool _hasLoadedData;
@@ -375,7 +392,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         IService_Help helpService,
         IService_ReceivingSettings receivingSettings,
         IService_Notification notificationService,
-        IService_ReceivingValidation validationService,
+        IService_QualityHoldWarning qualityHoldWarning,
         IService_UserSessionManager sessionManager,
         IService_UserPrivileges userPrivileges,
         IService_ViewModelRegistry viewModelRegistry,
@@ -393,7 +410,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         _paginationService = paginationService;
         _helpService = helpService;
         _receivingSettings = receivingSettings;
-        _validationService = validationService;
+        _qualityHoldWarning = qualityHoldWarning;
         _sessionManager = sessionManager;
         _userPrivileges = userPrivileges;
         _viewModelRegistry = viewModelRegistry;
@@ -423,7 +440,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         ClearSelection();
         DiscardPendingBatch();
         _allLoads.Clear();
-        _persistedRowSnapshots.Clear();
+        _editSnapshots.Clear();
         _filteredLoads = new List<Model_ReceivingLoad>();
         _deletedLoads.Clear();
         ReplaceLoads(Array.Empty<Model_ReceivingLoad>());
@@ -1199,7 +1216,19 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         {
             RecomputeSelectionSummary();
         }
+
+        if (e.PropertyName is not null && IsComparedEditField(e.PropertyName))
+        {
+            NotifyDraftStateChanged();
+        }
     }
+
+    /// <summary>
+    /// True when the property is one the pending edit diff compares, so a change to it can start or
+    /// clear pending work.
+    /// </summary>
+    private static bool IsComparedEditField(string propertyName) =>
+        Helper_Receiving_EditDiff.ComparedFields.Contains(propertyName, StringComparer.Ordinal);
 
     /// <summary>
     /// Notifies that command execution status has changed.
@@ -1224,7 +1253,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
         _deletedLoads.Clear();
         _allLoads.Clear();
-        _persistedRowSnapshots.Clear();
+        _editSnapshots.Clear();
         _filteredLoads = new List<Model_ReceivingLoad>();
         ReplaceLoads(Array.Empty<Model_ReceivingLoad>());
         ResetEmptyState();
@@ -1242,6 +1271,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         RefreshBatchFilters();
         NotifyPaginationCommands();
         NotifyCommands();
+        NotifyDraftStateChanged();
     }
 
     partial void OnLoadsChanging(
@@ -1735,17 +1765,25 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     [RelayCommand]
     private async Task LoadFromCurrentMemoryAsync()
     {
+        if (!await PrepareForSourceLoadAsync("Current Memory"))
+        {
+            return;
+        }
+
         try
         {
             _logger.LogInfo("Loading data from current memory");
             IsBusy = true;
             StatusMessage = "Loading from current session...";
-            _deletedLoads.Clear();
-            ClearSelection();
+            ResetEmptyState();
 
             var currentLoads = _workflowService.CurrentSession.Loads;
             if (currentLoads.Count == 0)
             {
+                CurrentDataSource = Enum_DataSourceType.Memory;
+                ShowEmptySource(
+                    "No data in current session. Please use Manual Entry mode to create new loads."
+                );
                 await _errorHandler.HandleErrorAsync(
                     "No data in current session. Please use Manual Entry mode to create new loads.",
                     Enum_ErrorSeverity.Warning
@@ -1756,6 +1794,8 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             var visibleLoads = ApplyOwnershipVisibilityRules(currentLoads, "current session");
             if (visibleLoads.Count == 0)
             {
+                CurrentDataSource = Enum_DataSourceType.Memory;
+                ShowEmptySource(EditModeOwnershipRestrictionMessage);
                 await _errorHandler.ShowErrorDialogAsync(
                     "No Editable Loads",
                     EditModeOwnershipRestrictionMessage,
@@ -1764,12 +1804,12 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 return;
             }
 
-            _allLoads.Clear();
             foreach (var load in visibleLoads)
             {
                 _allLoads.Add(load);
             }
             CaptureRowSnapshots();
+            NotifyDraftStateChanged();
 
             StatusMessage =
                 visibleLoads.Count == currentLoads.Count
@@ -1806,13 +1846,17 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     [RelayCommand]
     private async Task LoadFromCurrentLabelsAsync()
     {
+        if (!await PrepareForSourceLoadAsync("Current Labels"))
+        {
+            return;
+        }
+
         try
         {
             _logger.LogInfo("User initiated Current Labels (DB) load");
             IsBusy = true;
             StatusMessage = "Loading current label queue from database...";
             ResetEmptyState();
-            ClearSelection();
 
             var result = await _mysqlService.GetCurrentLabelDataAsync();
 
@@ -1829,9 +1873,11 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             var loadedData =
                 result.Data ?? new System.Collections.Generic.List<Model_ReceivingLoad>();
 
+            CurrentDataSource = Enum_DataSourceType.CurrentLabels;
+
             if (loadedData.Count == 0)
             {
-                ShowEmptyStateFor(
+                ShowEmptySource(
                     "The current label queue is empty. No labels have been printed today."
                 );
                 return;
@@ -1840,6 +1886,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             var visibleLoads = ApplyOwnershipVisibilityRules(loadedData, "current label queue");
             if (visibleLoads.Count == 0)
             {
+                ShowEmptySource(EditModeOwnershipRestrictionMessage);
                 await _errorHandler.ShowErrorDialogAsync(
                     "No Editable Labels",
                     EditModeOwnershipRestrictionMessage,
@@ -1848,13 +1895,12 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 return;
             }
 
-            _deletedLoads.Clear();
-            _allLoads.Clear();
             foreach (var load in visibleLoads)
             {
                 _allLoads.Add(load);
             }
             CaptureRowSnapshots();
+            NotifyDraftStateChanged();
             StatusMessage =
                 visibleLoads.Count == loadedData.Count
                     ? $"Loaded {_allLoads.Count} loads from current label queue"
@@ -1891,13 +1937,17 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     [RelayCommand]
     private async Task LoadFromHistoryAsync()
     {
+        if (!await PrepareForSourceLoadAsync("History"))
+        {
+            return;
+        }
+
         try
         {
             _logger.LogInfo("User initiated history load");
             IsBusy = true;
             StatusMessage = "Loading from history...";
             ResetEmptyState();
-            ClearSelection();
 
             var startDate = FilterStartDate.Date;
             var endDate = FilterEndDate.Date;
@@ -1916,9 +1966,11 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 return;
             }
 
+            CurrentDataSource = Enum_DataSourceType.History;
+
             if (result.Data == null || result.Data.Count == 0)
             {
-                ShowEmptyStateFor(
+                ShowEmptySource(
                     "No receiving records found in the specified date range."
                 );
                 return;
@@ -1927,6 +1979,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             var visibleLoads = ApplyOwnershipVisibilityRules(result.Data, "history");
             if (visibleLoads.Count == 0)
             {
+                ShowEmptySource(EditModeOwnershipRestrictionMessage);
                 await _errorHandler.ShowErrorDialogAsync(
                     "No Editable History",
                     EditModeOwnershipRestrictionMessage,
@@ -1935,14 +1988,14 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 return;
             }
 
-            _deletedLoads.Clear();
-            _allLoads.Clear();
+            // History browsing stays inside the editor: these rows are read for the grid and are
+            // never added to the live receipt draft (FR-021).
             foreach (var load in visibleLoads)
             {
                 _allLoads.Add(load);
-                _workflowService.CurrentSession.Loads.Add(load);
             }
             CaptureRowSnapshots();
+            NotifyDraftStateChanged();
 
             StatusMessage =
                 visibleLoads.Count == result.Data.Count
@@ -2021,11 +2074,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             _logger.LogInfo($"Removing {selectedLoads.Count} selected loads");
             foreach (var load in selectedLoads)
             {
-                _deletedLoads.Add(load);
-                _workflowService.CurrentSession.Loads.Remove(load);
-                _allLoads.Remove(load);
-                _filteredLoads.Remove(load);
-                Loads.Remove(load);
+                StageRowRemoval(load);
             }
 
             RefreshBatchFilters();
@@ -2041,11 +2090,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             _logger.LogInfo(
                 $"Removing load {SelectedLoad.LoadNumber} (Part ID: {SelectedLoad.PartID})"
             );
-            _deletedLoads.Add(SelectedLoad);
-            _workflowService.CurrentSession.Loads.Remove(SelectedLoad);
-            _allLoads.Remove(SelectedLoad);
-            _filteredLoads.Remove(SelectedLoad);
-            Loads.Remove(SelectedLoad);
+            StageRowRemoval(SelectedLoad);
 
             RefreshBatchFilters();
             FilterAndPaginate();
@@ -2058,6 +2103,25 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         // A removed row is also a row that leaves the selection, and the count has to say so.
         RecomputeSelectionSummary();
         SaveCommand.NotifyCanExecuteChanged();
+        NotifyDraftStateChanged();
+    }
+
+    /// <summary>
+    /// Stages one row for deletion and takes it out of the grid. Only a session row is taken out of
+    /// the live receipt draft; a queue or history row was never part of that draft (FR-021).
+    /// </summary>
+    private void StageRowRemoval(Model_ReceivingLoad load)
+    {
+        _deletedLoads.Add(load);
+
+        if (CurrentDataSource == Enum_DataSourceType.Memory)
+        {
+            _workflowService.CurrentSession.Loads.Remove(load);
+        }
+
+        _allLoads.Remove(load);
+        _filteredLoads.Remove(load);
+        Loads.Remove(load);
     }
 
     /// <summary>
@@ -2066,7 +2130,9 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private bool CanRemoveRow() => Loads.Any(l => l.IsSelected);
 
     /// <summary>
-    /// Saves the changes made to the loads.
+    /// Saves the changes made to the loads: the rows whose fields differ from what was loaded and the
+    /// staged deletions, written as one edit batch so nothing commits unless everything does
+    /// (FR-002, FR-005, FR-008, FR-009).
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync()
@@ -2075,18 +2141,14 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
 
         try
         {
-            _logger.LogInfo(
-                $"Batch {batchId}: validating and saving {_filteredLoads.Count} loads from edit mode"
-            );
             IsBusy = true;
+            SetSavingChanges(true);
+            _logger.LogInfo(
+                $"Batch {batchId}: validating and saving the edit mode changes from {CurrentDataSource}"
+            );
             StatusMessage = "Validating loads...";
 
-            if (
-                !await EnsureCurrentUserCanManageLoadsAsync(
-                    _filteredLoads.Concat(_deletedLoads),
-                    "save"
-                )
-            )
+            if (!await EnsureCurrentUserCanManageLoadsAsync(_allLoads.Concat(_deletedLoads), "save"))
             {
                 return;
             }
@@ -2106,53 +2168,34 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 return;
             }
 
-            // Set default Heat/Lot if empty for all loads being processed
-            // We update _allLoads to ensure consistency across all data sources
-            foreach (var load in _allLoads)
-            {
-                if (string.IsNullOrWhiteSpace(load.HeatLotNumber))
-                {
-                    load.HeatLotNumber = "Nothing Entered";
-                }
+            var pendingEdits = BuildPendingEdits();
 
-                // Check for quality hold requirement on each load
-                if (!string.IsNullOrWhiteSpace(load.PartID))
-                {
-                    var (isRestricted, restrictionType) =
-                        await _validationService.IsRestrictedPartAsync(load.PartID);
-                    if (isRestricted)
-                    {
-                        load.IsQualityHoldRequired = true;
-                        load.QualityHoldRestrictionType = restrictionType;
-                    }
-                }
+            if (
+                CurrentDataSource != Enum_DataSourceType.Memory
+                && !pendingEdits.HasPendingWork
+                && !pendingEdits.HasFailure
+            )
+            {
+                _logger.LogInfo($"Batch {batchId}: nothing changed since the rows were loaded");
+                StatusMessage = "No changes to save.";
+                return;
             }
 
-            // Check if any loads have quality holds that haven't been acknowledged yet
-            var loadsWithUnacknowledgedHolds = _allLoads
-                .Where(l => l.IsQualityHoldRequired && !l.IsQualityHoldAcknowledged)
-                .ToList();
+            var writeScopeRows = ResolveWriteScopeRows(pendingEdits);
 
-            if (loadsWithUnacknowledgedHolds.Count > 0)
+            // FR-007 and FR-034: the shared quality-hold policy runs for exactly the records being
+            // written, and the acknowledgement is the one confirmation both entry modes use. A blank
+            // heat/lot is left blank in storage; the view shows the fallback instead (FR-006).
+            if (!await ConfirmQualityHoldsAsync(batchId, writeScopeRows))
             {
-                // Show confirmation dialog for quality hold acknowledgment
-                var acknowledged = await ShowQualityHoldConfirmationAsync(
-                    loadsWithUnacknowledgedHolds
+                _logger.LogInfo(
+                    $"Batch {batchId}: the operator cancelled the save at the quality-hold acknowledgement"
                 );
-                if (!acknowledged)
-                {
-                    _logger.LogInfo($"Batch {batchId}: user cancelled save due to unacknowledged quality holds");
-                    return; // Block save if user doesn't acknowledge
-                }
-
-                // Mark all as acknowledged
-                foreach (var load in loadsWithUnacknowledgedHolds)
-                {
-                    load.IsQualityHoldAcknowledged = true;
-                }
+                StatusMessage = "Save cancelled. Nothing was changed.";
+                return;
             }
 
-            var validationErrors = ValidateLoads(_filteredLoads, CurrentDataSource);
+            var validationErrors = ValidateLoads(writeScopeRows, CurrentDataSource);
             if (validationErrors.Count > 0)
             {
                 var errorMessage = string.Join("\n", validationErrors);
@@ -2166,121 +2209,36 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
                 return;
             }
 
-            StatusMessage = "Saving data...";
-
-            // Only the rows whose persisted fields moved are sent: an untouched row must not be
-            // rewritten just because it happens to be on screen.
-            var changedLoads = GetChangedLoads();
-            var saveScopeRows =
-                CurrentDataSource == Enum_DataSourceType.Memory
-                    ? _filteredLoads
-                    : changedLoads;
-            _lastSavedRows = saveScopeRows;
-
-            if (
-                CurrentDataSource != Enum_DataSourceType.Memory
-                && changedLoads.Count == 0
-                && _deletedLoads.Count == 0
-            )
+            if (pendingEdits.HasFailure)
             {
-                _logger.LogInfo($"Batch {batchId}: nothing changed since the rows were loaded");
-                StatusMessage = "No changes to save.";
+                // FR-004: a row with none of the three identities cannot be saved, because tracking it
+                // under an empty key would let one row overwrite another.
+                _logger.LogWarning(
+                    $"Batch {batchId}: save blocked because a row has no persisted identity: {pendingEdits.FailureReason}"
+                );
+                StatusMessage = "Nothing was saved.";
+                await _errorHandler.HandleErrorAsync(
+                    pendingEdits.FailureReason ?? "A row could not be identified for saving.",
+                    Enum_ErrorSeverity.Warning
+                );
                 return;
             }
 
-            var requestedRowCount = saveScopeRows.Count;
-            var persistedRowCount = requestedRowCount;
+            StatusMessage = "Saving data...";
 
-            switch (CurrentDataSource)
+            if (CurrentDataSource == Enum_DataSourceType.Memory)
             {
-                case Enum_DataSourceType.Memory:
-                    await _workflowService.AdvanceToNextStepAsync();
-                    break;
-
-                case Enum_DataSourceType.CurrentLabels:
-                {
-                    // Current Labels are loaded from the DB queue (receiving_label_data).
-                    // Removed rows are deleted and the rows that changed are updated.
-                    int requestedLabelUpdates = changedLoads.Count;
-                    int requestedLabelDeletes = _deletedLoads.Count;
-
-                    _logger.LogInfo($"Batch {batchId}: updating current label queue records");
-                    int labelDeleted = 0;
-                    if (_deletedLoads.Count > 0)
-                    {
-                        _logger.LogInfo(
-                            $"Batch {batchId}: deleting {_deletedLoads.Count} removed label queue records"
-                        );
-                        labelDeleted = await _mysqlService.DeleteCurrentLabelDataAsync(
-                            _deletedLoads
-                        );
-                    }
-
-                    int labelUpdated = 0;
-                    if (changedLoads.Count > 0)
-                    {
-                        labelUpdated = await _mysqlService.UpdateCurrentLabelDataAsync(
-                            changedLoads
-                        );
-                        MarkRowsPersisted(changedLoads);
-                    }
-
-                    var displayedLabelUpdated = Math.Max(labelUpdated, requestedLabelUpdates);
-                    var displayedLabelDeleted = Math.Max(labelDeleted, requestedLabelDeletes);
-                    persistedRowCount = labelUpdated;
-
-                    StatusMessage =
-                        $"Label queue updated ({displayedLabelUpdated} updated, {displayedLabelDeleted} deleted)";
-                    await _errorHandler.ShowErrorDialogAsync(
-                        "Success",
-                        $"Label queue updated successfully.\n{displayedLabelUpdated} label record(s) updated.\n{displayedLabelDeleted} label record(s) deleted.",
-                        Enum_ErrorSeverity.Info
-                    );
-                    break;
-                }
-
-                case Enum_DataSourceType.History:
-                    _logger.LogInfo($"Batch {batchId}: updating history records");
-                    int deleted = 0;
-                    if (_deletedLoads.Count > 0)
-                    {
-                        _logger.LogInfo($"Batch {batchId}: deleting {_deletedLoads.Count} removed records");
-                        deleted = await _mysqlService.DeleteReceivingLoadsAsync(_deletedLoads);
-                    }
-
-                    int updated = 0;
-                    if (changedLoads.Count > 0)
-                    {
-                        updated = await _mysqlService.UpdateReceivingLoadsAsync(changedLoads);
-                        MarkRowsPersisted(changedLoads);
-                    }
-
-                    StatusMessage = $"History updated ({updated} updated, {deleted} deleted)";
-                    persistedRowCount = updated;
-                    await _errorHandler.ShowErrorDialogAsync(
-                        "Success",
-                        $"History updated successfully.\n{updated} records updated.\n{deleted} records deleted.",
-                        Enum_ErrorSeverity.Info
-                    );
-                    break;
+                await SaveSessionAsync(batchId, writeScopeRows);
+                return;
             }
 
-            _logger.LogInfo(
-                $"Batch {batchId}: edit mode save completed successfully for source: {CurrentDataSource}"
-            );
-            OnBatchSaveCompleted(requestedRowCount, persistedRowCount);
-
-            foreach (var removed in _deletedLoads)
-            {
-                _persistedRowSnapshots.Remove(removed.LoadID);
-            }
-
-            _deletedLoads.Clear();
+            await SaveEditBatchAsync(batchId, pendingEdits);
         }
         catch (Exception ex)
         {
             DiscardPendingBatch();
             _logger.LogError($"Batch {batchId}: failed to save edit mode data: {ex.Message}");
+            StatusMessage = "The save did not complete. Nothing was changed.";
             await _errorHandler.HandleErrorAsync(
                 "Failed to save receiving data",
                 Enum_ErrorSeverity.Critical,
@@ -2290,7 +2248,132 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         finally
         {
             IsBusy = false;
+            SetSavingChanges(false);
         }
+    }
+
+    /// <summary>
+    /// A session save hands the in-memory rows to the workflow; nothing is written here.
+    /// </summary>
+    private async Task SaveSessionAsync(string batchId, IReadOnlyList<Model_ReceivingLoad> rows)
+    {
+        _lastSavedRows = rows;
+
+        await _workflowService.AdvanceToNextStepAsync();
+
+        _logger.LogInfo(
+            $"Batch {batchId}: edit mode save completed successfully for source: {CurrentDataSource}"
+        );
+        OnBatchSaveCompleted(rows.Count, rows.Count);
+    }
+
+    /// <summary>
+    /// Writes the pending edit set to storage as one transaction through the edit batch and reports
+    /// exactly the counts the transaction confirmed.
+    /// </summary>
+    private async Task SaveEditBatchAsync(string batchId, Helper_Receiving_EditDiff.PendingEditSet pendingEdits)
+    {
+        var requestedUpdates = pendingEdits.ChangedRows.Count;
+        var requestedDeletes = pendingEdits.DeletedRows.Count;
+
+        _lastSavedRows = pendingEdits.ChangedRows;
+
+        _logger.LogInfo(
+            $"Batch {batchId}: saving {requestedUpdates} changed row(s) and {requestedDeletes} staged deletion(s) as one edit batch"
+        );
+
+        var result = await _mysqlService.ApplyEditBatchAsync(
+            CurrentDataSource,
+            pendingEdits.ChangedRows,
+            pendingEdits.ChangedFieldsByKey,
+            pendingEdits.DeletedRows
+        );
+
+        if (!result.IsSuccess || result.Data is null)
+        {
+            // FR-008, FR-009: the whole batch rolled back, so nothing was committed. The staged
+            // deletions and the snapshots stay exactly as they are, so a retry addresses only the
+            // rows that still exist and the counts are never rounded up.
+            _logger.LogWarning(
+                $"Batch {batchId}: the edit batch did not commit; every row is unchanged and the pending edits are kept"
+            );
+            StatusMessage = "The save did not complete. Nothing was changed.";
+            await _errorHandler.HandleErrorAsync(
+                string.IsNullOrWhiteSpace(result.ErrorMessage)
+                    ? "The edit save did not complete. Select Retry."
+                    : result.ErrorMessage,
+                Enum_ErrorSeverity.Warning
+            );
+            return;
+        }
+
+        var confirmed = result.Data;
+        LastConfirmedEditBatch = confirmed;
+
+        foreach (var changed in pendingEdits.ChangedRows)
+        {
+            CaptureRowSnapshot(changed);
+        }
+
+        foreach (var removed in pendingEdits.DeletedRows)
+        {
+            if (Helper_Receiving_EditDiff.TryGetPersistedKey(removed) is { } key)
+            {
+                _editSnapshots.Remove(key);
+            }
+        }
+
+        _deletedLoads.Clear();
+        NotifyDraftStateChanged();
+
+        var sourceLabel = DescribeCurrentSource();
+        StatusMessage =
+            $"{sourceLabel} updated ({confirmed.ConfirmedUpdateCount} updated, {confirmed.ConfirmedDeleteCount} deleted)";
+        await _errorHandler.ShowErrorDialogAsync(
+            "Success",
+            $"{sourceLabel} updated successfully.\n{confirmed.ConfirmedUpdateCount} record(s) updated.\n{confirmed.ConfirmedDeleteCount} record(s) deleted.",
+            Enum_ErrorSeverity.Info
+        );
+
+        _logger.LogInfo(
+            $"Batch {batchId}: edit mode save completed successfully for source: {CurrentDataSource}"
+        );
+        OnBatchSaveCompleted(
+            requestedUpdates + requestedDeletes,
+            confirmed.ConfirmedUpdateCount + confirmed.ConfirmedDeleteCount
+        );
+    }
+
+    /// <summary>
+    /// The friendly name of the edit source the save reports to the operator.
+    /// </summary>
+    private string DescribeCurrentSource() =>
+        CurrentDataSource == Enum_DataSourceType.CurrentLabels ? "Label queue" : "History";
+
+    /// <summary>
+    /// The rows the save writes, which is also exactly the set the quality-hold checks and the
+    /// validation cover (FR-007): every in-memory row for a session save, the changed rows otherwise.
+    /// </summary>
+    private IReadOnlyList<Model_ReceivingLoad> ResolveWriteScopeRows(
+        Helper_Receiving_EditDiff.PendingEditSet pendingEdits
+    )
+    {
+        return CurrentDataSource == Enum_DataSourceType.Memory
+            ? _allLoads.ToList()
+            : pendingEdits.ChangedRows;
+    }
+
+    /// <summary>
+    /// The pending edit set the current rows make: the changed rows and the staged deletions, keyed by
+    /// persisted identity, over every loaded row including the rows the filter hides (FR-005).
+    /// </summary>
+    private Helper_Receiving_EditDiff.PendingEditSet BuildPendingEdits()
+    {
+        return Helper_Receiving_EditDiff.BuildPendingEditSet(
+            _allLoads,
+            _editSnapshots,
+            _deletedLoads
+        );
     }
 
     /// <summary>
@@ -2299,65 +2382,25 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     /// </summary>
     private void CaptureRowSnapshots()
     {
-        _persistedRowSnapshots.Clear();
+        _editSnapshots.Clear();
         foreach (var load in _allLoads)
         {
-            _persistedRowSnapshots[load.LoadID] = BuildRowSnapshot(load);
+            CaptureRowSnapshot(load);
         }
     }
-
-    private static string BuildRowSnapshot(Model_ReceivingLoad load) =>
-        string.Join(
-            '\u001f',
-            load.PartID,
-            load.PartType,
-            load.PoNumber,
-            load.PoLineNumber,
-            load.LoadNumber,
-            load.WeightQuantity,
-            load.HeatLotNumber,
-            load.InitialLocation,
-            load.PackagesPerLoad,
-            load.PackageTypeName,
-            load.WeightPerPackage,
-            load.IsNonPOItem,
-            load.ReceivedDate,
-            load.RemainingQuantity,
-            load.PartDescription,
-            load.PoVendor,
-            load.PoStatus,
-            load.PoDueDate,
-            load.QtyOrdered,
-            load.UnitOfMeasure,
-            load.EmployeeNumber,
-            load.UserId,
-            load.UserSetCustomerName,
-            load.UserSetVariable,
-            load.IsQualityHoldRequired,
-            load.IsQualityHoldAcknowledged,
-            load.QualityHoldRestrictionType
-        );
 
     /// <summary>
-    /// The rows storage must write: their persisted fields differ from what was loaded, or they are
-    /// new to the grid and therefore have no snapshot.
+    /// Records one row's loaded values under its persisted identity. A row with none of the three
+    /// identities has no snapshot to compare against and is left to the save to refuse (FR-004).
     /// </summary>
-    private List<Model_ReceivingLoad> GetChangedLoads()
+    private void CaptureRowSnapshot(Model_ReceivingLoad load)
     {
-        return _filteredLoads
-            .Where(load =>
-                !_persistedRowSnapshots.TryGetValue(load.LoadID, out var snapshot)
-                || !string.Equals(snapshot, BuildRowSnapshot(load), StringComparison.Ordinal)
-            )
-            .ToList();
-    }
-
-    private void MarkRowsPersisted(IEnumerable<Model_ReceivingLoad> loads)
-    {
-        foreach (var load in loads)
+        if (Helper_Receiving_EditDiff.TryGetPersistedKey(load) is not { } key)
         {
-            _persistedRowSnapshots[load.LoadID] = BuildRowSnapshot(load);
+            return;
         }
+
+        _editSnapshots[key] = Model_ReceivingEditSnapshot.Capture(load);
     }
 
     /// <summary>
@@ -2439,65 +2482,236 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     #region Quality Hold Confirmation
 
     /// <summary>
-    /// Shows a confirmation dialog for quality hold acknowledgment before allowing save.
-    /// This is the SECOND and FINAL acknowledgment required.
+    /// Runs the shared quality-hold policy over the rows being written (FR-007, FR-034): the
+    /// classification and the save-time acknowledgement both come from the one service Manual Entry
+    /// uses, so wording and styling cannot drift between the two entry modes.
     /// </summary>
-    /// <param name="loadsWithHolds">List of loads requiring quality acknowledgment</param>
-    /// <returns>True if user acknowledges; false if cancelled</returns>
-    private async Task<bool> ShowQualityHoldConfirmationAsync(
-        List<Model_ReceivingLoad> loadsWithHolds
+    /// <param name="batchId">The batch id, so the hold log lines carry it like every other line.</param>
+    /// <param name="writeScopeRows">The rows the save is about to write.</param>
+    /// <returns>True when the save may continue; false when the operator cancelled.</returns>
+    private async Task<bool> ConfirmQualityHoldsAsync(
+        string batchId,
+        IReadOnlyList<Model_ReceivingLoad> writeScopeRows
     )
     {
-        ArgumentNullException.ThrowIfNull(loadsWithHolds);
-        var xamlRoot = _windowService.GetXamlRoot();
-        if (xamlRoot == null)
+        var loadsWithUnacknowledgedHolds = new List<Model_ReceivingLoad>();
+
+        foreach (var load in writeScopeRows)
         {
-            _logger.LogError("Cannot show quality hold dialog: XamlRoot is null");
-            await _errorHandler.HandleErrorAsync(
-                "Unable to display dialog",
-                Enum_ErrorSeverity.Error
+            if (load is null || string.IsNullOrWhiteSpace(load.PartID))
+            {
+                continue;
+            }
+
+            var restrictionType = _qualityHoldWarning.GetRestrictionType(load.PartID);
+            if (string.IsNullOrWhiteSpace(restrictionType))
+            {
+                continue;
+            }
+
+            load.IsQualityHoldRequired = true;
+            load.QualityHoldRestrictionType = restrictionType;
+
+            if (!load.IsQualityHoldAcknowledged)
+            {
+                loadsWithUnacknowledgedHolds.Add(load);
+            }
+        }
+
+        if (loadsWithUnacknowledgedHolds.Count == 0)
+        {
+            return true;
+        }
+
+        _logger.LogInfo(
+            $"Batch {batchId}: {loadsWithUnacknowledgedHolds.Count} load(s) need the quality-hold acknowledgement"
+        );
+
+        var confirmed = await _qualityHoldWarning.ConfirmBeforeSaveAsync(
+            loadsWithUnacknowledgedHolds
+        );
+
+        if (!confirmed)
+        {
+            return false;
+        }
+
+        foreach (var load in loadsWithUnacknowledgedHolds)
+        {
+            load.IsQualityHoldAcknowledged = true;
+        }
+
+        return true;
+    }
+
+    #endregion
+
+    #region Source switch and draft state
+
+    /// <summary>
+    /// True when the editor holds unsaved work: a row whose fields differ from what was loaded
+    /// (including a row a filter hides) or a staged deletion. Navigation and a source switch both
+    /// read this same state, so they agree on what would be lost (FR-029).
+    /// </summary>
+    public bool HasUnsavedChanges
+    {
+        get
+        {
+            if (_deletedLoads.Count > 0)
+            {
+                return true;
+            }
+
+            var pending = BuildPendingEdits();
+            return pending.HasFailure || pending.ChangedRows.Count > 0;
+        }
+    }
+
+    /// <summary>
+    /// True while an Edit Mode save is in flight. Leaving the module and loading another source are
+    /// blocked until it ends (FR-029).
+    /// </summary>
+    public bool IsSavingChanges => _isSavingChanges;
+
+    /// <summary>
+    /// The shared draft state both navigation checks consult (FR-029): the editor's own pending edits
+    /// and staged deletions, the workflow draft, and a save still running.
+    /// </summary>
+    public bool HasUnsavedDraft =>
+        _isSavingChanges || HasUnsavedChanges || HasWorkflowDraft();
+
+    private bool HasWorkflowDraft()
+    {
+        if (_workflowService.CurrentSession is not { } session)
+        {
+            return false;
+        }
+
+        return session.Loads?.Count > 0
+            || !string.IsNullOrEmpty(session.PoNumber)
+            || _workflowService.CurrentPart is not null;
+    }
+
+    private void SetSavingChanges(bool isSaving)
+    {
+        if (_isSavingChanges == isSaving)
+        {
+            return;
+        }
+
+        _isSavingChanges = isSaving;
+        NotifyDraftStateChanged();
+    }
+
+    private void NotifyDraftStateChanged()
+    {
+        OnPropertyChanged(nameof(HasUnsavedChanges));
+        OnPropertyChanged(nameof(IsSavingChanges));
+        OnPropertyChanged(nameof(HasUnsavedDraft));
+    }
+
+    /// <summary>
+    /// Gets the grid ready for a load from another source (FR-019, FR-020): a running save blocks it,
+    /// pending edits are asked about first, and an accepted switch clears the loaded rows, snapshots,
+    /// selection and staged deletions together so nothing stale survives the switch.
+    /// </summary>
+    /// <param name="targetSourceName">The source being loaded, named in the prompt.</param>
+    /// <returns>True when the load may continue; false when the save is running or the operator kept the work.</returns>
+    private async Task<bool> PrepareForSourceLoadAsync(string targetSourceName)
+    {
+        if (_isSavingChanges)
+        {
+            StatusMessage = "A save is running. Wait for it to finish before loading another source.";
+            return false;
+        }
+
+        if (HasPendingEditWork() && !await ConfirmDiscardPendingEditsAsync(targetSourceName))
+        {
+            _logger.LogInfo(
+                $"Loading {targetSourceName} was cancelled; the pending edits and staged deletions were kept."
             );
             return false;
         }
 
-        // Build list of restricted parts
-        var restrictedPartsList = string.Join(
-            "\n",
-            loadsWithHolds.Select(l => $"  • {l.PartID} ({l.QualityHoldRestrictionType})")
-        );
+        DiscardPendingEdits();
+        return true;
+    }
 
-        var content =
-            $"⚠️ FINAL QUALITY HOLD CONFIRMATION ⚠️\n\n"
-            + $"This is your SECOND and FINAL acknowledgment.\n\n"
-            + $"The following parts require quality hold:\n\n{restrictedPartsList}\n\n"
-            + $"BEFORE YOU PROCEED:\n"
-            + $"✓ Have you contacted Quality?\n"
-            + $"✓ Has Quality physically inspected these loads?\n"
-            + $"✓ Has Quality accepted these loads?\n"
-            + $"✓ Are you ready to save WITHOUT signing paperwork?\n\n"
-            + $"This is a critical quality control checkpoint.\n"
-            + $"DO NOT proceed unless Quality has accepted.";
+    private bool HasPendingEditWork()
+    {
+        if (_deletedLoads.Count > 0)
+        {
+            return true;
+        }
+
+        var pending = BuildPendingEdits();
+        return pending.HasFailure || pending.ChangedRows.Count > 0;
+    }
+
+    /// <summary>
+    /// Asks before a load replaces rows the operator has not saved yet. Cancel is the safe choice, and
+    /// no dialog host means the work is kept rather than silently discarded.
+    /// </summary>
+    private async Task<bool> ConfirmDiscardPendingEditsAsync(string targetSourceName)
+    {
+        if (ConfirmDiscardPendingEdits is { } confirm)
+        {
+            return await confirm();
+        }
+
+        var xamlRoot = _windowService.GetXamlRoot();
+        if (xamlRoot is null)
+        {
+            _logger.LogWarning("Cannot show the discard prompt: XamlRoot is null");
+            return false;
+        }
 
         var dialog = new Microsoft.UI.Xaml.Controls.ContentDialog
         {
-            Title = "⚠️ FINAL QUALITY HOLD CONFIRMATION - Action Required",
-            Content = new Microsoft.UI.Xaml.Controls.TextBlock
-            {
-                Text = content,
-                TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
-                FontSize = 14,
-                Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(
-                    Microsoft.UI.Colors.DarkRed
-                ),
-            },
-            PrimaryButtonText = "✓ YES - Quality Has Accepted - Save Now",
-            CloseButtonText = "✗ NO - Cancel Save",
+            Title = "Discard unsaved edits?",
+            Content =
+                $"Loading {targetSourceName} clears the edits and removals you have not saved yet. Continue?",
+            PrimaryButtonText = "Discard Changes",
+            CloseButtonText = "Keep Editing",
             DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Close,
             XamlRoot = xamlRoot,
         };
 
-        var result = await dialog.ShowAsync().AsTask();
-        return result == Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary;
+        Helper_UI_ContentDialogTheme.ApplyTheme(dialog, xamlRoot);
+
+        return await dialog.ShowAsync() == Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary;
+    }
+
+    /// <summary>
+    /// Clears the loaded rows, their snapshots, the selection and the staged deletions.
+    /// </summary>
+    private void DiscardPendingEdits()
+    {
+        ClearSelection();
+        _deletedLoads.Clear();
+        _allLoads.Clear();
+        _editSnapshots.Clear();
+        _filteredLoads = new List<Model_ReceivingLoad>();
+        ReplaceLoads(Array.Empty<Model_ReceivingLoad>());
+        SelectedLoad = null;
+        NotifyDraftStateChanged();
+    }
+
+    /// <summary>
+    /// Replaces the grid with the empty state of a source that returned no rows (FR-020): the pager is
+    /// cleared and Save is disabled, and no row is left in memory for a later filter to repopulate.
+    /// </summary>
+    private void ShowEmptySource(string message)
+    {
+        DiscardPendingEdits();
+        ShowEmptyStateFor(message);
+        ResultSummary = "0 records";
+        _paginationService.SetSource(_filteredLoads);
+        CurrentPage = _paginationService.CurrentPage;
+        TotalPages = _paginationService.TotalPages;
+        GotoPageNumber = CurrentPage;
+        NotifyPaginationCommands();
+        NotifyCommands();
     }
 
     #endregion

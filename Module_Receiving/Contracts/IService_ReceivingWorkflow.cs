@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
@@ -36,6 +37,12 @@ public interface IService_ReceivingWorkflow
     /// Gets the current session.
     /// </summary>
     public Model_ReceivingSession CurrentSession { get; }
+
+    /// <summary>
+    /// True while a receipt save is running. A second save started while this is true is refused, and
+    /// the guard is released on every outcome including exceptions, validation failures and cancels.
+    /// </summary>
+    public bool IsSaving { get; }
 
     /// <summary>
     /// Gets or sets the current PO number being processed.
@@ -151,11 +158,17 @@ public interface IService_ReceivingWorkflow
     public Model_ReceivingWorkflowStepResult GoToStep(Enum_ReceivingWorkflowStep step);
 
     /// <summary>
-    /// Saves all loads in session to CSV and database.
+    /// Saves all loads in session and returns a reconcile-ready result: the receipt outcome carried on
+    /// <see cref="Model_SaveResult.ReceiptSaveResult"/> reports the inserted, replayed, conflicted and
+    /// unmarked load identifiers separately, and <see cref="Model_ReceivingReceiptSaveResult.IsUncertain"/>
+    /// when the outcome could not be confirmed. An uncertain outcome must be reconciled with
+    /// <see cref="ReconcileReceiptsAsync"/> before the retry submits the same rows again.
+    /// A failure, cancellation or exception keeps the draft intact, never advances the step, carries a
+    /// safe failure description on the receipt result and releases the save guard before returning.
     /// </summary>
     /// <param name="messageProgress">Progress reporter for status messages</param>
     /// <param name="percentProgress">Progress reporter for percentage completion</param>
-    /// <returns>Result with save operation details</returns>
+    /// <returns>Result with save operation details and the receipt outcome</returns>
     public Task<Model_SaveResult> SaveSessionAsync(
         IProgress<string>? messageProgress = null,
         IProgress<int>? percentProgress = null
@@ -169,12 +182,26 @@ public interface IService_ReceivingWorkflow
     /// <summary>
     /// Saves all loads in session to the current label-data store only.
     /// </summary>
+    /// <returns>Result whose receipt outcome reports the confirmed, replayed and conflicted loads</returns>
     public Task<Model_SaveResult> SaveToLabelDataOnlyAsync();
 
     /// <summary>
     /// Saves all loads in session to database only.
     /// </summary>
+    /// <returns>Result whose receipt outcome reports the confirmed, replayed and conflicted loads</returns>
     public Task<Model_SaveResult> SaveToDatabaseOnlyAsync();
+
+    /// <summary>
+    /// Reconciles the loads an uncertain save submitted with the receipts already stored for them, so a
+    /// retry never submits a row that was already stored. A stored row with identical values is reported
+    /// as a replay, a stored row with different values as a conflict naming the load identifier, and a row
+    /// missing from every list was never stored and is the only set the retry may submit again.
+    /// </summary>
+    /// <param name="submittedLoads">The loads the save whose outcome was uncertain submitted</param>
+    /// <returns>The reconciled receipt outcome, marked uncertain when the stored receipts could not be read</returns>
+    public Task<Model_ReceivingReceiptSaveResult> ReconcileReceiptsAsync(
+        IReadOnlyList<Model_ReceivingLoad> submittedLoads
+    );
 
     /// <summary>
     /// Resets the workflow to initial state.

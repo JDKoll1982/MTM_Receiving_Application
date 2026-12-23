@@ -44,6 +44,8 @@ public partial class ViewModel_Receiving_ReceiverSelection
     /// </remarks>
     private const int RecentReceiverWindowSize = 1000;
 
+    private const string DefaultFailureOperatorAction = "Could not load receivers. Select Retry.";
+
     private readonly IService_ReceivingWorkflow _workflowService;
     private readonly IService_InforVisual _inforVisualService;
     private readonly IService_Pagination _paginationService;
@@ -57,6 +59,12 @@ public partial class ViewModel_Receiving_ReceiverSelection
     private List<Model_InforVisualReceiverRow> _window = new();
     private bool _isLoading;
     private bool _hasLoaded;
+
+    /// <summary>
+    /// Bumped by every new read and by leaving the step, so a result that arrives after the operator
+    /// moved on is discarded before it touches the list (FR-027).
+    /// </summary>
+    private int _readVersion;
 
     [ObservableProperty]
     public partial ObservableCollection<Model_InforVisualReceiverRow> Rows { get; set; } = new();
@@ -186,6 +194,33 @@ public partial class ViewModel_Receiving_ReceiverSelection
 
     /// <summary>Gets a value indicating whether a next page exists.</summary>
     public bool CanGoNextPage => _paginationService.HasNextPage;
+
+    /// <summary>
+    /// Gets a value indicating whether any row may be chosen: the list has loaded on the receiver
+    /// selection step, nothing is loading, and no failure or earlier choice has settled it (FR-027).
+    /// </summary>
+    public bool CanSelectRows =>
+        _hasLoaded
+        && !_isLoading
+        && !IsFailed
+        && !IsEmpty
+        && !IsChosen
+        && _workflowService.CurrentStep == Enum_ReceivingWorkflowStep.ReceiverSelection;
+
+    /// <summary>
+    /// True only when <paramref name="row"/> may be chosen right now: the list is settled on this
+    /// step, no choice has been made, and the row is part of the latest result on screen (FR-027).
+    /// </summary>
+    /// <param name="row">The row the operator tried to pick.</param>
+    public bool IsRowSelectable(Model_InforVisualReceiverRow? row)
+    {
+        if (row is null || !CanSelectRows)
+        {
+            return false;
+        }
+
+        return Rows.Contains(row) && _window.Contains(row);
+    }
 
     /// <summary>Gets the page indicator, such as "Page 2 of 7".</summary>
     public string PageIndicator =>
@@ -351,6 +386,10 @@ public partial class ViewModel_Receiving_ReceiverSelection
     {
         if (_workflowService.CurrentStep != Enum_ReceivingWorkflowStep.ReceiverSelection)
         {
+            // Leaving the step invalidates any read still in flight, so a late result can never
+            // repopulate the list or offer a row for selection (FR-027).
+            _readVersion++;
+            OnPropertyChanged(nameof(CanSelectRows));
             return;
         }
 
@@ -375,9 +414,11 @@ public partial class ViewModel_Receiving_ReceiverSelection
             return;
         }
 
+        var version = ++_readVersion;
         _isLoading = true;
         OnPropertyChanged(nameof(IsLoading));
         OnPropertyChanged(nameof(IsIdle));
+        OnPropertyChanged(nameof(CanSelectRows));
         IsFailed = false;
         IsChosen = false;
         ErrorMessage = string.Empty;
@@ -388,23 +429,39 @@ public partial class ViewModel_Receiving_ReceiverSelection
                 RecentReceiverWindowSize
             );
 
+            if (version != _readVersion)
+            {
+                return;
+            }
+
             if (!result.IsSuccess || result.Data is null)
             {
                 _window = new List<Model_InforVisualReceiverRow>();
-                ReportFailure(result.ErrorMessage);
+                await ReportFailureAsync(result.ErrorMessage, result.Exception);
                 return;
             }
 
             await ApplyPackageEstimatesAsync(result.Data);
+
+            if (version != _readVersion)
+            {
+                return;
+            }
+
             _window = result.Data;
             _hasLoaded = true;
             ApplySource();
         }
         catch (Exception ex)
         {
+            if (version != _readVersion)
+            {
+                return;
+            }
+
             _logger.LogError($"Error loading recent receivers: {ex.Message}", ex);
             _window = new List<Model_InforVisualReceiverRow>();
-            ReportFailure(ex.Message);
+            await ReportFailureAsync(ex.Message, ex);
         }
         finally
         {
@@ -412,6 +469,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
             OnPropertyChanged(nameof(IsLoading));
             OnPropertyChanged(nameof(IsIdle));
             OnPropertyChanged(nameof(IsLoaded));
+            OnPropertyChanged(nameof(CanSelectRows));
         }
     }
 
@@ -457,17 +515,47 @@ public partial class ViewModel_Receiving_ReceiverSelection
         }
     }
 
-    private void ReportFailure(string? message)
+    /// <summary>
+    /// Reports a failed read with the one safe operator message (FR-028): a short reference code and
+    /// the recovery action, with the provider's own text sent to the restricted log under that code
+    /// instead of the screen.
+    /// </summary>
+    private async Task ReportFailureAsync(string? detail, Exception? exception)
     {
-        // A blank failure message would leave the surface looking broken, so the readable
-        // fallback stands in for it.
-        ErrorMessage = string.IsNullOrWhiteSpace(message) ? FailureMessageText : message;
+        var incident = await Helper_Receiving_OperatorMessage.DescribeFailureAsync(
+            _errorHandler,
+            BuildFailureOperatorAction(),
+            exception,
+            canRetry: true,
+            detail
+        );
+
+        ErrorMessage = incident.OperatorMessage;
         IsFailed = true;
         IsEmpty = false;
         _hasLoaded = true;
         ApplySource();
         ShowStatus(ErrorMessage, InfoBarSeverity.Warning);
         OnPropertyChanged(nameof(IsLoaded));
+        OnPropertyChanged(nameof(CanSelectRows));
+    }
+
+    /// <summary>
+    /// The safe sentence the operator reads before the reference code. The configured failure text
+    /// names the outcome; the recovery action is only added when it does not already name it.
+    /// </summary>
+    private string BuildFailureOperatorAction()
+    {
+        var configured = FailureMessageText?.Trim();
+
+        if (string.IsNullOrEmpty(configured))
+        {
+            return DefaultFailureOperatorAction;
+        }
+
+        return configured.Contains("Retry", StringComparison.OrdinalIgnoreCase)
+            ? configured
+            : $"{configured} Select Retry.";
     }
 
     /// <summary>
@@ -556,6 +644,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
         NotifyPaginationChanged();
         OnPropertyChanged(nameof(HasRows));
         OnPropertyChanged(nameof(IsLoaded));
+        OnPropertyChanged(nameof(CanSelectRows));
     }
 
     /// <summary>
@@ -577,6 +666,12 @@ public partial class ViewModel_Receiving_ReceiverSelection
                 string.Equals(row.SelectionKey, key, StringComparison.Ordinal)
             );
     }
+
+    partial void OnIsFailedChanged(bool value) => OnPropertyChanged(nameof(CanSelectRows));
+
+    partial void OnIsChosenChanged(bool value) => OnPropertyChanged(nameof(CanSelectRows));
+
+    partial void OnIsEmptyChanged(bool value) => OnPropertyChanged(nameof(CanSelectRows));
 
     private void NotifyPaginationChanged()
     {
@@ -648,6 +743,14 @@ public partial class ViewModel_Receiving_ReceiverSelection
             return;
         }
 
+        if (!IsRowSelectable(row))
+        {
+            _logger.LogWarning(
+                "A receiver row that is not part of the current result on this step was not selectable."
+            );
+            return;
+        }
+
         SelectedRow = row;
 
         // Load Entry reads the PO number and the part when it generates the loads, so both are
@@ -684,6 +787,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
     public void ResetToDefaults()
     {
         _hasLoaded = false;
+        _readVersion++;
         _window = new List<Model_InforVisualReceiverRow>();
         _paginationService.SetSource(new List<Model_InforVisualReceiverRow>());
         SearchText = string.Empty;
@@ -697,5 +801,6 @@ public partial class ViewModel_Receiving_ReceiverSelection
         OnPropertyChanged(nameof(HasRows));
         OnPropertyChanged(nameof(IsIdle));
         OnPropertyChanged(nameof(IsLoaded));
+        OnPropertyChanged(nameof(CanSelectRows));
     }
 }

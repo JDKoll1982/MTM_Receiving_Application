@@ -184,6 +184,31 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
     public int DisplayIndex => CurrentEntryIndex + 1;
 
     /// <summary>
+    /// The review counter in words, so the entry position reads the same in every theme and is
+    /// announced to assistive technology without relying on colour.
+    /// </summary>
+    public string ReviewCounterStatusText =>
+        $"{ReviewEntryLabelText} {DisplayIndex} {ReviewOfLabelText} {Loads.Count}";
+
+    partial void OnLoadsChanged(ObservableCollection<Model_ReceivingLoad> value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(ReviewCounterStatusText));
+    }
+
+    partial void OnReviewEntryLabelTextChanged(string value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(ReviewCounterStatusText));
+    }
+
+    partial void OnReviewOfLabelTextChanged(string value)
+    {
+        _ = value;
+        OnPropertyChanged(nameof(ReviewCounterStatusText));
+    }
+
+    /// <summary>
     /// Indicates if the Previous button should be enabled
     /// </summary>
     public bool CanGoBack => CurrentEntryIndex > 0;
@@ -371,6 +396,7 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
         OnPropertyChanged(nameof(CanGoBack));
         OnPropertyChanged(nameof(CanGoNext));
         OnPropertyChanged(nameof(DisplayIndex));
+        OnPropertyChanged(nameof(ReviewCounterStatusText));
         OnPropertyChanged(nameof(IsTableView));
     }
 
@@ -449,6 +475,7 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
             OnPropertyChanged(nameof(CanGoBack));
             OnPropertyChanged(nameof(CanGoNext));
             OnPropertyChanged(nameof(DisplayIndex));
+            OnPropertyChanged(nameof(ReviewCounterStatusText));
         }
     }
 
@@ -462,6 +489,7 @@ partial void OnCurrentEntryChanged(Model_ReceivingLoad? value)
             OnPropertyChanged(nameof(CanGoBack));
             OnPropertyChanged(nameof(CanGoNext));
             OnPropertyChanged(nameof(DisplayIndex));
+            OnPropertyChanged(nameof(ReviewCounterStatusText));
         }
     }
 
