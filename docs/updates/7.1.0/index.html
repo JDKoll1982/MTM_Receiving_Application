@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Version 7.1.0 - MTM Receiving Application</title>
+    <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-brand">
+                <img class="hero-logo" src="../../../Assets/MTMLogo.jpg" alt="MTM Tool and Manufacturing logo" />
+                <div>
+                    <p class="eyebrow">MTM Receiving Application</p>
+                    <h1>Version 7.1.0</h1>
+                    <p class="hero-copy">Printing settings now let you choose a printer paper type, edited printer settings are kept when you leave the page, and Receiving Edit Mode saves Part and PO cell edits on the edited row.</p>
+                </div>
+            </div>
+            <div class="hero-meta">
+                <span class="badge">Version 7.1.0</span>
+                <span class="meta-text">Released December 23, 2026</span>
+                <div class="hero-actions">
+                    <button type="button" class="button button-primary" data-scroll-target="#highlights">View highlights</button>
+                    <button type="button" class="button button-secondary" id="toggle-details">Expand all details</button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content" class="content-grid">
+            <aside class="sidebar card">
+                <h2>On this page</h2>
+                <nav>
+                    <a href="#highlights">Highlights</a>
+                    <a href="#changes">What changed</a>
+                    <a href="#impact">Why it matters</a>
+                    <a href="#action">What you need to do</a>
+                    <a href="#support">Need help?</a>
+                </nav>
+                <button type="button" class="button button-secondary button-block" id="copy-version" data-copy-text="7.1.0">Copy version</button>
+                <p class="sidebar-note">Share this version number when reporting issues to your supervisor or the MTM IT support team.</p>
+            </aside>
+
+            <div class="main-column">
+                <section id="highlights" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Highlights</p>
+                        <h2>What is new in 7.1.0</h2>
+                    </div>
+                    <div class="highlight-grid">
+                        <article class="highlight-card accent-blue">
+                            <p class="highlight-title">Choose a paper type for each print type</p>
+                            <p class="highlight-text">The <strong>Printing</strong> settings page now has a <strong>Paper type</strong> box on every print type that uses sheet stock. It lists the paper types the selected printer offers, such as <strong>Thick 3</strong>, so the job uses the stock you choose instead of the printer's default.</p>
+                        </article>
+                        <article class="highlight-card accent-green">
+                            <p class="highlight-title">Printer settings are kept when you leave the page</p>
+                            <p class="highlight-text">Changes to a print type's printer, tray, paper type or orientation are saved when you leave the Printing settings page, without pressing Save first. Setup changes accepted from the printer dialog opened by the print preview are also written back to the saved settings.</p>
+                        </article>
+                        <article class="highlight-card accent-gold">
+                            <p class="highlight-title">Receiving Edit Mode saves Part and PO cell edits</p>
+                            <p class="highlight-text">Editing a Part ID, PO Number, PO Line or Load Number cell now marks that row as changed and saves that row when you choose <strong>Save &amp; Finish</strong>. The selection bar also drops the unused reconciliation strip card.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="changes" class="card section-block">
+                    <div class="section-heading split-heading">
+                        <div>
+                            <p class="section-label">What changed</p>
+                            <h2>Details of this release</h2>
+                        </div>
+                        <div class="filter-row" role="group" aria-label="Filter update details">
+                            <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+                            <button type="button" class="filter-chip" data-filter="workflow">Workflow</button>
+                            <button type="button" class="filter-chip" data-filter="tools">Tools</button>
+                            <button type="button" class="filter-chip" data-filter="support">Support</button>
+                        </div>
+                    </div>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Printing settings offer a paper type choice</summary>
+                        <p>Each print type row on the <strong>Printing</strong> settings page now has a <strong>Paper type</strong> box beside the printer and tray boxes. The list comes from the selected printer's driver, for example <strong>Plain Paper</strong>, <strong>Thick 3</strong> or <strong>Thick 4</strong>, and includes a choice to keep the printer's own paper type.</p>
+                        <ul>
+                            <li>The box is disabled for labels that use the printer's own stock, and when the selected printer does not offer a paper type list.</li>
+                            <li>If the saved paper type is no longer offered by the printer, the row falls back to the printer's own paper type the next time the page opens.</li>
+                            <li>The <strong>Test print</strong> page names the paper type being tested.</li>
+                        </ul>
+                    </details>
+
+                    <details class="change-item" data-category="support" open>
+                        <summary>Printer setup edits persist when leaving the page</summary>
+                        <p>Changes to a row's printer, tray, paper type or orientation are saved automatically when you leave the <strong>Printing</strong> settings page, so returning to the page shows the choices you made without pressing <strong>Save</strong>. A row that was not edited is left untouched.</p>
+                        <p>If you open the printer setup dialog from the print preview and accept a different printer, tray or paper type, that choice is also saved back to the print type's setup for the next job.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Receiving Edit Mode saves edits to Part and PO cells</summary>
+                        <p>In Receiving Edit Mode, changing a <strong>Part ID</strong>, <strong>PO Number</strong>, <strong>PO Line</strong> or <strong>Load Number</strong> cell now marks the row as changed. <strong>Save &amp; Finish</strong> saves that row and only the cells that changed, instead of treating the row as unchanged.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Reconciliation strip card removed from the Edit Mode selection bar</summary>
+                        <p>The reconciliation strip card has been removed from the selection bar in Receiving Edit Mode. The selection summary, <strong>Print Report</strong>, <strong>Reprint Labels</strong>, <strong>Remove</strong> and <strong>Clear</strong> controls remain.</p>
+                    </details>
+                </section>
+
+                <section id="impact" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Why it matters</p>
+                        <h2>What this means on the floor</h2>
+                    </div>
+                    <div class="impact-list">
+                        <article>
+                            <h3>The right stock is selected before printing</h3>
+                            <p>Choosing the paper type in Printing settings lets the printer use the stock named in the setup, rather than relying on whatever paper type the driver last used.</p>
+                        </article>
+                        <article>
+                            <h3>Printer choices stay put</h3>
+                            <p>Printer, tray, paper type and orientation changes are kept when you leave the page, and setup changes accepted from the preview's printer dialog carry forward to the next job.</p>
+                        </article>
+                        <article>
+                            <h3>Corrections to parts and POs save as expected</h3>
+                            <p>Receiving Edit Mode now records and saves changes made to Part ID, PO Number, PO Line and Load Number cells, so a corrected row is kept without re-entering it.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="action" class="card section-block action-panel">
+                    <div>
+                        <p class="section-label">What you need to do</p>
+                        <h2>Choose a paper type if your printer offers one</h2>
+                    </div>
+                    <p class="action-state success">No action is required from operators after this update.</p>
+                    <ul class="action-list">
+                        <li>Open <strong>Settings</strong>, then <strong>Printing</strong>, and choose the paper type for any print type that needs a specific stock.</li>
+                        <li>Edits to printer settings save when you leave the Printing page; the <strong>Save all</strong> button remains available when you want to save before leaving.</li>
+                    </ul>
+                </section>
+
+                <section id="support" class="card section-block support-panel">
+                    <div>
+                        <p class="section-label">Need help?</p>
+                        <h2>Reporting a problem</h2>
+                    </div>
+                    <p>If a paper type is missing from the Printing page, printer setting changes do not appear after leaving the page, a Receiving Edit Mode part or PO change is not saved, or the application will not start, contact your supervisor or the MTM IT support team and include the version number shown at the top of this page.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">Top</button>
+
+    <script src="../app.js"></script>
+</body>
+</html>

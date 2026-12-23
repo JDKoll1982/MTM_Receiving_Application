@@ -4,7 +4,7 @@ INSERT INTO software_version (
     updated_by
 ) VALUES (
     1,
-    '7.0.1',
+    '7.1.0',
     'seed'
 )
 ON DUPLICATE KEY UPDATE
