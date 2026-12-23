@@ -187,6 +187,47 @@ public sealed class Service_DunnageWorkflowTests
     }
 
     [Fact]
+    public async Task AdvanceToNextStepAsync_ShouldRebuildEntryLoads_WhenQuantitiesChangeAfterReturningFromReview()
+    {
+        var service = CreateService();
+
+        service.CurrentSession.SelectedTypeId = 5;
+        service.CurrentSession.SelectedTypeName = "Pallet";
+        service.CurrentSession.SelectedType = new Model_DunnageType
+        {
+            Id = 5,
+            TypeName = "Pallet",
+            Icon = "PackageVariantClosed",
+        };
+        service.CurrentSession.SelectedPart = new Model_DunnagePart
+        {
+            PartId = "DUN-100",
+            HomeLocation = "RACK-A1",
+        };
+        service.CurrentSession.PONumber = "PO-7788";
+        service.CurrentSession.Location = "DOCK-4";
+        service.NumberOfLoads = 2;
+        service.CurrentSession.LoadQuantities.Add(20m);
+        service.CurrentSession.LoadQuantities.Add(30m);
+
+        service.GoToStep(Enum_DunnageWorkflowStep.QuantityEntry);
+        await service.AdvanceToNextStepAsync();
+        await service.AdvanceToNextStepAsync();
+        service.CurrentSession.Loads.Select(load => load.Quantity).Should().Equal(20m, 30m);
+
+        service.GoToStep(Enum_DunnageWorkflowStep.DetailsEntry);
+        service.GoToStep(Enum_DunnageWorkflowStep.QuantityEntry);
+        service.CurrentSession.LoadQuantities[0] = 5m;
+        service.CurrentSession.LoadQuantities[1] = 7m;
+        service.GoToStep(Enum_DunnageWorkflowStep.DetailsEntry);
+
+        var result = await service.AdvanceToNextStepAsync();
+
+        result.IsSuccess.Should().BeTrue();
+        service.CurrentSession.Loads.Select(load => load.Quantity).Should().Equal(5m, 7m);
+    }
+
+    [Fact]
     public async Task AdvanceToNextStepAsync_ShouldRequireLocation_WhenSessionLocationIsBlank()
     {
         var service = CreateService(defaultLocation: "QA-RECV");

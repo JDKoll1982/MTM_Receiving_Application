@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Helpers.UI;
 using MTM_Receiving_Application.Module_Dunnage.Models;
@@ -26,6 +29,7 @@ public sealed partial class View_Dunnage_QuantityEntryView : UserControl
 
         CurrentPartSummaryCard.ImageTapped += OnCurrentPartImageTapped;
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        ViewModel.RequestCommitInputs = CommitPendingInputs;
 
         // XAML cannot express a decimal literal for a custom dependency property, so the load
         // count bounds are set here: at least one load, and no more than the old box allowed.
@@ -65,6 +69,72 @@ public sealed partial class View_Dunnage_QuantityEntryView : UserControl
         if (string.Equals(NumberOfLoadsBox.Text, text, StringComparison.Ordinal) is false)
         {
             NumberOfLoadsBox.Text = text;
+        }
+    }
+
+    /// <summary>
+    /// Pushes whatever is typed in the loads and quantity boxes into the view model, so a shell
+    /// shortcut that advances without moving focus cannot save a stale value.
+    /// </summary>
+    public void CommitPendingInputs()
+    {
+        NumberOfLoadsBox.CommitPendingValue();
+
+        foreach (
+            var box in FindQuantityBoxes(this)
+                .Where(box => ReferenceEquals(box, NumberOfLoadsBox) is false)
+                .ToList()
+        )
+        {
+            box.CommitPendingValue();
+        }
+    }
+
+    /// <summary>
+    /// Mirrors a typed whole number into its load as it is typed, so a keyboard shortcut that
+    /// leaves the box without moving focus still saves what the operator typed.
+    /// </summary>
+    private void LoadQuantityBox_TextChanged(object sender, EventArgs e)
+    {
+        if (
+            sender is not Control_Shared_MathQuantityTextBox box
+            || box.DataContext is not Model_DunnageLoad load
+        )
+        {
+            return;
+        }
+
+        var typed = ParseWholeNumber(box.Text);
+        if (typed is null)
+        {
+            // Expressions and partial entries still commit on Enter, '=' or focus loss.
+            return;
+        }
+
+        if (load.Quantity != typed.Value)
+        {
+            load.Quantity = typed.Value;
+        }
+    }
+
+    private static IEnumerable<Control_Shared_MathQuantityTextBox> FindQuantityBoxes(
+        DependencyObject root
+    )
+    {
+        var childCount = VisualTreeHelper.GetChildrenCount(root);
+        for (var index = 0; index < childCount; index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if (child is Control_Shared_MathQuantityTextBox box)
+            {
+                yield return box;
+                continue;
+            }
+
+            foreach (var nested in FindQuantityBoxes(child))
+            {
+                yield return nested;
+            }
         }
     }
 

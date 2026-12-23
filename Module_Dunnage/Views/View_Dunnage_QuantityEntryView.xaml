@@ -171,6 +171,7 @@
                                                 NavigationRequested="QuantityBox_NavigationRequested"
                                                 PlaceholderText="Enter quantity"
                                                 Text="{x:Bind QuantityDisplay, Mode=OneWay}"
+                                                TextChanged="LoadQuantityBox_TextChanged"
                                                 ValueCommitted="LoadQuantityBox_ValueCommitted" />
                                         </Grid>
                                     </DataTemplate>

@@ -183,6 +183,17 @@ public sealed partial class Control_Shared_MathQuantityTextBox : UserControl
     }
 
     /// <summary>
+    /// Reduces the typed text to its answer and raises <see cref="ValueCommitted"/>, the same way
+    /// leaving the box does. Hosts call this before advancing programmatically so text that never
+    /// lost focus is not dropped.
+    /// </summary>
+    public void CommitPendingValue()
+    {
+        Commit();
+        ValueCommitted?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
     /// Opens the quantity help window. Exposed so a host can offer the same help from its own
     /// affordance (menu item, header link) without duplicating the window.
     /// </summary>
@@ -285,8 +296,7 @@ public sealed partial class Control_Shared_MathQuantityTextBox : UserControl
     {
         // Focus loss is the single place that reports a commit, so each cell edit validates the
         // row exactly once whether the operator clicked away, pressed Enter, or pressed Tab.
-        Commit();
-        ValueCommitted?.Invoke(this, EventArgs.Empty);
+        CommitPendingValue();
     }
 
     private void InputTextBox_GotFocus(object sender, RoutedEventArgs e)

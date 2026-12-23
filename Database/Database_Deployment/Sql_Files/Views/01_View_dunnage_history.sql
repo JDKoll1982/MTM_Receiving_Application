@@ -2,7 +2,7 @@ CREATE
 OR REPLACE VIEW view_dunnage_history AS
 SELECT
     dl.load_uuid AS id,
-    CAST(NULL AS CHAR(20)) AS po_number,
+    dl.po_number AS po_number,
     COALESCE(dt.type_name, dl.dunnage_type_name, dl.type_name) AS dunnage_type,
     dp.part_id AS part_number,
     dl.udc1 AS udc1,

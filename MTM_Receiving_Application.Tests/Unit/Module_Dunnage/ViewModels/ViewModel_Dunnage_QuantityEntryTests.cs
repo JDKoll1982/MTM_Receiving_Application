@@ -3,6 +3,7 @@ using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Contracts.ViewModels;
 using MTM_Receiving_Application.Module_Dunnage.Contracts;
+using MTM_Receiving_Application.Module_Dunnage.Enums;
 using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_Dunnage.ViewModels;
 
@@ -37,6 +38,25 @@ public sealed class ViewModel_Dunnage_QuantityEntryTests
         viewModel.Loads[2].Quantity = 10;
 
         viewModel.CurrentTotal.Should().Be("26");
+    }
+
+    [Fact]
+    public async Task GoNextCommand_ShouldCommitPendingInputs_WhenTheViewSetsTheCallback()
+    {
+        var session = CreateSession();
+        var workflow = new Mock<IService_DunnageWorkflow>();
+        workflow.SetupGet(service => service.CurrentSession).Returns(session);
+        workflow.SetupGet(service => service.NumberOfLoads).Returns(session.NumberOfLoads);
+        var viewModel = CreateViewModel(workflow.Object);
+
+        viewModel.LoadContextData();
+        viewModel.RequestCommitInputs = () => viewModel.Loads[2].Quantity = 10;
+
+        await viewModel.GoNextCommand.ExecuteAsync(null);
+
+        viewModel.Loads[2].Quantity.Should().Be(10m);
+        session.LoadQuantities[2].Should().Be(10m);
+        workflow.Verify(service => service.GoToStep(Enum_DunnageWorkflowStep.DetailsEntry), Times.Once);
     }
 
     [Fact]
@@ -87,8 +107,15 @@ public sealed class ViewModel_Dunnage_QuantityEntryTests
         workflow.SetupGet(service => service.CurrentSession).Returns(session);
         workflow.SetupGet(service => service.NumberOfLoads).Returns(session.NumberOfLoads);
 
+        return CreateViewModel(workflow.Object);
+    }
+
+    private static ViewModel_Dunnage_QuantityEntry CreateViewModel(
+        IService_DunnageWorkflow workflow
+    )
+    {
         return new ViewModel_Dunnage_QuantityEntry(
-            workflow.Object,
+            workflow,
             new Mock<IService_Dispatcher>().Object,
             new Mock<IService_Help>().Object,
             new Mock<IService_ViewModelRegistry>().Object,
