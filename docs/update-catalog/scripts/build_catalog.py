@@ -35,8 +35,8 @@ SECTION={"New":("New features","Capabilities added since version 6.0.0."),
          "Updated":("Updated workflows","Changes to existing controls, reports and day-to-day tasks."),
          "Removed":("Removed features","Options no longer available and how to proceed.")}
 ORDER={
-"New":["NEW-001","NEW-003","NEW-002","NEW-004","NEW-010","NEW-005","NEW-006","NEW-007","NEW-011","NEW-008","NEW-009"],
-"Updated":["UPD-014","UPD-004","UPD-012","UPD-011","UPD-005","UPD-015","UPD-002","UPD-001","UPD-007","UPD-013","UPD-003","UPD-010","UPD-009","UPD-008","UPD-006"],
+"New":["NEW-001","NEW-003","NEW-002","NEW-004","NEW-010","NEW-005","NEW-006","NEW-007","NEW-011","NEW-012","NEW-008","NEW-009"],
+"Updated":["UPD-014","UPD-004","UPD-012","UPD-011","UPD-005","UPD-015","UPD-002","UPD-001","UPD-007","UPD-013","UPD-003","UPD-016","UPD-010","UPD-009","UPD-008","UPD-006"],
 "Removed":["REM-002","REM-001"]}
 def ordered(data,category):
     rank={v:i for i,v in enumerate(ORDER[category])}
