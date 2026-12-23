@@ -1,6 +1,6 @@
 # App-Wide View / Page / Modal Audit Checklist
 
-Last Updated: 2026-12-21
+Last Updated: 2026-12-22
 
 Audit scope: every view, page, and modal in the application. Each item is checked for:
 
@@ -66,7 +66,6 @@ Legend: ✅ present / covered · ❌ missing · ➖ not applicable (contextual s
 | `View_Receiving_Dialog_NonPOEntry` | Receiving | ✅ |
 | `Dialog_Receiving_EditModeColumnChooser` | Receiving | ✅ |
 | `Dialog_Receiving_SelectAllMatching` | Receiving | ❌ |
-| `Dialog_Receiving_BatchEdit` | Receiving | ❌ |
 | `Dialog_Receiving_BatchReport` | Receiving | ❌ |
 | `View_Dunnage_Dialog_ImagePartSearch` | Dunnage | ✅ |
 | `View_Dunnage_Dialog_NonPOEntry` | Dunnage | ✅ |
@@ -97,10 +96,10 @@ Legend: ✅ present / covered · ❌ missing · ➖ not applicable (contextual s
 | `View_Settings_Volvo_PartAddEditDialog` | Settings.Volvo | ✅ |
 | `Dialog_FuzzySearchPicker` | Core | ➖ (search picker) |
 
-> The two batch surfaces, `Dialog_Receiving_BatchEdit` and `Dialog_Receiving_BatchReport`, are
-> opened from Edit Mode's selection bar. They follow the 2026-09-02 decision, so neither carries a
-> `?` button, and neither is a Main Window search target: each is reached from the selection it acts
-> on, and its labels come from settings keys rather than a help page.
+> `Dialog_Receiving_BatchReport` is opened from Edit Mode's selection bar. It follows the 2026-09-02
+> decision, so it does not carry a `?` button, and it is not a Main Window search target: it is
+> reached from the selection it acts on, and its labels come from settings keys rather than a help
+> page.
 
 ## 5. Settings Pages (searchable targets)
 

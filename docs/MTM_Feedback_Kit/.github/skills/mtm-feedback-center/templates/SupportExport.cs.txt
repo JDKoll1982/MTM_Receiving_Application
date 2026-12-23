@@ -1,0 +1,24 @@
+// Example allowlist serializer. Project route and source enums to known names.
+// Test with synthetic sensitive input. No exception, message or command text
+// parameter is accepted. The server independently validates every field.
+using System;
+using System.Text.Json;
+public static class SupportExport
+{
+    public static string Preview(Incident incident, SupportEvent stage, int scalePercent)
+    {
+        if (scalePercent < 50 || scalePercent > 1000)
+            throw new ArgumentOutOfRangeException(nameof(scalePercent));
+        return JsonSerializer.Serialize(new
+        {
+            schema = 1,
+            incidentId = incident.Id.ToString("D"),
+            route = Enum.GetName(typeof(SupportRoute),stage.Route) ?? "Unknown",
+            source = Enum.GetName(typeof(SupportSource),stage.Source) ?? "Unknown",
+            cacheMinutes = stage.Source == SupportSource.Cache && stage.CacheMinutes is >= 0
+                ? stage.CacheMinutes : null,
+            elapsedMs = Math.Clamp(stage.ElapsedMs,0,3600000),
+            scalePercent
+        });
+    }
+}

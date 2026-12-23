@@ -73,22 +73,6 @@ public sealed class Helper_ReceivingBatchSelectionTests
         summary.DistinctLocations.Should().BeEquivalentTo(["V-F0-07", "V-F0-09"]);
     }
 
-    [Fact]
-    public void Build_ShouldCountBlankAsItsOwnDistinctValue_WhenSomeRowsHaveNoHeatLot()
-    {
-        var loads = Page(ticked: [0, 1, 2]);
-        loads[0].HeatLotNumber = "25-1043";
-        loads[1].HeatLotNumber = "25-1043";
-        loads[2].HeatLotNumber = string.Empty;
-
-        var summary = Helper_ReceivingBatchSelection.Build(loads);
-
-        summary
-            .DistinctValueCounts[Enum_ReceivingBatchFieldKey.HeatLot]
-            .Should()
-            .Be(2, "blank is a value the operator has to see, not an absence to ignore");
-    }
-
     /// <summary>
     /// Forty rows stand in for a filtered list spread over several pages.
     /// </summary>

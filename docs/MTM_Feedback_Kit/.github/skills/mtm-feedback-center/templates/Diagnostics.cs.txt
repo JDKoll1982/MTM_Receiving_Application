@@ -1,0 +1,66 @@
+// Modern C# excerpt. Adapt namespaces and lifetimes to the host.
+// Only enums and bounded numeric values may enter the support snapshot.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public enum SupportRoute { Unknown, Queue, Receipt, Inventory, Feedback }
+public enum SupportAction { Open, Refresh, Validate, Save, Print, Retry }
+public enum SupportSource { Unknown, Live, Cache, Mock, Unavailable }
+public enum FailureClass { Timeout, Connection, Unexpected }
+public sealed record SupportEvent(DateTimeOffset Utc, SupportRoute Route,
+    SupportAction Action, SupportSource Source, int ElapsedMs, int? CacheMinutes);
+public sealed record Incident(Guid Id, Guid OperationId, FailureClass Kind,
+    DateTimeOffset OccurredUtc, IReadOnlyList<SupportEvent> Recent);
+
+// One instance per authenticated session, never a cross-user singleton.
+// New operation scope for each logical workflow, including concurrent work.
+public sealed class SupportTrail
+{
+    private readonly object gate = new();
+    private readonly Queue<SupportEvent> events = new();
+    public void Record(SupportRoute route, SupportAction action, SupportSource source,
+        int elapsedMs, int? cacheMinutes = null)
+    {
+        var e = new SupportEvent(DateTimeOffset.UtcNow, route, action, source,
+            Math.Clamp(elapsedMs, 0, 3600000),
+            source == SupportSource.Cache && cacheMinutes is >= 0 ? cacheMinutes : null);
+        lock (gate)
+        {
+            while (events.Count >= 30) events.Dequeue();
+            events.Enqueue(e);
+        }
+    }
+    public SupportEvent[] Snapshot()
+    {
+        lock (gate) return events.ToArray();
+    }
+    public void Reset() { lock (gate) events.Clear(); }
+}
+
+public interface ISafeFailureSink
+{
+    // Implement with existing structured logger. Must not throw or block the UI.
+    void WriteOnce(Guid incidentId, Guid operationId, FailureClass kind);
+}
+public sealed class FailureScope
+{
+    private readonly object gate = new();
+    private readonly Guid operationId = Guid.NewGuid();
+    private Incident? current;
+    public Incident Capture(FailureClass kind, SupportTrail trail, ISafeFailureSink sink)
+    {
+        Incident first;
+        lock (gate)
+        {
+            if (current is not null) return current;
+            first = new Incident(Guid.NewGuid(), operationId, kind,
+                DateTimeOffset.UtcNow, Array.AsReadOnly(trail.Snapshot()));
+            current = first;
+        }
+        sink.WriteOnce(first.Id, first.OperationId, first.Kind);
+        return first;
+    }
+}
+// One scope represents one terminal failure. Reuse the returned incident across
+// the result, dialog and report. Never serialize an Exception or whole ViewModel.

@@ -76,19 +76,15 @@ Dunnage / Settings | Dunnage operators, Supervisors | NEW-010
 - **Find it:** Non-Inventoried Labels > part editor; Settings > Dunnage > Waitlist Names.
 - **What to do:** Mark a part as a Waitlist Item when appropriate.
 
-### Edit multiple receiving loads and find saved batches
+### Select multiple receiving loads and find saved batches
 
 Receiving / Reprint | Receiving leads, Supervisors | NEW-005
 
-- **Before:** Edit Mode changed selected rows individually; Reprint offered fewer history filters.
-- **Now:** Select several loads in Receiving Edit Mode. Review their reconciliation details, then change one field across the selected rows. Saving prints a record of the changes. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.
-- **Benefit:** Review batch corrections before saving and use the printed record to trace changes.
+- **Before:** Edit Mode changed selected rows individually and had no running total for a selection; Reprint offered fewer history filters.
+- **Now:** Select several loads in Receiving Edit Mode to see the combined weight and check it against the expected total. Edit rows individually in the grid and save the batch once. Saving publishes a printable batch report. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.
+- **Benefit:** Check batch totals before saving and use the printed record to trace saved batches.
 - **Find it:** Receiving > Edit Mode; Reprint.
-- **What to do:** Review the selected loads and proposed changes before saving.
-
-![Cropped Receiving Edit Mode selection bar above the Batch Edit dialog and its Apply to selected loads bar.](images/illustration-receiving-batch.png)
-
-Selecting loads in Receiving Edit Mode, the Batch Edit dialog and its Apply action. Actual application capture, cropped and annotated.
+- **What to do:** Review the selected loads and reconciliation total before saving.
 
 ### Estimate remaining purchase order loads and fill blank rows
 

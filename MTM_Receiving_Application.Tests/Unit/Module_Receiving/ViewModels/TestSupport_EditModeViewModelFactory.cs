@@ -26,8 +26,6 @@ internal static class TestSupport_EditModeViewModelFactory
         IService_MySQL_Receiving? mysqlService = null,
         IService_ReceivingLabelData? labelDataService = null,
         IService_LoggingUtility? logger = null,
-        IService_InforVisual? inforVisual = null,
-        IService_QualityHoldWarning? qualityHoldWarning = null,
         IService_ReceivingSettings? receivingSettings = null,
         Mock<IService_ReceivingWorkflow>? workflow = null
     )
@@ -67,8 +65,6 @@ internal static class TestSupport_EditModeViewModelFactory
             userPrivileges.Object,
             new Mock<IService_ViewModelRegistry>().Object,
             reprintHandoff ?? new Mock<IService_ReprintBatchHandoff>().Object,
-            inforVisual ?? new Mock<IService_InforVisual>().Object,
-            qualityHoldWarning ?? new Mock<IService_QualityHoldWarning>().Object,
             new Mock<IService_SharedPrintPreviewLauncher>().Object,
             new Mock<IService_SharedPrintPdf>().Object
         );

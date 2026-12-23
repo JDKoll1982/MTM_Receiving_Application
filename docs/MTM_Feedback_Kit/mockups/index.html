@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feedback Center · MTM Waitlist</title>
+<style>
+*{box-sizing:border-box}
+body{--wall:linear-gradient(135deg,#e9eff7,#f1f3f7 52%,#e7eefb);--surface:#f9f9f9;--card:#ffffffc9;--control:#ffffffc0;--line:#00000013;--base:#00000070;--ink:#191919;--muted:#5b5b5b;--accent:#0067c0;--on:white;--hover:#00000009;--selected:#0000000e;--dialog:#fff;--footer:#f3f3f3;--warning:#9d5100;--warm:#fff4ce;--tint:#e6f2ff;margin:0;background:var(--wall) fixed;color:var(--ink);font:14px/20px "Segoe UI Variable Text","Segoe UI",Arial,sans-serif}
+body.dark{color-scheme:dark;--wall:linear-gradient(125deg,#202631,#232326 50%,#1b2330);--surface:#272727;--card:#ffffff0e;--control:#ffffff0e;--ink:#fff;--line:#ffffff14;--base:#ffffff66;--muted:#c6c6c6;--accent:#60cdff;--on:#101010;--hover:#ffffff0b;--selected:#ffffff12;--dialog:#2b2b2b;--footer:#202020;--warning:#ffd38c;--warm:#433519;--tint:#203e56}
+svg{width:18px;height:18px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
+header,.row,footer,.brand,.caption,.sidefoot,button,.check,.crumb{display:flex;align-items:center;gap:10px}
+header{height:44px;font-size:12px;padding-left:15px}.appicon{display:grid;place-items:center;width:20px;height:20px;border-radius:5px;color:white;background:linear-gradient(140deg,#2299e9,#004da9)}.appicon svg{width:15px}
+.caption{margin-left:12px;gap:0}.caption svg{width:46px;padding:0 17px;stroke-width:1.7}.push{margin-left:auto}
+header .sub{margin-left:auto}.layout{display:grid;grid-template-columns:254px minmax(0,1fr);height:calc(100dvh - 44px)}
+.side{display:flex;flex-direction:column;padding:4px 6px 10px;min-height:0;overflow:auto}.brand{padding:10px 12px 22px;font-size:16px;font-weight:600}.brand svg{color:var(--accent);width:22px;height:22px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--control);border:1px solid var(--line);border-bottom-color:var(--base);border-radius:4px;min-height:32px;padding:5px 11px}
+button{display:inline-flex;justify-content:center;cursor:pointer;border-bottom-color:var(--line);box-shadow:0 1px 1px #0001;gap:8px;transition:background .12s}button svg{width:16px;height:16px}
+button:hover{background:var(--hover)}button:active{opacity:.72}button:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--on);border-color:transparent}button.primary:hover{opacity:.9}
+nav button,.flat{background:none;border:0;box-shadow:none}
+nav button{position:relative;width:100%;justify-content:flex-start;gap:14px;min-height:38px;text-align:left;margin-bottom:4px;padding:6px 12px;border-radius:5px}nav button svg{width:18px;height:18px}
+nav button[aria-pressed=true]{background:var(--selected)}nav button[aria-pressed=true]:before,.selected:before{content:"";position:absolute;left:0;width:3px;top:50%;height:16px;transform:translateY(-50%);background:var(--accent);border-radius:4px}
+.group{font-size:12px;font-weight:600;margin:14px 12px 7px;color:var(--muted)}.group:first-child{margin-top:0}
+.sidefoot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--line)}.avatar{display:grid;place-items:center;background:var(--selected);width:34px;height:34px;border-radius:50%}
+main{overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px 0 0;border-right:0;border-bottom:0}
+.wrap{max-width:1256px;margin:auto;padding:26px 36px 40px}
+.crumb{margin:0 0 20px;gap:12px;flex-wrap:wrap;line-height:1.2;font:600 28px/36px "Segoe UI Variable Display","Segoe UI",Arial,sans-serif;letter-spacing:-.55px}.crumb span,.crumb svg{color:var(--muted)}
+h1,h2,p,dl,dd{margin:0}h1{font:inherit}h2,b,strong{font-weight:600}h2{font-size:16px;line-height:22px;display:flex;align-items:center;gap:10px}p{color:var(--muted);margin:5px 0 12px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:16px;align-items:start}
+article,aside,.panel{border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:0;padding:20px}
+aside.split{padding:0;border:none;background:none;display:grid;gap:12px}.panel{padding:16px}.panel h2{font-size:14px}.panel h2 svg{color:var(--muted)}
+.row,footer{flex-wrap:wrap}.row>label{flex:1;min-width:min(160px,100%)}.row{gap:12px}
+label{display:block;margin-top:16px}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:6px}
+input:not([type=checkbox]):focus,textarea:focus{outline:none;background:var(--dialog);border-bottom:2px solid var(--accent);padding-bottom:4px}
+select{appearance:none;padding-right:32px;text-overflow:ellipsis;border-bottom-color:var(--line);cursor:pointer}option{background:var(--dialog);color:var(--ink)}.combo{position:relative;display:block}.combo svg{position:absolute;right:10px;top:8px;pointer-events:none;width:15px;height:15px}
+textarea{min-height:108px;resize:vertical}aside textarea{min-height:88px;margin-bottom:12px}.check{margin:0;cursor:pointer}.check input{margin:0;accent-color:var(--accent);width:19px;height:19px}
+dt,.sub,.kicker{color:var(--muted);font-size:12px;line-height:16px}.kicker{margin-bottom:5px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;margin-top:14px;align-items:center}dd{text-align:right;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);margin:22px -20px -20px;padding:16px 20px;background:var(--hover);border-radius:0 0 8px 8px}
+.tag{color:var(--accent);background:var(--tint);font-size:12px;line-height:18px;padding:2px 8px;border-radius:4px}.warn{background:var(--warm);color:var(--warning)}
+.collection{min-width:0;display:grid;gap:12px;align-content:start}
+.collection>.row{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.collection>.row>label{margin:0}
+.item{position:relative;padding:16px 18px;min-width:0;overflow-wrap:anywhere}
+.item .row{gap:6px 12px}.item .tag{margin-left:auto}.item h3{font-size:16px;font-weight:600;line-height:22px;margin:10px 0 0}
+.item p{margin:4px 0 0}.item button{margin-top:14px}.item .sub{display:inline-flex;align-items:center;gap:8px}
+.item .sub svg{color:var(--accent);width:16px;height:16px}
+.item.selected{border-color:var(--accent);background:linear-gradient(var(--hover),var(--hover)),var(--card)}
+.item.selected:before{height:28px}
+@media(max-width:610px){.item{padding:14px}.collection{gap:10px}.item .tag{margin-left:0}.item .row{justify-content:space-between}}
+@media(forced-colors:active){.item{border-color:CanvasText}.item.selected{outline:2px solid Highlight}}
+#note:not(:empty){border:1px solid var(--line);background:var(--tint);border-radius:6px;margin-bottom:14px;padding:12px 16px}.link{color:var(--accent);padding:4px 0;min-height:24px}.link:hover{text-decoration:underline;background:none}
+dialog{color:var(--ink);background:var(--dialog);padding:24px;max-width:min(448px,calc(100% - 24px));width:100%;border-radius:8px;border:1px solid var(--line);box-shadow:0 15px 40px #0003;overflow-wrap:anywhere}dialog h2{font-size:20px;line-height:28px;margin-bottom:12px}dialog::backdrop{background:#0005}dialog footer{background:var(--footer);margin:24px -24px -24px;padding:24px;gap:8px}dialog button{flex:1}#summary{line-height:24px}dialog article{margin-bottom:14px}
+#menu{display:none}.sidefoot .sub{display:block}
+@media(max-width:1130px){.layout{grid-template-columns:52px minmax(0,1fr)}.side:not(.opened) :is(.group,.sidefoot,.brand,nav button span){display:none}.side:not(.opened) nav button{justify-content:center;padding:0}.side:not(.opened) nav button:nth-of-type(5){margin-top:16px}#menu{display:inline-flex}.side.opened{position:fixed;z-index:4;left:0;top:44px;bottom:0;width:min(258px,100%);background:var(--footer);box-shadow:4px 8px 24px #0003}main{grid-column:2}.wrap{padding:24px}.grid{grid-template-columns:minmax(0,1fr) 268px}}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}.wrap{padding:18px 16px}.crumb{font-size:22px;line-height:28px;gap:8px}.split{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}.caption{display:none}}
+@media(max-width:610px){header .sub,.crumb span,.crumb i{display:none}#theme{margin-left:auto}.layout{grid-template-columns:44px minmax(0,1fr)}.side{padding-inline:3px}.wrap{padding:16px 10px}article,aside{padding:14px}article footer{margin:16px -14px -14px;padding:12px}footer button{width:100%}.crumb{margin-bottom:14px}dialog footer{padding:16px}dialog button{flex:auto}.row>label{min-width:100%}}
+@media(forced-colors:active){nav button[aria-pressed=true],button.primary{outline:2px solid Highlight}select{appearance:auto}.combo svg{display:none}}
+</style></head><body>
+<header><button id="menu" class="flat" aria-label="Toggle navigation" onclick="document.querySelector('.side').classList.toggle('opened')"></button><span class="appicon" id="logo"></span> MTM Waitlist <span class="sub">Preview · Sample data</span><button class="flat" id="theme" title="Switch theme" aria-label="Switch theme" onclick="toggleTheme()"></button><span class="caption" aria-hidden="true" id="chromeButtons"></span></header>
+<div class="layout"><div class="side"><div class="brand">Feedback Center</div><nav id="tabs" aria-label="Feedback pages"></nav><div class="sidefoot"><span class="avatar" id="person"></span><div>Demo user<span class="sub">Reviewer</span></div></div></div>
+<main><div class="wrap"><div class="crumb"><span>Feedback Center</span><i id="divider"></i><h1 id="pageTitle"></h1></div><div id="note" role="status"></div><section id="screen"></section></div></main>
+<dialog id="popup" aria-labelledby="heading"><h2 id="heading"></h2><div id="message"></div><footer><button class="primary" id="accept"></button><button onclick="popup.close()">Close</button></footer></dialog>
+<script>
+const shapes={
+ bug:'M7 9h10v6a5 5 0 0 1-10 0z M9 9V7a3 3 0 0 1 6 0v2 M8 2l2 2m6-2-2 2M3 7l4 4m10 0 4-4M2 14h5m10 0h5M3 21l4-4m10 0 4 4M12 14v6',
+ idea:'M9 17c0-3-4-4-4-8a7 7 0 0 1 14 0c0 4-4 5-4 8zM10 21h4M12 17v-6l-2-2m2 2 2-2',
+ list:'M5 3h14v18H5zM9 8h6M9 12h6m-6 4h4',
+ people:'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20v-2q0-3 7-3t7 3v2M16 5a3.5 3.5 0 0 1 0 7m2 3q4 0 4 4',
+ shield:'M12 2Q8 5 3 5q0 12 9 17 9-5 9-17-5 0-9-3zM8 12l3 3 5-6',
+ error:'M12 3 2 21h20zM12 9v5m0 3v.5',menu:'M3 6h18M3 12h18M3 18h18',next:'m9 5 7 7-7 7',down:'m5 9 7 7 7-7',
+ moon:'M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12Z',sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2',
+ min:'M2 12h20',max:'M3 3h18v18H3z',close:'M3 3l18 18M3 21 21 3',chat:'M3 4h18v13H9l-6 4z M7 9h10M7 12h7',
+ user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2q0-5 8-5t8 5v2z',pc:'M2 4h20v13H2zM12 17v4m-5 0h10',
+ photo:'M2 4h20v16H2zM2 17l6-6 4 4 3-3 7 7M17 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+ save:'M4 3h13l4 4v14H4zM8 3v6h8V3m-8 18v-8h9v8',send:'M3 3l19 9-19 9 3-9zM6 12h16'
+};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+shapes[k]+'"/></svg>';
+const el=id=>document.getElementById(id);
+function toggleTheme(){el('theme').innerHTML=icon(document.body.classList.toggle('dark')?'sun':'moon')}
+function init(){
+ for(const [key,symbol] of Object.entries({menu:'menu',theme:'moon',logo:'chat',person:'user',divider:'next'}))el(key).innerHTML=icon(symbol);
+ el('chromeButtons').innerHTML=['min','max','close'].map(icon).join('');
+}
+
+const names=['Report a problem','Suggest an improvement','My submissions','Community','Administration','Error dialog'];
+const btn=(s,a,c='')=>`<button class="${c}" onclick="${a}">${({'Save draft':icon('save'),'Review submission':icon('send'),'Preview screenshot':icon('photo')})[s]||''}${s}</button>`;
+const field=(s,v,long=false)=>`<label>${s}${long?'<textarea maxlength="4000">'+v+'</textarea>':'<input maxlength="140" value="'+v+'">'}</label>`;
+const pick=(s,list)=>`<label>${s}<span class="combo"><select>${list.split('|').map(x=>'<option>'+x+'</option>').join('')}</select>${icon("down")}</span></label>`;
+const pair=(a,b)=>'<div class="row">'+a+b+'</div>';
+const card=(a,b)=>'<div class="grid"><article>'+a+'</article><aside>'+b+'</aside></div>';
+const info=(s)=>'<dl>'+s.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>';
+const tag=(s,w=false)=>'<span class="tag '+(w?'warn':'')+'">'+s+'</span>';
+const collection=(items,rail)=>'<div class="grid"><section class="collection">'+items+'</section><aside>'+rail+'</aside></div>';
+const item=(id,title,state,desc,action='')=>`<article class="item"><div class="row"><span class="sub">${action?icon(id.startsWith('Problem')?'bug':'idea'):''}${id}</span>${tag(state)}</div><h3>${title}</h3><p>${desc}</p>${action?btn(action,'tell(2)'):''}</article>`;
+function form(bug){return card(`<h2>${bug?'Problem details':'Suggestion details'}</h2><p class="sub">Required fields are marked with an asterisk (*).</p>`+
+field('Title *',bug?'The list stays unchanged after refresh':'Remember my filters between shifts')+
+field(bug?'What were you trying to do, and what happened? *':'What would you change and why? *',bug?'I selected Refresh after a new request was added. The request appeared only after I reopened the page.':'Keep my work center selected when I return so I can get started faster.',true)+
+pair(pick('Category *',bug?'Data refresh|Performance|Display|Other':'Search and filtering|Notifications|Reporting|Other'),pick('How often? *','Every shift|Sometimes|Once|Unsure'))+
+(bug?pick('How does this affect your work? *','I have a workaround|I cannot continue|This slows me down|Something looks incorrect'):pick('Main benefit *','Saves time|Reduces errors|Simplifies training'))+
+'<footer>'+btn('Save draft',"tell(0)") +btn('Review submission','review()','primary push')+'</footer>',
+'<div class="panel"><h2>'+icon('pc')+'Application details</h2>'+info([['Application','MTM Waitlist'],['Page','Request queue'],['Version','1.4.2']])+'</div>'+
+(bug?'<div class="panel"><label class="check"><input type="checkbox">Include diagnostics</label><p class="sub">Cached data · 12 minutes old<br>Display scaling · 125%</p>'+btn('Preview screenshot','shot()')+'</div>':'<div class="panel"><h2>'+icon('shield')+'Privacy</h2><p>Only you and authorized reviewers can see your original suggestion.</p></div>')+
+'<div class="panel"><h2>'+icon('chat')+'Similar feedback</h2><p>'+(bug?'Refresh misses new requests':'Keep the last work center')+'</p>'+btn('View community','go(3)','flat link')+'</div>').replace('<aside>','<aside class="split">')}
+function tell(i){note.textContent=['Preview only. No draft was saved.','Preview only. Nothing was sent.','Preview only. No changes were stored.'][i]}
+function modal(title,html,action,fn){heading.textContent=title;message.innerHTML=html;accept.textContent=action;accept.onclick=()=>{popup.close();fn()};popup.showModal()}
+function review(){modal('Review submission','<p>Private to you and authorized reviewers.</p><div id="summary"></div>','Submit feedback',()=>tell(1));document.getElementById("summary").innerText=Array.from(document.querySelectorAll('article input, article textarea, article select')).map(x=>x.value).join('\n')+'\nMTM Waitlist · Request queue · 1.4.2'+(document.querySelector('aside input:checked')?'\nCached · 12 min · 125%':'')+(attached?'\nSample screenshot included':'')}
+function shot(){modal('Screenshot preview','<article><b>Request queue</b><p>Sample application window</p>'+tag('2 requests')+'</article>Only include details you can share with support.',attached?'Remove':'Include',()=>{attached=!attached;note.textContent=attached?'Sample screenshot included.':'Screenshot removed.'})}
+function errorBox(){modal('We couldn’t refresh the list','<p>Your last available results are still visible. Try refreshing again when the connection returns.</p>'+tag('ERR-0084',true),'Report this error',()=>{go(0);note.textContent='Linked error · ERR-0084';document.querySelector('textarea').value='I selected Refresh and the app could not retrieve the latest list. Error reference ERR-0084.'})}
+let attached=false;
+let current=-1;
+const drafts={};
+function go(i){
+ if(current>=0&&current<2&&el('pageTitle')) drafts[current]={attached,fields:Array.from(document.querySelectorAll('#screen input,#screen textarea,#screen select')).map(x=>x.type==='checkbox'?x.checked:x.value)};
+ current=i;attached=false;note.textContent='';tabs.innerHTML=names.map((n,j)=>(['New feedback','','Activity','','Management','Preview'][j]?'<div class="group">'+['New feedback','','Activity','','Management','Preview'][j]+'</div>':'')+`<button title="${n}" aria-label="${n}" aria-pressed="${i===j}" onclick="go(${j})">${icon(['bug','idea','list','people','shield','error'][j])}<span>${n}</span></button>`).join('');
+if(el('pageTitle')){
+ el('pageTitle').textContent=i===5?'Request queue':names[i];
+ document.querySelector('.side').classList.remove('opened');
+ document.querySelector('main').scrollTop=0;
+}
+let out=document.getElementById('screen');
+if(i<2)out.innerHTML=form(i===0);
+if(i<2&&drafts[i]){
+ attached=drafts[i].attached;
+ document.querySelectorAll('#screen input,#screen textarea,#screen select').forEach((x,j)=>{x[x.type==='checkbox'?'checked':'value']=drafts[i].fields[j]});
+}
+if(i===2)out.innerHTML=collection('<h2>Recent feedback</h2>'+item('FB-184 · Problem','Refresh misses new requests','Under Review','Updated today · 9:42 AM')+item('FB-179 · Suggestion','Remember my filters','Planned','Updated Monday')+item('FB-163 · Problem','Text clipped on small displays','Released','Version 1.4.2'),'<div class="kicker">FB-184</div><h2>Latest update</h2><p>We’re checking how the queue refreshes when cached data is in use.</p>'+field('Add a reply','',true)+btn('Send reply','tell(1)','primary'));
+if(i===3)out.innerHTML=collection('<h2>Known issues and ideas</h2>'+item('Problem · 6 affected','Refresh misses new requests','Under Review','New requests can take longer to appear.','I’m affected too')+item('Suggestion · 18 votes','Keep the last work center','Planned','Restore the last selected work center on startup.','Upvote'),'<h2>Community guidelines</h2><p>Only approved summaries appear here. Keep names, customer information and job numbers out of public updates.</p>'+btn('Share an idea','go(1)'));
+if(i===4)out.innerHTML=collection('<h2>Review queue</h2>'+pair(pick('Application','All applications|Waitlist|Receiving|WIP'),pick('Status','Open|Submitted|Under Review'))+item('FB-184 · Waitlist','Refresh misses new requests','Under Review','Workaround available · 6 affected')+item('FB-183 · Receiving','Receipt cannot be saved','Submitted','Blocked · 1 affected')+item('FB-180 · WIP','Remember location filters','Planned','Suggestion · 18 votes'),'<div class="kicker">FB-184 · WAITLIST</div><h2>Review report</h2>'+tag('Workaround',true)+pick('New status','Under Investigation|Awaiting Information|Confirmed')+field('Reply to employee *','We’re checking refresh timing.',true)+btn('Save review','tell(2)','primary'));
+if(i===2||i===4)out.innerHTML=out.innerHTML.replace('class="item"','class="item selected"');
+if(i===5){out.innerHTML='<article><h2>Request queue</h2><p>Showing the last available results.</p>'+btn('Show error','errorBox()')+'</article>';errorBox()}}
+if(el('logo'))init();
+go(0)
+</script></html>

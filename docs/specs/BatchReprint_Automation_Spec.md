@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: BatchReprint_Automation_Spec.md
 - Description: Specifies how a completed batch skid edit hands its updated skid identities into Module_Reprint, which batch filters Reprint needs, and the single-click Print Batch paradigm including report output.
-- Last Updated: 2026-10-02
+- Last Updated: 2026-12-22
 - Quick TOC:
   - Line 33-42: # Batch Reprint and Print Automation
   - Line 43-58: ## What Already Exists
@@ -20,12 +20,12 @@
 
 # Batch Reprint and Print Automation
 
-Last Updated: 2026-10-02
+Last Updated: 2026-12-22
 
-Companion to `docs/specs/BatchSkidEdit_UX_Specification.md`. That document ends with correctly
-retagged skids. This document covers what happens next: getting a new physical label onto each of
-those skids, handing the batch to `Module_Reprint` without re-searching for it, and printing a
-report of what changed.
+This document covers getting a new physical label onto each of the saved skids, handing the batch to
+`Module_Reprint` without re-searching for it, and printing a report of what changed. Batch Edit was
+removed from Receiving Edit Mode on 2026-12-22, so the batch handoff is now produced from the rows an
+operator edited and saved in the grid rather than from a multi-row apply.
 
 ## What Already Exists
 
@@ -104,12 +104,12 @@ operator falls back to date range search — the same as today, so nothing regre
 
 ### Handoff sequence
 
-```
+```text
 Receiving Edit Mode
-  1. Operator selects 3 skids, runs Batch Edit, Part ID -> MMC000767
+  1. Operator selects the skids to change and edits their rows in the grid
   2. Operator presses Save & Finish            -> SaveAsync persists the rows
   3. On success only, view model builds Model_ReprintBatchHandoff
-     from the saved rows' negative/positive ids + locations + totals
+     from the saved rows' ids + locations + totals
   4. IService_ReprintBatchHandoff.Set(handoff)
   5. Selection Bar surfaces a "Reprint Labels" action, badged with the batch id
 
@@ -220,8 +220,7 @@ LabelView merely opened would be a lie the operator will eventually catch.
 ### Progress and responsiveness
 
 Queueing N rows is per-row `Model_Dao_Result` work. The progress surface shows `Queuing 12 of 40`
-and the window stays responsive; see
-`Module_Shared/Proposed_Validation_Safeguards.md` for the threading contract.
+and the window stays responsive through the shared view-model dispatch and error-handling guidance.
 
 ## Batch Report Printing
 

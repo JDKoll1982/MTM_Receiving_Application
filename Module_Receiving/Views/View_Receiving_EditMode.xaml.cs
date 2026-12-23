@@ -52,7 +52,6 @@ public sealed partial class View_Receiving_EditMode : UserControl
         ViewModel.ShowColumnChooserRequested += OnShowColumnChooserRequested;
         ViewModel.SelectAllMatchingRequested += OnSelectAllMatchingRequested;
         ViewModel.ReprintLabelsRequested += OnReprintLabelsRequested;
-        ViewModel.BatchEditDialogRequested += OnBatchEditDialogRequested;
         ViewModel.BatchReportRequested += OnBatchReportRequested;
 
         // Apply saved column visibility once the control is loaded
@@ -262,19 +261,6 @@ public sealed partial class View_Receiving_EditMode : UserControl
     }
 
     // ------------------------------------------------------------------ selection gestures
-    /// <summary>
-    /// Presents the batch window and reports back what the operator did with it.
-    /// </summary>
-    private async void OnBatchEditDialogRequested(
-        object? sender,
-        ViewModel_Receiving_BatchEdit batchEdit
-    )
-    {
-        var dialog = new Dialog_Receiving_BatchEdit(batchEdit) { XamlRoot = XamlRoot };
-        await dialog.ShowAsync();
-        ViewModel.CompleteBatchEdit(dialog.WasApplied);
-    }
-
     /// <summary>
     /// Presents the batch report window. The window builds its own document and reports a failed
     /// build with a retry, so there is nothing to hand back here.

@@ -48,11 +48,6 @@ public partial class ViewModel_Receiving_EditMode
     );
 
     [ObservableProperty]
-    public partial string BatchEditButtonText { get; set; } = DefaultText(
-        Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.Button
-    );
-
-    [ObservableProperty]
     public partial string PrintReportButtonText { get; set; } = DefaultText(
         Settings.ReceivingSettingsKeys.BatchEdit.UiTextKeys.PrintReport
     );
@@ -154,8 +149,6 @@ public partial class ViewModel_Receiving_EditMode
 
     public bool CanClearSelection => HasSelection;
 
-    public bool CanBatchEdit => HasSelection;
-
     public bool CanPrintReport => HasSelection;
 
     public bool CanReprintLabels => HasSelection;
@@ -182,13 +175,6 @@ public partial class ViewModel_Receiving_EditMode
         }
     }
 
-    /// <summary>
-    /// Opens the batch window on the current selection. The window is built by the batch edit
-    /// dialog partial, which is why this is a seam rather than a method here.
-    /// </summary>
-    [RelayCommand(CanExecute = nameof(CanBatchEdit))]
-    private Task BatchEditAsync() => OnBatchEditRequestedAsync();
-
     /// <summary>Builds the batch report for the current batch.</summary>
     [RelayCommand(CanExecute = nameof(CanPrintReport))]
     private Task PrintReportAsync() => OnPrintReportRequestedAsync();
@@ -196,9 +182,6 @@ public partial class ViewModel_Receiving_EditMode
     /// <summary>Asks the shell to open Reprint Labels on the batch that was just saved.</summary>
     [RelayCommand(CanExecute = nameof(CanReprintLabels))]
     private void ReprintLabels() => ReprintLabelsRequested?.Invoke(this, EventArgs.Empty);
-
-    /// <summary>Implemented by the batch edit dialog partial.</summary>
-    private partial Task OnBatchEditRequestedAsync();
 
     /// <summary>Implemented by the batch report partial.</summary>
     private partial Task OnPrintReportRequestedAsync();
@@ -375,14 +358,12 @@ public partial class ViewModel_Receiving_EditMode
         OnPropertyChanged(nameof(HasSelectAllMatchingRows));
         OnPropertyChanged(nameof(SelectAllMatchingDescription));
         OnPropertyChanged(nameof(CanClearSelection));
-        OnPropertyChanged(nameof(CanBatchEdit));
         OnPropertyChanged(nameof(CanPrintReport));
         OnPropertyChanged(nameof(CanReprintLabels));
         OnPropertyChanged(nameof(IsPageSelectionChecked));
         OnPropertyChanged(nameof(SelectAllMatchingDescription));
 
         ClearSelectionCommand.NotifyCanExecuteChanged();
-        BatchEditCommand.NotifyCanExecuteChanged();
         PrintReportCommand.NotifyCanExecuteChanged();
     }
 

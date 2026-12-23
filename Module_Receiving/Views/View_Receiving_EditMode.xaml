@@ -30,7 +30,7 @@
             <RowDefinition Height="Auto" />
             <!--  Row 1: selection bar, only when something is ticked  -->
             <RowDefinition Height="Auto" />
-            <!--  Row 2: batch edit panel, only when opened  -->
+            <!--  Row 2: reserved  -->
             <RowDefinition Height="*" />
             <!--  Row 3: data grid  -->
             <RowDefinition Height="Auto" />
@@ -376,12 +376,6 @@
                         Spacing="{StaticResource SpacingSnug}">
                         <Button
                             MinHeight="40"
-                            AutomationProperties.Name="{x:Bind ViewModel.BatchEditButtonText, Mode=OneWay}"
-                            Command="{x:Bind ViewModel.BatchEditCommand}"
-                            Content="{x:Bind ViewModel.BatchEditButtonText, Mode=OneWay}"
-                            Style="{StaticResource AccentButtonStyle}" />
-                        <Button
-                            MinHeight="40"
                             AutomationProperties.Name="{x:Bind ViewModel.PrintReportButtonText, Mode=OneWay}"
                             Command="{x:Bind ViewModel.PrintReportCommand}"
                             Content="{x:Bind ViewModel.PrintReportButtonText, Mode=OneWay}" />
@@ -435,31 +429,13 @@
                     Tag="Checkbox">
                     <controls:DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="models:Model_ReceivingLoad">
-                            <Grid ColumnSpacing="{StaticResource SpacingHairline}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!--  A pending batch change is marked here, so it is never mistaken for a tick.  -->
-                                <FontIcon
-                                    Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    AutomationProperties.Name="This skid has a pending batch change"
-                                    FontSize="{StaticResource FontSizeCaption}"
-                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                    Glyph="&#xE73E;"
-                                    Visibility="{x:Bind HasPendingBatchChange, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-
-                                <CheckBox
-                                    Grid.Column="1"
-                                    MinWidth="0"
-                                    Margin="0"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    AutomationProperties.Name="{x:Bind LoadDisplayText, Mode=OneWay}"
-                                    IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
-                            </Grid>
+                            <CheckBox
+                                MinWidth="0"
+                                Margin="0"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="{x:Bind LoadDisplayText, Mode=OneWay}"
+                                IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
                         </DataTemplate>
                     </controls:DataGridTemplateColumn.CellTemplate>
                 </controls:DataGridTemplateColumn>

@@ -1,0 +1,54 @@
+// xUnit example. Adapt to the installed runner. Include Diagnostics.cs and SupportExport.cs types.
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Xunit;
+
+public sealed class DiagnosticTests
+{
+    private sealed class Sink : ISafeFailureSink
+    {
+        public int Count;
+        public void WriteOnce(Guid id, Guid op, FailureClass kind) => Interlocked.Increment(ref Count);
+    }
+    [Fact]
+    public void ConcurrentHandlersShareOneIncident()
+    {
+        var scope = new FailureScope();
+        var trail = new SupportTrail();
+        var sink = new Sink();
+        var all = new Incident[32];
+        Parallel.For(0, all.Length, i => all[i] = scope.Capture(FailureClass.Timeout, trail, sink));
+        Assert.Single(all.Select(x => x.Id).Distinct());
+        Assert.Equal(1, sink.Count);
+    }
+    [Fact]
+    public void SnapshotIsBoundedDetachedAndClearedOnSignOut()
+    {
+        var trail = new SupportTrail();
+        for (int i=0; i<50; ++i)
+            trail.Record(SupportRoute.Queue, SupportAction.Refresh, SupportSource.Live, i, 99);
+        var snapshot=trail.Snapshot();
+        trail.Reset();
+        Assert.Empty(trail.Snapshot());
+        Assert.Equal(30, snapshot.Length);
+        Assert.Equal(20, snapshot[0].ElapsedMs);
+        Assert.All(snapshot, x => Assert.Null(x.CacheMinutes));
+    }
+
+    [Fact]
+    public void ExportContainsOnlyApprovedFields()
+    {
+        var trail = new SupportTrail();
+        trail.Record(SupportRoute.Receipt, SupportAction.Print, SupportSource.Live, 22);
+        var incident = new FailureScope().Capture(FailureClass.Unexpected, trail, new Sink());
+        string preview = SupportExport.Preview(incident, incident.Recent.Single(), 125);
+        using var doc = System.Text.Json.JsonDocument.Parse(preview);
+        var fields = doc.RootElement.EnumerateObject().Select(x => x.Name).OrderBy(x => x).ToArray();
+        Assert.Equal(new[] { "cacheMinutes", "elapsedMs", "incidentId", "route",
+            "scalePercent", "schema", "source" }, fields);
+        Assert.Equal(incident.Id, doc.RootElement.GetProperty("incidentId").GetGuid());
+        Assert.DoesNotContain("Print", preview);
+    }
+}

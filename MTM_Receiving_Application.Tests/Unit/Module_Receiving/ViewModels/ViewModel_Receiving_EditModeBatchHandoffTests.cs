@@ -83,7 +83,7 @@ public sealed class ViewModel_Receiving_EditModeBatchHandoffTests
     }
 
     [Fact]
-    public async Task SaveAsync_ShouldReportTheShortfallAndKeepUnpersistedRowsMarked_WhenStorageAcceptsFewerRows()
+    public async Task SaveAsync_ShouldReportTheShortfall_WhenStorageAcceptsFewerRows()
     {
         var handoff = new Service_ReprintBatchHandoff();
         var mysql = new Mock<IService_MySQL_Receiving>();
@@ -97,7 +97,7 @@ public sealed class ViewModel_Receiving_EditModeBatchHandoffTests
         var loads = ThreeSkids();
         foreach (var load in loads)
         {
-            load.HasPendingBatchChange = true;
+            load.WeightQuantity += 1m;
         }
 
         var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
@@ -114,10 +114,6 @@ public sealed class ViewModel_Receiving_EditModeBatchHandoffTests
         batch!.AffectedLoadIds.Should().HaveCount(2);
         viewModel.StatusMessage.Should().Contain("1 row did not save");
         viewModel.StatusMessage.Should().Contain(batch.BatchId);
-
-        loads[0].HasPendingBatchChange.Should().BeFalse();
-        loads[1].HasPendingBatchChange.Should().BeFalse();
-        loads[2].HasPendingBatchChange.Should().BeTrue();
     }
 
     [Fact]
@@ -188,51 +184,6 @@ public sealed class ViewModel_Receiving_EditModeBatchHandoffTests
         var batchId = handoff.Current!.BatchId;
         messages.Should().NotBeEmpty();
         messages.Should().OnlyContain(message => message.Contains(batchId, StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public async Task SaveAsync_ShouldPublishTheOldPartAsSource_WhenTheBatchChangedThePart()
-    {
-        var handoff = new Service_ReprintBatchHandoff();
-        var loads = ThreeSkids();
-        var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
-            loads,
-            reprintHandoff: handoff,
-            inforVisual: TestSupport_BatchEditViewModelFactory.CreateInforVisual(
-                exactPartMatch: true,
-                fuzzyMatch: true,
-                locationExists: true,
-                lookupFails: false,
-                pendingPartLookup: null
-            ),
-            qualityHoldWarning: TestSupport_BatchEditViewModelFactory.CreateQualityHold(false),
-            receivingSettings: TestSupport_BatchEditViewModelFactory.CreateSettings()
-        );
-
-        foreach (var load in loads)
-        {
-            load.IsSelected = true;
-        }
-
-        viewModel.BatchEditDialogRequested += async (_, batchEdit) =>
-        {
-            var part = batchEdit.Fields.Single(field =>
-                field.FieldKey == Enum_ReceivingBatchFieldKey.PartId
-            );
-            part.IsOverridden = true;
-            part.NewValueText = "MMC000767";
-
-            var result = await batchEdit.ApplyAsync();
-            viewModel.CompleteBatchEdit(result.HasChanges);
-        };
-
-        await viewModel.BatchEditCommand.ExecuteAsync(null);
-        await viewModel.SaveCommand.ExecuteAsync(null);
-
-        var batch = handoff.Current;
-        batch.Should().NotBeNull();
-        batch!.SourcePartId.Should().Be("MMC000659");
-        batch.TargetPartId.Should().Be("MMC000767");
     }
 
     [Fact]

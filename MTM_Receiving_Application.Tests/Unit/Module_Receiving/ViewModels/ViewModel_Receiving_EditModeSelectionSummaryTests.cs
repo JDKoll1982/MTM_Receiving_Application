@@ -96,22 +96,6 @@ public sealed class ViewModel_Receiving_EditModeSelectionSummaryTests
     }
 
     [Fact]
-    public async Task HasPendingBatchChange_ShouldStayIndependentOfIsSelected_WhenBothAreSet()
-    {
-        var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
-            TestSupport_EditModeViewModelFactory.FortyLoads()
-        );
-        Model_ReceivingLoad pendingRow = viewModel.Loads[0];
-        Model_ReceivingLoad tickedRow = viewModel.Loads[1];
-
-        pendingRow.HasPendingBatchChange = true;
-        tickedRow.IsSelected = true;
-
-        pendingRow.IsSelected.Should().BeFalse("a pending change is not a selection");
-        tickedRow.HasPendingBatchChange.Should().BeFalse("a selection is not a change");
-    }
-
-    [Fact]
     public async Task ClearSelection_ShouldDropEveryTick_WhenInvoked()
     {
         var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(

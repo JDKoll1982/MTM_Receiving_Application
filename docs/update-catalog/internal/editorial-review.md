@@ -19,6 +19,10 @@ Date: 2026-12-22. Scope: supplied update-catalog archive, not a new Git audit or
 
 All 28 feature IDs, category membership, original cited evidence, audit endpoints, history inventory, commit ledger, exclusions, installation manifest, sample mockup and original verification claims. The original QA report is retained as `qa-report-original.md`; it is not the current QA report. Feature titles in the evidence index now match the edited source. The original installation README is kept for provenance.
 
+## Follow-up — Batch Edit removal (2026-12-22)
+
+Batch Edit was removed from Receiving Edit Mode after the pinned tip. `NEW-005` was retitled and rewritten to describe the remaining selection summary, reconciliation, batch report and Reprint handoff; its Batch Edit capture was withdrawn (`images/illustration-receiving-batch.png` removed). The catalog now has 25 pages, 13 visuals, 32 bookmarks and 25 page renders. History, ledger, audit endpoints and the 28 feature IDs are unchanged.
+
 ## Limits
 
 Review of the exported artifacts cannot establish that every source claim is correct or that the proposed release is deployed. Original source and test verification is attributed to the implementing agent. No app code, production database or deployment was changed, and no runtime screenshots were captured. Final publication still requires approval and release verification.

@@ -12,6 +12,10 @@ Range: 279 commits
 - **Material Availability block-document builders** — commit `f3339e2a` retired unused block-document builders. They had no reachable production path; Stock & Supply prints its reports through its browser document flow.
 - **Print Labels page card hub and Other Labels card list** — commit `b9feb146` added a card hub; commits `2e1750b0` and `a5dca605` rebuilt it as collapsible panels. `NEW-002` describes the final Print Labels page only.
 
+## Working-tree change after the pinned tip
+
+- **Batch Edit window** — added inside the audited range (the `NEW-005` commits) and removed from Receiving Edit Mode in the working tree on 2026-12-22. Because it was not present in baseline 6.0.0, the net change is not published as a New or Removed feature; `NEW-005` now describes the remaining selection summary, reconciliation, batch report and Reprint handoff.
+
 ## Internal, duplicate, reverted and non-user-facing dispositions
 
 - Conventions, analyzer cleanup, type ramp/spacing/colour token refactors, test additions, docs and skills are recorded as `internal-only` in `commit-ledger.jsonl` (135 commits).

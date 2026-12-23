@@ -1,0 +1,68 @@
+// Integration fragments for a modern toolkit-based C# repository.
+// Split into the locally required files. Result<T>, IFeedbackTransport,
+// IErrorService, IFeedbackSession and their methods are host adaptation points.
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+public sealed record FeedbackEnvelope(
+    Guid RequestId, string Kind, string Title, string Detail, string? Impact,
+    string Category, string PageKey, string BuildTag);
+
+public sealed record Receipt(ulong Id);
+public sealed partial class FeedbackViewModel : ObservableObject
+{
+    private readonly IFeedbackSession session;
+    private readonly IFeedbackTransport transport;
+    private readonly IErrorService errors;
+    public FeedbackViewModel(IFeedbackSession session, IFeedbackTransport transport, IErrorService errors)
+        => (this.session, this.transport, this.errors) = (session, transport, errors);
+
+    [ObservableProperty] private string title = "";
+    [ObservableProperty] private string detail = "";
+    [ObservableProperty] private string confirmation = "";
+
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task SubmitAsync(CancellationToken cancellationToken)
+    {
+        // Review service validates the entire form and creates or reopens
+        // one immutable envelope in a protected outbox before transmission.
+        var request = await session.ReviewAndStageAsync(Title, Detail, cancellationToken);
+        if (request is null) return;
+        Result<Receipt> result = await transport.SubmitAsync(request, cancellationToken);
+        if (result.IsSuccess && result.Data is { Id: > 0 } saved)
+        {
+            await session.MarkDeliveredAsync(request.RequestId, saved.Id, cancellationToken);
+            Confirmation = $"Feedback FB-{saved.Id} was submitted.";
+            return;
+        }
+        if (session.IsRetryable(result))
+        {
+            Confirmation = "Saved on this computer. We’ll retry when connected.";
+            return;
+        }
+        await session.HoldForReviewAsync(request.RequestId, cancellationToken);
+        await errors.ShowAsync(result.ErrorMessage);
+    }
+}
+
+// Trusted backend only. Resolve actor and application from authenticated
+// server context. Map via the repository SP helper, which adds p_ once.
+// Use DBNull for absent impact. Register Id (UInt64), Status (Int32) and
+// ErrorMsg (VarChar 255) as OUTPUT using the helper's own convention.
+internal static class FeedbackParameters
+{
+    public static Dictionary<string, object> Build(
+        FeedbackEnvelope item, string verifiedApp, string verifiedActor) => new()
+    {
+        ["App"] = verifiedApp, ["Actor"] = verifiedActor,
+        ["RequestId"] = item.RequestId.ToString("D"), ["Kind"] = item.Kind,
+        ["Title"] = item.Title.Trim(), ["Detail"] = item.Detail.Trim(),
+        ["Impact"] = (object?)item.Impact ?? DBNull.Value,
+        ["Category"] = item.Category, ["PageKey"] = item.PageKey,
+        ["BuildTag"] = item.BuildTag
+    };
+}

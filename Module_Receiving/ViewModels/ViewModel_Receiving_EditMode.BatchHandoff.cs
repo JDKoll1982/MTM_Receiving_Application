@@ -11,16 +11,13 @@ namespace MTM_Receiving_Application.Module_Receiving.ViewModels;
 /// The save seam: once storage has accepted the rows, the batch is published for Reprint Labels.
 /// </summary>
 /// <remarks>
-/// A failed save publishes nothing. A short save publishes what storage accepted, reports how many
-/// rows did not save, and leaves those rows marked. Saving never prints: the handoff only opens
-/// Reprint, and physical output still needs the operator's click and confirmation.
+/// A failed save publishes nothing. A short save publishes what storage accepted and reports how
+/// many rows did not save. Saving never prints: the handoff only opens Reprint, and physical output
+/// still needs the operator's click and confirmation.
 /// </remarks>
 public partial class ViewModel_Receiving_EditMode
 {
     private string? _pendingBatchId;
-    private string _pendingSourcePartId = string.Empty;
-    private string _pendingTargetPartId = string.Empty;
-    private IReadOnlyList<Model_ReceivingLoad> _pendingBatchRows = (Model_ReceivingLoad[])[];
 
     /// <summary>The rows the last save actually wrote, so the handoff names those and no others.</summary>
     private IReadOnlyList<Model_ReceivingLoad> _lastSavedRows = (Model_ReceivingLoad[])[];
@@ -57,37 +54,6 @@ public partial class ViewModel_Receiving_EditMode
     private void DiscardPendingBatch()
     {
         _pendingBatchId = null;
-        _pendingBatchRows = (Model_ReceivingLoad[])[];
-        _pendingSourcePartId = string.Empty;
-        _pendingTargetPartId = string.Empty;
-    }
-
-    private void RememberBatch(Model_ReceivingBatchEditResult result)
-    {
-        _pendingBatchId = result.BatchId;
-        _pendingBatchRows = result.AppliedRows;
-        _pendingSourcePartId = ReadSourcePart(result);
-        _pendingTargetPartId = result.TargetPartId ?? _pendingSourcePartId;
-    }
-
-    /// <summary>
-    /// The part the skids carried before the batch. Applied rows already carry the new part, so the
-    /// before value is read from the recorded changes and falls back to the rows only when the part
-    /// was not part of the batch.
-    /// </summary>
-    private static string ReadSourcePart(Model_ReceivingBatchEditResult result)
-    {
-        var beforePart = result
-            .BeforeAndAfter.SelectMany(row => row.Changes)
-            .Where(change => change.FieldKey == Enum_ReceivingBatchFieldKey.PartId)
-            .Select(change => change.BeforeText.Trim())
-            .Where(text => text.Length > 0)
-            .GroupBy(text => text, StringComparer.OrdinalIgnoreCase)
-            .OrderByDescending(group => group.Count())
-            .Select(group => group.Key)
-            .FirstOrDefault();
-
-        return beforePart ?? DominantPart(result.AppliedRows);
     }
 
     /// <summary>The part most of these skids carry, which is the part the batch is about.</summary>
@@ -109,7 +75,7 @@ public partial class ViewModel_Receiving_EditMode
             return;
         }
 
-        var rows = _pendingBatchRows.Count > 0 ? _pendingBatchRows : _lastSavedRows;
+        var rows = _lastSavedRows;
         var batchId = _pendingBatchId ?? Helper_ReceivingBatchId.Next(DateTime.Now);
         var shortCount = Math.Max(0, requestedRowCount - persistedRowCount);
 
@@ -117,16 +83,7 @@ public partial class ViewModel_Receiving_EditMode
             ? rows.ToList()
             : rows.Take(Math.Max(0, persistedRowCount)).ToList();
 
-        if (_pendingSourcePartId.Length == 0)
-        {
-            _pendingSourcePartId = DominantPart(persistedRows);
-            _pendingTargetPartId = _pendingSourcePartId;
-        }
-
-        foreach (var row in persistedRows)
-        {
-            row.HasPendingBatchChange = false;
-        }
+        var part = DominantPart(persistedRows);
 
         if (shortCount > 0)
         {
@@ -145,8 +102,8 @@ public partial class ViewModel_Receiving_EditMode
         {
             BatchId = batchId,
             SourceModule = "Module_Receiving",
-            SourcePartId = _pendingSourcePartId,
-            TargetPartId = _pendingTargetPartId,
+            SourcePartId = part,
+            TargetPartId = part,
             AffectedHistoryIds = [],
             AffectedLoadIds = persistedRows
                 .Select(row => row.LoadID.ToString())
@@ -174,8 +131,5 @@ public partial class ViewModel_Receiving_EditMode
         );
 
         _pendingBatchId = null;
-        _pendingBatchRows = (Model_ReceivingLoad[])[];
-        _pendingSourcePartId = string.Empty;
-        _pendingTargetPartId = string.Empty;
     }
 }

@@ -25,6 +25,13 @@
 
 # Change Log
 
+## 2026-12-22 - Batch Edit is removed from Edit Mode
+
+- **Edit Mode no longer offers the Batch Edit window.** The selection bar keeps its summary, reconciliation strip, Print Report, Reprint Labels, Remove and Clear actions, but there is no longer a button that opens a multi-row edit dialog.
+- **The Batch Edit dialog, view model, field and finding models, acknowledgement helper, and their tests were removed.** Pending-batch-change marking was also removed from the Edit Mode grid and `Model_ReceivingLoad`; ordinary inline edits and Save and Finish still write changed rows as before.
+- Files: `Views/View_Receiving_EditMode.xaml`, `Views/View_Receiving_EditMode.xaml.cs`, `ViewModels/ViewModel_Receiving_EditMode*.cs`, `ViewModels/ViewModel_Receiving_BatchEdit.cs`, `Dialogs/Dialog_Receiving_BatchEdit.*`, `Models/Model_ReceivingBatch*.cs`, `Helpers/Helper_ReceivingBatchAcknowledgement.cs`, `Settings/ReceivingSettingsKeys.cs`, `Settings/ReceivingSettingsDefaults.cs`.
+- **Batch Edit documentation and the feature spec were removed, and the version 7.0.0 update catalog was updated.** `NEW-005` now describes selection, reconciliation, batch report and Reprint handoff only; see `docs/features/receiving/batch-skid-editing-and-label-reprints.md` and `docs/update-catalog/`.
+
 ## 2026-12-22 - Load cards tab through every tile and pages share one outer margin
 
 - **Weight/Quantity, Package Type and Heat/Lot load cards use a non-virtualized `UniformGrid` panel, so Tab visits every load card in order again.** Restoring `ItemsControl` keeps every input in the tab order while the tiles still stretch to fill the card width.

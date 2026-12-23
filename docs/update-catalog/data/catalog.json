@@ -259,31 +259,23 @@
       "category": "New",
       "subtype": "workflow",
       "module": "Receiving / Reprint",
-      "title": "Edit multiple receiving loads and find saved batches",
-      "summary": "Review batch corrections before saving and use the printed record to trace changes.",
+      "title": "Select multiple receiving loads and find saved batches",
+      "summary": "Review a selection against the paperwork and use the printed record to trace saved batches.",
       "audience": [
         "Receiving leads",
         "Supervisors"
       ],
       "priority": "high",
-      "before": "Edit Mode changed selected rows individually; Reprint offered fewer history filters.",
-      "after": "Select several loads in Receiving Edit Mode. Review their reconciliation details, then change one field across the selected rows. Saving prints a record of the changes. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.",
-      "benefit": "Review batch corrections before saving and use the printed record to trace changes.",
+      "before": "Edit Mode changed selected rows individually and had no running total for a selection; Reprint offered fewer history filters.",
+      "after": "Select several loads in Receiving Edit Mode to see the combined weight and check it against the expected total. Edit rows individually in the grid and save the batch once. Saving publishes a printable batch report. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.",
+      "benefit": "Check batch totals before saving and use the printed record to trace saved batches.",
       "where": "Receiving > Edit Mode; Reprint.",
       "action_required": false,
-      "action": "Review the selected loads and proposed changes before saving.",
+      "action": "Review the selected loads and reconciliation total before saving.",
       "steps": [],
       "limitations": [],
       "replacement": null,
-      "visuals": [
-        {
-          "file": "images/illustration-receiving-batch.png",
-          "kind": "capture",
-          "caption": "Selecting loads in Receiving Edit Mode, the Batch Edit dialog and its Apply action.",
-          "alt_text": "Cropped Receiving Edit Mode selection bar above the Batch Edit dialog and its Apply to selected loads bar.",
-          "redacted": false
-        }
-      ],
+      "visuals": [],
       "evidence": {
         "commits": [
           "0fd5ab31",
@@ -302,11 +294,13 @@
           "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs"
         ],
         "tests": [
-          "ViewModel_Receiving_EditModeBatchTests",
-          "ViewModel_Reprint"
+          "ViewModel_Receiving_EditModeSelectionSummaryTests",
+          "ViewModel_Receiving_EditModeReconciliationTests",
+          "ViewModel_Receiving_EditModeBatchHandoffTests",
+          "ViewModel_Receiving_BatchReportPrintTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from code, tests and module change logs."
+        "verification": "Verified from code, tests and module change logs; Batch Edit was removed from Edit Mode on 2026-12-22 while selection, reconciliation, batch report and Reprint batch handoff remain."
       },
       "include_in_publication": true
     },

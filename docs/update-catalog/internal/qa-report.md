@@ -5,12 +5,13 @@ Deliverables: `MTM_Receiving_Update_Catalog.pdf`, `MTM_Receiving_Update_Catalog.
 
 ## Results
 
-- 26 Letter portrait pages; 26 individual PNGs at 1224 × 1584 (144 dpi) plus contact sheet; 32 outline bookmarks.
+- 25 Letter portrait pages; 25 individual PNGs at 1224 × 1584 (144 dpi) plus contact sheet; 32 outline bookmarks.
 - 28 unique published draft feature IDs: 11 New, 15 Updated, 2 Removed.
-- 14 cropped, annotated application captures from the running 6.0.0 and 7.0.0 applications, including before/after comparisons, each with caption identifying it as an actual application capture and Markdown alternative text.
+- 13 cropped, annotated application captures from the running 6.0.0 and 7.0.0 applications, including before/after comparisons, each with caption identifying it as an actual application capture and Markdown alternative text.
 - Overview destinations link to the two action-required entries and the three category starts.
 - Each feature, its Before/Now/Benefit or Impact/Find it text, applicable action, and capture caption are on the same page.
-- All 26 rendered pages visually reviewed; no unintended clipping, overflow or orphaned features/captures.
+- NEW-005 was updated on 2026-12-22 to remove the Batch Edit window, which was removed from Receiving Edit Mode; its Batch Edit capture was withdrawn and its evidence index matches the revised entry.
+- All 25 rendered pages visually reviewed; no unintended clipping, overflow or orphaned features/captures.
 - PDF text bounds and embedded capture bounds checked; selectable text and fonts included.
 - Standalone archive validator passed: 279 unique history SHAs, ledger matches exactly, no needs-review dispositions, pinned metadata consistent and cited prefixes resolve uniquely.
 - Three synthetic history helper tests passed.

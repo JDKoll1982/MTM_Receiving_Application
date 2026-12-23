@@ -1,0 +1,26 @@
+<!-- Merge these items into the existing NavigationView. Adapt Tag to the host router.
+     In a shared shell put the five routes under the existing feedback parent.
+     Use normal role-based filtering for the reviewer item. -->
+<NavigationView xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    PaneDisplayMode="Auto" OpenPaneLength="254" CompactPaneLength="52"
+    ExpandedModeThresholdWidth="1131" CompactModeThresholdWidth="611"
+    IsSettingsVisible="False" IsBackButtonVisible="Collapsed" PaneTitle="Feedback Center"
+    SelectedItem="{Binding SelectedFeedbackItem, Mode=TwoWay}">
+  <NavigationView.MenuItems>
+    <NavigationViewItemHeader Content="New feedback"/>
+    <NavigationViewItem Content="Report a problem" Tag="Feedback.Report">
+      <NavigationViewItem.Icon>
+        <PathIcon Data="M7 9H17V15A5 5 0 0 1 7 15Z M9 9V7A3 3 0 0 1 15 7V9"/>
+      </NavigationViewItem.Icon>
+    </NavigationViewItem>
+    <NavigationViewItem Content="Suggest an improvement" Tag="Feedback.Suggest" Icon="Add"/>
+    <NavigationViewItemHeader Content="Activity"/>
+    <NavigationViewItem Content="My submissions" Tag="Feedback.Mine" Icon="Document"/>
+    <NavigationViewItem Content="Community" Tag="Feedback.Board" Icon="People"/>
+    <NavigationViewItemHeader Content="Management" Visibility="{Binding ReviewVisibility}"/>
+    <NavigationViewItem Content="Administration" Tag="Feedback.Review" Icon="Manage"
+        Visibility="{Binding ReviewVisibility}"/>
+  </NavigationView.MenuItems>
+  <Frame x:Name="FeedbackFrame"/>
+</NavigationView>

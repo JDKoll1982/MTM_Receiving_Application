@@ -6,12 +6,12 @@ This is the completed catalog's editable documentation directory, not the tempor
 
 ## Read or review
 
-- [Update catalog PDF](MTM_Receiving_Update_Catalog.pdf) — 26 US Letter pages, selectable text, linked overview and 32 bookmarks.
-- [Markdown companion](MTM_Receiving_Update_Catalog.md) — equivalent text and 14 cropped, annotated application captures with descriptive alternative text.
-- [Page contact sheet](renders/contact-sheet.png) and individual `renders/page-001.png` through `page-026.png` — visual review at 144 dpi.
+- [Update catalog PDF](MTM_Receiving_Update_Catalog.pdf) — 25 US Letter pages, selectable text, linked overview and 32 bookmarks.
+- [Markdown companion](MTM_Receiving_Update_Catalog.md) — equivalent text and 13 cropped, annotated application captures with descriptive alternative text.
+- [Page contact sheet](renders/contact-sheet.png) and individual `renders/page-001.png` through `renders/page-025.png` — visual review at 144 dpi.
 - [Editorial review](internal/editorial-review.md) and [current QA report](internal/qa-report.md) — internal only.
 
-The 28 draft entries comprise 11 New, 15 Updated and 2 Removed. Twenty-seven entries cite audited commits; NEW-008 (version-status indicator) was documented from the working tree by the original agent and requires release confirmation. The 14 visuals are cropped, annotated captures from the running 6.0.0 and 7.0.0 applications, including before/after comparisons where applicable. On-screen example data is shown as captured; rollout confirmation and additional Git audit are not claimed by this editorial review.
+The 28 draft entries comprise 11 New, 15 Updated and 2 Removed. Twenty-seven entries cite audited commits; NEW-008 (version-status indicator) was documented from the working tree by the original agent and requires release confirmation. NEW-005 was updated on 2026-12-22 to remove Batch Edit after it was removed from Receiving Edit Mode; its Batch Edit capture was withdrawn. The 13 visuals are cropped, annotated captures from the running 6.0.0 and 7.0.0 applications, including before/after comparisons where applicable. On-screen example data is shown as captured; rollout confirmation and additional Git audit are not claimed by this editorial review.
 
 ## Install the reviewed replacement
 
@@ -62,8 +62,8 @@ The original agent's build/test reports and Git audit were preserved for provena
 update-catalog/
   data/catalog.json
   scripts/                       # builder, optional diagram source, validation, history and mockup
-  images/                        # 14 cropped, annotated application captures
-  renders/                       # 17 pages + contact sheet
+  images/                        # 13 cropped, annotated application captures
+  renders/                       # 25 pages + contact sheet
   internal/                      # evidence, original records, current QA and review
   mockup/                        # original visual reference and font files/license
   references/

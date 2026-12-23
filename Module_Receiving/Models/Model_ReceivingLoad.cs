@@ -30,15 +30,6 @@ public partial class Model_ReceivingLoad : ObservableObject
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
 
-    /// <summary>
-    /// True when a batch apply has written a value onto this row and the change has not reached
-    /// storage yet. Memory only: it is what makes a pending change look different from a tick, and
-    /// it is cleared only on a row a save actually persisted.
-    /// </summary>
-    [ObservableProperty]
-    [JsonIgnore]
-    public partial bool HasPendingBatchChange { get; set; }
-
     [ObservableProperty]
     public partial string PartID { get; set; } = string.Empty;
 

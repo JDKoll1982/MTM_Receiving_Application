@@ -1,0 +1,21 @@
+-- TEST ONLY. Use the sandbox created from the rendered script.
+USE mtm_feedback_test;
+SET @r=UUID();
+CALL winui3_ticket_Submit('WAITLIST',@r,'qa-a','Bug','Refresh','List stayed stale','Slow','Data','Queue','test',@a,@s,@e);
+SELECT 'new' AS test, @s=1 AND @a IS NOT NULL AS passed;
+CALL winui3_ticket_Submit('WAITLIST',@r,'qa-a','Bug','Refresh','List stayed stale','Slow','Data','Queue','test',@b,@s,@e);
+SELECT 'retry' AS test,@a=@b AND @s=1 AND (SELECT COUNT(*) FROM winui3_history WHERE ticket=@a)=1 AS passed;
+CALL winui3_ticket_Submit('WAITLIST',@r,'qa-b','Bug','Refresh','List stayed stale','Slow','Data','Queue','test',@b,@s,@e);
+SELECT 'conflict' AS test,@s=-3 AND @b IS NULL AS passed;
+CALL winui3_ticket_Submit('WIP',@r,'qa-a','Suggestion','Filters','Remember filters',NULL,'Search','Remove','test',@b,@s,@e);
+SELECT 'app scope' AS test,@b<>@a AND @s=1 AS passed;
+CALL winui3_ticket_Submit('RECEIVING',@r,'qa-a','Bug','Save','Cannot save',NULL,'Data','Receipt','test',@c,@s,@e);
+SELECT 'validation' AS test,@s=-2 AND @c IS NULL AS passed;
+CALL winui3_ticket_Submit('RECEIVING',@r,'qa-a','Bug','Save','Cannot save','Blocked','Data','Receipt','test',@c,@s,@e);
+SELECT 'receiving' AS test,@c IS NOT NULL AND @s=1 AS passed;
+CALL winui3_ticket_Review('WAITLIST',@a,1,'qa-admin','Under Review','Checking refresh.',@s,@e);
+SELECT 'review' AS test,@s=1 AS passed;
+CALL winui3_ticket_Review('WAITLIST',@a,1,'qa-admin','Closed','Stale update.',@s,@e);
+SELECT 'concurrency' AS test,@s=-4 AS passed;
+CALL winui3_ticket_ListMine('WAITLIST','qa-a',@s,@e);
+SELECT 'private' AS test,@s=1 AND NOT EXISTS(SELECT 1 FROM winui3_board WHERE id=@a) AS passed;

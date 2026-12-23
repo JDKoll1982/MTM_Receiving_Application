@@ -17,10 +17,6 @@ public sealed class Model_ReceivingBatchSelectionSummary
 
     public IReadOnlyList<string> DistinctLocations { get; init; } = (string[])[];
 
-    /// <summary>How many distinct values the selection holds for each field, blank included.</summary>
-    public IReadOnlyDictionary<Enum_ReceivingBatchFieldKey, int> DistinctValueCounts { get; init; } =
-        new Dictionary<Enum_ReceivingBatchFieldKey, int>();
-
     public bool IsEmpty => Count == 0;
 
     public static Model_ReceivingBatchSelectionSummary Empty { get; } = new();

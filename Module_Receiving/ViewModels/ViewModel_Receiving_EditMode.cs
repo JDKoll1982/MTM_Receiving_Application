@@ -41,9 +41,6 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private readonly IService_UserPrivileges _userPrivileges;
     private readonly IService_ViewModelRegistry _viewModelRegistry;
     private readonly IService_ReprintBatchHandoff _reprintBatchHandoff;
-    private readonly IService_InforVisual _inforVisual;
-    private readonly IService_QualityHoldWarning _qualityHoldWarning;
-    private readonly IService_Notification _notificationService;
     private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
     private readonly IService_SharedPrintPdf _printPdf;
     private readonly IService_SearchTokenService? _searchTokenService;
@@ -383,8 +380,6 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         IService_UserPrivileges userPrivileges,
         IService_ViewModelRegistry viewModelRegistry,
         IService_ReprintBatchHandoff reprintBatchHandoff,
-        IService_InforVisual inforVisual,
-        IService_QualityHoldWarning qualityHoldWarning,
         IService_SharedPrintPreviewLauncher printPreviewLauncher,
         IService_SharedPrintPdf printPdf,
         IService_SearchTokenService? searchTokenService = null
@@ -403,9 +398,6 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         _userPrivileges = userPrivileges;
         _viewModelRegistry = viewModelRegistry;
         _reprintBatchHandoff = reprintBatchHandoff;
-        _inforVisual = inforVisual;
-        _qualityHoldWarning = qualityHoldWarning;
-        _notificationService = notificationService;
         _printPreviewLauncher = printPreviewLauncher;
         _printPdf = printPdf;
         _searchTokenService = searchTokenService;
@@ -654,9 +646,6 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             );
             SelectAllMatchingText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.BatchEdit.UiTextKeys.SelectAllMatching
-            );
-            BatchEditButtonText = await _receivingSettings.GetStringAsync(
-                ReceivingSettingsKeys.BatchEdit.UiTextKeys.Button
             );
             PrintReportButtonText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.BatchEdit.UiTextKeys.PrintReport
@@ -1199,7 +1188,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             return;
         }
 
-        // A batch apply rewrites a row's part or location in memory, so the bar's distinct values
+        // An inline edit rewrites a row's part or location in memory, so the bar's distinct values
         // have to follow the row rather than wait for the next tick.
         if (
             e.PropertyName
@@ -2180,8 +2169,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             StatusMessage = "Saving data...";
 
             // Only the rows whose persisted fields moved are sent: an untouched row must not be
-            // rewritten just because it happens to be on screen. A batch apply that has not been
-            // saved yet counts as changed even before its fields are compared.
+            // rewritten just because it happens to be on screen.
             var changedLoads = GetChangedLoads();
             var saveScopeRows =
                 CurrentDataSource == Enum_DataSourceType.Memory
@@ -2351,15 +2339,14 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
         );
 
     /// <summary>
-    /// The rows storage must write: their persisted fields differ from what was loaded, a batch
-    /// apply has marked them, or they are new to the grid and therefore have no snapshot.
+    /// The rows storage must write: their persisted fields differ from what was loaded, or they are
+    /// new to the grid and therefore have no snapshot.
     /// </summary>
     private List<Model_ReceivingLoad> GetChangedLoads()
     {
         return _filteredLoads
             .Where(load =>
-                load.HasPendingBatchChange
-                || !_persistedRowSnapshots.TryGetValue(load.LoadID, out var snapshot)
+                !_persistedRowSnapshots.TryGetValue(load.LoadID, out var snapshot)
                 || !string.Equals(snapshot, BuildRowSnapshot(load), StringComparison.Ordinal)
             )
             .ToList();

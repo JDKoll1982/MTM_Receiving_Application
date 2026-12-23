@@ -31,16 +31,6 @@ public static class Helper_ReceivingBatchSelection
             return Model_ReceivingBatchSelectionSummary.Empty;
         }
 
-        var counts = new Dictionary<Enum_ReceivingBatchFieldKey, int>();
-
-        foreach (var key in Enum.GetValues<Enum_ReceivingBatchFieldKey>())
-        {
-            counts[key] = selected
-                .Select(load => Model_ReceivingBatchEditField.ReadValue(load, key))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Count();
-        }
-
         return new Model_ReceivingBatchSelectionSummary
         {
             Count = selected.Count,
@@ -55,7 +45,6 @@ public static class Helper_ReceivingBatchSelection
                 .Where(location => location.Length > 0)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList(),
-            DistinctValueCounts = counts,
         };
     }
 }

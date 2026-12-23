@@ -183,7 +183,6 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
 
             viewModel.ShellActions.Next.Command.Should().BeSameAs(editMode.SaveCommand);
             viewModel.ShellActions.Next.Command.Should().NotBeSameAs(editMode.RemoveRowCommand);
-            viewModel.ShellActions.Next.Command.Should().NotBeSameAs(editMode.BatchEditCommand);
         }
     }
 
@@ -280,8 +279,6 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             new Mock<IService_UserPrivileges>().Object,
             new Mock<IService_ViewModelRegistry>().Object,
             new Mock<IService_ReprintBatchHandoff>().Object,
-            new Mock<IService_InforVisual>().Object,
-            new Mock<IService_QualityHoldWarning>().Object,
             new Mock<IService_SharedPrintPreviewLauncher>().Object,
             new Mock<IService_SharedPrintPdf>().Object
         );

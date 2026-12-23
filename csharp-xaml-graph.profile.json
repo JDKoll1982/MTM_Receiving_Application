@@ -170,11 +170,6 @@
       },
       {
         "rule": "mvvm.thin-codebehind",
-        "file": "Module_Receiving/Dialogs/Dialog_Receiving_BatchEdit.xaml.cs",
-        "reason": "View mechanics: the dialog is constructed; the view model owns the workflow."
-      },
-      {
-        "rule": "mvvm.thin-codebehind",
         "file": "Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs",
         "reason": "View mechanics: BuildGroupedColumnOptions builds the chooser options; the view model owns the workflow."
       },

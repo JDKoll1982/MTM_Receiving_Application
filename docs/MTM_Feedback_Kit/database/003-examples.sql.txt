@@ -1,0 +1,80 @@
+-- Additional patterns. Review and version as a separate migration on the feedback database.
+-- Do not install from individual application repositories.
+CREATE TABLE winui3_follow (
+ ticket BIGINT UNSIGNED NOT NULL,
+ actor VARCHAR(96) COLLATE utf8mb4_bin NOT NULL,
+ last_seen_revision INT UNSIGNED NOT NULL DEFAULT 0,
+ PRIMARY KEY(ticket,actor), KEY unread(actor,ticket),
+ FOREIGN KEY(ticket) REFERENCES winui3_ticket(id)
+) ENGINE=InnoDB;
+
+DELIMITER $$
+CREATE PROCEDURE winui3_board_List(IN p_App VARCHAR(24),IN p_Before BIGINT UNSIGNED,
+ OUT p_Status INT,OUT p_ErrorMsg VARCHAR(255))
+SQL SECURITY DEFINER
+BEGIN
+ DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN SET p_Status=-1,p_ErrorMsg='Cannot load community.'; END;
+ SELECT winui3_reference(id) AS reference,id,kind,state,public_title,public_summary,supporters
+ FROM winui3_board WHERE app=p_App AND (p_Before IS NULL OR id<p_Before)
+ ORDER BY id DESC LIMIT 50;
+ SET p_Status=IF(FOUND_ROWS()>0,1,0),p_ErrorMsg='';
+END$$
+CREATE PROCEDURE winui3_vote_Add(IN p_App VARCHAR(24),IN p_Id BIGINT UNSIGNED,
+ IN p_Actor VARCHAR(96), OUT p_Status INT, OUT p_ErrorMsg VARCHAR(255))
+SQL SECURITY DEFINER
+vote_body: BEGIN
+ DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN SET p_Status=-1,p_ErrorMsg='Cannot save vote.'; END;
+ SET p_Status=-2,p_ErrorMsg='Invalid vote.';
+ IF COALESCE(TRIM(p_Actor),'')='' THEN LEAVE vote_body; END IF;
+ INSERT INTO winui3_vote(ticket,actor,created_utc)
+ SELECT p.ticket,p_Actor,UTC_TIMESTAMP() FROM winui3_publication p JOIN winui3_ticket t ON t.id=p.ticket WHERE p.ticket=p_Id AND t.app=p_App AND p.approved_utc IS NOT NULL
+ ON DUPLICATE KEY UPDATE created_utc=winui3_vote.created_utc;
+ SET p_Status=ROW_COUNT(),p_ErrorMsg='';
+END$$
+DELIMITER ;
+-- The boundary must validate membership and publication. Zero changed rows
+-- can also indicate an unavailable report. Refresh before confirming support.
+
+-- Private evidence example. Input is deliberately typed, never an arbitrary log
+-- or JSON document. Service verifies consent, actor, route and retention policy.
+DELIMITER $$
+CREATE PROCEDURE winui3_diagnostic_Attach(
+ IN p_App VARCHAR(24), IN p_Id BIGINT UNSIGNED, IN p_Actor VARCHAR(96),
+ IN p_Incident CHAR(36), IN p_Source VARCHAR(16), IN p_ElapsedMs INT,
+ IN p_CacheMinutes INT, IN p_ScalePercent INT, IN p_ExpiresUtc DATETIME,
+ OUT p_Status INT,OUT p_ErrorMsg VARCHAR(255))
+SQL SECURITY DEFINER
+attach_body: BEGIN
+ DECLARE v_Page VARCHAR(100);
+ DECLARE v_Context LONGTEXT;
+ DECLARE EXIT HANDLER FOR SQLEXCEPTION
+ BEGIN ROLLBACK; SET p_Status=-1,p_ErrorMsg='Unable to attach diagnostic details.'; END;
+ SET p_Status=-2,p_ErrorMsg='Check the diagnostic fields.';
+ IF COALESCE(p_Incident,'') NOT REGEXP '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+ OR COALESCE(p_Source,'') NOT IN ('Unknown','Live','Cache','Mock','Unavailable')
+ OR COALESCE(p_ElapsedMs,-1) NOT BETWEEN 0 AND 3600000
+ OR COALESCE(p_ScalePercent,-1) NOT BETWEEN 50 AND 1000
+ OR p_ExpiresUtc IS NULL OR p_ExpiresUtc<=UTC_TIMESTAMP()
+ OR (p_CacheMinutes IS NOT NULL AND (p_CacheMinutes<0 OR p_Source<>'Cache'))
+ THEN LEAVE attach_body; END IF;
+ START TRANSACTION;
+ SELECT page_key INTO v_Page FROM winui3_ticket
+ WHERE id=p_Id AND app=p_App AND BINARY actor=BINARY p_Actor FOR UPDATE;
+ IF v_Page IS NULL THEN
+  ROLLBACK;
+  SET p_Status=-4,p_ErrorMsg='Report unavailable.';
+  LEAVE attach_body;
+ END IF;
+ SET v_Context=JSON_OBJECT('schema',1,'incidentId',p_Incident,'route',v_Page,
+ 'source',p_Source,'cacheMinutes',p_CacheMinutes,'elapsedMs',p_ElapsedMs,'scalePercent',p_ScalePercent);
+ IF EXISTS(SELECT 1 FROM winui3_diagnostic WHERE ticket=p_Id) THEN
+  IF EXISTS(SELECT 1 FROM winui3_diagnostic WHERE ticket=p_Id AND safe_context=CAST(v_Context AS JSON)) THEN
+   SET p_Status=0,p_ErrorMsg='';
+  ELSE SET p_Status=-3,p_ErrorMsg='A different snapshot already exists.'; END IF;
+ ELSE
+  INSERT INTO winui3_diagnostic(ticket,safe_context,expires_utc) VALUES(p_Id,v_Context,p_ExpiresUtc);
+  SET p_Status=1,p_ErrorMsg='';
+ END IF;
+ COMMIT;
+END$$
+DELIMITER ;
