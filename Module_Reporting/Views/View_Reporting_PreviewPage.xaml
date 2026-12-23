@@ -525,22 +525,11 @@
         <Grid Padding="24,16,24,24" RowSpacing="{StaticResource SpacingRoomy}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!--  Report banner: how many areas this report covers  -->
-                <InfoBar
-                    Grid.Row="0"
-                    Margin="0,0,0,8"
-                    CornerRadius="8"
-                    IsClosable="True"
-                    IsOpen="{x:Bind ViewModel.IsReportSummaryBannerOpen, Mode=OneWay}"
-                    Message="{x:Bind ViewModel.ReportSummaryBannerText, Mode=OneWay}"
-                    Severity="Success" />
-
                 <!--  Toolbar: what this report covers, and what can be done with it  -->
-                <Grid Grid.Row="1" ColumnSpacing="{StaticResource SpacingRoomy}">
+                <Grid Grid.Row="0" ColumnSpacing="{StaticResource SpacingRoomy}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -625,7 +614,7 @@
                 -->
                 <TabView
                     x:Name="PreviewModulesTabView"
-                    Grid.Row="2"
+                    Grid.Row="1"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
@@ -670,10 +659,11 @@
             x:Load="{x:Bind ViewModel.IsOptionsOpen, Mode=OneWay}"
             Background="{ThemeResource OverlayScrimSubtleBrush}">
             <Border
-                Width="680"
+                Margin="24"
+                MaxWidth="960"
                 MaxHeight="820"
                 Padding="24"
-                HorizontalAlignment="Center"
+                HorizontalAlignment="Stretch"
                 VerticalAlignment="Center"
                 Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
                 BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"

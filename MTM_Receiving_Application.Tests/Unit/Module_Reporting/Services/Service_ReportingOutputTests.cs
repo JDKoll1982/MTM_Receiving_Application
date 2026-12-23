@@ -132,6 +132,31 @@ public sealed class Service_ReportingOutputTests : IDisposable
         result.ErrorMessage.Should().Contain("no saved report file");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task PrintSavedFileAsync_ShouldFail_WhenThereIsNoFilePath(string filePath)
+    {
+        var service = CreateService();
+
+        var result = await service.PrintSavedFileAsync(filePath);
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("no saved report file");
+    }
+
+    [Fact]
+    public async Task PrintSavedFileAsync_ShouldFail_WhenTheSavedFileIsMissing()
+    {
+        var service = CreateService();
+        var missingPath = Path.Combine(_workingDirectory, "missing-report.pdf");
+
+        var result = await service.PrintSavedFileAsync(missingPath);
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorMessage.Should().Contain("no saved report file");
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_workingDirectory))

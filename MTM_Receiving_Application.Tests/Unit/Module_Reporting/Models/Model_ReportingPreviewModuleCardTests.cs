@@ -303,11 +303,12 @@ public sealed class Model_ReportingPreviewModuleCardTests
     }
 
     [Fact]
-    public void BuildRowByRowPreviewRows_GroupedAndSortedPreview_ReturnsEverySourceRowInSourceOrder()
+    public void BuildRowByRowPreviewRows_ShouldOrderByPartName_WhenPreviewIsGroupedAndSorted()
     {
         var card = CreateReceivingPreviewCard(
-            CreateReportRow("PART-A", "LOT-1", new DateTime(2026, 3, 20), 1m, "PO-1001"),
-            CreateReportRow("PART-A", "LOT-2", new DateTime(2026, 3, 20), 2m, "PO-1002")
+            CreateReportRow("PART-B", "LOT-1", new DateTime(2026, 3, 20), 3m, "PO-1001"),
+            CreateReportRow("PART-A", "LOT-2", new DateTime(2026, 3, 20), 2m, "PO-1002"),
+            CreateReportRow("PART-A", "LOT-3", new DateTime(2026, 3, 19), 1m, "PO-1003")
         );
         card.RowDisplayMode = Enum_ReportingPreviewRowDisplayMode.UniquePartNumbersEntireDateRange;
         card.SelectedSortOptionKey = nameof(Model_ReportRow.DisplayQuantity);
@@ -315,14 +316,14 @@ public sealed class Model_ReportingPreviewModuleCardTests
 
         var detailRows = card.BuildRowByRowPreviewRows();
 
-        detailRows.Should().HaveCount(2);
+        detailRows.Should().HaveCount(3);
         detailRows[0].Cells[0].Value.Should().Be("PART-A");
-        detailRows[0].Cells[1].Value.Should().Be("LOT-1");
+        detailRows[0].Cells[1].Value.Should().Be("LOT-2");
         detailRows[1].Cells[0].Value.Should().Be("PART-A");
-        detailRows[1].Cells[1].Value.Should().Be("LOT-2");
-        detailRows[0].StartsNewGroup.Should().BeFalse();
-        detailRows[1].StartsNewGroup.Should().BeTrue();
-        card.PreviewRows.Should().HaveCount(1);
+        detailRows[1].Cells[1].Value.Should().Be("LOT-3");
+        detailRows[2].Cells[0].Value.Should().Be("PART-B");
+        detailRows[2].Cells[1].Value.Should().Be("LOT-1");
+        card.PreviewRows.Should().HaveCount(2);
     }
 
     [Fact]
