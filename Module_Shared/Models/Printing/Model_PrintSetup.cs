@@ -51,6 +51,12 @@ public sealed class Model_PrintSetup
     /// <summary>The driver's number for <see cref="PaperSourceName"/>, or 0 when no tray is named.</summary>
     public short PaperSourceRawKind { get; set; }
 
+    /// <summary>The paper type as the driver reports it, such as "Thick 3", or empty for the printer's own.</summary>
+    public string PaperTypeName { get; set; } = string.Empty;
+
+    /// <summary>The driver's <c>dmMediaType</c> value for <see cref="PaperTypeName"/>, or 0 when none is named.</summary>
+    public uint PaperTypeRawKind { get; set; }
+
     /// <summary>How many times the output is repeated.</summary>
     public int Copies { get; set; } = DefaultCopies;
 
@@ -121,10 +127,11 @@ public sealed class Model_PrintSetup
     public string Describe()
     {
         var page = ResolvePageSize();
+        var paperType = string.IsNullOrWhiteSpace(PaperTypeName) ? string.Empty : $" · {PaperTypeName}";
         var tray = string.IsNullOrWhiteSpace(PaperSourceName) ? string.Empty : $" · {PaperSourceName}";
 
         return $"{PaperName} · {(Landscape ? "Landscape" : "Portrait")} · "
-            + $"{page.Width:0.##}\" x {page.Height:0.##}\"{tray}";
+            + $"{page.Width:0.##}\" x {page.Height:0.##}\"{paperType}{tray}";
     }
 
     /// <summary>Takes a copy, so a caller cannot change the setup another screen is holding.</summary>

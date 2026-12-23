@@ -131,6 +131,26 @@ public sealed class Service_SharedPrintSettingsTests : IDisposable
     }
 
     [Fact]
+    public async Task GetAsync_ShouldIgnoreASavedPaperType_WhenThePrintTypeUsesNoTray()
+    {
+        var store = new InMemorySettings();
+        store.Writes[$"{OperatorId}|Printing|mini-labels.PrintSetup"] = new Model_PrintSetup
+        {
+            PrinterName = "Zebra",
+            PaperTypeName = "Thick 3",
+            PaperTypeRawKind = 260,
+            SavedAt = DateTimeOffset.UtcNow,
+        }.ToJson();
+
+        var service = CreateService(store);
+        var setup = await service.GetAsync(PrintTypeCatalog.MiniLabelsKey);
+
+        setup.PrinterName.Should().Be("Zebra");
+        setup.PaperTypeName.Should().BeEmpty();
+        setup.PaperTypeRawKind.Should().Be(0);
+    }
+
+    [Fact]
     public async Task GetForJobAsync_ShouldUseTheDocumentsPreference_WhenNothingHasBeenSaved()
     {
         var service = CreateService(new InMemorySettings());

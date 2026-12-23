@@ -279,6 +279,91 @@ public static class Helper_PrinterDevMode
     }
 
     /// <summary>
+    /// The paper type the block names, or <c>null</c> when the block does not name one.
+    /// </summary>
+    /// <param name="devMode">A saved driver settings block.</param>
+    /// <returns>The driver's <c>dmMediaType</c> value, or <c>null</c>.</returns>
+    public static uint? ReadMediaType(byte[]? devMode)
+    {
+        if (devMode is not { Length: > 0 })
+        {
+            return null;
+        }
+
+        try
+        {
+            var mode = FromBytes(devMode);
+
+            return (mode.Fields & DmMediaType) != 0 && mode.MediaType > 0
+                ? unchecked((uint)mode.MediaType)
+                : null;
+        }
+        catch (Exception)
+        {
+            // Only ever used to seed a picker, so a block that cannot be read simply names no paper type.
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Sets the paper type on one document's printer settings without changing the printer's defaults.
+    /// </summary>
+    /// <param name="printerSettings">The settings a job will use.</param>
+    /// <param name="mediaType">The driver's <c>dmMediaType</c> value; 0 leaves the current choice alone.</param>
+    /// <returns><c>true</c> when the choice was written; <c>false</c> when the driver would not take it.</returns>
+    public static bool TrySetMediaType(PrinterSettings printerSettings, uint mediaType)
+    {
+        ArgumentNullException.ThrowIfNull(printerSettings);
+
+        if (mediaType == 0 || !printerSettings.IsValid)
+        {
+            return false;
+        }
+
+        var handle = printerSettings.GetHdevmode();
+
+        if (handle == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        try
+        {
+            var target = GlobalLock(handle);
+
+            if (target == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            try
+            {
+                var mode = Marshal.PtrToStructure<Model_DevModePublic>(target);
+                mode.DeviceName ??= string.Empty;
+                mode.FormName ??= string.Empty;
+                mode.Fields |= DmMediaType;
+                mode.MediaType = unchecked((int)mediaType);
+                Marshal.StructureToPtr(mode, target, false);
+            }
+            finally
+            {
+                GlobalUnlock(handle);
+            }
+
+            printerSettings.SetHdevmode(handle);
+            return true;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return false;
+        }
+        finally
+        {
+            GlobalFree(handle);
+        }
+    }
+
+    /// <summary>
     /// A plain reading of the settings a block holds, for the log: which tray, which media, which way up.
     /// </summary>
     /// <remarks>
@@ -318,6 +403,11 @@ public static class Helper_PrinterDevMode
                 parts.Add($"tray #{mode.DefaultSource}");
             }
 
+            if ((mode.Fields & DmMediaType) != 0 && mode.MediaType > 0)
+            {
+                parts.Add($"paper type #{mode.MediaType}");
+            }
+
             if ((mode.Fields & DmDuplex) != 0 && mode.Duplex != 1)
             {
                 parts.Add(mode.Duplex == 2 ? "duplex long edge" : "duplex short edge");
@@ -335,8 +425,9 @@ public static class Helper_PrinterDevMode
     private const int DmOrientation = 0x00000001;
     private const int DmPaperSize = 0x00000002;
     private const int DmCopies = 0x00000100;
-    private const int DmDefaultSource = 0x00000400;
+    private const int DmDefaultSource = 0x00000200;
     private const int DmDuplex = 0x00001000;
+    private const int DmMediaType = 0x02000000;
 
     /// <summary>
     /// Whether a block is structurally a <c>DEVMODE</c> and names this printer. <see cref="PrinterSettings.SetHdevmode"/>
@@ -454,6 +545,24 @@ public static class Helper_PrinterDevMode
         public short YResolution;
         public short TTOption;
         public short Collate;
+
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
+        public string FormName;
+
+        public short LogPixels;
+        public int BitsPerPel;
+        public int PelsWidth;
+        public int PelsHeight;
+        public int DisplayFlags;
+        public int DisplayFrequency;
+        public int ICMMethod;
+        public int ICMIntent;
+        public int MediaType;
+        public int DitherType;
+        public int Reserved1;
+        public int Reserved2;
+        public int PanningWidth;
+        public int PanningHeight;
     }
 
     /// <summary>

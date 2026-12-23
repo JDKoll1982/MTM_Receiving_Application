@@ -64,6 +64,48 @@ public static class Helper_PrinterMediaMatch
     }
 
     /// <summary>
+    /// The paper type a setup names, by its name or by the driver's own <c>dmMediaType</c> value, or
+    /// <c>null</c> when the printer offers neither.
+    /// </summary>
+    /// <param name="offered">The paper types the printer reports.</param>
+    /// <param name="setup">The setup naming the paper type.</param>
+    /// <returns>The printer's own paper type, or <c>null</c>.</returns>
+    public static Model_PrinterPaperType? FindPaperType(
+        IEnumerable<Model_PrinterPaperType> offered,
+        Model_PrintSetup setup
+    )
+    {
+        ArgumentNullException.ThrowIfNull(offered);
+        ArgumentNullException.ThrowIfNull(setup);
+
+        var wanted = setup.PaperTypeName;
+
+        if (!string.IsNullOrWhiteSpace(wanted))
+        {
+            foreach (var candidate in offered)
+            {
+                if (NameMatches(candidate.Name, wanted))
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        if (setup.PaperTypeRawKind > 0)
+        {
+            foreach (var candidate in offered)
+            {
+                if (candidate.RawKind == setup.PaperTypeRawKind)
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// The tray a setup names, by its name or by the driver's own number for it, or <c>null</c> when the
     /// printer offers neither.
     /// </summary>

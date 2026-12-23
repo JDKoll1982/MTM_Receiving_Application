@@ -18,12 +18,14 @@ public sealed class Helper_PrinterDevModeTests
     private const int CopiesOffset = 86;
     private const int DefaultSourceOffset = 88;
     private const int DuplexOffset = 94;
+    private const int MediaTypeOffset = 196;
 
     private const int DmOrientation = 0x00000001;
     private const int DmPaperSize = 0x00000002;
     private const int DmCopies = 0x00000100;
-    private const int DmDefaultSource = 0x00000400;
+    private const int DmDefaultSource = 0x00000200;
     private const int DmDuplex = 0x00001000;
+    private const int DmMediaType = 0x02000000;
 
     private const short DmBinAuto = 7;
     private const short DmBinManual = 4;
@@ -35,7 +37,8 @@ public sealed class Helper_PrinterDevModeTests
         short paperSize = 1,
         short copies = 1,
         short defaultSource = 0,
-        short duplex = 1
+        short duplex = 1,
+        int mediaType = 0
     )
     {
         var block = new byte[220];
@@ -49,6 +52,7 @@ public sealed class Helper_PrinterDevModeTests
         BitConverter.GetBytes(copies).CopyTo(block, CopiesOffset);
         BitConverter.GetBytes(defaultSource).CopyTo(block, DefaultSourceOffset);
         BitConverter.GetBytes(duplex).CopyTo(block, DuplexOffset);
+        BitConverter.GetBytes(mediaType).CopyTo(block, MediaTypeOffset);
 
         return block;
     }
@@ -108,6 +112,37 @@ public sealed class Helper_PrinterDevModeTests
     {
         Helper_PrinterDevMode.ReadPaperSource(null).Should().BeNull();
         Helper_PrinterDevMode.ReadPaperSource([]).Should().BeNull();
+    }
+
+    [Fact]
+    public void ReadMediaType_ShouldReturnThePaperTypeTheBlockNames_WhenTheBlockNamesOne()
+    {
+        var block = BuildDevMode(DmMediaType, mediaType: 260);
+
+        Helper_PrinterDevMode.ReadMediaType(block).Should().Be(260u);
+    }
+
+    [Fact]
+    public void ReadMediaType_ShouldReturnNull_WhenTheBlockDoesNotFlagAPaperType()
+    {
+        var block = BuildDevMode(DmOrientation, mediaType: 260);
+
+        Helper_PrinterDevMode.ReadMediaType(block).Should().BeNull();
+    }
+
+    [Fact]
+    public void ReadMediaType_ShouldReturnNull_WhenThereIsNoBlock()
+    {
+        Helper_PrinterDevMode.ReadMediaType(null).Should().BeNull();
+        Helper_PrinterDevMode.ReadMediaType([]).Should().BeNull();
+    }
+
+    [Fact]
+    public void Describe_ShouldReadThePaperType_FromItsOwnField()
+    {
+        var block = BuildDevMode(DmMediaType, mediaType: 260);
+
+        Helper_PrinterDevMode.Describe(block).Should().Be("paper type #260");
     }
 
     [Fact]

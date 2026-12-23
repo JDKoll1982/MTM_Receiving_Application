@@ -14,6 +14,7 @@ namespace MTM_Receiving_Application.Module_Shared.Models.Printing;
 /// <param name="SupportsColor">True when the printer offers colour.</param>
 /// <param name="PrintableAreaWidthMm">The width the printer can mark, in millimetres; 0 when it did not report one.</param>
 /// <param name="PrintableAreaHeightMm">The height the printer can mark, in millimetres; 0 when it did not report one.</param>
+/// <param name="PaperTypes">The paper types the driver offers, in the order the driver reports them.</param>
 public sealed record Model_PrinterCapabilities(
     string PrinterName,
     bool IsValid,
@@ -21,5 +22,6 @@ public sealed record Model_PrinterCapabilities(
     IReadOnlyList<string> PaperSources,
     bool SupportsColor,
     float PrintableAreaWidthMm = 0f,
-    float PrintableAreaHeightMm = 0f
+    float PrintableAreaHeightMm = 0f,
+    IReadOnlyList<Model_PrinterPaperType>? PaperTypes = null
 );

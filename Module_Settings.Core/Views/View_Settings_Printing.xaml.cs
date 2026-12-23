@@ -33,6 +33,7 @@ public sealed partial class View_Settings_Printing : Page
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
         _ = LoadAsync();
+        Unloaded += OnUnloaded;
     }
 
     /// <summary>The page's view model.</summary>
@@ -59,6 +60,21 @@ public sealed partial class View_Settings_Printing : Page
         catch (Exception exception)
         {
             _logger.LogWarning($"The printing help topic could not be shown: {exception.Message}", "Settings.Printing");
+        }
+    }
+
+    private async void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await ViewModel.SaveUnsavedAsync();
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(
+                $"The printing settings could not be saved while leaving the page: {exception.Message}",
+                "Settings.Printing"
+            );
         }
     }
 }

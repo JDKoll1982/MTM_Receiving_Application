@@ -70,6 +70,11 @@ public sealed class Service_SharedPrintTestPage : IService_SharedPrintTestPage
             ),
             new(
                 Enum_PrintBlockKind.Text,
+                Text:
+                    $"Paper type: {(string.IsNullOrWhiteSpace(setup.PaperTypeName) ? "the printer's own paper type" : setup.PaperTypeName)}"
+            ),
+            new(
+                Enum_PrintBlockKind.Text,
                 Text: $"Orientation: {(setup.Landscape ? "landscape" : "portrait")}"
             ),
             new(

@@ -455,7 +455,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// Opens the printer's own setup dialog, which is the exception path rather than the ordinary one,
     /// and answers whether the setup changed (FR-010, FR-013).
     /// </summary>
-    public Func<bool>? RequestPrintSetup { get; set; }
+    public Func<Task<bool>>? RequestPrintSetup { get; set; }
 
     /// <summary>
     /// Invoked once the preview window is on screen, so whoever opened it can close the status window it
@@ -772,9 +772,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// ordinary one and never in place of it (FR-010, FR-013).
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanInteract))]
-    private void ShowPrintSetup()
+    private async Task ShowPrintSetupAsync()
     {
-        if (!CanInteract || RequestPrintSetup is null || !RequestPrintSetup())
+        if (!CanInteract || RequestPrintSetup is null || !await RequestPrintSetup())
         {
             return;
         }
