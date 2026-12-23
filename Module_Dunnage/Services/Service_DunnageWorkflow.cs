@@ -626,9 +626,23 @@ public partial class Service_DunnageWorkflow : IService_DunnageWorkflow, IDispos
         }
     }
 
+    private bool HasEntryLoadQuantityChanged()
+    {
+        EnsureLoadQuantitySlots();
+
+        if (_currentEntryLoads.Count != CurrentSession.LoadQuantities.Count)
+        {
+            return true;
+        }
+
+        return _currentEntryLoads
+            .Select((load, index) => load.Quantity != CurrentSession.LoadQuantities[index])
+            .Any(hasChanged => hasChanged);
+    }
+
     private void ApplySessionDetailsToCurrentEntryLoads()
     {
-        if (_currentEntryLoads.Count == 0)
+        if (_currentEntryLoads.Count == 0 || HasEntryLoadQuantityChanged())
         {
             GenerateCurrentEntryLoads();
         }

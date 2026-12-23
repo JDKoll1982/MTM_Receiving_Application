@@ -131,6 +131,12 @@ public partial class ViewModel_Dunnage_QuantityEntry : ViewModel_Shared_Base, IR
     public string? CurrentVisualAbsolutePath { get; private set; }
 
     /// <summary>
+    /// Set by the view so the Next command can push the quantity boxes into this view model before
+    /// validating, because a keyboard shortcut advances without moving focus.
+    /// </summary>
+    public Action? RequestCommitInputs { get; set; }
+
+    /// <summary>
     /// Gets the saved home location, or a plain fallback when the part has none.
     /// </summary>
     public string CurrentHomeLocationDisplay =>
@@ -382,6 +388,8 @@ public partial class ViewModel_Dunnage_QuantityEntry : ViewModel_Shared_Base, IR
     [RelayCommand(CanExecute = nameof(IsValid))]
     private async Task GoNextAsync()
     {
+        RequestCommitInputs?.Invoke();
+
         if (!IsValid || IsBusy)
         {
             return;
