@@ -93,7 +93,7 @@ public sealed class View_Receiving_ReceiverSelectionCompactRowTests
         partNumberBlock.Should().NotBeEmpty();
         partNumberBlock
             .Should()
-            .Contain("ToolTipService.ToolTip=\"{x:Bind PartNumber}\"");
+            .Contain("shared:TooltipBehavior.FallbackText=\"{x:Bind PartNumber}\"");
         partNumberBlock
             .Should()
             .Contain("AutomationProperties.Name=\"{x:Bind PartNumber}\"");

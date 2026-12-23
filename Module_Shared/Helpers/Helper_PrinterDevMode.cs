@@ -364,6 +364,54 @@ public static class Helper_PrinterDevMode
     }
 
     /// <summary>
+    /// Writes the page settings into the printer settings' own block, so the driver merges the chosen
+    /// tray, paper and rotation before the job is spooled.
+    /// </summary>
+    /// <remarks>
+    /// A job's block is merged through the driver when the spooler asks for it, and that merge is what
+    /// fills the driver's private part. A tray patched into the public part after the merge never
+    /// reaches that private part, so the driver keeps the tray the earlier block named. Writing the
+    /// page settings back first means the spooler's merge carries the chosen tray to the driver.
+    /// </remarks>
+    /// <param name="printerSettings">The settings a job will use.</param>
+    /// <param name="pageSettings">The page choices the job will carry.</param>
+    /// <returns><c>true</c> when the choices were written; <c>false</c> when the driver would not take them.</returns>
+    public static bool TryWritePageSettings(
+        PrinterSettings printerSettings,
+        PageSettings pageSettings
+    )
+    {
+        ArgumentNullException.ThrowIfNull(printerSettings);
+        ArgumentNullException.ThrowIfNull(pageSettings);
+
+        if (!printerSettings.IsValid)
+        {
+            return false;
+        }
+
+        var handle = printerSettings.GetHdevmode(pageSettings);
+
+        if (handle == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        try
+        {
+            printerSettings.SetHdevmode(handle);
+            return true;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return false;
+        }
+        finally
+        {
+            GlobalFree(handle);
+        }
+    }
+
+    /// <summary>
     /// A plain reading of the settings a block holds, for the log: which tray, which media, which way up.
     /// </summary>
     /// <remarks>

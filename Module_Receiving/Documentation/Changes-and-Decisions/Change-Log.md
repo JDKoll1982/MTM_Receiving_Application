@@ -27,6 +27,18 @@
 
 # Change Log
 
+## 2026-12-23 - Receiving tooltips use the shared custom tooltip behavior
+
+- **All Receiving tooltips now attach through `TooltipBehavior` instead of `ToolTipService.ToolTip`
+  or code-behind wiring.** The 30 authored help tooltips across Edit Mode, Heat/Lot, Manual Entry,
+  Part Selection and PO Entry use `ResourceKey` and resolve to the rich shared card; the saved
+  non-PO reference delete button moved its tooltip from its `Loaded` handler into XAML.
+- **The 12 bound value echoes use `FallbackText`** so selected part/location details, auto-fill
+  hints and receiver/receiver-row values stay compact and update with their binding.
+- The Receiving help records gained titles, body copy and icons for the same keys so the cards show
+  the shared header and icon tile without changing which key each control uses.
+- Tests: `View_Receiving_TooltipUsageTests`, `Service_SharedTooltipTests`.
+
 ## 2026-12-23 - Edit Mode saves Part and PO cell edits, and the selection bar drops the reconciliation strip
 
 - **An inline edit to Part ID, PO Number, PO Line or Load Number now triggers a save for that row only.** The pending edit snapshot and diff omitted those columns, so `Save & Finish` treated the edit as no change; the snapshot now records and compares them alongside the other writable columns, and writes only the edited row and the cells that moved.

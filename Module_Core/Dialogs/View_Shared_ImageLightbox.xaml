@@ -3,6 +3,7 @@
     x:Class="MTM_Receiving_Application.Module_Core.Dialogs.View_Shared_ImageLightbox"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     IsTabStop="False"
     PreviewKeyDown="OnPreviewKeyDown"
     UseSystemFocusVisuals="False">
@@ -30,7 +31,7 @@
             AutomationProperties.Name="Close image"
             Click="OnCloseClicked"
             CornerRadius="8"
-            ToolTipService.ToolTip="Close image">
+            shared:TooltipBehavior.FallbackText="Close image">
             <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
         </Button>
     </Grid>

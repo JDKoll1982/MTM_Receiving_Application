@@ -21,8 +21,6 @@ namespace MTM_Receiving_Application.Module_Receiving.Views;
 /// </summary>
 public sealed partial class View_Receiving_Dialog_NonPOEntry : ContentDialog
 {
-    private readonly IService_Help _helpService;
-
     public View_Receiving_Dialog_NonPOEntry(string? partId = null)
         : this(CreateViewModel(partId))
     {
@@ -33,7 +31,6 @@ public sealed partial class View_Receiving_Dialog_NonPOEntry : ContentDialog
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         InitializeComponent();
         Helper_UI_ContentDialogTheme.ApplyTheme(this);
-        _helpService = App.GetService<IService_Help>();
 
         ViewModel.Accepted += OnAccepted;
         ViewModel.RowRemoved += OnRowRemoved;
@@ -94,17 +91,6 @@ public sealed partial class View_Receiving_Dialog_NonPOEntry : ContentDialog
         if (SavedEntriesList.SelectedItem is Model_ReceivingNonPOEntryRow row)
         {
             ViewModel.SelectedSavedEntry = row;
-        }
-    }
-
-    private void OnDeleteEntryButtonLoaded(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button button)
-        {
-            ToolTipService.SetToolTip(
-                button,
-                _helpService.GetTooltip("Button.RemoveSavedNonPOEntry")
-            );
         }
     }
 

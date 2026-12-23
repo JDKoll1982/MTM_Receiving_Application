@@ -1,7 +1,8 @@
 <Page
     x:Class="MTM_Receiving_Application.Module_Settings.Receiving.Views.View_Settings_Receiving_EntryDefaults"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services">
     <ScrollViewer Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
         <Grid Padding="24">
             <StackPanel
@@ -19,7 +20,7 @@
                             Header="Default Location"
                             PlaceholderText="RECV"
                             Text="{x:Bind ViewModel.DefaultLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            ToolTipService.ToolTip="Applied when a receiving load advances without a location entered." />
+                            shared:TooltipBehavior.FallbackText="Applied when a receiving load advances without a location entered." />
                         <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource BodyTextBlockStyle}"

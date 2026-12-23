@@ -57,6 +57,31 @@
 
 # Change Log
 
+## 2026-12-23 - Every tooltip uses the shared tooltip behavior
+
+- **All 194 remaining `ToolTipService.ToolTip` attributes across 59 views now use `TooltipBehavior`.**
+  Static help-service keys bind `TooltipBehavior.ResourceKey`; literal text, value echoes and bound
+  dynamic text bind `TooltipBehavior.FallbackText`. Each converted view declares the `shared`
+  namespace for `Module_Shared.Services`.
+- **Code-behind tooltips follow the same path.** `MainWindow`, `Control_Shared_ClickToEnlargeImageViewer`
+  and `Control_Shared_MathQuantityTextBox` set `TooltipBehavior.FallbackText` or build their tooltip
+  through `IService_SharedTooltip.CreateTooltip`.
+- Tests: `View_Receiving_TooltipUsageTests`, `HelpButtonUsageTests`, `TitleBarVisualSourcePillTests`.
+
+## 2026-12-23 - Shared tooltip renders rich help metadata
+
+- **The existing shared tooltip now renders a rich card when its help record carries a title or
+  footer.** `Model_TooltipPresentation` carries optional `Title`, `Footer`, `IconKind` and `Severity`;
+  `Service_SharedTooltip` resolves them from the matching `Tooltip.<key>` help record while keeping
+  the established body-text fallback order. Dynamic value echoes remain compact.
+- **The rich renderer stays on the native `ToolTip` host.** `Module_Core/Themes/Tooltip.xaml` gains
+  the card, accent rail, icon tile, header, body, divider and footer styles; Warning and Critical
+  severities use the framework caution and critical brushes. No new package or service is added.
+- **`TooltipBehavior` now replaces the attached tooltip when metadata changes and removes the
+  tooltip it owns when both key and fallback clear**, without removing a tooltip owned elsewhere.
+- Usage and content rules: `Documentation/How-To-Guides/Custom-Tooltips.md`.
+- Tests: `Service_SharedTooltipTests`, `View_Receiving_TooltipUsageTests`.
+
 ## 2026-12-23 - Print setup carries the driver paper type
 
 - **`Model_PrintSetup` stores a paper type name and driver value, and `Service_SharedPrinterCapabilities`

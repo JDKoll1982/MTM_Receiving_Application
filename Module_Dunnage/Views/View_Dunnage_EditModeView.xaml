@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_EditModeView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -59,7 +60,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.LoadFromCurrentLabelsCommand}"
-                            ToolTipService.ToolTip="Load active label queue from the database">
+                            shared:TooltipBehavior.FallbackText="Load active label queue from the database">
                             <FontIcon Glyph="&#xE8E5;" />
                         </Button>
                         <Button
@@ -67,7 +68,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.LoadFromHistoryCommand}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LoadHistoricalData'), Mode=OneWay}">
+                            shared:TooltipBehavior.ResourceKey="Button.LoadHistoricalData">
                             <FontIcon Glyph="&#xE74C;" />
                         </Button>
                     </StackPanel>
@@ -93,7 +94,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.SelectAllCommand}"
-                            ToolTipService.ToolTip="Select all rows">
+                            shared:TooltipBehavior.FallbackText="Select all rows">
                             <FontIcon Glyph="&#xE8B3;" />
                         </Button>
                         <Button
@@ -101,7 +102,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.RemoveSelectedRowsCommand}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.RemoveSelectedRows'), Mode=OneWay}">
+                            shared:TooltipBehavior.ResourceKey="Button.RemoveSelectedRows">
                             <FontIcon Glyph="&#xE74D;" />
                         </Button>
                         <Button
@@ -110,7 +111,7 @@
                             Height="34"
                             Padding="0"
                             Click="ColumnsButton_Click"
-                            ToolTipService.ToolTip="Choose visible columns">
+                            shared:TooltipBehavior.FallbackText="Choose visible columns">
                             <FontIcon Glyph="&#xE71D;" />
                         </Button>
                     </StackPanel>
@@ -136,7 +137,7 @@
                         Height="34"
                         Padding="0"
                         Background="{x:Bind ViewModel.DateRangeButtonBackground, Mode=OneWay}"
-                        ToolTipService.ToolTip="Filter by date range">
+                        shared:TooltipBehavior.FallbackText="Filter by date range">
                         <FontIcon Glyph="&#xE787;" />
                         <Button.Flyout>
                             <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
@@ -183,7 +184,7 @@
                             Background="Transparent"
                             BorderThickness="0"
                             Command="{x:Bind ViewModel.ClearSearchCommand}"
-                            ToolTipService.ToolTip="Clear search"
+                            shared:TooltipBehavior.FallbackText="Clear search"
                             Visibility="{x:Bind ViewModel.HasSearchText, Mode=OneWay}">
                             <FontIcon FontSize="{StaticResource FontSizeCaption}" Glyph="&#xE711;" />
                         </Button>
@@ -425,7 +426,7 @@
                         Padding="0"
                         Command="{x:Bind ViewModel.FirstPageCommand}"
                         CornerRadius="6"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FirstPage'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.FirstPage">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE892;" />
                     </Button>
                     <Button
@@ -434,7 +435,7 @@
                         Padding="0"
                         Command="{x:Bind ViewModel.PreviousPageCommand}"
                         CornerRadius="6"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.PreviousPage'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.PreviousPage">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76B;" />
                     </Button>
 
@@ -474,7 +475,7 @@
                         Padding="0"
                         Command="{x:Bind ViewModel.NextPageCommand}"
                         CornerRadius="6"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.NextPage'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.NextPage">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE76C;" />
                     </Button>
                     <Button
@@ -483,7 +484,7 @@
                         Padding="0"
                         Command="{x:Bind ViewModel.LastPageCommand}"
                         CornerRadius="6"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LastPage'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.LastPage">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE893;" />
                     </Button>
                 </StackPanel>

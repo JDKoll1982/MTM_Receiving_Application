@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_POEntry"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -113,7 +114,7 @@
                                 Command="{x:Bind ViewModel.LoadPOCommand}"
                                 IsEnabled="{x:Bind ViewModel.IsLoadPOEnabled, Mode=OneWay}"
                                 Style="{StaticResource AccentButtonStyle}"
-                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LoadPO'), Mode=OneWay}">
+                                shared:TooltipBehavior.ResourceKey="Button.LoadPO">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE896;" />
                                     <TextBlock Text="{x:Bind ViewModel.LoadPoButtonText, Mode=OneWay}" />
@@ -124,7 +125,7 @@
                                 Grid.Column="1"
                                 Command="{x:Bind ViewModel.ToggleNonPOCommand}"
                                 Content="{x:Bind ViewModel.SwitchToNonPoButtonText, Mode=OneWay}"
-                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.SwitchToNonPO'), Mode=OneWay}" />
+                                shared:TooltipBehavior.ResourceKey="Button.SwitchToNonPO" />
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -190,7 +191,7 @@
                                 AutomationProperties.Name="{x:Bind ViewModel.LookupPartAccessibilityName, Mode=OneWay}"
                                 Command="{x:Bind ViewModel.LookupPartCommand}"
                                 Style="{StaticResource AccentButtonStyle}"
-                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LookupPart'), Mode=OneWay}">
+                                shared:TooltipBehavior.ResourceKey="Button.LookupPart">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE721;" />
                                     <TextBlock Text="{x:Bind ViewModel.LookupPartButtonText, Mode=OneWay}" />
@@ -201,7 +202,7 @@
                                 Grid.Column="1"
                                 Command="{x:Bind ViewModel.ToggleNonPOCommand}"
                                 Content="{x:Bind ViewModel.SwitchToPoButtonText, Mode=OneWay}"
-                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.SwitchToPO'), Mode=OneWay}" />
+                                shared:TooltipBehavior.ResourceKey="Button.SwitchToPO" />
                         </Grid>
                     </StackPanel>
                 </Border>

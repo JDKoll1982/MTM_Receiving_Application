@@ -387,6 +387,11 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
                 }
             }
 
+            // The spooler merges the settings through the driver, and only what is in the block before
+            // that merge reaches the driver's private part. Without this the chosen tray is patched
+            // afterwards and the driver keeps feeding from the tray the earlier block named.
+            Helper_PrinterDevMode.TryWritePageSettings(settings, pageSettings);
+
             return true;
         }
         catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)

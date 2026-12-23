@@ -3,6 +3,7 @@
     x:Name="Root"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters">
 
     <UserControl.Resources>
@@ -71,14 +72,14 @@
                                         MaxLines="1"
                                         Text="{Binding Caption, ElementName=Root}"
                                         TextTrimming="CharacterEllipsis"
-                                        ToolTipService.ToolTip="{Binding Caption, ElementName=Root}" />
+                                        shared:TooltipBehavior.FallbackText="{Binding Caption, ElementName=Root}" />
                                     <TextBlock
                                         FontSize="{StaticResource FontSizeBody}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         MaxLines="1"
                                         Text="{Binding CaptionDetail, ElementName=Root}"
                                         TextTrimming="CharacterEllipsis"
-                                        ToolTipService.ToolTip="{Binding CaptionDetail, ElementName=Root}"
+                                        shared:TooltipBehavior.FallbackText="{Binding CaptionDetail, ElementName=Root}"
                                         Visibility="{Binding CaptionDetail, ElementName=Root, Converter={StaticResource EmptyStringToVisibilityConverter}}" />
                                 </StackPanel>
                             </Border>
@@ -98,7 +99,7 @@
                     AutomationProperties.Name="Close image"
                     Click="OnCloseClicked"
                     CornerRadius="8"
-                    ToolTipService.ToolTip="Close image">
+                    shared:TooltipBehavior.FallbackText="Close image">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
                 </Button>
             </Grid>

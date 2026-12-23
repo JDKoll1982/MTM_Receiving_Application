@@ -3,6 +3,7 @@
     x:Class="MTM_Receiving_Application.Module_Volvo.Views.View_Volvo_History"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -26,7 +27,7 @@
             <Button
                 VerticalAlignment="Center"
                 Command="{x:Bind ViewModel.GoBackCommand}"
-                ToolTipService.ToolTip="Back to Shipment Entry">
+                shared:TooltipBehavior.FallbackText="Back to Shipment Entry">
                 <SymbolIcon Symbol="Back" />
             </Button>
             <TextBlock
@@ -60,7 +61,7 @@
                     Height="36"
                     Padding="12,0"
                     VerticalAlignment="Bottom"
-                    ToolTipService.ToolTip="Filter by date range">
+                    shared:TooltipBehavior.FallbackText="Filter by date range">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                         <TextBlock Text="Date Range" />
@@ -109,7 +110,7 @@
                     BorderThickness="1"
                     Click="OnHelpClick"
                     CornerRadius="4"
-                    ToolTipService.ToolTip="Help"
+                    shared:TooltipBehavior.FallbackText="Help"
                     Style="{StaticResource HelpButtonStyle}">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                 </Button>

@@ -1,5 +1,6 @@
 using System;
 using Microsoft.UI.Xaml;
+using MTM_Receiving_Application.Module_Shared.Services;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -54,9 +55,9 @@ internal sealed class Control_Shared_ClickToEnlargeImageViewer
                 : "Click to view the full image"
             : null;
 
-        ToolTipService.SetToolTip(_owner, hint);
+        TooltipBehavior.SetFallbackText(_owner, hint);
         AutomationProperties.SetName(_closeButton, "Close image");
-        ToolTipService.SetToolTip(_closeButton, "Close image");
+        TooltipBehavior.SetFallbackText(_closeButton, "Close image");
     }
 
     public void HandlePointerPressed(PointerRoutedEventArgs e)

@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_ReviewView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -226,7 +227,7 @@
                         BorderThickness="1"
                         CornerRadius="8"
                         Tapped="OnPhotoCardTapped"
-                        ToolTipService.ToolTip="Click to view the full image"
+                        shared:TooltipBehavior.FallbackText="Click to view the full image"
                         Visibility="{x:Bind ViewModel.HasCurrentVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Spacing="{StaticResource SpacingSnug}">
                             <Border

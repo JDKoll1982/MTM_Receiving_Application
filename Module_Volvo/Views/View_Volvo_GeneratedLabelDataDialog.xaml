@@ -3,6 +3,7 @@
     x:Class="MTM_Receiving_Application.Module_Volvo.Views.View_Volvo_GeneratedLabelDataDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:models="using:MTM_Receiving_Application.Module_Volvo.Models"
@@ -70,7 +71,7 @@
                 AutomationProperties.Name="Close"
                 Click="OnCloseDialogClick"
                 Style="{StaticResource DialogCloseIconButtonStyle}"
-                ToolTipService.ToolTip="Close">
+                shared:TooltipBehavior.FallbackText="Close">
                 <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
             </Button>
         </Grid>

@@ -26,6 +26,7 @@ using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
 using MTM_Receiving_Application.Module_Settings.Core.Services;
 using MTM_Receiving_Application.Module_Settings.Core.Views;
+using MTM_Receiving_Application.Module_Shared.Services;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using Windows.Graphics;
 using StepBarItem = DevWinUI.StepBarItem;
@@ -366,7 +367,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         // Back is offered by the shared action strip only. The header slot stays wired so
         // re-enabling it later is a visibility change rather than new plumbing.
         HeaderBackButton.Visibility = Visibility.Collapsed;
-        ToolTipService.SetToolTip(HeaderBackButton, _headerBackNavigation.BackButtonToolTip);
+        TooltipBehavior.SetFallbackText(HeaderBackButton, _headerBackNavigation.BackButtonToolTip);
     }
 
     private async void HeaderBackButton_Click(object sender, RoutedEventArgs e)
@@ -783,7 +784,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
             Content = contentGrid,
         };
 
-        ToolTipService.SetToolTip(button, $"Open {configuredButton.Label}");
+        TooltipBehavior.SetFallbackText(button, $"Open {configuredButton.Label}");
         button.Click += async (_, _) => await OpenLabelAsync(configuredButton);
         button.ContextFlyout = BuildLabelButtonContextFlyout(configuredButton);
 

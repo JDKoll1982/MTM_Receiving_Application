@@ -13,14 +13,15 @@
         <Button Style="{StaticResource HelpButtonStyle}"
                 AutomationProperties.Name="Help"
                 Click="OnHelpClick"
-                ToolTipService.ToolTip="Help"
+                shared:TooltipBehavior.FallbackText="Help"
                 Style="{StaticResource HelpButtonStyle}">
             <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
         </Button>
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services">
 
     <!--  Segoe Fluent: StatusCircleQuestionMark, the circled question mark the shell's help button uses.  -->
     <x:String x:Key="HelpGlyph">&#xE9CE;</x:String>

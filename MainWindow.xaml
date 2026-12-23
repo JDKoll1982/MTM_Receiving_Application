@@ -631,7 +631,7 @@
                     Margin="0,0,0,4"
                     Content="Scanner"
                     IsEnabled="False"
-                    ToolTipService.ToolTip="Scanner functionality is not yet fully implemented. Use with caution."
+                    shared:TooltipBehavior.FallbackText="Scanner functionality is not yet fully implemented. Use with caution."
                     Tag="ScannerMainPage">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8A1;" />
@@ -811,7 +811,7 @@
                                         Click="ShellModeButton_Click"
                                         CornerRadius="6"
                                         Tag="guided"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.Guided.DefaultTooltip, Mode=OneWay}">
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Guided.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Guided.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Guided.Label, Mode=OneWay}" />
@@ -821,7 +821,7 @@
                                         HorizontalAlignment="Center"
                                         FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.Guided.DefaultBadge, Mode=OneWay}"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.Guided.DefaultTooltip, Mode=OneWay}"
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Guided.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsGuidedDefault), Mode=OneWay}" />
                                 </Grid>
 
@@ -853,7 +853,7 @@
                                         Click="ShellModeButton_Click"
                                         CornerRadius="6"
                                         Tag="by-receiver"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.ByReceiver.DefaultTooltip, Mode=OneWay}">
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.ByReceiver.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.ByReceiver.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.ByReceiver.Label, Mode=OneWay}" />
@@ -863,7 +863,7 @@
                                         HorizontalAlignment="Center"
                                         FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.ByReceiver.DefaultBadge, Mode=OneWay}"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.ByReceiver.DefaultTooltip, Mode=OneWay}"
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.ByReceiver.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsByReceiverDefault), Mode=OneWay}" />
                                 </Grid>
 
@@ -895,7 +895,7 @@
                                         Click="ShellModeButton_Click"
                                         CornerRadius="6"
                                         Tag="manual"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.Manual.DefaultTooltip, Mode=OneWay}">
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Manual.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Manual.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Manual.Label, Mode=OneWay}" />
@@ -905,7 +905,7 @@
                                         HorizontalAlignment="Center"
                                         FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.Manual.DefaultBadge, Mode=OneWay}"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.Manual.DefaultTooltip, Mode=OneWay}"
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Manual.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsManualDefault), Mode=OneWay}" />
                                 </Grid>
 
@@ -937,7 +937,7 @@
                                         Click="ShellModeButton_Click"
                                         CornerRadius="6"
                                         Tag="edit"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.Edit.DefaultTooltip, Mode=OneWay}">
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Edit.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.Edit.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.Edit.Label, Mode=OneWay}" />
@@ -947,7 +947,7 @@
                                         HorizontalAlignment="Center"
                                         FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.Edit.DefaultBadge, Mode=OneWay}"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.Edit.DefaultTooltip, Mode=OneWay}"
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Edit.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsEditDefault), Mode=OneWay}" />
                                 </Grid>
 
@@ -979,7 +979,7 @@
                                         Click="ShellModeButton_Click"
                                         CornerRadius="6"
                                         Tag="image-search"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.ImageSearch.DefaultTooltip, Mode=OneWay}">
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.ImageSearch.DefaultTooltip, Mode=OneWay}">
                                         <TextBlock
                                             Foreground="{x:Bind helpers:Helper_ShellBrush.ModeText(ShellActionBar.ImageSearch.IsActive), Mode=OneWay}"
                                             Text="{x:Bind ShellActionBar.ImageSearch.Label, Mode=OneWay}" />
@@ -989,7 +989,7 @@
                                         HorizontalAlignment="Center"
                                         FontSize="{StaticResource FontSizeCaption}"
                                         Text="{x:Bind ShellActionBar.ImageSearch.DefaultBadge, Mode=OneWay}"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.ImageSearch.DefaultTooltip, Mode=OneWay}"
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.ImageSearch.DefaultTooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.IsImageSearchDefault), Mode=OneWay}" />
                                 </Grid>
 
@@ -1022,7 +1022,7 @@
                                         Command="{x:Bind ShellActionBar.Back.Command, Mode=OneWay}"
                                         CornerRadius="6"
                                         IsEnabled="{x:Bind ShellActionBar.Back.IsEnabled, Mode=OneWay}"
-                                        ToolTipService.ToolTip="{x:Bind ShellActionBar.Back.Tooltip, Mode=OneWay}"
+                                        shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Back.Tooltip, Mode=OneWay}"
                                         Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Back.IsVisible), Mode=OneWay}">
                                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                             <FontIcon
@@ -1052,7 +1052,7 @@
                                     Command="{x:Bind ShellActionBar.Next.Command, Mode=OneWay}"
                                     CornerRadius="6"
                                     IsEnabled="{x:Bind ShellActionBar.Next.IsEnabled, Mode=OneWay}"
-                                    ToolTipService.ToolTip="{x:Bind ShellActionBar.Next.Tooltip, Mode=OneWay}"
+                                    shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Next.Tooltip, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Next.IsVisible), Mode=OneWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <TextBlock
@@ -1096,28 +1096,28 @@
                                                 Command="{x:Bind ShellActionBar.PrintBlankLabel.Command, Mode=OneWay}"
                                                 IsEnabled="{x:Bind ShellActionBar.PrintBlankLabel.IsEnabled, Mode=OneWay}"
                                                 Text="{x:Bind ShellActionBar.PrintBlankLabel.Label, Mode=OneWay}"
-                                                ToolTipService.ToolTip="{x:Bind ShellActionBar.PrintBlankLabel.Tooltip, Mode=OneWay}"
+                                                shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.PrintBlankLabel.Tooltip, Mode=OneWay}"
                                                 Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.PrintBlankLabel.IsVisible), Mode=OneWay}" />
                                             <MenuFlyoutItem
                                                 AutomationProperties.Name="{x:Bind ShellActionBar.PrintSavedLabels.AccessibilityName, Mode=OneWay}"
                                                 Command="{x:Bind ShellActionBar.PrintSavedLabels.Command, Mode=OneWay}"
                                                 IsEnabled="{x:Bind ShellActionBar.PrintSavedLabels.IsEnabled, Mode=OneWay}"
                                                 Text="{x:Bind ShellActionBar.PrintSavedLabels.Label, Mode=OneWay}"
-                                                ToolTipService.ToolTip="{x:Bind ShellActionBar.PrintSavedLabels.Tooltip, Mode=OneWay}"
+                                                shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.PrintSavedLabels.Tooltip, Mode=OneWay}"
                                                 Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.PrintSavedLabels.IsVisible), Mode=OneWay}" />
                                             <MenuFlyoutItem
                                                 AutomationProperties.Name="{x:Bind ShellActionBar.MasterLabel.AccessibilityName, Mode=OneWay}"
                                                 Command="{x:Bind ShellActionBar.MasterLabel.Command, Mode=OneWay}"
                                                 IsEnabled="{x:Bind ShellActionBar.MasterLabel.IsEnabled, Mode=OneWay}"
                                                 Text="{x:Bind ShellActionBar.MasterLabel.Label, Mode=OneWay}"
-                                                ToolTipService.ToolTip="{x:Bind ShellActionBar.MasterLabel.Tooltip, Mode=OneWay}"
+                                                shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.MasterLabel.Tooltip, Mode=OneWay}"
                                                 Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.MasterLabel.IsVisible), Mode=OneWay}" />
                                             <MenuFlyoutItem
                                                 AutomationProperties.Name="{x:Bind ShellActionBar.MiniPartLabel.AccessibilityName, Mode=OneWay}"
                                                 Command="{x:Bind ShellActionBar.MiniPartLabel.Command, Mode=OneWay}"
                                                 IsEnabled="{x:Bind ShellActionBar.MiniPartLabel.IsEnabled, Mode=OneWay}"
                                                 Text="{x:Bind ShellActionBar.MiniPartLabel.Label, Mode=OneWay}"
-                                                ToolTipService.ToolTip="{x:Bind ShellActionBar.MiniPartLabel.Tooltip, Mode=OneWay}"
+                                                shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.MiniPartLabel.Tooltip, Mode=OneWay}"
                                                 Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.MiniPartLabel.IsVisible), Mode=OneWay}" />
                                         </MenuFlyout>
                                     </DropDownButton.Flyout>
@@ -1131,7 +1131,7 @@
                                     Click="ShellClearLabelDataButton_Click"
                                     CornerRadius="6"
                                     IsEnabled="{x:Bind ShellActionBar.ClearLabelData.IsEnabled, Mode=OneWay}"
-                                    ToolTipService.ToolTip="{x:Bind ShellActionBar.ClearLabelData.Tooltip, Mode=OneWay}"
+                                    shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.ClearLabelData.Tooltip, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.ClearLabelData.IsVisible), Mode=OneWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                         <FontIcon
@@ -1150,7 +1150,7 @@
                                     Grid.Column="2"
                                     AutomationProperties.Name="{x:Bind ShellActionBar.Help.AccessibilityName, Mode=OneWay}"
                                     Command="{x:Bind ShellActionBar.Help.Command, Mode=OneWay}"
-                                    ToolTipService.ToolTip="{x:Bind ShellActionBar.Help.Tooltip, Mode=OneWay}"
+                                    shared:TooltipBehavior.FallbackText="{x:Bind ShellActionBar.Help.Tooltip, Mode=OneWay}"
                                     Visibility="{x:Bind helpers:Helper_Visibility.FromBool(ShellActionBar.Help.IsVisible), Mode=OneWay}"
                                     Style="{StaticResource HelpButtonStyle}">
                                     <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="{StaticResource HelpGlyph}" />

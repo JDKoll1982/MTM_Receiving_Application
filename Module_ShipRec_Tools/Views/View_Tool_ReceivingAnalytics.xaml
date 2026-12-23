@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_ShipRec_Tools.Views.View_Tool_ReceivingAnalytics"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:lvc="using:LiveChartsCore.SkiaSharpView.WinUI"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -126,7 +127,7 @@
                     Height="36"
                     Padding="12,0"
                     VerticalAlignment="Center"
-                    ToolTipService.ToolTip="Filter by date range">
+                    shared:TooltipBehavior.FallbackText="Filter by date range">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                         <TextBlock Text="Date Range" />
@@ -146,7 +147,7 @@
                                     <DropDownButton
                                         x:Name="DateTypeButton"
                                         HorizontalAlignment="Stretch"
-                                        ToolTipService.ToolTip="Choose a quick date range">
+                                        shared:TooltipBehavior.FallbackText="Choose a quick date range">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                             <TextBlock VerticalAlignment="Center" Text="Date Type" />
@@ -294,7 +295,7 @@
                         Width="34"
                         Height="34"
                         Padding="0"
-                        ToolTipService.ToolTip="Filters">
+                        shared:TooltipBehavior.FallbackText="Filters">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE71E;" />
                         <Button.Flyout>
                             <Flyout Placement="BottomEdgeAlignedRight">
@@ -335,7 +336,7 @@
                         Padding="0"
                         Command="{x:Bind ViewModel.LoadCommand}"
                         Style="{StaticResource AccentButtonStyle}"
-                        ToolTipService.ToolTip="Refresh">
+                        shared:TooltipBehavior.FallbackText="Refresh">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE72C;" />
                     </Button>
                     <Button
@@ -343,7 +344,7 @@
                         Height="34"
                         Padding="0"
                         Command="{x:Bind ViewModel.ClearCommand}"
-                        ToolTipService.ToolTip="Reset">
+                        shared:TooltipBehavior.FallbackText="Reset">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
                     </Button>
                     <sharedControls:Control_Shared_PrintControl ViewModel="{x:Bind ViewModel.PrintControl}" />
@@ -370,7 +371,7 @@
                         BorderThickness="1"
                         Click="OnHelpClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="Help"
+                        shared:TooltipBehavior.FallbackText="Help"
                         Style="{StaticResource HelpButtonStyle}">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                     </Button>

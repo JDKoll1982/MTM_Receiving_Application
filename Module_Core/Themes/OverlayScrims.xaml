@@ -29,6 +29,9 @@
             -->
             <SolidColorBrush x:Key="MasterLabelPanelHeaderBrush" Color="#23395B" />
             <SolidColorBrush x:Key="MasterLabelRowSelectedBrush" Color="#E8F0FA" />
+
+            <!--  Splash logo plate: the logo JPG carries its own white backdrop, so the plate stays white in both themes.  -->
+            <SolidColorBrush x:Key="SplashLogoPlateBrush" Color="#FFFFFF" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -44,6 +47,9 @@
             <!--  Master label dialog: deeper panel bars so the white text keeps its contrast.  -->
             <SolidColorBrush x:Key="MasterLabelPanelHeaderBrush" Color="#16283D" />
             <SolidColorBrush x:Key="MasterLabelRowSelectedBrush" Color="#24364B" />
+
+            <!--  Splash logo plate: the logo JPG carries its own white backdrop, so the plate stays white in both themes.  -->
+            <SolidColorBrush x:Key="SplashLogoPlateBrush" Color="#FFFFFF" />
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace MTM_Receiving_Application.Module_Shared.Services;
 
@@ -16,6 +18,9 @@ namespace MTM_Receiving_Application.Module_Shared.Services;
 /// </remarks>
 public static class TooltipBehavior
 {
+    private static readonly ConditionalWeakTable<FrameworkElement, TooltipOwnership> s_ownedTooltips =
+        new();
+
     private static readonly Lazy<DependencyProperty> s_isApplyScheduledProperty = new(
         () =>
             DependencyProperty.RegisterAttached(
@@ -151,6 +156,7 @@ public static class TooltipBehavior
             // service's "More details" placeholder to it would invent a tooltip nobody asked for.
             if (string.IsNullOrWhiteSpace(resourceKey) && string.IsNullOrWhiteSpace(fallbackText))
             {
+                RemoveOwnedTooltip(element);
                 return;
             }
 
@@ -160,12 +166,32 @@ public static class TooltipBehavior
                 return;
             }
 
-            tooltipService.ApplyToElement(element, resourceKey, associatedFiles, fallbackText);
+            var tooltip = tooltipService.CreateTooltip(resourceKey, associatedFiles, fallbackText);
+            ToolTipService.SetToolTip(element, tooltip);
+            s_ownedTooltips.GetOrCreateValue(element).AppliedTooltip = tooltip;
         }
         catch (Exception)
         {
             // Tooltip wiring must never break page construction or startup.
         }
+    }
+
+    private static void RemoveOwnedTooltip(FrameworkElement element)
+    {
+        if (
+            !s_ownedTooltips.TryGetValue(element, out var ownership)
+            || ownership.AppliedTooltip is not { } ownedTooltip
+        )
+        {
+            return;
+        }
+
+        if (ReferenceEquals(ToolTipService.GetToolTip(element), ownedTooltip))
+        {
+            ToolTipService.SetToolTip(element, null);
+        }
+
+        s_ownedTooltips.Remove(element);
     }
 
     private static IEnumerable<string> ParseFiles(string? files)
@@ -176,5 +202,10 @@ public static class TooltipBehavior
         }
 
         return files.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    private sealed class TooltipOwnership
+    {
+        public ToolTip? AppliedTooltip { get; set; }
     }
 }

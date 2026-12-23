@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-22
+- Last Updated: 2026-12-23
   - Quick TOC:
   - Line 23-28: ## 2026-12-22 - Version mismatch becomes a title-bar status instead of a startup block
   - Line 24-38: ## 2026-12-14 - The main window title bar drags again
@@ -22,6 +22,17 @@
 -->
 
 # Change Log
+
+## 2026-12-23 - Rich tooltip styles and structured help metadata
+
+- **`Tooltip.xaml` gains the rich tooltip card styles** for standard and Developer chrome: rounded
+  container, accent rail, icon tile, header, body, divider, footer and Warning/Critical variants.
+  Existing compact styles and keys are unchanged.
+- **`Model_HelpContent` gains optional `TooltipFooter`, and the Receiving tooltip records now carry
+  `Title`, `Icon` and `Severity` alongside their existing `Content`.** Legacy records still render
+  in the compact layout.
+- Files: `Module_Core/Themes/Tooltip.xaml`, `Module_Core/Themes/MaterialIcons.xaml`,
+  `Module_Core/Models/Core/Model_HelpContent.cs`, `Module_Core/Services/Help/Service_Help.cs`.
 
 ## 2026-12-22 - Version mismatch becomes a title-bar status instead of a startup block
 
