@@ -380,7 +380,9 @@ VALUES
                 new MySqlParameter("p_quality_hold_restriction_type", DBNull.Value),
                 new MySqlParameter("p_part_skid_sequence", 1),
                 new MySqlParameter("p_part_skid_total", 1),
-                new MySqlParameter("p_created_at", createdAt)
+                new MySqlParameter("p_created_at", createdAt),
+                new MySqlParameter("p_heat_shape_code", DBNull.Value),
+                new MySqlParameter("p_heat_color_code", DBNull.Value)
             );
 
             insertResult.AffectedRows.Should().BeGreaterThanOrEqualTo(0);
@@ -4365,7 +4367,11 @@ VALUES
                 new MySqlParameter("p_PackageTypeName", DBNull.Value),
                 new MySqlParameter("p_WeightPerPackage", DBNull.Value),
                 new MySqlParameter("p_IsNonPOItem", 1),
-                new MySqlParameter("p_ReceivedDate", DateTime.UtcNow)
+                new MySqlParameter("p_ReceivedDate", DateTime.UtcNow),
+                new MySqlParameter(
+                    "p_ChangedColumns",
+                    "PartType,PONumber,POLineNumber,LoadNumber,WeightQuantity,HeatLotNumber,InitialLocation,IsNonPOItem,ReceivedDate"
+                )
             );
 
             var row = await ExecuteStoredProcedureQueryAsync(

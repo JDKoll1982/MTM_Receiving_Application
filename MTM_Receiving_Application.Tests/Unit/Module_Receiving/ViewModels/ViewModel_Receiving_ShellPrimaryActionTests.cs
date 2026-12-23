@@ -274,7 +274,7 @@ public sealed class ViewModel_Receiving_ShellPrimaryActionTests
             new Mock<IService_Help>().Object,
             CreateReceivingSettingsMock().Object,
             new Mock<IService_Notification>().Object,
-            new Mock<IService_ReceivingValidation>().Object,
+            new Mock<IService_QualityHoldWarning>().Object,
             new Mock<IService_UserSessionManager>().Object,
             new Mock<IService_UserPrivileges>().Object,
             new Mock<IService_ViewModelRegistry>().Object,

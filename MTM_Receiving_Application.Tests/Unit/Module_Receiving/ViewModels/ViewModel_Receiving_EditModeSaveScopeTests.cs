@@ -20,10 +20,7 @@ public sealed class ViewModel_Receiving_EditModeSaveScopeTests
     public async Task SaveAsync_ShouldUpdateOnlyTheEditedRow_WhenOneRowChanged()
     {
         var loads = ThreeStoredRows();
-        var mysql = new Mock<IService_MySQL_Receiving>();
-        mysql
-            .Setup(service => service.UpdateCurrentLabelDataAsync(It.IsAny<List<Model_ReceivingLoad>>()))
-            .ReturnsAsync((List<Model_ReceivingLoad> rows) => rows.Count);
+        var mysql = TestSupport_EditModeViewModelFactory.CreateEditBatchService();
 
         var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
             loads,
@@ -37,10 +34,16 @@ public sealed class ViewModel_Receiving_EditModeSaveScopeTests
 
         mysql.Verify(
             service =>
-                service.UpdateCurrentLabelDataAsync(
-                    It.Is<List<Model_ReceivingLoad>>(rows =>
+                service.ApplyEditBatchAsync(
+                    Enum_DataSourceType.CurrentLabels,
+                    It.Is<IReadOnlyList<Model_ReceivingLoad>>(rows =>
                         rows.Count == 1 && ReferenceEquals(rows[0], loads[1])
-                    )
+                    ),
+                    It.Is<IReadOnlyDictionary<string, IReadOnlyList<string>>>(fields =>
+                        fields.Count == 1
+                        && fields.Values.Single().SequenceEqual(new[] { "InitialLocation" })
+                    ),
+                    It.Is<IReadOnlyList<Model_ReceivingLoad>>(deleted => deleted.Count == 0)
                 ),
             Times.Once
         );
@@ -61,11 +64,13 @@ public sealed class ViewModel_Receiving_EditModeSaveScopeTests
         await viewModel.SaveCommand.ExecuteAsync(null);
 
         mysql.Verify(
-            service => service.UpdateCurrentLabelDataAsync(It.IsAny<List<Model_ReceivingLoad>>()),
-            Times.Never
-        );
-        mysql.Verify(
-            service => service.DeleteCurrentLabelDataAsync(It.IsAny<List<Model_ReceivingLoad>>()),
+            service =>
+                service.ApplyEditBatchAsync(
+                    It.IsAny<Enum_DataSourceType>(),
+                    It.IsAny<IReadOnlyList<Model_ReceivingLoad>>(),
+                    It.IsAny<IReadOnlyDictionary<string, IReadOnlyList<string>>>(),
+                    It.IsAny<IReadOnlyList<Model_ReceivingLoad>>()
+                ),
             Times.Never
         );
         viewModel.StatusMessage.Should().Be("No changes to save.");
@@ -76,9 +81,6 @@ public sealed class ViewModel_Receiving_EditModeSaveScopeTests
     {
         var loads = ThreeStoredRows();
         var mysql = new Mock<IService_MySQL_Receiving>();
-        mysql
-            .Setup(service => service.UpdateCurrentLabelDataAsync(It.IsAny<List<Model_ReceivingLoad>>()))
-            .ReturnsAsync((List<Model_ReceivingLoad> rows) => rows.Count);
 
         var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
             loads,
@@ -92,7 +94,13 @@ public sealed class ViewModel_Receiving_EditModeSaveScopeTests
         await viewModel.SaveCommand.ExecuteAsync(null);
 
         mysql.Verify(
-            service => service.UpdateCurrentLabelDataAsync(It.IsAny<List<Model_ReceivingLoad>>()),
+            service =>
+                service.ApplyEditBatchAsync(
+                    It.IsAny<Enum_DataSourceType>(),
+                    It.IsAny<IReadOnlyList<Model_ReceivingLoad>>(),
+                    It.IsAny<IReadOnlyDictionary<string, IReadOnlyList<string>>>(),
+                    It.IsAny<IReadOnlyList<Model_ReceivingLoad>>()
+                ),
             Times.Never
         );
     }
