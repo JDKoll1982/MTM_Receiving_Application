@@ -50,6 +50,39 @@ public sealed class ViewModel_Receiving_EditModeSaveScopeTests
     }
 
     [Fact]
+    public async Task SaveAsync_ShouldUpdateOnlyTheEditedRow_WhenItsPoNumberCellChanged()
+    {
+        var loads = ThreeStoredRows();
+        var mysql = TestSupport_EditModeViewModelFactory.CreateEditBatchService();
+
+        var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
+            loads,
+            mysqlService: mysql.Object
+        );
+        viewModel.CurrentDataSource = Enum_DataSourceType.CurrentLabels;
+
+        loads[1].PoNumber = "PO-900001";
+
+        await viewModel.SaveCommand.ExecuteAsync(null);
+
+        mysql.Verify(
+            service =>
+                service.ApplyEditBatchAsync(
+                    Enum_DataSourceType.CurrentLabels,
+                    It.Is<IReadOnlyList<Model_ReceivingLoad>>(rows =>
+                        rows.Count == 1 && ReferenceEquals(rows[0], loads[1])
+                    ),
+                    It.Is<IReadOnlyDictionary<string, IReadOnlyList<string>>>(fields =>
+                        fields.Count == 1
+                        && fields.Values.Single().SequenceEqual(new[] { "PoNumber" })
+                    ),
+                    It.Is<IReadOnlyList<Model_ReceivingLoad>>(deleted => deleted.Count == 0)
+                ),
+            Times.Once
+        );
+    }
+
+    [Fact]
     public async Task SaveAsync_ShouldWriteNothing_WhenNoRowChanged()
     {
         var loads = ThreeStoredRows();

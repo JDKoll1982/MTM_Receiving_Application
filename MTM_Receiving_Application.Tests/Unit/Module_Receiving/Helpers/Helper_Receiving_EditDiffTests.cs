@@ -86,6 +86,35 @@ public sealed class Helper_Receiving_EditDiffTests
     }
 
     [Fact]
+    public void BuildPendingEditSet_ShouldMarkOnlyTheEditedPartAndPoCells_WhenThoseCellsChanged()
+    {
+        var rows = new List<Model_ReceivingLoad>
+        {
+            ImportedHistoryRow(5101, "TEST-PART-A"),
+            ImportedHistoryRow(5102, "TEST-PART-B"),
+            ImportedHistoryRow(5103, "TEST-PART-C"),
+        };
+        rows[1].PoNumber = "PO-100001";
+        var snapshots = CaptureSnapshots(rows);
+
+        rows[0].PartID = "TEST-PART-EDITED";
+        rows[1].PoNumber = "PO-100002";
+
+        var pending = Helper_Receiving_EditDiff.BuildPendingEditSet(rows, snapshots);
+
+        pending.HasFailure.Should().BeFalse();
+        pending.ChangedRows.Should().Equal(rows[0], rows[1]);
+        pending
+            .ChangedFieldsByKey["history:5101"]
+            .Should()
+            .Equal(nameof(Model_ReceivingLoad.PartID));
+        pending
+            .ChangedFieldsByKey["history:5102"]
+            .Should()
+            .Equal(nameof(Model_ReceivingLoad.PoNumber));
+    }
+
+    [Fact]
     public void BuildPendingEditSet_ShouldReturnZeroUpdates_WhenOnlyUntouchedRowsAreLoaded()
     {
         // Every loaded row is scanned, including the rows the grid's filter hides and the row whose

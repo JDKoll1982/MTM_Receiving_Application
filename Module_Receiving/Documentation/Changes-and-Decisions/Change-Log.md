@@ -2,9 +2,10 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-22
+- Last Updated: 2026-12-23
 - Quick TOC:
-  - Line 28-40: ## 2026-12-22 - Module Receiving audit remediation (24 findings)
+  - Line 30-34: ## 2026-12-23 - Edit Mode saves Part and PO cell edits, and the selection bar drops the reconciliation strip
+  - Line 36-48: ## 2026-12-22 - Module Receiving audit remediation (24 findings)
   - Line 28-34: ## 2026-12-22 - Load Entry cards align inputs and refresh recommended locations
   - Line 26-38: ## 2026-12-14 - New heat/lot presets keep their casing
   - Line 39-48: ## 2026-12-14 - The receiver search matches any readable column
@@ -25,6 +26,12 @@
 -->
 
 # Change Log
+
+## 2026-12-23 - Edit Mode saves Part and PO cell edits, and the selection bar drops the reconciliation strip
+
+- **An inline edit to Part ID, PO Number, PO Line or Load Number now triggers a save for that row only.** The pending edit snapshot and diff omitted those columns, so `Save & Finish` treated the edit as no change; the snapshot now records and compares them alongside the other writable columns, and writes only the edited row and the cells that moved.
+- **The reconciliation strip card is removed from the Edit Mode selection bar.** The strip control is deleted; the selection summary, Print Report, Reprint Labels, Remove and Clear remain.
+- Files: `Models/Model_ReceivingEditSnapshot.cs`, `Helpers/Helper_Receiving_EditDiff.cs`, `Views/View_Receiving_EditMode.xaml`.
 
 ## 2026-12-22 - Module Receiving audit remediation (24 findings)
 

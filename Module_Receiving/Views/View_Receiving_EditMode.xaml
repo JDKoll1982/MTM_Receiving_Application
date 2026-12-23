@@ -10,7 +10,6 @@
     xmlns:models="using:MTM_Receiving_Application.Module_Receiving.Models"
     xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:viewmodels="using:MTM_Receiving_Application.Module_Receiving.ViewModels"
-    xmlns:views="using:MTM_Receiving_Application.Module_Receiving.Views"
     x:Name="Root"
     mc:Ignorable="d">
     <UserControl.Resources>
@@ -395,8 +394,6 @@
                             Content="{x:Bind ViewModel.ClearSelectionButtonText, Mode=OneWay}" />
                     </StackPanel>
                 </Grid>
-
-                <views:Control_Receiving_ReconciliationStrip ViewModel="{x:Bind ViewModel}" />
             </StackPanel>
         </Border>
 

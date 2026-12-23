@@ -19,15 +19,19 @@ public static class Helper_Receiving_EditDiff
     public static IReadOnlyList<string> ComparedFields { get; } =
         (string[])
             [
-                nameof(Model_ReceivingLoad.WeightQuantity),
-                nameof(Model_ReceivingLoad.ReceivedDate),
+                nameof(Model_ReceivingLoad.PartID),
                 nameof(Model_ReceivingLoad.PartType),
-                nameof(Model_ReceivingLoad.InitialLocation),
+                nameof(Model_ReceivingLoad.PoNumber),
+                nameof(Model_ReceivingLoad.PoLineNumber),
+                nameof(Model_ReceivingLoad.LoadNumber),
+                nameof(Model_ReceivingLoad.WeightQuantity),
                 nameof(Model_ReceivingLoad.HeatLotNumber),
+                nameof(Model_ReceivingLoad.InitialLocation),
                 nameof(Model_ReceivingLoad.PackagesPerLoad),
                 nameof(Model_ReceivingLoad.PackageTypeName),
                 nameof(Model_ReceivingLoad.WeightPerPackage),
                 nameof(Model_ReceivingLoad.IsNonPOItem),
+                nameof(Model_ReceivingLoad.ReceivedDate),
             ];
 
     /// <summary>
@@ -57,19 +61,34 @@ public static class Helper_Receiving_EditDiff
 
         var changed = new List<string>();
 
-        if (snapshot.WeightQuantity != load.WeightQuantity)
+        if (!string.Equals(snapshot.PartID, load.PartID, StringComparison.Ordinal))
         {
-            changed.Add(nameof(Model_ReceivingLoad.WeightQuantity));
-        }
-
-        if (snapshot.ReceivedDate != load.ReceivedDate)
-        {
-            changed.Add(nameof(Model_ReceivingLoad.ReceivedDate));
+            changed.Add(nameof(Model_ReceivingLoad.PartID));
         }
 
         if (!string.Equals(snapshot.PartType, load.PartType, StringComparison.Ordinal))
         {
             changed.Add(nameof(Model_ReceivingLoad.PartType));
+        }
+
+        if (!string.Equals(snapshot.PoNumber, load.PoNumber, StringComparison.Ordinal))
+        {
+            changed.Add(nameof(Model_ReceivingLoad.PoNumber));
+        }
+
+        if (!string.Equals(snapshot.PoLineNumber, load.PoLineNumber, StringComparison.Ordinal))
+        {
+            changed.Add(nameof(Model_ReceivingLoad.PoLineNumber));
+        }
+
+        if (snapshot.LoadNumber != load.LoadNumber)
+        {
+            changed.Add(nameof(Model_ReceivingLoad.LoadNumber));
+        }
+
+        if (snapshot.WeightQuantity != load.WeightQuantity)
+        {
+            changed.Add(nameof(Model_ReceivingLoad.WeightQuantity));
         }
 
         if (!string.Equals(snapshot.InitialLocation, load.InitialLocation, StringComparison.Ordinal))
@@ -100,6 +119,11 @@ public static class Helper_Receiving_EditDiff
         if (snapshot.IsNonPoItem != load.IsNonPOItem)
         {
             changed.Add(nameof(Model_ReceivingLoad.IsNonPOItem));
+        }
+
+        if (snapshot.ReceivedDate != load.ReceivedDate)
+        {
+            changed.Add(nameof(Model_ReceivingLoad.ReceivedDate));
         }
 
         return changed;

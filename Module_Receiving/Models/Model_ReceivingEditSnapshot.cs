@@ -21,6 +21,18 @@ public sealed class Model_ReceivingEditSnapshot
     /// <summary>The persisted identity of the row, one of <c>history:{id}</c>, <c>queue:{id}</c>, <c>load:{guid}</c>.</summary>
     public string Key { get; init; } = string.Empty;
 
+    /// <summary>The part identifier the row was loaded with.</summary>
+    public string PartID { get; init; } = string.Empty;
+
+    /// <summary>The PO number the row was loaded with; null for a non-PO item.</summary>
+    public string? PoNumber { get; init; }
+
+    /// <summary>The PO line number the row was loaded with.</summary>
+    public string PoLineNumber { get; init; } = string.Empty;
+
+    /// <summary>The load number the row was loaded with.</summary>
+    public int LoadNumber { get; init; }
+
     /// <summary>The recorded weight the row was loaded with.</summary>
     public decimal WeightQuantity { get; init; }
 
@@ -119,6 +131,10 @@ public sealed class Model_ReceivingEditSnapshot
         return new Model_ReceivingEditSnapshot
         {
             Key = CreateKey(load),
+            PartID = load.PartID,
+            PoNumber = load.PoNumber,
+            PoLineNumber = load.PoLineNumber,
+            LoadNumber = load.LoadNumber,
             WeightQuantity = load.WeightQuantity,
             Quantity = quantity,
             ReceivedDate = load.ReceivedDate,

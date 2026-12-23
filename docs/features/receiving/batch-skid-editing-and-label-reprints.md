@@ -1,18 +1,17 @@
 # Receiving Batch Selection and Label Reprints
 
-Last Updated: 2026-12-22
+Last Updated: 2026-12-23
 
 This describes behaviour that is now in the app, written for receiving operators, warehouse staff, and
-anyone who retags skids. The Batch Edit window was removed from Edit Mode on 2026-12-22, so rows are
-still changed individually in the grid; the selection summary, reconciliation strip, batch report and
-Reprint handoff remain available.
+anyone who retags skids. The Batch Edit window was removed from Edit Mode on 2026-12-22, and the
+reconciliation strip card was removed from the selection bar on 2026-12-23, so rows are still changed
+individually in the grid; the selection summary, batch report and Reprint handoff remain available.
 
 ## Status
 
 | Part of the feature | State |
 | --- | --- |
 | Select many skids, read the selection summary | Shipped |
-| Reconciliation against the paperwork, with tolerance and acknowledgement | Shipped |
 | Save and Finish, then Reprint filtered and ticked on the new batch | Shipped |
 | Batch report with print and Save as PDF | Shipped |
 | Heat / Lot as a reprint column and a search option | Shipped |
