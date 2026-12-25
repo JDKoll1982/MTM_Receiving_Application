@@ -3,6 +3,7 @@
     x:Class="MTM_Receiving_Application.Module_Shared.Views.View_Shared_PrintSavedLabelsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:helpers="using:MTM_Receiving_Application.Module_Core.Helpers.UI"
     xmlns:models="using:MTM_Receiving_Application.Module_Shared.Models.Printing"
     Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
@@ -187,7 +188,7 @@
                                         VerticalAlignment="Center"
                                         AutomationProperties.Name="{x:Bind SelectionStateDescription, Mode=OneWay}"
                                         IsChecked="{x:Bind IsSelectionChecked, Mode=TwoWay}"
-                                        ToolTipService.ToolTip="{x:Bind SelectionStateDescription, Mode=OneWay}" />
+                                        shared:TooltipBehavior.FallbackText="{x:Bind SelectionStateDescription, Mode=OneWay}" />
                                     <TextBlock
                                         Grid.Column="1"
                                         VerticalAlignment="Center"

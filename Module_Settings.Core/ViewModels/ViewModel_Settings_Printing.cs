@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -70,7 +71,8 @@ public partial class ViewModel_Settings_Printing : ObservableObject
                     printers,
                     TestPrintAsync,
                     SaveAsync,
-                    TraysForPrinter
+                    TraysForPrinter,
+                    PaperTypesForPrinter
                 )
             );
         }
@@ -92,6 +94,23 @@ public partial class ViewModel_Settings_Printing : ObservableObject
         }
     }
 
+    /// <summary>
+    /// The paper types a printer offers, which is empty for a printer that names none or cannot be asked,
+    /// so the box is disabled rather than the page failing to load.
+    /// </summary>
+    private IReadOnlyList<Model_PrinterPaperType> PaperTypesForPrinter(string printerName)
+    {
+        try
+        {
+            return _capabilities.GetCapabilities(printerName)?.PaperTypes
+                ?? (Model_PrinterPaperType[])[];
+        }
+        catch (Exception)
+        {
+            return (Model_PrinterPaperType[])[];
+        }
+    }
+
     /// <summary>Reloads the page.</summary>
     /// <returns>A task that completes when the page has been re-read.</returns>
     [RelayCommand]
@@ -108,15 +127,33 @@ public partial class ViewModel_Settings_Printing : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Keeps every row that the operator edited, so leaving the page does not discard a changed printer,
+    /// tray, paper type or orientation.
+    /// </summary>
+    /// <returns>A task that completes when the edited rows have been saved.</returns>
+    public async Task SaveUnsavedAsync()
+    {
+        foreach (var row in Rows.Where(candidate => candidate.HasUnsavedChanges))
+        {
+            await SaveAsync(row);
+        }
+    }
+
     private async Task SaveAsync(ViewModel_SettingsPrintingRow row)
     {
         row.Setup.SavedAt = DateTimeOffset.UtcNow;
 
         var saved = await _settings.SaveAsync(row.PrintType.Key, row.Setup);
 
-        ResultText = saved?.Success == false
-            ? $"The {row.DisplayName} setup was not kept: {saved.ErrorMessage}"
-            : $"The {row.DisplayName} setup was kept for {OperatorName()}: {row.SelectedPrinter}.";
+        if (saved?.Success == false)
+        {
+            ResultText = $"The {row.DisplayName} setup was not kept: {saved.ErrorMessage}";
+            return;
+        }
+
+        row.MarkSaved();
+        ResultText = $"The {row.DisplayName} setup was kept for {OperatorName()}: {row.SelectedPrinter}.";
     }
 
     private async Task TestPrintAsync(ViewModel_SettingsPrintingRow row)

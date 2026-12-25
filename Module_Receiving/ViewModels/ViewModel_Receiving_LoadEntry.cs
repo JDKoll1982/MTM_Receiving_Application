@@ -11,6 +11,7 @@ using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -25,6 +26,10 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
     private readonly IService_ViewModelRegistry _viewModelRegistry;
     private readonly IService_ReceivingSettings _receivingSettings;
     private readonly IService_ReceivingLocationReconciliation _locationReconciliationService;
+
+    // Bumped by every new request and by leaving the step, so a late result is discarded before it
+    // touches the recommendations (FR-022).
+    private int _recommendationVersion;
 
     [ObservableProperty]
     public partial int NumberOfLoads { get; set; } = 1;
@@ -66,6 +71,10 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
 
     [ObservableProperty]
     public partial string RecommendedLocationsMessage { get; set; } = "Current stock recommendations appear after a guided part is selected.";
+
+    /// <summary>True when the last recommendation read failed, so the view offers an inline retry (FR-023).</summary>
+    [ObservableProperty]
+    public partial bool IsRecommendedLocationsRetryAvailable { get; set; }
 
     // UI Text Properties (Loaded from Settings)
     [ObservableProperty]
@@ -175,6 +184,7 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
         Location = string.Empty;
         QtyRemainingOnLine = 0m;
         ShowQtyRemainingOnLine = false;
+        InvalidateRecommendedLocationsRead();
         RecommendedLocations = new ObservableCollection<Model_ReceivingRecommendedLocation>();
         RecommendedLocationsMessage =
             "Current stock recommendations appear after a guided part is selected.";
@@ -191,6 +201,7 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
     public void Deactivate()
     {
         _workflowService.StepChanged -= OnStepChanged;
+        InvalidateRecommendedLocationsRead();
     }
 
     private void OnStepChanged(object? sender, System.EventArgs e)
@@ -215,147 +226,192 @@ public partial class ViewModel_Receiving_LoadEntry : ViewModel_Receiving_StepBas
             ShowQtyRemainingOnLine = _workflowService.IsByReceiverFlow;
             RefreshReceiptLotMarkings(_workflowService.CurrentSession?.Loads);
             _ = RefreshRecommendedLocationsAsync();
+            return;
         }
+
+        InvalidateRecommendedLocationsRead();
     }
 
-    private async Task RefreshRecommendedLocationsAsync()
+    /// <summary>
+    /// Reads the recommended locations for the current part. The read is versioned: a result whose
+    /// request was superseded or abandoned is discarded, the previous choices are cleared while the
+    /// read runs, and the loading indicator belongs to the request that is still current (FR-022).
+    /// A failure surfaces an inline retry and never leaves an unobserved exception (FR-023).
+    /// </summary>
+    public async Task RefreshRecommendedLocationsAsync()
     {
-        if (_workflowService.CurrentPart is null)
+        var version = ++_recommendationVersion;
+        IsRecommendedLocationsRetryAvailable = false;
+        RecommendedLocations = new ObservableCollection<Model_ReceivingRecommendedLocation>();
+
+        var part = _workflowService.CurrentPart;
+        if (part is null)
         {
-            RecommendedLocations =
-                new ObservableCollection<Model_ReceivingRecommendedLocation>();
+            IsRecommendedLocationsLoading = false;
             RecommendedLocationsMessage =
                 "Current stock recommendations appear after a guided part is selected.";
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_workflowService.CurrentPONumber))
-        {
-            await RefreshPartOnlyRecommendedLocationsAsync(_workflowService.CurrentPart.PartID);
-            return;
-        }
+        IsRecommendedLocationsLoading = true;
+        RecommendedLocationsMessage = "Looking up current stock locations...";
 
         try
         {
-            IsRecommendedLocationsLoading = true;
-            RecommendedLocationsMessage = "Looking up current stock locations...";
+            if (string.IsNullOrWhiteSpace(_workflowService.CurrentPONumber))
+            {
+                var currentStockResult =
+                    await _inforVisualService.GetMaterialAvailabilityCurrentStockAsync(
+                        null,
+                        part.PartID,
+                        "002"
+                    );
+
+                if (version != _recommendationVersion)
+                {
+                    return;
+                }
+
+                if (!currentStockResult.IsSuccess || currentStockResult.Data is null)
+                {
+                    await ShowRecommendedLocationsFailureAsync(
+                        version,
+                        currentStockResult.ErrorMessage,
+                        currentStockResult.Exception
+                    );
+                    return;
+                }
+
+                ApplyPartStockRecommendations(currentStockResult.Data);
+                return;
+            }
 
             var recommendationResult =
                 await _locationReconciliationService.GetRecommendedLocationsAsync(
                     _workflowService.CurrentPONumber,
-                    _workflowService.CurrentPart.PartID,
-                    _workflowService.CurrentPart.POLineNumber,
+                    part.PartID,
+                    part.POLineNumber,
                     DateTime.Today
                 );
 
+            if (version != _recommendationVersion)
+            {
+                return;
+            }
+
             if (!recommendationResult.IsSuccess || recommendationResult.Data is null)
             {
-                RecommendedLocations =
-                    new ObservableCollection<Model_ReceivingRecommendedLocation>();
-                RecommendedLocationsMessage = string.IsNullOrWhiteSpace(
-                    recommendationResult.ErrorMessage
-                )
-                    ? "Recommended locations are unavailable right now."
-                    : recommendationResult.ErrorMessage;
+                await ShowRecommendedLocationsFailureAsync(
+                    version,
+                    recommendationResult.ErrorMessage,
+                    recommendationResult.Exception
+                );
                 return;
             }
 
             RecommendedLocations = new ObservableCollection<Model_ReceivingRecommendedLocation>(
                 recommendationResult.Data
             );
-            RecommendedLocationsMessage =
-                RecommendedLocations.Count == 0
-                    ? "No recommended locations with positive on-hand quantity were found."
-                    : $"{RecommendedLocations.Count} recommended location(s) found from current stock inventory.";
+            RecommendedLocationsMessage = BuildFoundMessage(RecommendedLocations.Count);
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Error loading recommended locations: {ex.Message}", ex);
-            RecommendedLocations =
-                new ObservableCollection<Model_ReceivingRecommendedLocation>();
-            RecommendedLocationsMessage = "Recommended locations are unavailable right now.";
-        }
-        finally
-        {
-            IsRecommendedLocationsLoading = false;
-        }
-    }
-
-    private async Task RefreshPartOnlyRecommendedLocationsAsync(string partId)
-    {
-        try
-        {
-            IsRecommendedLocationsLoading = true;
-            RecommendedLocationsMessage = "Looking up current stock locations...";
-
-            var currentStockResult = await _inforVisualService.GetMaterialAvailabilityCurrentStockAsync(
-                null,
-                partId,
-                "002"
-            );
-
-            if (!currentStockResult.IsSuccess || currentStockResult.Data is null)
+            if (version != _recommendationVersion)
             {
-                RecommendedLocations =
-                    new ObservableCollection<Model_ReceivingRecommendedLocation>();
-                RecommendedLocationsMessage = string.IsNullOrWhiteSpace(
-                    currentStockResult.ErrorMessage
-                )
-                    ? "Recommended locations are unavailable right now."
-                    : currentStockResult.ErrorMessage;
                 return;
             }
 
-            var recommendedFromPartInventory = currentStockResult
-                .Data.Where(stockRow =>
-                    string.IsNullOrWhiteSpace(stockRow.LocationId) is false
-                    && stockRow.Quantity > 0
-                )
-                .GroupBy(
-                    stockRow =>
-                        $"{stockRow.WarehouseCode.Trim()}|{stockRow.LocationId.Trim()}",
-                    StringComparer.OrdinalIgnoreCase
-                )
-                .Select(group =>
-                {
-                    var sample = group.First();
-                    return new Model_ReceivingRecommendedLocation
-                    {
-                        WarehouseId = sample.WarehouseCode?.Trim() ?? string.Empty,
-                        LocationId = sample.LocationId?.Trim() ?? string.Empty,
-                        QuantityOnHand = group.Sum(stockRow => stockRow.Quantity),
-                        ReasonText = "current stock for selected part",
-                    };
-                })
-                .OrderByDescending(location => location.QuantityOnHand)
-                .ThenBy(
-                    location => location.DisplayLocation,
-                    StringComparer.OrdinalIgnoreCase
-                )
-                .ToList();
-
-            RecommendedLocations = new ObservableCollection<Model_ReceivingRecommendedLocation>(
-                recommendedFromPartInventory
-            );
-            RecommendedLocationsMessage =
-                RecommendedLocations.Count == 0
-                    ? "No recommended locations with positive on-hand quantity were found."
-                    : $"{RecommendedLocations.Count} recommended location(s) found from current stock inventory.";
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(
-                $"Error loading part-based recommended locations: {ex.Message}",
-                ex
-            );
-            RecommendedLocations =
-                new ObservableCollection<Model_ReceivingRecommendedLocation>();
-            RecommendedLocationsMessage = "Recommended locations are unavailable right now.";
+            await ShowRecommendedLocationsFailureAsync(version, ex.Message, ex);
         }
         finally
         {
-            IsRecommendedLocationsLoading = false;
+            if (version == _recommendationVersion)
+            {
+                IsRecommendedLocationsLoading = false;
+            }
         }
+    }
+
+    /// <summary>Retries the recommendation read after a failure (FR-023).</summary>
+    [RelayCommand]
+    private Task RetryRecommendedLocationsAsync() => RefreshRecommendedLocationsAsync();
+
+    /// <summary>
+    /// Abandons the read in flight, so a result that still arrives can neither apply nor keep the
+    /// loading indicator alive (FR-022).
+    /// </summary>
+    private void InvalidateRecommendedLocationsRead()
+    {
+        _recommendationVersion++;
+        IsRecommendedLocationsLoading = false;
+        IsRecommendedLocationsRetryAvailable = false;
+    }
+
+    private void ApplyPartStockRecommendations(
+        IEnumerable<Model_InforVisualMaterialLocationRow> stockRows
+    )
+    {
+        var recommendedFromPartInventory = stockRows
+            .Where(stockRow =>
+                string.IsNullOrWhiteSpace(stockRow.LocationId) is false && stockRow.Quantity > 0
+            )
+            .GroupBy(
+                stockRow => $"{stockRow.WarehouseCode.Trim()}|{stockRow.LocationId.Trim()}",
+                StringComparer.OrdinalIgnoreCase
+            )
+            .Select(group =>
+            {
+                var sample = group.First();
+                return new Model_ReceivingRecommendedLocation
+                {
+                    WarehouseId = sample.WarehouseCode?.Trim() ?? string.Empty,
+                    LocationId = sample.LocationId?.Trim() ?? string.Empty,
+                    QuantityOnHand = group.Sum(stockRow => stockRow.Quantity),
+                    ReasonText = "current stock for selected part",
+                };
+            })
+            .OrderByDescending(location => location.QuantityOnHand)
+            .ThenBy(location => location.DisplayLocation, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        RecommendedLocations = new ObservableCollection<Model_ReceivingRecommendedLocation>(
+            recommendedFromPartInventory
+        );
+        RecommendedLocationsMessage = BuildFoundMessage(RecommendedLocations.Count);
+    }
+
+    private static string BuildFoundMessage(int count) =>
+        count == 0
+            ? "No recommended locations with positive on-hand quantity were found."
+            : $"{count} recommended location(s) found from current stock inventory.";
+
+    private async Task ShowRecommendedLocationsFailureAsync(
+        int version,
+        string? detail,
+        Exception? exception
+    )
+    {
+        if (exception is not null)
+        {
+            _logger.LogError($"Error loading recommended locations: {exception.Message}", exception);
+        }
+
+        var incident = await Helper_Receiving_OperatorMessage.DescribeFailureAsync(
+            _errorHandler,
+            "Recommended locations could not be loaded. Select Retry.",
+            exception,
+            canRetry: true,
+            detail
+        );
+
+        if (version != _recommendationVersion)
+        {
+            return;
+        }
+
+        RecommendedLocations = new ObservableCollection<Model_ReceivingRecommendedLocation>();
+        RecommendedLocationsMessage = incident.OperatorMessage;
+        IsRecommendedLocationsRetryAvailable = true;
     }
 
     [RelayCommand]

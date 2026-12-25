@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -7,6 +6,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
+using Windows.UI.ViewManagement;
 
 namespace MTM_Receiving_Application.Module_Receiving.Views;
 public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceivingWorkflowFocusable
@@ -15,7 +15,6 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
     private readonly SolidColorBrush _currentTotalReminderBorderBrush = new(
         Windows.UI.Color.FromArgb(255, 0, 0, 0));
     private bool _isViewLoaded;
-    private bool _pendingCurrentTotalReminderAnimation;
 
     public ViewModel_Receiving_WeightQuantity ViewModel
     {
@@ -47,10 +46,9 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
         _adaptiveLayout = adaptiveLayout;
         DataContext = ViewModel;
         this.InitializeComponent();
-        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
+        ViewModel.AnimationsEnabled = new UISettings().AnimationsEnabled;
         Loaded += View_Receiving_WeightQuantity_Loaded;
-        SizeChanged += View_Receiving_WeightQuantity_SizeChanged;
-        this.Unloaded += View_Receiving_WeightQuantity_Unloaded;
+        Unloaded += View_Receiving_WeightQuantity_Unloaded;
         InitializeCurrentTotalReminderAnimation();
         CurrentTotalReminderCard.BorderBrush = _currentTotalReminderBorderBrush;
     }
@@ -90,22 +88,30 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
     private void View_Receiving_WeightQuantity_Unloaded(object sender, RoutedEventArgs e)
     {
         _isViewLoaded = false;
-        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
-        this.Unloaded -= View_Receiving_WeightQuantity_Unloaded;
-        Loaded -= View_Receiving_WeightQuantity_Loaded;
+        StopCurrentTotalReminderAnimation();
+        ViewModel.CurrentTotalCueRequested -= ViewModel_CurrentTotalCueRequested;
+        ViewModel.StepHidden -= ViewModel_StepHidden;
         SizeChanged -= View_Receiving_WeightQuantity_SizeChanged;
     }
 
     private void View_Receiving_WeightQuantity_Loaded(object sender, RoutedEventArgs e)
     {
         _isViewLoaded = true;
+        ViewModel.CurrentTotalCueRequested -= ViewModel_CurrentTotalCueRequested;
+        ViewModel.CurrentTotalCueRequested += ViewModel_CurrentTotalCueRequested;
+        ViewModel.StepHidden -= ViewModel_StepHidden;
+        ViewModel.StepHidden += ViewModel_StepHidden;
+        SizeChanged -= View_Receiving_WeightQuantity_SizeChanged;
+        SizeChanged += View_Receiving_WeightQuantity_SizeChanged;
         ApplyAdaptiveLayout();
+        ApplyCurrentTotalReminderState();
+    }
 
-        if (_pendingCurrentTotalReminderAnimation)
-        {
-            _pendingCurrentTotalReminderAnimation = false;
-            StartCurrentTotalReminderAnimation();
-        }
+    private void ViewModel_StepHidden(object? sender, EventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        StopCurrentTotalReminderAnimation();
     }
 
     private void View_Receiving_WeightQuantity_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -121,23 +127,29 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
         _ = VisualStateManager.GoToState(this, state, false);
     }
 
-    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void ViewModel_CurrentTotalCueRequested(object? sender, EventArgs e)
     {
-        if (e.PropertyName == nameof(ViewModel_Receiving_WeightQuantity.CurrentTotal))
+        _ = sender;
+        _ = e;
+        if (_isViewLoaded is false || Visibility != Visibility.Visible)
         {
-            TriggerCurrentTotalReminderAnimation();
+            return;
         }
-    }
 
-    private void TriggerCurrentTotalReminderAnimation()
-    {
-        if (_isViewLoaded is false)
+        ApplyCurrentTotalReminderState();
+        if (ViewModel.ShowStaticCurrentTotal)
         {
-            _pendingCurrentTotalReminderAnimation = true;
             return;
         }
 
         StartCurrentTotalReminderAnimation();
+    }
+
+    private void ApplyCurrentTotalReminderState()
+    {
+        _currentTotalReminderBorderBrush.Color = ViewModel.ShowStaticCurrentTotal
+            ? Windows.UI.Color.FromArgb(255, 204, 0, 0)
+            : Windows.UI.Color.FromArgb(255, 0, 0, 0);
     }
 
     private void InitializeCurrentTotalReminderAnimation()
@@ -146,10 +158,7 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
         Storyboard.SetTarget(cycle, _currentTotalReminderBorderBrush);
         Storyboard.SetTargetProperty(cycle, "Color");
 
-        //  Black to red and back, on a repeat, so the border reads as a rotating two-colour ring.
-        cycle.RepeatBehavior = RepeatBehavior.Forever;
-
-        // 0ms: black
+        // One short cue: black to red and back to rest, then the storyboard ends.
         cycle.KeyFrames.Add(
             new LinearColorKeyFrame
             {
@@ -157,19 +166,17 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
                 Value = Windows.UI.Color.FromArgb(255, 0, 0, 0),
             }
         );
-        // 1000ms: red
         cycle.KeyFrames.Add(
             new LinearColorKeyFrame
             {
-                KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1000)),
+                KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(200)),
                 Value = Windows.UI.Color.FromArgb(255, 204, 0, 0),
             }
         );
-        // 2000ms: back to black, which is where the repeat starts
         cycle.KeyFrames.Add(
             new LinearColorKeyFrame
             {
-                KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(2000)),
+                KeyTime = KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(600)),
                 Value = Windows.UI.Color.FromArgb(255, 0, 0, 0),
             }
         );
@@ -182,6 +189,12 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
     {
         _currentTotalReminderStoryboard.Stop();
         _currentTotalReminderStoryboard.Begin();
+    }
+
+    private void StopCurrentTotalReminderAnimation()
+    {
+        _currentTotalReminderStoryboard.Stop();
+        _currentTotalReminderBorderBrush.Color = Windows.UI.Color.FromArgb(255, 0, 0, 0);
     }
 
     private static T? FindDescendant<T>(DependencyObject parent)

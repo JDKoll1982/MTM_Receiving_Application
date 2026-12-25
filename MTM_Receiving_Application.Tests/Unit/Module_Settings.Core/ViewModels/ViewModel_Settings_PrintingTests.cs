@@ -127,6 +127,173 @@ public sealed class ViewModel_Settings_PrintingTests
     }
 
     [Fact]
+    public async Task LoadAsync_ShouldOfferThePrintersPaperTypes_WhenThePrinterReportsThem()
+    {
+        var page = Create(capabilities: PrinterWithTraysAndPaperTypes());
+
+        await page.LoadAsync();
+
+        var row = page.Rows.Single(candidate =>
+            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
+        );
+
+        row.PaperTypeNames.Should()
+            .Equal(ViewModel_SettingsPrintingRow.DefaultPaperTypeOption, "Thick 3", "Thick 4");
+        row.SelectedPaperType.Should().Be(ViewModel_SettingsPrintingRow.DefaultPaperTypeOption);
+        row.IsPaperTypeEnabled.Should().BeTrue();
+        row.PaperTypeHint.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task LoadAsync_ShouldDisableThePaperType_WhenThePrinterReportsNone()
+    {
+        var page = Create(capabilities: PrinterWithTrays());
+
+        await page.LoadAsync();
+
+        var row = page.Rows.Single(candidate =>
+            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
+        );
+
+        row.PaperTypeNames.Should().BeEmpty();
+        row.IsPaperTypeEnabled.Should().BeFalse();
+        row.PaperTypeHint.Should().Contain("does not offer");
+    }
+
+    [Fact]
+    public async Task LoadAsync_ShouldDisableThePaperType_WhenThePrintTypeUsesNoTray()
+    {
+        var page = Create(capabilities: PrinterWithTraysAndPaperTypes());
+
+        await page.LoadAsync();
+
+        var row = page.Rows.Single(candidate =>
+            candidate.PrintType.Key == PrintTypeCatalog.MiniLabelsKey
+        );
+
+        row.IsPaperTypeEnabled.Should().BeFalse();
+        row.PaperTypeHint.Should().Contain("printer's own stock");
+    }
+
+    [Fact]
+    public async Task SelectedPaperType_ShouldBeSavedOnTheSetup_WhenTheAdministratorPicksOne()
+    {
+        var page = Create(capabilities: PrinterWithTraysAndPaperTypes());
+
+        await page.LoadAsync();
+
+        var row = page.Rows.Single(candidate =>
+            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
+        );
+
+        row.SelectedPaperType = "Thick 3";
+
+        row.Setup.PaperTypeName.Should().Be("Thick 3");
+        row.Setup.PaperTypeRawKind.Should().Be(260);
+        row.DefaultsText.Should().Contain("Thick 3");
+    }
+
+    [Fact]
+    public async Task LoadAsync_ShouldDropASavedPaperTypeThePrinterNoLongerOffers_WhenThePageOpens()
+    {
+        var setups = new Dictionary<string, Model_PrintSetup>
+        {
+            [PrintTypeCatalog.NormalLabelsKey] = new()
+            {
+                PrinterName = "Label A",
+                PaperName = "Letter",
+                PaperTypeName = "Thick 99",
+                PaperTypeRawKind = 999,
+            },
+        };
+
+        var page = Create(setups, capabilities: PrinterWithTraysAndPaperTypes());
+
+        await page.LoadAsync();
+
+        var row = page.Rows.Single(candidate =>
+            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
+        );
+
+        row.Setup.PaperTypeName.Should().BeEmpty();
+        row.Setup.PaperTypeRawKind.Should().Be(0);
+        row.SelectedPaperType.Should().Be(ViewModel_SettingsPrintingRow.DefaultPaperTypeOption);
+    }
+
+    [Fact]
+    public async Task SaveUnsavedAsync_ShouldSaveOnlyTheChangedRow_WhenThePageIsLeft()
+    {
+        var settings = new Mock<IService_SharedPrintSettings>();
+        settings
+            .Setup(store => store.GetAsync(It.IsAny<string>()))
+            .ReturnsAsync(
+                (string _) => new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" }
+            );
+        settings
+            .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var page = Create(
+            settings: settings,
+            capabilities: PrinterWithTraysAndPaperTypes()
+        );
+
+        await page.LoadAsync();
+        var row = page.Rows.Single(candidate =>
+            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
+        );
+
+        row.SelectedPaperType = "Thick 3";
+        await page.SaveUnsavedAsync();
+
+        settings.Verify(
+            store =>
+                store.SaveAsync(
+                    PrintTypeCatalog.NormalLabelsKey,
+                    It.Is<Model_PrintSetup>(setup =>
+                        setup.PaperTypeName == "Thick 3" && setup.PaperTypeRawKind == 260
+                    )
+                ),
+            Times.Once
+        );
+        settings.Verify(
+            store =>
+                store.SaveAsync(
+                    It.Is<string>(key => key != PrintTypeCatalog.NormalLabelsKey),
+                    It.IsAny<Model_PrintSetup>()
+                ),
+            Times.Never
+        );
+    }
+
+    [Fact]
+    public async Task SaveUnsavedAsync_ShouldWriteNothing_WhenNoRowChanged()
+    {
+        var settings = new Mock<IService_SharedPrintSettings>();
+        settings
+            .Setup(store => store.GetAsync(It.IsAny<string>()))
+            .ReturnsAsync(
+                (string _) => new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" }
+            );
+        settings
+            .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var page = Create(
+            settings: settings,
+            capabilities: PrinterWithTraysAndPaperTypes()
+        );
+
+        await page.LoadAsync();
+        await page.SaveUnsavedAsync();
+
+        settings.Verify(
+            store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()),
+            Times.Never
+        );
+    }
+
+    [Fact]
     public async Task LoadAsync_ShouldDropASavedTrayThePrinterNoLongerOffers_WhenThePageOpens()
     {
         var caps = PrinterWithTrays();
@@ -261,6 +428,32 @@ public sealed class ViewModel_Settings_PrintingTests
                     (string[])["Letter"],
                     (string[])["Tray1", "Tray2"],
                     false
+                )
+            );
+
+        return capabilities;
+    }
+
+    /// <summary>A printer that also reports the two paper types the paper type tests expect.</summary>
+    internal static Mock<IService_SharedPrinterCapabilities> PrinterWithTraysAndPaperTypes()
+    {
+        var capabilities = new Mock<IService_SharedPrinterCapabilities>();
+
+        capabilities
+            .Setup(service => service.GetCapabilities("Label A"))
+            .Returns(
+                new Model_PrinterCapabilities(
+                    "Label A",
+                    true,
+                    (string[])["Letter"],
+                    (string[])["Tray1", "Tray2"],
+                    false,
+                    0f,
+                    0f,
+                    (Model_PrinterPaperType[])[
+                        new Model_PrinterPaperType("Thick 3", 260),
+                        new Model_PrinterPaperType("Thick 4", 262),
+                    ]
                 )
             );
 

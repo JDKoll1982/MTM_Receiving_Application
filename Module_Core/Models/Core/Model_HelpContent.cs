@@ -34,6 +34,9 @@ public partial class Model_HelpContent : ObservableObject
     public partial Enum_HelpSeverity Severity { get; set; }
 
     [ObservableProperty]
+    public partial string TooltipFooter { get; set; }
+
+    [ObservableProperty]
     public partial List<string> RelatedKeys { get; set; }
 
     [ObservableProperty]
@@ -48,6 +51,7 @@ public partial class Model_HelpContent : ObservableObject
         HelpType = Enum_HelpType.Info;
         Icon = "HelpCircle";
         Severity = Enum_HelpSeverity.Info;
+        TooltipFooter = string.Empty;
         RelatedKeys = [];
         LastUpdated = DateTime.Now;
     }

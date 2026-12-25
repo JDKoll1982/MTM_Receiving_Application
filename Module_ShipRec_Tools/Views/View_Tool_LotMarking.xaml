@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_ShipRec_Tools.Views.View_Tool_LotMarking"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -57,7 +58,7 @@
                         Command="{x:Bind ViewModel.SearchMarkingsCommand}"
                         CornerRadius="4"
                         Style="{StaticResource AccentButtonStyle}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Search'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.LotMarking.Search">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE721;" />
                     </Button>
                     <ProgressRing
@@ -80,7 +81,7 @@
                         AutomationProperties.Name="Filters"
                         Click="OnFiltersClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Filters'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.LotMarking.Filters">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE71C;" />
                     </Button>
                     <sharedControls:Control_Shared_PrintControl ViewModel="{x:Bind ViewModel.PrintControl}" />
@@ -92,7 +93,7 @@
                         Click="OnChangeMarkingClick"
                         CornerRadius="4"
                         IsEnabled="{x:Bind ViewModel.CanChangeSelectedMarking, Mode=OneWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.ChangeMarking'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.LotMarking.ChangeMarking">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE70F;" />
                     </Button>
                     <Button
@@ -102,7 +103,7 @@
                         AutomationProperties.Name="Part numbers that receive markings"
                         Click="OnManagePartsClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.ManageParts'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.LotMarking.ManageParts">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE8FD;" />
                     </Button>
                     <Button
@@ -112,7 +113,7 @@
                         AutomationProperties.Name="Update all lots"
                         Command="{x:Bind ViewModel.UpdateAllLotsCommand}"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.UpdateAllLots'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.LotMarking.UpdateAllLots">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE895;" />
                     </Button>
                     <Rectangle
@@ -129,7 +130,7 @@
                         BorderThickness="1"
                         Click="OnShowPaletteClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Palette'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.LotMarking.Palette">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE790;" />
                     </Button>
                     <Button
@@ -139,7 +140,7 @@
                         BorderThickness="1"
                         Click="OnHelpClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.Help'), Mode=OneWay}"
+                        shared:TooltipBehavior.ResourceKey="Button.LotMarking.Help"
                         Style="{StaticResource HelpButtonStyle}">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                     </Button>

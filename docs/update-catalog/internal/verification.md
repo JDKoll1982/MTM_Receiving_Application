@@ -49,3 +49,21 @@ python -m unittest discover -s docs/update-catalog/tests -v
 ## Editorial review follow-up — 2026-12-22
 
 The preceding record is the **original implementing agent's historical verification**; it describes the original 25-page draft and its own application tests. The reviewed replacement is 25 pages, 13 visuals, 32 bookmarks and 25 page renders. The archived 279-commit inventory and audit endpoints remain unchanged; `NEW-005` was updated on 2026-12-22 to remove Batch Edit after it was removed from Receiving Edit Mode. NEW-008 was documented from the working tree; its evidence has no commit SHA, as explicitly recorded in the updated draft. It requires release confirmation before publication. The editorial pass did not rerun the original application tests, Git history collection or live workflows. See `qa-report.md` for current results and `editorial-review.md` for specific changes.
+
+## Update — version 7.0.1 catalog (2026-12-23)
+
+The preceding records remain the historical 279-commit audit. The catalog was refreshed after the version 7.0.1 release bump and the 2026-12-23 working-tree Receiving Edit Mode follow-up.
+
+- Re-pinned range: baseline `fbb64ec3d78e457005799b7bcac3eb4ea01b90cb` to tip `f7cc68997f05a6966f712834ec947f5196739624`; 300 commits.
+- Regenerated `internal/history.json` with `inventory_history.py --ref HEAD --baseline fbb64ec3...` (written to `history.extended.json`, then moved over `history.json`); ledger extended to 300 rows (145 internal-only, 107 user-facing, 43 mixed, 5 duplicate; no needs-review).
+- Catalog: 30 features (New 12, Updated 16, Removed 2), 13 visuals, 26 pages, 34 bookmarks, 26 page renders plus contact sheet.
+- Commands run:
+  ```powershell
+  python docs/update-catalog/scripts/inventory_history.py --repo . --ref HEAD --baseline fbb64ec3d78e457005799b7bcac3eb4ea01b90cb --out docs/update-catalog/internal/history.extended.json
+  python docs/update-catalog/scripts/build_catalog.py
+  python docs/update-catalog/scripts/validate_catalog.py --repo .
+  python -m unittest discover -s docs/update-catalog/tests -v
+  ```
+- Result: catalog validator passed (`30 features (New 12, Updated 16, Removed 2), 300 ledger entries, 26 pages/renders, 13 visuals, 34 bookmarks`, exact pinned Git range plus archived ledger); 3 history-helper tests passed.
+- Source-side Receiving edit-diff/save changes were separately covered by the Module_Receiving unit test run on 2026-12-23: 558 passed, 0 failed. No production database, Infor Visual, deployment, install or live app capture was used for this catalog pass.
+- Working tree after the pinned tip contains the reconciliation strip removal and Part ID / PO Number cell-save correction; both are documented as draft follow-ups in `NEW-005` and `exclusions.md` and require confirmation before the next versioned release.

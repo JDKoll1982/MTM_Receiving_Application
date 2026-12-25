@@ -1,7 +1,7 @@
 -- Stored Procedure: sp_Receiving_Load_GetAll
 -- Description: Retrieves all receiving loads within a date range for Edit Mode.
---              Returns actual snake_case columns from receiving_history.
---              Columns with no counterpart in receiving_history return NULL.
+--              Returns the recorded weight_quantity, received_date and the real part_type
+--              column alongside the other snake_case columns from receiving_history.
 -- Parameters:
 --   p_StartDate - Start date for retrieval (DATE)
 --   p_EndDate   - End date for retrieval   (DATE)
@@ -20,7 +20,7 @@ BEGIN
         load_guid,
         part_id,
         part_description,
-        NULL AS part_type,
+        part_type,
         po_number,
         po_line_number,
         vendor_name,
@@ -31,6 +31,7 @@ BEGIN
         remaining_quantity,
         load_number,
         quantity,
+        weight_quantity,
         heat,
         heat_shape_code,
         heat_color_code,
@@ -40,6 +41,7 @@ BEGIN
         weight_per_package,
         is_non_po_item,
         created_at,
+        received_date,
         transaction_date,
         user_id,
         employee_number,

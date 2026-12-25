@@ -86,19 +86,9 @@ public sealed class ViewModel_Receiving_EditModeBatchHandoffTests
     public async Task SaveAsync_ShouldReportTheShortfall_WhenStorageAcceptsFewerRows()
     {
         var handoff = new Service_ReprintBatchHandoff();
-        var mysql = new Mock<IService_MySQL_Receiving>();
-        mysql
-            .Setup(service => service.DeleteCurrentLabelDataAsync(It.IsAny<List<Model_ReceivingLoad>>()))
-            .ReturnsAsync(0);
-        mysql
-            .Setup(service => service.UpdateCurrentLabelDataAsync(It.IsAny<List<Model_ReceivingLoad>>()))
-            .ReturnsAsync(2);
+        var mysql = TestSupport_EditModeViewModelFactory.CreateEditBatchService(updatedCount: 2);
 
         var loads = ThreeSkids();
-        foreach (var load in loads)
-        {
-            load.WeightQuantity += 1m;
-        }
 
         var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
             loads,
@@ -106,6 +96,11 @@ public sealed class ViewModel_Receiving_EditModeBatchHandoffTests
             mysqlService: mysql.Object
         );
         viewModel.CurrentDataSource = Enum_DataSourceType.CurrentLabels;
+
+        foreach (var load in loads)
+        {
+            load.WeightQuantity += 1m;
+        }
 
         await viewModel.SaveCommand.ExecuteAsync(null);
 

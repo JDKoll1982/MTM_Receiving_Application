@@ -70,9 +70,12 @@
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <FontIcon
                             FontSize="{StaticResource FontSizeBodyLarge}"
-                            Foreground="White"
+                            Foreground="{StaticResource OnAccentForegroundBrush}"
                             Glyph="&#xE8FD;" />
-                        <TextBlock Foreground="White" Style="{ThemeResource SubtitleTextBlockStyle}">
+                        <TextBlock
+                            AutomationProperties.Name="{x:Bind ViewModel.ReviewCounterStatusText, Mode=OneWay}"
+                            Foreground="{StaticResource OnAccentForegroundBrush}"
+                            Style="{ThemeResource SubtitleTextBlockStyle}">
                             <Run Text="{x:Bind ViewModel.ReviewEntryLabelText, Mode=OneWay}" />
                             <Run FontWeight="Bold" Text="{x:Bind ViewModel.DisplayIndex, Mode=OneWay}" />
                             <Run Text="{x:Bind ViewModel.ReviewOfLabelText, Mode=OneWay}" />
@@ -578,6 +581,7 @@
                         Margin="0,4,16,12"
                         Spacing="{StaticResource SpacingSnug}">
                         <TextBlock
+                            Style="{StaticResource BodyTextBlockStyle}"
                             Text="{x:Bind ViewModel.LotMarkingNeedsText, Mode=OneWay}"
                             TextWrapping="Wrap" />
                         <TextBlock

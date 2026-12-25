@@ -1,7 +1,8 @@
 <Page
     x:Class="MTM_Receiving_Application.Module_Settings.Receiving.Views.View_Settings_Receiving_Validation"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services">
     <ScrollViewer Style="{StaticResource SharedScrollViewerVerticalAutoHorizontalOffHiddenStyle}">
         <Grid Padding="24">
             <StackPanel
@@ -35,53 +36,53 @@
                                 Grid.Column="0"
                                 Header="Require PO Number"
                                 IsOn="{x:Bind ViewModel.RequirePoNumber, Mode=TwoWay}"
-                                ToolTipService.ToolTip="When turned on, the app will not let you save unless a PO number is entered." />
+                                shared:TooltipBehavior.FallbackText="When turned on, the app will not let you save unless a PO number is entered." />
 
                             <ToggleSwitch
                                 Grid.Row="0"
                                 Grid.Column="1"
                                 Header="Require Quantity"
                                 IsOn="{x:Bind ViewModel.RequireQuantity, Mode=TwoWay}"
-                                ToolTipService.ToolTip="When turned on, you must enter a quantity before you can save." />
+                                shared:TooltipBehavior.FallbackText="When turned on, you must enter a quantity before you can save." />
                             <ToggleSwitch
                                 Grid.Row="1"
                                 Grid.Column="0"
                                 Header="Require Heat/Lot"
                                 IsOn="{x:Bind ViewModel.RequireHeatLot, Mode=TwoWay}"
-                                ToolTipService.ToolTip="When turned on, you must enter heat/lot information before you can save." />
+                                shared:TooltipBehavior.FallbackText="When turned on, you must enter heat/lot information before you can save." />
 
                             <ToggleSwitch
                                 Grid.Row="1"
                                 Grid.Column="1"
                                 Header="Allow Negative Quantity"
                                 IsOn="{x:Bind ViewModel.AllowNegativeQuantity, Mode=TwoWay}"
-                                ToolTipService.ToolTip="When turned off, the app will block negative quantities (less than zero)." />
+                                shared:TooltipBehavior.FallbackText="When turned off, the app will block negative quantities (less than zero)." />
                             <ToggleSwitch
                                 Grid.Row="2"
                                 Grid.Column="0"
                                 Header="Validate PO Exists"
                                 IsOn="{x:Bind ViewModel.ValidatePoExists, Mode=TwoWay}"
-                                ToolTipService.ToolTip="When turned on, the app checks that the PO exists in the system before saving." />
+                                shared:TooltipBehavior.FallbackText="When turned on, the app checks that the PO exists in the system before saving." />
 
                             <ToggleSwitch
                                 Grid.Row="2"
                                 Grid.Column="1"
                                 Header="Validate Part Exists"
                                 IsOn="{x:Bind ViewModel.ValidatePartExists, Mode=TwoWay}"
-                                ToolTipService.ToolTip="When turned on, the app checks that the part number exists in the system before saving." />
+                                shared:TooltipBehavior.FallbackText="When turned on, the app checks that the part number exists in the system before saving." />
                             <ToggleSwitch
                                 Grid.Row="3"
                                 Grid.Column="0"
                                 Header="Warn On Quantity Exceeds PO"
                                 IsOn="{x:Bind ViewModel.WarnOnQuantityExceedsPo, Mode=TwoWay}"
-                                ToolTipService.ToolTip="When turned on, the app shows a warning if you receive more than the PO quantity." />
+                                shared:TooltipBehavior.FallbackText="When turned on, the app shows a warning if you receive more than the PO quantity." />
 
                             <ToggleSwitch
                                 Grid.Row="3"
                                 Grid.Column="1"
                                 Header="Warn On Same-Day Receiving"
                                 IsOn="{x:Bind ViewModel.WarnOnSameDayReceiving, Mode=TwoWay}"
-                                ToolTipService.ToolTip="When turned on, the app warns you if the same item is received again on the same day." />
+                                shared:TooltipBehavior.FallbackText="When turned on, the app warns you if the same item is received again on the same day." />
                         </Grid>
                     </StackPanel>
                 </Border>
@@ -110,26 +111,26 @@
                                 Grid.Column="0"
                                 Header="Minimum Load Count"
                                 Text="{x:Bind ViewModel.MinLoadCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                ToolTipService.ToolTip="The smallest number of loads you will allow. If the count is below this, the app will block saving." />
+                                shared:TooltipBehavior.FallbackText="The smallest number of loads you will allow. If the count is below this, the app will block saving." />
                             <TextBox
                                 Grid.Row="0"
                                 Grid.Column="1"
                                 Header="Maximum Load Count"
                                 Text="{x:Bind ViewModel.MaxLoadCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                ToolTipService.ToolTip="The largest number of loads you will allow. If the count is above this, the app will block saving." />
+                                shared:TooltipBehavior.FallbackText="The largest number of loads you will allow. If the count is above this, the app will block saving." />
 
                             <TextBox
                                 Grid.Row="1"
                                 Grid.Column="0"
                                 Header="Minimum Quantity"
                                 Text="{x:Bind ViewModel.MinQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                ToolTipService.ToolTip="The smallest quantity you will allow. If the quantity is below this, the app will block saving." />
+                                shared:TooltipBehavior.FallbackText="The smallest quantity you will allow. If the quantity is below this, the app will block saving." />
                             <TextBox
                                 Grid.Row="1"
                                 Grid.Column="1"
                                 Header="Maximum Quantity"
                                 Text="{x:Bind ViewModel.MaxQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                ToolTipService.ToolTip="The largest quantity you will allow. If the quantity is above this, the app will block saving." />
+                                shared:TooltipBehavior.FallbackText="The largest quantity you will allow. If the quantity is above this, the app will block saving." />
                         </Grid>
                     </StackPanel>
                 </Border>

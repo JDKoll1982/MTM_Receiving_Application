@@ -1,17 +1,17 @@
 {
   "app": "MTM Receiving Application",
-  "title": "What's new in version 7.0.0",
-  "subtitle": "Version 7.0.0",
+  "title": "What's new in version 7.0.1",
+  "subtitle": "Version 7.0.1",
   "version_span": "Changes since version 6.0.0",
   "baseline_version": "6.0.0",
-  "target_version": "7.0.0",
+  "target_version": "7.0.1",
   "publication_status": "draft",
-  "date": "December 22, 2026",
-  "summary": "A guide to the new printing tools, changes to daily receiving and other improvements. Review the two removed features before using the updated application.",
-  "notice": "Draft for review. Based on source and test evidence; includes annotated captures from the running 7.0.0 application (with 6.0.0 comparisons where shown).",
+  "date": "December 23, 2026",
+  "summary": "A guide to the new printing tools, changes to daily receiving, Dunnage and reporting, and other improvements. Review the two removed features before using the updated application.",
+  "notice": "Draft for review. Based on source and test evidence through version 7.0.1; includes annotated captures from the running 6.0.0 and 7.0.0 applications.",
   "baseline_sha": "fbb64ec3d78e457005799b7bcac3eb4ea01b90cb",
-  "head_sha": "b4346af2aaae364ddbecc2d1535d888d3821a4c5",
-  "audited_commit_count": 279,
+  "head_sha": "f7cc68997f05a6966f712834ec947f5196739624",
+  "audited_commit_count": 300,
   "features": [
     {
       "id": "NEW-001",
@@ -219,7 +219,7 @@
       ],
       "priority": "high",
       "before": "Master-label printing did not use one common action across workflows.",
-      "after": "Print Master Label is available beside Clear Label Data in Receiving, Non-Inventoried Labels and Volvo. Filter by part and date range; suggestions include parts from current and archived labels. The layout centers the label fields and includes a package summary.",
+      "after": "Print Master Label is available beside Clear Label Data in Receiving, Non-Inventoried Labels and Volvo. Filter by part and date range; suggestions include parts from current and archived labels. The layout centers the label fields and includes a package summary. Opening it again starts a fresh dialog, so part and date choices are ready for the next label.",
       "benefit": "Find and print a master label using the part and date information you already have.",
       "where": "Receiving, Non-Inventoried Labels or Volvo action bar > Print Master Label.",
       "action_required": false,
@@ -239,7 +239,8 @@
           "bdfd5197",
           "a8f5d3b7",
           "ae5e78c7",
-          "b0ba8cae"
+          "b0ba8cae",
+          "49dff02f"
         ],
         "baseline_paths": [],
         "target_paths": [
@@ -250,7 +251,7 @@
           "ViewModel_Shared_MasterLabelDialogTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source, tests and module change logs."
+        "verification": "Verified from source, tests and module change logs; the dialog is created fresh on each open."
       },
       "include_in_publication": true
     },
@@ -260,18 +261,18 @@
       "subtype": "workflow",
       "module": "Receiving / Reprint",
       "title": "Select multiple receiving loads and find saved batches",
-      "summary": "Review a selection against the paperwork and use the printed record to trace saved batches.",
+      "summary": "Review a selection, correct individual rows and use the printed record to trace saved batches.",
       "audience": [
         "Receiving leads",
         "Supervisors"
       ],
       "priority": "high",
       "before": "Edit Mode changed selected rows individually and had no running total for a selection; Reprint offered fewer history filters.",
-      "after": "Select several loads in Receiving Edit Mode to see the combined weight and check it against the expected total. Edit rows individually in the grid and save the batch once. Saving publishes a printable batch report. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.",
-      "benefit": "Check batch totals before saving and use the printed record to trace saved batches.",
+      "after": "Select several loads in Receiving Edit Mode to see the combined weight and the actions available for the selection. Edit rows directly in the grid: Save & Finish writes only the rows and cells you changed, in one save that either stores the whole batch or changes nothing, and reports how many updates and deletions were stored. Blank heat or lot entries show a fallback label while staying blank in storage. Switching the edit source asks before discarding pending edits. Saving publishes a printable batch report. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.",
+      "benefit": "Check selection totals before saving and use the printed record to trace saved batches.",
       "where": "Receiving > Edit Mode; Reprint.",
       "action_required": false,
-      "action": "Review the selected loads and reconciliation total before saving.",
+      "action": "Review the selected loads and edited cells before saving.",
       "steps": [],
       "limitations": [],
       "replacement": null,
@@ -284,7 +285,9 @@
           "e74906d9",
           "578defa4",
           "3fc262cb",
-          "30c2ac6c"
+          "30c2ac6c",
+          "7192e010",
+          "d50db7e2"
         ],
         "baseline_paths": [
           "Module_Receiving/Views/View_Receiving_EditMode.xaml"
@@ -295,12 +298,15 @@
         ],
         "tests": [
           "ViewModel_Receiving_EditModeSelectionSummaryTests",
-          "ViewModel_Receiving_EditModeReconciliationTests",
           "ViewModel_Receiving_EditModeBatchHandoffTests",
-          "ViewModel_Receiving_BatchReportPrintTests"
+          "ViewModel_Receiving_BatchReportPrintTests",
+          "Helper_Receiving_EditDiffTests",
+          "ViewModel_Receiving_EditModeSaveScopeTests",
+          "ViewModel_Receiving_EditModeDraftStateTests",
+          "ViewModel_Receiving_EditModeSourceSwitchTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from code, tests and module change logs; Batch Edit was removed from Edit Mode on 2026-12-22 while selection, reconciliation, batch report and Reprint batch handoff remain."
+        "verification": "Verified from code, tests and module change logs; Batch Edit was removed from Edit Mode on 2026-12-22 and the reconciliation strip card was removed from the selection bar on 2026-12-23. Save & Finish writes only changed rows and cells, including Part ID and PO Number edits, in one all-or-nothing batch."
       },
       "include_in_publication": true
     },
@@ -317,7 +323,7 @@
       ],
       "priority": "high",
       "before": "Operators calculated the loads remaining on a purchase order manually.",
-      "after": "Guided Part Selection and By Receiver show historical averages and estimated remaining loads. The Success screen includes the loads just received and updates the PO remainder. Weight / Quantity, Heat / Lot and Package Type can fill blank rows when other rows are already entered.",
+      "after": "Guided Part Selection and By Receiver show historical averages and estimated remaining loads. The Success screen includes the loads just received and updates the PO remainder. Weight / Quantity, Heat / Lot and Package Type can fill blank rows when other rows are already entered. If a recommendation or part lookup finishes after you move to another step or change what you entered, it is ignored instead of overwriting your work. The Non-PO default applies only to a field you have not touched and waits until its part is known.",
       "benefit": "See an estimate of incoming loads and reduce repeated data entry.",
       "where": "Receiving > Guided Part Selection, By Receiver, load-detail pages and Success.",
       "action_required": false,
@@ -330,7 +336,8 @@
       "visuals": [],
       "evidence": {
         "commits": [
-          "b551a6fe"
+          "b551a6fe",
+          "d50db7e2"
         ],
         "baseline_paths": [],
         "target_paths": [
@@ -340,10 +347,12 @@
         "tests": [
           "Helper_ReceivingPackageEstimateTests",
           "Helper_ReceivingAutoFillTests",
-          "Service_ReceivingPackageEstimateTests"
+          "Service_ReceivingPackageEstimateTests",
+          "ViewModel_Receiving_LoadEntryStaleRecommendationTests",
+          "ViewModel_Receiving_POEntryStaleLookupTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source, tests and module change logs."
+        "verification": "Verified from source, tests and module change logs; late recommendation and part reads are ignored when the step, input or flow has changed."
       },
       "include_in_publication": true
     },
@@ -422,8 +431,7 @@
       "action": "If the version is red, report both versions to your approved support contact.",
       "steps": [],
       "limitations": [
-        "A mismatch still requires review; opening the application does not confirm that every workflow is compatible.",
-        "Confirm that this indicator is included in the approved release before rollout."
+        "A mismatch still requires review; opening the application does not confirm that every workflow is compatible."
       ],
       "replacement": null,
       "visuals": [
@@ -436,7 +444,9 @@
         }
       ],
       "evidence": {
-        "commits": [],
+        "commits": [
+          "a11d7094"
+        ],
         "baseline_paths": [
           "Module_Core/Services/Versioning/Service_SoftwareVersionMonitor.cs"
         ],
@@ -451,31 +461,32 @@
           "TitleBarVisualSourcePillTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Implemented in the 7.0.0 working tree from the MTM_WIP version-status pattern; compiled and covered by source tests."
+        "verification": "Verified from source, tests and module change logs; the title-bar version status is included in the 7.0.0 and 7.0.1 release line."
       },
-      "include_in_publication": true,
-      "evidence_scope": "working-tree-only"
+      "include_in_publication": true
     },
     {
       "id": "NEW-009",
       "category": "New",
       "subtype": "reporting",
       "module": "Reporting",
-      "title": "Save reports as PDF files",
-      "summary": "Share or archive the report without creating it again in another application.",
+      "title": "Save and print reports as PDF files",
+      "summary": "Save the report PDF, print it from your PDF reader's print dialog, or archive it without creating it again.",
       "audience": [
         "Supervisors",
         "Office staff"
       ],
       "priority": "routine",
-      "before": "Report preview did not provide a PDF export with a folder choice.",
-      "after": "Export the report to PDF in a configured folder and open the saved file location. Reports use a portrait layout with summary cards, detailed rows and Dunnage image cards.",
-      "benefit": "Share or archive the report without creating it again in another application.",
+      "before": "Report preview did not provide a PDF export with a folder choice, and report printing used a separate custom print layout.",
+      "after": "Export the report to PDF in a configured folder, or select Save PDF and Print to save the report and open your PDF reader's print dialog. Saved and printed report PDFs order every row by part name in A to Z order, keeping rows for the same part together. Reports use a portrait layout with summary cards, detail rows and Dunnage image cards.",
+      "benefit": "Share or archive the report and print the same PDF, without creating it again in another application.",
       "where": "Reporting > report preview.",
       "action_required": false,
-      "action": "Choose the destination folder and save the report.",
+      "action": "Choose Save as PDF to save only, or Save PDF and Print to save and open the print dialog.",
       "steps": [],
-      "limitations": [],
+      "limitations": [
+        "The saved and printed PDF always uses part-name order; the report screen keeps its own grouping and sort choices."
+      ],
       "replacement": null,
       "visuals": [],
       "evidence": {
@@ -485,7 +496,8 @@
           "4283cb93",
           "63b85733",
           "53efef7f",
-          "2cd9dd9d"
+          "2cd9dd9d",
+          "13e37c61"
         ],
         "baseline_paths": [
           "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml"
@@ -495,10 +507,13 @@
           "Module_Reporting/Views"
         ],
         "tests": [
-          "Service_ReportingPdfTests"
+          "Service_ReportingPdfTests",
+          "Service_ReportingOutputTests",
+          "Model_ReportingPreviewModuleCardTests",
+          "ViewModel_Reporting_MainPreviewTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source, tests and module change logs."
+        "verification": "Verified from source, tests and module change logs; version 7.0.1 save-and-print reuses the saved report PDF and orders PDF rows by part name."
       },
       "include_in_publication": true
     },
@@ -580,6 +595,53 @@
       "include_in_publication": true
     },
     {
+      "id": "NEW-012",
+      "category": "New",
+      "subtype": "workflow",
+      "module": "Dunnage",
+      "title": "Finish Dunnage entries on a completion page",
+      "summary": "Confirm the saved loads and print only the labels from the entry that just finished.",
+      "audience": [
+        "Dunnage operators",
+        "Supervisors"
+      ],
+      "priority": "routine",
+      "before": "Saving finished on the Review page, which also hosted the print card. Printing after a save could include older rows waiting in the queue.",
+      "after": "Saving Non-Inventoried Labels opens a completion page showing whether the save succeeded, the loads saved, the save details and a Start New Entry action. Parts on the no-label list hide the print card, show that no printed label is required, and are written straight to history. Print Dunnage Label(s), Print Mini Dunnage Label(s), Print Master Dunnage Label(s) and Open in LabelView stay on the completion page and print only the loads from the save that just finished.",
+      "benefit": "Confirm what was saved and print labels for that entry only.",
+      "where": "Non-Inventoried Labels > Save > completion page.",
+      "action_required": false,
+      "action": "Review the completion details, then print the labels or select Start New Entry.",
+      "steps": [],
+      "limitations": [
+        "Older queued labels remain available from Print Saved Labels."
+      ],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "ac6ba527",
+          "a6332e3a"
+        ],
+        "baseline_paths": [
+          "Module_Dunnage/Views/View_Dunnage_ReviewView.xaml"
+        ],
+        "target_paths": [
+          "Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml",
+          "Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs",
+          "Module_Dunnage/Services/Service_DunnageWorkflow.cs"
+        ],
+        "tests": [
+          "ViewModel_Dunnage_WorkFlowViewModelTests",
+          "ViewModel_Dunnage_LabelPrintTests",
+          "Service_DunnageWorkflowTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source, tests and module change logs; completion printing is filtered to the loads from the just-finished save."
+      },
+      "include_in_publication": true
+    },
+    {
       "id": "UPD-001",
       "category": "Updated",
       "subtype": "workflow",
@@ -591,7 +653,7 @@
       ],
       "priority": "routine",
       "before": "By Receiver searched fewer columns, and Start New Entry did not always retain the receipt mode.",
-      "after": "Search across the visible columns, including PO, vendor, location, quantity and received date. The redesigned table and centered search field are easier to scan. Start New Entry retains the receipt mode. Labels from one save share a timestamp to keep them grouped.",
+      "after": "Search across the visible columns, including PO, vendor, location, quantity and received date. The redesigned table and centered search field are easier to scan. Start New Entry retains the receipt mode. Labels from one save share a timestamp to keep them grouped. A slow search that finishes after you move on is ignored, so a selection always applies to the result on screen.",
       "benefit": "Find the receipt and continue entering loads without reselecting the mode.",
       "where": "Receiving > By Receiver.",
       "action_required": false,
@@ -607,7 +669,8 @@
           "73c4d9fb",
           "b4133af8",
           "1f62bcb8",
-          "29afb4a3"
+          "29afb4a3",
+          "d50db7e2"
         ],
         "baseline_paths": [
           "Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml"
@@ -618,10 +681,12 @@
         ],
         "tests": [
           "ViewModel_Receiving_ReceiverSearchTests",
-          "ViewModel_Receiving_ReceiverPagingTests"
+          "ViewModel_Receiving_ReceiverPagingTests",
+          "ViewModel_Receiving_ReceiverSelectionStaleGateTests",
+          "ViewModel_Receiving_ReceiverSelectionCompactRowTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source, tests and module change logs."
+        "verification": "Verified from source, tests and module change logs; selections are limited to the current loaded result."
       },
       "include_in_publication": true
     },
@@ -656,7 +721,8 @@
       ],
       "evidence": {
         "commits": [
-          "b4346af2"
+          "b4346af2",
+          "2fd084e3"
         ],
         "baseline_paths": [
           "Module_Receiving/Views/View_Receiving_LoadEntry.xaml"
@@ -666,10 +732,11 @@
           "Module_Receiving/Models/Model_ReceivingRecommendedLocation.cs"
         ],
         "tests": [
-          "Service_ReceivingLocationReconciliationTests"
+          "Service_ReceivingLocationReconciliationTests",
+          "Service_InforVisualConnectTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source and tests; layout follows the supplied mockup."
+        "verification": "Verified from source and tests; layout follows the supplied mockup and recommended locations show the latest activity date from Infor Visual."
       },
       "include_in_publication": true
     },
@@ -685,7 +752,7 @@
       ],
       "priority": "routine",
       "before": "Cards did not show embedded pictures or enlarged previews with captions. Type sorting did not account for active labels.",
-      "after": "Type, part and Search by Image cards show embedded pictures. Hold Shift and select a card to enlarge its picture with the part and category. Search by Image uses a four-by-two grid and a placeholder for missing photos. Type sorting includes active label rows; current inventory status determines label eligibility. Clear Label Data also displays entry time and age.",
+      "after": "Type, part and Search by Image cards show embedded pictures that fill their card. Hold Shift and select a card to enlarge its picture with the part and category caption inside the image card. Search by Image uses a four-by-two grid and a placeholder for missing photos. Type sorting includes active label rows; current inventory status determines label eligibility. Clear Label Data also displays entry time and age.",
       "benefit": "Recognize parts visually and find relevant Dunnage types more easily.",
       "where": "Non-Inventoried Labels > type selection, part selection and Search by Image.",
       "action_required": false,
@@ -715,7 +782,8 @@
           "4b9d53a4",
           "907c0b16",
           "8dc98a55",
-          "b4346af2"
+          "b4346af2",
+          "fa6b26b2"
         ],
         "baseline_paths": [
           "Module_Dunnage/Views/View_Dunnage_TypeSelectionView.xaml"
@@ -731,7 +799,52 @@
           "ViewModel_Dunnage_ImagePartSearchDialogTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source, tests and module change logs."
+        "verification": "Verified from source, tests and module change logs; thumbnails fill their cards and enlarged captions sit inside the image card."
+      },
+      "include_in_publication": true
+    },
+    {
+      "id": "UPD-016",
+      "category": "Updated",
+      "subtype": "fix",
+      "module": "Dunnage / Reporting",
+      "title": "Keep typed Dunnage quantities and PO numbers",
+      "summary": "Dunnage labels and reports use the quantities and PO numbers you entered, even when you advance with the keyboard.",
+      "audience": [
+        "Dunnage operators",
+        "Supervisors"
+      ],
+      "priority": "high",
+      "before": "Advancing between Dunnage quantity boxes with a keyboard shortcut could save an earlier value such as 1 instead of the quantity just typed. The Dunnage history report could also show a blank PO number.",
+      "after": "Whole-number quantities update as you type and are committed before Next or Previous runs. Returning to Quantity Entry shows the quantities you entered, and the Dunnage history report returns the saved PO number for each load.",
+      "benefit": "Dunnage labels, totals and reports match the quantities and PO numbers you entered.",
+      "where": "Non-Inventoried Labels > Quantity Entry; Dunnage history report and reporting.",
+      "action_required": false,
+      "action": "Enter quantities as usual and use Next or the keyboard shortcut to continue.",
+      "steps": [],
+      "limitations": [],
+      "replacement": null,
+      "visuals": [],
+      "evidence": {
+        "commits": [
+          "a7ad5040"
+        ],
+        "baseline_paths": [
+          "Module_Dunnage/Views/View_Dunnage_QuantityEntryView.xaml.cs",
+          "Database/Database_Deployment/Sql_Files/Views/01_View_dunnage_history.sql"
+        ],
+        "target_paths": [
+          "Module_Dunnage/Views/View_Dunnage_QuantityEntryView.xaml.cs",
+          "Module_Dunnage/ViewModels/ViewModel_Dunnage_QuantityEntryViewModel.cs",
+          "Module_Dunnage/Services/Service_DunnageWorkflow.cs",
+          "Database/Database_Deployment/Sql_Files/Views/01_View_dunnage_history.sql"
+        ],
+        "tests": [
+          "Service_DunnageWorkflowTests",
+          "ViewModel_Dunnage_QuantityEntryTests"
+        ],
+        "runtime_status": "source-verified",
+        "verification": "Verified from source and unit tests; pending quantities commit before keyboard advance and the history view returns po_number."
       },
       "include_in_publication": true
     },
@@ -951,15 +1064,15 @@
       "subtype": "reporting",
       "module": "Reporting",
       "title": "Read and print more detailed reports",
-      "summary": "Compare totals with individual records in a print-friendly layout.",
+      "summary": "Compare totals with individual records in a print-friendly layout and reach every report option.",
       "audience": [
         "Supervisors",
         "Office staff"
       ],
       "priority": "routine",
-      "before": "Reports used an older preview dialog and layout.",
-      "after": "Portrait reports include summary cards, individual detail rows and Dunnage pictures. A common date-range selector stays open when a quick preset is selected, and the document title identifies the report rather than the preview.",
-      "benefit": "Compare totals with individual records in a print-friendly layout.",
+      "before": "Reports used an older preview dialog and layout, and the Options window clipped settings on narrower screens.",
+      "after": "Portrait reports include summary cards, individual detail rows and Dunnage pictures. A common date-range selector stays open when a quick preset is selected, and the document title identifies the report rather than the preview. The Options window expands with the window so its area switches, row order, column choices and Select All / None fit without clipping. The report page shows its area count once in the header, and reporting preferences save once per change.",
+      "benefit": "Compare totals with individual records in a print-friendly layout and reach every report option.",
       "where": "Reporting > preview and PDF.",
       "action_required": false,
       "action": "",
@@ -983,7 +1096,8 @@
           "2cd9dd9d",
           "eb225388",
           "f862162b",
-          "dd00a870"
+          "dd00a870",
+          "13e37c61"
         ],
         "baseline_paths": [
           "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml"
@@ -993,10 +1107,12 @@
           "Module_Reporting/Services/Service_ReportingPdf.cs"
         ],
         "tests": [
-          "Service_ReportingPdfTests"
+          "Service_ReportingPdfTests",
+          "ViewModel_Reporting_MainTests",
+          "ViewModel_Reporting_MainPreviewTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source, tests and module change logs."
+        "verification": "Verified from source, tests and module change logs; version 7.0.1 widens the Options window, removes the duplicate area notice and saves reporting preferences once per change."
       },
       "include_in_publication": true
     },
@@ -1111,10 +1227,10 @@
         "All operators"
       ],
       "priority": "routine",
-      "before": "Date filters, help buttons, tooltips and settings used different layouts.",
-      "after": "Date-range selectors and help buttons follow a consistent design, with printing help in preview. Tooltips and the page header use a shared style; Settings displays its cards in four columns. Printing settings save printer and tray choices by print type and explain missing printer setup. Receiving and Volvo include protected Label Files controls.",
+      "before": "Date filters, help buttons, tooltips, step cards and settings used different layouts.",
+      "after": "Date-range selectors and help buttons follow a consistent design, with printing help in preview. Tooltips and the page header use a shared style; Settings displays its cards in four columns. Printing settings save printer and tray choices by print type and explain missing printer setup. Receiving and Volvo include protected Label Files controls. Receiving and Non-Inventoried Labels step cards share metadata strips, pill badges and full-width tiles that Tab visits in order; page margins and footers match across workflows. The Edit Mode column chooser reflows at narrower widths, and status messages use the shared success, warning and critical styles.",
       "benefit": "Find recurring controls and printing settings in predictable places.",
-      "where": "Settings > Printing, Receiving and Volvo; title bar, headers, date filters and help buttons.",
+      "where": "Settings > Printing, Receiving and Volvo; title bar, headers, date filters, step cards, footers and help buttons.",
       "action_required": false,
       "action": "",
       "steps": [],
@@ -1133,7 +1249,11 @@
           "545c124f",
           "8eb5ab43",
           "e599bd90",
-          "6396d924"
+          "6396d924",
+          "a11d7094",
+          "1ad09101",
+          "ac6ba527",
+          "d50db7e2"
         ],
         "baseline_paths": [
           "MainWindow.xaml"
@@ -1145,10 +1265,14 @@
         ],
         "tests": [
           "Service_SharedTooltipTests",
-          "TitleBarVisualSourcePillTests"
+          "TitleBarVisualSourcePillTests",
+          "View_Receiving_WorkflowInsetTests",
+          "View_Receiving_ThemeStatusTests",
+          "Dialog_Receiving_EditModeColumnChooserReflowTests",
+          "ViewModel_Dunnage_ShellActionTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source, tests and module change logs."
+        "verification": "Verified from source, tests and module change logs; layouts and controls share one style across the listed workflows."
       },
       "include_in_publication": true
     },
@@ -1315,12 +1439,12 @@
         "All operators"
       ],
       "priority": "high",
-      "before": "An unavailable database could delay startup, closing could leave the application running and pages could continue refreshing or saving after being left.",
-      "after": "Startup tries the backup database connection and displays a clear message if neither host is reachable. Closing the window exits the application within its configured time limit; the taskbar icon stays consistent. Receiving, Dunnage and Scanner stop background page updates when you leave. Labels saved together retain one batch timestamp.",
-      "benefit": "Recognize a database connection problem and keep labels saved in the same batch together.",
-      "where": "Application startup, closing and label-saving workflows.",
+      "before": "An unavailable database could delay startup, closing could leave the application running, pages could continue refreshing or saving after being left, and a failed receipt save did not make clear what had been stored.",
+      "after": "Startup tries the backup database connection and displays a clear message if neither host is reachable. Closing the window exits the application within its configured time limit; the taskbar icon stays consistent. Receiving, Dunnage and Scanner stop background page updates when you leave, and labels saved together retain one batch timestamp. Saving a receipt counts a row as saved only after it is stored in the label list; a duplicate receipt row is flagged instead of being saved twice. A failed or cancelled save keeps your entries on screen for retry, and leaving Receiving asks before discarding pending work.",
+      "benefit": "Recognize connection problems, keep labels saved in the same batch together and know when entries still need saving.",
+      "where": "Application startup, closing, label-saving and Receiving save workflows.",
       "action_required": false,
-      "action": "If the database cannot be reached, follow your approved support process.",
+      "action": "If the database cannot be reached or a save reports a problem, follow the message and your approved support process.",
       "steps": [],
       "limitations": [],
       "replacement": null,
@@ -1335,7 +1459,8 @@
           "89d70683",
           "1f62bcb8",
           "29afb4a3",
-          "6396d924"
+          "6396d924",
+          "d50db7e2"
         ],
         "baseline_paths": [
           "Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs"
@@ -1346,10 +1471,14 @@
           "Module_Core/Helpers/UI/Helper_WindowExtensions.cs"
         ],
         "tests": [
-          "Service_OnStartup_AppLifecycleTests"
+          "Service_OnStartup_AppLifecycleTests",
+          "Helper_Receiving_ReceiptReplayTests",
+          "Service_ReceivingWorkflowSaveRecoveryTests",
+          "ViewModel_Receiving_WorkflowSaveRecoveryTests",
+          "Helper_Receiving_OperatorMessageTests"
         ],
         "runtime_status": "source-verified",
-        "verification": "Verified from source, tests and module change logs."
+        "verification": "Verified from source, tests and module change logs; receipt saves confirm queue rows before counting them, and failed or cancelled saves keep the working screen."
       },
       "include_in_publication": true
     },

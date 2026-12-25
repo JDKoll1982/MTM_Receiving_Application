@@ -3,6 +3,7 @@
     x:Class="MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_QuickAddTypeDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:local="using:MTM_Receiving_Application.Module_Dunnage.Views"
     xmlns:materialIcons="using:Material.Icons.WinUI3"
@@ -41,7 +42,7 @@
                 HorizontalAlignment="Right"
                 VerticalAlignment="Top"
                 Style="{StaticResource HelpButtonStyle}"
-                ToolTipService.ToolTip="Click for help about non-inventoried types">
+                shared:TooltipBehavior.FallbackText="Click for help about non-inventoried types">
                 <FontIcon
                     FontSize="{StaticResource FontSizeBody}"
                     Foreground="{StaticResource DunnageAccentBrush}"
@@ -153,7 +154,7 @@
                             MaxLength="100"
                             PlaceholderText="e.g., Pallet, Crate, Blocking"
                             Text="{x:Bind ViewModel.TypeName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            ToolTipService.ToolTip="Enter a unique descriptive name for this non-inventoried type" />
+                            shared:TooltipBehavior.FallbackText="Enter a unique descriptive name for this non-inventoried type" />
                         <TextBlock
                             Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                             Style="{StaticResource CaptionTextBlockStyle}"
@@ -197,7 +198,7 @@
                                 Padding="16,12"
                                 HorizontalAlignment="Stretch"
                                 Click="OnSelectIconClick"
-                                ToolTipService.ToolTip="Click to browse and select an icon from the icon library">
+                                shared:TooltipBehavior.FallbackText="Click to browse and select an icon from the icon library">
                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingDefault}">
                                     <materialIcons:MaterialIcon
                                         Width="24"
@@ -261,7 +262,7 @@
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Tapped="OnOpenImageFolderTapped"
-                                    ToolTipService.ToolTip="Open containing folder in File Explorer">
+                                    shared:TooltipBehavior.FallbackText="Open containing folder in File Explorer">
                                     <Image
                                         HorizontalAlignment="Stretch"
                                         VerticalAlignment="Stretch"
@@ -380,12 +381,12 @@
                             <TextBox
                                 PlaceholderText="Field Name (e.g. Material, Weight)"
                                 Text="{x:Bind ViewModel.NewSpecName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                ToolTipService.ToolTip="Enter a unique name for this specification field" />
+                                shared:TooltipBehavior.FallbackText="Enter a unique name for this specification field" />
                             <ComboBox
                                 Grid.Column="1"
                                 HorizontalAlignment="Stretch"
                                 SelectedItem="{x:Bind ViewModel.NewSpecType, Mode=TwoWay}"
-                                ToolTipService.ToolTip="Select the data type for this field">
+                                shared:TooltipBehavior.FallbackText="Select the data type for this field">
                                 <x:String>Text</x:String>
                                 <x:String>Number</x:String>
                                 <x:String>Boolean</x:String>
@@ -408,7 +409,7 @@
                                         Header="Default Value"
                                         PlaceholderText="Optional - value pre-filled on new parts and labels"
                                         Text="{x:Bind ViewModel.NewSpecDefaultValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                        ToolTipService.ToolTip="Pre-filled when a new part or label row is created. Leave blank for Text, Boolean defaults to false, Number defaults to 0." />
+                                        shared:TooltipBehavior.FallbackText="Pre-filled when a new part or label row is created. Leave blank for Text, Boolean defaults to false, Number defaults to 0." />
                                 </StackPanel>
 
                                 <!--  Number validation  -->
@@ -428,21 +429,21 @@
                                             Header="Min Value"
                                             PlaceholderText="Optional"
                                             SpinButtonPlacementMode="Compact"
-                                            ToolTipService.ToolTip="Minimum allowed value (optional)"
+                                            shared:TooltipBehavior.FallbackText="Minimum allowed value (optional)"
                                             Value="{x:Bind ViewModel.NewSpecMinValue, Mode=TwoWay}" />
                                         <NumberBox
                                             Grid.Column="1"
                                             Header="Max Value"
                                             PlaceholderText="Optional"
                                             SpinButtonPlacementMode="Compact"
-                                            ToolTipService.ToolTip="Maximum allowed value (optional)"
+                                            shared:TooltipBehavior.FallbackText="Maximum allowed value (optional)"
                                             Value="{x:Bind ViewModel.NewSpecMaxValue, Mode=TwoWay}" />
                                         <TextBox
                                             Grid.Column="2"
                                             Header="Unit"
                                             PlaceholderText="e.g. inches, lbs"
                                             Text="{x:Bind ViewModel.NewSpecUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                            ToolTipService.ToolTip="Unit of measurement (optional)" />
+                                            shared:TooltipBehavior.FallbackText="Unit of measurement (optional)" />
                                     </Grid>
                                 </StackPanel>
 
@@ -506,7 +507,7 @@
                                                             Content="&#xE74D;"
                                                             FontFamily="Segoe MDL2 Assets"
                                                             Style="{StaticResource SubtleButtonStyle}"
-                                                            ToolTipService.ToolTip="Remove this choice" />
+                                                            shared:TooltipBehavior.FallbackText="Remove this choice" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ListView.ItemTemplate>
@@ -530,7 +531,7 @@
                                 VerticalAlignment="Center"
                                 Content="Required Field"
                                 IsChecked="{x:Bind ViewModel.NewSpecRequired, Mode=TwoWay}"
-                                ToolTipService.ToolTip="Check if this field is required" />
+                                shared:TooltipBehavior.FallbackText="Check if this field is required" />
                             <TextBlock
                                 Grid.Column="1"
                                 Margin="8,0"
@@ -545,7 +546,7 @@
                                 Command="{x:Bind ViewModel.AddSpecCommand}"
                                 Content="Add Field"
                                 Style="{StaticResource AccentButtonStyle}"
-                                ToolTipService.ToolTip="Add this specification to the list below" />
+                                shared:TooltipBehavior.FallbackText="Add this specification to the list below" />
                         </Grid>
                     </Grid>
                 </Border>
@@ -559,7 +560,7 @@
                     BorderThickness="1"
                     CornerRadius="6"
                     ItemsSource="{x:Bind ViewModel.Specs, Mode=OneWay}"
-                    ToolTipService.ToolTip="List of specifications defined for this type">
+                    shared:TooltipBehavior.FallbackText="List of specifications defined for this type">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="models:Model_SpecItem">
                             <Grid Padding="0,4">
@@ -596,7 +597,7 @@
                                     Content="&#xE74D;"
                                     FontFamily="Segoe MDL2 Assets"
                                     Style="{StaticResource SubtleButtonStyle}"
-                                    ToolTipService.ToolTip="Remove this specification" />
+                                    shared:TooltipBehavior.FallbackText="Remove this specification" />
                             </Grid>
                         </DataTemplate>
                     </ListView.ItemTemplate>

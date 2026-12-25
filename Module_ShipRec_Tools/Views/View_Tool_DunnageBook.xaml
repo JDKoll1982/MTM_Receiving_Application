@@ -3,6 +3,7 @@
     x:Class="MTM_Receiving_Application.Module_ShipRec_Tools.Views.View_Tool_DunnageBook"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -57,7 +58,7 @@
                     Width="300"
                     PlaceholderText="Book title"
                     Text="{x:Bind ViewModel.CoverTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    ToolTipService.ToolTip="Book title (printed on the cover)" />
+                    shared:TooltipBehavior.FallbackText="Book title (printed on the cover)" />
 
                 <Rectangle
                     Grid.Column="1"
@@ -92,7 +93,7 @@
                     Padding="0"
                     VerticalAlignment="Center"
                     Command="{x:Bind ViewModel.SelectAllCommand}"
-                    ToolTipService.ToolTip="Select all">
+                    shared:TooltipBehavior.FallbackText="Select all">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE8B3;" />
                 </Button>
 
@@ -104,7 +105,7 @@
                     Padding="0"
                     VerticalAlignment="Center"
                     Command="{x:Bind ViewModel.ClearAllCommand}"
-                    ToolTipService.ToolTip="Clear all">
+                    shared:TooltipBehavior.FallbackText="Clear all">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
                 </Button>
 
@@ -115,7 +116,7 @@
                     Height="34"
                     Padding="0"
                     VerticalAlignment="Center"
-                    ToolTipService.ToolTip="Book options">
+                    shared:TooltipBehavior.FallbackText="Book options">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE713;" />
                     <Button.Flyout>
                         <Flyout Placement="Bottom">
@@ -158,7 +159,7 @@
                     BorderThickness="1"
                     Click="OnHelpClick"
                     CornerRadius="4"
-                    ToolTipService.ToolTip="Help"
+                    shared:TooltipBehavior.FallbackText="Help"
                     Style="{StaticResource HelpButtonStyle}">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                 </Button>

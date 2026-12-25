@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_ShipRec_Tools.Views.View_Tool_LotMarkingPartsDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -51,7 +52,7 @@
                     AutomationProperties.Name="Filter the list"
                     Command="{x:Bind ViewModel.SearchPartsCommand}"
                     CornerRadius="4"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.FilterParts'), Mode=OneWay}">
+                    shared:TooltipBehavior.ResourceKey="Button.LotMarking.FilterParts">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE71C;" />
                 </Button>
                 <Button
@@ -62,7 +63,7 @@
                     Command="{x:Bind ViewModel.AddPartCommand}"
                     CornerRadius="4"
                     Style="{StaticResource AccentButtonStyle}"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.AddPart'), Mode=OneWay}">
+                    shared:TooltipBehavior.ResourceKey="Button.LotMarking.AddPart">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE710;" />
                 </Button>
                 <Button
@@ -72,7 +73,7 @@
                     AutomationProperties.Name="Remove selected part"
                     Command="{x:Bind ViewModel.RemovePartCommand}"
                     CornerRadius="4"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.RemovePart'), Mode=OneWay}">
+                    shared:TooltipBehavior.ResourceKey="Button.LotMarking.RemovePart">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE74D;" />
                 </Button>
                 <Button
@@ -82,7 +83,7 @@
                     AutomationProperties.Name="Re-enable selected part"
                     Command="{x:Bind ViewModel.ReEnablePartCommand}"
                     CornerRadius="4"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.ReEnablePart'), Mode=OneWay}">
+                    shared:TooltipBehavior.ResourceKey="Button.LotMarking.ReEnablePart">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE7A7;" />
                 </Button>
                 <Button
@@ -92,7 +93,7 @@
                     AutomationProperties.Name="Fill in unmarked lots"
                     Command="{x:Bind ViewModel.FillUnmarkedLotsCommand}"
                     CornerRadius="4"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LotMarking.FillUnmarkedLots'), Mode=OneWay}">
+                    shared:TooltipBehavior.ResourceKey="Button.LotMarking.FillUnmarkedLots">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE895;" />
                 </Button>
                 <ProgressRing
@@ -145,7 +146,7 @@
                                         CornerRadius="4"
                                         IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
                                         Tag="{x:Bind}"
-                                        ToolTipService.ToolTip="Remove this part">
+                                        shared:TooltipBehavior.FallbackText="Remove this part">
                                         <FontIcon FontSize="{StaticResource FontSizeCaptionLarge}" Glyph="&#xE74D;" />
                                     </Button>
                                 </Grid>

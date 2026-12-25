@@ -5,8 +5,8 @@ namespace MTM_Receiving_Application.Tests.Integration.Database.StoredProcedureCo
 
 /// <summary>
 /// Exercises the dunnage procedures that had no coverage: custom-field choices, the
-/// no-label history write, the no-label part flag, changing a part's type, and the two
-/// delete-impact reports.
+/// no-label history write, the no-label part flag, changing a part's type, the two
+/// delete-impact reports, and the part alias and part link procedures.
 /// </summary>
 [Collection(StoredProcedureCoverageCollection.Name)]
 public sealed class DunnageStoredProcedureTests : StoredProcedureTestBase, IAsyncLifetime
@@ -320,6 +320,132 @@ public sealed class DunnageStoredProcedureTests : StoredProcedureTestBase, IAsyn
             .Single(item => item["part_id"].ToString() == partId);
         ToInt(clearedRow["waitlist_item"]).Should().Be(0);
         clearedRow["waitlist_name"].Should().Be(DBNull.Value);
+    }
+
+    [SkippableFact]
+    public async Task PartAliases_ShouldRoundTripThroughInsertGetAllAndDelete_WhenTheDatabaseIsAvailable()
+    {
+        SkipWhenUnavailable();
+
+        var partId = await CreatePartAsync();
+        var partRowId = await GetDunnagePartRowIdAsync(partId);
+        var alias = UniqueToken("TEST-Alias-");
+
+        var inserted = await ExecuteProcedureWithOutputsAsync(
+            "sp_Dunnage_PartAliases_Insert",
+            Parameter("p_dunnage_part_id", partRowId),
+            Parameter("p_alias", alias),
+            Parameter("p_user", "TEST-USER"),
+            new MySqlParameter("p_new_id", MySqlDbType.Int32)
+            {
+                Direction = System.Data.ParameterDirection.Output,
+            });
+
+        var aliasId = ToInt(inserted["p_new_id"]);
+        aliasId.Should().BeGreaterThan(0);
+
+        var duplicate = await ExecuteProcedureWithOutputsAsync(
+            "sp_Dunnage_PartAliases_Insert",
+            Parameter("p_dunnage_part_id", partRowId),
+            Parameter("p_alias", alias),
+            Parameter("p_user", "TEST-USER"),
+            new MySqlParameter("p_new_id", MySqlDbType.Int32)
+            {
+                Direction = System.Data.ParameterDirection.Output,
+            });
+
+        ToInt(duplicate["p_new_id"]).Should().Be(0, "a part cannot hold the same alias twice");
+
+        var aliases = await QueryAsync("sp_Dunnage_PartAliases_GetAll");
+        var row = aliases.Rows.Cast<System.Data.DataRow>()
+            .Should().ContainSingle(candidate => ToInt(candidate["id"]) == aliasId).Subject;
+        row["part_id"].ToString().Should().Be(partId);
+        row["alias"].ToString().Should().Be(alias);
+        row["created_by"].ToString().Should().Be("TEST-USER");
+
+        await ExecuteProcedureAsync(
+            "sp_Dunnage_PartAliases_Delete",
+            Parameter("p_id", aliasId));
+
+        var remaining = await ExecuteScalarAsync(
+            "SELECT COUNT(*) FROM dunnage_part_aliases WHERE id = @aliasId;",
+            new MySqlParameter("@aliasId", aliasId));
+
+        ToInt(remaining).Should().Be(0);
+    }
+
+    [SkippableFact]
+    public async Task PartLinks_ShouldRoundTripThroughInsertGetAllAndDelete_WhenTheDatabaseIsAvailable()
+    {
+        SkipWhenUnavailable();
+
+        var sourcePartId = await CreatePartAsync();
+        var linkedPartId = await CreatePartAsync();
+        var sourceRowId = await GetDunnagePartRowIdAsync(sourcePartId);
+        var linkedRowId = await GetDunnagePartRowIdAsync(linkedPartId);
+
+        await ExecuteProcedureAsync(
+            "sp_Dunnage_Parts_Waitlist_Set",
+            Parameter("p_id", sourceRowId),
+            Parameter("p_waitlist_item", 1),
+            Parameter("p_waitlist_name", "TEST-Source"),
+            Parameter("p_user", "TEST-USER"));
+        await ExecuteProcedureAsync(
+            "sp_Dunnage_Parts_Waitlist_Set",
+            Parameter("p_id", linkedRowId),
+            Parameter("p_waitlist_item", 1),
+            Parameter("p_waitlist_name", "TEST-Linked"),
+            Parameter("p_user", "TEST-USER"));
+
+        var inserted = await ExecuteProcedureWithOutputsAsync(
+            "sp_Dunnage_PartLinks_Insert",
+            Parameter("p_source_dunnage_part_id", sourceRowId),
+            Parameter("p_linked_dunnage_part_id", linkedRowId),
+            Parameter("p_user", "TEST-USER"),
+            new MySqlParameter("p_new_id", MySqlDbType.Int32)
+            {
+                Direction = System.Data.ParameterDirection.Output,
+            });
+
+        var linkId = ToInt(inserted["p_new_id"]);
+        linkId.Should().BeGreaterThan(0);
+
+        var selfLink = await ExecuteProcedureWithOutputsAsync(
+            "sp_Dunnage_PartLinks_Insert",
+            Parameter("p_source_dunnage_part_id", sourceRowId),
+            Parameter("p_linked_dunnage_part_id", sourceRowId),
+            Parameter("p_user", "TEST-USER"),
+            new MySqlParameter("p_new_id", MySqlDbType.Int32)
+            {
+                Direction = System.Data.ParameterDirection.Output,
+            });
+
+        ToInt(selfLink["p_new_id"]).Should().Be(0, "a part cannot be linked to itself");
+
+        var links = await QueryAsync("sp_Dunnage_PartLinks_GetAll");
+        var row = links.Rows.Cast<System.Data.DataRow>()
+            .Should().ContainSingle(candidate => ToInt(candidate["id"]) == linkId).Subject;
+        row["source_part_id"].ToString().Should().Be(sourcePartId);
+        row["linked_part_id"].ToString().Should().Be(linkedPartId);
+        row["created_by"].ToString().Should().Be("TEST-USER");
+
+        await ExecuteProcedureAsync(
+            "sp_Dunnage_PartLinks_Delete",
+            Parameter("p_id", linkId));
+
+        var remaining = await ExecuteScalarAsync(
+            "SELECT COUNT(*) FROM dunnage_part_links WHERE id = @linkId;",
+            new MySqlParameter("@linkId", linkId));
+
+        ToInt(remaining).Should().Be(0);
+    }
+
+    private async Task<int> GetDunnagePartRowIdAsync(string partId)
+    {
+        return ToInt(
+            await ExecuteScalarAsync(
+                "SELECT id FROM dunnage_parts WHERE part_id = @partId;",
+                new MySqlParameter("@partId", partId)));
     }
 
     private async Task<int> CreateTypeAsync()

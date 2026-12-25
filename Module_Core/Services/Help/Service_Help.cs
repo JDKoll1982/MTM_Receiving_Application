@@ -1531,32 +1531,44 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FirstPage",
-                Content = "First Page",
+                Title = "First page",
+                Content = "Go to the first page of rows.",
+                Icon = "PageFirst",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.PreviousPage",
-                Content = "Previous Page",
+                Title = "Previous page",
+                Content = "Go to the previous page of rows.",
+                Icon = "ChevronLeft",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.NextPage",
-                Content = "Next Page",
+                Title = "Next page",
+                Content = "Go to the next page of rows.",
+                Icon = "ChevronRight",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LastPage",
-                Content = "Last Page",
+                Title = "Last page",
+                Content = "Go to the last page of rows.",
+                Icon = "PageLast",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
 
@@ -1609,16 +1621,22 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.AddMultipleRows",
-                Content = "Add multiple rows at once (up to 100)",
+                Title = "Add multiple rows",
+                Content = "Add several empty rows at once, up to 100.",
+                Icon = "PlusBoxMultipleOutline",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.AutoFill",
-                Content = "Auto-fill from last entry for this Part ID",
+                Title = "Auto-fill row",
+                Content = "Fill the row from the last entry for this Part ID.",
+                Icon = "AutoFix",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
@@ -1651,16 +1669,22 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LoadRecentCSV",
-                Content = "Load from most recent saved label dataset",
+                Title = "Load recent labels",
+                Content = "Load the most recent saved label dataset.",
+                Icon = "FileRestore",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LoadHistoricalData",
-                Content = "Load historical loads from database",
+                Title = "Load historical loads",
+                Content = "Load historical loads from the database.",
+                Icon = "History",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
 
@@ -1745,16 +1769,22 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterToday",
-                Content = "Show loads from today only",
+                Title = "Today",
+                Content = "Show loads from today only.",
+                Icon = "CalendarToday",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterThisWeek",
-                Content = "Show loads from this week (Mon-Sun)",
+                Title = "This week",
+                Content = "Show loads from this week, Monday through Sunday.",
+                Icon = "CalendarWeek",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
@@ -1769,8 +1799,11 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterThisQuarter",
-                Content = "Show loads from this quarter",
+                Title = "This quarter",
+                Content = "Show loads from this quarter.",
+                Icon = "CalendarRange",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
@@ -1793,32 +1826,44 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SelectAll",
-                Content = "Select or deselect all rows",
+                Title = "Select all rows",
+                Content = "Select or deselect all rows.",
+                Icon = "CheckboxMarked",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.RemoveRow",
-                Content = "Remove selected rows",
+                Title = "Remove rows",
+                Content = "Remove the selected rows.",
+                Icon = "TableRemove",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ClearFilters",
-                Content = "Remove all date filters",
+                Title = "Clear date filter",
+                Content = "Remove all date filters.",
+                Icon = "FilterRemove",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.GoToPage",
-                Content = "Go to specified page",
+                Title = "Go to page",
+                Content = "Open the page number typed in the page box.",
+                Icon = "ArrowRight",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
@@ -1835,8 +1880,11 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.AddRow",
-                Content = "Add a new row to the grid",
+                Title = "Add row",
+                Content = "Add a new row to the grid.",
+                Icon = "Plus",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
 
@@ -2011,32 +2059,44 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LoadPO",
-                Content = "Load purchase order details from Infor Visual",
+                Title = "Load purchase order",
+                Content = "Load the purchase order details from Infor Visual.",
+                Icon = "DatabaseSearch",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SwitchToNonPO",
-                Content = "Switch to non-PO entry mode for items without purchase orders",
+                Title = "Switch to non-PO",
+                Content = "Switch to non-PO entry for items without a purchase order.",
+                Icon = "SwapHorizontal",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LookupPart",
-                Content = "Look up part details in the system",
+                Title = "Look up part",
+                Content = "Look up the part details in the system.",
+                Icon = "Magnify",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SwitchToPO",
-                Content = "Switch to PO entry mode",
+                Title = "Switch to PO",
+                Content = "Switch to purchase order entry.",
+                Icon = "SwapHorizontal",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
 
@@ -2045,82 +2105,112 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ClearSearch",
-                Content = "Clear search",
+                Title = "Clear search",
+                Content = "Clear the text typed in the search box.",
+                Icon = "MagnifyRemoveOutline",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ChooseColumns",
-                Content = "Choose visible columns",
+                Title = "Choose columns",
+                Content = "Choose which columns are visible in the table.",
+                Icon = "TableColumn",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterParts",
-                Content = "Filter the parts list",
+                Title = "Filter parts",
+                Content = "Open the filters to narrow the parts list.",
+                Icon = "FilterVariant",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterByDateRange",
-                Content = "Filter by date range",
+                Title = "Filter by date range",
+                Content = "Choose a start and end date, or pick a quick date preset.",
+                Icon = "CalendarRange",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
+                TooltipFooter = "Quick presets: Today, Yesterday, Week, Quarter and All.",
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterYesterday",
-                Content = "Filter to yesterday",
+                Title = "Yesterday",
+                Content = "Show loads from yesterday only.",
+                Icon = "CalendarArrowLeft",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.BatchFilter",
-                Content = "Show only the skids that were entered together in one workflow step",
+                Title = "Batch filter",
+                Content = "Show only the skids that were entered together in one workflow step.",
+                Icon = "TableRow",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.FindColumn",
-                Content =
-                    "Which column the Find box searches; All Fields covers every column read from the database",
+                Title = "Find column",
+                Content = "Choose which column the Find box searches.",
+                Icon = "TextSearch",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
+                TooltipFooter = "All Fields searches every column read from the database.",
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ApplyHeatLotPreset",
-                Content = "Overwrite all heat/lot values with the selected preset",
+                Title = "Apply heat/lot preset",
+                Content = "Overwrite all heat/lot values with the selected preset.",
+                Icon = "Check",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.AddHeatLotPreset",
-                Content =
-                    "Save the name in the box as a preset everyone uses, so it is in the list next time",
+                Title = "Add heat/lot preset",
+                Content = "Save the name in the box as a preset everyone uses, so it is in the list next time.",
+                Icon = "PlusCircleOutline",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.RemoveSavedNonPOEntry",
-                Content = "Remove saved entry",
+                Title = "Remove saved entry",
+                Content = "Remove this saved reference from the list.",
+                Icon = "DeleteOutline",
                 HelpType = Enum_HelpType.Tip,
+                Severity = Enum_HelpSeverity.Info,
             }
         );
         AddHelpContent(

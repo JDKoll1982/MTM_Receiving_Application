@@ -38,6 +38,8 @@ public sealed class Model_PrintSetupTests
             PaperName = "Letter",
             PaperSourceName = "Tray 3",
             PaperSourceRawKind = 7,
+            PaperTypeName = "Thick 3",
+            PaperTypeRawKind = 260,
             Copies = 3,
         };
         setup.SetDevMode([1, 2, 3, 4]);
@@ -48,6 +50,8 @@ public sealed class Model_PrintSetupTests
         reloaded.Landscape.Should().BeFalse();
         reloaded.PaperSourceName.Should().Be("Tray 3");
         reloaded.PaperSourceRawKind.Should().Be(7);
+        reloaded.PaperTypeName.Should().Be("Thick 3");
+        reloaded.PaperTypeRawKind.Should().Be(260);
         reloaded.Copies.Should().Be(3);
         reloaded.GetDevMode().Should().Equal(1, 2, 3, 4);
     }

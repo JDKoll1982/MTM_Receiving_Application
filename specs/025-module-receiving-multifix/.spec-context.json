@@ -1,0 +1,2024 @@
+{
+  "workflow": "companion",
+  "specName": "Module Receiving Audit Remediation",
+  "branch": "Module_Receiving-MultiFix-Branch",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-23T01:49:10.073Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-23T01:52:46.010Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-23T01:53:13.265Z"
+    },
+    {
+      "step": "plan",
+      "substep": "research",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T01:56:55.418Z"
+    },
+    {
+      "step": "plan",
+      "substep": "design",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T01:56:55.630Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T01:57:07.285Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-23T01:57:23.211Z"
+    },
+    {
+      "step": "tasks",
+      "substep": "generate",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:02:53.507Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:02:53.769Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-23T02:03:56.224Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:15:36.079Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:15:36.305Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:15:36.307Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:15:36.307Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:15:36.518Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:15:36.519Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:15:36.520Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:15:36.520Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:19:34.293Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:19:34.445Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:26:33.720Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:26:37.414Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:27:15.286Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:27:18.042Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:27:49.914Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:27:53.612Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:27:56.495Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:35:52.542Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:40:50.520Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:42:45.016Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:47:28.033Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T02:53:49.114Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:01:26.556Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:01:26.592Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:14:01.768Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:14:01.910Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:14:02.052Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:16:34.303Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T038",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:26:39.397Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T037",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:26:39.436Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T045",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:34:32.592Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T046",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:34:35.371Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T047",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:34:35.405Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:45:29.607Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:45:29.791Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:45:29.943Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:45:34.326Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:45:34.470Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:45:34.609Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T035",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:45:34.753Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T036",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:45:34.898Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T039",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:48:47.367Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T041",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:48:50.502Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T040",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:48:50.530Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T042",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:48:53.522Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T043",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:48:53.560Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T044",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:48:56.415Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T051",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:49:22.522Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T052",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:49:22.670Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T053",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:49:22.815Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T054",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:49:22.967Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T055",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:49:23.111Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T056",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:49:23.255Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T057",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:49:23.418Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T048",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:49:57.778Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T049",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:50:00.544Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T050",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:50:00.578Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T077",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:53:42.298Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T072",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:54:33.269Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T058",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:55:42.895Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T071",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T03:59:27.982Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T059",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:01:27.780Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T060",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:04:11.238Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T061",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:04:15.012Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T076",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:05:54.006Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T062",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:24:15.695Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T063",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:24:15.824Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T064",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:24:15.959Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T065",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:24:16.097Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T075",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:25:12.245Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T074",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:25:12.278Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T073",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:25:12.313Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T066",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:26:18.099Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T067",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:26:18.225Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T068",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:26:18.347Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T069",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:26:18.471Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T070",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:26:18.617Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T078",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:27:03.177Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T079",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:28:51.083Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-23T04:28:51.163Z"
+    }
+  ],
+  "telemetryInstanceId": "a561ccd7-9bc4-4542-8339-1198150c602b",
+  "request": "# Module_Receiving · Code and UI/UX audit\n\n## 1. Executive Summary\n\n**Code Quality 5/10 · UI/UX 6/10**\\\n**24 findings** · 2 Critical · 12 High · 10 Medium\\\n[MTM_Receiving_Application · master · 29afb4a3689d](https://github.com/JDKoll1982/MTM_Receiving_Application/commit/29afb4a3689d517a038eb84ac195283c6440f8d8) · Reviewed December 22, 2026\n\n**Release recommendation** · Fix and regression-test both critical paths before deploying changes to history editing or queue insertion. Then make row deletions and updates atomic.\n\n1. **History edits can change unrelated values.** A location-only save can replace a decimal weight with an integer, replace the receipt date and erase part type (C01).\n\n2. **Receipt success is not proof of insertion.** An ignored duplicate can count as saved, clear the draft and leave the completion workflow using unverified data (C02).\n\n3. **A failed save can still delete a row.** Edit Mode commits deletions separately from updates. If an update fails, the operator may retry a deletion that already succeeded (H03).\n\n**Why these scores** · The service/DAO separation, parameter binding, scoped disposal, ownership checks and existing tests give the code a useful foundation. The score is limited by read/write mismatches and inconsistent state ownership. The UI has shared shell navigation, focus routing, progress indicators and several good retry patterns. Recovery, narrow layouts and theme support vary across screens. Scores are qualitative judgments, not automated metrics.\n\n**Coverage and confidence** · Static review of the [156 tracked module files](https://github.com/JDKoll1982/MTM_Receiving_Application/tree/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving) included a full-tree scan, parsing all 19 XAML files and targeted tracing of the 130 C# files. The seven documentation, build and proposed-design artifacts were distinguished from active code. The 66 unit-test and test-support files were inventoried, with targeted test inspection. Related SQL, shared helpers, registration and resource files were checked where relevant. No sibling UI was needed. No Windows app, .NET tests, printer, database or live ERP calls were run. Deployed SQL may differ. Timing, assistive technology, theme contrast and clipping require runtime verification.\n\n**Checks that did not establish a defect** · No direct string-injection path was identified in the traced queries. The label DAO uses await using for connections and transactions. No synchronous Wait or GetAwaiter blocking was found in module C#. Async void occurrences were in views and dialogs. The workflow already gates reentrant saves and filters repeated shortcut presses. No general claim of missing keyboard support or retained-object leaks is warranted.\n\n## 2. Prioritized Findings Table\n\nFinding IDs retain their original numbers for cross-reference.\n\n| ID | Severity | Category | File & Line/Symbol | Summary |\n| - | - | - | - | - |\n| C01 | Critical | Bug | [`sp_Receiving_Load_GetAll.sql:18-49`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql#L18-L49) · sp_Receiving_Load_GetAll | A location edit can overwrite the original weight and date |\n| C02 | Critical | Bug | [`Dao_ReceivingLabelData.cs:187-209`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLabelData.cs#L187-L209) · SaveLoadsAsync | An ignored queue insert is counted as a new receipt |\n| H02 | High | Bug | [`ViewModel_Receiving_EditMode.cs:2312-2318`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2312-L2318) · CaptureRowSnapshots | Imported records can overwrite each other’s edit snapshots |\n| H03 | High | Bug | [`ViewModel_Receiving_EditMode.cs:2212-2276`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2212-L2276) · SaveAsync | A failed mixed save can leave deletes committed |\n| H04 | High | Bug | [`ViewModel_Receiving_EditMode.cs:157-163`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L157-L163) · ShowEmptyStateFor | An empty source switch leaves the prior grid and pending deletes active |\n| H05 | High | Bug | [`ViewModel_Receiving_EditMode.cs:1949-1956`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L1949-L1956) · LoadFromHistoryAsync | History browsing appends archived rows to the live receipt |\n| H06 | High | UX/Layout | [`ViewModel_Receiving_Workflow.cs:990-1021`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs#L990-L1021) · PerformSaveAsync | Failed or cancelled saves lead to a completion screen without recovery |\n| H07 | High | Bug | [`ViewModel_Receiving_EditMode.cs:2120-2145`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2120-L2145) · SaveAsync | Save mutates untouched rows before finding changes |\n| H09 | High | Bug | [`ViewModel_Receiving_LoadEntry.cs:186-215`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs#L186-L215) · OnStepChanged | A stale recommendation can set the next part’s location |\n| H10 | High | Bug | [`ViewModel_Receiving_POEntry.cs:457-481`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs#L457-L481) · LookupPartAsync | A slow non-PO lookup can replace newer input and advance |\n| H11 | High | Bug | [`View_Receiving_Dialog_NonPOEntry.xaml.cs:35-78`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs#L35-L78) · LoadSavedEntriesAsync | Non-PO defaults can overwrite typing and save after the dialog closes |\n| H12 | High | Bug | [`Service_MySQL_Receiving.cs:86-94`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_MySQL_Receiving.cs#L86-L94) · SaveReceivingLoadsAsync | Lot markings are written after the queue commit |\n| H13 | High | Bug | [`View_Receiving_Workflow.xaml.cs:321-386`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml.cs#L321-L386) · ConfirmLeaveModuleAsync | Leaving Current Labels can discard uncommitted edits without a prompt |\n| H14 | High | Bug | [`ViewModel_Receiving_ReceiverSelection.cs:371-414`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs#L371-L414) · LoadAsync | Receiver refresh leaves stale rows actionable |\n| M01 | Medium | UX/Layout | [`Dialog_Receiving_EditModeColumnChooser.xaml:9-16`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml#L9-L16) · PrepareDialogSize | The column chooser enforces a 900 × 720 minimum |\n| M02 | Medium | UX/Layout | [`View_Receiving_ReceiverSelection.xaml:25-39`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml#L25-L39) · ReceiverSelectionGrid | Receiver identifiers compete with all eleven columns at compact widths |\n| M03 | Medium | UI Consistency | [`View_Receiving_Workflow.xaml:155-163`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L155-L163) · Completion details | Completion and quality messages bypass theme colors |\n| M04 | Medium | UI Consistency | [`View_Receiving_Workflow.xaml:21-40`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L21-L40) · ReceivingWorkflowContentGrid | Guided screens shift their content edges between steps |\n| M05 | Medium | UX/Layout | [`View_Receiving_Dialog_NonPOEntry.xaml:66-83`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml#L66-L83) · OnDeleteEntryClick | The shared reference delete button lacks a specific name and recovery |\n| M06 | Medium | Security | [`ViewModel_Receiving_ReceiverSelection.cs:391-407`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs#L391-L407) · LoadAsync | Provider diagnostics reach operator-facing messages |\n| M07 | Medium | Architecture | [`ViewModel_Receiving_ManualEntry.cs:970-1027`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs#L970-L1027) · ShowQualityHoldConfirmationAsync | Quality confirmations have three divergent implementations |\n| M08 | Medium | UX/Layout | [`View_Receiving_WeightQuantity.xaml.cs:50-55`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs#L50-L55) · View_Receiving_WeightQuantity_Unloaded | The weight reminder runs indefinitely and loses its handlers on reload |\n| M09 | Medium | Architecture | [`Service_MySQL_Receiving.cs:263-266`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_MySQL_Receiving.cs#L263-L266) · TestConnectionAsync | The connection probe always reports success |\n| M10 | Medium | UX/Layout | [`ViewModel_Receiving_ManualEntry.cs:650-699`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs#L650-L699) · RemoveRowAsync | Manual removal treats a blank part as a blank row |\n\n## 3. Detailed Findings & Fixes\n\nEach location opens the reviewed commit. Before blocks are source excerpts. After blocks are proposed edits or design sketches. New helpers, contracts and SQL parameters require implementation. Each verification case is a proposed test for a disposable database or mocked provider.\n\n### Critical\n\n#### C01 · A location edit can overwrite the original weight and date\n\n**Location** · sp_Receiving_Load_GetAll / MapRowToLoad / sp_Receiving_Load_Update\n\n- [`Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql:18-49`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql#L18-L49)\n\n- [`Module_Receiving/Data/Dao_ReceivingLoad.cs:620-630`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLoad.cs#L620-L630)\n\n- [`Module_Receiving/Data/Dao_ReceivingLoad.cs:718-748`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLoad.cs#L718-L748)\n\n- [`Module_Receiving/Data/Dao_ReceivingLoad.cs:762-772`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLoad.cs#L762-L772)\n\n- [`Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql:34-52`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql#L34-L52)\n\n- [`Database/Database_Deployment/Sql_Files/Schemas/10_Table_receiving_history.sql:3-17`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/Schemas/10_Table_receiving_history.sql#L3-L17)\n\n**Issue** · GetAll returns integer quantity, creation time and transaction date. It omits weight_quantity and received_date and explicitly returns NULL for part_type. The mapper falls back to quantity and created_at. The update rewrites all three fields and derives transaction_date from the substituted date. A row with weight 12.75 and quantity 13 can become 13 after changing only its location. This depends on the deployed procedure matching the repository.\n\n**Fix** · Before\n\n```sql\nload_number,\nquantity,\nheat,\n```\n\nAfter\n\n```sql\nload_number,\nquantity,\nweight_quantity,\nreceived_date,\nheat,\n-- Also replace NULL AS part_type with part_type.\n-- For legacy NULLs preserve the original column unless edited.\n```\n\n**Verify** · Seed 12.75, quantity 13, distinct received and created dates and a part type. Change only location, reload and compare all other fields, including the date filter the record appears under.\n\n#### C02 · An ignored queue insert is counted as a new receipt\n\n**Location** · SaveLoadsAsync / sp_Receiving_LabelData_InsertWithTimestamp / SaveToDatabaseOnlyAsync / PerformSaveAsync\n\n- [`Module_Receiving/Data/Dao_ReceivingLabelData.cs:187-209`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLabelData.cs#L187-L209)\n\n- [`Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql:50-55`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql#L50-L55)\n\n- [`Database/Database_Deployment/Sql_Files/Schemas/11_Table_receiving_label_data.sql:42`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/Schemas/11_Table_receiving_label_data.sql#L42-L42)\n\n- [`Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs:545-550`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Core/Helpers/Database/Helper_Database_StoredProcedure.cs#L545-L550)\n\n- [`Module_Receiving/Services/Service_ReceivingWorkflow.cs:710-738`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_ReceivingWorkflow.cs#L710-L738)\n\n- [`Module_Receiving/Services/Service_ReceivingWorkflow.cs:819-851`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_ReceivingWorkflow.cs#L819-L851)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs:975-1000`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs#L975-L1000)\n\n**Issue** · INSERT IGNORE can complete normally with zero new rows. The helper reports execution success separately from affected rows. The DAO increments savedCount anyway. Even the explicit duplicate-exception branch skips without comparing payloads. The service treats short counts as success and clears the session. The finish page retains every submitted object for printing. A conflicting replay can therefore look saved while the queue contains older values.\n\n**Fix** · Before\n\n```csharp\nsavedCount++;\n```\n\nAfter\n\n```csharp\n// Use plain INSERT. Replace the duplicate “continue” with this check.\nif (!result.Success && IsDuplicateKeyError(result)) {\n    var existing = await ReadForUpdateAsync(connection, transaction, load.LoadID);\n    if (!SamePersistedReceipt(existing, load)) throw new ReceiptConflict(load.LoadID);\n    replayed.Add(existing);\n    continue;\n}\nif (!result.Success || result.AffectedRows != 1)\n    throw result.Exception ?? new InvalidOperationException(\"Insert not confirmed\");\ninserted.Add(load.LoadID);\n```\n\n**Verify** · Repeat an identical GUID and payload, then change its quantity and replay. Expect one original insert, one verified replay and one conflict. Roll back conflicts, retain the draft, and print only confirmed stored rows. Return separate inserted and replayed IDs through the service.\n\n### High\n\n#### H02 · Imported records can overwrite each other’s edit snapshots\n\n**Location** · CaptureRowSnapshots / ReadGuid\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2312-2318`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2312-L2318)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2357-2373`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2357-L2373)\n\n- [`Module_Receiving/Data/Dao_ReceivingLoad.cs:721-724`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLoad.cs#L721-L724)\n\n- [`Module_Receiving/Data/Dao_ReceivingLoad.cs:841-850`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLoad.cs#L841-L850)\n\n- [`Database/Database_Deployment/Sql_Files/Schemas/10_Table_receiving_history.sql:2-4`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/Schemas/10_Table_receiving_history.sql#L2-L4)\n\n**Issue** · Imported history records with a missing GUID map to Guid.Empty. The edit tracker uses this value as the dictionary key, so the last imported row replaces the snapshot of every other row with the same key. Saving can mark an untouched record as changed or miss a real edit.\n\n**Fix** · Before\n\n```csharp\n_persistedRowSnapshots[load.LoadID] = BuildRowSnapshot(load);\n```\n\nAfter\n\n```csharp\n// Use this key in capture, diff, and removal.\nstatic string RowKey(Model_ReceivingLoad r) =>\n    r.HistoryRecordID is int id ? $\"history:{id}\" :\n    r.LabelDataRecordID is int queueId ? $\"queue:{queueId}\" :\n    r.LoadID != Guid.Empty ? $\"load:{r.LoadID:D}\" :\n    throw new InvalidOperationException(\"Missing persisted identity\");\n_persistedRowSnapshots[RowKey(load)] = BuildRowSnapshot(load);\n```\n\n**Verify** · Load two imported records with NULL GUIDs and distinct history IDs. Save without editing and expect zero updates. Change the location on one record, save again and verify that only that record changes.\n\n#### H03 · A failed mixed save can leave deletes committed\n\n**Location** · SaveAsync / DeleteCurrentLabelDataAsync / UpdateCurrentLabelDataAsync / DeleteLoadsAsync / UpdateLoadsAsync\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2212-2276`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2212-L2276)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2292-2305`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2292-L2305)\n\n- [`Module_Receiving/Data/Dao_ReceivingLabelData.cs:348-354`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLabelData.cs#L348-L354)\n\n- [`Module_Receiving/Data/Dao_ReceivingLabelData.cs:435-440`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLabelData.cs#L435-L440)\n\n- [`Module_Receiving/Data/Dao_ReceivingLabelData.cs:457-463`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLabelData.cs#L457-L463)\n\n- [`Module_Receiving/Data/Dao_ReceivingLabelData.cs:538-543`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLabelData.cs#L538-L543)\n\n- [`Module_Receiving/Data/Dao_ReceivingLoad.cs:187-199`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLoad.cs#L187-L199)\n\n- [`Module_Receiving/Data/Dao_ReceivingLoad.cs:311-324`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLoad.cs#L311-L324)\n\n**Issue** · Edit Mode makes separate delete and update calls with independent transactions. If the second call fails, the first has committed. The operator sees a failed save even though the deletion succeeded. The delete list is cleared only on total success, so retry can target a row already removed. Math.Max also inflates short counts in the success dialog.\n\n**Fix** · Before\n\n```csharp\nlabelDeleted = await _mysqlService.DeleteCurrentLabelDataAsync(\n    _deletedLoads\n);\n```\n\nAfter\n\n```csharp\n// One service call after authorizing both sets. DAO methods share this transaction.\nawait using var tx = await connection.BeginTransactionAsync(ct);\nvar deleted = await DeleteRowsAsync(connection, tx, deletes, ct);\nvar updated = await UpdateRowsAsync(connection, tx, edits, ct);\nEnsureExactKeys(deletes, deleted);\nEnsureExactKeys(edits, updated);\nawait tx.CommitAsync(ct);\nreturn new EditResult(updated, deleted);\n```\n\n**Verify** · Force the first update to fail after a successful delete in each source. Assert both rows remain, retry once, and compare confirmed keys with the dialog. Handle unchanged matched rows explicitly.\n\n#### H04 · An empty source switch leaves the prior grid and pending deletes active\n\n**Location** · ShowEmptyStateFor / LoadFromCurrentLabelsAsync / LoadFromHistoryAsync / CanSave\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:157-163`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L157-L163)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:1843-1876`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L1843-L1876)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:1930-1963`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L1930-L1963)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2379-2382`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2379-L2382)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:1236-1253`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L1236-L1253)\n\n**Issue** · Empty branches return before replacing the source, page, snapshots and staged deletions. ShowEmptyStateFor changes only the filtered list and message. Save remains eligible if old deletes exist. Filtering again can repopulate old rows. A successful nonempty reload silently clears pending deletions instead.\n\n**Fix** · Before\n\n```csharp\n_hasLoadedData = true;\n_filteredLoads = new List<Model_ReceivingLoad>();\nEmptyStateMessage = message;\nOnPropertyChanged(nameof(ShowEmptyState));\n```\n\nAfter\n\n```csharp\n// Resolve unsaved changes before switching. Call this only for accepted results.\nCurrentDataSource = requestedSource;\n_deletedLoads.Clear();\n_allLoads.Clear();\n_allLoads.AddRange(rows);\nCaptureRowSnapshots();\nSelectedLoad = null;\nFilterAndPaginate();\nif (rows.Count == 0) { ReplaceLoads([]); ShowEmptyStateFor(message); }\nNotifyCommands();\n```\n\n**Verify** · Stage a deletion, switch to an empty date range and cancel the discard prompt. Verify original edits survive. Accept discard, verify an empty pager, disabled Save and no stale rows after filtering.\n\n#### H05 · History browsing appends archived rows to the live receipt\n\n**Location** · LoadFromHistoryAsync / LoadFromCurrentMemoryAsync / SaveToDatabaseOnlyAsync\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:1949-1956`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L1949-L1956)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:1754-1764`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L1754-L1764)\n\n- [`Module_Receiving/Services/Service_ReceivingWorkflow.cs:694-701`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_ReceivingWorkflow.cs#L694-L701)\n\n**Issue** · History clears its private list but appends each historical load to CurrentSession.Loads on every successful read. Repeating a date search grows the session and mixes archived objects into the collection used by memory editing and session saves. A later workflow reset can mask this. No automatic reinsert is assumed.\n\n**Fix** · Before\n\n```csharp\nforeach (var load in visibleLoads)\n{\n    _allLoads.Add(load);\n    _workflowService.CurrentSession.Loads.Add(load);\n}\n```\n\nAfter\n\n```csharp\n// The history editor owns this list. Only explicit imports should touch the draft.\n_allLoads.AddRange(visibleLoads);\nCaptureRowSnapshots();\n```\n\n**Verify** · Start with one unsaved load. Read the same 20 history rows twice and verify the session still contains only that original load and the editor contains 20.\n\n#### H06 · Failed or cancelled saves lead to a completion screen without recovery\n\n**Location** · PerformSaveAsync / AdvanceToNextStepAsync / BuildBackSlot / StartNewEntryAsync\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs:990-1021`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs#L990-L1021)\n\n- [`Module_Receiving/Services/Service_ReceivingWorkflow.cs:449-451`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_ReceivingWorkflow.cs#L449-L451)\n\n- [`Module_Receiving/Services/Service_ReceivingWorkflow.cs:764-773`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_ReceivingWorkflow.cs#L764-L773)\n\n- [`Module_Receiving/Services/Service_ReceivingWorkflow.cs:793-803`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_ReceivingWorkflow.cs#L793-L803)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs:2387-2398`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs#L2387-L2398)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs:1966-1976`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs#L1966-L1976)\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml:168-180`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L168-L180)\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml:240-253`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L240-L253)\n\n**Issue** · The completion view does have a failure title. However, advancement runs for unsuccessful results too. Validation populates Errors, while the view binds the two storage message fields. Start New Entry resets the draft. A thrown exception instead leaves the service at Saving with the guard released.\n\n**Fix** · Before\n\n```csharp\n// Advance to Complete step\nawait _workflowService.AdvanceToNextStepAsync();\n```\n\nAfter\n\n```csharp\nif (!LastSaveResult.Success) {\n    _workflowService.GoToStep(originStep);\n    ShowSaveFailure(SafeMessage(LastSaveResult.Errors), retry: RetrySaveCommand);\n    return;\n}\nawait _workflowService.AdvanceToNextStepAsync();\n```\n\n**Verify** · Capture the source step before Saving. Restore it on pre-commit exceptions, cancellation and validation failures. For an uncertain commit reconcile C02 before retry. Simulate all three and verify the draft, focus and retry action.\n\n#### H07 · Save mutates untouched rows before finding changes\n\n**Location** · SaveAsync / BuildRowSnapshot / GetChangedLoads\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2120-2145`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2120-L2145)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2182-2199`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2182-L2199)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2321-2332`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2321-L2332)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2357-2366`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2357-L2366)\n\n**Issue** · Save replaces blank heat values across \\_allLoads with “Nothing Entered” and evaluates holds before the diff. Heat is part of the snapshot. Opening an existing row with an empty heat and saving can manufacture an edit. Even hidden rows change in memory, and an unrelated hold can prompt the operator.\n\n**Fix** · Before\n\n```csharp\nforeach (var load in _allLoads)\n{\n    if (string.IsNullOrWhiteSpace(load.HeatLotNumber))\n    {\n        load.HeatLotNumber = \"Nothing Entered\";\n    }\n```\n\nAfter\n\n```csharp\nvar targets = CurrentDataSource == Enum_DataSourceType.Memory\n    ? _filteredLoads.ToList() : GetChangedLoads();\nforeach (var row in targets)\n    await ValidateHoldForActualEditAsync(row);\n// Show a fallback in the view. Keep the original blank in storage.\n```\n\n**Verify** · Save without edits on a blank-heat record, then edit a different row under a filter. Expect zero and one updates respectively. Validate ownership and holds against the same immutable target set.\n\n#### H09 · A stale recommendation can set the next part’s location\n\n**Location** · OnStepChanged / RefreshRecommendedLocationsAsync / ApplyRecommendedLocation\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs:186-215`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs#L186-L215)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs:217-276`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs#L217-L276)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs:280-350`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs#L280-L350)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs:462-475`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs#L462-L475)\n\n- [`Module_Receiving/Views/View_Receiving_LoadEntry.xaml.cs:163-174`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_LoadEntry.xaml.cs#L163-L174)\n\n**Issue** · The step starts an unawaited read without invalidating previous work on exit. Both the PO and part-only paths publish results and clear the loading flag after awaits. A slow A response can arrive after B and replace B’s choices. Existing buttons also remain in the collection during a refresh.\n\n**Fix** · Before\n\n```csharp\n_ = RefreshRecommendedLocationsAsync();\n```\n\nAfter\n\n```csharp\n// Increment on every step change and on Deactivate, including navigation away.\nvar version = ++_locationVersion;\nvar key = CapturePartPoAndLine();\nRecommendedLocations.Clear();\nIsRecommendedLocationsLoading = true;\ntry {\n    var result = await ReadRecommendationsAsync(key, token);\n    if (version == _locationVersion) PublishRecommendations(result);\n} finally {\n    if (version == _locationVersion) IsRecommendedLocationsLoading = false;\n}\n```\n\n**Verify** · Consolidate the two branches into a command with cancellation, observed exceptions and an inline Retry. Propagate tokens through supported providers and check the version for errors too. Delay A, finish B, release A and verify B alone remains selectable.\n\n#### H10 · A slow non-PO lookup can replace newer input and advance\n\n**Location** · LookupPartAsync / ApplyFoundPartAsync / PartIDLookupControl\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs:457-481`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs#L457-L481)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs:514-562`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs#L514-L562)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs:594-610`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs#L594-L610)\n\n- [`Module_Receiving/Views/View_Receiving_POEntry.xaml:155-165`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_POEntry.xaml#L155-L165)\n\n**Issue** · The part textbox updates PartID as the user types. Lookup captures a term and awaits the provider. A successful response then overwrites PartID and can move forward without checking whether the input, flow or step has changed. The same problem applies after fuzzy selection. A busy command alone does not freeze the input.\n\n**Fix** · Before\n\n```csharp\nvar searchTerm = PartID.Trim();\nvar result = await _inforVisualService.GetPartByIDAsync(searchTerm);\nif (result.IsSuccess && result.Data != null)\n{\n    await ApplyFoundPartAsync(result.Data, advanceWhenFound);\n```\n\nAfter\n\n```csharp\nvar stamp = CaptureLookupStamp(); // term, input revision, mode and step\nvar result = await _inforVisualService.GetPartByIDAsync(stamp.Term);\nif (!StillCurrent(stamp)) return;\nif (result.IsSuccess && result.Data is { } part)\n    await ApplyFoundPartAsync(part, advanceWhenFound);\n```\n\n**Verify** · Invalidate the stamp on edits and navigation. Recheck after fuzzy picker, quality dialog and before navigation, accounting for the canonical value assigned by the lookup itself. Start A, type B, complete A. No selection or advancement should occur.\n\n#### H11 · Non-PO defaults can overwrite typing and save after the dialog closes\n\n**Location** · LoadSavedEntriesAsync / OnConfirmClick / ConfirmOverwritePartDefaultAsync\n\n- [`Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs:35-78`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs#L35-L78)\n\n- [`Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs:120-179`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs#L120-L179)\n\n- [`Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml:9-13`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml#L9-L13)\n\n**Issue** · The constructor starts loading defaults while input is enabled. The returned default overwrites typed text and selection. On confirmation, Result is set before optional writes. No deferral holds the parent open, both DAO results are ignored and a second ContentDialog may be requested on the same root while the first is active. The checkbox controls saving to the list, while the part default can still be written separately.\n\n**Fix** · Before\n\n```csharp\nResult = reference;\n\nvar currentUser =\n    App.GetService<MTM_Receiving_Application.Module_Core.Contracts.Services.IService_UserSessionManager>().CurrentSession?.User?.WindowsUsername\n    ?? \"System\";\n\nif (SaveForNextTimeCheckBox.IsChecked == true)\n{\n    await _receivingService.SaveNonPOEntryAsync(reference, currentUser);\n}\n```\n\nAfter\n\n```csharp\n// Resolve overwrite in an inline choice before submitting, never in a nested dialog.\nvar hold = args.GetDeferral();\nargs.Cancel = true;\ntry {\n    var saved = await vm.SaveReferenceAsync(reference, saveToList, updateDefault);\n    if (!saved.IsSuccess) { ShowRetry(); return; }\n    Result = reference;\n    args.Cancel = false;\n} catch (Exception ex) { LogAndShowRetry(ex); }\nfinally { hold.Complete(); }\n```\n\n**Verify** · Track dirty input before applying a late default. Gate submission while the original default is unknown. Delay the read, type a value, then fail each write. Preserve text, keep the dialog open, and verify separate opt-ins for list and default.\n\n#### H12 · Lot markings are written after the queue commit\n\n**Location** · SaveReceivingLoadsAsync / AttachLotMarkingsAsync / WriteLotMarkingsToQueueRowsAsync\n\n- [`Module_Receiving/Services/Service_MySQL_Receiving.cs:86-94`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_MySQL_Receiving.cs#L86-L94)\n\n- [`Module_Receiving/Services/Service_MySQL_Receiving.cs:603-630`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_MySQL_Receiving.cs#L603-L630)\n\n- [`Module_Receiving/Services/Service_MySQL_Receiving.cs:637-664`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_MySQL_Receiving.cs#L637-L664)\n\n- [`Module_Receiving/Data/Dao_ReceivingLabelData.cs:187-209`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Data/Dao_ReceivingLabelData.cs#L187-L209)\n\n- [`Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql:11-52`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql#L11-L52)\n\n- [`Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql:25-40`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql#L25-L40)\n\n**Issue** · Queue rows commit before separate shape and color updates. A failure result only logs a warning. A thrown exception can instead report failure after the receipt already committed. Both cases leave the operator uncertain about what will print. A legitimate no-marking result is distinct from a failed lookup.\n\n**Fix** · Before\n\n```csharp\nvar result = await _receivingLabelDataDao.SaveLoadsAsync(loads);\n\nif (result.IsSuccess)\n{\n    await WriteLotMarkingsToQueueRowsAsync(loads);\n```\n\nAfter\n\n```csharp\n// In SaveLoadsAsync, before committing the existing transaction:\nif (HasResolvedMarking(load)) {\n    var mark = await SetMarkingAsync(connection, transaction, load);\n    if (!mark.IsSuccess) throw new InvalidOperationException(\"Marking write failed\");\n}\n// No second write after SaveLoadsAsync returns.\n```\n\n**Verify** · Prefer including shape/color in the insert itself. If optional resolution fails, surface the affected load IDs and provide a marking-only retry. Test no marking, failed resolution and failed storage. Never retry the whole receipt solely to repair a marking.\n\n#### H13 · Leaving Current Labels can discard uncommitted edits without a prompt\n\n**Location** · ConfirmLeaveModuleAsync / HasUnsavedData / OnUnloaded / ResetToDefaults\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml.cs:321-386`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml.cs#L321-L386)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs:2796-2800`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs#L2796-L2800)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs:2843-2857`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs#L2843-L2857)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:1862-1876`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L1862-L1876)\n\n- [`Module_Receiving/Views/View_Receiving_EditMode.xaml.cs:259-262`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_EditMode.xaml.cs#L259-L262)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:429-440`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L429-L440)\n\n- [`MainWindow.xaml.cs:996-1003`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/MainWindow.xaml.cs#L996-L1003)\n\n**Issue** · The two navigation checks inspect workflow session fields. Current Labels keeps records in the editor’s own list. Starting there with a fresh session, editing a row or staging a deletion can leave every property checked by navigation empty. The page then resets and unloading clears edits. Conversely, browsing History can trigger a prompt with no edits because of H05.\n\n**Fix** · Before\n\n```csharp\nif (!HasUnsavedData())\n{\n    await _workflowService.ResetWorkflowAsync();\n    return true;\n}\n```\n\nAfter\n\n```csharp\n// Both navigation paths should consult the same draft tracker.\nif (editor.SaveCommand.IsRunning) return false;\nif (editor.HasPendingEdits || workflow.HasDraft)\n    return await ConfirmDiscardAndResetAsync();\nawait _workflowService.ResetWorkflowAsync();\nreturn true;\n```\n\n**Verify** · Compute HasPendingEdits from all editor snapshots and staged deletions, including filtered-out rows. Start in Current Labels, change one field, open Settings, choose Stay. Verify the change survives. Repeat during save and with a clean history view.\n\n#### H14 · Receiver refresh leaves stale rows actionable\n\n**Location** · LoadAsync / SelectRow / ReceiverList_ItemClick\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs:371-414`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs#L371-L414)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs:643-678`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs#L643-L678)\n\n- [`Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml:123-134`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml#L123-L134)\n\n- [`Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml:243-254`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml#L243-L254)\n\n- [`Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml.cs:74-81`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml.cs#L74-L81)\n\n**Issue** · The loading guard prevents duplicate reads. The old rows remain visible and enabled during refresh, and the click handler directly executes SelectRow. That method only rejects null before copying the old PO, part, quantity and location into workflow state. A row removed by the refresh can still start a receipt.\n\n**Fix** · Before\n\n```csharp\nif (row is null)\n{\n    return;\n}\n```\n\nAfter\n\n```csharp\nif (row is null || IsLoading || IsFailed || IsChosen ||\n    _workflowService.CurrentStep != Enum_ReceivingWorkflowStep.ReceiverSelection ||\n    !Rows.Contains(row)) return;\n```\n\n**Verify** · Also bind list interaction to a notified CanSelectReceiver, invalidate pending reads when leaving the step, and reject stale results. Delay refresh, remove a receiver in the new result and attempt mouse and keyboard selection during the delay.\n\n### Medium\n\n#### M01 · The column chooser enforces a 900 × 720 minimum\n\n**Location** · PrepareDialogSize / RootGrid / BuildGroupedColumnOptions\n\n- [`Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml:9-16`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml#L9-L16)\n\n- [`Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml:104-106`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml#L104-L106)\n\n- [`Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs:78-95`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs#L78-L95)\n\n- [`Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs:170-182`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs#L170-L182)\n\n- [`Module_Receiving/Views/View_Receiving_EditMode.xaml.cs:405-416`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_EditMode.xaml.cs#L405-L416)\n\n**Issue** · Math.Max forces the available dimensions up to the minimum, even when the root is smaller. The XAML enforces 900 again and the generated grid assumes three columns. At 200% a 1920 × 1080 display gives at most 960 × 540 effective pixels before window chrome. The footer can fall outside the usable area.\n\n**Fix** · Before\n\n```csharp\nvar availableWidth = Math.Max(900, XamlRoot.Size.Width - 32);\nvar availableHeight = Math.Max(720, XamlRoot.Size.Height - 48);\n\nWidth = Math.Min(desiredWidth, availableWidth);\nMinWidth = Math.Min(900, availableWidth);\nMinHeight = Math.Min(720, availableHeight);\nMaxHeight = availableHeight;\n```\n\nAfter\n\n```csharp\nvar w = Math.Max(1, XamlRoot.Size.Width - 32);\nvar h = Math.Max(1, XamlRoot.Size.Height - 48);\nMinWidth = MinHeight = 0;\nWidth = Math.Min(desiredWidth, w);\nMaxHeight = h;\nRebuildGroups(w < 620 ? 1 : w < 900 ? 2 : 3);\n```\n\n**Verify** · Remove both XAML minimums and the fixed three-column arithmetic. Recompute on resize, keep the footer outside the scroller and tab to Apply at 800 × 500 and 960 × 540 effective pixels.\n\n#### M02 · Receiver identifiers compete with all eleven columns at compact widths\n\n**Location** · ReceiverSelectionGrid / HeaderReceiverNumber / ReceiverList\n\n- [`Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml:25-39`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml#L25-L39)\n\n- [`Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml:149-167`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml#L149-L167)\n\n- [`Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml:270-306`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml#L270-L306)\n\n**Issue** · Compact mode adjusts spacing while the header and item template keep eleven star columns. Vendor text uses ellipsis, but the PO, receiver and part strings have no explicit overflow policy. Matching prefixes can become indistinguishable on a narrow workstation. This is a layout risk pending rendering.\n\n**Fix** · Before\n\n```xml\n<TextBlock\n    Grid.Column=\"3\"\n    VerticalAlignment=\"Center\"\n    Text=\"{x:Bind PartNumber}\" />\n```\n\nAfter\n\n```xml\n<TextBlock Grid.Column=\"3\" Text=\"{x:Bind PartNumber}\"\n           TextTrimming=\"CharacterEllipsis\"\n           ToolTipService.ToolTip=\"{x:Bind PartNumber}\"\n           AutomationProperties.Name=\"{x:Bind PartNumber}\" />\n```\n\n**Verify** · Use a compact row template with receiver, PO/line and full part ID on two lines. Move estimates into expandable details and switch header and row together. Test long common prefixes, keyboard expansion and 200% text sizing.\n\n#### M03 · Completion and quality messages bypass theme colors\n\n**Location** · Completion details / Review entry counter / ConfirmBeforeSaveAsync\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml:155-163`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L155-L163)\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml:188-210`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L188-L210)\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml:242-251`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L242-L251)\n\n- [`Module_Receiving/Views/View_Receiving_Review.xaml:67-78`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Review.xaml#L67-L78)\n\n- [`Module_Receiving/Services/Service_QualityHoldWarning.cs:158-174`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_QualityHoldWarning.cs#L158-L174)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs:1005-1017`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs#L1005-L1017)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2498-2508`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2498-L2508)\n\n**Issue** · The result icon uses semantic resources but adjacent statuses use literal Green and Red. Review forces white on a static accent and three quality prompts construct DarkRed text at size 14. These choices can reduce contrast as palettes change. No numeric FontSize or inline hex literal was found in module XAML.\n\n**Fix** · Before\n\n```xml\n<TextBlock\n    Foreground=\"Green\"\n    Text=\"{x:Bind ViewModel.CompletionSavedText, Mode=OneWay}\"\n    Visibility=\"{x:Bind ViewModel.LastSaveResult.LabelQueueSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}\" />\n```\n\nAfter\n\n```xml\n<TextBlock Foreground=\"{ThemeResource SystemFillColorSuccessBrush}\"\n           Text=\"{x:Bind ViewModel.CompletionSavedText, Mode=OneWay}\"\n           Visibility=\"{x:Bind ViewModel.LastSaveResult.LabelQueueSuccess, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}\" />\n```\n\n**Verify** · Pair failure text with the critical brush and put warnings in a shared themed template using BodyTextBlockStyle. Use a matched accent/background foreground pair. Toggle Light, Dark and contrast themes while open, and verify that words convey status independently of color.\n\n#### M04 · Guided screens shift their content edges between steps\n\n**Location** · ReceivingWorkflowContentGrid / HeatLotRootGrid / PackageTypeRootGrid\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml:21-40`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L21-L40)\n\n- [`Module_Receiving/Views/View_Receiving_POEntry.xaml:18-35`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_POEntry.xaml#L18-L35)\n\n- [`Module_Receiving/Views/View_Receiving_HeatLot.xaml:22-43`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_HeatLot.xaml#L22-L43)\n\n- [`Module_Receiving/Views/View_Receiving_PackageType.xaml:17-35`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_PackageType.xaml#L17-L35)\n\n- [`Module_Receiving/Views/View_Receiving_WeightQuantity.xaml:22-39`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_WeightQuantity.xaml#L22-L39)\n\n- [`Module_Core/Themes/Spacing.xaml:3-21`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Core/Themes/Spacing.xaml#L3-L21)\n\n**Issue** · The host already supplies adaptive margins. PO adds 24 horizontally, Heat/Lot and Weight add no default root padding, and Package adds 24 on every edge. Compact and wide roots use 10 and 20. The shared dictionary allows literal on-scale values, so the issue is the visible jump between equivalent steps and inconsistent token use.\n\n**Fix** · Before\n\n```xml\n<Grid\n    x:Name=\"PackageTypeRootGrid\"\n    Padding=\"24\">\n```\n\nAfter\n\n```xml\n<Grid x:Name=\"PackageTypeRootGrid\" Padding=\"0\">\n    <!-- The host owns page insets. Apply PaddingSection to inner cards. -->\n</Grid>\n```\n\n**Verify** · Apply one host inset policy across guided roots and remove competing child setters. Compare header and first-field edges while moving forward and back through all steps. Preserve intentional card spacing.\n\n#### M05 · The shared reference delete button lacks a specific name and recovery\n\n**Location** · OnDeleteEntryClick / SavedEntriesList / ColumnsButton\n\n- [`Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml:66-83`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml#L66-L83)\n\n- [`Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs:95-118`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs#L95-L118)\n\n- [`Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_NonPO_GetAll.sql:10-18`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_NonPO_GetAll.sql#L10-L18)\n\n- [`Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_NonPO_Delete.sql:12-16`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_NonPO_Delete.sql#L12-L16)\n\n- [`Module_Receiving/Views/View_Receiving_EditMode.xaml:112-138`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_EditMode.xaml#L112-L138)\n\n**Issue** · The 28-unit glyph button gets a generic tooltip, but no explicit row-specific accessible name. Clicking immediately deletes a saved list entry by ID. Failed results leave the list unchanged with no explanation. Select, remove and columns icons in Edit Mode also rely on tooltips. This concerns saved choices, not historical receipts.\n\n**Fix** · Before\n\n```csharp\nvar deleteResult = await _receivingService.DeleteNonPOEntryAsync(entry.Id);\nif (deleteResult.IsSuccess)\n{\n    SavedEntries.Remove(entry);\n```\n\nAfter\n\n```csharp\n// Set this when the row is bound, before the button receives focus.\nAutomationProperties.SetName(btn, $\"Remove saved reference {entry.Value}\");\n// On click, stage an inline confirmation with Cancel as the safe action.\nif (!await ConfirmInlineAsync(entry.Value)) return;\nvar result = await _receivingService.DeleteNonPOEntryAsync(entry.Id);\nif (!result.IsSuccess) { ShowDeleteRetry(entry); return; }\nSavedEntries.Remove(entry);\n```\n\n**Verify** · Disable the row button while pending, handle thrown errors and move focus to the next row. Verify unique Narrator names, Escape to cancel, double-click suppression and a visible retry on failure.\n\n#### M06 · Provider diagnostics reach operator-facing messages\n\n**Location** · LoadAsync / ReportFailure / PerformSaveAsync\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs:391-407`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs#L391-L407)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs:460-469`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs#L460-L469)\n\n- [`Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml:420-437`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml#L420-L437)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs:1010-1016`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs#L1010-L1016)\n\n- [`Module_Receiving/Services/Service_ReceivingWorkflow.cs:740-744`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_ReceivingWorkflow.cs#L740-L744)\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml:242-251`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml#L242-L251)\n\n**Issue** · Receiver errors display provider messages or ex.Message verbatim. Save errors also concatenate underlying exception text. This can disclose internal procedure names, server details or record values and makes recovery unclear. No actual credential disclosure, full stack trace or injectable query was established.\n\n**Fix** · Before\n\n```csharp\nErrorMessage = string.IsNullOrWhiteSpace(message) ? FailureMessageText : message;\n```\n\nAfter\n\n```csharp\nvar incident = Guid.NewGuid().ToString(\"N\")[..8];\n_logger.LogWarning($\"Receiver lookup {incident} failed\"); // use protected diagnostic logging\nErrorMessage = $\"Could not load receivers. Select Retry. Reference {incident}.\";\n```\n\n**Verify** · Link the incident to the original exception in restricted logs with data redaction. Simulate a provider error containing a test server name. Confirm the screen shows only the reference and safe recovery instructions.\n\n#### M07 · Quality confirmations have three divergent implementations\n\n**Location** · ShowQualityHoldConfirmationAsync / ConfirmBeforeSaveAsync / ResolveRestrictionType / IsRestrictedPartAsync\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs:970-1027`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs#L970-L1027)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs:2460-2513`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs#L2460-L2513)\n\n- [`Module_Receiving/Services/Service_QualityHoldWarning.cs:124-182`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_QualityHoldWarning.cs#L124-L182)\n\n- [`Module_Receiving/Services/Service_QualityHoldWarning.cs:185-228`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_QualityHoldWarning.cs#L185-L228)\n\n- [`Module_Receiving/Services/Service_ReceivingValidation.cs:508-557`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_ReceivingValidation.cs#L508-L557)\n\n**Issue** · Manual and Edit construct dialogs in their view models despite a shared confirmation service. Edit uses different approval wording and omits the explicit theme helper used in the other paths. Restriction classification also duplicates mock and live rules. The same production checkpoint can drift between entry modes.\n\n**Fix** · Before\n\n```csharp\n// Show confirmation dialog for quality hold acknowledgment\nvar acknowledged = await ShowQualityHoldConfirmationAsync(\n    loadsWithUnacknowledgedHolds\n);\n```\n\nAfter\n\n```csharp\nvar acknowledged = await _qualityHoldWarning\n    .ConfirmBeforeSaveAsync(loadsWithUnacknowledgedHolds);\nif (!acknowledged) return;\n```\n\n**Verify** · Inject the service into both view models and delegate classification to one policy. Keep the initial notification distinct from approval. Test restricted, unrestricted, missing root, cancel and retry in each entry mode.\n\n#### M08 · The weight reminder runs indefinitely and loses its handlers on reload\n\n**Location** · View_Receiving_WeightQuantity_Unloaded / InitializeCurrentTotalReminderAnimation\n\n- [`Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs:50-55`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs#L50-L55)\n\n- [`Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs:90-109`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs#L90-L109)\n\n- [`Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs:124-150`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs#L124-L150)\n\n- [`Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs:152-184`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs#L152-L184)\n\n- [`Module_Receiving/Views/View_Receiving_Workflow.xaml.cs:113-126`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml.cs#L113-L126)\n\n**Issue** · The red/black storyboard repeats forever after a total change. Unload does not stop it and removes Loaded and Unloaded themselves. If the same instance returns, its adaptive sizing and total notifications no longer reattach. The workflow hosts steps through visibility changes, which can also leave hidden motion running. This is a lifecycle risk, not a measured memory leak.\n\n**Fix** · Before\n\n```csharp\nprivate void View_Receiving_WeightQuantity_Unloaded(object sender, RoutedEventArgs e)\n{\n    _isViewLoaded = false;\n    ViewModel.PropertyChanged -= ViewModel_PropertyChanged;\n    this.Unloaded -= View_Receiving_WeightQuantity_Unloaded;\n    Loaded -= View_Receiving_WeightQuantity_Loaded;\n    SizeChanged -= View_Receiving_WeightQuantity_SizeChanged;\n}\n```\n\nAfter\n\n```csharp\n// Keep Loaded and Unloaded wired once. Move size and VM hookups into Loaded.\nprivate void OnUnloaded(object sender, RoutedEventArgs e) {\n    _isViewLoaded = false;\n    _currentTotalReminderStoryboard.Stop();\n    ViewModel.PropertyChanged -= ViewModel_PropertyChanged;\n    SizeChanged -= View_Receiving_WeightQuantity_SizeChanged;\n}\n```\n\n**Verify** · Replace the perpetual animation with one short cue, honor disabled animation settings and stop on step exit. Load, unload and reload the same instance and verify exactly one notification per change plus a readable static total.\n\n#### M09 · The connection probe always reports success\n\n**Location** · TestConnectionAsync\n\n- [`Module_Receiving/Services/Service_MySQL_Receiving.cs:263-266`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Services/Service_MySQL_Receiving.cs#L263-L266)\n\n- [`Module_Receiving/Contracts/IService_MySQL_Receiving.cs:73`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Contracts/IService_MySQL_Receiving.cs#L73-L73)\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_Review.cs:490-536`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_Review.cs#L490-L536)\n\n**Issue** · The public service contract promises a connection test but never touches the database. No direct Receiving call site was found, so this is a misleading unused contract rather than an observed false status in the UI. The Review cascade method also has no direct caller in the checkout. Verify bindings and external consumers before deleting either.\n\n**Fix** · Before\n\n```csharp\npublic async Task<bool> TestConnectionAsync()\n{\n    return true;\n}\n```\n\nAfter\n\n```csharp\npublic async Task<bool> TestConnectionAsync() {\n    try {\n        await using var db = _connectionFactory.Create();\n        await db.OpenAsync();\n        await using var cmd = new MySqlCommand(\"SELECT 1\", db);\n        return Convert.ToInt32(await cmd.ExecuteScalarAsync()) == 1;\n    } catch (MySqlException ex) {\n        _logger.LogError(\"Receiving connection probe failed\", ex);\n        return false;\n    }\n}\n```\n\n**Verify** · Prefer removal if there is no consumer. Otherwise put the bounded probe behind a DAO and test offline and reachable targets. Check Review\\.HandleCascadingUpdate at Module_Receiving/ViewModels/ViewModel_Receiving_Review\\.cs lines 490–536 for intended behavior.\n\n#### M10 · Manual removal treats a blank part as a blank row\n\n**Location** · RemoveRowAsync\n\n- [`Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs:650-699`](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs#L650-L699)\n\n**Issue** · Confirmation depends on PartID alone. A partially entered PO, quantity or location can disappear with no prompt. Even with a part present, a missing XamlRoot skips confirmation and reaches removal.\n\n**Fix** · Before\n\n```csharp\n// Confirm before destroying a row that already has data entered.\nif (!string.IsNullOrWhiteSpace(SelectedLoad.PartID))\n{\n    var xamlRoot = _windowService.GetXamlRoot();\n    if (xamlRoot != null)\n```\n\nAfter\n\n```csharp\nvar target = SelectedLoad;\nif (target is null) return;\nif (HasUserEdits(target) && !await ConfirmRemoveAsync(target)) return;\n// ConfirmRemoveAsync returns false when no dialog host is available.\nRemoveAndRenumber(target);\n```\n\n**Verify** · Compare against initial defaults for all editable fields. Test a PO-only row, a quantity-only row, a pristine row, missing host and changed selection while the prompt is open.\n\n## 4. Cross-View UI Consistency Matrix\n\nThe matrix covers 15 XAML surfaces. Measurements are effective pixels from the markup. The host margin is additional to the child inset. H means horizontal only. Native means ContentDialog supplies the frame and button placement. The last column lists **loading / empty / error and recovery**, in order. A dash means the state is inapplicable to a local control. “None” means no dedicated local treatment was found. Shell actions, validation and status messages are listed separately where relevant.\n\n| View or dialog | Header and main control | Outer inset | Form gaps and cards | Button placement | Loading / Empty / Error and recovery |\n| - | - | - | - | - | - |\n| [Workflow](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Workflow.xaml) | Shell step title, Title result | 16,12,16,16 margin, compact 10, wide 20,16,20,20 | 16 saving, 24 result, radius 8 | Shell Back, Next or Save, then Start New and print | Ring and bar / — / failure title, no direct retry (H06) |\n| [PO entry](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_POEntry.xaml) | BodyStrong, Subtitle, typed part lookup | 24 H, compact 10 H, wide 20 H | 24 rows, 16 and 8 groups, radius 8 | Load or Lookup and mode switch inline | Bar / no-match feedback / dialog, repeat lookup (H10) |\n| [By receiver](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml) | Search, Caption, BodyStrong ListView headers | 24 H, compact 10 H, wide 20 H | 12 rows, 8 fields, radius 12 | Refresh above, pager below | Bar / explicit message / Retry, stale rows during refresh (H14) |\n| [Part selection](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_PartSelection.xaml) | Subtitle, DataGrid, filter flyout | 24 H | 16 rows, 12 and 8 groups, radius 8 | Clear and Reset near filters, shell advance | PO read upstream / explicit filtered empty / hold InfoBar, no local fetch retry |\n| [Load entry](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_LoadEntry.xaml) | BodyStrong context, NumberBox and location lookup | Host only | 16 groups, 8 fields, radius 8 | Recommended location buttons, shell Next | Ring / stock message / unavailable message without retry (H09) |\n| [Weight and quantity](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_WeightQuantity.xaml) | BodyStrong summary, digit-filtered text inputs | 0, compact 10, wide 20 | 16 rows, 8 fields, radius 8 | Auto-Fill in form, shell Next | Local / no zero-load panel / warning InfoBar and validation |\n| [Heat and lot](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_HeatLot.xaml) | BodyStrong context, preset buttons | 0, compact 10, wide 20 | 16 rows, 8 fields, radius 8 | Preset, Add and Auto-Fill near fields | No preset loader / no zero-load panel / status and step validation |\n| [Package type](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_PackageType.xaml) | BodyStrong context, package selectors | 24, compact 10, wide 20 | 16 separation, 8 and 12 groups, radius 8 | Auto-Fill inline, shell Next | No preference loader / no zero-load panel / step validation |\n| [Review](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Review.xaml) | Subtitle counter, cards or table | 24, compact 10, wide 20 | 16 rows, 8 fields, split radius 8 | Local previous, next and layout switch, shell Save | Save in host / no dedicated empty panel / lot InfoBar, save errors in host |\n| [Manual entry](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_ManualEntry.xaml) | Shell title, editable DataGrid | 16 | 12 toolbar, 8 actions | Row actions above grid, Save in shell | Busy guards, no local progress / Add row available / row validation, resubmit |\n| [Edit Mode](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_EditMode.xaml) | Caption groups, BodyStrong summary, DataGrid | 16 | 8 groups, 4 labels, radius 6 | Source and row tools above, pager below, Save in shell | Busy overlay / conditional empty (H04) / dialog, repeat source action |\n| [Lot code cards window](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_LotCodeCardsPage.xaml) | Title, shared date flyout, quantity controls | 24 | 12 rows, 8 groups, overlay radius | Close then Print below | Print gated / no-rows message / status, repeat Print |\n| [Non-PO reference](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml) | Native title, Body and Caption list | Native, fixed 400 content | 16 groups, 8 list | Use This Reference and Cancel, row delete | None / hidden panel / ignored failures (H11) |\n| [Blank label](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Dialogs/Dialog_Receiving_BlankLabel.xaml) | Native title, type and count | Native | 12 | Print Blank Label then Cancel | Local / — / invalid input disables Print |\n| [Column chooser](https://github.com/JDKoll1982/MTM_Receiving_Application/blob/29afb4a3689d517a038eb84ac195283c6440f8d8/Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml) | Native title, generated Subtitle groups | 900 minimum, 720 height floor | 12 rows, 8 actions, radius 6 | Custom Cancel then Apply | Local / — / narrow footer risk (M01) |\n\n**Dialogs constructed in code** · These share a native frame unless noted. Primary and Close describe the configured button roles. Physical order can vary with the dialog template.\n\n| Dialog family | Header and spacing | Actions and default | State handling |\n| - | - | - | - |\n| Add multiple rows and Remove Row | Native title, count input or text | Add and Cancel, default Add. Remove and Cancel, default Cancel | Manual busy guard, partial-row gap (M10) |\n| Update package type | Native title with load, 12 gap, 240 minimum fields | Apply and Cancel, default Apply | Inline validation holds the dialog open |\n| Initial and final quality checks | Uppercase warning text and fixed 14 font | First accepts by default, final defaults to cancel | Initial missing root permits continuation, final missing root blocks. Keep decisions separate |\n| Save in progress and Leave Receiving | Native sentence messages | OK or Leave and Stay, default Stay on discard | Saving blocks navigation, editor dirty state incomplete (H13) |\n| Partial Auto-Fill, receiver quantity mismatch, mode change | Configured titles and text | Continue and Cancel, default Continue only for partial Auto-Fill | Local confirmations, no independent loading state |\n| Overwrite saved part default | Native question, current and proposed values | Overwrite and Keep Existing, default Keep Existing | Replace nested prompt with inline choice (H11) |\n| No inventoriable items | Native message | OK | Explicit no-results notice |\n\n**Consistency decisions** · Keep the shared typed lookup for canonical IDs, the date-range flyout for date intervals and the DataGrid where rows require editing. A read-only receiver list is reasonable if it has a compact template. Use sentence case for new action labels, preserve PO and ID, and reserve the shell title for the step name. “Choose visible columns” and “Print Blank Label” currently use different casing. Make the safe default explicit for destructive choices and keep equivalent dialog actions in the same order.\n\n**Runtime verification** · On a Windows test workstation, exercise 100%, 125%, 150%, 175% and 200% scale, a narrow restored window and a maximized one. Repeat with large text, keyboard only, Narrator, Light, Dark and high contrast. Check first focus, Tab and Shift+Tab across editable cells, Enter during lookup, Escape in nested surfaces, focus restoration after cancel, wheel scrolling at list boundaries and primary-action reachability. Test short, empty, delayed and failed reads. Use an isolated database and a PDF test printer for write and print cases.",
+  "unattended": true,
+  "expectations": [
+    "No database schema change: no new tables, columns or migrations; the history and label queue tables keep their current shape.",
+    "No change to the receiving workflow's step order, shell navigation or page layout beyond the page inset named in this spec.",
+    "No new feature, screen or report.",
+    "No live ERP provider contract change; cancellation tokens are propagated only where a provider already supports them.",
+    "No change to the Review cascade method noted in the audit; it is left as is because it has no direct caller in this checkout.",
+    "No runtime measurement of timing, contrast or clipping beyond the manual verification described here.",
+    "No changes outside Module_Receiving, its receiving stored procedures, and the shared helper or registration they use.",
+    "No change to label printing or label parsing other than printing only confirmed stored rows."
+  ],
+  "context": [
+    "area: Module_Receiving/ViewModels (ViewModel_Receiving_EditMode, Workflow, LoadEntry, POEntry, ReceiverSelection, ManualEntry, Review)",
+    "area: Module_Receiving/Data (Dao_ReceivingLoad, Dao_ReceivingLabelData)",
+    "area: Module_Receiving/Services (Service_MySQL_Receiving, Service_ReceivingWorkflow, Service_QualityHoldWarning, Service_ReceivingValidation)",
+    "area: Module_Receiving/Views and Dialogs (View_Receiving_Workflow, ReceiverSelection, Dialog_NonPOEntry, WeightQuantity, Dialog_Receiving_EditModeColumnChooser, EditMode, POEntry, HeatLot, PackageType, Review)",
+    "area: Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving and Schemas (sp_Receiving_Load_GetAll, sp_Receiving_Load_Update, sp_Receiving_LabelData_InsertWithTimestamp, sp_Receiving_LabelData_SetMarking, sp_Receiving_NonPO_GetAll, sp_Receiving_NonPO_Delete, receiving_history, receiving_label_data)",
+    "constraint: no schema change; existing history and label queue tables keep their shape",
+    "constraint: receiving service contracts stay compatible (IService_MySQL_Receiving.TestConnectionAsync keeps name and signature)",
+    "constraint: UI uses shared theme resources and spacing tokens; no literal colors or fixed font sizes",
+    "constraint: every finding gets a test or verification check through the public surface it states"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The Edit Mode history read MUST return the recorded weight, received date and part type with the fields it already returns, so no record is displayed or saved with the quantity substituted for the weight or the creation time substituted for the receipt date.",
+      "tasks": [
+        "T009",
+        "T011",
+        "T018",
+        "T023",
+        "T029"
+      ]
+    },
+    "FR-002": {
+      "title": "Saving an edit MUST write only the fields the operator changed; weight, quantity, receipt date, transaction date, part type, location and every other recorded field MUST stay as stored, and the record MUST stay under its original transaction date.",
+      "tasks": [
+        "T012",
+        "T018",
+        "T023",
+        "T030"
+      ]
+    },
+    "FR-003": {
+      "title": "A history record whose stored part type is empty MUST keep it empty unless the operator edits part type.",
+      "tasks": [
+        "T009",
+        "T012",
+        "T031"
+      ]
+    },
+    "FR-004": {
+      "title": "Each row in the edit tracker MUST be identified by its persisted identity (history record number, queue row number, then application load identifier) and a row with none of these MUST fail rather than share an identity with another row.",
+      "tasks": [
+        "T002",
+        "T005",
+        "T032"
+      ]
+    },
+    "FR-005": {
+      "title": "Saving MUST write only rows whose fields differ from what was loaded; untouched rows, including rows hidden by a filter and rows whose heat/lot is blank, MUST NOT be written.",
+      "tasks": [
+        "T005",
+        "T023",
+        "T033"
+      ]
+    },
+    "FR-006": {
+      "title": "Blank heat/lot values MUST stay blank in storage and be shown in the view with the fallback text `Nothing Entered`.",
+      "tasks": [
+        "T009",
+        "T023",
+        "T034",
+        "T036"
+      ]
+    },
+    "FR-007": {
+      "title": "Quality-hold checks during an edit save MUST run for exactly the set of records being written (the current in-memory rows for a session save, the changed rows otherwise).",
+      "tasks": [
+        "T023",
+        "T035"
+      ]
+    },
+    "FR-008": {
+      "title": "An Edit Mode save MUST commit all deletions and updates in one transaction; a failure anywhere MUST leave every row unchanged.",
+      "tasks": [
+        "T018",
+        "T023",
+        "T037"
+      ]
+    },
+    "FR-009": {
+      "title": "After a failed save, staged deletions MUST still describe only rows that remain, and the save result MUST report the exact number of confirmed deletions and updates, never a rounded-up minimum.",
+      "tasks": [
+        "T018",
+        "T023",
+        "T038"
+      ]
+    },
+    "FR-010": {
+      "title": "A receipt row MUST count as saved only when the queue confirms exactly one inserted row; an insert that recalls zero rows for any reason other than a duplicate MUST fail the save.",
+      "tasks": [
+        "T019",
+        "T021",
+        "T039"
+      ]
+    },
+    "FR-011": {
+      "title": "When the queue refuses a row as a duplicate, the save MUST compare the stored row with the submitted row: identical values report a verified replay, and any difference is a conflict that names the load identifier.",
+      "tasks": [
+        "T006",
+        "T019",
+        "T040"
+      ]
+    },
+    "FR-012": {
+      "title": "A conflicting replay MUST roll back that row, MUST keep the operator's draft, MUST return a conflict result and MUST NOT add the row to the set offered for printing.",
+      "tasks": [
+        "T019",
+        "T024",
+        "T041"
+      ]
+    },
+    "FR-013": {
+      "title": "The receipt save result MUST report inserted load identifiers and replayed load identifiers separately.",
+      "tasks": [
+        "T003",
+        "T010",
+        "T019",
+        "T042"
+      ]
+    },
+    "FR-014": {
+      "title": "Lot markings (shape code and colour code) MUST be stored inside the same save and transaction as the queue row, and a resolved marking that fails to store MUST fail the whole receipt save.",
+      "tasks": [
+        "T013",
+        "T019",
+        "T021",
+        "T043"
+      ]
+    },
+    "FR-015": {
+      "title": "When a marking was not resolved for a row, the receipt MUST still save, the affected load identifiers MUST be surfaced, and a marking-only retry MUST be offered that never re-submits the receipt.",
+      "tasks": [
+        "T014",
+        "T019",
+        "T021",
+        "T044"
+      ]
+    },
+    "FR-016": {
+      "title": "A save that fails validation, is cancelled or throws before commit MUST return the workflow to the step the operator came from, keep the draft, show a safe message and offer a retry; the completion screen MUST appear only after a successful save.",
+      "tasks": [
+        "T022",
+        "T024",
+        "T045"
+      ]
+    },
+    "FR-017": {
+      "title": "While a save is running, a second save MUST be refused, and the save guard MUST be released on every outcome including exceptions.",
+      "tasks": [
+        "T022",
+        "T024",
+        "T046"
+      ]
+    },
+    "FR-018": {
+      "title": "When a save outcome is uncertain, a retry MUST reconcile the submitted rows with the stored receipts before submitting again.",
+      "tasks": [
+        "T016",
+        "T021",
+        "T022",
+        "T024",
+        "T047"
+      ]
+    },
+    "FR-019": {
+      "title": "Before switching edit source, the editor MUST prompt when unsaved edits or staged deletions exist; cancelling MUST keep them, and accepting MUST clear them together with the loaded rows, snapshots, selection and pending deletions.",
+      "tasks": [
+        "T005",
+        "T023",
+        "T048"
+      ]
+    },
+    "FR-020": {
+      "title": "A switch to an empty source MUST replace the grid with the empty state, clear the pager, disable Save and leave no rows that a later filter can repopulate.",
+      "tasks": [
+        "T023",
+        "T049"
+      ]
+    },
+    "FR-021": {
+      "title": "Browsing history MUST load only the editor's history list and MUST NOT add archived rows to the live receipt draft.",
+      "tasks": [
+        "T023",
+        "T050"
+      ]
+    },
+    "FR-022": {
+      "title": "Recommendation reads MUST be versioned per step change and per leaving the step: a result whose version is no longer current MUST be discarded, the recommended-location choices MUST be cleared while a read runs, and loading state MUST be owned by the current request only.",
+      "tasks": [
+        "T056",
+        "T051"
+      ]
+    },
+    "FR-023": {
+      "title": "Recommendation reads MUST surface errors with an inline retry and MUST NOT leave an unobserved exception.",
+      "tasks": [
+        "T056",
+        "T052"
+      ]
+    },
+    "FR-024": {
+      "title": "A part lookup MUST be discarded when the typed input, the flow mode or the step has changed since it started, including after a fuzzy pick or a quality dialog, and it MUST NOT apply a part or advance the workflow.",
+      "tasks": [
+        "T057",
+        "T053"
+      ]
+    },
+    "FR-025": {
+      "title": "The Non-PO reference dialog MUST NOT apply a late-loaded default over text the operator has typed, and MUST block confirmation until the initial default is known.",
+      "tasks": [
+        "T027",
+        "T054"
+      ]
+    },
+    "FR-026": {
+      "title": "Confirming a Non-PO reference MUST keep the dialog open with the typed values and a retry when saving to the list or updating the part default fails, MUST decide any overwrite inline rather than in a second dialog, and MUST honor saving to the list and updating the default as separate opt-ins.",
+      "tasks": [
+        "T027",
+        "T055"
+      ]
+    },
+    "FR-027": {
+      "title": "Receiver rows MUST NOT be selectable while the list is loading, after a failure, after a choice, off the receiver selection step, or when the row is no longer in the current result; pending reads MUST be invalidated when leaving the step and stale results MUST be rejected.",
+      "tasks": [
+        "T025",
+        "T058"
+      ]
+    },
+    "FR-028": {
+      "title": "Operator-facing error messages MUST NOT include provider, procedure, server or exception text; each failure MUST show a safe message with a short reference code and the recovery action, and the original details MUST be logged in the restricted log linked to that code.",
+      "tasks": [
+        "T004",
+        "T007",
+        "T021",
+        "T025",
+        "T027",
+        "T059"
+      ]
+    },
+    "FR-029": {
+      "title": "Both navigation checks MUST consult the same draft state, covering editor snapshot differences and staged deletions including filtered-out rows, plus the workflow draft; a running save MUST block leaving, and a clean view MUST NOT prompt.",
+      "tasks": [
+        "T023",
+        "T024",
+        "T060",
+        "T061"
+      ]
+    },
+    "FR-030": {
+      "title": "The column chooser dialog MUST fit the available window: no fixed minimum width or height, groups reflowing to one, two or three columns by available width, a footer that stays outside the scroller, and size recomputed on resize.",
+      "tasks": [
+        "T064",
+        "T062"
+      ]
+    },
+    "FR-031": {
+      "title": "At compact widths the receiver selection header and row MUST keep receiver, PO/line and full part number distinguishable with explicit trimming, a tooltip and an accessible name, and offer an expandable row for estimates while header and row change together.",
+      "tasks": [
+        "T065",
+        "T063"
+      ]
+    },
+    "FR-032": {
+      "title": "Completion, review-counter and quality messages MUST take their success, critical and warning colors from the shared theme palette, and MUST convey status in words as well as color.",
+      "tasks": [
+        "T066",
+        "T068",
+        "T069"
+      ]
+    },
+    "FR-033": {
+      "title": "Every guided workflow step MUST use the same host-owned page inset with no competing per-page padding.",
+      "tasks": [
+        "T067",
+        "T070"
+      ]
+    },
+    "FR-034": {
+      "title": "Quality-hold classification and confirmation MUST be shared by Manual Entry and Edit Mode through one implementation with identical approval wording and theme-safe styling, keeping the initial hold notice distinct from the acknowledgement.",
+      "tasks": [
+        "T008",
+        "T017",
+        "T020",
+        "T026",
+        "T071"
+      ]
+    },
+    "FR-035": {
+      "title": "Each saved reference delete button MUST have an accessible name naming its reference, an inline confirmation with Cancel as the safe choice, a disabled state while pending, double-click suppression, focus moved to the next row after removal, and a visible retry when deletion fails.",
+      "tasks": [
+        "T027",
+        "T072"
+      ]
+    },
+    "FR-036": {
+      "title": "The weight reminder MUST play as a single short cue or a static total, honor the system animation setting, stop when the step is hidden or the view unloads, and re-attach its sizing and total updates whenever the same view is loaded again so a reloaded instance notifies exactly once per change.",
+      "tasks": [
+        "T074",
+        "T075",
+        "T073"
+      ]
+    },
+    "FR-037": {
+      "title": "The receiving connection probe MUST perform one bounded real connection check, returning true only when the database answers and false with a logged error when it does not.",
+      "tasks": [
+        "T021",
+        "T077"
+      ]
+    },
+    "FR-038": {
+      "title": "Manual row removal MUST confirm whenever the row differs from its initial values on any editable field, MUST NOT remove when no dialog host is available, and MUST act on the row that was confirmed.",
+      "tasks": [
+        "T026",
+        "T076"
+      ]
+    }
+  },
+  "classification": {
+    "projectedTasks": 40,
+    "scopeSignal": "none",
+    "projectedFiles": 32,
+    "verdict": "oversized"
+  },
+  "intent": "Fix all 24 Module_Receiving audit findings across history editing, receipt saving, lookups, receiver selection and UI/UX consistency",
+  "source": "Module_Receiving_MultiFix-Branch.md",
+  "size": "oversized",
+  "planBlocks": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "code",
+    "states",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/025-module-receiving-multifix --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  WARNING plan.md:168  screen `receivers` is not shown by any state: end the state it belongs to with `shows receivers`, or leave it if it belongs to none (screen-not-shown) ·   WARNING plan.md:182  screen `columnchooser` is not shown by any state: end the state it belongs to with `shows columnchooser`, or leave it if it belongs to none (screen-not-shown) ·   0 error(s), 2 warning(s)"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "sp_Receiving_Load_Update writes only columns the caller marks changed, and sp_Receiving_Load_GetAll returns the real weight_quantity, received_date and part_type",
+      "why": "The current procedure recomputes quantity and transaction_date from the passed weight and date, so any save rewrites untouched fields",
+      "rejected": "Full read-modify-write in the DAO, which can overwrite a concurrent change and blurs the operator's edit",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "One DAO connection and transaction covers every staged deletion and every changed row in an Edit Mode save",
+      "why": "Separate delete and update calls leave a committed deletion behind when an update fails",
+      "rejected": "A single JSON batch stored procedure, which has no helper pattern in this repository and would change the procedure names",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Edit rows are keyed history:{id}, queue:{id}, load:{guid} and a row with none fails",
+      "why": "Imported records share an empty application identifier and collapse into one snapshot",
+      "rejected": "Composite part/PO/date key, which two genuine receipts can share",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Plain INSERT on the queue plus MySQL duplicate error 1062 classified by a pure comparison into replay or conflict",
+      "why": "INSERT IGNORE hides a refused row and the caller could not tell it from a stored one",
+      "rejected": "A pre-insert existence check, which races between the two statements",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Resolved lot marking travels as nullable shape and colour parameters on the queue insert; SetMarking stays for the marking-only retry",
+      "why": "The marking must store in the same save and transaction as the receipt row and roll back with it",
+      "rejected": "Calling SetMarking after each insert, which doubles round trips and still needs a wrapping transaction",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "An uncertain save outcome is reconciled against the stored rows before a retry inserts again",
+      "why": "A client cannot tell a post-commit network failure from a pre-commit one",
+      "rejected": "Always resubmitting and relying on the duplicate error, which turns the operator's own retry into a conflict",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "One helper produces the incident code and the Reference {incident} text, and the original detail is logged through IService_ErrorHandler under the same code",
+      "why": "The existing error handler already logs and can suppress the dialog; one helper makes the no-provider-text rule testable",
+      "rejected": "Scrubbing exception text at each call site, where one miss leaks server or procedure names",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "TestConnectionAsync performs one bounded real connection check and keeps its name and signature",
+      "why": "The contract is pinned and an external caller cannot be ruled out",
+      "rejected": "Deleting the method, or reusing the queue read, which fails on an empty table",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Recommendation reads, part lookups and receiver list loads carry a version number; a result whose version is no longer current is discarded",
+      "why": "Most Infor Visual providers here take no cancellation token, so a version check is what discards a late result",
+      "rejected": "Cancellation alone, which cannot cover providers without tokens",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Service_QualityHoldWarning owns the single theme-safe confirmation used by Manual Entry and Edit Mode",
+      "why": "It already holds classification and the notice path, and the spec names it as the single policy",
+      "rejected": "A shared dialog class called from both view models, which leaves two sites deciding wording",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Non-PO default applies only to an untouched field, confirmation waits for the default, both writes report their own result and overwrite is decided inline",
+      "why": "Applying a late default overwrites typing and the current code ignores persistence results and stacks a dialog",
+      "rejected": "Cancelling the default load when the operator types, which loses the default for an empty field",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Column chooser drops its fixed minimum and recomputes size and 1/2/3 column reflow on open and on resize, footer outside the scroller",
+      "why": "The breakpoints and footer placement are pinned and a fixed 900 minimum pushes Apply off screen at 200 percent scaling",
+      "rejected": "XAML adaptive visual states alone, which cannot express the specified effective-pixel breakpoints",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Compact receiver row puts receiver and PO line on the first line and the full part number on the second, with estimates in an expandable row",
+      "why": "The spec assumption fixes this shape and keeps the part number the operator matches on visible",
+      "rejected": "Horizontal scrolling of the eleven-column row",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Weight reminder uses one storyboard per total change, stops on hide or unload, and re-attaches size and total handlers on every load",
+      "why": "The current cue repeats forever and unload removes the handlers so a reused instance stops updating",
+      "rejected": "Recreating the view on every visit, which the single workflow shell does not do",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    },
+    {
+      "decision": "Manual row removal confirms when any editable field differs from its initial value and refuses when no dialog host exists",
+      "why": "A PO-only or quantity-only row is real work, and the missing-host path removes without asking",
+      "rejected": "Checking only the part number, which is the current behavior",
+      "by": "agent",
+      "at": "2026-12-23T01:57:03.269Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Planned the Module Receiving audit remediation as an oversized change with full plan, research, data-model and contracts artifacts.",
+      "key_finding": "The stored procedures are the root of both critical findings: sp_Receiving_Load_GetAll returns NULL AS part_type and sp_Receiving_Load_Update recomputes quantity and transaction_date, while sp_Receiving_LabelData_InsertWithTimestamp uses INSERT IGNORE and has no marking parameters."
+    },
+    "tasks": {
+      "summary": "79 tasks in 19 phases and 17 implementation waves: Setup, shared Foundational core, 16 story phases (tests plus story-owned files), and Polish. Every phase is wave-ordered with explicit joins."
+    }
+  },
+  "approach": "Fix the receiving save boundaries first: diff-based column-aware history updates in one DAO transaction, and a plain queue insert with marking parameters whose duplicate is classified as replay or conflict. Then repair the workflow recovery, stale-read guards, safe incident messages, and the layout and accessibility findings.",
+  "currentTask": "T079",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Extended Edit Mode test support factory with persisted rows, snapshots, staged deletions and mock edit-batch service",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/TestSupport_EditModeViewModelFactory.cs"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added edit snapshot, receipt save result and incident result models",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingEditSnapshot.cs",
+        "Module_Receiving/Models/Model_ReceivingReceiptSaveResult.cs",
+        "Module_Receiving/Models/Model_ReceivingIncidentResult.cs"
+      ],
+      "wave": "T002-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added edit snapshot, receipt save result and incident result models",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingEditSnapshot.cs",
+        "Module_Receiving/Models/Model_ReceivingReceiptSaveResult.cs",
+        "Module_Receiving/Models/Model_ReceivingIncidentResult.cs"
+      ],
+      "wave": "T002-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added edit snapshot, receipt save result and incident result models",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingEditSnapshot.cs",
+        "Module_Receiving/Models/Model_ReceivingReceiptSaveResult.cs",
+        "Module_Receiving/Models/Model_ReceivingIncidentResult.cs"
+      ],
+      "wave": "T002-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added edit diff, receipt replay, operator message and quality-hold dialog helpers",
+      "files": [
+        "Module_Receiving/Helpers/Helper_Receiving_EditDiff.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_ReceiptReplay.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_OperatorMessage.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_QualityHoldDialog.cs"
+      ],
+      "wave": "T005-T008"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Added edit diff, receipt replay, operator message and quality-hold dialog helpers",
+      "files": [
+        "Module_Receiving/Helpers/Helper_Receiving_EditDiff.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_ReceiptReplay.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_OperatorMessage.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_QualityHoldDialog.cs"
+      ],
+      "wave": "T005-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Added edit diff, receipt replay, operator message and quality-hold dialog helpers",
+      "files": [
+        "Module_Receiving/Helpers/Helper_Receiving_EditDiff.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_ReceiptReplay.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_OperatorMessage.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_QualityHoldDialog.cs"
+      ],
+      "wave": "T005-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Added edit diff, receipt replay, operator message and quality-hold dialog helpers",
+      "files": [
+        "Module_Receiving/Helpers/Helper_Receiving_EditDiff.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_ReceiptReplay.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_OperatorMessage.cs",
+        "Module_Receiving/Helpers/Helper_Receiving_QualityHoldDialog.cs"
+      ],
+      "wave": "T005-T008"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Reshaped receiving load and save result models, updated receiving contracts and stored procedures for history fidelity, diff updates, plain insert and marking retry",
+      "files": [
+        "Module_Receiving/Models/Model_ReceivingLoad.cs",
+        "Module_Receiving/Models/Model_SaveResult.cs",
+        "Module_Receiving/Contracts/IService_MySQL_Receiving.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_QualityHoldWarning.cs",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_Update.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_InsertWithTimestamp.sql",
+        "Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_LabelData_SetMarking.sql"
+      ],
+      "wave": "T009-T017"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Implemented transactional edit batch and strict history mapping in Dao_ReceivingLoad, plain insert with replay classification in Dao_ReceivingLabelData, and shared quality-hold confirmation in Service_QualityHoldWarning",
+      "files": [
+        "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+        "Module_Receiving/Data/Dao_ReceivingLabelData.cs",
+        "Module_Receiving/Services/Service_QualityHoldWarning.cs"
+      ],
+      "wave": "T018-T020"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Implemented transactional edit batch and strict history mapping in Dao_ReceivingLoad, plain insert with replay classification in Dao_ReceivingLabelData, and shared quality-hold confirmation in Service_QualityHoldWarning",
+      "files": [
+        "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+        "Module_Receiving/Data/Dao_ReceivingLabelData.cs",
+        "Module_Receiving/Services/Service_QualityHoldWarning.cs"
+      ],
+      "wave": "T018-T020"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Implemented transactional edit batch and strict history mapping in Dao_ReceivingLoad, plain insert with replay classification in Dao_ReceivingLabelData, and shared quality-hold confirmation in Service_QualityHoldWarning",
+      "files": [
+        "Module_Receiving/Data/Dao_ReceivingLoad.cs",
+        "Module_Receiving/Data/Dao_ReceivingLabelData.cs",
+        "Module_Receiving/Services/Service_QualityHoldWarning.cs"
+      ],
+      "wave": "T018-T020"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "Implemented bounded connection probe, marking-in-transaction receipt save, reconcile read and edit-batch delegation with safe operator messages in Service_MySQL_Receiving",
+      "files": [
+        "Module_Receiving/Services/Service_MySQL_Receiving.cs"
+      ]
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Implemented fail-safe save guard, draft-preserving failure and reconcile-ready save result in Service_ReceivingWorkflow",
+      "files": [
+        "Module_Receiving/Services/Service_ReceivingWorkflow.cs",
+        "Module_Receiving/Contracts/IService_ReceivingWorkflow.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Services/Service_ReceivingWorkflowSaveRecoveryTests.cs"
+      ]
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Implemented Edit Mode diff save and draft state, Workflow save guard and recovery, Receiver Selection stale gate, Manual Entry removal and quality hold delegation, and Non-PO dialog defaults and saved-reference delete",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_NonPOEntryDialog.cs",
+        "Module_Receiving/Models/Model_ReceivingNonPOEntryRow.cs"
+      ],
+      "wave": "T023-T027"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Implemented Edit Mode diff save and draft state, Workflow save guard and recovery, Receiver Selection stale gate, Manual Entry removal and quality hold delegation, and Non-PO dialog defaults and saved-reference delete",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_NonPOEntryDialog.cs",
+        "Module_Receiving/Models/Model_ReceivingNonPOEntryRow.cs"
+      ],
+      "wave": "T023-T027"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Implemented Edit Mode diff save and draft state, Workflow save guard and recovery, Receiver Selection stale gate, Manual Entry removal and quality hold delegation, and Non-PO dialog defaults and saved-reference delete",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_NonPOEntryDialog.cs",
+        "Module_Receiving/Models/Model_ReceivingNonPOEntryRow.cs"
+      ],
+      "wave": "T023-T027"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Implemented Edit Mode diff save and draft state, Workflow save guard and recovery, Receiver Selection stale gate, Manual Entry removal and quality hold delegation, and Non-PO dialog defaults and saved-reference delete",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_NonPOEntryDialog.cs",
+        "Module_Receiving/Models/Model_ReceivingNonPOEntryRow.cs"
+      ],
+      "wave": "T023-T027"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Implemented Edit Mode diff save and draft state, Workflow save guard and recovery, Receiver Selection stale gate, Manual Entry removal and quality hold delegation, and Non-PO dialog defaults and saved-reference delete",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml",
+        "Module_Receiving/Views/View_Receiving_Dialog_NonPOEntry.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_NonPOEntryDialog.cs",
+        "Module_Receiving/Models/Model_ReceivingNonPOEntryRow.cs"
+      ],
+      "wave": "T023-T027"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Verified no new receiving service was introduced by the shared work; the existing single IService_QualityHoldWarning registration and optional IService_ErrorHandler injection resolve, and the Non-PO dialog view model is constructed by the dialog view",
+      "files": [
+        "Infrastructure/DependencyInjection/ModuleServicesExtensions.cs"
+      ]
+    },
+    "T038": {
+      "status": "DONE",
+      "did": "Added US2 transactional edit batch and confirmed mixed save count tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingEditBatchTransactionTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeMixedSaveTests.cs"
+      ],
+      "wave": "T037-T038"
+    },
+    "T037": {
+      "status": "DONE",
+      "did": "Added US2 transactional edit batch and confirmed mixed save count tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingEditBatchTransactionTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeMixedSaveTests.cs"
+      ],
+      "wave": "T037-T038"
+    },
+    "T045": {
+      "status": "DONE",
+      "did": "Added US4 workflow save recovery, guard and reconcile tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowSaveRecoveryTests.cs"
+      ],
+      "wave": "T045-T047"
+    },
+    "T046": {
+      "status": "DONE",
+      "did": "Added US4 workflow save recovery, guard and reconcile tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowSaveRecoveryTests.cs"
+      ],
+      "wave": "T045-T047"
+    },
+    "T047": {
+      "status": "DONE",
+      "did": "Added US4 workflow save recovery, guard and reconcile tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowSaveRecoveryTests.cs"
+      ],
+      "wave": "T045-T047"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Added US1 history fidelity, diff and display fallback tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingHistoryEditSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_EditDiffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Models/Model_ReceivingLoadHistoryMappingTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSaveScopeEditTests.cs"
+      ],
+      "wave": "T029-T035"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Added US1 history fidelity, diff and display fallback tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingHistoryEditSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_EditDiffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Models/Model_ReceivingLoadHistoryMappingTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSaveScopeEditTests.cs"
+      ],
+      "wave": "T029-T035"
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Added US1 history fidelity, diff and display fallback tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingHistoryEditSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_EditDiffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Models/Model_ReceivingLoadHistoryMappingTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSaveScopeEditTests.cs"
+      ],
+      "wave": "T029-T035"
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Added US1 history fidelity, diff and display fallback tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingHistoryEditSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_EditDiffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Models/Model_ReceivingLoadHistoryMappingTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSaveScopeEditTests.cs"
+      ],
+      "wave": "T029-T035"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Added US1 history fidelity, diff and display fallback tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingHistoryEditSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_EditDiffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Models/Model_ReceivingLoadHistoryMappingTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSaveScopeEditTests.cs"
+      ],
+      "wave": "T029-T035"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Added US1 history fidelity, diff and display fallback tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingHistoryEditSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_EditDiffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Models/Model_ReceivingLoadHistoryMappingTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSaveScopeEditTests.cs"
+      ],
+      "wave": "T029-T035"
+    },
+    "T035": {
+      "status": "DONE",
+      "did": "Added US1 history fidelity, diff and display fallback tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingHistoryEditSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_EditDiffTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Models/Model_ReceivingLoadHistoryMappingTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSaveScopeEditTests.cs"
+      ],
+      "wave": "T029-T035"
+    },
+    "T036": {
+      "status": "DONE",
+      "did": "Bound Edit Mode heat/lot column to Nothing Entered display fallback without storage write and used themed status text",
+      "files": [
+        "Module_Receiving/Views/View_Receiving_EditMode.xaml"
+      ]
+    },
+    "T039": {
+      "status": "DONE",
+      "did": "Added US3 receipt confirmation, replay classification and marking tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingLabelDataSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_ReceiptReplayTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowReceiptSaveTests.cs"
+      ],
+      "wave": "T039-T044"
+    },
+    "T041": {
+      "status": "DONE",
+      "did": "Added US3 receipt confirmation, replay classification and marking tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingLabelDataSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_ReceiptReplayTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowReceiptSaveTests.cs"
+      ],
+      "wave": "T039-T044"
+    },
+    "T040": {
+      "status": "DONE",
+      "did": "Added US3 receipt confirmation, replay classification and marking tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingLabelDataSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_ReceiptReplayTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowReceiptSaveTests.cs"
+      ],
+      "wave": "T039-T044"
+    },
+    "T042": {
+      "status": "DONE",
+      "did": "Added US3 receipt confirmation, replay classification and marking tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingLabelDataSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_ReceiptReplayTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowReceiptSaveTests.cs"
+      ],
+      "wave": "T039-T044"
+    },
+    "T043": {
+      "status": "DONE",
+      "did": "Added US3 receipt confirmation, replay classification and marking tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingLabelDataSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_ReceiptReplayTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowReceiptSaveTests.cs"
+      ],
+      "wave": "T039-T044"
+    },
+    "T044": {
+      "status": "DONE",
+      "did": "Added US3 receipt confirmation, replay classification and marking tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Integration/Database/ReceivingLabelDataSaveTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_ReceiptReplayTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_WorkflowReceiptSaveTests.cs"
+      ],
+      "wave": "T039-T044"
+    },
+    "T051": {
+      "status": "DONE",
+      "did": "Added US6 stale recommendation, lookup and Non-PO dialog tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntryStaleRecommendationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_POEntryStaleLookupTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_NonPOEntryDialogTests.cs"
+      ],
+      "wave": "T051-T055"
+    },
+    "T052": {
+      "status": "DONE",
+      "did": "Added US6 stale recommendation, lookup and Non-PO dialog tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntryStaleRecommendationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_POEntryStaleLookupTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_NonPOEntryDialogTests.cs"
+      ],
+      "wave": "T051-T055"
+    },
+    "T053": {
+      "status": "DONE",
+      "did": "Added US6 stale recommendation, lookup and Non-PO dialog tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntryStaleRecommendationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_POEntryStaleLookupTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_NonPOEntryDialogTests.cs"
+      ],
+      "wave": "T051-T055"
+    },
+    "T054": {
+      "status": "DONE",
+      "did": "Added US6 stale recommendation, lookup and Non-PO dialog tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntryStaleRecommendationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_POEntryStaleLookupTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_NonPOEntryDialogTests.cs"
+      ],
+      "wave": "T051-T055"
+    },
+    "T055": {
+      "status": "DONE",
+      "did": "Added US6 stale recommendation, lookup and Non-PO dialog tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntryStaleRecommendationTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_POEntryStaleLookupTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_NonPOEntryDialogTests.cs"
+      ],
+      "wave": "T051-T055"
+    },
+    "T056": {
+      "status": "DONE",
+      "did": "Versioned recommendation reads in LoadEntry and part lookups in POEntry",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs"
+      ],
+      "wave": "T056-T057"
+    },
+    "T057": {
+      "status": "DONE",
+      "did": "Versioned recommendation reads in LoadEntry and part lookups in POEntry",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_LoadEntry.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_POEntry.cs"
+      ],
+      "wave": "T056-T057"
+    },
+    "T048": {
+      "status": "DONE",
+      "did": "Added US5 edit source switch discard and reset tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSourceSwitchTests.cs"
+      ],
+      "wave": "T048-T050"
+    },
+    "T049": {
+      "status": "DONE",
+      "did": "Added US5 edit source switch discard and reset tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSourceSwitchTests.cs"
+      ],
+      "wave": "T048-T050"
+    },
+    "T050": {
+      "status": "DONE",
+      "did": "Added US5 edit source switch discard and reset tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeSourceSwitchTests.cs"
+      ],
+      "wave": "T048-T050"
+    },
+    "T077": {
+      "status": "DONE",
+      "did": "Added bounded connection probe tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Services/Service_MySQL_ReceivingProbeTests.cs"
+      ]
+    },
+    "T072": {
+      "status": "DONE",
+      "did": "Added saved non-PO reference delete tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_NonPOEntrySavedReferenceTests.cs"
+      ]
+    },
+    "T058": {
+      "status": "DONE",
+      "did": "Added receiver selection selectable-row gate and stale read tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelectionStaleGateTests.cs"
+      ]
+    },
+    "T071": {
+      "status": "DONE",
+      "did": "Added shared quality-hold confirmation tests for both entry modes",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Services/Service_QualityHoldWarningConfirmationTests.cs"
+      ]
+    },
+    "T059": {
+      "status": "DONE",
+      "did": "Added operator message incident code and safe text tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Helpers/Helper_Receiving_OperatorMessageTests.cs"
+      ]
+    },
+    "T060": {
+      "status": "DONE",
+      "did": "Added shared draft state tests and made ConfirmLeaveModuleAsync consult draft state and save-in-progress",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeDraftStateTests.cs",
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T060-T061"
+    },
+    "T061": {
+      "status": "DONE",
+      "did": "Added shared draft state tests and made ConfirmLeaveModuleAsync consult draft state and save-in-progress",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_EditModeDraftStateTests.cs",
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Workflow.cs"
+      ],
+      "wave": "T060-T061"
+    },
+    "T076": {
+      "status": "DONE",
+      "did": "Added manual row removal confirmation tests and confirm seam",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntryRemovalTests.cs",
+        "Module_Receiving/ViewModels/ViewModel_Receiving_ManualEntry.cs"
+      ]
+    },
+    "T062": {
+      "status": "DONE",
+      "did": "Added column chooser reflow and receiver compact row tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/Dialog_Receiving_EditModeColumnChooserReflowTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_ReceiverSelectionCompactRowTests.cs"
+      ],
+      "wave": "T062-T063"
+    },
+    "T063": {
+      "status": "DONE",
+      "did": "Added column chooser reflow and receiver compact row tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/Dialog_Receiving_EditModeColumnChooserReflowTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_ReceiverSelectionCompactRowTests.cs"
+      ],
+      "wave": "T062-T063"
+    },
+    "T064": {
+      "status": "DONE",
+      "did": "Implemented responsive column chooser reflow and compact receiver selection layout with selectable gate",
+      "files": [
+        "Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml",
+        "Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml"
+      ],
+      "wave": "T064-T065"
+    },
+    "T065": {
+      "status": "DONE",
+      "did": "Implemented responsive column chooser reflow and compact receiver selection layout with selectable gate",
+      "files": [
+        "Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml",
+        "Module_Receiving/Dialogs/Dialog_Receiving_EditModeColumnChooser.xaml.cs",
+        "Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml"
+      ],
+      "wave": "T064-T065"
+    },
+    "T075": {
+      "status": "DONE",
+      "did": "Implemented single weight reminder cue, animation setting and re-attached load lifecycle",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_WeightQuantity.cs",
+        "Module_Receiving/Views/View_Receiving_WeightQuantity.xaml",
+        "Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs"
+      ],
+      "wave": "T074-T075"
+    },
+    "T074": {
+      "status": "DONE",
+      "did": "Implemented single weight reminder cue, animation setting and re-attached load lifecycle",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_WeightQuantity.cs",
+        "Module_Receiving/Views/View_Receiving_WeightQuantity.xaml",
+        "Module_Receiving/Views/View_Receiving_WeightQuantity.xaml.cs"
+      ],
+      "wave": "T074-T075"
+    },
+    "T073": {
+      "status": "DONE",
+      "did": "Added weight reminder lifecycle tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_WeightQuantityLifecycleTests.cs"
+      ]
+    },
+    "T066": {
+      "status": "DONE",
+      "did": "Added theme status and guided workflow inset tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_ThemeStatusTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_WorkflowInsetTests.cs"
+      ],
+      "wave": "T066-T067"
+    },
+    "T067": {
+      "status": "DONE",
+      "did": "Added theme status and guided workflow inset tests",
+      "files": [
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_ThemeStatusTests.cs",
+        "MTM_Receiving_Application.Tests/Unit/Module_Receiving/Views/View_Receiving_WorkflowInsetTests.cs"
+      ],
+      "wave": "T066-T067"
+    },
+    "T068": {
+      "status": "DONE",
+      "did": "Added worded themed review counters and status brushes, and unified host-owned page inset across guided steps",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Review.cs",
+        "Module_Receiving/Views/View_Receiving_Review.xaml",
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml",
+        "Module_Receiving/Views/View_Receiving_LoadEntry.xaml.cs"
+      ],
+      "wave": "T068-T070"
+    },
+    "T069": {
+      "status": "DONE",
+      "did": "Added worded themed review counters and status brushes, and unified host-owned page inset across guided steps",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Review.cs",
+        "Module_Receiving/Views/View_Receiving_Review.xaml",
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml",
+        "Module_Receiving/Views/View_Receiving_LoadEntry.xaml.cs"
+      ],
+      "wave": "T068-T070"
+    },
+    "T070": {
+      "status": "DONE",
+      "did": "Added worded themed review counters and status brushes, and unified host-owned page inset across guided steps",
+      "files": [
+        "Module_Receiving/ViewModels/ViewModel_Receiving_Review.cs",
+        "Module_Receiving/Views/View_Receiving_Review.xaml",
+        "Module_Receiving/Views/View_Receiving_Workflow.xaml",
+        "Module_Receiving/Views/View_Receiving_LoadEntry.xaml.cs"
+      ],
+      "wave": "T068-T070"
+    },
+    "T078": {
+      "status": "DONE",
+      "did": "Recorded the audit remediation decisions and finding ids in the Module_Receiving change log",
+      "files": [
+        "Module_Receiving/Documentation/Changes-and-Decisions/Change-Log.md"
+      ]
+    },
+    "T079": {
+      "status": "DONE",
+      "did": "Built solution and test project, ran the full test suite (3365 passed, 304 skipped, one pre-existing untested-Dunnage-procedure naming failure); manual UI checks at compact sizes, themes, keyboard and narrator remain for a runtime pass",
+      "files": [
+        "MTM_Receiving_Application.slnx",
+        "MTM_Receiving_Application.Tests/MTM_Receiving_Application.Tests.csproj"
+      ]
+    }
+  }
+}

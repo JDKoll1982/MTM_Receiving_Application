@@ -33,6 +33,7 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
     public partial bool HasWarning { get; set; }
 
     private string _currentTotal = string.Empty;
+    private bool _animationsEnabled = true;
 
     public string CurrentTotal
     {
@@ -48,6 +49,33 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
             OnPropertyChanged(nameof(CurrentTotal));
         }
     }
+
+    /// <summary>
+    /// Mirrors the system animation setting. When disabled the total stays readable as a static value.
+    /// </summary>
+    public bool AnimationsEnabled
+    {
+        get => _animationsEnabled;
+        set
+        {
+            if (_animationsEnabled == value)
+            {
+                return;
+            }
+
+            _animationsEnabled = value;
+            OnPropertyChanged(nameof(AnimationsEnabled));
+            OnPropertyChanged(nameof(ShowStaticCurrentTotal));
+        }
+    }
+
+    public bool ShowStaticCurrentTotal => !_animationsEnabled;
+
+    /// <summary>Raised once per total change that should play the short reminder cue.</summary>
+    public event EventHandler? CurrentTotalCueRequested;
+
+    /// <summary>Raised when the workflow moves off this step so a running cue can stop.</summary>
+    public event EventHandler? StepHidden;
 
     [ObservableProperty]
     public partial string CurrentPartId { get; set; } = string.Empty;
@@ -146,13 +174,15 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
         if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.WeightQuantityEntry)
         {
             _ = OnNavigatedToAsync();
+            return;
         }
+
+        StepHidden?.Invoke(this, EventArgs.Empty);
     }
 
     public async Task OnNavigatedToAsync()
     {
         UpdateHeaderInfo();
-        HookLoadTracking(Loads);
         // Refresh loads from session
         IEnumerable<Model_ReceivingLoad> sessionLoads = _workflowService.CurrentSession is null
             ? new List<Model_ReceivingLoad>()
@@ -335,7 +365,19 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
 
     private void UpdateCurrentTotal()
     {
-        CurrentTotal = Loads.Sum(load => load.WeightQuantity).ToString("N2");
+        var nextTotal = Loads.Sum(load => load.WeightQuantity).ToString("N2");
+        if (string.Equals(_currentTotal, nextTotal, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        CurrentTotal = nextTotal;
+        if (ShowStaticCurrentTotal)
+        {
+            return;
+        }
+
+        CurrentTotalCueRequested?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]

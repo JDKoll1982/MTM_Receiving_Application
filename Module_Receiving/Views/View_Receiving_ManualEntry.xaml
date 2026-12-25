@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_ManualEntry"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
@@ -38,7 +39,7 @@
                     x:Name="AddRowButton"
                     Command="{x:Bind ViewModel.AddRowCommand}"
                     Style="{StaticResource AccentButtonStyle}"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.AddRow'), Mode=OneWay}"
+                    shared:TooltipBehavior.ResourceKey="Button.AddRow"
                 >
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE710;" />
@@ -47,7 +48,7 @@
                 </Button>
                 <Button
                     Command="{x:Bind ViewModel.AddMultipleRowsCommand}"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.AddMultipleRows'), Mode=OneWay}"
+                    shared:TooltipBehavior.ResourceKey="Button.AddMultipleRows"
                 >
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE710;" />
@@ -56,7 +57,7 @@
                 </Button>
                 <Button
                     Command="{x:Bind ViewModel.RemoveRowCommand}"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.RemoveRow'), Mode=OneWay}"
+                    shared:TooltipBehavior.ResourceKey="Button.RemoveRow"
                 >
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE74D;" />
@@ -65,7 +66,7 @@
                 </Button>
                 <Button
                     Command="{x:Bind ViewModel.AutoFillCommand}"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.AutoFill'), Mode=OneWay}"
+                    shared:TooltipBehavior.ResourceKey="Button.AutoFill"
                 >
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE74E;" />

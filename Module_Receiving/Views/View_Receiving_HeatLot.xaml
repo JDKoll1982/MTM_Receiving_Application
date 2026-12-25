@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_HeatLot"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:behaviors="using:MTM_Receiving_Application.Module_Core.Behaviors"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
@@ -224,7 +225,7 @@
                                 Command="{x:Bind ViewModel.ApplyHeatLotPresetCommand}"
                                 Content="Apply"
                                 CornerRadius="6"
-                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ApplyHeatLotPreset'), Mode=OneWay}" />
+                                shared:TooltipBehavior.ResourceKey="Button.ApplyHeatLotPreset" />
 
                             <Button
                                 Grid.Column="3"
@@ -234,7 +235,7 @@
                                 VerticalAlignment="Center"
                                 Command="{x:Bind ViewModel.AddHeatLotPresetCommand}"
                                 CornerRadius="6"
-                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.AddHeatLotPreset'), Mode=OneWay}">
+                                shared:TooltipBehavior.ResourceKey="Button.AddHeatLotPreset">
 
                                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
 
@@ -251,7 +252,7 @@
                             CornerRadius="6"
                             FontSize="{StaticResource FontSizeBody}"
                             Style="{StaticResource AccentButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.HeatLotAutoFillTooltipText, Mode=OneWay}" />
+                            shared:TooltipBehavior.FallbackText="{x:Bind ViewModel.HeatLotAutoFillTooltipText, Mode=OneWay}" />
                     </Grid>
 
                     <!--  Receipt marking: hidden when no line on the receipt is marked  -->

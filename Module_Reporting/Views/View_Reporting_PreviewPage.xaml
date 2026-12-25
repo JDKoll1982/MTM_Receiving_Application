@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Reporting.Views.View_Reporting_PreviewPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dev="using:DevWinUI"
@@ -525,22 +526,11 @@
         <Grid Padding="24,16,24,24" RowSpacing="{StaticResource SpacingRoomy}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!--  Report banner: how many areas this report covers  -->
-                <InfoBar
-                    Grid.Row="0"
-                    Margin="0,0,0,8"
-                    CornerRadius="8"
-                    IsClosable="True"
-                    IsOpen="{x:Bind ViewModel.IsReportSummaryBannerOpen, Mode=OneWay}"
-                    Message="{x:Bind ViewModel.ReportSummaryBannerText, Mode=OneWay}"
-                    Severity="Success" />
-
                 <!--  Toolbar: what this report covers, and what can be done with it  -->
-                <Grid Grid.Row="1" ColumnSpacing="{StaticResource SpacingRoomy}">
+                <Grid Grid.Row="0" ColumnSpacing="{StaticResource SpacingRoomy}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -560,7 +550,7 @@
                         <Button
                             VerticalAlignment="Center"
                             Click="OnBackToSelectionClick"
-                            ToolTipService.ToolTip="Back to the report setup">
+                            shared:TooltipBehavior.FallbackText="Back to the report setup">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72B;" />
                                 <TextBlock Text="Back to Selection" />
@@ -625,7 +615,7 @@
                 -->
                 <TabView
                     x:Name="PreviewModulesTabView"
-                    Grid.Row="2"
+                    Grid.Row="1"
                     HorizontalAlignment="Stretch"
                     VerticalAlignment="Stretch"
                     HorizontalContentAlignment="Stretch"
@@ -670,10 +660,11 @@
             x:Load="{x:Bind ViewModel.IsOptionsOpen, Mode=OneWay}"
             Background="{ThemeResource OverlayScrimSubtleBrush}">
             <Border
-                Width="680"
+                Margin="24"
+                MaxWidth="960"
                 MaxHeight="820"
                 Padding="24"
-                HorizontalAlignment="Center"
+                HorizontalAlignment="Stretch"
                 VerticalAlignment="Center"
                 Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
                 BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
@@ -713,7 +704,7 @@
                             Background="Transparent"
                             BorderThickness="0"
                             Command="{x:Bind ViewModel.CloseOptionsCommand}"
-                            ToolTipService.ToolTip="Close">
+                            shared:TooltipBehavior.FallbackText="Close">
                             <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE8BB;" />
                         </Button>
                     </Grid>

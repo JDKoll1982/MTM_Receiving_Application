@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Decisions.md
 - Description: Dated record of decisions taken in Module_Shared that a later reader would otherwise relitigate.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-23
 - Quick TOC:
   - Line 13-37: ## 2026-12-10 - The print control opens a window, not a flyout
   - Line 39-61: ## 2026-12-01 - Part-number padding rules have one parser, not three
@@ -10,6 +10,26 @@
 -->
 
 # Decisions
+
+## 2026-12-23 - Rich tooltips stay on the native ToolTip host
+
+**Decision**: Extend the existing `TooltipBehavior`, `Service_SharedTooltip` and
+`Module_Core/Themes/Tooltip.xaml` stack to render rich cards, keeping
+`Microsoft.UI.Xaml.Controls.ToolTip` as the host.
+
+**Why**: the native host already provides hover, focus, touch, dismissal and placement behavior, so
+the application gains the approved card without a second popup manager or custom timing. The
+existing help-service keys, fallback order, developer outline and dynamic value echoes remain intact.
+
+**Why metadata is opt-in**: a help record only switches to the rich layout when it has a title or
+footer. Legacy records and bound value echoes therefore stay compact instead of showing an invented
+heading or icon.
+
+**Rejected**: a standalone tooltip framework or custom `Popup`; a fixed pointer arrow (native
+placement moves the card, so an unverified arrow would point at the wrong place); and putting paths
+or developer metadata into the operator-facing card.
+
+**Recorded by**: the 2026-12-23 change-log entry and `Documentation/How-To-Guides/Custom-Tooltips.md`.
 
 ## 2026-12-10 - The print control opens a window, not a flyout
 

@@ -113,6 +113,51 @@ public sealed class Helper_PrinterMediaMatchTests
     }
 
     [Fact]
+    public void FindPaperType_ShouldMatchThePaperTypeByNameIgnoringSpacing_WhenTheSetupNamesIt()
+    {
+        var offered = new[]
+        {
+            new Model_PrinterPaperType("Thick 3", 260),
+            new Model_PrinterPaperType("Thick 4", 262),
+        };
+
+        var paperType = Helper_PrinterMediaMatch.FindPaperType(
+            offered,
+            new Model_PrintSetup { PaperTypeName = "Thick  3" }
+        );
+
+        paperType.Should().NotBeNull();
+        paperType!.RawKind.Should().Be(260);
+    }
+
+    [Fact]
+    public void FindPaperType_ShouldMatchTheReprintedPaperTypeByRawKind_WhenTheDriverRenamesIt()
+    {
+        var offered = new[] { new Model_PrinterPaperType("Heavy Card Stock", 260) };
+
+        var paperType = Helper_PrinterMediaMatch.FindPaperType(
+            offered,
+            new Model_PrintSetup { PaperTypeRawKind = 260 }
+        );
+
+        paperType.Should().NotBeNull();
+        paperType!.Name.Should().Be("Heavy Card Stock");
+    }
+
+    [Fact]
+    public void FindPaperType_ShouldReturnNull_WhenThePrinterDoesNotOfferIt()
+    {
+        var offered = new[] { new Model_PrinterPaperType("Thick 3", 260) };
+
+        var paperType = Helper_PrinterMediaMatch.FindPaperType(
+            offered,
+            new Model_PrintSetup { PaperTypeName = "Transparency", PaperTypeRawKind = 999 }
+        );
+
+        paperType.Should().BeNull();
+    }
+
+    [Fact]
     public void FindSource_ShouldFindNoTray_WhenTheSetupNamesNone()
     {
         var offered = new[] { new PaperSource { SourceName = "Tray 1" } };

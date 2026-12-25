@@ -14,7 +14,8 @@ every row.
 
 ## Required Outcome
 
-- The PDF detail table renders every row from the module's report data, one row per transaction.
+- The PDF detail table renders every row from the module's report data, one row per transaction,
+  ordered by part name (A–Z, case-insensitive).
 - Column inclusion still follows the saved report configuration; only the row shape changes.
 - Grouped display mode and preview sorting no longer affect the PDF.
 - The on-screen preview keeps its existing grouped behavior.
@@ -37,4 +38,5 @@ every row.
 
 ## Notes
 
-- Rows are emitted in source order so the PDF reads as a chronological breakdown of the day.
+- Rows are emitted in part-name order so the same part's transactions sit together in the saved PDF.
+  The on-screen preview keeps its own grouping and sort options.

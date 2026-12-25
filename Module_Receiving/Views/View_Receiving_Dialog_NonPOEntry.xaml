@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_Dialog_NonPOEntry"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -38,12 +39,21 @@
             Header="Reference / Reason"
             MaxLength="100"
             PlaceholderText="e.g. Stock Replenishment, Internal Move, Sample Run"
-            TextChanged="OnReferenceTextChanged" />
+            Text="{x:Bind ViewModel.ReferenceText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <!--  The safe failure message with its reference code; the typed values stay in place for the retry.  -->
+        <TextBlock
+            x:Name="FailureText"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Style="{StaticResource BodyTextBlockStyle}"
+            Text="{x:Bind ViewModel.FailureMessage, Mode=OneWay}"
+            TextWrapping="WrapWholeWords"
+            Visibility="{x:Bind ViewModel.HasFailure, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}" />
 
         <StackPanel
             x:Name="SavedEntriesPanel"
             Spacing="8"
-            Visibility="Collapsed">
+            Visibility="{x:Bind ViewModel.HasSavedEntries, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource CaptionTextBlockStyle}"
@@ -52,11 +62,11 @@
             <ListView
                 x:Name="SavedEntriesList"
                 MaxHeight="220"
-                ItemsSource="{x:Bind SavedEntries}"
+                ItemsSource="{x:Bind ViewModel.SavedEntries}"
                 SelectionChanged="OnSavedEntrySelected"
                 SelectionMode="Single">
                 <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Model_ReceivingNonPOEntry">
+                    <DataTemplate x:DataType="models:Model_ReceivingNonPOEntryRow">
                         <Grid ColumnSpacing="8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -70,15 +80,60 @@
                                 TextTrimming="CharacterEllipsis"
                                 TextWrapping="NoWrap" />
 
+                            <!--  Inline confirmation: Cancel is the safe choice.  -->
+                            <StackPanel
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                Visibility="{x:Bind IsDeletePromptOpen, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="Remove?" />
+                                <Button
+                                    AutomationProperties.Name="{x:Bind DeleteAccessibleName}"
+                                    Click="OnConfirmDeleteEntryClick"
+                                    Content="Delete"
+                                    Tag="{x:Bind}" />
+                                <Button
+                                    AutomationProperties.Name="{x:Bind CancelAccessibleName}"
+                                    Click="OnCancelDeleteEntryClick"
+                                    Content="Cancel"
+                                    Tag="{x:Bind}" />
+                            </StackPanel>
+
+                            <!--  Visible retry after a failed delete.  -->
+                            <StackPanel
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                Visibility="{x:Bind IsDeleteRetryVisible, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind DeleteFailureText}"
+                                    TextWrapping="WrapWholeWords" />
+                                <Button
+                                    AutomationProperties.Name="{x:Bind DeleteAccessibleName}"
+                                    Click="OnConfirmDeleteEntryClick"
+                                    Content="Retry"
+                                    Tag="{x:Bind}" />
+                            </StackPanel>
+
                             <Button
                                 Grid.Column="1"
                                 Width="28"
                                 Height="28"
                                 Padding="0"
                                 VerticalAlignment="Center"
+                                AutomationProperties.Name="{x:Bind DeleteAccessibleName}"
                                 Click="OnDeleteEntryClick"
-                                Loaded="OnDeleteEntryButtonLoaded"
-                                Tag="{x:Bind}">
+                                IsEnabled="{x:Bind IsDeleteButtonEnabled, Mode=OneWay}"
+                                Tag="{x:Bind}"
+                                shared:TooltipBehavior.ResourceKey="Button.RemoveSavedNonPOEntry"
+                                Visibility="{x:Bind IsDeleteButtonEnabled, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
                                 <FontIcon FontSize="{StaticResource FontSizeCaptionLarge}" Glyph="&#xE74D;" />
                             </Button>
                         </Grid>
@@ -87,9 +142,38 @@
             </ListView>
         </StackPanel>
 
+        <!--  Two separate opt-ins: storing the reference in the list and updating the part default.  -->
         <CheckBox
             x:Name="SaveForNextTimeCheckBox"
             Content="Save this entry for next time"
-            IsChecked="True" />
+            IsChecked="{x:Bind ViewModel.SaveForNextTime, Mode=TwoWay}" />
+
+        <CheckBox
+            x:Name="UpdatePartDefaultCheckBox"
+            Content="Make this the default reference for this part"
+            IsChecked="{x:Bind ViewModel.UpdatePartDefault, Mode=TwoWay}"
+            Visibility="{x:Bind ViewModel.IsPartDefaultOptionVisible, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}" />
+
+        <!--  The overwrite decision is asked here, inline, never in a second dialog.  -->
+        <StackPanel
+            x:Name="OverwritePanel"
+            Spacing="8"
+            Visibility="{x:Bind ViewModel.IsOverwritePromptVisible, Converter={StaticResource BooleanToVisibilityConverter}, Mode=OneWay}">
+            <TextBlock
+                Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="{x:Bind ViewModel.OverwritePromptText, Mode=OneWay}"
+                TextWrapping="WrapWholeWords" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button
+                    x:Name="OverwriteButton"
+                    Click="OnOverwriteClick"
+                    Content="Overwrite Default" />
+                <Button
+                    x:Name="KeepExistingButton"
+                    Click="OnKeepExistingClick"
+                    Content="Keep Existing Default" />
+            </StackPanel>
+        </StackPanel>
     </StackPanel>
 </ContentDialog>

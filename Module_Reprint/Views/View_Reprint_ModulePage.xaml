@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Reprint.Views.View_Reprint_ModulePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:controls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -102,7 +103,7 @@
                 Padding="12,0"
                 VerticalAlignment="Bottom"
                 AutomationProperties.Name="Choose the days the history covers"
-                ToolTipService.ToolTip="Filter by date range">
+                shared:TooltipBehavior.FallbackText="Filter by date range">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                     <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                     <TextBlock Text="Date Range" />
@@ -133,13 +134,13 @@
                     AutomationProperties.Name="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}"
                     Command="{x:Bind ViewModel.LoadRecent24HoursCommand}"
                     Content="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}" />
+                    shared:TooltipBehavior.FallbackText="{x:Bind ViewModel.Recent24HoursText, Mode=OneWay}" />
                 <Button
                     MinHeight="40"
                     AutomationProperties.Name="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}"
                     Command="{x:Bind ViewModel.LoadRecent7DaysCommand}"
                     Content="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}" />
+                    shared:TooltipBehavior.FallbackText="{x:Bind ViewModel.Recent7DaysText, Mode=OneWay}" />
             </StackPanel>
 
             <ComboBox
@@ -169,14 +170,14 @@
                 AutomationProperties.Name="Pick a part to search by"
                 Click="SearchPickerButton_Click"
                 Content="Pick"
-                ToolTipService.ToolTip="Pick a part from the loaded history to search by" />
+                shared:TooltipBehavior.FallbackText="Pick a part from the loaded history to search by" />
 
             <Button
                 Grid.Column="6"
                 VerticalAlignment="Bottom"
                 AutomationProperties.Name="Choose visible columns"
                 Command="{x:Bind ViewModel.ShowColumnChooserCommand}"
-                ToolTipService.ToolTip="Choose visible columns">
+                shared:TooltipBehavior.FallbackText="Choose visible columns">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon Glyph="&#xE71D;" />
                     <TextBlock Text="Columns" />

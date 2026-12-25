@@ -3,6 +3,7 @@
     x:Class="MTM_Receiving_Application.Module_ShipRec_Tools.Views.View_Tool_MaterialAvailabilityBoard"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -553,7 +554,7 @@
                             IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
                         <Button
                             Grid.Column="4"
-                            ToolTipService.ToolTip="Receipt window for the skids / packages count printed on the transaction sheet. Leave both dates empty to count today's receipts.">
+                            shared:TooltipBehavior.FallbackText="Receipt window for the skids / packages count printed on the transaction sheet. Leave both dates empty to count today's receipts.">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                 <TextBlock Text="{x:Bind ViewModel.ReceiptDateRangeButtonLabel, Mode=OneWay}" />
@@ -618,7 +619,7 @@
                         BorderThickness="1"
                         Click="OnHelpClick"
                         CornerRadius="4"
-                        ToolTipService.ToolTip="Help"
+                        shared:TooltipBehavior.FallbackText="Help"
                         Style="{StaticResource HelpButtonStyle}">
                         <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
                     </Button>

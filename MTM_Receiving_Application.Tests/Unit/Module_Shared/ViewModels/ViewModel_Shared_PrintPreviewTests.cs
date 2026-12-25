@@ -388,7 +388,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     }
 
     [Fact]
-    public void ShowPrintSetup_ShouldAdoptWhatTheDialogLeft_WhenTheOperatorAccepted()
+    public async Task ShowPrintSetup_ShouldAdoptWhatTheDialogLeft_WhenTheOperatorAccepted()
     {
         var setup = new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" };
         var preview = CreatePreview(printers: (string[])["Label A", "Label B"], setup: setup);
@@ -398,10 +398,10 @@ public sealed class ViewModel_Shared_PrintPreviewTests
             setup.PrinterName = "Label B";
             setup.Landscape = false;
 
-            return true;
+            return Task.FromResult(true);
         };
 
-        preview.ShowPrintSetupCommand.Execute(null);
+        await preview.ShowPrintSetupCommand.ExecuteAsync(null);
 
         preview.SelectedPrinter.Should().Be("Label B");
         preview.Landscape.Should().BeFalse();

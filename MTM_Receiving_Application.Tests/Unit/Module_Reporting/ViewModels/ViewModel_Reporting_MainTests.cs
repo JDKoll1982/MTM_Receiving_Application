@@ -707,6 +707,74 @@ public sealed class ViewModel_Reporting_MainTests
         reporting.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public async Task PersistPreviewSettingsAsync_ShouldWriteOnce_WhenTheSameSnapshotIsQueuedTwice()
+    {
+        var saves = 0;
+        var reportingSettings = new Mock<IService_ReportingSettings>();
+        reportingSettings
+            .Setup(service =>
+                service.SavePreviewSettingsAsync(
+                    It.IsAny<Model_ReportingPreviewSettings>(),
+                    It.IsAny<int?>()
+                )
+            )
+            .Returns(
+                () =>
+                {
+                    saves++;
+                    return Task.FromResult(Model_Dao_Result_Factory.Success());
+                }
+            );
+        var viewModel = CreateViewModel(reportingSettings: reportingSettings.Object);
+
+        await InvokePersistPreviewSettingsAsync(viewModel);
+        await InvokePersistPreviewSettingsAsync(viewModel);
+
+        saves.Should().Be(1, "the second event carried the same settings snapshot");
+    }
+
+    [Fact]
+    public async Task PersistPreviewSettingsAsync_ShouldCoalesceOverlappingEvents_WhenASaveIsStillRunning()
+    {
+        var saves = 0;
+        var gate = new TaskCompletionSource<Model_Dao_Result>();
+        var reportingSettings = new Mock<IService_ReportingSettings>();
+        reportingSettings
+            .Setup(service =>
+                service.SavePreviewSettingsAsync(
+                    It.IsAny<Model_ReportingPreviewSettings>(),
+                    It.IsAny<int?>()
+                )
+            )
+            .Returns(
+                () =>
+                {
+                    saves++;
+                    return gate.Task;
+                }
+            );
+        var viewModel = CreateViewModel(reportingSettings: reportingSettings.Object);
+
+        var first = InvokePersistPreviewSettingsAsync(viewModel);
+        var second = InvokePersistPreviewSettingsAsync(viewModel);
+        gate.SetResult(Model_Dao_Result_Factory.Success());
+        await Task.WhenAll(first, second);
+
+        saves.Should().Be(1, "the overlapping event was folded into the running save");
+    }
+
+    private static Task InvokePersistPreviewSettingsAsync(ViewModel_Reporting_Main viewModel)
+    {
+        var method = typeof(ViewModel_Reporting_Main).GetMethod(
+            "PersistPreviewSettingsAsync",
+            System.Reflection.BindingFlags.Instance
+                | System.Reflection.BindingFlags.NonPublic
+        );
+        method.Should().NotBeNull();
+        return (Task)method!.Invoke(viewModel, null)!;
+    }
+
     private static ViewModel_Reporting_Main CreateViewModel(
         IService_Reporting? reportingService = null,
         IService_ReportingSettings? reportingSettings = null,

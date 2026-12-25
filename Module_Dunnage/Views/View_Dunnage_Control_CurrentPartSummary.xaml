@@ -3,6 +3,7 @@
     x:Class="MTM_Receiving_Application.Module_Dunnage.Views.View_Dunnage_Control_CurrentPartSummary"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters">
     <UserControl.Resources>
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
@@ -31,7 +32,7 @@
                 BorderThickness="1"
                 CornerRadius="8"
                 Tapped="OnImageTapped"
-                ToolTipService.ToolTip="Click to view the full image">
+                shared:TooltipBehavior.FallbackText="Click to view the full image">
                 <Grid>
                     <Image
                         HorizontalAlignment="Stretch"

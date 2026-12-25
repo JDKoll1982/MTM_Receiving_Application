@@ -18,7 +18,7 @@ public sealed class HelpButtonUsageTests
 {
     /// <summary>A help button's opening tag, matched across the lines its attributes take.</summary>
     private static readonly Regex s_buttonTag = new(
-        "<Button\\b(?:(?!>).)*?(?:OnHelpClick|ToolTipService\\.ToolTip=\"Help\"|x:Name=\"HelpButton\")(?:(?!>).)*?>",
+        "<Button\\b(?:(?!>).)*?(?:OnHelpClick|TooltipBehavior\\.FallbackText=\"Help\"|x:Name=\"HelpButton\")(?:(?!>).)*?>",
         RegexOptions.Compiled | RegexOptions.Singleline
     );
 

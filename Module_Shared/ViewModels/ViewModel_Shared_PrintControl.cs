@@ -697,13 +697,15 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     /// <param name="printAction">
     /// How the surface prints, so the control's own action runs the surface's print instead of being inert.
     /// </param>
+    /// <param name="primaryLabel">The wording on the button itself, when the surface's action needs a clearer name.</param>
     /// <returns>The control, ready to host.</returns>
     public static ViewModel_Shared_PrintControl ForSurface(
         string printTypeKey,
         string scopeName,
         IService_SharedPrintPreviewLauncher? launcher,
         IService_SharedPrintSettings? settings = null,
-        Func<Task<Model_PrintJobResult>>? printAction = null
+        Func<Task<Model_PrintJobResult>>? printAction = null,
+        string? primaryLabel = null
     ) =>
         new(
             printTypeKey,
@@ -716,7 +718,7 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
             surfaceItems: null,
             printAction: printAction,
             surfaceAction: null,
-            primaryLabel: null,
+            primaryLabel: primaryLabel,
             settings: settings
         );
 

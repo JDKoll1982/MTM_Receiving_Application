@@ -6,8 +6,10 @@ using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
 using MTM_Receiving_Application.Module_Core.Helpers.Master;
 using MTM_Receiving_Application.Module_Core.Models.Core;
+using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_Core.Models.Reprint;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MySql.Data.MySqlClient;
 
@@ -18,13 +20,42 @@ public class Dao_ReceivingLoad
     private readonly string _connectionString;
     private const string DefaultInitialLocation = "Nothing Entered";
 
+    // Full-row callers mark every column sp_Receiving_Load_Update can write, so their behavior
+    // stays what it was before the procedure accepted a changed-column set.
+    private const string AllUpdateColumns =
+        "PartID,PartType,PONumber,POLineNumber,LoadNumber,WeightQuantity,HeatLotNumber,"
+        + "InitialLocation,PackagesPerLoad,PackageTypeName,WeightPerPackage,IsNonPOItem,ReceivedDate";
+
+    private const string MissingIdentityMessage =
+        "A row in the edit grid has no saved record number, queue number or load identifier.";
+
+    private static readonly HashSet<string> s_updateColumnMarks = new(
+        StringComparer.OrdinalIgnoreCase
+    )
+    {
+        "PartID",
+        "PartType",
+        "PONumber",
+        "POLineNumber",
+        "LoadNumber",
+        "WeightQuantity",
+        "HeatLotNumber",
+        "Heat",
+        "InitialLocation",
+        "PackagesPerLoad",
+        "PackageTypeName",
+        "WeightPerPackage",
+        "IsNonPOItem",
+        "ReceivedDate",
+    };
+
     public Dao_ReceivingLoad(string connectionString)
     {
         _connectionString =
             connectionString ?? throw new ArgumentNullException(nameof(connectionString));
     }
 
-    private string? CleanPONumber(string? poNumber)
+    private static string? CleanPONumber(string? poNumber)
     {
         if (string.IsNullOrEmpty(poNumber))
         {
@@ -152,6 +183,8 @@ public class Dao_ReceivingLoad
                     { "part_skid_sequence", skidSequence },
                     { "part_skid_total", skidTotal },
                     { "created_at", savedAt },
+                    { "heat_shape_code", DBNull.Value },
+                    { "heat_color_code", DBNull.Value },
                 };
 
                 var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
@@ -208,30 +241,7 @@ public class Dao_ReceivingLoad
                     );
                 }
 
-                object loadGuid = load.LoadID == Guid.Empty ? DBNull.Value : load.LoadID.ToString();
-                object historyRecordId = load.HistoryRecordID.HasValue
-                    ? load.HistoryRecordID.Value
-                    : DBNull.Value;
-                var cleanedPoNumber = CleanPONumber(load.PoNumber);
-                object poNumber = cleanedPoNumber is null ? DBNull.Value : cleanedPoNumber;
-                var parameters = new Dictionary<string, object>
-                {
-                    { "LoadID", loadGuid },
-                    { "HistoryRecordID", historyRecordId },
-                    { "PartID", load.PartID },
-                    { "PartType", load.PartType },
-                    { "PONumber", poNumber },
-                    { "POLineNumber", load.PoLineNumber },
-                    { "LoadNumber", load.LoadNumber },
-                    { "WeightQuantity", load.WeightQuantity },
-                    { "HeatLotNumber", load.HeatLotNumber },
-                    { "InitialLocation", NormalizeLocation(load.InitialLocation) },
-                    { "PackagesPerLoad", load.PackagesPerLoad },
-                    { "PackageTypeName", load.PackageTypeName },
-                    { "WeightPerPackage", load.WeightPerPackage },
-                    { "IsNonPOItem", load.IsNonPOItem },
-                    { "ReceivedDate", load.ReceivedDate },
-                };
+                var parameters = CreateHistoryUpdateParameters(load, AllUpdateColumns);
 
                 var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
                     connection,
@@ -295,10 +305,8 @@ WHERE (@historyRecordId IS NOT NULL AND id = @historyRecordId)
    )
 LIMIT 1;";
 
-        object historyRecordId = load.HistoryRecordID.HasValue
-            ? load.HistoryRecordID.Value
-            : DBNull.Value;
-        object loadId = load.LoadID == Guid.Empty ? DBNull.Value : load.LoadID.ToString();
+        object historyRecordId = CreateHistoryRecordIdParameter(load);
+        object loadId = CreateLoadIdParameter(load);
 
         await using var command = new MySqlCommand(sql, connection, transaction);
         command.Parameters.AddWithValue("@historyRecordId", historyRecordId);
@@ -332,14 +340,10 @@ LIMIT 1;";
                     );
                 }
 
-                object loadGuid = load.LoadID == Guid.Empty ? DBNull.Value : load.LoadID.ToString();
-                object historyRecordId = load.HistoryRecordID.HasValue
-                    ? load.HistoryRecordID.Value
-                    : DBNull.Value;
                 var parameters = new Dictionary<string, object>
                 {
-                    { "LoadID", loadGuid },
-                    { "HistoryRecordID", historyRecordId },
+                    { "LoadID", CreateLoadIdParameter(load) },
+                    { "HistoryRecordID", CreateHistoryRecordIdParameter(load) },
                 };
 
                 var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
@@ -388,6 +392,377 @@ LIMIT 1;";
                 ex
             );
         }
+    }
+
+    /// <summary>
+    /// Applies one Edit Mode save on a single connection and transaction: every staged deletion
+    /// and every changed row commits together, or nothing is committed.
+    /// </summary>
+    /// <param name="dataSource">The edit source the rows were loaded from.</param>
+    /// <param name="changedRows">The rows whose fields differ from what was loaded.</param>
+    /// <param name="changedFieldsByKey">
+    /// The differing field names for each changed row, keyed by its persisted identity.
+    /// </param>
+    /// <param name="deletedRows">The rows staged for deletion.</param>
+    /// <returns>
+    /// The confirmed update and deletion counts, both zero when any call fails and the batch rolls back.
+    /// </returns>
+    public async Task<Model_Dao_Result<Model_ReceivingEditBatchResult>> ApplyEditBatchAsync(
+        Enum_DataSourceType dataSource,
+        IReadOnlyList<Model_ReceivingLoad> changedRows,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> changedFieldsByKey,
+        IReadOnlyList<Model_ReceivingLoad> deletedRows
+    )
+    {
+        ArgumentNullException.ThrowIfNull(changedRows);
+        ArgumentNullException.ThrowIfNull(changedFieldsByKey);
+        ArgumentNullException.ThrowIfNull(deletedRows);
+
+        if (dataSource == Enum_DataSourceType.Memory)
+        {
+            return CreateEditBatchFailure(
+                "The in-memory edit source has no stored rows to save."
+            );
+        }
+
+        if (changedRows.Count == 0 && deletedRows.Count == 0)
+        {
+            return Model_Dao_Result_Factory.Success(Model_ReceivingEditBatchResult.None);
+        }
+
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        await using var transaction = await connection.BeginTransactionAsync();
+        try
+        {
+            var confirmedDeleteCount = 0;
+            var confirmedUpdateCount = 0;
+            var deletedKeys = new HashSet<string>(StringComparer.Ordinal);
+
+            foreach (var load in deletedRows)
+            {
+                await DeleteEditRowAsync(connection, transaction, dataSource, load);
+                deletedKeys.Add(Helper_Receiving_EditDiff.GetPersistedKey(load));
+                confirmedDeleteCount++;
+            }
+
+            foreach (var load in changedRows)
+            {
+                var key =
+                    load is null
+                        ? throw new InvalidOperationException(MissingIdentityMessage)
+                        : Helper_Receiving_EditDiff.GetPersistedKey(load);
+
+                // A row edited before it was staged for deletion is already gone; its edit is moot.
+                if (deletedKeys.Contains(key))
+                {
+                    continue;
+                }
+
+                var changedColumns = ResolveChangedColumns(key, changedFieldsByKey);
+                if (changedColumns.Length == 0)
+                {
+                    // A row with no changed column left to write is accounted for without a write.
+                    continue;
+                }
+
+                await UpdateEditRowAsync(connection, transaction, dataSource, load, changedColumns);
+                confirmedUpdateCount++;
+            }
+
+            await transaction.CommitAsync();
+            return Model_Dao_Result_Factory.Success(
+                new Model_ReceivingEditBatchResult
+                {
+                    ConfirmedUpdateCount = confirmedUpdateCount,
+                    ConfirmedDeleteCount = confirmedDeleteCount,
+                }
+            );
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            return CreateEditBatchFailure($"Failed to save the edit batch: {ex.Message}", ex);
+        }
+    }
+
+    private static async Task DeleteEditRowAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction,
+        Enum_DataSourceType dataSource,
+        Model_ReceivingLoad load
+    )
+    {
+        ArgumentNullException.ThrowIfNull(load);
+
+        if (Helper_Receiving_EditDiff.TryGetPersistedKey(load) is null)
+        {
+            throw new InvalidOperationException(MissingIdentityMessage);
+        }
+
+        var isLabelQueue = dataSource == Enum_DataSourceType.CurrentLabels;
+
+        var rowExists = isLabelQueue
+            ? await LabelDataRowExistsAsync(connection, transaction, load)
+            : await ReceivingHistoryRowExistsAsync(connection, transaction, load);
+
+        if (!rowExists)
+        {
+            throw new InvalidOperationException(
+                $"No stored row matched the staged deletion for load '{load.LoadNumber}'."
+            );
+        }
+
+        var parameters = isLabelQueue
+            ? CreateLabelDataDeleteParameters(load)
+            : CreateHistoryDeleteParameters(load);
+        var procedureName = isLabelQueue
+            ? "sp_Receiving_LabelData_Delete"
+            : "sp_Receiving_Load_Delete";
+
+        var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
+            connection,
+            transaction,
+            procedureName,
+            parameters
+        );
+
+        if (!result.Success)
+        {
+            throw new InvalidOperationException(result.ErrorMessage, result.Exception);
+        }
+
+        // Both delete procedures restore FOREIGN_KEY_CHECKS as their final statement, so MySQL
+        // reports that trailing SET's row count instead of the DELETE's; the row's absence is the
+        // confirmation the call reports.
+        var rowStillExists = isLabelQueue
+            ? await LabelDataRowExistsAsync(connection, transaction, load)
+            : await ReceivingHistoryRowExistsAsync(connection, transaction, load);
+
+        if (rowStillExists)
+        {
+            throw new InvalidOperationException(
+                $"The staged deletion did not remove the row for load '{load.LoadNumber}'."
+            );
+        }
+    }
+
+    private static async Task UpdateEditRowAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction,
+        Enum_DataSourceType dataSource,
+        Model_ReceivingLoad load,
+        string changedColumns
+    )
+    {
+        ArgumentNullException.ThrowIfNull(load);
+
+        if (Helper_Receiving_EditDiff.TryGetPersistedKey(load) is null)
+        {
+            throw new InvalidOperationException(MissingIdentityMessage);
+        }
+
+        var isLabelQueue = dataSource == Enum_DataSourceType.CurrentLabels;
+
+        if (isLabelQueue && load.LoadID == Guid.Empty)
+        {
+            // sp_Receiving_Load_Update aligns the active label queue row by its load identifier only.
+            throw new InvalidOperationException(
+                $"Cannot update the label queue row for load '{load.LoadNumber}' without a load identifier."
+            );
+        }
+
+        var rowExists = isLabelQueue
+            ? await LabelDataRowExistsByLoadIdAsync(connection, transaction, load)
+            : await ReceivingHistoryRowExistsAsync(connection, transaction, load);
+
+        if (!rowExists)
+        {
+            throw new InvalidOperationException(
+                $"No stored row matched the update request for load '{load.LoadNumber}'."
+            );
+        }
+
+        var result = await Helper_Database_StoredProcedure.ExecuteInTransactionAsync(
+            connection,
+            transaction,
+            "sp_Receiving_Load_Update",
+            CreateHistoryUpdateParameters(load, changedColumns)
+        );
+
+        if (!result.Success)
+        {
+            throw new InvalidOperationException(result.ErrorMessage, result.Exception);
+        }
+
+        // The update procedure also ends on a SET, so it never reports the UPDATE's row count; the
+        // matched row still being present is what confirms the call found its row.
+        var rowStillExists = isLabelQueue
+            ? await LabelDataRowExistsByLoadIdAsync(connection, transaction, load)
+            : await ReceivingHistoryRowExistsAsync(connection, transaction, load);
+
+        if (!rowStillExists)
+        {
+            throw new InvalidOperationException(
+                $"The update did not confirm the row for load '{load.LoadNumber}'."
+            );
+        }
+    }
+
+    private static async Task<bool> LabelDataRowExistsAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction,
+        Model_ReceivingLoad load
+    )
+    {
+        const string sql = @"
+SELECT 1
+FROM receiving_label_data
+WHERE (@labelDataRecordId IS NOT NULL AND id = @labelDataRecordId)
+   OR (
+        @labelDataRecordId IS NULL
+        AND @loadId IS NOT NULL
+        AND @loadId <> ''
+        AND load_id = @loadId
+   )
+LIMIT 1;";
+
+        await using var command = new MySqlCommand(sql, connection, transaction);
+        command.Parameters.AddWithValue(
+            "@labelDataRecordId",
+            CreateLabelDataRecordIdParameter(load)
+        );
+        command.Parameters.AddWithValue("@loadId", CreateLoadIdParameter(load));
+
+        var scalar = await command.ExecuteScalarAsync();
+        return scalar != null && scalar != DBNull.Value;
+    }
+
+    private static async Task<bool> LabelDataRowExistsByLoadIdAsync(
+        MySqlConnection connection,
+        MySqlTransaction transaction,
+        Model_ReceivingLoad load
+    )
+    {
+        const string sql = @"
+SELECT 1
+FROM receiving_label_data
+WHERE @loadId IS NOT NULL
+  AND @loadId <> ''
+  AND load_id = @loadId
+LIMIT 1;";
+
+        await using var command = new MySqlCommand(sql, connection, transaction);
+        command.Parameters.AddWithValue("@loadId", CreateLoadIdParameter(load));
+
+        var scalar = await command.ExecuteScalarAsync();
+        return scalar != null && scalar != DBNull.Value;
+    }
+
+    private static string ResolveChangedColumns(
+        string key,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> changedFieldsByKey
+    )
+    {
+        if (!changedFieldsByKey.TryGetValue(key, out var changedFields) || changedFields is null)
+        {
+            throw new InvalidOperationException(
+                $"No changed fields were recorded for the edit tracked under '{key}'."
+            );
+        }
+
+        return string.Join(
+            ",",
+            changedFields
+                .Where(field => !string.IsNullOrWhiteSpace(field))
+                .Select(field => field.Trim())
+                .Where(s_updateColumnMarks.Contains)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+        );
+    }
+
+    private static object CreateLoadIdParameter(Model_ReceivingLoad load)
+    {
+        return load.LoadID == Guid.Empty ? DBNull.Value : load.LoadID.ToString();
+    }
+
+    private static object CreateHistoryRecordIdParameter(Model_ReceivingLoad load)
+    {
+        return load.HistoryRecordID is int historyRecordId && historyRecordId > 0
+            ? historyRecordId
+            : DBNull.Value;
+    }
+
+    private static object CreateLabelDataRecordIdParameter(Model_ReceivingLoad load)
+    {
+        return load.LabelDataRecordID is int labelDataRecordId && labelDataRecordId > 0
+            ? labelDataRecordId
+            : DBNull.Value;
+    }
+
+    private static Dictionary<string, object> CreateHistoryUpdateParameters(
+        Model_ReceivingLoad load,
+        string changedColumns
+    )
+    {
+        var cleanedPoNumber = CleanPONumber(load.PoNumber);
+        object poNumber = cleanedPoNumber is null ? DBNull.Value : cleanedPoNumber;
+
+        return new Dictionary<string, object>
+        {
+            { "LoadID", CreateLoadIdParameter(load) },
+            { "HistoryRecordID", CreateHistoryRecordIdParameter(load) },
+            { "PartID", load.PartID },
+            { "PartType", load.PartType },
+            { "PONumber", poNumber },
+            { "POLineNumber", load.PoLineNumber },
+            { "LoadNumber", load.LoadNumber },
+            { "WeightQuantity", load.WeightQuantity },
+            { "HeatLotNumber", load.HeatLotNumber },
+            { "InitialLocation", NormalizeLocation(load.InitialLocation) },
+            { "PackagesPerLoad", load.PackagesPerLoad },
+            { "PackageTypeName", load.PackageTypeName },
+            { "WeightPerPackage", load.WeightPerPackage },
+            { "IsNonPOItem", load.IsNonPOItem },
+            { "ReceivedDate", load.ReceivedDate },
+            { "ChangedColumns", changedColumns },
+        };
+    }
+
+    private static Dictionary<string, object> CreateHistoryDeleteParameters(
+        Model_ReceivingLoad load
+    )
+    {
+        return new Dictionary<string, object>
+        {
+            { "LoadID", CreateLoadIdParameter(load) },
+            { "HistoryRecordID", CreateHistoryRecordIdParameter(load) },
+        };
+    }
+
+    private static Dictionary<string, object> CreateLabelDataDeleteParameters(
+        Model_ReceivingLoad load
+    )
+    {
+        return new Dictionary<string, object>
+        {
+            { "label_data_record_id", CreateLabelDataRecordIdParameter(load) },
+            { "load_id", CreateLoadIdParameter(load) },
+        };
+    }
+
+    private static Model_Dao_Result<Model_ReceivingEditBatchResult> CreateEditBatchFailure(
+        string message,
+        Exception? exception = null
+    )
+    {
+        var failure = Model_Dao_Result_Factory.Failure<Model_ReceivingEditBatchResult>(
+            message,
+            exception
+        );
+        failure.Data = Model_ReceivingEditBatchResult.None;
+        return failure;
     }
 
     public async Task<Model_Dao_Result<List<Model_ReceivingLoad>>> GetHistoryAsync(
@@ -735,7 +1110,7 @@ LIMIT 1;";
                 : ReadString(row, "unit_of_measure"),
             RemainingQuantity = ReadInt(row, "remaining_quantity"),
             LoadNumber = ReadInt(row, "load_number", "label_number"),
-            WeightQuantity = ReadDecimal(row, "weight_quantity", "quantity"),
+            WeightQuantity = ReadDecimal(row, "weight_quantity"),
             HeatLotNumber = ReadString(row, "heat"),
             HeatShapeCode = ReadString(row, "heat_shape_code"),
             HeatColorCode = ReadString(row, "heat_color_code"),
@@ -744,7 +1119,7 @@ LIMIT 1;";
             PackageTypeName = ReadString(row, "package_type_name"),
             WeightPerPackage = ReadDecimal(row, "weight_per_package"),
             IsNonPOItem = ReadBool(row, "is_non_po_item"),
-            ReceivedDate = ReadDateTime(row, "received_date", "created_at", "transaction_date"),
+            ReceivedDate = ReadDateTime(row, "received_date"),
             CreatedAt = ReadNullableDateTime(row, "created_at"),
             UserId = ReadNullableString(row, "user_id"),
             EmployeeNumber = ReadInt(row, "employee_number"),

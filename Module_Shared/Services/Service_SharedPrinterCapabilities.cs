@@ -21,6 +21,7 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
     private const string PrinterSettingName = "printer";
     private const string PaperSettingName = "paper";
     private const string TraySettingName = "tray";
+    private const string PaperTypeSettingName = "paper type";
     private const string OrientationSettingName = "orientation";
     private const string DriverSettingsSettingName = "driver settings";
 
@@ -149,6 +150,7 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
             // The printable area is the one fact a page-fit check needs, so it is read here while the
             // printer is open rather than by every caller.
             var area = ReadPrintableArea(name);
+            var paperTypes = Helper_PrinterPaperTypes.Read(name);
 
             return new Model_PrinterCapabilities(
                 name,
@@ -157,7 +159,8 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
                 sources,
                 settings.SupportsColor,
                 area.Width,
-                area.Height
+                area.Height,
+                paperTypes
             );
         }
         catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)
@@ -234,6 +237,22 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
                 )
                 {
                     failing.Add(TraySettingName);
+                }
+
+                if (
+                    definition.UsesTray
+                    && (capabilities.PaperTypes ?? []).Count > 0
+                    && (
+                        !string.IsNullOrWhiteSpace(setup.PaperTypeName)
+                        || setup.PaperTypeRawKind > 0
+                    )
+                    && Helper_PrinterMediaMatch.FindPaperType(
+                        capabilities.PaperTypes ?? [],
+                        setup
+                    ) is null
+                )
+                {
+                    failing.Add(PaperTypeSettingName);
                 }
 
                 if (setup.Landscape && probe.LandscapeAngle == 0)
@@ -351,6 +370,27 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
             // Colour is a job setting rather than a driver one, so it is set last and always
             // (FR-008: the job is greyscale, not only the picture of it).
             pageSettings.Color = !setup.Grayscale;
+
+            if (
+                !string.IsNullOrWhiteSpace(setup.PaperTypeName) || setup.PaperTypeRawKind > 0
+            )
+            {
+                var paperType = Helper_PrinterMediaMatch.FindPaperType(
+                    GetCapabilities(setup.PrinterName).PaperTypes ?? [],
+                    setup
+                );
+                var rawKind = paperType?.RawKind ?? setup.PaperTypeRawKind;
+
+                if (rawKind > 0)
+                {
+                    Helper_PrinterDevMode.TrySetMediaType(settings, rawKind);
+                }
+            }
+
+            // The spooler merges the settings through the driver, and only what is in the block before
+            // that merge reaches the driver's private part. Without this the chosen tray is patched
+            // afterwards and the driver keeps feeding from the tray the earlier block named.
+            Helper_PrinterDevMode.TryWritePageSettings(settings, pageSettings);
 
             return true;
         }

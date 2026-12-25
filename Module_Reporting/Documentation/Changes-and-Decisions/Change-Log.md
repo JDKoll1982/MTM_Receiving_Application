@@ -2,20 +2,66 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-10
+- Last Updated: 2026-12-23
 - Quick TOC:
   - Line 18: # Change Log
-  - Line 20-31: ## 2026-12-10 - The report previews and prints through the one stack
-  - Line 32-39: ## 2026-12-04 - Quick date presets keep the flyout open
-  - Line 40-46: ## 2026-12-04 - Options dialog rebuilt as flush cards
-  - Line 30-36: ## 2026-12-03 - PDF redesign: KPI cards, clearer tables, intact image cards
-  - Line 38-42: ## 2026-12-03 - Dunnage image cards in the saved PDF
-  - Line 44-48: ## 2026-12-03 - PDF now carries the full row-by-row breakdown
-  - Line 50-54: ## 2026-12-01 - Removed the superseded preview dialog
+  - Line 20-27: ## 2026-12-23 - Print saves the PDF and prints that PDF
+  - Line 28-33: ## 2026-12-23 - Options dialog fits its content and PDF rows sort by part name
+  - Line 34-45: ## 2026-12-10 - The report previews and prints through the one stack
+  - Line 46-53: ## 2026-12-04 - Quick date presets keep the flyout open
+  - Line 54-60: ## 2026-12-04 - Options dialog rebuilt as flush cards
+  - Line 62-67: ## 2026-12-03 - PDF redesign: KPI cards, clearer tables, intact image cards
+  - Line 68-72: ## 2026-12-03 - Dunnage image cards in the saved PDF
+  - Line 73-77: ## 2026-12-03 - PDF now carries the full row-by-row breakdown
+  - Line 78-82: ## 2026-12-01 - Removed the superseded preview dialog
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-23 - Report preview drops the duplicate area banner
+
+- Removed the page-level `Showing N area(s)` `InfoBar` from `View_Reporting_PreviewPage.xaml`; the
+  shell header frame already shows that status message. The toolbar and module tabs move up into
+  the banner's row, and the banner-only view-model properties are gone.
+- Files: `Module_Reporting/Views/View_Reporting_PreviewPage.xaml`,
+  `Module_Reporting/ViewModels/ViewModel_Reporting_Main.cs`.
+
+## 2026-12-23 - Reporting preview preferences saved once per change
+
+- Overlapping preview-settings persists now coalesce into one write and an identical snapshot is
+  skipped, so one Options change writes `Reporting.Preview.RowDisplayMode` and
+  `Reporting.Preview.ModulePreferencesJson` once and produces one `settings_activity` audit row per
+  key instead of two.
+- Module card property listeners attach after the initial columns and saved preferences are
+  applied, so building the preview does not persist untouched defaults.
+- Files: `Module_Reporting/ViewModels/ViewModel_Reporting_Main.cs`.
+
+## 2026-12-23 - Print saves the PDF and prints that PDF
+
+- The report's print button is now `Save PDF and Print`: it writes the same QuestPDF report that
+  `Save as PDF` writes into the configured Report PDF Output folder, then hands that saved PDF to
+  the machine's default PDF handler with the `print` verb.
+- The print handoff copies the saved PDF into the local `mtm-print-documents` temp folder first,
+  because Windows cannot start a UNC path with the shell `print` verb; it then runs the registered
+  PDF reader directly with `/p` (no `/h`) so the operator gets the interactive print dialog, since
+  a browser PDF association (Chrome PDF) registers no `print` verb and `/p /h` suppresses the dialog.
+- The separate report print document (`Helper_ReportingPrintDocument`) and its preview path are
+  removed, so the printed report and the saved PDF cannot differ in columns, grouping or row order.
+- Files: `Module_Reporting/ViewModels/ViewModel_Reporting_Main.cs`,
+  `Module_Reporting/Services/Service_ReportingOutput.cs`,
+  `Module_Reporting/Contracts/IService_ReportingOutput.cs`,
+  `Module_Shared/ViewModels/ViewModel_Shared_PrintControl.cs`.
+
+## 2026-12-23 - Options dialog fits its content and PDF rows sort by part name
+
+- The Options overlay is a responsive card again: it fills the page up to `960` wide with a `24`
+  margin instead of a fixed `680`, so the area switcher, row-order segments, `Select All / None`
+  button and column pills no longer clip on the right.
+- The saved report PDF keeps every transaction row and always orders them by part name (A–Z,
+  case-insensitive), regardless of the preview's grouping or sort choices.
+- Files: `Module_Reporting/Views/View_Reporting_PreviewPage.xaml`,
+  `Module_Reporting/Models/Model_ReportingPreviewModuleCard.cs`.
 
 ## 2026-12-10 - The report previews and prints through the one stack
 

@@ -1,11 +1,11 @@
-# MTM Receiving Application - What's new in version 7.0.0
+# MTM Receiving Application - What's new in version 7.0.1
 
 Changes since version 6.0.0
-**Draft for review | December 22, 2026**
+**Draft for review | December 23, 2026**
 
-A guide to the new printing tools, changes to daily receiving and other improvements. Review the two removed features before using the updated application.
+A guide to the new printing tools, changes to daily receiving, Dunnage and reporting, and other improvements. Review the two removed features before using the updated application.
 
-**11 new | 15 updated | 2 removed**
+**12 new | 16 updated | 2 removed**
 
 ## Important workflow changes
 
@@ -14,7 +14,7 @@ A guide to the new printing tools, changes to daily receiving and other improvem
 
 Changes are based on source and test evidence. Visuals are cropped, annotated captures from the running 6.0.0 and 7.0.0 applications. Publication approval is pending.
 
-## New features (11)
+## New features (12)
 
 ### Print labels directly in the application
 
@@ -61,7 +61,7 @@ Print Labels with its five expandable groups and Reporting open in version 7.0.0
 Shared | Receiving operators, Dunnage operators, Volvo operators | NEW-004
 
 - **Before:** Master-label printing did not use one common action across workflows.
-- **Now:** Print Master Label is available beside Clear Label Data in Receiving, Non-Inventoried Labels and Volvo. Filter by part and date range; suggestions include parts from current and archived labels. The layout centers the label fields and includes a package summary.
+- **Now:** Print Master Label is available beside Clear Label Data in Receiving, Non-Inventoried Labels and Volvo. Filter by part and date range; suggestions include parts from current and archived labels. The layout centers the label fields and includes a package summary. Opening it again starts a fresh dialog, so part and date choices are ready for the next label.
 - **Benefit:** Find and print a master label using the part and date information you already have.
 - **Find it:** Receiving, Non-Inventoried Labels or Volvo action bar > Print Master Label.
 - **What to do:** Select the relevant part and date range.
@@ -81,17 +81,17 @@ Dunnage / Settings | Dunnage operators, Supervisors | NEW-010
 Receiving / Reprint | Receiving leads, Supervisors | NEW-005
 
 - **Before:** Edit Mode changed selected rows individually and had no running total for a selection; Reprint offered fewer history filters.
-- **Now:** Select several loads in Receiving Edit Mode to see the combined weight and check it against the expected total. Edit rows individually in the grid and save the batch once. Saving publishes a printable batch report. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.
-- **Benefit:** Check batch totals before saving and use the printed record to trace saved batches.
+- **Now:** Select several loads in Receiving Edit Mode to see the combined weight and the actions available for the selection. Edit rows directly in the grid: Save & Finish writes only the rows and cells you changed, in one save that either stores the whole batch or changes nothing, and reports how many updates and deletions were stored. Blank heat or lot entries show a fallback label while staying blank in storage. Switching the edit source asks before discarding pending edits. Saving publishes a printable batch report. Reprint can find saved batches by how recently they were saved, filter rows, display their owner and show each load's location.
+- **Benefit:** Check selection totals before saving and use the printed record to trace saved batches.
 - **Find it:** Receiving > Edit Mode; Reprint.
-- **What to do:** Review the selected loads and reconciliation total before saving.
+- **What to do:** Review the selected loads and edited cells before saving.
 
 ### Estimate remaining purchase order loads and fill blank rows
 
 Receiving | Receiving operators, Supervisors | NEW-006
 
 - **Before:** Operators calculated the loads remaining on a purchase order manually.
-- **Now:** Guided Part Selection and By Receiver show historical averages and estimated remaining loads. The Success screen includes the loads just received and updates the PO remainder. Weight / Quantity, Heat / Lot and Package Type can fill blank rows when other rows are already entered.
+- **Now:** Guided Part Selection and By Receiver show historical averages and estimated remaining loads. The Success screen includes the loads just received and updates the PO remainder. Weight / Quantity, Heat / Lot and Package Type can fill blank rows when other rows are already entered. If a recommendation or part lookup finishes after you move to another step or change what you entered, it is ignored instead of overwriting your work. The Non-PO default applies only to a field you have not touched and waits until its part is known.
 - **Benefit:** See an estimate of incoming loads and reduce repeated data entry.
 - **Find it:** Receiving > Guided Part Selection, By Receiver, load-detail pages and Success.
 - **What to do:** Choose No at the auto-fill prompt to enter the remaining rows yourself.
@@ -122,6 +122,17 @@ Shared / Settings | All operators | NEW-011
 - **Find it:** Settings > Search; title-bar search and list filters.
 - **What to do:** Set the separator in Search settings if you want to use multiple terms.
 
+### Finish Dunnage entries on a completion page
+
+Dunnage | Dunnage operators, Supervisors | NEW-012
+
+- **Before:** Saving finished on the Review page, which also hosted the print card. Printing after a save could include older rows waiting in the queue.
+- **Now:** Saving Non-Inventoried Labels opens a completion page showing whether the save succeeded, the loads saved, the save details and a Start New Entry action. Parts on the no-label list hide the print card, show that no printed label is required, and are written straight to history. Print Dunnage Label(s), Print Mini Dunnage Label(s), Print Master Dunnage Label(s) and Open in LabelView stay on the completion page and print only the loads from the save that just finished.
+- **Benefit:** Confirm what was saved and print labels for that entry only.
+- **Find it:** Non-Inventoried Labels > Save > completion page.
+- **What to do:** Review the completion details, then print the labels or select Start New Entry.
+- **Note:** Older queued labels remain available from Print Saved Labels.
+
 ### See the running version in the title bar
 
 Shell / Startup | All operators, Supervisors | NEW-008
@@ -131,23 +142,24 @@ Shell / Startup | All operators, Supervisors | NEW-008
 - **Benefit:** Identify the running version when reporting a problem.
 - **Find it:** Application title bar, beside the Infor Visual source indicator.
 - **What to do:** If the version is red, report both versions to your approved support contact.
-- **Note:** A mismatch still requires review; opening the application does not confirm that every workflow is compatible. Confirm that this indicator is included in the approved release before rollout.
+- **Note:** A mismatch still requires review; opening the application does not confirm that every workflow is compatible.
 
 ![Comparison of the 6.0.0 title bar with no version pill and the 7.0.0 title bar with a red v7.0.0 badge beside the source indicator.](images/illustration-titlebar-status.png)
 
 Version 6.0.0 versus 7.0.0 title bar, showing the running version pill in red on a mismatch. Actual application capture, cropped and annotated.
 
-### Save reports as PDF files
+### Save and print reports as PDF files
 
 Reporting | Supervisors, Office staff | NEW-009
 
-- **Before:** Report preview did not provide a PDF export with a folder choice.
-- **Now:** Export the report to PDF in a configured folder and open the saved file location. Reports use a portrait layout with summary cards, detailed rows and Dunnage image cards.
-- **Benefit:** Share or archive the report without creating it again in another application.
+- **Before:** Report preview did not provide a PDF export with a folder choice, and report printing used a separate custom print layout.
+- **Now:** Export the report to PDF in a configured folder, or select Save PDF and Print to save the report and open your PDF reader's print dialog. Saved and printed report PDFs order every row by part name in A to Z order, keeping rows for the same part together. Reports use a portrait layout with summary cards, detail rows and Dunnage image cards.
+- **Benefit:** Share or archive the report and print the same PDF, without creating it again in another application.
 - **Find it:** Reporting > report preview.
-- **What to do:** Choose the destination folder and save the report.
+- **What to do:** Choose Save as PDF to save only, or Save PDF and Print to save and open the print dialog.
+- **Note:** The saved and printed PDF always uses part-name order; the report screen keeps its own grouping and sort choices.
 
-## Updated workflows (15)
+## Updated workflows (16)
 
 ### Review print previews before sending a job
 
@@ -192,10 +204,10 @@ Clear Label Data confirmation listing queued rows, quantities, owners and entry 
 
 Shared / Settings | All operators | UPD-011
 
-- **Before:** Date filters, help buttons, tooltips and settings used different layouts.
-- **Now:** Date-range selectors and help buttons follow a consistent design, with printing help in preview. Tooltips and the page header use a shared style; Settings displays its cards in four columns. Printing settings save printer and tray choices by print type and explain missing printer setup. Receiving and Volvo include protected Label Files controls.
+- **Before:** Date filters, help buttons, tooltips, step cards and settings used different layouts.
+- **Now:** Date-range selectors and help buttons follow a consistent design, with printing help in preview. Tooltips and the page header use a shared style; Settings displays its cards in four columns. Printing settings save printer and tray choices by print type and explain missing printer setup. Receiving and Volvo include protected Label Files controls. Receiving and Non-Inventoried Labels step cards share metadata strips, pill badges and full-width tiles that Tab visits in order; page margins and footers match across workflows. The Edit Mode column chooser reflows at narrower widths, and status messages use the shared success, warning and critical styles.
 - **Benefit:** Find recurring controls and printing settings in predictable places.
-- **Find it:** Settings > Printing, Receiving and Volvo; title bar, headers, date filters and help buttons.
+- **Find it:** Settings > Printing, Receiving and Volvo; title bar, headers, date filters, step cards, footers and help buttons.
 
 ### Find and reprint saved labels with more detail
 
@@ -210,11 +222,11 @@ Reprint / Label Printing | Receiving operators, Supervisors | UPD-005
 
 Shell / Startup / Data | All operators | UPD-015
 
-- **Before:** An unavailable database could delay startup, closing could leave the application running and pages could continue refreshing or saving after being left.
-- **Now:** Startup tries the backup database connection and displays a clear message if neither host is reachable. Closing the window exits the application within its configured time limit; the taskbar icon stays consistent. Receiving, Dunnage and Scanner stop background page updates when you leave. Labels saved together retain one batch timestamp.
-- **Benefit:** Recognize a database connection problem and keep labels saved in the same batch together.
-- **Find it:** Application startup, closing and label-saving workflows.
-- **What to do:** If the database cannot be reached, follow your approved support process.
+- **Before:** An unavailable database could delay startup, closing could leave the application running, pages could continue refreshing or saving after being left, and a failed receipt save did not make clear what had been stored.
+- **Now:** Startup tries the backup database connection and displays a clear message if neither host is reachable. Closing the window exits the application within its configured time limit; the taskbar icon stays consistent. Receiving, Dunnage and Scanner stop background page updates when you leave, and labels saved together retain one batch timestamp. Saving a receipt counts a row as saved only after it is stored in the label list; a duplicate receipt row is flagged instead of being saved twice. A failed or cancelled save keeps your entries on screen for retry, and leaving Receiving asks before discarding pending work.
+- **Benefit:** Recognize connection problems, keep labels saved in the same batch together and know when entries still need saving.
+- **Find it:** Application startup, closing, label-saving and Receiving save workflows.
+- **What to do:** If the database cannot be reached or a save reports a problem, follow the message and your approved support process.
 
 ### See key receiving details together in Load Entry
 
@@ -235,7 +247,7 @@ Load Entry in version 7.0.0 with callouts for metadata, Qty Remaining, aligned i
 Receiving | Receiving operators | UPD-001
 
 - **Before:** By Receiver searched fewer columns, and Start New Entry did not always retain the receipt mode.
-- **Now:** Search across the visible columns, including PO, vendor, location, quantity and received date. The redesigned table and centered search field are easier to scan. Start New Entry retains the receipt mode. Labels from one save share a timestamp to keep them grouped.
+- **Now:** Search across the visible columns, including PO, vendor, location, quantity and received date. The redesigned table and centered search field are easier to scan. Start New Entry retains the receipt mode. Labels from one save share a timestamp to keep them grouped. A slow search that finishes after you move on is ignored, so a selection always applies to the result on screen.
 - **Benefit:** Find the receipt and continue entering loads without reselecting the mode.
 - **Find it:** Receiving > By Receiver.
 
@@ -267,7 +279,7 @@ Receiving / Heat-Lot | Receiving operators, Supervisors | UPD-013
 Dunnage | Dunnage operators | UPD-003
 
 - **Before:** Cards did not show embedded pictures or enlarged previews with captions. Type sorting did not account for active labels.
-- **Now:** Type, part and Search by Image cards show embedded pictures. Hold Shift and select a card to enlarge its picture with the part and category. Search by Image uses a four-by-two grid and a placeholder for missing photos. Type sorting includes active label rows; current inventory status determines label eligibility. Clear Label Data also displays entry time and age.
+- **Now:** Type, part and Search by Image cards show embedded pictures that fill their card. Hold Shift and select a card to enlarge its picture with the part and category caption inside the image card. Search by Image uses a four-by-two grid and a placeholder for missing photos. Type sorting includes active label rows; current inventory status determines label eligibility. Clear Label Data also displays entry time and age.
 - **Benefit:** Recognize parts visually and find relevant Dunnage types more easily.
 - **Find it:** Non-Inventoried Labels > type selection, part selection and Search by Image.
 - **What to do:** Hold Shift while selecting a pictured card to inspect the larger image.
@@ -275,6 +287,16 @@ Dunnage | Dunnage operators | UPD-003
 ![Cropped Non-Inventoried Labels Search by Image grid beside the enlarged part photo card showing its part and category caption.](images/illustration-dunnage-cards.png)
 
 Search by Image picture grid and the Shift+click enlarged card with its part and category caption. Actual application capture, cropped and annotated.
+
+### Keep typed Dunnage quantities and PO numbers
+
+Dunnage / Reporting | Dunnage operators, Supervisors | UPD-016
+
+- **Before:** Advancing between Dunnage quantity boxes with a keyboard shortcut could save an earlier value such as 1 instead of the quantity just typed. The Dunnage history report could also show a blank PO number.
+- **Now:** Whole-number quantities update as you type and are committed before Next or Previous runs. Returning to Quantity Entry shows the quantities you entered, and the Dunnage history report returns the saved PO number for each load.
+- **Benefit:** Dunnage labels, totals and reports match the quantities and PO numbers you entered.
+- **Find it:** Non-Inventoried Labels > Quantity Entry; Dunnage history report and reporting.
+- **What to do:** Enter quantities as usual and use Next or the keyboard shortcut to continue.
 
 ### Edit Volvo discrepancies and review clearer previews
 
@@ -304,9 +326,9 @@ Scanner location mode and the Parts at RECV stock-location picker with Select Al
 
 Reporting | Supervisors, Office staff | UPD-008
 
-- **Before:** Reports used an older preview dialog and layout.
-- **Now:** Portrait reports include summary cards, individual detail rows and Dunnage pictures. A common date-range selector stays open when a quick preset is selected, and the document title identifies the report rather than the preview.
-- **Benefit:** Compare totals with individual records in a print-friendly layout.
+- **Before:** Reports used an older preview dialog and layout, and the Options window clipped settings on narrower screens.
+- **Now:** Portrait reports include summary cards, individual detail rows and Dunnage pictures. A common date-range selector stays open when a quick preset is selected, and the document title identifies the report rather than the preview. The Options window expands with the window so its area switches, row order, column choices and Select All / None fit without clipping. The report page shows its area count once in the header, and reporting preferences save once per change.
+- **Benefit:** Compare totals with individual records in a print-friendly layout and reach every report option.
 - **Find it:** Reporting > preview and PDF.
 
 ![Cropped Print Labels Reporting group beside the End of Day Reports page with its date range selector and report areas.](images/illustration-reporting.png)

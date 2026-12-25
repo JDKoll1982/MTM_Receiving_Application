@@ -17,7 +17,7 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 public sealed class ViewModel_Receiving_ByReceiverFailureTests
 {
     [Fact]
-    public async Task FailedRead_ShouldLeaveTheListFailed_WithTheSourceMessage()
+    public async Task FailedRead_ShouldLeaveTheListFailed_WithASafeReferenceMessage()
     {
         var workflow = CreateWorkflowMock();
         var inforVisual = new Mock<IService_InforVisual>();
@@ -33,7 +33,11 @@ public sealed class ViewModel_Receiving_ByReceiverFailureTests
         await Task.Delay(25);
 
         viewModel.IsFailed.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Be("TEST-FAILURE");
+        viewModel
+            .ErrorMessage.Should()
+            .NotContain("TEST-FAILURE", "the provider's own text never reaches the screen");
+        viewModel.ErrorMessage.Should().Contain("Reference ");
+        viewModel.ErrorMessage.Should().Contain("Select Retry.");
         viewModel.IsEmpty.Should().BeFalse();
         viewModel.Rows.Should().BeEmpty();
     }
@@ -72,7 +76,10 @@ public sealed class ViewModel_Receiving_ByReceiverFailureTests
         await Task.Delay(25);
 
         viewModel.IsFailed.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Be("The recent receivers could not be loaded.");
+        viewModel
+            .ErrorMessage.Should()
+            .StartWith("The recent receivers could not be loaded.")
+            .And.Contain("Reference ");
 
         shouldFail = false;
         viewModel.RetryCommand.Execute(null);

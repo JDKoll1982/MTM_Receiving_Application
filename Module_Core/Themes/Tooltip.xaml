@@ -9,7 +9,8 @@
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Material.Icons.WinUI3">
 
     <Style x:Key="TooltipStandardChromeStyle" TargetType="ToolTip">
         <Setter Property="Padding" Value="0" />
@@ -67,6 +68,112 @@
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="TextWrapping" Value="WrapWholeWords" />
+    </Style>
+
+    <Style
+        x:Key="TooltipRichContainerStyle"
+        TargetType="Border"
+        BasedOn="{StaticResource TooltipStandardContainerStyle}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="280" />
+        <Setter Property="MaxWidth" Value="360" />
+    </Style>
+
+    <Style
+        x:Key="TooltipDeveloperRichContainerStyle"
+        TargetType="Border"
+        BasedOn="{StaticResource TooltipDeveloperContainerStyle}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinWidth" Value="280" />
+        <Setter Property="MaxWidth" Value="360" />
+    </Style>
+
+    <Style x:Key="TooltipRichPanelStyle" TargetType="StackPanel">
+        <Setter Property="Margin" Value="12" />
+        <Setter Property="Spacing" Value="{StaticResource SpacingSnug}" />
+    </Style>
+
+    <Style x:Key="TooltipRichHeaderStyle" TargetType="Grid">
+        <Setter Property="ColumnSpacing" Value="{StaticResource SpacingSnug}" />
+    </Style>
+
+    <Style x:Key="TooltipRichTitleStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource ToolTipForeground}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style
+        x:Key="TooltipRichBodyStyle"
+        TargetType="TextBlock"
+        BasedOn="{StaticResource TooltipStandardTextStyle}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+    </Style>
+
+    <Style x:Key="TooltipRichFooterStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaptionLarge}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="TooltipRichAccentStyle" TargetType="Border">
+        <Setter Property="Width" Value="4" />
+        <Setter Property="Margin" Value="4,4,0,4" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+    </Style>
+
+    <Style
+        x:Key="TooltipRichWarningAccentStyle"
+        TargetType="Border"
+        BasedOn="{StaticResource TooltipRichAccentStyle}">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCautionBrush}" />
+    </Style>
+
+    <Style
+        x:Key="TooltipRichCriticalAccentStyle"
+        TargetType="Border"
+        BasedOn="{StaticResource TooltipRichAccentStyle}">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    </Style>
+
+    <Style x:Key="TooltipRichIconTileStyle" TargetType="Border">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+
+    <Style
+        x:Key="TooltipRichIconStyle"
+        TargetType="local:MaterialIcon"
+        BasedOn="{StaticResource MaterialIconBaseStyle}">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+    </Style>
+
+    <Style
+        x:Key="TooltipRichWarningIconStyle"
+        TargetType="local:MaterialIcon"
+        BasedOn="{StaticResource TooltipRichIconStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+    </Style>
+
+    <Style
+        x:Key="TooltipRichCriticalIconStyle"
+        TargetType="local:MaterialIcon"
+        BasedOn="{StaticResource TooltipRichIconStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    </Style>
+
+    <Style x:Key="TooltipRichDividerStyle" TargetType="Border">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
     </Style>
 
 </ResourceDictionary>

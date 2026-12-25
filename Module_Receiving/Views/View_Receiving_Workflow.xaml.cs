@@ -320,7 +320,7 @@ public sealed partial class View_Receiving_Workflow : Page
 
     public async Task<bool> ConfirmLeaveModuleAsync(string destinationName)
     {
-        if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.Saving)
+        if (ViewModel.IsSaveInProgress)
         {
             var savingDialog = new ContentDialog
             {
@@ -336,7 +336,7 @@ public sealed partial class View_Receiving_Workflow : Page
             return false;
         }
 
-        if (!HasUnsavedData())
+        if (!ViewModel.HasPendingDraftWork)
         {
             await _workflowService.ResetWorkflowAsync();
             return true;
@@ -363,27 +363,6 @@ public sealed partial class View_Receiving_Workflow : Page
 
         await _workflowService.ResetWorkflowAsync();
         return true;
-    }
-
-    private bool HasUnsavedData()
-    {
-        if (_workflowService.CurrentStep == Enum_ReceivingWorkflowStep.POEntry)
-        {
-            return false;
-        }
-
-        if (_workflowService.CurrentSession == null)
-        {
-            return false;
-        }
-
-        if (_workflowService.CurrentSession.Loads?.Count > 0)
-        {
-            return true;
-        }
-
-        return !string.IsNullOrEmpty(_workflowService.CurrentSession.PoNumber)
-            || _workflowService.CurrentPart != null;
     }
 
     private async Task LoadShortcutsAsync()

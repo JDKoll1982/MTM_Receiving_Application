@@ -445,6 +445,8 @@ public class Service_SharedPrintSettings : IService_SharedPrintSettings
             Copies = definition.DefaultCopies,
             PaperSourceName = string.Empty,
             PaperSourceRawKind = 0,
+            PaperTypeName = string.Empty,
+            PaperTypeRawKind = 0,
             DevModeBase64 = string.Empty,
         };
 
@@ -457,6 +459,8 @@ public class Service_SharedPrintSettings : IService_SharedPrintSettings
         {
             setup.PaperSourceName = string.Empty;
             setup.PaperSourceRawKind = 0;
+            setup.PaperTypeName = string.Empty;
+            setup.PaperTypeRawKind = 0;
         }
 
         return setup;

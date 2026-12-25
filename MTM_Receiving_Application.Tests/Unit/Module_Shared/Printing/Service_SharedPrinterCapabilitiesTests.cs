@@ -1,7 +1,9 @@
 using System;
 using System.Drawing.Printing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using FluentAssertions;
+using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.Services;
 using MTM_Receiving_Application.Module_Shared.Settings;
@@ -156,6 +158,80 @@ public sealed class Service_SharedPrinterCapabilitiesTests
         // Either a printer name or null: what matters is that the machine is asked without an exception.
         (defaultPrinter is null || defaultPrinter.Length > 0).Should().BeTrue();
     }
+
+    [SkippableFact]
+    public void ApplyToJob_ShouldWriteTheChosenTrayIntoTheJobBlock_WhenTheSetupNamesATray()
+    {
+        var printerName = DefaultPrinterName();
+        Skip.If(printerName is null, "No installed printer is available.");
+
+        var probe = new PrinterSettings { PrinterName = printerName };
+        var currentTray = ReadJobTray(probe.GetHdevmode());
+        var chosen = probe
+            .PaperSources.Cast<PaperSource>()
+            .FirstOrDefault(source => (short)source.RawKind != currentTray);
+        Skip.If(chosen is null, "The default printer offers only one tray.");
+
+        var service = new Service_SharedPrinterCapabilities();
+        using var document = new PrintDocument();
+
+        var applied = service.ApplyToJob(
+            document,
+            new Model_PrintSetup
+            {
+                PrinterName = printerName,
+                PaperName = string.Empty,
+                PaperSourceName = chosen.SourceName,
+                PaperSourceRawKind = (short)chosen.RawKind,
+            }
+        );
+
+        applied.Should().BeTrue();
+        ReadJobTray(document.PrinterSettings.GetHdevmode(document.DefaultPageSettings))
+            .Should()
+            .Be((short)chosen.RawKind);
+    }
+
+    private static short? ReadJobTray(IntPtr handle)
+    {
+        if (handle == IntPtr.Zero)
+        {
+            return null;
+        }
+
+        var target = GlobalLock(handle);
+
+        try
+        {
+            if (target == IntPtr.Zero)
+            {
+                return null;
+            }
+
+            var block = new byte[220];
+            Marshal.Copy(target, block, 0, block.Length);
+            return Helper_PrinterDevMode.ReadPaperSource(block);
+        }
+        finally
+        {
+            if (target != IntPtr.Zero)
+            {
+                GlobalUnlock(handle);
+            }
+
+            GlobalFree(handle);
+        }
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GlobalFree(IntPtr handle);
+
+    [DllImport("kernel32.dll")]
+    private static extern IntPtr GlobalLock(IntPtr handle);
+
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GlobalUnlock(IntPtr handle);
 
     private static string? DefaultPrinterName()
     {

@@ -3,11 +3,12 @@
     x:Class="MTM_Receiving_Application.Module_Settings.Core.Views.View_Settings_Printing"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:vm="using:MTM_Receiving_Application.Module_Settings.Core.ViewModels">
 
     <!--
-        One row per print type: the printer it goes to, its page and orientation defaults, and a test
-        print that proves the device without spending a real job (FR-041, FR-042).
+        One row per print type: the printer it goes to, its tray and paper type, page and orientation
+        defaults, and a test print that proves the device without spending a real job (FR-041, FR-042).
     -->
     <Grid Padding="{StaticResource PaddingCard}" RowSpacing="{StaticResource SpacingSection}">
         <Grid.RowDefinitions>
@@ -41,6 +42,7 @@
                                 <ColumnDefinition Width="200" />
                                 <ColumnDefinition Width="240" />
                                 <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="170" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -71,23 +73,32 @@
                                 ItemsSource="{x:Bind TrayNames, Mode=OneWay}"
                                 PlaceholderText="Printer's own tray"
                                 SelectedItem="{x:Bind SelectedTray, Mode=TwoWay}"
-                                ToolTipService.ToolTip="{x:Bind TrayHint, Mode=OneWay}" />
+                                shared:TooltipBehavior.FallbackText="{x:Bind TrayHint, Mode=OneWay}" />
+
+                            <ComboBox
+                                Grid.Column="3"
+                                VerticalAlignment="Center"
+                                IsEnabled="{x:Bind IsPaperTypeEnabled, Mode=OneWay}"
+                                ItemsSource="{x:Bind PaperTypeNames, Mode=OneWay}"
+                                PlaceholderText="Printer's own paper type"
+                                SelectedItem="{x:Bind SelectedPaperType, Mode=TwoWay}"
+                                shared:TooltipBehavior.FallbackText="{x:Bind PaperTypeHint, Mode=OneWay}" />
 
                             <ToggleSwitch
-                                Grid.Column="3"
+                                Grid.Column="4"
                                 VerticalAlignment="Center"
                                 IsOn="{x:Bind Landscape, Mode=TwoWay}"
                                 OffContent="Portrait"
                                 OnContent="Landscape" />
 
                             <Button
-                                Grid.Column="5"
+                                Grid.Column="6"
                                 VerticalAlignment="Center"
                                 Command="{x:Bind TestPrintCommand}"
                                 Content="Test print"
                                 IsEnabled="{x:Bind IsConfigured, Mode=OneWay}" />
                             <Button
-                                Grid.Column="6"
+                                Grid.Column="7"
                                 VerticalAlignment="Center"
                                 Command="{x:Bind SaveCommand}"
                                 Content="Save"
@@ -118,7 +129,7 @@
                 AutomationProperties.Name="Help"
                 Click="OnHelpClick"
                 Style="{StaticResource HelpButtonStyle}"
-                ToolTipService.ToolTip="Help">
+                shared:TooltipBehavior.FallbackText="Help">
                 <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="{StaticResource HelpGlyph}" />
             </Button>
             <Button

@@ -18,12 +18,18 @@
             Grid.Row="1"
             HorizontalAlignment="Center"
             Spacing="12">
-            <Image
-                Height="120"
-                MaxWidth="360"
+            <Border
+                Padding="16"
                 HorizontalAlignment="Center"
-                Source="ms-appx:///Assets/MTMLogo.jpg"
-                Stretch="Uniform" />
+                Background="{ThemeResource SplashLogoPlateBrush}"
+                CornerRadius="16">
+                <Image
+                    Height="120"
+                    MaxWidth="360"
+                    HorizontalAlignment="Center"
+                    Source="ms-appx:///Assets/MTMLogo.jpg"
+                    Stretch="Uniform" />
+            </Border>
 
             <TextBlock
                 HorizontalAlignment="Center"

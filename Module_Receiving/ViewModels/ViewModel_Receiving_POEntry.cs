@@ -32,6 +32,12 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
     private bool _isClearingRestrictedSelection;
     private string? _lastLoadedPoNumber;
     private Task<bool>? _pendingQualityHoldCheck;
+
+    // Bumped by every new lookup and by a change to the typed input or the flow mode, so a result
+    // that arrives after the operator moved on is discarded before it applies a part or advances the
+    // workflow (FR-024).
+    private int _lookupVersion;
+    private bool _isApplyingLookupResult;
     private static readonly Regex s_canonicalPoNumberPattern = new(
         @"^(?:PO-)?(?<digits>\d{1,6})(?<suffix>[Bb]?)$",
         RegexOptions.IgnoreCase
@@ -209,6 +215,7 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
 
     public void ResetToDefaults()
     {
+        _lookupVersion++;
         PoNumber = string.Empty;
         PartID = string.Empty;
         IsNonPOItem = false;
@@ -467,101 +474,134 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
             return;
         }
 
+        var version = ++_lookupVersion;
+        var searchTerm = PartID.Trim();
+        var searchedAsNonPo = IsNonPOItem;
+        var startingStep = _workflowService.CurrentStep;
+
         IsLoading = true;
         try
         {
-            var searchTerm = PartID.Trim();
             var result = await _inforVisualService.GetPartByIDAsync(searchTerm);
+            if (IsLookupStale(version, startingStep, searchTerm, searchedAsNonPo))
+            {
+                return;
+            }
+
             if (result.IsSuccess && result.Data != null)
             {
-                await ApplyFoundPartAsync(result.Data, advanceWhenFound);
+                await ApplyFoundPartAsync(
+                    result.Data,
+                    advanceWhenFound,
+                    version,
+                    startingStep,
+                    searchedAsNonPo
+                );
+                return;
             }
-            else if (IsNonPOItem)
+
+            if (!searchedAsNonPo)
             {
-                var fuzzyResults = await _inforVisualService.FuzzySearchPartsAsync(searchTerm);
-                if (!fuzzyResults.IsSuccess)
-                {
-                    var fallbackMessage = await _receivingSettings.GetStringAsync(
-                        ReceivingSettingsKeys.Messages.ErrorPartNotFound
-                    );
-                    await _errorHandler.HandleErrorAsync(
-                        string.IsNullOrWhiteSpace(fuzzyResults.ErrorMessage)
-                            ? fallbackMessage
-                            : fuzzyResults.ErrorMessage,
-                        Enum_ErrorSeverity.Error
-                    );
-                    ReplaceParts(Array.Empty<Model_InforVisualPart>(), clearSelection: true);
-                    _workflowService.CurrentLocation = string.Empty;
-                    return;
-                }
-
-                if (fuzzyResults.Data is null || fuzzyResults.Data.Count == 0)
-                {
-                    var fallbackMessage = await _receivingSettings.GetStringAsync(
-                        ReceivingSettingsKeys.Messages.ErrorPartNotFound
-                    );
-                    await _errorHandler.HandleErrorAsync(
-                        string.IsNullOrWhiteSpace(result.ErrorMessage)
-                            ? fallbackMessage
-                            : result.ErrorMessage,
-                        Enum_ErrorSeverity.Error
-                    );
-                    ReplaceParts(Array.Empty<Model_InforVisualPart>(), clearSelection: true);
-                    _workflowService.CurrentLocation = string.Empty;
-                    return;
-                }
-
-                var selectedResult = await ShowPartFuzzyPickerAsync(
-                    searchTerm,
-                    fuzzyResults.Data
-                );
-                if (selectedResult is null)
-                {
-                    return;
-                }
-
-                var selectedPartResult = await _inforVisualService.GetPartByIDAsync(
-                    selectedResult.Key.Trim()
-                );
-
-                if (!selectedPartResult.IsSuccess || selectedPartResult.Data is null)
-                {
-                    var fallbackMessage = await _receivingSettings.GetStringAsync(
-                        ReceivingSettingsKeys.Messages.ErrorPartNotFound
-                    );
-                    await _errorHandler.HandleErrorAsync(
-                        string.IsNullOrWhiteSpace(selectedPartResult.ErrorMessage)
-                            ? fallbackMessage
-                            : selectedPartResult.ErrorMessage,
-                        Enum_ErrorSeverity.Error
-                    );
-                    ReplaceParts(Array.Empty<Model_InforVisualPart>(), clearSelection: true);
-                    _workflowService.CurrentLocation = string.Empty;
-                    return;
-                }
-
-                await ApplyFoundPartAsync(selectedPartResult.Data, advanceWhenFound);
+                await ReportPartNotFoundAsync(result.ErrorMessage);
+                return;
             }
-            else
+
+            var fuzzyResults = await _inforVisualService.FuzzySearchPartsAsync(searchTerm);
+            if (IsLookupStale(version, startingStep, searchTerm, searchedAsNonPo))
             {
-                var fallbackMessage = await _receivingSettings.GetStringAsync(
-                    ReceivingSettingsKeys.Messages.ErrorPartNotFound
-                );
-                await _errorHandler.HandleErrorAsync(
-                    string.IsNullOrWhiteSpace(result.ErrorMessage)
-                        ? fallbackMessage
-                        : result.ErrorMessage,
-                    Enum_ErrorSeverity.Error
-                );
-                ReplaceParts(Array.Empty<Model_InforVisualPart>(), clearSelection: true);
-                _workflowService.CurrentLocation = string.Empty;
+                return;
             }
+
+            if (!fuzzyResults.IsSuccess)
+            {
+                await ReportPartNotFoundAsync(fuzzyResults.ErrorMessage);
+                return;
+            }
+
+            if (fuzzyResults.Data is null || fuzzyResults.Data.Count == 0)
+            {
+                await ReportPartNotFoundAsync(result.ErrorMessage);
+                return;
+            }
+
+            var selectedResult = await ShowPartFuzzyPickerAsync(searchTerm, fuzzyResults.Data);
+            if (
+                selectedResult is null
+                || IsLookupStale(version, startingStep, searchTerm, searchedAsNonPo)
+            )
+            {
+                return;
+            }
+
+            var selectedPartResult = await _inforVisualService.GetPartByIDAsync(
+                selectedResult.Key.Trim()
+            );
+            if (IsLookupStale(version, startingStep, searchTerm, searchedAsNonPo))
+            {
+                return;
+            }
+
+            if (!selectedPartResult.IsSuccess || selectedPartResult.Data is null)
+            {
+                await ReportPartNotFoundAsync(selectedPartResult.ErrorMessage);
+                return;
+            }
+
+            await ApplyFoundPartAsync(
+                selectedPartResult.Data,
+                advanceWhenFound,
+                version,
+                startingStep,
+                searchedAsNonPo
+            );
         }
         finally
         {
-            IsLoading = false;
+            if (version == _lookupVersion)
+            {
+                IsLoading = false;
+            }
         }
     }
+
+    private async Task ReportPartNotFoundAsync(string? detail)
+    {
+        var fallbackMessage = await _receivingSettings.GetStringAsync(
+            ReceivingSettingsKeys.Messages.ErrorPartNotFound
+        );
+        await _errorHandler.HandleErrorAsync(
+            string.IsNullOrWhiteSpace(detail) ? fallbackMessage : detail,
+            Enum_ErrorSeverity.Error
+        );
+        ReplaceParts(Array.Empty<Model_InforVisualPart>(), clearSelection: true);
+        _workflowService.CurrentLocation = string.Empty;
+    }
+
+    /// <summary>
+    /// True when the lookup that started with these inputs can no longer apply, because the typed
+    /// input, the flow mode, the step or the request itself changed since (FR-024).
+    /// </summary>
+    private bool IsLookupStale(
+        int version,
+        Enum_ReceivingWorkflowStep startingStep,
+        string searchTerm,
+        bool searchedAsNonPo
+    ) =>
+        HasLookupContextChanged(version, startingStep, searchedAsNonPo)
+        || !string.Equals(PartID?.Trim(), searchTerm, StringComparison.Ordinal);
+
+    /// <summary>
+    /// True once the lookup's own context changed, so a result must not be applied nor advance
+    /// the workflow (FR-024).
+    /// </summary>
+    private bool HasLookupContextChanged(
+        int version,
+        Enum_ReceivingWorkflowStep startingStep,
+        bool searchedAsNonPo
+    ) =>
+        version != _lookupVersion
+        || _workflowService.CurrentStep != startingStep
+        || IsNonPOItem != searchedAsNonPo;
 
     [RelayCommand]
     private async Task PartTextBoxLostFocusAsync()
@@ -589,11 +629,27 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
 
     /// <summary>
     /// Applies a found part to the current line and, on a non-PO line whose lookup the operator
-    /// asked for explicitly, steps straight past the part page.
+    /// asked for explicitly, steps straight past the part page. A lookup whose context changed while
+    /// its result or a dialog was in flight is discarded instead (FR-024).
     /// </summary>
-    private async Task ApplyFoundPartAsync(Model_InforVisualPart part, bool advanceWhenFound)
+    private async Task ApplyFoundPartAsync(
+        Model_InforVisualPart part,
+        bool advanceWhenFound,
+        int version,
+        Enum_ReceivingWorkflowStep startingStep,
+        bool searchedAsNonPo
+    )
     {
-        PartID = part.PartID.Trim();
+        _isApplyingLookupResult = true;
+        try
+        {
+            PartID = part.PartID.Trim();
+        }
+        finally
+        {
+            _isApplyingLookupResult = false;
+        }
+
         _currentPoHeaderPromiseDate = null;
         _workflowService.CurrentPODueDate = null;
         ReplaceParts((Model_InforVisualPart[])[part], part);
@@ -602,28 +658,51 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
             ReceivingSettingsKeys.Messages.InfoPartFound,
             part.PartID
         );
+
+        if (HasLookupContextChanged(version, startingStep, searchedAsNonPo))
+        {
+            DiscardStaleLookupResult();
+            return;
+        }
+
         _workflowService.RaiseStatusMessage(message);
 
-        if (advanceWhenFound && IsNonPOItem)
+        if (advanceWhenFound && searchedAsNonPo)
         {
-            await AdvanceAfterPartLookupAsync(part);
+            await AdvanceAfterPartLookupAsync(
+                part,
+                version,
+                startingStep,
+                searchedAsNonPo
+            );
         }
     }
 
     /// <summary>
     /// A non-PO line carries one part and has no part page to choose from, so the found part is
     /// used and the walk moves to the load entry step - the same hand-off a single-part PO gets.
-    /// The quality-hold check runs first: a restricted part keeps the clerk on this page.
+    /// The quality-hold check runs first: a restricted part keeps the clerk on this page, and a
+    /// lookup whose context changed while the dialog was open is discarded rather than advanced
+    /// (FR-024).
     /// </summary>
-    private async Task AdvanceAfterPartLookupAsync(Model_InforVisualPart part)
+    private async Task AdvanceAfterPartLookupAsync(
+        Model_InforVisualPart part,
+        int version,
+        Enum_ReceivingWorkflowStep startingStep,
+        bool searchedAsNonPo
+    )
     {
-        if (_workflowService.CurrentStep != Enum_ReceivingWorkflowStep.POEntry)
+        if (!await IsSelectedPartUsableAsync())
         {
             return;
         }
 
-        if (!await IsSelectedPartUsableAsync())
+        if (
+            _workflowService.CurrentStep != Enum_ReceivingWorkflowStep.POEntry
+            || HasLookupContextChanged(version, startingStep, searchedAsNonPo)
+        )
         {
+            DiscardStaleLookupResult();
             return;
         }
 
@@ -642,7 +721,22 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
         }
     }
 
-    private async Task<Model_FuzzySearchResult?> ShowPartFuzzyPickerAsync(
+    /// <summary>
+    /// Removes a part that a stale lookup had already applied, so it can neither be used nor
+    /// advance the workflow (FR-024).
+    /// </summary>
+    private void DiscardStaleLookupResult()
+    {
+        ReplaceParts(Array.Empty<Model_InforVisualPart>(), clearSelection: true);
+        _workflowService.CurrentPart = null;
+        _workflowService.CurrentLocation = string.Empty;
+    }
+
+    /// <summary>
+    /// Lets one part be chosen from the fuzzy candidates. Protected so the choice can be exercised
+    /// without the dialog host while the lookup around it is under test.
+    /// </summary>
+    protected virtual async Task<Model_FuzzySearchResult?> ShowPartFuzzyPickerAsync(
         string searchTerm,
         IReadOnlyList<Model_FuzzySearchResult> items
     )
@@ -777,6 +871,11 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
 
     partial void OnPartIDChanged(string value)
     {
+        if (!_isApplyingLookupResult)
+        {
+            _lookupVersion++;
+        }
+
         // Auto-detect package type based on Part ID prefix
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -796,6 +895,8 @@ public partial class ViewModel_Receiving_POEntry : ViewModel_Shared_Base, IReset
 
     partial void OnIsNonPOItemChanged(bool value)
     {
+        _lookupVersion++;
+
         if (value)
         {
             _ = TryAutoFillPartAsync();

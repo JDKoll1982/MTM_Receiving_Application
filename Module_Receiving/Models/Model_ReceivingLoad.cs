@@ -13,6 +13,9 @@ namespace MTM_Receiving_Application.Module_Receiving.Models;
 /// </summary>
 public partial class Model_ReceivingLoad : ObservableObject
 {
+    /// <summary>Display text for a blank heat/lot value; the stored value itself stays blank.</summary>
+    public const string HeatLotDisplayFallback = "Nothing Entered";
+
     private static readonly Regex s_canonicalPoNumberPattern = new(
         @"^(?:PO-)?(?<digits>\d{1,6})(?<suffix>[Bb]?)$",
         RegexOptions.IgnoreCase
@@ -33,6 +36,10 @@ public partial class Model_ReceivingLoad : ObservableObject
     [ObservableProperty]
     public partial string PartID { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The part type as recorded in storage (<c>part_type</c>). A stored row keeps that value,
+    /// including an empty one, instead of a value derived from the part identifier.
+    /// </summary>
     [ObservableProperty]
     public partial string PartType { get; set; } = string.Empty;
 
@@ -48,11 +55,19 @@ public partial class Model_ReceivingLoad : ObservableObject
     [ObservableProperty]
     public partial int LoadNumber { get; set; }
 
+    /// <summary>
+    /// The recorded weight (<c>weight_quantity</c>). Read as stored: a history read never
+    /// substitutes the issue quantity for it.
+    /// </summary>
     [ObservableProperty]
     public partial decimal WeightQuantity { get; set; } = 0;
 
+    /// <summary>
+    /// The heat/lot number as stored. Blank stays blank in storage; views show
+    /// <see cref="HeatLotNumberDisplay"/> instead.
+    /// </summary>
     [ObservableProperty]
-    public partial string HeatLotNumber { get; set; } = string.Empty; // Default to empty, set to "Nothing Entered" on save if blank
+    public partial string HeatLotNumber { get; set; } = string.Empty;
 
     /// <summary>
     /// The lot's marking shape emoji, recorded when the lot was first seen. Empty when the
@@ -89,6 +104,10 @@ public partial class Model_ReceivingLoad : ObservableObject
     [ObservableProperty]
     public partial bool IsNonPOItem { get; set; }
 
+    /// <summary>
+    /// The receipt date and time (<c>received_date</c>). Read as stored: a history read never
+    /// substitutes the creation time for it.
+    /// </summary>
     [ObservableProperty]
     public partial DateTime ReceivedDate { get; set; } = DateTime.Now;
 
@@ -177,14 +196,20 @@ public partial class Model_ReceivingLoad : ObservableObject
             if (upperValue.Contains("MMC"))
             {
                 PackageType = Enum_PackageType.Coil;
-                PartType = "Coil"; // Set part type for validation
+                if (!HasStoredIdentity)
+                {
+                    PartType = "Coil"; // Set part type for validation
+                }
             }
             else if (upperValue.Contains("MMF"))
             {
                 PackageType = Enum_PackageType.Sheet;
-                PartType = "Sheet"; // Set part type for validation
+                if (!HasStoredIdentity)
+                {
+                    PartType = "Sheet"; // Set part type for validation
+                }
             }
-            else
+            else if (!HasStoredIdentity)
             {
                 // Default for non-MMC/MMF parts (tubes, etc.)
                 PartType = "Standard";
@@ -219,6 +244,8 @@ public partial class Model_ReceivingLoad : ObservableObject
 
     partial void OnHeatLotNumberChanged(string value)
     {
+        OnPropertyChanged(nameof(HeatLotNumberDisplay));
+
         var normalizedHeatLotNumber = NormalizeHeatLotNumber(value);
         if (string.Equals(value, normalizedHeatLotNumber, StringComparison.Ordinal))
         {
@@ -318,6 +345,13 @@ public partial class Model_ReceivingLoad : ObservableObject
     public string PONumberDisplay => string.IsNullOrEmpty(PoNumber) ? "N/A" : PoNumber;
 
     /// <summary>
+    /// Display property for the heat/lot column: a blank heat/lot reads
+    /// <see cref="HeatLotDisplayFallback"/> while <see cref="HeatLotNumber"/> stays blank in storage.
+    /// </summary>
+    public string HeatLotNumberDisplay =>
+        string.IsNullOrWhiteSpace(HeatLotNumber) ? HeatLotDisplayFallback : HeatLotNumber;
+
+    /// <summary>
     /// Date-only view of <see cref="ReceivedDate"/> used by the Edit Mode date editor.
     /// Assigning a date keeps the existing time of day so the row keeps its place in
     /// the save sequence. A null assignment (the editor was cleared) is ignored.
@@ -354,6 +388,10 @@ public partial class Model_ReceivingLoad : ObservableObject
     /// Display property for load number (used in DataTemplates where x:Bind cannot call into the parent ViewModel).
     /// </summary>
     public string LoadDisplayText => $"Load {LoadNumber}";
+
+    // A row read from receiving_history or receiving_label_data carries its recorded part type,
+    // which must stay as stored until the operator edits it.
+    private bool HasStoredIdentity => HistoryRecordID.HasValue || LabelDataRecordID.HasValue;
 
     private string GetDisplayUnitOfMeasure()
     {

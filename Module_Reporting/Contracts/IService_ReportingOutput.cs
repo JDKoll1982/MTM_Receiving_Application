@@ -39,4 +39,11 @@ public interface IService_ReportingOutput
     /// </summary>
     /// <param name="filePath">Full path of the file just written.</param>
     Task<Model_Dao_Result> RevealSavedFileAsync(string filePath);
+
+    /// <summary>
+    /// Sends a saved report PDF to the printer through the machine's default PDF handler, so the
+    /// printed report is the same PDF the operator keeps.
+    /// </summary>
+    /// <param name="filePath">Full path of the saved PDF.</param>
+    Task<Model_Dao_Result> PrintSavedFileAsync(string filePath);
 }

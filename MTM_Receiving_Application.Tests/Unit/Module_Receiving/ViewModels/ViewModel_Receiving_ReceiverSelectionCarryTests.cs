@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Core.Services;
@@ -13,10 +16,12 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_Receiving.ViewModels;
 public sealed class ViewModel_Receiving_ReceiverSelectionCarryTests
 {
     [Fact]
-    public void SelectRowCommand_ShouldCarryTheRow_IntoTheWorkflowAndOpenLoadEntry()
+    public async Task SelectRowCommand_ShouldCarryTheRow_IntoTheWorkflowAndOpenLoadEntry()
     {
         var workflow = new Mock<IService_ReceivingWorkflow>();
-        workflow.SetupGet(service => service.CurrentStep).Returns(Enum_ReceivingWorkflowStep.POEntry);
+        workflow
+            .SetupGet(service => service.CurrentStep)
+            .Returns(Enum_ReceivingWorkflowStep.ReceiverSelection);
         workflow.SetupProperty(service => service.SelectedReceiver, (Model_InforVisualReceiverRow?)null);
         workflow.SetupProperty(service => service.CurrentPONumber, (string?)null);
         workflow.SetupProperty(service => service.CurrentPart, (Model_InforVisualPart?)null);
@@ -25,8 +30,6 @@ public sealed class ViewModel_Receiving_ReceiverSelectionCarryTests
         workflow
             .SetupGet(service => service.SelectedReceiverKey)
             .Returns(() => workflow.Object.SelectedReceiver?.SelectionKey);
-
-        var viewModel = CreateViewModel(workflow);
 
         var row = new Model_InforVisualReceiverRow
         {
@@ -42,6 +45,14 @@ public sealed class ViewModel_Receiving_ReceiverSelectionCarryTests
             QtyOrdered = 100m,
             QtyRemaining = 90m,
         };
+
+        var inforVisual = new Mock<IService_InforVisual>();
+        inforVisual
+            .Setup(service => service.GetRecentReceiversAsync(It.IsAny<int>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(new List<Model_InforVisualReceiverRow> { row }));
+
+        var viewModel = CreateViewModel(workflow, inforVisual);
+        await Task.Delay(25);
 
         viewModel.SelectRowCommand.Execute(row);
 
@@ -71,7 +82,8 @@ public sealed class ViewModel_Receiving_ReceiverSelectionCarryTests
     }
 
     private static ViewModel_Receiving_ReceiverSelection CreateViewModel(
-        Mock<IService_ReceivingWorkflow> workflow
+        Mock<IService_ReceivingWorkflow> workflow,
+        Mock<IService_InforVisual> inforVisual
     )
     {
         var receivingSettings = new Mock<IService_ReceivingSettings>();
@@ -84,7 +96,7 @@ public sealed class ViewModel_Receiving_ReceiverSelectionCarryTests
 
         return new ViewModel_Receiving_ReceiverSelection(
             workflow.Object,
-            new Mock<IService_InforVisual>().Object,
+            inforVisual.Object,
             new Service_Pagination(),
             receivingSettings.Object,
             new Mock<IService_ErrorHandler>().Object,

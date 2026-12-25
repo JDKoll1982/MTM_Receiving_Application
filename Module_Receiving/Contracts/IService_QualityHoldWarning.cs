@@ -5,30 +5,40 @@ using MTM_Receiving_Application.Module_Receiving.Models;
 namespace MTM_Receiving_Application.Module_Receiving.Contracts;
 
 /// <summary>
-/// Service for displaying quality hold warnings when restricted parts are entered.
-/// Provides immediate feedback to users when MMFSR or MMCSR parts are detected.
+/// The one quality-hold policy shared by Manual Entry and Edit Mode: part classification, the initial
+/// hold notice, and the save-time confirmation. Both entry modes delegate here so wording, styling
+/// and classification cannot drift between them.
 /// </summary>
 public interface IService_QualityHoldWarning
 {
     /// <summary>
-    /// Checks if a part ID requires a quality hold warning and displays it if needed.
+    /// Classifies a part under the shared quality-hold policy.
     /// </summary>
     /// <param name="partID">The part ID to check</param>
-    /// <param name="load">Optional receiving load context</param>
-    /// <returns>True if warning was shown and acknowledged; false if cancelled or no warning needed</returns>
-    Task<bool> CheckAndWarnAsync(string? partID, Model_ReceivingLoad? load = null);
+    /// <returns>The quality-hold restriction type, or an empty string when the part needs no hold</returns>
+    string GetRestrictionType(string? partID);
 
     /// <summary>
-    /// Determines if a part ID requires quality hold based on naming pattern.
+    /// Determines if a part ID requires quality hold under the shared classification policy.
     /// </summary>
     /// <param name="partID">The part ID to check</param>
-    /// <returns>True if part requires quality hold (MMFSR or MMCSR)</returns>
+    /// <returns>True if part requires quality hold</returns>
     bool IsRestrictedPart(string? partID);
 
     /// <summary>
-    /// Shows the final save-time acknowledgment for quality hold loads before queue persistence.
+    /// Shows the initial hold notice for a restricted part. This notice is distinct from the save-time
+    /// confirmation and never substitutes for it.
     /// </summary>
-    /// <param name="loadsWithHolds">Loads that still require final quality-hold acknowledgment</param>
-    /// <returns>True when the user confirms the final acknowledgment; otherwise false</returns>
+    /// <param name="partID">The part ID to check</param>
+    /// <param name="load">Optional receiving load context</param>
+    /// <returns>True if the notice was acknowledged, or no hold applies; false if cancelled</returns>
+    Task<bool> CheckAndWarnAsync(string? partID, Model_ReceivingLoad? load = null);
+
+    /// <summary>
+    /// The single save-time confirmation entry point, used by Manual Entry, Edit Mode and the save
+    /// workflow alike. Shows the shared acknowledgment for the loads that still require one.
+    /// </summary>
+    /// <param name="loadsWithHolds">Loads that still require the save-time acknowledgment</param>
+    /// <returns>True only when the operator confirms; false when cancelled or no dialog can be shown</returns>
     Task<bool> ConfirmBeforeSaveAsync(IReadOnlyList<Model_ReceivingLoad> loadsWithHolds);
 }

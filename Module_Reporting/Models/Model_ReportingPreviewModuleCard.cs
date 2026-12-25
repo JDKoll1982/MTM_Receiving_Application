@@ -187,12 +187,17 @@ public partial class Model_ReportingPreviewModuleCard : ObservableObject
 
     /// <summary>
     /// Builds the detail rows as a full row-by-row breakdown of <see cref="Rows"/>, ignoring the
-    /// grouped display mode and sorting used by the on-screen preview. The saved PDF uses this so
-    /// it always carries every transaction row for the report date range.
+    /// grouped display mode and the sorting chosen for the on-screen preview. The saved PDF uses
+    /// this so it always carries every transaction row, ordered by part name.
     /// </summary>
     public IReadOnlyList<Model_ReportingPreviewRow> BuildRowByRowPreviewRows()
     {
-        var sourceRows = Rows.ToList();
+        var sourceRows = Rows
+            .OrderBy(
+                row => NormalizeGroupValue(row.PartNumber, NoPartNumberLabel),
+                StringComparer.OrdinalIgnoreCase
+            )
+            .ToList();
         var columns = IncludedColumns.Count > 0
             ? IncludedColumns.ToList()
             : AvailableColumns.Where(column => column.IsIncluded).ToList();

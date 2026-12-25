@@ -43,7 +43,12 @@ public sealed class Service_ReceivingWorkflowMockDataTests
             .Setup(service =>
                 service.SaveReceivingLoadsAsync(It.IsAny<List<Model_ReceivingLoad>>())
             )
-            .ReturnsAsync(1);
+            .ReturnsAsync(
+                new Model_ReceivingReceiptSaveResult
+                {
+                    InsertedLoadIds = new List<Guid> { Guid.NewGuid() },
+                }
+            );
         mockCatalog
             .Setup(service => service.GetCatalog())
             .Returns(
@@ -155,7 +160,12 @@ public sealed class Service_ReceivingWorkflowMockDataTests
             .Setup(service =>
                 service.SaveReceivingLoadsAsync(It.IsAny<List<Model_ReceivingLoad>>())
             )
-            .ReturnsAsync(2);
+            .ReturnsAsync(
+                new Model_ReceivingReceiptSaveResult
+                {
+                    InsertedLoadIds = new List<Guid> { Guid.NewGuid(), Guid.NewGuid() },
+                }
+            );
         mockCatalog.Setup(service => service.GetLocations()).Returns((string[])["W-K0-10", "W-K0-11"]);
         mockCatalog
             .Setup(service => service.GetCatalog())
@@ -359,7 +369,12 @@ public sealed class Service_ReceivingWorkflowMockDataTests
             .Setup(service =>
                 service.SaveReceivingLoadsAsync(It.IsAny<List<Model_ReceivingLoad>>())
             )
-            .ReturnsAsync(1);
+            .ReturnsAsync(
+                new Model_ReceivingReceiptSaveResult
+                {
+                    InsertedLoadIds = new List<Guid> { Guid.NewGuid() },
+                }
+            );
         sessionManagerMock.Setup(service => service.ClearSessionAsync()).ReturnsAsync(true);
 
         var service = new Service_ReceivingWorkflow(

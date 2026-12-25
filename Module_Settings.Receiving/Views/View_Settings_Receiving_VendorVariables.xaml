@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Settings.Receiving.Views.View_Settings_Receiving_VendorVariables"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:models="using:MTM_Receiving_Application.Module_Receiving.Models"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters">
     <Page.Resources>
@@ -48,7 +49,7 @@
                                 Margin="0,32,0,0"
                                 Click="SearchVendorButton_Click"
                                 Content="Search"
-                                ToolTipService.ToolTip="Search for vendor in Infor Visual" />
+                                shared:TooltipBehavior.FallbackText="Search for vendor in Infor Visual" />
 
                             <Button
                                 Grid.Column="2"
@@ -56,7 +57,7 @@
                                 Margin="0,32,0,0"
                                 Command="{x:Bind ViewModel.ClearFormCommand}"
                                 Content="Clear"
-                                ToolTipService.ToolTip="Clear vendor and variable fields" />
+                                shared:TooltipBehavior.FallbackText="Clear vendor and variable fields" />
                         </Grid>
                     </StackPanel>
                 </Border>

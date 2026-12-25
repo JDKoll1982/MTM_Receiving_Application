@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-15
+- Last Updated: 2026-12-23
 - Quick TOC:
   - Line 20-36: ## 2026-12-10 - A sensitive setting stops nagging, and a read stops re-keying
   - Line 38-59: ## 2026-12-09 - The hub fits four across, and each print type can name its tray
@@ -19,6 +19,19 @@
 -->
 
 # Change Log
+
+## 2026-12-23 - Printing settings offer paper type and keep edits when leaving
+
+- **The Printing settings page now offers a paper type choice for each print type, alongside its
+  tray.** The page reads the driver's media types (for example `Thick 3`), keeps the chosen name and
+  driver value in the print setup, and clears a choice the printer no longer offers or that a
+  no-tray print type cannot use. Test pages name the chosen paper type too.
+- **Edited rows are saved when the operator leaves the page**, so printer, tray, paper type and
+  orientation changes are not discarded when navigating away, and a setup changed from the print
+  preview's printer dialog is written back to the saved settings.
+- Tests: paper type selection and fallback cases in `ViewModel_Settings_PrintingTests`,
+  `Helper_PrinterMediaMatchTests`, `Helper_PrinterDevModeTests`, `Model_PrintSetupTests`, and
+  `Service_SharedPrintSettingsTests`.
 
 ## 2026-12-15 - Multi-term search separator is a user setting
 

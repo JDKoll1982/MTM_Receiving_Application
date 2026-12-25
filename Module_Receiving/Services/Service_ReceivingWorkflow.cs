@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Helpers.Events;
@@ -10,6 +11,7 @@ using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Core.Models.Systems;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
+using MTM_Receiving_Application.Module_Receiving.Helpers;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 
@@ -20,6 +22,17 @@ namespace MTM_Receiving_Application.Module_Receiving.Services;
 /// </summary>
 public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
 {
+    private const string SaveInProgressOperatorAction =
+        "A save is already running. Wait for it to finish, then select Save again.";
+    private const string SaveNotSubmittedOperatorAction =
+        "The receipt was not saved. Correct the highlighted details and select Save again.";
+    private const string SaveCancelledOperatorAction =
+        "The save was cancelled before the receipt was written. Select Save again when ready.";
+    private const string SaveUnexpectedFailureOperatorAction =
+        "The save did not complete. Select Retry.";
+    private const string ReconcileFailureOperatorAction =
+        "Could not check the stored receipts. Select Retry.";
+
     private static readonly Regex s_mockPoPattern = new(
         @"^(?:PO-)?(?<digits>\d{1,6})(?<suffix>[A-Za-z]?)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
@@ -48,6 +61,12 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
     /// </summary>
     private bool _partSelectionSkipped;
 
+    // 1 while a save holds the guard, 0 when released; read by IsSaving.
+    private int _saveInProgress;
+
+    // Cleared on entering the Saving step and set only when a save confirms every submitted row.
+    private bool _lastSaveSucceeded;
+
     public event EventHandler? StepChanged
     {
         add => _stepChanged.Subscribe(value);
@@ -74,6 +93,10 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
             if (_currentStep != value)
             {
                 _logger.LogInfo($"Changing step from {_currentStep} to {value}");
+                if (value == Enum_ReceivingWorkflowStep.Saving)
+                {
+                    _lastSaveSucceeded = false;
+                }
                 _currentStep = value;
                 _stepChanged.Raise(this, EventArgs.Empty);
                 _logger.LogInfo($"Step changed to {value} (event fired)");
@@ -81,6 +104,7 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
         }
     }
     public Model_ReceivingSession CurrentSession { get; private set; } = new();
+    public bool IsSaving => Volatile.Read(ref _saveInProgress) == 1;
     public string? CurrentPONumber { get; set; }
     public bool IsPoPartListLoaded { get; set; }
     public Model_InforVisualPart? CurrentPart { get; set; }
@@ -182,6 +206,7 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
         NumberOfLoads = 1;
         CurrentLocation = string.Empty;
         RequestedEditDataSource = Enum_DataSourceType.Memory;
+        _lastSaveSucceeded = false;
 
         // A previous visit left its PO, part, and part list behind on this singleton service.
         // The page that would show them is brand new and empty, so keeping them only ever
@@ -447,6 +472,13 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
                 break;
 
             case Enum_ReceivingWorkflowStep.Saving:
+                if (!_lastSaveSucceeded)
+                {
+                    validationErrors.Add(
+                        "The receipt is not saved yet. Select Save again before finishing."
+                    );
+                    return Model_ReceivingWorkflowStepResult.ErrorResult(validationErrors);
+                }
                 CurrentStep = Enum_ReceivingWorkflowStep.Complete;
                 break;
 
@@ -681,17 +713,74 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
     public async Task<Model_SaveResult> SaveToLabelDataOnlyAsync()
     {
         _logger.LogInfo($"{nameof(SaveToLabelDataOnlyAsync)} redirected to label queue save.");
-        var result = await SaveToDatabaseOnlyAsync();
 
-        result.LabelQueueSuccess = result.DatabaseSuccess;
-        result.ArchiveQueueSuccess = result.DatabaseSuccess;
-        result.LabelQueuePath = "MySQL.receiving_label_data";
-        result.ArchiveQueuePath = "MySQL.receiving_history (archive on clear)";
+        if (!TryBeginSave())
+        {
+            _logger.LogWarning("A save is already running; the label-queue save was refused.");
+            return CreateRefusedSaveResult();
+        }
 
-        return result;
+        try
+        {
+            var result = await SaveToDatabaseOnlyCoreAsync();
+
+            result.LabelQueueSuccess = result.DatabaseSuccess;
+            result.ArchiveQueueSuccess = result.DatabaseSuccess;
+            result.LabelQueuePath = "MySQL.receiving_label_data";
+            result.ArchiveQueuePath = "MySQL.receiving_history (archive on clear)";
+
+            return result;
+        }
+        finally
+        {
+            EndSave();
+        }
+    }
+
+    public async Task<Model_ReceivingReceiptSaveResult> ReconcileReceiptsAsync(
+        IReadOnlyList<Model_ReceivingLoad> submittedLoads
+    )
+    {
+        ArgumentNullException.ThrowIfNull(submittedLoads);
+
+        if (submittedLoads.Count == 0)
+        {
+            return new Model_ReceivingReceiptSaveResult();
+        }
+
+        try
+        {
+            return await _mysqlReceiving.ReconcileReceiptsAsync(submittedLoads);
+        }
+        catch (Exception ex)
+        {
+            return new Model_ReceivingReceiptSaveResult
+            {
+                IsUncertain = true,
+                Failure = CreateFailure(ReconcileFailureOperatorAction, exception: ex),
+            };
+        }
     }
 
     public async Task<Model_SaveResult> SaveToDatabaseOnlyAsync()
+    {
+        if (!TryBeginSave())
+        {
+            _logger.LogWarning("A save is already running; the database-only save was refused.");
+            return CreateRefusedSaveResult();
+        }
+
+        try
+        {
+            return await SaveToDatabaseOnlyCoreAsync();
+        }
+        finally
+        {
+            EndSave();
+        }
+    }
+
+    private async Task<Model_SaveResult> SaveToDatabaseOnlyCoreAsync()
     {
         var result = new Model_SaveResult();
         var loadsToSave = CurrentSession.Loads.ToList();
@@ -702,14 +791,20 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
         {
             result.Success = false;
             result.Errors = validation.Errors;
+            result.ReceiptSaveResult = CreateNotSubmittedReceiptResult(
+                SaveNotSubmittedOperatorAction,
+                string.Join("; ", validation.Errors)
+            );
             return result;
         }
 
         try
         {
-            int savedCount = await _mysqlReceiving.SaveReceivingLoadsAsync(loadsToSave);
+            var receiptSaveResult = await _mysqlReceiving.SaveReceivingLoadsAsync(loadsToSave);
+            result.ReceiptSaveResult = receiptSaveResult;
+            var confirmedCount = receiptSaveResult.ConfirmedLoadIds.Count;
 
-            if (_appSettings.GetUseInforVisualMockData())
+            if (_appSettings.GetUseInforVisualMockData() && confirmedCount > 0)
             {
                 var mockTransactions = BuildMockReceivingTransactions(loadsToSave);
                 var mockAppendResult = await _mockDataCatalog.AppendReceivingTransactionsAsync(
@@ -727,22 +822,49 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
                 }
             }
 
-            result.DatabaseSuccess = true;
-            result.LoadsSaved = savedCount;
-            if (savedCount < loadsToSave.Count)
+            if (receiptSaveResult.Failure is not null)
+            {
+                result.Errors.Add(receiptSaveResult.Failure.OperatorMessage);
+            }
+
+            if (receiptSaveResult.ReplayedLoadIds.Count > 0)
             {
                 result.Warnings.Add(
-                    $"{loadsToSave.Count - savedCount} load(s) were already in the database and were skipped."
+                    $"{receiptSaveResult.ReplayedLoadIds.Count} load(s) were already stored with identical values and were confirmed as replays."
                 );
             }
-            result.Success = true;
+
+            if (receiptSaveResult.HasConflicts)
+            {
+                result.Warnings.Add(
+                    $"{receiptSaveResult.ConflictedLoadIds.Count} load(s) were refused because the stored receipt differs."
+                );
+            }
+
+            if (receiptSaveResult.HasUnresolvedMarkings)
+            {
+                result.Warnings.Add(
+                    $"{receiptSaveResult.UnresolvedMarkingLoadIds.Count} load(s) were saved without a lot marking because none was resolved."
+                );
+            }
+
+            // Only rows the queue confirmed count as saved; a conflicted or unconfirmed row does not.
+            result.LoadsSaved = confirmedCount;
+            result.DatabaseSuccess = AllRowsConfirmed(receiptSaveResult, loadsToSave.Count);
+            result.Success = result.DatabaseSuccess;
         }
         catch (Exception ex)
         {
+            var failure = CreateFailure(SaveUnexpectedFailureOperatorAction, exception: ex);
             result.DatabaseSuccess = false;
             result.Success = false;
-            result.Errors.Add($"Database save failed: {ex.Message}");
-            _logger.LogError("Database save failed", ex);
+            result.Errors.Add(failure.OperatorMessage);
+            result.DatabaseErrorMessage = failure.OperatorMessage;
+            result.ReceiptSaveResult = new Model_ReceivingReceiptSaveResult
+            {
+                IsUncertain = true,
+                Failure = failure,
+            };
         }
 
         return result;
@@ -754,26 +876,53 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
     )
     {
         _logger.LogInfo("Starting session save.");
-        var result = new Model_SaveResult();
 
-        messageProgress?.Report("Validating session...");
-        percentProgress?.Report(10);
-
-        // Validate session
-        _logger.LogInfo("Validating session before save...");
-        var validation = await _validation.ValidateSessionAsync(CurrentSession.Loads);
-        if (!validation.IsValid)
+        if (!TryBeginSave())
         {
-            _logger.LogWarning(
-                $"Session validation failed: {string.Join(", ", validation.Errors)}"
-            );
-            result.Success = false;
-            result.Errors = validation.Errors;
-            return result;
+            _logger.LogWarning("A session save is already running; the second save was refused.");
+            return CreateRefusedSaveResult();
         }
 
         try
         {
+            return await SaveSessionCoreAsync(messageProgress, percentProgress);
+        }
+        finally
+        {
+            EndSave();
+        }
+    }
+
+    private async Task<Model_SaveResult> SaveSessionCoreAsync(
+        IProgress<string>? messageProgress,
+        IProgress<int>? percentProgress
+    )
+    {
+        var result = new Model_SaveResult();
+
+        try
+        {
+            messageProgress?.Report("Validating session...");
+            percentProgress?.Report(10);
+
+            // Validate session
+            _logger.LogInfo("Validating session before save...");
+            var validation = await _validation.ValidateSessionAsync(CurrentSession.Loads);
+            if (!validation.IsValid)
+            {
+                _logger.LogWarning(
+                    $"Session validation failed: {string.Join(", ", validation.Errors)}"
+                );
+                result.Success = false;
+                result.Errors = validation.Errors;
+                result.ReceiptSaveResult = CreateNotSubmittedReceiptResult(
+                    SaveNotSubmittedOperatorAction,
+                    string.Join("; ", validation.Errors)
+                );
+                _lastSaveSucceeded = false;
+                return result;
+            }
+
             var loadsNeedingFinalAcknowledgment = CurrentSession
                 .Loads.Where(load =>
                     load.IsQualityHoldRequired && !load.IsQualityHoldAcknowledged
@@ -799,6 +948,11 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
                     result.LabelDataErrorMessage =
                         "Save cancelled because final quality hold acknowledgment was not confirmed.";
                     result.DatabaseErrorMessage = result.LabelDataErrorMessage;
+                    result.ReceiptSaveResult = CreateNotSubmittedReceiptResult(
+                        SaveCancelledOperatorAction,
+                        "Final quality hold acknowledgment was declined."
+                    );
+                    _lastSaveSucceeded = false;
                     return result;
                 }
 
@@ -817,42 +971,47 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
             percentProgress?.Report(60);
 
             // Save to database
-            var dbResult = await SaveToDatabaseOnlyAsync();
+            var dbResult = await SaveToDatabaseOnlyCoreAsync();
 
             result.DatabaseSuccess = dbResult.DatabaseSuccess;
             result.LoadsSaved = dbResult.LoadsSaved;
+            result.ReceiptSaveResult = dbResult.ReceiptSaveResult;
             result.LabelQueueSuccess = dbResult.DatabaseSuccess;
             result.ArchiveQueueSuccess = dbResult.DatabaseSuccess;
             result.LabelQueuePath = "MySQL.receiving_label_data";
             result.ArchiveQueuePath = "MySQL.receiving_history (archive on clear)";
-            if (!dbResult.Success)
+            result.Errors.AddRange(dbResult.Errors);
+            result.Warnings.AddRange(dbResult.Warnings);
+            if (dbResult.Errors.Count > 0)
             {
-                result.Errors.AddRange(dbResult.Errors);
-                // Populate Database error message if database save failed
-                if (dbResult.Errors.Count > 0)
-                {
-                    result.DatabaseErrorMessage =
-                        "Database save failed: " + string.Join("; ", dbResult.Errors);
-                }
+                result.DatabaseErrorMessage =
+                    "Database save failed: " + string.Join("; ", dbResult.Errors);
+            }
+
+            if (!string.IsNullOrWhiteSpace(dbResult.LabelDataErrorMessage))
+            {
+                result.LabelDataErrorMessage = dbResult.LabelDataErrorMessage;
             }
 
             _logger.LogInfo("Reporting progress: Finalizing...");
             messageProgress?.Report("Finalizing...");
             percentProgress?.Report(90);
 
-            // Final success check
-            result.Success = result.DatabaseSuccess;
+            // Only a save that confirmed every submitted row clears the draft.
+            result.Success = AllRowsConfirmed(result.ReceiptSaveResult, CurrentSession.Loads.Count);
+            _lastSaveSucceeded = result.Success;
 
             if (result.Success)
             {
                 _logger.LogInfo("Save completed successfully. Clearing session.");
-                // Clear session
                 await _sessionManager.ClearSessionAsync();
                 CurrentSession.Loads.Clear();
             }
             else
             {
-                _logger.LogWarning($"Save completed with errors. Success: {result.Success}");
+                _logger.LogWarning(
+                    $"Save did not confirm every receipt. Draft kept. Success: {result.Success}"
+                );
             }
 
             percentProgress?.Report(100);
@@ -860,13 +1019,96 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
         }
         catch (Exception ex)
         {
-            _logger.LogError("Unexpected error during save session", ex);
+            var failure = CreateFailure(SaveUnexpectedFailureOperatorAction, exception: ex);
             result.Success = false;
-            result.Errors.Add($"Unexpected error: {ex.Message}");
-            result.LabelDataErrorMessage = "Unexpected error during save: " + ex.Message;
-            result.DatabaseErrorMessage = "Unexpected error during save: " + ex.Message;
+            result.DatabaseSuccess = false;
+            result.Errors.Add(failure.OperatorMessage);
+            result.LabelDataErrorMessage = failure.OperatorMessage;
+            result.DatabaseErrorMessage = failure.OperatorMessage;
+            result.ReceiptSaveResult = new Model_ReceivingReceiptSaveResult
+            {
+                IsUncertain = true,
+                Failure = failure,
+            };
+            _lastSaveSucceeded = false;
             return result;
         }
+    }
+
+    private bool TryBeginSave() =>
+        Interlocked.CompareExchange(ref _saveInProgress, 1, 0) == 0;
+
+    private void EndSave() => Interlocked.Exchange(ref _saveInProgress, 0);
+
+    private static bool AllRowsConfirmed(
+        Model_ReceivingReceiptSaveResult? receiptSaveResult,
+        int submittedCount
+    )
+    {
+        return receiptSaveResult is not null
+            && receiptSaveResult.IsSuccess
+            && receiptSaveResult.ConfirmedLoadIds.Count == submittedCount;
+    }
+
+    private Model_SaveResult CreateRefusedSaveResult()
+    {
+        var failure = CreateFailure(SaveInProgressOperatorAction, asWarning: true);
+        return new Model_SaveResult
+        {
+            Success = false,
+            DatabaseSuccess = false,
+            Errors = [failure.OperatorMessage],
+            DatabaseErrorMessage = failure.OperatorMessage,
+            LabelDataErrorMessage = failure.OperatorMessage,
+            ReceiptSaveResult = new Model_ReceivingReceiptSaveResult { Failure = failure },
+        };
+    }
+
+    private Model_ReceivingReceiptSaveResult CreateNotSubmittedReceiptResult(
+        string operatorAction,
+        string logDetail
+    )
+    {
+        return new Model_ReceivingReceiptSaveResult
+        {
+            Failure = CreateFailure(operatorAction, logDetail),
+        };
+    }
+
+    private Model_ReceivingIncidentResult CreateFailure(
+        string operatorAction,
+        string? logDetail = null,
+        Exception? exception = null,
+        bool asWarning = false
+    )
+    {
+        var incidentCode = Helper_Receiving_OperatorMessage.CreateIncidentCode();
+        var operatorMessage = Helper_Receiving_OperatorMessage.BuildOperatorMessage(
+            operatorAction,
+            incidentCode
+        );
+        var original = !string.IsNullOrWhiteSpace(logDetail)
+            ? logDetail.Trim()
+            : exception?.Message?.Trim();
+        var logEntry = string.IsNullOrWhiteSpace(original)
+            ? $"Incident {incidentCode}: {operatorAction}"
+            : $"Incident {incidentCode}: {operatorAction} | {original}";
+
+        if (asWarning)
+        {
+            _logger.LogWarning(logEntry);
+        }
+        else
+        {
+            _logger.LogError(logEntry, exception);
+        }
+
+        return new Model_ReceivingIncidentResult
+        {
+            IncidentCode = incidentCode,
+            OperatorMessage = operatorMessage,
+            CanRetry = true,
+        };
     }
 
     public async Task ResetWorkflowAsync()
@@ -885,6 +1127,7 @@ public class Service_ReceivingWorkflow : IService_ReceivingWorkflow
         RequestedEditDataSource = Enum_DataSourceType.Memory;
         IsByReceiverFlow = false;
         SelectedReceiver = null;
+        _lastSaveSucceeded = false;
         _currentBatchLoads.Clear();
 
         _viewModelRegistry.ClearAllInputs();

@@ -1,7 +1,7 @@
 {
   "baseline_sha": "fbb64ec3d78e457005799b7bcac3eb4ea01b90cb",
-  "head_sha": "b4346af2aaae364ddbecc2d1535d888d3821a4c5",
-  "audited_commit_count": 279,
+  "head_sha": "f7cc68997f05a6966f712834ec947f5196739624",
+  "audited_commit_count": 300,
   "publication_status": "draft",
   "features": [
     {
@@ -129,7 +129,8 @@
         "bdfd5197",
         "a8f5d3b7",
         "ae5e78c7",
-        "b0ba8cae"
+        "b0ba8cae",
+        "49dff02f"
       ],
       "target_paths": [
         "Module_Shared/Views/View_Shared_MasterLabelDialog.xaml",
@@ -139,7 +140,7 @@
       "tests": [
         "ViewModel_Shared_MasterLabelDialogTests"
       ],
-      "verification": "Verified from source, tests and module change logs.",
+      "verification": "Verified from source, tests and module change logs; the dialog is created fresh on each open.",
       "runtime_status": "source-verified"
     },
     {
@@ -154,7 +155,9 @@
         "e74906d9",
         "578defa4",
         "3fc262cb",
-        "30c2ac6c"
+        "30c2ac6c",
+        "7192e010",
+        "d50db7e2"
       ],
       "target_paths": [
         "Module_Receiving/Views/View_Receiving_EditMode.xaml",
@@ -165,11 +168,14 @@
       ],
       "tests": [
         "ViewModel_Receiving_EditModeSelectionSummaryTests",
-        "ViewModel_Receiving_EditModeReconciliationTests",
         "ViewModel_Receiving_EditModeBatchHandoffTests",
-        "ViewModel_Receiving_BatchReportPrintTests"
+        "ViewModel_Receiving_BatchReportPrintTests",
+        "Helper_Receiving_EditDiffTests",
+        "ViewModel_Receiving_EditModeSaveScopeTests",
+        "ViewModel_Receiving_EditModeDraftStateTests",
+        "ViewModel_Receiving_EditModeSourceSwitchTests"
       ],
-      "verification": "Verified from code, tests and module change logs; Batch Edit was removed from Edit Mode on 2026-12-22 while selection, reconciliation, batch report and Reprint batch handoff remain.",
+      "verification": "Verified from code, tests and module change logs; Batch Edit was removed from Edit Mode on 2026-12-22 and the reconciliation strip card was removed from the selection bar on 2026-12-23. Save & Finish writes only changed rows and cells, including Part ID and PO Number edits, in one all-or-nothing batch.",
       "runtime_status": "source-verified"
     },
     {
@@ -178,7 +184,8 @@
       "title": "Estimate remaining purchase order loads and fill blank rows",
       "module": "Receiving",
       "commits": [
-        "b551a6fe"
+        "b551a6fe",
+        "d50db7e2"
       ],
       "target_paths": [
         "Module_Receiving/Helpers/Helper_ReceivingPackageEstimate.cs",
@@ -188,9 +195,11 @@
       "tests": [
         "Helper_ReceivingPackageEstimateTests",
         "Helper_ReceivingAutoFillTests",
-        "Service_ReceivingPackageEstimateTests"
+        "Service_ReceivingPackageEstimateTests",
+        "ViewModel_Receiving_LoadEntryStaleRecommendationTests",
+        "ViewModel_Receiving_POEntryStaleLookupTests"
       ],
-      "verification": "Verified from source, tests and module change logs.",
+      "verification": "Verified from source, tests and module change logs; late recommendation and part reads are ignored when the step, input or flow has changed.",
       "runtime_status": "source-verified"
     },
     {
@@ -224,7 +233,9 @@
       "category": "New",
       "title": "See the running version in the title bar",
       "module": "Shell / Startup",
-      "commits": [],
+      "commits": [
+        "a11d7094"
+      ],
       "target_paths": [
         "MainWindow.xaml",
         "Module_Shared/ViewModels/ViewModel_Shared_VersionStatus.cs",
@@ -238,14 +249,13 @@
         "ViewModel_Shared_VersionStatusTests",
         "TitleBarVisualSourcePillTests"
       ],
-      "verification": "Implemented in the 7.0.0 working tree from the MTM_WIP version-status pattern; compiled and covered by source tests.",
-      "runtime_status": "source-verified",
-      "evidence_scope": "working-tree-only"
+      "verification": "Verified from source, tests and module change logs; the title-bar version status is included in the 7.0.0 and 7.0.1 release line.",
+      "runtime_status": "source-verified"
     },
     {
       "id": "NEW-009",
       "category": "New",
-      "title": "Save reports as PDF files",
+      "title": "Save and print reports as PDF files",
       "module": "Reporting",
       "commits": [
         "967abbb8",
@@ -253,7 +263,8 @@
         "4283cb93",
         "63b85733",
         "53efef7f",
-        "2cd9dd9d"
+        "2cd9dd9d",
+        "13e37c61"
       ],
       "target_paths": [
         "Module_Reporting/Services",
@@ -263,9 +274,12 @@
         "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml"
       ],
       "tests": [
-        "Service_ReportingPdfTests"
+        "Service_ReportingPdfTests",
+        "Service_ReportingOutputTests",
+        "Model_ReportingPreviewModuleCardTests",
+        "ViewModel_Reporting_MainPreviewTests"
       ],
-      "verification": "Verified from source, tests and module change logs.",
+      "verification": "Verified from source, tests and module change logs; version 7.0.1 save-and-print reuses the saved report PDF and orders PDF rows by part name.",
       "runtime_status": "source-verified"
     },
     {
@@ -307,6 +321,31 @@
       "runtime_status": "source-verified"
     },
     {
+      "id": "NEW-012",
+      "category": "New",
+      "title": "Finish Dunnage entries on a completion page",
+      "module": "Dunnage",
+      "commits": [
+        "ac6ba527",
+        "a6332e3a"
+      ],
+      "target_paths": [
+        "Module_Dunnage/Views/View_Dunnage_WorkflowView.xaml",
+        "Module_Dunnage/ViewModels/ViewModel_Dunnage_WorkFlowViewModel.cs",
+        "Module_Dunnage/Services/Service_DunnageWorkflow.cs"
+      ],
+      "baseline_paths": [
+        "Module_Dunnage/Views/View_Dunnage_ReviewView.xaml"
+      ],
+      "tests": [
+        "ViewModel_Dunnage_WorkFlowViewModelTests",
+        "ViewModel_Dunnage_LabelPrintTests",
+        "Service_DunnageWorkflowTests"
+      ],
+      "verification": "Verified from source, tests and module change logs; completion printing is filtered to the loads from the just-finished save.",
+      "runtime_status": "source-verified"
+    },
+    {
       "id": "UPD-001",
       "category": "Updated",
       "title": "Find receipts in By Receiver and retain entry mode",
@@ -317,7 +356,8 @@
         "73c4d9fb",
         "b4133af8",
         "1f62bcb8",
-        "29afb4a3"
+        "29afb4a3",
+        "d50db7e2"
       ],
       "target_paths": [
         "Module_Receiving/Views/View_Receiving_ReceiverSelection.xaml",
@@ -328,9 +368,11 @@
       ],
       "tests": [
         "ViewModel_Receiving_ReceiverSearchTests",
-        "ViewModel_Receiving_ReceiverPagingTests"
+        "ViewModel_Receiving_ReceiverPagingTests",
+        "ViewModel_Receiving_ReceiverSelectionStaleGateTests",
+        "ViewModel_Receiving_ReceiverSelectionCompactRowTests"
       ],
-      "verification": "Verified from source, tests and module change logs.",
+      "verification": "Verified from source, tests and module change logs; selections are limited to the current loaded result.",
       "runtime_status": "source-verified"
     },
     {
@@ -339,7 +381,8 @@
       "title": "See key receiving details together in Load Entry",
       "module": "Receiving",
       "commits": [
-        "b4346af2"
+        "b4346af2",
+        "2fd084e3"
       ],
       "target_paths": [
         "Module_Receiving/Views/View_Receiving_LoadEntry.xaml",
@@ -349,9 +392,10 @@
         "Module_Receiving/Views/View_Receiving_LoadEntry.xaml"
       ],
       "tests": [
-        "Service_ReceivingLocationReconciliationTests"
+        "Service_ReceivingLocationReconciliationTests",
+        "Service_InforVisualConnectTests"
       ],
-      "verification": "Verified from source and tests; layout follows the supplied mockup.",
+      "verification": "Verified from source and tests; layout follows the supplied mockup and recommended locations show the latest activity date from Infor Visual.",
       "runtime_status": "source-verified"
     },
     {
@@ -371,7 +415,8 @@
         "4b9d53a4",
         "907c0b16",
         "8dc98a55",
-        "b4346af2"
+        "b4346af2",
+        "fa6b26b2"
       ],
       "target_paths": [
         "Module_Dunnage/Views/View_Dunnage_TypeSelectionView.xaml",
@@ -386,7 +431,32 @@
         "ViewModel_Dunnage_TypeSelectionTests",
         "ViewModel_Dunnage_ImagePartSearchDialogTests"
       ],
-      "verification": "Verified from source, tests and module change logs.",
+      "verification": "Verified from source, tests and module change logs; thumbnails fill their cards and enlarged captions sit inside the image card.",
+      "runtime_status": "source-verified"
+    },
+    {
+      "id": "UPD-016",
+      "category": "Updated",
+      "title": "Keep typed Dunnage quantities and PO numbers",
+      "module": "Dunnage / Reporting",
+      "commits": [
+        "a7ad5040"
+      ],
+      "target_paths": [
+        "Module_Dunnage/Views/View_Dunnage_QuantityEntryView.xaml.cs",
+        "Module_Dunnage/ViewModels/ViewModel_Dunnage_QuantityEntryViewModel.cs",
+        "Module_Dunnage/Services/Service_DunnageWorkflow.cs",
+        "Database/Database_Deployment/Sql_Files/Views/01_View_dunnage_history.sql"
+      ],
+      "baseline_paths": [
+        "Module_Dunnage/Views/View_Dunnage_QuantityEntryView.xaml.cs",
+        "Database/Database_Deployment/Sql_Files/Views/01_View_dunnage_history.sql"
+      ],
+      "tests": [
+        "Service_DunnageWorkflowTests",
+        "ViewModel_Dunnage_QuantityEntryTests"
+      ],
+      "verification": "Verified from source and unit tests; pending quantities commit before keyboard advance and the history view returns po_number.",
       "runtime_status": "source-verified"
     },
     {
@@ -522,7 +592,8 @@
         "2cd9dd9d",
         "eb225388",
         "f862162b",
-        "dd00a870"
+        "dd00a870",
+        "13e37c61"
       ],
       "target_paths": [
         "Module_Reporting/Views",
@@ -532,9 +603,11 @@
         "Module_Reporting/Views/View_Reporting_PreviewDialog.xaml"
       ],
       "tests": [
-        "Service_ReportingPdfTests"
+        "Service_ReportingPdfTests",
+        "ViewModel_Reporting_MainTests",
+        "ViewModel_Reporting_MainPreviewTests"
       ],
-      "verification": "Verified from source, tests and module change logs.",
+      "verification": "Verified from source, tests and module change logs; version 7.0.1 widens the Options window, removes the duplicate area notice and saves reporting preferences once per change.",
       "runtime_status": "source-verified"
     },
     {
@@ -603,7 +676,11 @@
         "545c124f",
         "8eb5ab43",
         "e599bd90",
-        "6396d924"
+        "6396d924",
+        "a11d7094",
+        "1ad09101",
+        "ac6ba527",
+        "d50db7e2"
       ],
       "target_paths": [
         "MainWindow.xaml",
@@ -615,9 +692,13 @@
       ],
       "tests": [
         "Service_SharedTooltipTests",
-        "TitleBarVisualSourcePillTests"
+        "TitleBarVisualSourcePillTests",
+        "View_Receiving_WorkflowInsetTests",
+        "View_Receiving_ThemeStatusTests",
+        "Dialog_Receiving_EditModeColumnChooserReflowTests",
+        "ViewModel_Dunnage_ShellActionTests"
       ],
-      "verification": "Verified from source, tests and module change logs.",
+      "verification": "Verified from source, tests and module change logs; layouts and controls share one style across the listed workflows.",
       "runtime_status": "source-verified"
     },
     {
@@ -707,7 +788,8 @@
         "89d70683",
         "1f62bcb8",
         "29afb4a3",
-        "6396d924"
+        "6396d924",
+        "d50db7e2"
       ],
       "target_paths": [
         "App.xaml.cs",
@@ -718,9 +800,13 @@
         "Module_Core/Services/Startup/Service_OnStartup_AppLifecycle.cs"
       ],
       "tests": [
-        "Service_OnStartup_AppLifecycleTests"
+        "Service_OnStartup_AppLifecycleTests",
+        "Helper_Receiving_ReceiptReplayTests",
+        "Service_ReceivingWorkflowSaveRecoveryTests",
+        "ViewModel_Receiving_WorkflowSaveRecoveryTests",
+        "Helper_Receiving_OperatorMessageTests"
       ],
-      "verification": "Verified from source, tests and module change logs.",
+      "verification": "Verified from source, tests and module change logs; receipt saves confirm queue rows before counting them, and failed or cancelled saves keep the working screen.",
       "runtime_status": "source-verified"
     },
     {

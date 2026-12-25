@@ -46,6 +46,26 @@ public static class Helper_PrintDialog
         // The dialog opens on this output's own settings, not on whatever the printer last printed.
         Helper_PrinterDevMode.TryApply(printerSettings, setup.GetDevMode());
 
+        // The saved driver block carries whatever tray it was captured with; the tray chosen later in
+        // this application outranks the block and is what the dialog opens on.
+        if (!string.IsNullOrWhiteSpace(setup.PaperSourceName))
+        {
+            var source = Helper_PrinterMediaMatch.FindSource(
+                printerSettings.PaperSources.Cast<System.Drawing.Printing.PaperSource>(),
+                setup
+            );
+
+            if (source is not null)
+            {
+                printerSettings.DefaultPageSettings.PaperSource = source;
+            }
+        }
+
+        if (setup.PaperTypeRawKind > 0)
+        {
+            Helper_PrinterDevMode.TrySetMediaType(printerSettings, setup.PaperTypeRawKind);
+        }
+
         printerSettings.Copies = (short)setup.ResolveCopies();
 
         using var dialog = new System.Windows.Forms.PrintDialog

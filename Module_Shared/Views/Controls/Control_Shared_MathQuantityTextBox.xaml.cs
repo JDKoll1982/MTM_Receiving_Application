@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Services;
 
 namespace MTM_Receiving_Application.Module_Shared.Views.Controls;
 
@@ -49,7 +50,9 @@ public sealed partial class Control_Shared_MathQuantityTextBox : UserControl
         InitializeComponent();
 
         _rootKeyHandler = OnRootKeyDown;
-        _inputToolTip = new ToolTip { Content = InputToolTipText };
+        _inputToolTip =
+            SharedServiceLocator.TooltipService?.CreateTooltip(null, null, InputToolTipText)
+            ?? new ToolTip { Content = InputToolTipText };
         _inputToolTip.Opened += OnInputToolTipOpened;
         _inputToolTip.Closed += OnInputToolTipClosed;
         ToolTipService.SetToolTip(InputTextBox, _inputToolTip);
@@ -492,7 +495,7 @@ public sealed partial class Control_Shared_MathQuantityTextBox : UserControl
         if (string.IsNullOrWhiteSpace(raw))
         {
             StateIcon.Visibility = Visibility.Collapsed;
-            ToolTipService.SetToolTip(StateIcon, null);
+            TooltipBehavior.SetFallbackText(StateIcon, null);
             return;
         }
 
@@ -544,7 +547,7 @@ public sealed partial class Control_Shared_MathQuantityTextBox : UserControl
         StateIcon.Glyph = glyph;
         StateIcon.Foreground = ResolveStateBrush(brushResourceKey);
         StateIcon.Visibility = Visibility.Visible;
-        ToolTipService.SetToolTip(StateIcon, toolTip);
+        TooltipBehavior.SetFallbackText(StateIcon, toolTip);
     }
 
     /// <summary>

@@ -457,7 +457,8 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
                 request.CancellationToken
             );
         viewModel.RerenderToken = request.CancellationToken;
-        viewModel.RequestPrintSetup = () => ShowSetupDialog(request.OwnerWindowHandle, setup);
+        viewModel.RequestPrintSetup = () =>
+            ShowSetupDialogAsync(request.OwnerWindowHandle, setup, request.PrintTypeKey);
         viewModel.WindowShown = request.PreviewWindowShown;
 
         // The preview sends the job while it is still open, so the operator reads the outcome where the
@@ -780,8 +781,13 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     /// </summary>
     /// <param name="ownerHandle">The window the dialog belongs to.</param>
     /// <param name="setup">The setup the dialog opens on, updated in place when the operator accepts.</param>
+    /// <param name="printTypeKey">The print type whose saved setup is updated.</param>
     /// <returns><c>true</c> when the setup changed.</returns>
-    private static bool ShowSetupDialog(IntPtr ownerHandle, Model_PrintSetup setup)
+    private async Task<bool> ShowSetupDialogAsync(
+        IntPtr ownerHandle,
+        Model_PrintSetup setup,
+        string printTypeKey
+    )
     {
         var choice = Helper_PrintDialog.Show(ownerHandle, setup);
 
@@ -789,6 +795,12 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         {
             return false;
         }
+
+        var printerChanged = !string.Equals(
+            setup.PrinterName,
+            choice.PrinterName,
+            StringComparison.OrdinalIgnoreCase
+        );
 
         setup.PrinterName = choice.PrinterName;
         setup.SetDevMode(choice.DevMode);
@@ -805,7 +817,46 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             setup.PaperSourceName = choice.PaperSourceName;
         }
 
+        if (printerChanged)
+        {
+            setup.PaperTypeName = string.Empty;
+            setup.PaperTypeRawKind = 0;
+        }
+
+        var mediaType = Helper_PrinterDevMode.ReadMediaType(choice.DevMode);
+
+        if (mediaType is > 0)
+        {
+            var offered =
+                _capabilities.GetCapabilities(choice.PrinterName).PaperTypes
+                ?? (Model_PrinterPaperType[])[];
+            var match = offered.FirstOrDefault(type => type.RawKind == mediaType.Value);
+
+            setup.PaperTypeName = match?.Name ?? string.Empty;
+            setup.PaperTypeRawKind = mediaType.Value;
+        }
+
         setup.SavedAt = DateTimeOffset.UtcNow;
+
+        try
+        {
+            var saved = await _settings.SaveAsync(printTypeKey, setup);
+
+            if (saved.Success is false)
+            {
+                _logger.LogWarning(
+                    $"The print setup changed in the printer dialog could not be saved: {saved.ErrorMessage}",
+                    LogContext
+                );
+            }
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning(
+                $"The print setup changed in the printer dialog could not be saved: {exception.Message}",
+                LogContext
+            );
+        }
 
         return true;
     }

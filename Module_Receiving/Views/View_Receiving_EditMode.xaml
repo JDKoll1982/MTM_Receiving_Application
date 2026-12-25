@@ -2,6 +2,7 @@
     x:Class="MTM_Receiving_Application.Module_Receiving.Views.View_Receiving_EditMode"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -10,7 +11,6 @@
     xmlns:models="using:MTM_Receiving_Application.Module_Receiving.Models"
     xmlns:sharedControls="using:MTM_Receiving_Application.Module_Shared.Views.Controls"
     xmlns:viewmodels="using:MTM_Receiving_Application.Module_Receiving.ViewModels"
-    xmlns:views="using:MTM_Receiving_Application.Module_Receiving.Views"
     x:Name="Root"
     mc:Ignorable="d">
     <UserControl.Resources>
@@ -80,7 +80,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.LoadFromCurrentLabelsCommand}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LoadRecentCSV'), Mode=OneWay}">
+                            shared:TooltipBehavior.ResourceKey="Button.LoadRecentCSV">
                             <FontIcon Glyph="&#xE8E5;" />
                         </Button>
                         <Button
@@ -88,7 +88,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.LoadFromHistoryCommand}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LoadHistoricalData'), Mode=OneWay}">
+                            shared:TooltipBehavior.ResourceKey="Button.LoadHistoricalData">
                             <FontIcon Glyph="&#xE74C;" />
                         </Button>
                     </StackPanel>
@@ -114,7 +114,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.SelectAllCommand}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.SelectAll'), Mode=OneWay}">
+                            shared:TooltipBehavior.ResourceKey="Button.SelectAll">
                             <FontIcon Glyph="&#xE8B3;" />
                         </Button>
                         <Button
@@ -122,7 +122,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.RemoveRowCommand}"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.RemoveRow'), Mode=OneWay}">
+                            shared:TooltipBehavior.ResourceKey="Button.RemoveRow">
                             <FontIcon Glyph="&#xE74D;" />
                         </Button>
                         <Button
@@ -131,7 +131,7 @@
                             Height="34"
                             Padding="0"
                             Click="ColumnsButton_Click"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ChooseColumns'), Mode=OneWay}">
+                            shared:TooltipBehavior.ResourceKey="Button.ChooseColumns">
                             <FontIcon Glyph="&#xE71D;" />
                         </Button>
                     </StackPanel>
@@ -157,7 +157,7 @@
                         Height="34"
                         Padding="0"
                         Background="{x:Bind ViewModel.DateRangeButtonBackground, Mode=OneWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterByDateRange'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Button.FilterByDateRange">
                         <FontIcon Glyph="&#xE787;" />
                         <Button.Flyout>
                             <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
@@ -189,35 +189,35 @@
                                                 Click="DateFilterActionButton_Click"
                                                 Content="Today"
                                                 Tag="{x:Bind ViewModel.SetFilterTodayCommand}"
-                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterToday'), Mode=OneWay}" />
+                                                shared:TooltipBehavior.ResourceKey="Button.FilterToday" />
                                             <Button
                                                 Grid.Column="2"
                                                 Background="{x:Bind ViewModel.YesterdayFilterButtonBackground, Mode=OneWay}"
                                                 Click="DateFilterActionButton_Click"
                                                 Content="Yesterday"
                                                 Tag="{x:Bind ViewModel.SetFilterYesterdayCommand}"
-                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterYesterday'), Mode=OneWay}" />
+                                                shared:TooltipBehavior.ResourceKey="Button.FilterYesterday" />
                                             <Button
                                                 Grid.Column="4"
                                                 Background="{x:Bind ViewModel.ThisWeekFilterButtonBackground, Mode=OneWay}"
                                                 Click="DateFilterActionButton_Click"
                                                 Content="Week"
                                                 Tag="{x:Bind ViewModel.SetFilterThisWeekCommand}"
-                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterThisWeek'), Mode=OneWay}" />
+                                                shared:TooltipBehavior.ResourceKey="Button.FilterThisWeek" />
                                             <Button
                                                 Grid.Column="6"
                                                 Background="{x:Bind ViewModel.ThisQuarterFilterButtonBackground, Mode=OneWay}"
                                                 Click="DateFilterActionButton_Click"
                                                 Content="Quarter"
                                                 Tag="{x:Bind ViewModel.SetFilterThisQuarterCommand}"
-                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FilterThisQuarter'), Mode=OneWay}" />
+                                                shared:TooltipBehavior.ResourceKey="Button.FilterThisQuarter" />
                                             <Button
                                                 Grid.Column="8"
                                                 Background="{x:Bind ViewModel.ShowAllFilterButtonBackground, Mode=OneWay}"
                                                 Click="DateFilterActionButton_Click"
                                                 Content="All"
                                                 Tag="{x:Bind ViewModel.SetFilterShowAllCommand}"
-                                                ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ClearFilters'), Mode=OneWay}" />
+                                                shared:TooltipBehavior.ResourceKey="Button.ClearFilters" />
                                         </Grid>
                                     </sharedControls:Control_Shared_DateRangeFlyout.PresetContent>
                                 </sharedControls:Control_Shared_DateRangeFlyout>
@@ -245,7 +245,7 @@
                         MaxWidth="240"
                         ItemsSource="{x:Bind ViewModel.BatchFilters}"
                         SelectedItem="{x:Bind ViewModel.SelectedBatchFilter, Mode=TwoWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Field.BatchFilter'), Mode=OneWay}">
+                        shared:TooltipBehavior.ResourceKey="Field.BatchFilter">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="models:Model_EditModeBatch">
                                 <TextBlock Text="{x:Bind Display}" />
@@ -272,7 +272,7 @@
                         MinWidth="180"
                         ItemsSource="{x:Bind ViewModel.SearchByOptions}"
                         SelectedItem="{x:Bind ViewModel.SearchByColumnKey, Mode=TwoWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Field.FindColumn'), Mode=OneWay}" />
+                        shared:TooltipBehavior.ResourceKey="Field.FindColumn" />
                     <TextBlock
                         HorizontalAlignment="Center"
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -301,7 +301,7 @@
                         Background="Transparent"
                         BorderThickness="0"
                         Command="{x:Bind ViewModel.ClearSearchCommand}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.ClearSearch'), Mode=OneWay}"
+                        shared:TooltipBehavior.ResourceKey="Button.ClearSearch"
                         Visibility="{x:Bind ViewModel.HasSearchText, Mode=OneWay}">
                         <FontIcon FontSize="{StaticResource FontSizeCaption}" Glyph="&#xE711;" />
                     </Button>
@@ -351,14 +351,14 @@
                         VerticalAlignment="Center"
                         Style="{StaticResource CaptionTextBlockStyle}"
                         Text="{x:Bind ViewModel.SelectionPartsText, Mode=OneWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.SelectionPartsDetail, Mode=OneWay}" />
+                        shared:TooltipBehavior.FallbackText="{x:Bind ViewModel.SelectionPartsDetail, Mode=OneWay}" />
 
                     <TextBlock
                         Grid.Column="2"
                         VerticalAlignment="Center"
                         Style="{StaticResource CaptionTextBlockStyle}"
                         Text="{x:Bind ViewModel.SelectionLocationsText, Mode=OneWay}"
-                        ToolTipService.ToolTip="{x:Bind ViewModel.SelectionLocationsDetail, Mode=OneWay}" />
+                        shared:TooltipBehavior.FallbackText="{x:Bind ViewModel.SelectionLocationsDetail, Mode=OneWay}" />
 
                     <HyperlinkButton
                         Grid.Column="3"
@@ -395,8 +395,6 @@
                             Content="{x:Bind ViewModel.ClearSelectionButtonText, Mode=OneWay}" />
                     </StackPanel>
                 </Grid>
-
-                <views:Control_Receiving_ReconciliationStrip ViewModel="{x:Bind ViewModel}" />
             </StackPanel>
         </Border>
 
@@ -530,12 +528,31 @@
                     Header="{x:Bind ViewModel.EditModeColumnWeightQtyText, Mode=OneWay}"
                     Tag="WeightQuantity" />
 
-                <!--  HeatLotNumber  -->
-                <controls:DataGridTextColumn
+                <!--  HeatLotNumber — a blank heat/lot shows the display fallback; editing writes the stored value  -->
+                <controls:DataGridTemplateColumn
                     Width="Auto"
-                    Binding="{Binding HeatLotNumber}"
                     Header="{x:Bind ViewModel.EditModeColumnHeatLotText, Mode=OneWay}"
-                    Tag="HeatLotNumber" />
+                    Tag="HeatLotNumber">
+                    <controls:DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="models:Model_ReceivingLoad">
+                            <TextBlock
+                                Padding="12,0"
+                                VerticalAlignment="Center"
+                                Text="{x:Bind HeatLotNumberDisplay, Mode=OneWay}" />
+                        </DataTemplate>
+                    </controls:DataGridTemplateColumn.CellTemplate>
+                    <controls:DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate x:DataType="models:Model_ReceivingLoad">
+                            <TextBox
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Center"
+                                BorderThickness="0"
+                                Text="{x:Bind HeatLotNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </DataTemplate>
+                    </controls:DataGridTemplateColumn.CellEditingTemplate>
+                </controls:DataGridTemplateColumn>
 
                 <!--  HeatShapeCode — the lot's marking shape, drawn as a flat black glyph  -->
                 <controls:DataGridTemplateColumn
@@ -762,10 +779,10 @@
                     Margin="8,0"
                     Fill="{ThemeResource SystemControlForegroundBaseLowBrush}" />
 
-                <Button Command="{x:Bind ViewModel.FirstPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.FirstPage'), Mode=OneWay}">
+                <Button Command="{x:Bind ViewModel.FirstPageCommand}" shared:TooltipBehavior.ResourceKey="Button.FirstPage">
                     <FontIcon Glyph="&#xE892;" />
                 </Button>
-                <Button Command="{x:Bind ViewModel.PreviousPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.PreviousPage'), Mode=OneWay}">
+                <Button Command="{x:Bind ViewModel.PreviousPageCommand}" shared:TooltipBehavior.ResourceKey="Button.PreviousPage">
                     <FontIcon Glyph="&#xE76B;" />
                 </Button>
 
@@ -791,7 +808,7 @@
                 <Button
                     Command="{x:Bind ViewModel.GoToPageCommand}"
                     Content="{x:Bind ViewModel.EditModeGoText, Mode=OneWay}"
-                    ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.GoToPage'), Mode=OneWay}" />
+                    shared:TooltipBehavior.ResourceKey="Button.GoToPage" />
 
                 <Rectangle
                     Width="1"
@@ -799,10 +816,10 @@
                     Margin="8,0"
                     Fill="{ThemeResource SystemControlForegroundBaseLowBrush}" />
 
-                <Button Command="{x:Bind ViewModel.NextPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.NextPage'), Mode=OneWay}">
+                <Button Command="{x:Bind ViewModel.NextPageCommand}" shared:TooltipBehavior.ResourceKey="Button.NextPage">
                     <FontIcon Glyph="&#xE76C;" />
                 </Button>
-                <Button Command="{x:Bind ViewModel.LastPageCommand}" ToolTipService.ToolTip="{x:Bind ViewModel.GetTooltip('Button.LastPage'), Mode=OneWay}">
+                <Button Command="{x:Bind ViewModel.LastPageCommand}" shared:TooltipBehavior.ResourceKey="Button.LastPage">
                     <FontIcon Glyph="&#xE893;" />
                 </Button>
             </StackPanel>
@@ -839,6 +856,7 @@
                 <TextBlock
                     HorizontalAlignment="Center"
                     FontSize="{StaticResource FontSizeBody}"
+                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
                     Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
             </StackPanel>
         </Grid>

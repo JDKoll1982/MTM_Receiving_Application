@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -19,7 +20,6 @@ using MTM_Receiving_Application.Module_Reporting.Helpers;
 using MTM_Receiving_Application.Module_Reporting.Models;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
-using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
@@ -62,6 +62,9 @@ public partial class ViewModel_Reporting_Main
     private bool _isApplyingDateRangePreset;
     private bool _suppressDateRangeReset;
     private bool _isApplyingSavedPreviewSettings;
+    private bool _isPersistingPreviewSettings;
+    private bool _hasPendingPreviewSettingsPersist;
+    private string? _lastPersistedPreviewSettingsJson;
     private Dictionary<string, Model_ReportingPreviewModuleSettings> _savedModuleSettings = new(
         StringComparer.OrdinalIgnoreCase
     );
@@ -345,7 +348,8 @@ public partial class ViewModel_Reporting_Main
             PrintTypeCatalog.NormalPrintPaperKey,
             "This report",
             _printPreviewLauncher,
-            printAction: PrintFromControlAsync
+            printAction: PrintFromControlAsync,
+            primaryLabel: "Save PDF and Print"
         );
 
         Title = "End of Day Reports";
@@ -533,56 +537,102 @@ public partial class ViewModel_Reporting_Main
     public bool CanPrintReport => PreviewSections.Count > 0 && !IsBusy;
 
     /// <summary>
-    /// Opens the one preview on the report's pages. The saved PDF is untouched and stays the
-    /// surface's filing path; this is how the pages are looked at before paper (FR-002, FR-051).
+    /// Saves the report PDF into its configured folder, then prints that saved PDF through the
+    /// machine's PDF handler so the paper matches the file the operator keeps.
     /// </summary>
     [RelayCommand(CanExecute = nameof(CanPrintReport))]
     private async Task PrintReportAsync()
     {
-        var sections = PreviewSections.ToList();
+        var result = await SaveAndPrintReportPdfAsync();
+        PrintControl.ShowResult(result);
+    }
 
-        if (sections.Count == 0)
+    private async Task<Model_PrintJobResult> SaveAndPrintReportPdfAsync()
+    {
+        if (PreviewSections.Count == 0 && IncludedPreviewModuleCards.Count == 0)
         {
-            ShowStatus(
-                "Build the report before printing it.",
-                InfoBarSeverity.Warning
+            const string noReport = "Build the report before printing it.";
+            ShowStatus(noReport, InfoBarSeverity.Warning);
+            return CreatePrintJobResult(Enum_PrintJobOutcome.Refused, noReport);
+        }
+
+        if (IsBusy)
+        {
+            return CreatePrintJobResult(
+                Enum_PrintJobOutcome.Refused,
+                "The report is already working. Wait for it to finish."
             );
-            return;
         }
 
         try
         {
             IsBusy = true;
             NotifyActionCommands();
+            ShowStatus("Saving the PDF and sending it to print...", InfoBarSeverity.Informational);
 
-            var document = Helper_ReportingPrintDocument.Create(ReportDocumentTitle, sections);
+            var pdfResult = await WriteReportPdfFileAsync();
+            if (!pdfResult.IsSuccess || string.IsNullOrWhiteSpace(pdfResult.Data))
+            {
+                var saveError = pdfResult.ErrorMessage ?? "Could not save the PDF.";
+                ShowStatus(saveError, InfoBarSeverity.Error);
+                return CreatePrintJobResult(Enum_PrintJobOutcome.Failed, saveError);
+            }
 
-            var request = new Model_PrintPreviewRequest(
-                document,
-                document.PrintTypeKey,
-                GetWindowHandle?.Invoke() ?? IntPtr.Zero
-            );
+            var printResult = await _reportingOutput.PrintSavedFileAsync(pdfResult.Data);
+            if (!printResult.IsSuccess)
+            {
+                var printError =
+                    printResult.ErrorMessage
+                    ?? $"The PDF was saved to {pdfResult.Data}, but it could not be sent to the printer.";
+                ShowStatus(printError, InfoBarSeverity.Warning);
+                return CreatePrintJobResult(Enum_PrintJobOutcome.Failed, printError);
+            }
 
-            // The strip reports this job and keeps the request, so Print again re-sends it (FR-057, FR-059).
-            var result = await PrintControl.SendAndReportAsync(request);
-
-            ShowStatus(
-                Helper_SharedPrintResultText.Describe(result),
-                result.Outcome == Module_Shared.Enums.Enum_PrintJobOutcome.Sent
-                    ? InfoBarSeverity.Success
-                    : InfoBarSeverity.Warning
-            );
+            var sentMessage = $"PDF saved to {pdfResult.Data} and sent to print.";
+            ShowStatus(sentMessage, InfoBarSeverity.Success);
+            _logger.LogInfo(sentMessage);
+            return CreatePrintJobResult(Enum_PrintJobOutcome.Sent, sentMessage);
         }
         catch (Exception ex)
         {
-            _logger.LogError($"Error printing the report: {ex.Message}", ex);
+            _logger.LogError($"Error saving and printing the report PDF: {ex.Message}", ex);
             ShowStatus("Could not print the report", InfoBarSeverity.Error);
+            return CreatePrintJobResult(
+                Enum_PrintJobOutcome.Failed,
+                "Could not print the report"
+            );
         }
         finally
         {
             IsBusy = false;
             NotifyActionCommands();
         }
+    }
+
+    private static Model_PrintJobResult CreatePrintJobResult(
+        Enum_PrintJobOutcome outcome,
+        string message
+    ) =>
+        new()
+        {
+            JobId = Guid.NewGuid().ToString("N"),
+            Outcome = outcome,
+            PrintTypeKey = PrintTypeCatalog.NormalPrintPaperKey,
+            Message = message,
+            SentAt = outcome == Enum_PrintJobOutcome.Sent ? DateTimeOffset.Now : null,
+        };
+
+    private async Task<Model_Dao_Result<string>> WriteReportPdfFileAsync()
+    {
+        var folderPath = await _reportingSettings.GetPdfSaveFolderAsync();
+        return await _reportingOutput.WriteReportPdfAsync(
+            IncludedPreviewModuleCards.ToList(),
+            ReportDocumentTitle,
+            folderPath,
+            ReportPdfSuggestedFileName,
+            DateTime.Now,
+            Environment.UserName
+        );
     }
 
     /// <summary>The days the report covers, shown on the button that opens the date flyout.</summary>
@@ -615,14 +665,6 @@ public partial class ViewModel_Reporting_Main
     public string TotalSelectedSummary =>
         $"Total Selected: {TotalSelectedRecords} records across {SelectedAreaCount} "
         + (SelectedAreaCount == 1 ? "area" : "areas");
-
-    /// <summary>How many areas the report on screen covers.</summary>
-    public int ReportAreaCount => IncludedPreviewModuleCards.Count;
-
-    /// <summary>Banner text on the report view, kept until the operator leaves the report.</summary>
-    public string ReportSummaryBannerText => $"Showing {ReportAreaCount} area(s)";
-
-    public bool IsReportSummaryBannerOpen => ReportAreaCount > 0;
 
     /// <summary>The card whose sort and column settings the options dialog edits.</summary>
     public Model_ReportingPreviewModuleCard? SelectedOptionsModuleCard =>
@@ -774,15 +816,7 @@ public partial class ViewModel_Reporting_Main
             NotifyActionCommands();
             ShowStatus("Saving the PDF...", InfoBarSeverity.Informational);
 
-            var folderPath = await _reportingSettings.GetPdfSaveFolderAsync();
-            var pdfResult = await _reportingOutput.WriteReportPdfAsync(
-                IncludedPreviewModuleCards.ToList(),
-                ReportDocumentTitle,
-                folderPath,
-                ReportPdfSuggestedFileName,
-                DateTime.Now,
-                Environment.UserName
-            );
+            var pdfResult = await WriteReportPdfFileAsync();
 
             if (!pdfResult.IsSuccess || string.IsNullOrWhiteSpace(pdfResult.Data))
             {
@@ -1048,9 +1082,9 @@ public partial class ViewModel_Reporting_Main
             RowDisplayMode = SelectedRowDisplayMode,
         };
 
-        previewModuleCard.PropertyChanged += OnPreviewModuleCardPropertyChanged;
         previewModuleCard.InitializeColumns(CreateDetailColumnOptions(section));
         ApplySavedModulePreferences(previewModuleCard);
+        previewModuleCard.PropertyChanged += OnPreviewModuleCardPropertyChanged;
         return previewModuleCard;
     }
 
@@ -1842,16 +1876,6 @@ public partial class ViewModel_Reporting_Main
         OnPropertyChanged(nameof(HeaderStepBarIndex));
     }
 
-    partial void OnIncludedPreviewModuleCardsChanged(
-        ObservableCollection<Model_ReportingPreviewModuleCard> value
-    )
-    {
-        _ = value;
-        OnPropertyChanged(nameof(ReportAreaCount));
-        OnPropertyChanged(nameof(ReportSummaryBannerText));
-        OnPropertyChanged(nameof(IsReportSummaryBannerOpen));
-    }
-
     /// <summary>Ticks or unticks every area that has records, from the toolbar toggle.</summary>
     partial void OnIsAllSelectedChanged(bool value)
     {
@@ -1957,20 +1981,54 @@ public partial class ViewModel_Reporting_Main
 
     private async Task PersistPreviewSettingsAsync()
     {
+        // A single options change raises several card and display-mode events; coalesce them into
+        // one write per distinct settings snapshot so the database gets one audit row per change.
+        if (_isPersistingPreviewSettings)
+        {
+            _hasPendingPreviewSettingsPersist = true;
+            return;
+        }
+
+        _isPersistingPreviewSettings = true;
         try
         {
-            var settings = BuildCurrentPreviewSettings();
-            var saveResult = await _reportingSettings.SavePreviewSettingsAsync(settings);
-            if (!saveResult.IsSuccess)
+            do
             {
-                _logger.LogWarning(
-                    $"Failed to save reporting preview settings: {saveResult.ErrorMessage}"
-                );
-            }
+                _hasPendingPreviewSettingsPersist = false;
+
+                var settings = BuildCurrentPreviewSettings();
+                var signature = JsonSerializer.Serialize(settings);
+                if (
+                    string.Equals(
+                        signature,
+                        _lastPersistedPreviewSettingsJson,
+                        StringComparison.Ordinal
+                    )
+                )
+                {
+                    continue;
+                }
+
+                var saveResult = await _reportingSettings.SavePreviewSettingsAsync(settings);
+                if (saveResult.IsSuccess)
+                {
+                    _lastPersistedPreviewSettingsJson = signature;
+                }
+                else
+                {
+                    _logger.LogWarning(
+                        $"Failed to save reporting preview settings: {saveResult.ErrorMessage}"
+                    );
+                }
+            } while (_hasPendingPreviewSettingsPersist);
         }
         catch (Exception ex)
         {
             _logger.LogWarning($"Failed to save reporting preview settings: {ex.Message}");
+        }
+        finally
+        {
+            _isPersistingPreviewSettings = false;
         }
     }
 
@@ -2015,16 +2073,5 @@ public partial class ViewModel_Reporting_Main
     /// from and the strip is where the outcome is read.
     /// </summary>
     /// <returns>The job's result.</returns>
-    private async Task<Model_PrintJobResult> PrintFromControlAsync()
-    {
-        await PrintReportAsync();
-
-        return PrintControl.Result
-            ?? new Model_PrintJobResult
-            {
-                JobId = Guid.NewGuid().ToString("N"),
-                Outcome = Enum_PrintJobOutcome.Refused,
-                Message = "Nothing was printed.",
-            };
-    }
+    private Task<Model_PrintJobResult> PrintFromControlAsync() => SaveAndPrintReportPdfAsync();
 }

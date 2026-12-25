@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-22
+- Last Updated: 2026-12-23
   - Quick TOC:
   - Line 59-64: ## 2026-12-22 - Title-bar version status pill publishes match or mismatch
   - Line 59-62: ## 2026-12-22 - Typed lookup collapses an empty header
@@ -56,6 +56,46 @@
 -->
 
 # Change Log
+
+## 2026-12-23 - Every tooltip uses the shared tooltip behavior
+
+- **All 194 remaining `ToolTipService.ToolTip` attributes across 59 views now use `TooltipBehavior`.**
+  Static help-service keys bind `TooltipBehavior.ResourceKey`; literal text, value echoes and bound
+  dynamic text bind `TooltipBehavior.FallbackText`. Each converted view declares the `shared`
+  namespace for `Module_Shared.Services`.
+- **Code-behind tooltips follow the same path.** `MainWindow`, `Control_Shared_ClickToEnlargeImageViewer`
+  and `Control_Shared_MathQuantityTextBox` set `TooltipBehavior.FallbackText` or build their tooltip
+  through `IService_SharedTooltip.CreateTooltip`.
+- Tests: `View_Receiving_TooltipUsageTests`, `HelpButtonUsageTests`, `TitleBarVisualSourcePillTests`.
+
+## 2026-12-23 - Shared tooltip renders rich help metadata
+
+- **The existing shared tooltip now renders a rich card when its help record carries a title or
+  footer.** `Model_TooltipPresentation` carries optional `Title`, `Footer`, `IconKind` and `Severity`;
+  `Service_SharedTooltip` resolves them from the matching `Tooltip.<key>` help record while keeping
+  the established body-text fallback order. Dynamic value echoes remain compact.
+- **The rich renderer stays on the native `ToolTip` host.** `Module_Core/Themes/Tooltip.xaml` gains
+  the card, accent rail, icon tile, header, body, divider and footer styles; Warning and Critical
+  severities use the framework caution and critical brushes. No new package or service is added.
+- **`TooltipBehavior` now replaces the attached tooltip when metadata changes and removes the
+  tooltip it owns when both key and fallback clear**, without removing a tooltip owned elsewhere.
+- Usage and content rules: `Documentation/How-To-Guides/Custom-Tooltips.md`.
+- Tests: `Service_SharedTooltipTests`, `View_Receiving_TooltipUsageTests`.
+
+## 2026-12-23 - Print setup carries the driver paper type
+
+- **`Model_PrintSetup` stores a paper type name and driver value, and `Service_SharedPrinterCapabilities`
+  validates and applies it to each job.** The driver media type is read from `DeviceCapabilities` and
+  written into the job DEVMODE, with no-tray print types ignoring any saved choice. The print preview's
+  setup dialog now saves accepted changes back to the print settings store.
+- **Corrected the DEVMODE `dmDefaultSource` flag** (`DM_DEFAULTSOURCE`, `0x200`) used when reading the
+  chosen tray, and added media type reading and writing alongside it.
+- Files: `Models/Printing/Model_PrintSetup.cs`, `Models/Printing/Model_PrinterCapabilities.cs`,
+  `Models/Printing/Model_PrinterPaperType.cs`, `Helpers/Helper_PrinterPaperTypes.cs`,
+  `Helpers/Helper_PrinterDevMode.cs`, `Helpers/Helper_PrinterMediaMatch.cs`,
+  `Services/Service_SharedPrinterCapabilities.cs`, `Services/Service_SharedPrintSettings.cs`,
+  `Services/Service_SharedPrintTestPage.cs`, `Services/Service_SharedPrintPreviewLauncher.cs`,
+  `ViewModels/ViewModel_Shared_PrintPreview.cs`.
 
 ## 2026-12-22 - Master label dialog opens fresh on every press
 
