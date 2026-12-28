@@ -170,6 +170,58 @@ public sealed class ViewModel_LabelPrinting_DocumentDialogsTests
     }
 
     [Fact]
+    public void ToggleSelectAll_ShouldSelectAndClearVisibleParts_WhenButtonIsPressed()
+    {
+        var groups = CreateBookGroups();
+        var viewModel = new ViewModel_LabelPrinting_NonInventoriedBookDialog(groups);
+
+        viewModel.SelectAllButtonText.Should().Be("Select all");
+
+        viewModel.ToggleSelectAllCommand.Execute(null);
+
+        groups[0].Entries.Should().OnlyContain(entry => entry.IsSelected);
+        viewModel.SelectAllButtonText.Should().Be("Deselect all");
+        viewModel.BuildInput().SelectedPartIds.Should().BeEquivalentTo("TEST-PART-A", "TEST-PART-B");
+
+        viewModel.ToggleSelectAllCommand.Execute(null);
+
+        groups[0].Entries.Should().OnlyContain(entry => entry.IsSelected == false);
+        viewModel.SelectAllButtonText.Should().Be("Select all");
+        viewModel.Validate().Should().BeFalse();
+    }
+
+    [Fact]
+    public void ToggleSelectAll_ShouldOnlyChangeFilteredParts_WhenSearchNarrowsTheList()
+    {
+        var groups = CreateBookGroups();
+        var viewModel = new ViewModel_LabelPrinting_NonInventoriedBookDialog(groups);
+        viewModel.SearchText = "PART-B";
+
+        viewModel.ToggleSelectAllCommand.Execute(null);
+
+        groups[0].Entries[0].IsSelected.Should().BeFalse();
+        groups[0].Entries[1].IsSelected.Should().BeTrue();
+
+        viewModel.ToggleSelectAllCommand.Execute(null);
+
+        groups[0].Entries[0].IsSelected.Should().BeFalse();
+        groups[0].Entries[1].IsSelected.Should().BeFalse();
+    }
+
+    [Fact]
+    public void SelectAllButtonText_ShouldReflectIndividualSelections_WhenEveryVisiblePartIsTicked()
+    {
+        var groups = CreateBookGroups();
+        var viewModel = new ViewModel_LabelPrinting_NonInventoriedBookDialog(groups);
+
+        groups[0].Entries[0].IsSelected = true;
+        viewModel.SelectAllButtonText.Should().Be("Select all");
+
+        groups[0].Entries[1].IsSelected = true;
+        viewModel.SelectAllButtonText.Should().Be("Deselect all");
+    }
+
+    [Fact]
     public void MessageLabelDialog_ShouldBuildNumberedLabels_WhenHowManyIsSet()
     {
         var viewModel = new ViewModel_LabelPrinting_MessageLabelDialog

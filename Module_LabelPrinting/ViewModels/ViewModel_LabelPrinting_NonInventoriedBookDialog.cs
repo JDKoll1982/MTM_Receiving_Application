@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using MTM_Receiving_Application.Module_LabelPrinting.Helpers;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
@@ -15,6 +17,7 @@ public partial class ViewModel_LabelPrinting_NonInventoriedBookDialog : Observab
     private const string AllTypesFilter = "All Types";
 
     private readonly IReadOnlyList<Model_Tool_DunnageBook_TypeGroup> _groups;
+    private readonly List<Model_Tool_DunnageBook_Entry> _subscribedEntries = [];
 
     /// <summary>Creates the modal view model from the loaded part groups.</summary>
     /// <param name="groups">The part groups with their entries.</param>
@@ -65,8 +68,21 @@ public partial class ViewModel_LabelPrinting_NonInventoriedBookDialog : Observab
 
     /// <summary>The entries shown after the type and search filters.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVisibleEntries))]
+    [NotifyPropertyChangedFor(nameof(SelectAllButtonText))]
     public partial ObservableCollection<Model_Tool_DunnageBook_Entry> VisibleEntries { get; set; } =
         [];
+
+    /// <summary>True when the current filters show at least one part.</summary>
+    public bool HasVisibleEntries => VisibleEntries.Count > 0;
+
+    /// <summary>Whether every part currently shown is selected.</summary>
+    public bool AreAllVisibleEntriesSelected =>
+        VisibleEntries.Count > 0 && VisibleEntries.All(entry => entry.IsSelected);
+
+    /// <summary>Label for the button that selects or clears every part currently shown.</summary>
+    public string SelectAllButtonText =>
+        AreAllVisibleEntriesSelected ? "Deselect all" : "Select all";
 
     /// <summary>The validation message shown in the modal, or empty.</summary>
     [ObservableProperty]
@@ -79,6 +95,20 @@ public partial class ViewModel_LabelPrinting_NonInventoriedBookDialog : Observab
     partial void OnSelectedTypeFilterChanged(string value) => ApplyFilters();
 
     partial void OnSearchTextChanged(string value) => ApplyFilters();
+
+    /// <summary>Selects every part currently shown, or clears them when all are selected.</summary>
+    [RelayCommand]
+    private void ToggleSelectAll()
+    {
+        var select = !AreAllVisibleEntriesSelected;
+
+        foreach (var entry in VisibleEntries)
+        {
+            entry.IsSelected = select;
+        }
+
+        NotifySelectAllChanged();
+    }
 
     /// <summary>Builds the input record passed to the document service.</summary>
     /// <returns>The modal inputs.</returns>
@@ -133,5 +163,39 @@ public partial class ViewModel_LabelPrinting_NonInventoriedBookDialog : Observab
             .ToList();
 
         VisibleEntries = new ObservableCollection<Model_Tool_DunnageBook_Entry>(visible);
+        SubscribeVisibleEntries(visible);
+        NotifySelectAllChanged();
+    }
+
+    private void SubscribeVisibleEntries(IEnumerable<Model_Tool_DunnageBook_Entry> entries)
+    {
+        foreach (var entry in _subscribedEntries)
+        {
+            entry.PropertyChanged -= OnEntryPropertyChanged;
+        }
+
+        _subscribedEntries.Clear();
+
+        foreach (var entry in entries)
+        {
+            entry.PropertyChanged += OnEntryPropertyChanged;
+            _subscribedEntries.Add(entry);
+        }
+    }
+
+    private void OnEntryPropertyChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        _ = sender;
+
+        if (args.PropertyName == nameof(Model_Tool_DunnageBook_Entry.IsSelected))
+        {
+            NotifySelectAllChanged();
+        }
+    }
+
+    private void NotifySelectAllChanged()
+    {
+        OnPropertyChanged(nameof(AreAllVisibleEntriesSelected));
+        OnPropertyChanged(nameof(SelectAllButtonText));
     }
 }

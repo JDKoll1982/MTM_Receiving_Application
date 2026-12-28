@@ -2,6 +2,12 @@
 
 Last Updated: 2026-12-28
 
+## 2026-12-28 - Non-Inventoried Book modal gains select-all toggle
+
+- **Select all / Deselect all button.** The Non-Inventoried Book modal now has a button above the part list that selects every part currently shown by the type and search filters, or clears them when all are selected. The label switches between `Select all` and `Deselect all` and stays disabled when the filters show no parts.
+- Files: `Dialogs/Dialog_LabelPrinting_NonInventoriedBook.xaml`, `ViewModels/ViewModel_LabelPrinting_NonInventoriedBookDialog.cs`.
+- Tests: `ViewModel_LabelPrinting_DocumentDialogsTests` covers toggling all visible parts, filtered selection, and label state after individual ticks.
+
 ## 2026-12-28 - Dunnage tag walled notice fills the lower-left card
 
 - **Walled notice is now two centred lines.** The dunnage tag's `ODC4 Textbox` fills the entire lower-left card beneath the status band and prints `Double` / `Walled` (or `Single` / `Walled`) on two centred lines at 14 mm cap height instead of a small flush-left bottom line.

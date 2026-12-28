@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converters="using:MTM_Receiving_Application.Module_Core.Converters"
     xmlns:shiprec="using:MTM_Receiving_Application.Module_ShipRec_Tools.Models"
+    xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
     Title="Non-Inventoried Book"
     CloseButtonText="Cancel"
     DefaultButton="Primary"
@@ -48,6 +49,15 @@
                 AutomationProperties.Name="Search parts"
                 Header="Search"
                 Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        </Grid>
+
+        <Grid>
+            <Button
+                HorizontalAlignment="Right"
+                Command="{x:Bind ViewModel.ToggleSelectAllCommand}"
+                Content="{x:Bind ViewModel.SelectAllButtonText, Mode=OneWay}"
+                IsEnabled="{x:Bind ViewModel.HasVisibleEntries, Mode=OneWay}"
+                shared:TooltipBehavior.FallbackText="Select or deselect every part currently shown." />
         </Grid>
 
         <ListView
