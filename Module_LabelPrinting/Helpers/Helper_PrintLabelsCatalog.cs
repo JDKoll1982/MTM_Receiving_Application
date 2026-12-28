@@ -122,7 +122,7 @@ public static class Helper_PrintLabelsCatalog
                 new Model_PrintLabelsItem(
                     EndOfDayReportKey,
                     "End of Day Report",
-                    "Pick a date range and areas, then preview the report."
+                    "Preview a report for selected dates and areas."
                 )
             ),
             Panel(
@@ -130,22 +130,22 @@ public static class Helper_PrintLabelsCatalog
                 new Model_PrintLabelsItem(
                     DeliveryScheduleKey,
                     "Delivery Schedule",
-                    "Filter the receiving schedule and preview the schedule document."
+                    "Filter and preview the receiving schedule."
                 ),
                 new Model_PrintLabelsItem(
                     ReceivingAnalyticsKey,
                     "Receiving Analytics",
-                    "Pick dates and categories, then preview the analytics report."
+                    "Preview analytics for selected dates and categories."
                 ),
                 new Model_PrintLabelsItem(
                     PartDossierKey,
                     "Stock & Supply Report (Part Dossier)",
-                    "Load material cards and preview the part dossier."
+                    "Preview material and part details."
                 ),
                 new Model_PrintLabelsItem(
                     TransactionSheetKey,
                     "Stock & Supply Transaction Sheet",
-                    "Pick a location range and receipts, then preview the write-in sheet."
+                    "Preview a transaction sheet for locations and receipts."
                 )
             ),
             Panel(
@@ -153,7 +153,7 @@ public static class Helper_PrintLabelsCatalog
                 new Model_PrintLabelsItem(
                     MessageLabelKey,
                     "Message Label",
-                    "Print custom message labels with optional CO / WO caption, box count, and attention line."
+                    "Print custom message labels."
                 ),
                 new Model_PrintLabelsItem(
                     HeatLotReportKey,
@@ -163,7 +163,7 @@ public static class Helper_PrintLabelsCatalog
                 new Model_PrintLabelsItem(
                     NonInventoriedBookKey,
                     "Non-Inventoried Book",
-                    "Tick parts and preview the non-inventoried reference book."
+                    "Preview the non-inventoried reference book."
                 )
             ),
         ];

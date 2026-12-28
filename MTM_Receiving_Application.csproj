@@ -113,6 +113,10 @@
          dot-separated scenario labels that MakePri rejects as invalid resource qualifiers. -->
     <Content Remove="docs\labelview\decryption_notes\**" />
     <None Remove="docs\labelview\decryption_notes\**" />
+    <!-- The Print Labels refactor kit is a temporary design/implementation package, not app help content. -->
+    <Content Remove="docs\MTM_Print_Labels_Refactor_Kit\**" />
+    <None Remove="docs\MTM_Print_Labels_Refactor_Kit\**" />
+    <PRIResource Remove="docs\MTM_Print_Labels_Refactor_Kit\**" />
     <!-- MTM_Label_Sync is a standalone developer WinForms project kept under docs; it is not app help
          content and must stay out of the build output, publish folder and PRI resources. -->
     <Content Remove="docs\development\MTM_Label_Sync\**" />
@@ -201,6 +205,7 @@
     <Content Include="Assets\Icons\open-label-mini-receiving.png" />
     <Content Include="Assets\Icons\open-label-receiving.png" />
     <Content Include="Assets\Icons\open-label-volvo.png" />
+    <Content Include="Assets\Icons\PrintLabels\*.png" />
   </ItemGroup>
   <ItemGroup>
     <Content Update="**\*.png;**\*.jpg;**\*.jpeg;**\*.gif;**\*.webp;**\*.svg;**\*.ico;**\*.bmp">

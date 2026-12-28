@@ -87,4 +87,42 @@ public sealed class Helper_PrintLabelsCatalogTests
         first[0].Items[0].Should().NotBeSameAs(second[0].Items[0]);
         first[1].Items[0].Should().NotBeSameAs(second[1].Items[0]);
     }
+
+    [Fact]
+    public void CreatePanels_ShouldMapEveryItemToItsPackagedArtwork_WhenCalled()
+    {
+        var items = Helper_PrintLabelsCatalog
+            .CreatePanels()
+            .SelectMany(panel => panel.Items)
+            .ToList();
+
+        items
+            .Select(item => item.Key)
+            .Should()
+            .Equal(
+                "rack-label",
+                "home-location-label",
+                "die-location-label",
+                "print-saved-labels-receiving",
+                "print-saved-labels-dunnage",
+                "reprint-labels",
+                "end-of-day-report",
+                "delivery-schedule",
+                "receiving-analytics",
+                "part-dossier",
+                "transaction-sheet",
+                "message-label",
+                "heat-lot-report",
+                "non-inventoried-book"
+            );
+        items.Select(item => item.Key).Should().OnlyHaveUniqueItems();
+        items
+            .Select(item => item.ArtworkUri)
+            .Should()
+            .Equal(
+                items.Select(item =>
+                    $"ms-appx:///Assets/Icons/PrintLabels/{item.Key}.png"
+                )
+            );
+    }
 }

@@ -10,6 +10,102 @@
     mc:Ignorable="d">
     <Page.Resources>
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
+        <converters:Converter_UriToImageSource x:Key="UriToImageSourceConverter" />
+
+        <Style x:Key="PrintLabelsCardButtonStyle" TargetType="Button">
+            <Setter Property="MinHeight" Value="104" />
+            <Setter Property="Padding" Value="16,4" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+
+        <DataTemplate x:Key="PrintLabelsCardTemplate" x:DataType="models:Model_PrintLabelsItem">
+            <Grid shared:TooltipBehavior.FallbackText="{x:Bind DisabledReason, Mode=OneWay}">
+                <Button
+                    AutomationProperties.HelpText="{x:Bind DisabledReason, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind Title, Mode=OneTime}"
+                    Click="LabelButton_Click"
+                    IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
+                    Style="{StaticResource PrintLabelsCardButtonStyle}"
+                    Tag="{x:Bind Key, Mode=OneTime}">
+                    <Grid ColumnSpacing="{StaticResource SpacingDefault}" Opacity="{x:Bind ContentOpacity, Mode=OneWay}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="96" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Image
+                            Grid.Column="0"
+                            Width="96"
+                            Height="96"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Source="{x:Bind ArtworkUri, Mode=OneTime, Converter={StaticResource UriToImageSourceConverter}}"
+                            Stretch="Uniform" />
+
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="{StaticResource SpacingHairline}">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind Title, Mode=OneTime}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Description, Mode=OneTime}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <FontIcon
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            FontSize="{StaticResource FontSizeBody}"
+                            Glyph="&#xE76C;"
+                            Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                    </Grid>
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="PrintLabelsGroupTemplate" x:DataType="models:Model_PrintLabelsPanel">
+            <StackPanel Spacing="{StaticResource SpacingSnug}">
+                <Grid ColumnSpacing="{StaticResource SpacingDefault}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock
+                        Grid.Column="0"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="{x:Bind Title, Mode=OneTime}" />
+                    <Border
+                        Grid.Column="1"
+                        Height="1"
+                        VerticalAlignment="Center"
+                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                </Grid>
+
+                <ItemsControl
+                    ItemTemplate="{StaticResource PrintLabelsCardTemplate}"
+                    ItemsSource="{x:Bind Items, Mode=OneTime}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="{StaticResource SpacingSnug}" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
     </Page.Resources>
 
     <Grid Margin="{StaticResource MarginPage}">
@@ -20,54 +116,52 @@
                 <StackPanel Spacing="{StaticResource SpacingSnug}">
                     <TextBlock
                         Style="{StaticResource SubtitleTextBlockStyle}"
-                        Text="Print Labels" />
+                        Text="Choose what to print" />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource BodyTextBlockStyle}"
-                        Text="Expand a category to choose the label or document you want to print."
+                        Text="Select a card to print labels or generate a report."
                         TextWrapping="Wrap" />
                 </StackPanel>
 
-                <ItemsControl ItemsSource="{x:Bind ViewModel.Panels, Mode=OneTime}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="models:Model_PrintLabelsPanel">
-                            <Expander
-                                HorizontalAlignment="Stretch"
-                                Header="{x:Bind Title, Mode=OneTime}"
-                                IsExpanded="False"
-                                Margin="0,0,0,8">
-                                <ItemsControl ItemsSource="{x:Bind Items, Mode=OneTime}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="models:Model_PrintLabelsItem">
-                                            <Grid
-                                                Margin="0,0,0,8"
-                                                shared:TooltipBehavior.FallbackText="{x:Bind DisabledReason, Mode=OneWay}">
-                                                <Button
-                                                    HorizontalAlignment="Stretch"
-                                                    HorizontalContentAlignment="Left"
-                                                    AutomationProperties.Name="{x:Bind Title, Mode=OneTime}"
-                                                    Click="LabelButton_Click"
-                                                    IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
-                                                    Tag="{x:Bind Key, Mode=OneTime}">
-                                                    <StackPanel Spacing="{StaticResource SpacingHairline}">
-                                                        <TextBlock
-                                                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                                                            Text="{x:Bind Title, Mode=OneTime}" />
-                                                        <TextBlock
-                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                                            Text="{x:Bind Description, Mode=OneTime}"
-                                                            TextWrapping="Wrap" />
-                                                    </StackPanel>
-                                                </Button>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </Expander>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                <Grid
+                    x:Name="HubColumns"
+                    ColumnSpacing="{StaticResource SpacingSection}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <ItemsControl
+                        x:Name="PrimaryGroups"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        ItemTemplate="{StaticResource PrintLabelsGroupTemplate}"
+                        ItemsSource="{x:Bind ViewModel.PrimaryPanels, Mode=OneTime}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="{StaticResource SpacingSection}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+
+                    <ItemsControl
+                        x:Name="SecondaryGroups"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        ItemTemplate="{StaticResource PrintLabelsGroupTemplate}"
+                        ItemsSource="{x:Bind ViewModel.SecondaryPanels, Mode=OneTime}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="{StaticResource SpacingSection}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </Grid>
             </StackPanel>
         </ScrollViewer>
 

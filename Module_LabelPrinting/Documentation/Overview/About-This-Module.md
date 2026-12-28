@@ -1,6 +1,6 @@
 # About This Module
 
-Last Updated: 2026-12-18
+Last Updated: 2026-12-28
 
 Prints the company's labels from inside the application, so a tag no longer depends on LABELVIEW being
 installed, configured and licensed on the machine that is printing.
@@ -33,10 +33,13 @@ facade (`IService_LabelPrinting`). A workflow calls the facade; it never builds 
 printer.
 
 The Print Labels page (`View_LabelPrinting_OtherLabels`, route tag `OtherLabelsPage`) is the directory
-for printable labels and documents. It shows five collapsible panels, all collapsed at start:
-Location Labels, Saved & Reprint, Reporting, Analysis, and Utilities. Each panel holds one button per
-label, window, dialog, or document modal. Buttons that depend on a queued label are disabled with a
-tooltip naming why, matching the workflow gates.
+for printable labels and documents. It shows five always-visible groups of graphical cards: Location
+Labels, Saved & Reprint, and Reporting in the left column, and Analysis and Utilities in the right
+column. At narrower page widths the same cards stack into one column in catalog order. Each card opens
+one label, window, dialog, or document modal. Cards that depend on a queued label are disabled with a
+tooltip naming why, matching the workflow gates. The group and card order is provided by two
+presentation-only projections of the catalog panels so the original panel and item instances are
+shared by the gated buttons and the dashboard.
 
 The label buttons open the Reprint page through the main window's route navigation and open the shared
 Saved Labels window fresh per use. The location buttons host the rack label page and the home/die

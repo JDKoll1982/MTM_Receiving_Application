@@ -2,6 +2,14 @@
 
 Last Updated: 2026-12-28
 
+## 2026-12-28 - Print Labels directory becomes a graphical card dashboard
+
+- **Graphical card dashboard.** The Print Labels hub replaces its collapsed expander panels with five always-visible groups of native button cards. The wide layout places Location Labels, Saved & Reprint, and Reporting in the left column and Analysis and Utilities in the right column; below 1,120 effective DIPs of hub content width the same cards stack in one column in catalog order (Location Labels → Saved & Reprint → Reporting → Analysis → Utilities). The page heading is now `Choose what to print` with `Select a card to print labels or generate a report.` beneath it.
+- **Card artwork and states.** Each card uses a 96 × 96 packaged illustration from `Assets/Icons/PrintLabels/`, a bold title, a secondary description, and an enabled-only chevron. Disabled cards keep their existing `DisabledReason` tooltip and help text, are genuinely disabled, dim their artwork and text, and hide the chevron.
+- **Catalog presentation.** Added a URI-to-image-source converter and presentation-only `PrimaryPanels`/`SecondaryPanels` projections over the existing catalog panels; gate application still updates the same panel and item instances. Updated catalog descriptions to the concise approved card copy.
+- Files: `Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml(.cs)`, `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs`, `Module_LabelPrinting/Models/Model_PrintLabelsItem.cs`, `Module_LabelPrinting/Helpers/Helper_PrintLabelsCatalog.cs`, `Module_Core/Converters/Converter_UriToImageSource.cs`, `MTM_Receiving_Application.csproj`, `Assets/Icons/PrintLabels/*.png`.
+- Tests: `Helper_PrintLabelsCatalogTests`, `ViewModel_LabelPrinting_OtherLabelsGateTests`, `Model_PrintLabelsItemTests`.
+
 ## 2026-12-28 - Non-Inventoried Book modal gains select-all toggle
 
 - **Select all / Deselect all button.** The Non-Inventoried Book modal now has a button above the part list that selects every part currently shown by the type and search filters, or clears them when all are selected. The label switches between `Select all` and `Deselect all` and stays disabled when the filters show no parts.

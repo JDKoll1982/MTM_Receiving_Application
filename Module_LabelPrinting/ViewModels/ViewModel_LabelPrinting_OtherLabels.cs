@@ -38,7 +38,7 @@ using InfoBarSeverity = MTM_Receiving_Application.Module_Core.Models.Enums.InfoB
 namespace MTM_Receiving_Application.Module_LabelPrinting.ViewModels;
 
 /// <summary>
-/// The Print Labels directory page: five collapsible panels that open every label page, window,
+/// The Print Labels directory page: five category panels that open every label page, window,
 /// dialog, and printable document, with the workflow gates applied on load.
 /// </summary>
 public partial class ViewModel_LabelPrinting_OtherLabels
@@ -135,10 +135,18 @@ public partial class ViewModel_LabelPrinting_OtherLabels
         _lotCodeCardsWindowFactory = lotCodeCardsWindowFactory;
         _miniPartLabelsWindowFactory = miniPartLabelsWindowFactory;
         Panels = Helper_PrintLabelsCatalog.CreatePanels();
+        PrimaryPanels = Panels.Take(3).ToArray();
+        SecondaryPanels = Panels.Skip(3).ToArray();
     }
 
     /// <summary>The five panels shown on the page.</summary>
     public IReadOnlyList<Model_PrintLabelsPanel> Panels { get; }
+
+    /// <summary>The left-hand category groups in wide mode: Location, Saved & Reprint, Reporting.</summary>
+    public Model_PrintLabelsPanel[] PrimaryPanels { get; }
+
+    /// <summary>The right-hand category groups in wide mode: Analysis, Utilities.</summary>
+    public Model_PrintLabelsPanel[] SecondaryPanels { get; }
 
     /// <summary>Raised when a hosted location label page should select a tab.</summary>
     public event EventHandler<Enum_PrintLabels_LocationTab>? LocationTabRequested;

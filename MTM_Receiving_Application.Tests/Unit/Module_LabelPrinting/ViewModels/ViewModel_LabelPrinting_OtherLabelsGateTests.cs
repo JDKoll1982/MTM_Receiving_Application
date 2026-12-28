@@ -104,6 +104,38 @@ public sealed class ViewModel_LabelPrinting_OtherLabelsGateTests
     }
 
     [Fact]
+    public void Create_ShouldSplitPanelsIntoTwoOrderedProjections_WhenCalled()
+    {
+        var viewModel = CreateViewModel(
+            new Mock<IService_UserSessionManager>(),
+            new Mock<IService_ReceivingWorkflow>(),
+            new Mock<IService_DunnageWorkflow>(),
+            new Mock<IService_MySQL_Receiving>()
+        );
+
+        viewModel.PrimaryPanels.Should().Equal(viewModel.Panels.Take(3));
+        viewModel
+            .PrimaryPanels.Select(panel => panel.Title)
+            .Should()
+            .Equal("Location Labels", "Saved & Reprint", "Reporting");
+        viewModel.SecondaryPanels.Should().Equal(viewModel.Panels.Skip(3));
+        viewModel
+            .SecondaryPanels.Select(panel => panel.Title)
+            .Should()
+            .Equal("Analysis", "Utilities");
+        viewModel
+            .PrimaryPanels.SelectMany(panel => panel.Items)
+            .Should()
+            .Equal(viewModel.Panels.Take(3).SelectMany(panel => panel.Items));
+        viewModel
+            .SecondaryPanels.SelectMany(panel => panel.Items)
+            .Should()
+            .Equal(viewModel.Panels.Skip(3).SelectMany(panel => panel.Items));
+        viewModel.PrimaryPanels.SelectMany(panel => panel.Items).Should().HaveCount(7);
+        viewModel.SecondaryPanels.SelectMany(panel => panel.Items).Should().HaveCount(7);
+    }
+
+    [Fact]
     public async Task LoadGatesAsync_ShouldDisableSavedDunnageLabels_WhenDunnageQueueEmpty()
     {
         var receivingWorkflow = new Mock<IService_ReceivingWorkflow>();
