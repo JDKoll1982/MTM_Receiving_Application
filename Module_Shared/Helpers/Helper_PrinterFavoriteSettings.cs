@@ -278,12 +278,41 @@ public static class Helper_PrinterFavoriteSettings
         return new Model_PrinterFavoriteSetting(
             name,
             comment,
-            ReadShort(values, "nOrientation") ?? 1,
+            ReadCommentOrientation(comment) ?? ReadShort(values, "nOrientation") ?? 1,
             ReadShort(values, "nPhysPaperSize") ?? ReadShort(values, "nOutPaperSize"),
             ReadShort(values, "nDefaultSource"),
             ReadUInt(values, "nMediaType") ?? 256,
             ReadShort(values, "nDuplex") ?? 2
         );
+    }
+
+    private static short? ReadCommentOrientation(string? comment)
+    {
+        if (string.IsNullOrWhiteSpace(comment))
+        {
+            return null;
+        }
+
+        var lines = comment
+            .Replace("\\r\\n", "\n", StringComparison.Ordinal)
+            .Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace('\r', '\n')
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+        foreach (var line in lines)
+        {
+            if (string.Equals(line, "Portrait", StringComparison.OrdinalIgnoreCase))
+            {
+                return 1;
+            }
+
+            if (string.Equals(line, "Landscape", StringComparison.OrdinalIgnoreCase))
+            {
+                return 2;
+            }
+        }
+
+        return null;
     }
 
     private static string ReadQuoted(string text, string key)

@@ -63,6 +63,32 @@ public sealed class Helper_PrinterFavoriteSettingsTests
     }
 
     [Fact]
+    public void ParseFavoriteData_ShouldUseCommentOrientation_WhenOemDevOrientationDisagrees()
+    {
+        var portrait = BuildRecord(
+            "Tray1 Plain",
+            @"Tray 1\r\nPlain Paper\r\nPortrait\r\n1 Sided",
+            "nOrientation=2",
+            "nPhysPaperSize=1",
+            "nDefaultSource=257"
+        );
+        var landscape = BuildRecord(
+            "Tray1 Landscape",
+            @"Tray 1\r\nPlain Paper\r\nLandscape\r\n1 Sided",
+            "nPhysPaperSize=1",
+            "nDefaultSource=257"
+        );
+
+        var favorites = Helper_PrinterFavoriteSettings.ParseFavoriteData(
+            portrait.Concat(landscape).ToArray(),
+            (string[])["Tray1 Plain", "Tray1 Landscape"]
+        );
+
+        favorites[1].Orientation.Should().Be(1);
+        favorites[2].Orientation.Should().Be(2);
+    }
+
+    [Fact]
     public void CombineChunks_ShouldJoinByIndex_WhenChunksArriveOutOfOrder()
     {
         var chunks = new List<(int Index, byte[] Data)>

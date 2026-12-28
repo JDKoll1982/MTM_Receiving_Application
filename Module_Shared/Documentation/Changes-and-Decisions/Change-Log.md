@@ -57,6 +57,12 @@
 
 # Change Log
 
+## 2026-12-28 - Favorite Setting orientation follows the driver's visible comment
+
+- **Tray1 Plain no longer previews as landscape when the favorite is Portrait.** KONICA MINOLTA's `Tray1 Plain` EasySet record stores `nOrientation=2` even though the driver UI and the favorite's comment both report `Portrait`. `Helper_PrinterFavoriteSettings` now reads an explicit `Portrait` or `Landscape` line from the favorite comment before falling back to `nOrientation`, so the job `DEVMODE` and preview use the orientation the driver shows.
+- Files: `Module_Shared/Helpers/Helper_PrinterFavoriteSettings.cs`.
+- Tests: `Helper_PrinterFavoriteSettingsTests` covers a portrait comment with a conflicting `nOrientation=2` record and a landscape comment with `nOrientation` omitted.
+
 ## 2026-12-28 - Reference-book cards fit three per page and preview page changes serialize
 
 - **Reference-book cards fit up to three per page and fill full pages with three.** For a type with three or more cards, the planner measures a three-up layout first and, when standard cards do not fit, falls back through compact photo/caption and two- or three-column field-grid profiles. This handles fallback-photo captions and dense custom-field lists that previously left pages with only two cards. No section page holds more than three cards, and the section badge centers its number vertically.

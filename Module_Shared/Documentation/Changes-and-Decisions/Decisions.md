@@ -23,6 +23,11 @@ the printer actually used, and users already configure the combinations they nee
 **Why not by favorite name**: names vary between machines and users, so the list comes from the
 selected printer and the stored choice is validated against that list, falling back to `Default Setting`.
 
+**Orientation source**: an explicit `Portrait` or `Landscape` line in the favorite's driver comment
+wins over the record's `nOrientation` field when they disagree. The comment matches the driver's own
+summary and preferences UI, while some KONICA records (such as `Tray1 Plain`) carry a stale or
+different `nOrientation` value.
+
 **Recorded by**: the 2026-12-28 change-log entry, `Helper_PrinterFavoriteSettings` and
 `Helper_PrinterDevMode`.
 
