@@ -2,6 +2,11 @@
 
 Last Updated: 2026-12-28
 
+## 2026-12-28 - Print Labels card artwork restored to color
+
+- **Color artwork restored.** The 14 Print Labels card illustrations under `Assets/Icons/PrintLabels/` are back to their full-color artwork.
+- Files: `Assets/Icons/PrintLabels/*.png`.
+
 ## 2026-12-28 - Print Labels analysis cards open ShipRec Tools and monochrome card artwork
 
 - **Analysis cards open their working pages.** Delivery Schedule and Receiving Analytics open their ShipRec Tools pages, while Stock & Supply Report (Part Dossier) and Stock & Supply Transaction Sheet open the Stock & Supply tool without a modal. The ShipRec Tools page activates the requested tool after its header is wired, so the tool's back action survives navigation.
