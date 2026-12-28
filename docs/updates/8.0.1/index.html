@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Version 8.0.1 - MTM Receiving Application</title>
+    <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-brand">
+                <img class="hero-logo" src="../../../Assets/MTMLogo.jpg" alt="MTM Tool and Manufacturing logo" />
+                <div>
+                    <p class="eyebrow">MTM Receiving Application</p>
+                    <h1>Version 8.0.1</h1>
+                    <p class="hero-copy">This update fixes the loader installation package so the Receiving Application update copies and verifies cleanly on every workstation.</p>
+                </div>
+            </div>
+            <div class="hero-meta">
+                <span class="badge">Version 8.0.1</span>
+                <span class="meta-text">Released December 28, 2026</span>
+                <div class="hero-actions">
+                    <button type="button" class="button button-primary" data-scroll-target="#highlights">View highlights</button>
+                    <button type="button" class="button button-secondary" id="toggle-details">Expand all details</button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content" class="content-grid">
+            <aside class="sidebar card">
+                <h2>On this page</h2>
+                <nav>
+                    <a href="#highlights">Highlights</a>
+                    <a href="#changes">What changed</a>
+                    <a href="#impact">Why it matters</a>
+                    <a href="#action">What you need to do</a>
+                    <a href="#support">Need help?</a>
+                </nav>
+                <button type="button" class="button button-secondary button-block" id="copy-version" data-copy-text="8.0.1">Copy version</button>
+                <p class="sidebar-note">Share this version number when reporting issues to your supervisor or the MTM IT support team.</p>
+            </aside>
+
+            <div class="main-column">
+                <section id="highlights" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Highlights</p>
+                        <h2>What is new in 8.0.1</h2>
+                    </div>
+                    <div class="highlight-grid">
+                        <article class="highlight-card accent-blue">
+                            <p class="highlight-title">Loader updates complete without a copy mismatch</p>
+                            <p class="highlight-text">The Receiving Application package no longer includes a hidden documentation folder that the loader's copy step deliberately skips. That mismatch caused the loader to report that the copy did not match the shared folder.</p>
+                        </article>
+                        <article class="highlight-card accent-green">
+                            <p class="highlight-title">Publishing checks run before the shared store is touched</p>
+                            <p class="highlight-text">The release process now rejects packages containing hidden dot-prefixed folders that the loader cannot copy, and checks the shared folder for stale files before copying anything.</p>
+                        </article>
+                        <article class="highlight-card accent-gold">
+                            <p class="highlight-title">Includes the 8.0.0 printing and search updates</p>
+                            <p class="highlight-text">This build carries the printer Favorite Setting printing controls and the By Receiver search that matches any detail on the row.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="changes" class="card section-block">
+                    <div class="section-heading split-heading">
+                        <div>
+                            <p class="section-label">What changed</p>
+                            <h2>Details of this release</h2>
+                        </div>
+                        <div class="filter-row" role="group" aria-label="Filter update details">
+                            <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+                            <button type="button" class="filter-chip" data-filter="workflow">Workflow</button>
+                            <button type="button" class="filter-chip" data-filter="tools">Tools</button>
+                            <button type="button" class="filter-chip" data-filter="support">Support</button>
+                        </div>
+                    </div>
+
+                    <details class="change-item" data-category="support" open>
+                        <summary>Update package matches what the loader copies</summary>
+                        <p>The application's published documentation no longer ships the hidden <strong>.github</strong> folder inside the feedback kit. The loader skips hidden dot-prefixed folders when copying, so leaving that folder in the package made verification fail after the copy.</p>
+                        <ul>
+                            <li>The shared package now contains only the files the loader copies and verifies.</li>
+                            <li>A clean install is no longer required to recover from the update error.</li>
+                        </ul>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Release checks protect the shared store</summary>
+                        <p>Publishing now refuses a package that contains a hidden dot-prefixed folder, and refuses before copying when the shared application folder contains stale files that are not part of the new package.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Printing and By Receiver updates from 8.0.0 remain included</summary>
+                        <p><strong>Settings</strong>, <strong>Printing</strong>, and the print preview use the printer and its Favorite Setting. The <strong>By Receiver</strong> search matches any detail shown on the row.</p>
+                    </details>
+                </section>
+
+                <section id="impact" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Why it matters</p>
+                        <h2>What this means on the floor</h2>
+                    </div>
+                    <div class="impact-list">
+                        <article>
+                            <h3>The update installs through the loader normally</h3>
+                            <p>Workstations can take the 8.0.1 update without the copy mismatch error and without a manual clean install.</p>
+                        </article>
+                        <article>
+                            <h3>The shared package stays trustworthy</h3>
+                            <p>Packaging checks catch hidden folders and stale files before they reach the shared store or the loader.</p>
+                        </article>
+                        <article>
+                            <h3>No printing work is lost</h3>
+                            <p>The printer Favorite Setting controls and the broader By Receiver search remain part of this release.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="action" class="card section-block action-panel">
+                    <div>
+                        <p class="section-label">What you need to do</p>
+                        <h2>Install the update normally</h2>
+                    </div>
+                    <p class="action-state success">No action is required from operators after this update.</p>
+                    <ul class="action-list">
+                        <li>When the loader offers version 8.0.1, install it normally.</li>
+                        <li>If your workstation already has 8.0.0 installed, keep using it as before; the printing and search behavior is unchanged.</li>
+                    </ul>
+                </section>
+
+                <section id="support" class="card section-block support-panel">
+                    <div>
+                        <p class="section-label">Need help?</p>
+                        <h2>Reporting a problem</h2>
+                    </div>
+                    <p>If the loader still reports that the copy did not match the shared folder, a printing Favorite Setting is missing, or the application will not start, contact your supervisor or the MTM IT support team and include the version number shown at the top of this page.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">Top</button>
+
+    <script src="../app.js"></script>
+</body>
+</html>
