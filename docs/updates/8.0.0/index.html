@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Version 8.0.0 - MTM Receiving Application</title>
+    <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-brand">
+                <img class="hero-logo" src="../../../Assets/MTMLogo.jpg" alt="MTM Tool and Manufacturing logo" />
+                <div>
+                    <p class="eyebrow">MTM Receiving Application</p>
+                    <h1>Version 8.0.0</h1>
+                    <p class="hero-copy">Printing setup now uses the printer and one of its own Favorite Settings instead of separate tray, paper type, orientation and colour choices, so every job uses the configuration already saved with the printer.</p>
+                </div>
+            </div>
+            <div class="hero-meta">
+                <span class="badge">Version 8.0.0</span>
+                <span class="meta-text">Released December 28, 2026</span>
+                <div class="hero-actions">
+                    <button type="button" class="button button-primary" data-scroll-target="#highlights">View highlights</button>
+                    <button type="button" class="button button-secondary" id="toggle-details">Expand all details</button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content" class="content-grid">
+            <aside class="sidebar card">
+                <h2>On this page</h2>
+                <nav>
+                    <a href="#highlights">Highlights</a>
+                    <a href="#changes">What changed</a>
+                    <a href="#impact">Why it matters</a>
+                    <a href="#action">What you need to do</a>
+                    <a href="#support">Need help?</a>
+                </nav>
+                <button type="button" class="button button-secondary button-block" id="copy-version" data-copy-text="8.0.0">Copy version</button>
+                <p class="sidebar-note">Share this version number when reporting issues to your supervisor or the MTM IT support team.</p>
+            </aside>
+
+            <div class="main-column">
+                <section id="highlights" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Highlights</p>
+                        <h2>What is new in 8.0.0</h2>
+                    </div>
+                    <div class="highlight-grid">
+                        <article class="highlight-card accent-blue">
+                            <p class="highlight-title">Choose a printer and its Favorite Setting</p>
+                            <p class="highlight-text">On the <strong>Printing</strong> settings page, choose only the printer and one of that printer's <strong>Favorite Settings</strong>, such as <strong>Tray2 Thick3</strong>. The list comes from the selected printer, so the names match the configurations saved on that device.</p>
+                        </article>
+                        <article class="highlight-card accent-green">
+                            <p class="highlight-title">Print Preview uses the same two choices</p>
+                            <p class="highlight-text">The preview toolbar now shows the printer and its Favorite Setting and uses that configuration for the job. The separate tray, paper type, colour, orientation and printer setup controls are gone.</p>
+                        </article>
+                        <article class="highlight-card accent-gold">
+                            <p class="highlight-title">By Receiver search finds any detail</p>
+                            <p class="highlight-text">The search box on the By Receiver page now matches anything shown on the row, not only the receiver number, so you can search by part, PO, supplier or package details.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="changes" class="card section-block">
+                    <div class="section-heading split-heading">
+                        <div>
+                            <p class="section-label">What changed</p>
+                            <h2>Details of this release</h2>
+                        </div>
+                        <div class="filter-row" role="group" aria-label="Filter update details">
+                            <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+                            <button type="button" class="filter-chip" data-filter="workflow">Workflow</button>
+                            <button type="button" class="filter-chip" data-filter="tools">Tools</button>
+                            <button type="button" class="filter-chip" data-filter="support">Support</button>
+                        </div>
+                    </div>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Printing settings use the printer's Favorite Settings</summary>
+                        <p>Each print type row on the <strong>Printing</strong> settings page now offers a printer and a <strong>Favorite Setting</strong> list for that printer. The Favorite Setting carries the tray, paper type, orientation and duplex settings saved in the printer driver.</p>
+                        <ul>
+                            <li>Choosing a different printer reloads its Favorite Setting list.</li>
+                            <li>If a saved Favorite Setting is no longer offered by the printer, the row falls back to <strong>Default Setting</strong>.</li>
+                            <li>Printers without saved Favorite Settings offer only <strong>Default Setting</strong>, which uses the printer's own defaults.</li>
+                        </ul>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Print Preview shows only printer and Favorite Setting choices</summary>
+                        <p>The print preview toolbar now shows the selected printer and its Favorite Setting, and sends the job using that configuration. The tray, paper type, colour, orientation and printer setup controls have been removed from the preview and the Printing settings page.</p>
+                        <p>When a preview is opened for a print type that has not been saved with a printer, choose the printer and Favorite Setting in the preview before printing; the choice is kept for the next job.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>By Receiver search matches any field on the row</summary>
+                        <p>The search box on the <strong>By Receiver</strong> page now searches across the displayed receiving details instead of only the receiver number. Part numbers, PO numbers, suppliers, dates, package details and other row values can be used to find a receipt.</p>
+                    </details>
+                </section>
+
+                <section id="impact" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Why it matters</p>
+                        <h2>What this means on the floor</h2>
+                    </div>
+                    <div class="impact-list">
+                        <article>
+                            <h3>Printer settings match the device configuration</h3>
+                            <p>Using the printer's own Favorite Setting means the app requests the same tray and paper type that the printer already knows, instead of rebuilding those choices separately.</p>
+                        </article>
+                        <article>
+                            <h3>Fewer settings to get wrong</h3>
+                            <p>Operators pick a printer and a named configuration, and the preview uses that same choice for the job. There is no separate printer setup dialog to maintain.</p>
+                        </article>
+                        <article>
+                            <h3>Receipts are easier to find</h3>
+                            <p>Searching By Receiver no longer requires knowing the receiver number; any detail visible on the row can narrow the list.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="action" class="card section-block action-panel">
+                    <div>
+                        <p class="section-label">What you need to do</p>
+                        <h2>Recheck each print type's printer and Favorite Setting</h2>
+                    </div>
+                    <p class="action-state success">Operators should open <strong>Settings</strong>, then <strong>Printing</strong>, and confirm the printer and Favorite Setting for every print type after this update.</p>
+                    <ul class="action-list">
+                        <li>Saved tray, paper type, orientation and colour settings from earlier versions are no longer used; choose the printer's <strong>Favorite Setting</strong> that matches the stock and tray you need.</li>
+                        <li>Use <strong>Test print</strong> after changing a row to confirm the printer, tray and paper type before running a real job.</li>
+                    </ul>
+                </section>
+
+                <section id="support" class="card section-block support-panel">
+                    <div>
+                        <p class="section-label">Need help?</p>
+                        <h2>Reporting a problem</h2>
+                    </div>
+                    <p>If a Favorite Setting is missing from the Printing page, a print type will not keep its printer choice, a job uses the wrong tray or paper type, By Receiver search does not find a row, or the application will not start, contact your supervisor or the MTM IT support team and include the version number shown at the top of this page.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">Top</button>
+
+    <script src="../app.js"></script>
+</body>
+</html>
