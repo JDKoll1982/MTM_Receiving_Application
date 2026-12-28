@@ -23,9 +23,9 @@ public sealed class ViewModel_Dunnage_ShellCopyTests
         shell.Edit.Label.Should().Be("Edit");
         shell.ImageSearch.Label.Should().Be("Image Search");
         shell.Guided.DefaultBadge.Should().Be("Default");
-        shell.Guided.DefaultTooltip.Should().Be("make Guided my default");
-        shell.Edit.DefaultTooltip.Should().Be("make Edit my default");
-        shell.ImageSearch.DefaultTooltip.Should().Be("make Image Search my default");
+        shell.Guided.DefaultTooltip.Should().Be("Set Guided as my default.");
+        shell.Edit.DefaultTooltip.Should().Be("Set Edit as my default.");
+        shell.ImageSearch.DefaultTooltip.Should().Be("Set Image Search as my default.");
         shell.Back.Label.Should().Be("Back");
         shell.Next.Label.Should().Be("Review");
         shell.Next.Tooltip.Should().Be("Review");

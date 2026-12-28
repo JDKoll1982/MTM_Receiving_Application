@@ -285,7 +285,7 @@
                                             VerticalAlignment="Center"
                                             AutomationProperties.AutomationId="ScannerRowAddLinesButton"
                                             Tag="{x:Bind}"
-                                            shared:TooltipBehavior.FallbackText="Add lines of this part">
+                                            shared:TooltipBehavior.FallbackText="Add lines for this part.">
                                             <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE710;" />
                                             <Button.Flyout>
                                                 <Flyout>
@@ -370,7 +370,7 @@
                             Style="{StaticResource ScannerActionButtonStyle}"
                             AutomationProperties.AutomationId="ScannerCheckAllButton"
                             Command="{x:Bind ViewModel.CheckAllCommand}"
-                            shared:TooltipBehavior.FallbackText="Check all">
+                            shared:TooltipBehavior.FallbackText="Select all rows.">
                             <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE8B3;" />
                         </Button>
                         <Button
@@ -396,7 +396,7 @@
                             IsOn="{x:Bind ViewModel.IsAutoModeEnabled, Mode=TwoWay}"
                             OffContent="Auto"
                             OnContent="Auto"
-                            shared:TooltipBehavior.FallbackText="Auto Mode: the automation presses Save (Alt+S) for you, and answering Yes to the save prompt sends the next line straight away" />
+                            shared:TooltipBehavior.FallbackText="In Auto Mode, the automation presses Save (Alt+S) for you. Answering Yes to the save prompt sends the next line immediately." />
 
                         <!--  Explains the Send button beside it, which is disabled while Infor
                               Visual's Inventory Transactions window is closed.  -->
@@ -426,7 +426,7 @@
                             Style="{StaticResource ScannerActionButtonStyle}"
                             AutomationProperties.AutomationId="ScannerClearListButton"
                             Command="{x:Bind ViewModel.ClearListCommand}"
-                            shared:TooltipBehavior.FallbackText="Clear list">
+                            shared:TooltipBehavior.FallbackText="Clear the list.">
                             <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
                         </Button>
                         <Button

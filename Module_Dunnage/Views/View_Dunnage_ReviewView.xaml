@@ -227,7 +227,7 @@
                         BorderThickness="1"
                         CornerRadius="8"
                         Tapped="OnPhotoCardTapped"
-                        shared:TooltipBehavior.FallbackText="Click to view the full image"
+                        shared:TooltipBehavior.FallbackText="Click to view the full image."
                         Visibility="{x:Bind ViewModel.HasCurrentVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                         <StackPanel Spacing="{StaticResource SpacingSnug}">
                             <Border

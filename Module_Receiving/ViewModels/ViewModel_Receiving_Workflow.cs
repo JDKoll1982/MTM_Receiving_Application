@@ -317,16 +317,20 @@ public partial class ViewModel_Receiving_Workflow
 
 
     [ObservableProperty]
-    public partial string ShellGuidedDefaultTooltipText { get; set; } = "make Guided my default";
+    public partial string ShellGuidedDefaultTooltipText { get; set; } =
+        "Set Guided as my default.";
 
     [ObservableProperty]
-    public partial string ShellByReceiverDefaultTooltipText { get; set; } = "make By Receiver my default";
+    public partial string ShellByReceiverDefaultTooltipText { get; set; } =
+        "Set By Receiver as my default.";
 
     [ObservableProperty]
-    public partial string ShellManualDefaultTooltipText { get; set; } = "make Manual my default";
+    public partial string ShellManualDefaultTooltipText { get; set; } =
+        "Set Manual as my default.";
 
     [ObservableProperty]
-    public partial string ShellEditDefaultTooltipText { get; set; } = "make Edit my default";
+    public partial string ShellEditDefaultTooltipText { get; set; } =
+        "Set Edit as my default.";
 
     [ObservableProperty]
     public partial string ShellDefaultBadgeText { get; set; } = "Default";

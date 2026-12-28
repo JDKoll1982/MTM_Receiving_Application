@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MediatR;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Helpers;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Settings.Core.Data;
@@ -137,6 +138,10 @@ public class GetSettingQueryHandler
                 decryptedValue = definition.DefaultValue;
             }
         }
+
+        decryptedValue = Helper_TooltipCopy.NormalizeLegacyDefault(
+            decryptedValue ?? string.Empty
+        );
 
         if (!IsValueValid(definition.DataType, decryptedValue ?? string.Empty))
         {

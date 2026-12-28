@@ -256,7 +256,7 @@
                     Command="{x:Bind ViewModel.CopyRunIdentifierCommand, Mode=OneWay}"
                     Content="Copy"
                     FontSize="{StaticResource FontSizeCaptionLarge}"
-                    shared:TooltipBehavior.FallbackText="Copy the run id, so it can be pasted into a report" />
+                    shared:TooltipBehavior.FallbackText="Copy the run ID so it can be pasted into a report." />
             </StackPanel>
             <TextBlock
                 Style="{StaticResource BodyStrongTextBlockStyle}"

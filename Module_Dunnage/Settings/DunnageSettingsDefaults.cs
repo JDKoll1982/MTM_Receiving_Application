@@ -36,10 +36,11 @@ public static class DunnageSettingsDefaults
             [DunnageSettingsKeys.UiText.ShellEdit] = "Edit",
             [DunnageSettingsKeys.UiText.ShellImageSearch] = "Image Search",
             [DunnageSettingsKeys.UiText.ShellDefault] = "Default",
-            [DunnageSettingsKeys.UiText.ShellGuidedDefaultTooltip] = "make Guided my default",
-            [DunnageSettingsKeys.UiText.ShellEditDefaultTooltip] = "make Edit my default",
+            [DunnageSettingsKeys.UiText.ShellGuidedDefaultTooltip] =
+                "Set Guided as my default.",
+            [DunnageSettingsKeys.UiText.ShellEditDefaultTooltip] = "Set Edit as my default.",
             [DunnageSettingsKeys.UiText.ShellImageSearchDefaultTooltip] =
-                "make Image Search my default",
+                "Set Image Search as my default.",
         };
 
     public static IReadOnlyDictionary<string, bool> BoolDefaults { get; } =

@@ -36,7 +36,7 @@
                                 Grid.Column="0"
                                 Header="Require PO Number"
                                 IsOn="{x:Bind ViewModel.RequirePoNumber, Mode=TwoWay}"
-                                shared:TooltipBehavior.FallbackText="When turned on, the app will not let you save unless a PO number is entered." />
+                                shared:TooltipBehavior.FallbackText="When turned on, a PO number is required before saving." />
 
                             <ToggleSwitch
                                 Grid.Row="0"
@@ -56,7 +56,7 @@
                                 Grid.Column="1"
                                 Header="Allow Negative Quantity"
                                 IsOn="{x:Bind ViewModel.AllowNegativeQuantity, Mode=TwoWay}"
-                                shared:TooltipBehavior.FallbackText="When turned off, the app will block negative quantities (less than zero)." />
+                                shared:TooltipBehavior.FallbackText="When turned off, the app blocks negative quantities (values less than zero)." />
                             <ToggleSwitch
                                 Grid.Row="2"
                                 Grid.Column="0"
@@ -111,26 +111,26 @@
                                 Grid.Column="0"
                                 Header="Minimum Load Count"
                                 Text="{x:Bind ViewModel.MinLoadCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                shared:TooltipBehavior.FallbackText="The smallest number of loads you will allow. If the count is below this, the app will block saving." />
+                                shared:TooltipBehavior.FallbackText="The minimum number of loads allowed. If the count is below this value, the app blocks saving." />
                             <TextBox
                                 Grid.Row="0"
                                 Grid.Column="1"
                                 Header="Maximum Load Count"
                                 Text="{x:Bind ViewModel.MaxLoadCount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                shared:TooltipBehavior.FallbackText="The largest number of loads you will allow. If the count is above this, the app will block saving." />
+                                shared:TooltipBehavior.FallbackText="The maximum number of loads allowed. If the count is above this value, the app blocks saving." />
 
                             <TextBox
                                 Grid.Row="1"
                                 Grid.Column="0"
                                 Header="Minimum Quantity"
                                 Text="{x:Bind ViewModel.MinQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                shared:TooltipBehavior.FallbackText="The smallest quantity you will allow. If the quantity is below this, the app will block saving." />
+                                shared:TooltipBehavior.FallbackText="The minimum quantity allowed. If the quantity is below this value, the app blocks saving." />
                             <TextBox
                                 Grid.Row="1"
                                 Grid.Column="1"
                                 Header="Maximum Quantity"
                                 Text="{x:Bind ViewModel.MaxQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                shared:TooltipBehavior.FallbackText="The largest quantity you will allow. If the quantity is above this, the app will block saving." />
+                                shared:TooltipBehavior.FallbackText="The maximum quantity allowed. If the quantity is above this value, the app blocks saving." />
                         </Grid>
                     </StackPanel>
                 </Border>

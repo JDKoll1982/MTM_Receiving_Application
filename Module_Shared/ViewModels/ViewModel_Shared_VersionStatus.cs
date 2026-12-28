@@ -39,7 +39,7 @@ public partial class ViewModel_Shared_VersionStatus : ObservableObject
     public string VersionDetail =>
         _current is null
             ? "The version was not read."
-            : $"Application {_current.ApplicationVersion}, database {_current.DatabaseVersion ?? "not reported"}";
+            : $"Application version {_current.ApplicationVersion}; database version {_current.DatabaseVersion ?? "not reported"}.";
 
     /// <summary>Gets the screen-reader name for the title-bar pill.</summary>
     public string VersionAccessibleName =>

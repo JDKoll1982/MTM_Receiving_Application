@@ -42,7 +42,8 @@ public partial class ViewModel_Receiving_HeatLot : ViewModel_Receiving_StepBase
     public partial string HeatLotAutoFillText { get; set; } = "Auto-Fill";
 
     [ObservableProperty]
-    public partial string HeatLotAutoFillTooltipText { get; set; } = "Fill blank heat numbers from rows above";
+    public partial string HeatLotAutoFillTooltipText { get; set; } =
+        "Fill blank heat/lot numbers using the rows above.";
 
     [ObservableProperty]
     public partial string HeatLotLoadPrefixText { get; set; } = "Load #{0}";

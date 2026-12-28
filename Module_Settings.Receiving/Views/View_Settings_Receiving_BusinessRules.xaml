@@ -24,7 +24,7 @@
                             ItemsSource="{x:Bind ViewModel.DefaultModeOptions, Mode=OneWay}"
                             SelectedValue="{x:Bind ViewModel.DefaultModeOnStartup, Mode=TwoWay}"
                             SelectedValuePath="Value"
-                            shared:TooltipBehavior.FallbackText="Which mode the Receiving screen should start in when you open the app." />
+                            shared:TooltipBehavior.FallbackText="Sets which mode the Receiving screen starts in when the app opens." />
 
                         <Grid ColumnSpacing="12" RowSpacing="8">
                             <Grid.ColumnDefinitions>
@@ -55,7 +55,7 @@
                                 Grid.Column="0"
                                 Header="Use InforVisual Mock Data"
                                 IsOn="{x:Bind ViewModel.UseInforVisualMockData, Mode=TwoWay}"
-                                shared:TooltipBehavior.FallbackText="Developer only. When turned on, Receiving and Outside Service use mock InforVisual data instead of the live system."
+                                shared:TooltipBehavior.FallbackText="For developers only. When turned on, Receiving and Outside Service use mock Infor Visual data instead of the live system."
                                 Visibility="{x:Bind ViewModel.MockDataToggleVisibility, Mode=OneWay}" />
                         </Grid>
 

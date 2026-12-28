@@ -58,7 +58,7 @@
                     Width="300"
                     PlaceholderText="Book title"
                     Text="{x:Bind ViewModel.CoverTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                    shared:TooltipBehavior.FallbackText="Book title (printed on the cover)" />
+                    shared:TooltipBehavior.FallbackText="The book title printed on the cover." />
 
                 <Rectangle
                     Grid.Column="1"
@@ -105,7 +105,7 @@
                     Padding="0"
                     VerticalAlignment="Center"
                     Command="{x:Bind ViewModel.ClearAllCommand}"
-                    shared:TooltipBehavior.FallbackText="Clear all">
+                    shared:TooltipBehavior.FallbackText="Clear all selections.">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
                 </Button>
 
@@ -116,7 +116,7 @@
                     Height="34"
                     Padding="0"
                     VerticalAlignment="Center"
-                    shared:TooltipBehavior.FallbackText="Book options">
+                    shared:TooltipBehavior.FallbackText="Show book options.">
                     <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE713;" />
                     <Button.Flyout>
                         <Flyout Placement="Bottom">

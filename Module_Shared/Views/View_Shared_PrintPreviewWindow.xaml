@@ -102,7 +102,7 @@
                         AutomationProperties.Name="Printing help"
                         Click="OnHelpClick"
                         IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
-                        shared:TooltipBehavior.FallbackText="Printing help"
+                        shared:TooltipBehavior.FallbackText="Open printing help."
                         Style="{StaticResource HelpButtonStyle}">
                         <FontIcon
                             FontFamily="Segoe Fluent Icons"
@@ -162,7 +162,7 @@
                                     <CheckBox
                                         MinWidth="0"
                                         IsChecked="{x:Bind IsVisible, Mode=TwoWay}"
-                                        shared:TooltipBehavior.FallbackText="Print this column" />
+                                        shared:TooltipBehavior.FallbackText="Print this column." />
                                     <TextBlock
                                         Grid.Column="1"
                                         VerticalAlignment="Center"

@@ -274,8 +274,8 @@ public partial class ViewModel_Shared_PrintControl : ObservableObject
     /// <summary>What the button's tooltip says, so a disabled button explains itself.</summary>
     public string ActionToolTip =>
         HasPrintableContent
-            ? "Print this job"
-            : "Nothing to print yet — load what this page prints first";
+            ? "Print this job."
+            : "Nothing to print yet — load what this page prints first.";
 
     /// <summary>
     /// Tells the control whether the surface has anything to print right now.

@@ -122,14 +122,14 @@
                             x:Name="NoLabelRequiredCheckBox"
                             AutomationProperties.Name="Needs no printed label"
                             Content="Needs no printed label"
-                            shared:TooltipBehavior.FallbackText="Saves this part's loads straight to history instead of queueing a label for LabelView" />
+                            shared:TooltipBehavior.FallbackText="Saves loads for this part directly to history instead of queueing a label for LabelView." />
 
                         <CheckBox
                             x:Name="WaitlistItemCheckBox"
                             AutomationProperties.Name="Waitlist Item"
                             Checked="RequiredPartFieldChanged"
                             Content="Waitlist Item"
-                            shared:TooltipBehavior.FallbackText="Shows this part on waitlist surfaces using the waitlist name below"
+                            shared:TooltipBehavior.FallbackText="Shows this part on waitlist surfaces using the waitlist name below."
                             Unchecked="RequiredPartFieldChanged" />
 
                         <StackPanel Spacing="8">
@@ -166,7 +166,7 @@
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     Tapped="OnOpenImageFolderTapped"
-                                    shared:TooltipBehavior.FallbackText="Open containing folder in File Explorer">
+                                    shared:TooltipBehavior.FallbackText="Open the containing folder in File Explorer.">
                                     <Image
                                         x:Name="PartImagePreview"
                                         HorizontalAlignment="Stretch"

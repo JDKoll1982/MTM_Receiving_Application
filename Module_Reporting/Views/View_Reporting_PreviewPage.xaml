@@ -550,7 +550,7 @@
                         <Button
                             VerticalAlignment="Center"
                             Click="OnBackToSelectionClick"
-                            shared:TooltipBehavior.FallbackText="Back to the report setup">
+                            shared:TooltipBehavior.FallbackText="Return to the report setup.">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE72B;" />
                                 <TextBlock Text="Back to Selection" />

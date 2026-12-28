@@ -631,7 +631,7 @@
                     Margin="0,0,0,4"
                     Content="Scanner"
                     IsEnabled="False"
-                    shared:TooltipBehavior.FallbackText="Scanner functionality is not yet fully implemented. Use with caution."
+                    shared:TooltipBehavior.FallbackText="The Scanner module is not yet fully implemented. Use it with caution."
                     Tag="ScannerMainPage">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8A1;" />

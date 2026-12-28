@@ -226,7 +226,7 @@
                                         Height="28"
                                         Padding="0"
                                         Click="ShowFullSpecTextButton_Click"
-                                        shared:TooltipBehavior.FallbackText="Show full spec text">
+                                        shared:TooltipBehavior.FallbackText="Show the full specification text.">
                                         <SymbolIcon Symbol="View" />
                                     </Button>
                                     <TextBlock

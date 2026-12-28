@@ -20,7 +20,7 @@
                             Header="Default Location"
                             PlaceholderText="RECV"
                             Text="{x:Bind ViewModel.DefaultLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                            shared:TooltipBehavior.FallbackText="Applied when a receiving load advances without a location entered." />
+                            shared:TooltipBehavior.FallbackText="Used when a receiving load advances and no location has been entered." />
                         <TextBlock
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource BodyTextBlockStyle}"

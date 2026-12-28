@@ -139,7 +139,7 @@
                     HorizontalAlignment="Left"
                     Command="{x:Bind ViewModel.ResetFiltersCommand}"
                     Content="Show everything"
-                    shared:TooltipBehavior.FallbackText="Every date, every column, newest first" />
+                    shared:TooltipBehavior.FallbackText="Show every date and every column, newest first." />
 
                 <Button
                     Grid.Column="1"

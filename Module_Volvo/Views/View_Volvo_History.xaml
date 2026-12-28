@@ -27,7 +27,7 @@
             <Button
                 VerticalAlignment="Center"
                 Command="{x:Bind ViewModel.GoBackCommand}"
-                shared:TooltipBehavior.FallbackText="Back to Shipment Entry">
+                shared:TooltipBehavior.FallbackText="Return to Shipment Entry.">
                 <SymbolIcon Symbol="Back" />
             </Button>
             <TextBlock
@@ -61,7 +61,7 @@
                     Height="36"
                     Padding="12,0"
                     VerticalAlignment="Bottom"
-                    shared:TooltipBehavior.FallbackText="Filter by date range">
+                    shared:TooltipBehavior.FallbackText="Filter by date range.">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                         <TextBlock Text="Date Range" />
