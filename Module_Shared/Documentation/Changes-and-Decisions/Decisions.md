@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Decisions.md
 - Description: Dated record of decisions taken in Module_Shared that a later reader would otherwise relitigate.
-- Last Updated: 2026-12-23
+- Last Updated: 2026-12-28
 - Quick TOC:
   - Line 13-37: ## 2026-12-10 - The print control opens a window, not a flyout
   - Line 39-61: ## 2026-12-01 - Part-number padding rules have one parser, not three
@@ -10,6 +10,21 @@
 -->
 
 # Decisions
+
+## 2026-12-28 - A print setup is a printer and one driver Favorite Setting
+
+**Decision**: The application stores and offers only a printer and one of that printer's Favorite
+Settings. The driver's own favorite record supplies orientation, tray, media type and duplex when a
+job is built; favorite names are read from the driver store, never hardcoded.
+
+**Why**: parsing tray names, media types and driver blocks produced settings that did not match what
+the printer actually used, and users already configure the combinations they need as driver favorites.
+
+**Why not by favorite name**: names vary between machines and users, so the list comes from the
+selected printer and the stored choice is validated against that list, falling back to `Default Setting`.
+
+**Recorded by**: the 2026-12-28 change-log entry, `Helper_PrinterFavoriteSettings` and
+`Helper_PrinterDevMode`.
 
 ## 2026-12-23 - Rich tooltips stay on the native ToolTip host
 

@@ -7,8 +7,8 @@
     xmlns:vm="using:MTM_Receiving_Application.Module_Settings.Core.ViewModels">
 
     <!--
-        One row per print type: the printer it goes to, its tray and paper type, page and orientation
-        defaults, and a test print that proves the device without spending a real job (FR-041, FR-042).
+        One row per print type: the printer it goes to, that printer's Favorite Setting, and a test
+        print that proves the device without spending a real job.
     -->
     <Grid Padding="{StaticResource PaddingCard}" RowSpacing="{StaticResource SpacingSection}">
         <Grid.RowDefinitions>
@@ -20,7 +20,7 @@
         <StackPanel Spacing="{StaticResource SpacingDefault}">
             <TextBlock
                 Style="{StaticResource BodyTextBlockStyle}"
-                Text="Each print type goes to the printer saved here. Test print sends one page so the device and its media can be proved before a real job uses them."
+                Text="Each print type goes to the printer and Favorite Setting saved here. Test print sends one page so the device and its configuration can be proved before a real job uses them."
                 TextWrapping="Wrap" />
         </StackPanel>
 
@@ -40,10 +40,8 @@
                         <Grid ColumnSpacing="{StaticResource SpacingDefault}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="240" />
-                                <ColumnDefinition Width="180" />
-                                <ColumnDefinition Width="170" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="300" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
@@ -56,7 +54,8 @@
                                 <TextBlock
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind DefaultsText, Mode=OneWay}" />
+                                    Text="{x:Bind DefaultsText, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
                             </StackPanel>
 
                             <ComboBox
@@ -69,36 +68,19 @@
                             <ComboBox
                                 Grid.Column="2"
                                 VerticalAlignment="Center"
-                                IsEnabled="{x:Bind IsTrayEnabled, Mode=OneWay}"
-                                ItemsSource="{x:Bind TrayNames, Mode=OneWay}"
-                                PlaceholderText="Printer's own tray"
-                                SelectedItem="{x:Bind SelectedTray, Mode=TwoWay}"
-                                shared:TooltipBehavior.FallbackText="{x:Bind TrayHint, Mode=OneWay}" />
-
-                            <ComboBox
-                                Grid.Column="3"
-                                VerticalAlignment="Center"
-                                IsEnabled="{x:Bind IsPaperTypeEnabled, Mode=OneWay}"
-                                ItemsSource="{x:Bind PaperTypeNames, Mode=OneWay}"
-                                PlaceholderText="Printer's own paper type"
-                                SelectedItem="{x:Bind SelectedPaperType, Mode=TwoWay}"
-                                shared:TooltipBehavior.FallbackText="{x:Bind PaperTypeHint, Mode=OneWay}" />
-
-                            <ToggleSwitch
-                                Grid.Column="4"
-                                VerticalAlignment="Center"
-                                IsOn="{x:Bind Landscape, Mode=TwoWay}"
-                                OffContent="Portrait"
-                                OnContent="Landscape" />
+                                IsEnabled="{x:Bind IsFavoriteEnabled, Mode=OneWay}"
+                                ItemsSource="{x:Bind FavoriteSettingNames, Mode=OneWay}"
+                                PlaceholderText="Choose a Favorite Setting"
+                                SelectedItem="{x:Bind SelectedFavoriteSetting, Mode=TwoWay}" />
 
                             <Button
-                                Grid.Column="6"
+                                Grid.Column="4"
                                 VerticalAlignment="Center"
                                 Command="{x:Bind TestPrintCommand}"
                                 Content="Test print"
                                 IsEnabled="{x:Bind IsConfigured, Mode=OneWay}" />
                             <Button
-                                Grid.Column="7"
+                                Grid.Column="5"
                                 VerticalAlignment="Center"
                                 Command="{x:Bind SaveCommand}"
                                 Content="Save"

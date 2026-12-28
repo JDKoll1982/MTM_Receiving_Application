@@ -10,6 +10,7 @@ using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_LabelPrinting.Services;
 using MTM_Receiving_Application.Module_Shared.Helpers;
+using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Tests.Unit.Module_Shared.Helpers;
 using Xunit;
 
@@ -39,12 +40,19 @@ public sealed class PreviewPrintControllerProbeTests
         document.PrinterSettings.PrinterName = printerName;
         document.DocumentName = "PreviewPrintController probe";
 
-        var devMode = Helper_PrinterDevMode.ReadDevMode(document.PrinterSettings);
-        var devModeApplied = Helper_PrinterDevMode.TryApply(document.PrinterSettings, devMode);
+        var favorite =
+            Helper_PrinterFavoriteSettings
+                .Read(printerName)
+                .FirstOrDefault(item => !item.IsDefault)
+            ?? Model_PrinterFavoriteSetting.Default;
+        var devModeApplied = Helper_PrinterDevMode.TryApplyFavorite(
+            document.PrinterSettings,
+            favorite
+        );
 
         Skip.If(
             !devModeApplied,
-            "The installed printer did not hand back a usable DEVMODE block, so the probe cannot "
+            "The installed printer did not accept a Favorite Setting, so the probe cannot "
                 + "prove the combination the plan depends on."
         );
 

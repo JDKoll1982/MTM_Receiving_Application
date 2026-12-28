@@ -15,9 +15,8 @@ using Xunit;
 namespace MTM_Receiving_Application.Tests.Unit.Module_Shared.ViewModels;
 
 /// <summary>
-/// The preview pages through the job it was given, zooms, opens on the saved orientation and colour,
-/// keeps what the operator chose for the next job, and sends nothing when it is closed
-/// (FR-004, FR-005, FR-007, FR-008, FR-012, FR-039, FR-043).
+/// The preview pages through the job it was given, zooms, opens on the saved printer and Favorite
+/// Setting, keeps what the operator chose, and sends nothing when it is closed.
 /// </summary>
 public sealed class ViewModel_Shared_PrintPreviewTests
 {
@@ -46,27 +45,6 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     }
 
     [Fact]
-    public void GoToCommands_ShouldNotExecute_WhenTheJobIsAtItsEnds()
-    {
-        var preview = CreatePreview(pageCount: 2);
-
-        preview
-            .GoToFirstCommand.CanExecute(null)
-            .Should()
-            .BeFalse("there is no earlier page on the first one (US1/AC2)");
-        preview.GoToPreviousCommand.CanExecute(null).Should().BeFalse();
-        preview.GoToNextCommand.CanExecute(null).Should().BeTrue();
-        preview.GoToLastCommand.CanExecute(null).Should().BeTrue();
-
-        preview.GoToNextCommand.Execute(null);
-
-        preview.GoToNextCommand.CanExecute(null).Should().BeFalse();
-        preview.GoToLastCommand.CanExecute(null).Should().BeFalse("the second page is the last");
-        preview.GoToFirstCommand.CanExecute(null).Should().BeTrue();
-        preview.GoToPreviousCommand.CanExecute(null).Should().BeTrue();
-    }
-
-    [Fact]
     public void BeginPageLoad_ShouldDisablePrintAndNavigation_WhenPageIsLoading()
     {
         var preview = CreatePreview(pageCount: 3);
@@ -76,12 +54,9 @@ public sealed class ViewModel_Shared_PrintPreviewTests
 
         preview.IsLoading.Should().BeTrue();
         preview.CanInteract.Should().BeFalse();
-        preview.CanPrint.Should().BeFalse("Print must wait until the preview page is ready");
+        preview.CanPrint.Should().BeFalse();
         preview.CanGoPrevious.Should().BeFalse();
         preview.CanGoNext.Should().BeFalse();
-        preview.GoToPreviousCommand.CanExecute(null).Should().BeFalse();
-        preview.GoToNextCommand.CanExecute(null).Should().BeFalse();
-        preview.ShowPrintSetupCommand.CanExecute(null).Should().BeFalse();
     }
 
     [Fact]
@@ -96,8 +71,6 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         preview.CanInteract.Should().BeTrue();
         preview.CanPrint.Should().BeTrue();
         preview.CanGoNext.Should().BeTrue();
-        preview.GoToNextCommand.CanExecute(null).Should().BeTrue();
-        preview.ShowPrintSetupCommand.CanExecute(null).Should().BeTrue();
     }
 
     [Fact]
@@ -108,10 +81,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         preview.SendJob = _ =>
         {
             sent = true;
-
-            return Task.FromResult(
-                new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent }
-            );
+            return Task.FromResult(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
         };
         preview.BeginPageLoad();
 
@@ -133,12 +103,10 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         var printTask = preview.PrintAsync();
 
         preview.IsSending.Should().BeTrue();
-        preview.CanPrint.Should().BeFalse("a second click must not start a second send");
+        preview.CanPrint.Should().BeFalse();
         preview.PrintButtonLabel.Should().Be("Printing…");
 
-        completion.SetResult(
-            new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent }
-        );
+        completion.SetResult(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
         await printTask;
 
         preview.IsSending.Should().BeFalse();
@@ -147,39 +115,16 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     }
 
     [Fact]
-    public async Task PrintAsync_ShouldNotSend_WhenPagesAreRerendering()
-    {
-        var preview = CreatePreview();
-        var sent = false;
-        preview.SendJob = _ =>
-        {
-            sent = true;
-
-            return Task.FromResult(
-                new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent }
-            );
-        };
-        preview.IsRerendering = true;
-
-        preview.CanPrint.Should().BeFalse();
-        await preview.PrintAsync();
-
-        sent.Should().BeFalse();
-        preview.WasPrinted.Should().BeFalse();
-    }
-
-    [Fact]
-    public void SelectedPrinter_ShouldUseAMachinePrinterAndClearTheSavedDriverBlock_WhenSavedPrinterIsGone()
+    public void SelectedPrinter_ShouldUseAMachinePrinterAndDefaultTheFavorite_WhenSavedPrinterIsGone()
     {
         var setup = new Model_PrintSetup
         {
             PrinterName = "Saved Printer",
-            PaperName = "Letter",
-            DevModeBase64 = "test-device-block",
+            FavoriteSettingName = "Old Favorite",
         };
 
         var preview = new ViewModel_Shared_PrintPreview(
-            (System.Drawing.Image[])[new Bitmap(110, 85)],
+            (Image[])[new Bitmap(110, 85)],
             new Model_PrintDocument(
                 Enum_PrintDocumentKind.Label,
                 "Receiving labels",
@@ -192,7 +137,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
 
         preview.SelectedPrinter.Should().Be("Usable Printer");
         setup.PrinterName.Should().Be("Usable Printer");
-        setup.DevModeBase64.Should().BeEmpty();
+        setup.FavoriteSettingName.Should().Be(Model_PrinterFavoriteSetting.DefaultSettingName);
     }
 
     [Fact]
@@ -200,17 +145,13 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     {
         var preview = CreatePreview();
 
-        preview.IsFitToWindow.Should().BeTrue("fit to window is the default zoom");
-        preview
-            .PageDisplayWidth.Should()
-            .Be(double.NaN, "a fitted page takes the size the surface gives it");
+        preview.IsFitToWindow.Should().BeTrue();
+        preview.PageDisplayWidth.Should().Be(double.NaN);
 
         preview.ToggleFitToWindowCommand.Execute(null);
 
         preview.IsFitToWindow.Should().BeFalse();
-        preview
-            .PageDisplayWidth.Should()
-            .BeApproximately(110d, 0.01d, "the page is drawn at its own size, 110 pixels at 96 dpi");
+        preview.PageDisplayWidth.Should().BeApproximately(110d, 0.01d);
         preview.PageDisplayHeight.Should().BeApproximately(85d, 0.01d);
     }
 
@@ -221,20 +162,10 @@ public sealed class ViewModel_Shared_PrintPreviewTests
 
         preview.ZoomPercent = 200;
 
-        preview.IsFitToWindow.Should().BeFalse("choosing a zoom says how big the page should be");
+        preview.IsFitToWindow.Should().BeFalse();
         preview.PageDisplayWidth.Should().BeApproximately(220d, 0.01d);
         preview.PageDisplayHeight.Should().BeApproximately(170d, 0.01d);
         preview.ZoomPercentText.Should().Be("200%");
-    }
-
-    [Fact]
-    public void Constructor_ShouldOpenOnTheSavedOrientationAndColour_WhenASetupExists()
-    {
-        var preview = CreatePreview(setup: new Model_PrintSetup { Landscape = false });
-
-        preview.Landscape.Should().BeFalse();
-        preview.Grayscale.Should().BeFalse();
-        preview.SummaryText.Should().Contain("portrait");
     }
 
     [Fact]
@@ -249,7 +180,7 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     }
 
     [Fact]
-    public async Task PrintAsync_ShouldCompleteAsPrintedAndKeepTheChosenSetup_WhenTheOperatorPrints()
+    public async Task PrintAsync_ShouldCompleteAsPrintedAndSaveTheChosenFavorite_WhenTheOperatorPrints()
     {
         var settings = new Mock<IService_SharedPrintSettings>();
         settings
@@ -257,8 +188,8 @@ public sealed class ViewModel_Shared_PrintPreviewTests
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
         var preview = CreatePreview(settings: settings);
+        preview.SelectedFavoriteSetting = "Tray2 Thick3";
 
-        preview.Landscape = false;
         await preview.PrintAsync();
 
         (await preview.Completion).Should().BeTrue();
@@ -267,29 +198,31 @@ public sealed class ViewModel_Shared_PrintPreviewTests
             store =>
                 store.SaveAsync(
                     PrintTypeCatalog.NormalLabelsKey,
-                    It.Is<Model_PrintSetup>(setup => setup.Landscape == false)
+                    It.Is<Model_PrintSetup>(setup =>
+                        setup.FavoriteSettingName == "Tray2 Thick3"
+                    )
                 ),
             Times.Once
         );
     }
 
     [Fact]
-    public void SummaryText_ShouldNameThePrinterAndTheCount_WhenThePreviewOpens()
+    public void SummaryText_ShouldNameThePrinterFavoriteAndDescription_WhenThePreviewOpens()
     {
         CreatePreview()
             .SummaryText.Should()
-            .Be("3 pages · Receiving Printer · Letter · landscape · 1 copy");
+            .Be("3 pages · Receiving Printer · Label Paper · Tray 2 · Thick 3 · Landscape");
     }
 
     [Fact]
-    public void DestinationText_ShouldNameThePrinterPaperOrientationAndCopies_WhenThePreviewOpens()
+    public void DestinationText_ShouldNameThePrinterFavoriteTrayAndPaperType_WhenThePreviewOpens()
     {
         var preview = CreatePreview();
 
         preview
             .DestinationText.Should()
-            .Be("Receiving Printer · Letter · Landscape · 1 copy");
-        preview.VersionText.Should().BeEmpty("the caller did not say which build this is");
+            .Be("Receiving Printer · Label Paper · Tray 2 · Thick 3 · Landscape");
+        preview.VersionText.Should().BeEmpty();
     }
 
     [Fact]
@@ -297,8 +230,17 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     {
         var preview = new ViewModel_Shared_PrintPreview(
             (Image[])[new Bitmap(110, 85)],
-            new Model_PrintDocument(Enum_PrintDocumentKind.Label, "Receiving labels", PrintTypeCatalog.NormalLabelsKey, Pages: (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_LabelLayout[])[]),
-            new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter" },
+            new Model_PrintDocument(
+                Enum_PrintDocumentKind.Label,
+                "Receiving labels",
+                PrintTypeCatalog.NormalLabelsKey,
+                Pages: (MTM_Receiving_Application.Module_LabelPrinting.Models.Model_LabelLayout[])[]
+            ),
+            new Model_PrintSetup
+            {
+                PrinterName = "Receiving Printer",
+                FavoriteSettingName = "Label Paper",
+            },
             applicationVersion: "6.0.0"
         );
 
@@ -310,7 +252,11 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     {
         var preview = CreatePreview(
             printers: (string[])["Label A", "Receiving Printer"],
-            setup: new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter" }
+            setup: new Model_PrintSetup
+            {
+                PrinterName = "Receiving Printer",
+                FavoriteSettingName = "Label Paper",
+            }
         );
 
         preview.PrinterNames.Should().Equal("Label A", "Receiving Printer");
@@ -318,118 +264,35 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     }
 
     [Fact]
-    public void Constructor_ShouldNotOfferAPrinterTheMachineNoLongerHas_WhenOneIsSaved()
+    public void Constructor_ShouldOfferThePrintersFavoriteSettings_WhenThePreviewOpens()
     {
-        var preview = CreatePreview(
-            printers: (string[])["Label A", "Label B"],
-            setup: new Model_PrintSetup { PrinterName = "Retired Printer", PaperName = "Letter" }
-        );
+        var preview = CreatePreview();
 
-        preview.PrinterNames.Should().Contain(preview.SelectedPrinter);
-        preview.SelectedPrinter.Should().NotBe("Retired Printer");
+        preview.FavoriteSettingNames.Should().Equal("Default Setting", "Label Paper", "Tray2 Thick3");
+        preview.SelectedFavoriteSetting.Should().Be("Label Paper");
     }
 
     [Fact]
-    public void SelectedPrinter_ShouldFollowTheChoiceIntoTheSummary_WhenAnotherIsPicked()
+    public void SelectedPrinter_ShouldFollowTheChoiceAndReloadFavorites_WhenAnotherIsPicked()
     {
         var preview = CreatePreview(printers: (string[])["Label A", "Label B"]);
 
         preview.SelectedPrinter = "Label B";
 
         preview.SummaryText.Should().Contain("Label B");
+        preview.FavoriteSettingNames.Should().Equal("Default Setting", "Label B Only");
+        preview.SelectedFavoriteSetting.Should().Be("Default Setting");
     }
 
     [Fact]
-    public async Task PrintAsync_ShouldKeepGreyscaleWithTheSetup_WhenTheOperatorChoseIt()
+    public void SelectedFavoriteSetting_ShouldFollowTheChoiceIntoTheSummary_WhenAnotherIsPicked()
     {
-        var settings = new Mock<IService_SharedPrintSettings>();
-        settings
-            .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
-            .ReturnsAsync(Model_Dao_Result_Factory.Success());
-
-        var preview = CreatePreview(settings: settings);
-
-        var colourPage = preview.CurrentPageImage;
-
-        preview.Grayscale = true;
-
-        preview.CurrentPageImage.Should().NotBeSameAs(colourPage);
-
-        await preview.PrintAsync();
-
-        settings.Verify(
-            store =>
-                store.SaveAsync(
-                    PrintTypeCatalog.NormalLabelsKey,
-                    It.Is<Model_PrintSetup>(setup => setup.Grayscale)
-                ),
-            Times.Once
-        );
-    }
-
-    [Fact]
-    public void RangeKindIndex_ShouldCarryTheShownPageIntoTheSpan_WhenThisPageIsChosen()
-    {
-        var preview = CreatePreview(pageCount: 4);
-
-        preview.RangeKindIndex.Should().Be((int)Enum_PrintPageRangeKind.All);
-        preview.IsCustomRange.Should().BeFalse();
-
-        preview.GoToNextCommand.Execute(null);
-        preview.RangeKindIndex = (int)Enum_PrintPageRangeKind.Current;
-
-        preview.PageRange.FirstPage.Should().Be(2);
-        preview.PageRange.LastPage.Should().Be(2);
-
-        preview.RangeKindIndex = (int)Enum_PrintPageRangeKind.Custom;
-
-        preview.IsCustomRange.Should().BeTrue();
-        preview.PageRange.FirstPage.Should().Be(2);
-    }
-
-    [Fact]
-    public async Task ShowPrintSetup_ShouldAdoptWhatTheDialogLeft_WhenTheOperatorAccepted()
-    {
-        var setup = new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" };
-        var preview = CreatePreview(printers: (string[])["Label A", "Label B"], setup: setup);
-
-        preview.RequestPrintSetup = () =>
-        {
-            setup.PrinterName = "Label B";
-            setup.Landscape = false;
-
-            return Task.FromResult(true);
-        };
-
-        await preview.ShowPrintSetupCommand.ExecuteAsync(null);
-
-        preview.SelectedPrinter.Should().Be("Label B");
-        preview.Landscape.Should().BeFalse();
-        preview.SummaryText.Should().Contain("Label B");
-    }
-
-    [Fact]
-    public void Grayscale_ShouldKeepThePagesSize_WhenTheOperatorTurnsGreyscaleOn()
-    {
-        // The grey copy is a fresh bitmap. A fresh bitmap is 96 dpi, and the window turns a page's pixels
-        // back into the sheet's size by dividing by its resolution, so a copy that lost the page's
-        // resolution was drawn a third larger than the sheet and its bottom fell out of the view.
         var preview = CreatePreview();
-        var pageSize = new SizeF(preview.Pages[0].Width, preview.Pages[0].Height);
 
-        preview.ToggleFitToWindowCommand.Execute(null);
-        var widthBefore = preview.PageDisplayWidth;
-        var heightBefore = preview.PageDisplayHeight;
+        preview.SelectedFavoriteSetting = "Tray2 Thick3";
 
-        preview.Grayscale = true;
-
-        preview.CurrentPageImage.Should().NotBeNull();
-        preview.CurrentPageImage!.HorizontalResolution.Should().Be(96f);
-        new SizeF(preview.CurrentPageImage.Width, preview.CurrentPageImage.Height)
-            .Should()
-            .Be(pageSize);
-        preview.PageDisplayWidth.Should().Be(widthBefore);
-        preview.PageDisplayHeight.Should().Be(heightBefore);
+        preview.SummaryText.Should().Contain("Tray2 Thick3");
+        preview.DestinationText.Should().Contain("Tray 2").And.Contain("Thick 3");
     }
 
     internal static ViewModel_Shared_PrintPreview CreatePreview(
@@ -439,7 +302,8 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         IReadOnlyList<string>? printers = null,
         string printTypeKey = PrintTypeCatalog.NormalLabelsKey,
         IReadOnlyList<Model_PrintBlock>? blocks = null,
-        string? printerRefusal = null
+        string? printerRefusal = null,
+        Mock<IService_SharedPrinterCapabilities>? capabilities = null
     )
     {
         var pages = new List<Image>();
@@ -467,10 +331,41 @@ public sealed class ViewModel_Shared_PrintPreviewTests
         return new ViewModel_Shared_PrintPreview(
             pages,
             document,
-            setup ?? new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter", Landscape = true },
+            setup
+                ?? new Model_PrintSetup
+                {
+                    PrinterName = "Receiving Printer",
+                    FavoriteSettingName = "Label Paper",
+                },
             settings?.Object,
             printers,
-            printerRefusal: printerRefusal
+            printerRefusal: printerRefusal,
+            capabilities: (capabilities ?? CreateCapabilities()).Object
         );
+    }
+
+    private static Mock<IService_SharedPrinterCapabilities> CreateCapabilities()
+    {
+        var capabilities = new Mock<IService_SharedPrinterCapabilities>();
+        capabilities
+            .Setup(service => service.GetFavoriteSettings(It.IsAny<string>()))
+            .Returns(
+                new Model_PrinterFavoriteSetting[]
+                {
+                    Model_PrinterFavoriteSetting.Default,
+                    new("Label Paper", "Tray 2\r\nThick 3\r\nLandscape"),
+                    new("Tray2 Thick3", "Tray 2\r\nThick 3\r\nLandscape\r\n1 Sided"),
+                }
+            );
+        capabilities
+            .Setup(service => service.GetFavoriteSettings("Label B"))
+            .Returns(
+                new Model_PrinterFavoriteSetting[]
+                {
+                    Model_PrinterFavoriteSetting.Default,
+                    new("Label B Only", "Tray 1\r\nPlain Paper\r\nPortrait"),
+                }
+            );
+        return capabilities;
     }
 }

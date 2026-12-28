@@ -43,7 +43,7 @@ public sealed class Service_SharedPrintSettingsTests : IDisposable
 
         setup.PrinterName.Should().BeEmpty();
         setup.HasStoredSetup.Should().BeFalse();
-        setup.Landscape.Should().BeTrue("the normal label stock is landscape by default");
+        setup.FavoriteSettingName.Should().Be(Model_PrinterFavoriteSetting.DefaultSettingName);
     }
 
     [Fact]
@@ -111,96 +111,17 @@ public sealed class Service_SharedPrintSettingsTests : IDisposable
     }
 
     [Fact]
-    public async Task GetAsync_ShouldIgnoreASavedTray_WhenThePrintTypeUsesNoTray()
+    public async Task GetAsync_ShouldIgnoreLegacyTrayAndPaperFields_WhenReadingAnOldSetup()
     {
         var store = new InMemorySettings();
-        store.Writes[$"{OperatorId}|Printing|mini-labels.PrintSetup"] = new Model_PrintSetup
-        {
-            PrinterName = "Zebra",
-            PaperSourceName = "Tray 2",
-            PaperSourceRawKind = 7,
-            SavedAt = DateTimeOffset.UtcNow,
-        }.ToJson();
+        store.Writes[$"{OperatorId}|Printing|mini-labels.PrintSetup"] =
+            "{\"PrinterName\":\"Zebra\",\"PaperSourceName\":\"Tray 2\",\"PaperTypeName\":\"Thick 3\",\"SavedAt\":\"2026-12-28T00:00:00Z\"}";
 
         var service = CreateService(store);
         var setup = await service.GetAsync(PrintTypeCatalog.MiniLabelsKey);
 
         setup.PrinterName.Should().Be("Zebra");
-        setup.PaperSourceName.Should().BeEmpty();
-        setup.PaperSourceRawKind.Should().Be(0);
-    }
-
-    [Fact]
-    public async Task GetAsync_ShouldIgnoreASavedPaperType_WhenThePrintTypeUsesNoTray()
-    {
-        var store = new InMemorySettings();
-        store.Writes[$"{OperatorId}|Printing|mini-labels.PrintSetup"] = new Model_PrintSetup
-        {
-            PrinterName = "Zebra",
-            PaperTypeName = "Thick 3",
-            PaperTypeRawKind = 260,
-            SavedAt = DateTimeOffset.UtcNow,
-        }.ToJson();
-
-        var service = CreateService(store);
-        var setup = await service.GetAsync(PrintTypeCatalog.MiniLabelsKey);
-
-        setup.PrinterName.Should().Be("Zebra");
-        setup.PaperTypeName.Should().BeEmpty();
-        setup.PaperTypeRawKind.Should().Be(0);
-    }
-
-    [Fact]
-    public async Task GetForJobAsync_ShouldUseTheDocumentsPreference_WhenNothingHasBeenSaved()
-    {
-        var service = CreateService(new InMemorySettings());
-
-        var landscape = await service.GetForJobAsync(
-            PrintTypeCatalog.NormalPrintPaperKey,
-            preferredLandscape: true
-        );
-
-        landscape.Landscape.Should().BeTrue("nothing is saved, so the document decides");
-    }
-
-    [Fact]
-    public async Task GetForJobAsync_ShouldKeepTheSavedOrientation_WhenTheOperatorHasSavedOne()
-    {
-        // A saved setup is the operator's own choice, so the document's preference does not override it
-        // (FR-007).
-        var store = new InMemorySettings();
-        store.Writes[$"{OperatorId}|Printing|normal-print-paper.PrintSetup"] = new Model_PrintSetup
-        {
-            PrinterName = "Receiving Printer",
-            Landscape = false,
-            SavedAt = DateTimeOffset.UtcNow,
-        }.ToJson();
-
-        var service = CreateService(store);
-        var setup = await service.GetForJobAsync(
-            PrintTypeCatalog.NormalPrintPaperKey,
-            preferredLandscape: true
-        );
-
-        setup.Landscape.Should().BeFalse("the saved setup outranks the document's preference");
-    }
-
-    [Fact]
-    public async Task GetForJobAsync_ShouldKeepTheTypesDefault_WhenTheDocumentSaysNothing()
-    {
-        var service = CreateService(new InMemorySettings());
-
-        var setup = await service.GetForJobAsync(
-            PrintTypeCatalog.NormalPrintPaperKey,
-            preferredLandscape: null
-        );
-
-        setup
-            .Landscape.Should()
-            .Be(
-                PrintTypeCatalog.Get(PrintTypeCatalog.NormalPrintPaperKey).DefaultLandscape,
-                "a document that does not care leaves the print type's own default in place"
-            );
+        setup.FavoriteSettingName.Should().Be(Model_PrinterFavoriteSetting.DefaultSettingName);
     }
 
     [Fact]

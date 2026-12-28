@@ -87,6 +87,25 @@ public sealed class Service_SharedPrintPreviewLauncherTests
     }
 
     [SkippableFact]
+    public async Task ShowAsync_ShouldOpenThePreviewOnDefaultSetting_WhenTheSavedFavoriteIsGone()
+    {
+        var launcher = CreateProbe(
+            printPressed: false,
+            savedFavorite: "TEST-No Such Favorite"
+        );
+        Skip.If(launcher is null, NoPrinterReason);
+
+        var result = await launcher!.ShowAsync(Request());
+
+        launcher.Seen.Should().NotBeNull("the preview opens so another Favorite Setting can be chosen");
+        launcher
+            .Seen!.SelectedFavoriteSetting.Should()
+            .Be(Model_PrinterFavoriteSetting.DefaultSettingName);
+        launcher.Seen.CanPrint.Should().BeTrue();
+        result.Outcome.Should().Be(Enum_PrintJobOutcome.Cancelled);
+    }
+
+    [SkippableFact]
     public async Task ShowAsync_ShouldOpenNothing_WhenTheJobIsCancelledBeforeItIsRendered()
     {
         var launcher = CreateProbe(printPressed: true);
@@ -215,7 +234,11 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         return (area.Width * 25.4f / 100f, area.Height * 25.4f / 100f);
     }
 
-    private static ProbeLauncher? CreateProbe(bool printPressed, string? savedPrinter = null)
+    private static ProbeLauncher? CreateProbe(
+        bool printPressed,
+        string? savedPrinter = null,
+        string? savedFavorite = null
+    )
     {
         var printerName = savedPrinter ?? DefaultPrinterName();
 
@@ -226,6 +249,13 @@ public sealed class Service_SharedPrintPreviewLauncherTests
 
         var logger = new Mock<IService_LoggingUtility>();
         var capabilities = new Service_SharedPrinterCapabilities();
+        var favoriteName =
+            savedFavorite
+            ?? capabilities
+                .GetFavoriteSettings(printerName)
+                .FirstOrDefault(item => !item.IsDefault)
+                ?.Name
+            ?? Model_PrinterFavoriteSetting.DefaultSettingName;
 
         var settings = new Mock<IService_SharedPrintSettings>();
         settings
@@ -234,21 +264,7 @@ public sealed class Service_SharedPrintPreviewLauncherTests
                 new Model_PrintSetup
                 {
                     PrinterName = printerName,
-                    PaperName = string.Empty,
-                    Landscape = true,
-                    Copies = 1,
-                }
-            );
-        settings
-            .Setup(store =>
-                store.GetForJobAsync(It.IsAny<string>(), It.IsAny<bool?>())
-            )
-            .ReturnsAsync(
-                new Model_PrintSetup
-                {
-                    PrinterName = printerName,
-                    PaperName = string.Empty,
-                    Landscape = true,
+                    FavoriteSettingName = favoriteName,
                     Copies = 1,
                 }
             );

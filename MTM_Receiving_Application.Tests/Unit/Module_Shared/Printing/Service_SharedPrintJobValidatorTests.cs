@@ -273,9 +273,7 @@ public sealed class Service_SharedPrintJobValidatorTests
             .Returns(
                 new Model_PrintResolution(
                     false,
-                    (string[])["printer", "tray"],
-                    PaperName: null,
-                    PaperSourceName: null
+                    (string[])["printer", "favorite setting"]
                 )
             );
 
@@ -290,7 +288,7 @@ public sealed class Service_SharedPrintJobValidatorTests
         );
 
         refusal.Should().NotBeNull();
-        refusal!.Message.Should().Contain("printer").And.Contain("tray");
+        refusal!.Message.Should().Contain("printer").And.Contain("favorite setting");
     }
 
     [Fact]
@@ -349,9 +347,6 @@ public sealed class Service_SharedPrintJobValidatorTests
             .Returns(
                 new Model_PrinterCapabilities(
                     "Receiving Printer",
-                    true,
-                    (string[])["Letter"],
-                    (string[])["Tray 1"],
                     true,
                     270.9f,
                     207.4f

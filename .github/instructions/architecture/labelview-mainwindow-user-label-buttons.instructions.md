@@ -110,7 +110,7 @@ preview path and the receiving label overlay are all gone.
 | Piece | Where | What it does |
 | --- | --- | --- |
 | The control | `Module_Shared/Views/Controls/Control_Shared_PrintControl.xaml` | The ordinary print, the preview, the surface's own actions, the label file a label still offers, `Ctrl+P`, and the one result strip. |
-| The preview | `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml` | The pages the printer will receive, the printer, colour, range, orientation, the table shaping a table job gets, and the outcome once the job is spooled. |
+| The preview | `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml` | The pages the printer will receive, the printer and its Favorite Setting, the table shaping a table job gets, and the outcome once the job is spooled. |
 | The launcher | `Module_Shared/Services/Service_SharedPrintPreviewLauncher.cs` | Renders the pages under a `PreviewPrintController`, then sends the same document under a `StandardPrintController`. |
 
 - **Setups are per print type, not per label.** There are three print types — `normal labels`,

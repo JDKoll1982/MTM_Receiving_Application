@@ -84,7 +84,7 @@ public sealed class Service_SharedPrintJobValidator
     }
 
     /// <summary>
-    /// Checks the printer alone: that one is chosen, that the saved settings block still applies to it,
+    /// Checks the printer alone: that one is chosen, that the Favorite Setting is still offered by it,
     /// that it is installed and that it reports a printable area. A caller that shows the preview keeps
     /// this refusal rather than returning it, because the operator can choose another printer in the
     /// window, which is what the spec asks of the preview when the printer is wrong (FR-006, FR-062).

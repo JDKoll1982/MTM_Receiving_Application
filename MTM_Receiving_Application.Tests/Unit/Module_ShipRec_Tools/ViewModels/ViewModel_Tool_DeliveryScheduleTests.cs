@@ -297,37 +297,6 @@ public sealed class ViewModel_Tool_DeliveryScheduleTests
     }
 
     [Fact]
-    public async Task PrintAsync_ShouldAskForLandscape_WhenTheScheduleCannotHoldItsColumnsInPortrait()
-    {
-        var serviceMock = new Mock<IService_Tool_DeliverySchedule>();
-        serviceMock
-            .Setup(service => service.SearchAsync(It.IsAny<Model_InforVisualDeliveryScheduleFilter>()))
-            .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new List<Model_Tool_DeliveryScheduleLine>
-                    {
-                        new() { PoNumber = "PO-064008", VendorName = "Basic Metals", PartNumber = "MMC0000367" },
-                    }
-                )
-            );
-
-        var seen = new List<Model_PrintPreviewRequest>();
-        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
-        launcher
-            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
-            .Callback<Model_PrintPreviewRequest>(seen.Add)
-            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
-
-        var viewModel = CreateViewModel(serviceMock, launcher);
-        await viewModel.SearchCommand.ExecuteAsync(null);
-        await viewModel.PrintCommand.ExecuteAsync(null);
-
-        seen[0]
-            .Document.PreferLandscape.Should()
-            .BeTrue("thirteen columns trim their values in portrait, so this report reads best sideways");
-    }
-
-    [Fact]
     public async Task PrintAsync_ShouldSendNothing_WhenNoRows()
     {
         var seen = new List<Model_PrintPreviewRequest>();

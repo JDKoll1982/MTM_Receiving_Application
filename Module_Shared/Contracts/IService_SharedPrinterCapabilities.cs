@@ -5,8 +5,8 @@ using MTM_Receiving_Application.Module_Shared.Models.Printing;
 namespace MTM_Receiving_Application.Module_Shared.Contracts;
 
 /// <summary>
-/// The one owner of printer discovery, validity, offered media, saved-selection resolution and applying a
-/// setup to a single job.
+/// The one owner of printer discovery, Favorite Setting discovery, validity and applying a setup to one
+/// job.
 /// </summary>
 public interface IService_SharedPrinterCapabilities
 {
@@ -18,27 +18,30 @@ public interface IService_SharedPrinterCapabilities
     /// <returns>The default printer's name, or <c>null</c>.</returns>
     string? GetDefaultPrinter();
 
-    /// <summary>Reads what a printer reports about itself: validity, paper sizes, trays and colour.</summary>
+    /// <summary>Reads what a printer reports about itself: validity and the printable area.</summary>
     /// <param name="printerName">The printer to ask.</param>
     /// <returns>What the printer offered; an unknown printer reports itself invalid.</returns>
     Model_PrinterCapabilities GetCapabilities(string printerName);
 
+    /// <summary>Reads the Favorite Settings the printer driver offers for one queue.</summary>
+    /// <param name="printerName">The installed printer name.</param>
+    /// <returns>The favorites with Default Setting first; never empty.</returns>
+    IReadOnlyList<Model_PrinterFavoriteSetting> GetFavoriteSettings(string printerName);
+
     /// <summary>
     /// Answers whether a saved setup still applies to its printer and names every setting that does not.
-    /// A print type whose catalogue entry does not use a tray never resolves one.
     /// </summary>
     /// <param name="printTypeKey">The print type's stable key.</param>
     /// <param name="setup">The saved setup.</param>
-    /// <returns>What the resolution concluded, whole or nothing.</returns>
+    /// <returns>What the resolution concluded.</returns>
     Model_PrintResolution Resolve(string printTypeKey, Model_PrintSetup setup);
 
     /// <summary>
     /// Applies a setup to one job's own settings and nothing else, so the printer's saved defaults are
-    /// never written. A saved paper, tray or driver block the printer no longer offers is skipped rather
-    /// than failing the job; the preview has already reported it to the operator.
+    /// never written.
     /// </summary>
     /// <param name="document">The document about to be printed.</param>
     /// <param name="setup">The setup to apply.</param>
-    /// <returns><c>true</c> when the printer can take the job; <c>false</c> when it is not installed.</returns>
+    /// <returns><c>true</c> when the printer can take the job; <c>false</c> when it cannot prepare it.</returns>
     bool ApplyToJob(PrintDocument document, Model_PrintSetup setup);
 }

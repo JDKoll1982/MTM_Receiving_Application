@@ -158,7 +158,7 @@ public sealed class ViewModel_Shared_PrintPreviewTableBindingTests
         return new ViewModel_Shared_PrintPreview(
             (Image[])[bitmap],
             document,
-            new Model_PrintSetup { PrinterName = "Receiving Printer", PaperName = "Letter" },
+            new Model_PrintSetup { PrinterName = "Receiving Printer", FavoriteSettingName = "Label Paper" },
             settings: null,
             printers: null,
             exporter

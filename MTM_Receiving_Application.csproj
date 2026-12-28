@@ -38,6 +38,9 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="MTM_Receiving_Application.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="MTMIcon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

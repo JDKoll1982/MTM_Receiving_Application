@@ -179,10 +179,7 @@ public sealed class ViewModel_Settings_PrintingTestPrintTests
             new Model_PrintSetup
             {
                 PrinterName = "Office Laser",
-                PaperName = "Letter",
-                PaperWidthInches = 8.5f,
-                PaperHeightInches = 11f,
-                Landscape = false,
+                FavoriteSettingName = "Label Paper",
             },
             "6229"
         );
@@ -199,6 +196,7 @@ public sealed class ViewModel_Settings_PrintingTestPrintTests
             .Items.Select(item => item.Text ?? string.Empty)
             .Should()
             .Contain(text => text.Contains("6229"))
-            .And.Contain(text => text.Contains("Office Laser"));
+            .And.Contain(text => text.Contains("Office Laser"))
+            .And.Contain(text => text.Contains("Label Paper"));
     }
 }

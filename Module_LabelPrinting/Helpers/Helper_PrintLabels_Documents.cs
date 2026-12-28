@@ -432,8 +432,7 @@ public static class Helper_PrintLabels_Documents
             Enum_PrintDocumentKind.Table,
             "Delivery Schedule",
             PrintTypeCatalog.NormalPrintPaperKey,
-            Blocks: blocks,
-            PreferLandscape: true
+            Blocks: blocks
         );
     }
 

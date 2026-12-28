@@ -238,6 +238,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
     /// </summary>
     /// <param name="request">The job.</param>
     /// <param name="setup">The setup the job would use.</param>
+    /// <param name="options">The table shaping chosen in the preview, when there is one.</param>
     /// <returns>One image per page.</returns>
     internal IReadOnlyList<Image> RenderPreviewPages(
         Model_PrintPreviewRequest request,
@@ -327,10 +328,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
 
     private async Task<Model_PrintJobResult> ShowCoreAsync(Model_PrintPreviewRequest request)
     {
-        var setup = await _settings.GetForJobAsync(
-            request.PrintTypeKey,
-            request.Document.PreferLandscape
-        );
+        var setup = await _settings.GetAsync(request.PrintTypeKey);
         var operatorId = OperatorId();
         var jobId = Guid.NewGuid().ToString("N");
         var result = _validator.CreateResult(
@@ -362,6 +360,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
         Model_PrintJobResult? printerRefusal;
         IReadOnlyList<Image> pages;
         IReadOnlyList<string> installedPrinters = (string[])[];
+        var pageSetup = setup;
 
         try
         {
@@ -380,26 +379,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
                     // a stale saved setup and on a machine with no printer at all instead of being
                     // refused before the window (FR-006, FR-062).
                     var installed = _capabilities.GetInstalledPrinters();
-                    var usablePrinter = ViewModel_Shared_PrintPreview.ResolvePrinter(
-                        installed,
-                        setup.PrinterName
-                    );
-                    var renderSetup = setup.Clone();
-
-                    if (
-                        !string.Equals(
-                            usablePrinter,
-                            setup.PrinterName,
-                            StringComparison.Ordinal
-                        )
-                    )
-                    {
-                        renderSetup.PrinterName = usablePrinter;
-
-                        // The saved driver block belongs to the printer that is gone, so the new one
-                        // starts on its own settings rather than on a block it never described.
-                        renderSetup.SetDevMode(null);
-                    }
+                    var renderSetup = NormalizeRenderSetup(setup, installed);
 
                     // The refusal is judged against the printer the window will actually use, so a
                     // stale saved setup is reported on screen and a printer that is still wrong
@@ -414,7 +394,8 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
                     return (
                         Refusal: refusal,
                         Pages: RenderPreviewPages(request, renderSetup),
-                        Installed: installed
+                        Installed: installed,
+                        RenderSetup: renderSetup
                     );
                 },
                 request.CancellationToken
@@ -423,6 +404,7 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             printerRefusal = prepared.Refusal;
             pages = prepared.Pages;
             installedPrinters = prepared.Installed;
+            pageSetup = prepared.RenderSetup;
         }
         catch (OperationCanceledException)
         {
@@ -448,7 +430,9 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
             _exporter,
             printerRefusal?.Message,
             request.OwnerWindowHandle,
-            _applicationSettings?.Value.Version
+            _applicationSettings?.Value.Version,
+            _capabilities,
+            ResolvePageArea(pageSetup)
         );
 
         viewModel.Rerender = changed =>
@@ -457,8 +441,6 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
                 request.CancellationToken
             );
         viewModel.RerenderToken = request.CancellationToken;
-        viewModel.RequestPrintSetup = () =>
-            ShowSetupDialogAsync(request.OwnerWindowHandle, setup, request.PrintTypeKey);
         viewModel.WindowShown = request.PreviewWindowShown;
 
         // The preview sends the job while it is still open, so the operator reads the outcome where the
@@ -775,90 +757,76 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
 
     private int OperatorId() => _sessionManager.CurrentSession?.User?.EmployeeNumber ?? 0;
 
-    /// <summary>
-    /// The printer's own setup dialog, offered beside the ordinary path for the settings the preview
-    /// does not carry: tray, media, duplex and quality (FR-010, FR-013).
-    /// </summary>
-    /// <param name="ownerHandle">The window the dialog belongs to.</param>
-    /// <param name="setup">The setup the dialog opens on, updated in place when the operator accepts.</param>
-    /// <param name="printTypeKey">The print type whose saved setup is updated.</param>
-    /// <returns><c>true</c> when the setup changed.</returns>
-    private async Task<bool> ShowSetupDialogAsync(
-        IntPtr ownerHandle,
+    private Model_PrintSetup NormalizeRenderSetup(
         Model_PrintSetup setup,
-        string printTypeKey
+        IReadOnlyList<string> installed
     )
     {
-        var choice = Helper_PrintDialog.Show(ownerHandle, setup);
-
-        if (choice is null)
-        {
-            return false;
-        }
-
-        var printerChanged = !string.Equals(
-            setup.PrinterName,
-            choice.PrinterName,
-            StringComparison.OrdinalIgnoreCase
+        var renderSetup = setup.Clone();
+        var usablePrinter = ViewModel_Shared_PrintPreview.ResolvePrinter(
+            installed,
+            setup.PrinterName
         );
+        var printerChanged = !string.Equals(
+            usablePrinter,
+            setup.PrinterName,
+            StringComparison.Ordinal
+        );
+        renderSetup.PrinterName = usablePrinter;
 
-        setup.PrinterName = choice.PrinterName;
-        setup.SetDevMode(choice.DevMode);
-        setup.Copies = Math.Clamp(choice.Copies, 1, Model_PrintSetup.MaximumCopies);
-        setup.Landscape = choice.Landscape;
-
-        if (!string.IsNullOrWhiteSpace(choice.PaperName))
-        {
-            setup.PaperName = choice.PaperName;
-        }
-
-        if (!string.IsNullOrWhiteSpace(choice.PaperSourceName))
-        {
-            setup.PaperSourceName = choice.PaperSourceName;
-        }
-
-        if (printerChanged)
-        {
-            setup.PaperTypeName = string.Empty;
-            setup.PaperTypeRawKind = 0;
-        }
-
-        var mediaType = Helper_PrinterDevMode.ReadMediaType(choice.DevMode);
-
-        if (mediaType is > 0)
-        {
-            var offered =
-                _capabilities.GetCapabilities(choice.PrinterName).PaperTypes
-                ?? (Model_PrinterPaperType[])[];
-            var match = offered.FirstOrDefault(type => type.RawKind == mediaType.Value);
-
-            setup.PaperTypeName = match?.Name ?? string.Empty;
-            setup.PaperTypeRawKind = mediaType.Value;
-        }
-
-        setup.SavedAt = DateTimeOffset.UtcNow;
+        IReadOnlyList<Model_PrinterFavoriteSetting> favorites;
 
         try
         {
-            var saved = await _settings.SaveAsync(printTypeKey, setup);
-
-            if (saved.Success is false)
-            {
-                _logger.LogWarning(
-                    $"The print setup changed in the printer dialog could not be saved: {saved.ErrorMessage}",
-                    LogContext
-                );
-            }
+            favorites = _capabilities.GetFavoriteSettings(usablePrinter)
+                ?? (Model_PrinterFavoriteSetting[])[Model_PrinterFavoriteSetting.Default];
         }
-        catch (Exception exception)
+        catch (Exception)
         {
-            _logger.LogWarning(
-                $"The print setup changed in the printer dialog could not be saved: {exception.Message}",
-                LogContext
+            favorites = (Model_PrinterFavoriteSetting[])[Model_PrinterFavoriteSetting.Default];
+        }
+
+        if (
+            printerChanged
+            || string.IsNullOrWhiteSpace(renderSetup.FavoriteSettingName)
+            || !favorites.Any(item =>
+                string.Equals(
+                    item.Name,
+                    renderSetup.FavoriteSettingName,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
+        )
+        {
+            renderSetup.FavoriteSettingName =
+                Model_PrinterFavoriteSetting.DefaultSettingName;
+        }
+
+        return renderSetup;
+    }
+
+    private RectangleF ResolvePageArea(Model_PrintSetup setup)
+    {
+        try
+        {
+            using var probe = new PrintDocument();
+            probe.DefaultPageSettings.Margins = new Margins(0, 0, 0, 0);
+
+            if (!_capabilities.ApplyToJob(probe, setup))
+            {
+                return new RectangleF(0f, 0f, 215.9f, 279.4f);
+            }
+
+            var bounds = probe.DefaultPageSettings.Bounds;
+
+            return Helper_PrinterGeometry.ToMillimeters(
+                new RectangleF(0f, 0f, bounds.Width, bounds.Height)
             );
         }
-
-        return true;
+        catch (Exception)
+        {
+            return new RectangleF(0f, 0f, 215.9f, 279.4f);
+        }
     }
 
     private static string LabelKeyFor(Model_PrintPreviewRequest request) =>

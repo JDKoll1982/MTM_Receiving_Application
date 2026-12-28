@@ -27,9 +27,10 @@ another:
 | `Labels\Raffle` | MTM Raffle Label (6 x 4 landscape, for dunnage loads whose type is Raffle) | Printing from the Non-Inventoried workflow's Mini Dunnage print |
 
 The shared pieces are one drawing routine (`Helper_LabelPageRenderer`), bar-code encoders
-(`Helper_Code128` and `Helper_Code39`), one print screen (`Helper_PrintPreview` with
-`Helper_PrintDialog`, both from `Module_Shared`) and one facade (`IService_LabelPrinting`). A workflow
-calls the facade; it never builds a label or picks a printer.
+(`Helper_Code128` and `Helper_Code39`), one print control and preview window
+(`Control_Shared_PrintControl` and `View_Shared_PrintPreviewWindow`, both from `Module_Shared`) and one
+facade (`IService_LabelPrinting`). A workflow calls the facade; it never builds a label or picks a
+printer.
 
 The Print Labels page (`View_LabelPrinting_OtherLabels`, route tag `OtherLabelsPage`) is the directory
 for printable labels and documents. It shows five collapsible panels, all collapsed at start:

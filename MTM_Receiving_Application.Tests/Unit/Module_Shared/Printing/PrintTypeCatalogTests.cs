@@ -31,11 +31,10 @@ public sealed class PrintTypeCatalogTests
     }
 
     [Fact]
-    public void GetMiniLabels_ShouldReportNoTrayAndALabelShape_WhenTheZebraTypeIsRead()
+    public void GetMiniLabels_ShouldReportALabelShapeAndName_WhenTheZebraTypeIsRead()
     {
         var miniLabels = PrintTypeCatalog.Get(PrintTypeCatalog.MiniLabelsKey);
 
-        miniLabels.UsesTray.Should().BeFalse("the Zebra type ignores a saved tray rather than checking it");
         miniLabels.Shape.Should().Be(Enum_PrintTypeShape.Label);
         miniLabels.DisplayName.Should().Be("mini labels");
     }

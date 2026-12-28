@@ -3,21 +3,20 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
-using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Systems;
 using MTM_Receiving_Application.Module_Settings.Core.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Contracts;
-using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.Settings;
 using Xunit;
+using ModuleCoreServices = MTM_Receiving_Application.Module_Core.Contracts.Services;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_Settings.Core.ViewModels;
 
 /// <summary>
-/// The Printing page lists every print type once, opens on the setup it is saved with, and keeps what the
-/// administrator chose for the same operator (FR-041, FR-043, SC-006).
+/// The Printing page lists every print type once, opens on the printer and Favorite Setting it is saved
+/// with, and keeps the choice for the same operator.
 /// </summary>
 public sealed class ViewModel_Settings_PrintingTests
 {
@@ -31,24 +30,22 @@ public sealed class ViewModel_Settings_PrintingTests
         page.Rows.Select(row => row.PrintType.Key)
             .Should()
             .Equal(PrintTypeCatalog.All.Select(printType => printType.Key));
-
         page.Rows.Select(row => row.PrintType.Key).Should().OnlyHaveUniqueItems();
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldOpenEachRowOnItsSavedSetup_WhenOneIsSaved()
+    public async Task LoadAsync_ShouldOpenEachRowOnItsSavedPrinterAndFavorite_WhenOneIsSaved()
     {
         var setups = new Dictionary<string, Model_PrintSetup>
         {
             [PrintTypeCatalog.NormalPrintPaperKey] = new()
             {
-                PrinterName = "Office Laser",
-                PaperName = "A4",
-                Landscape = true,
+                PrinterName = "Label A",
+                FavoriteSettingName = "Tray2 Thick3",
             },
         };
 
-        var page = Create(setups);
+        var page = Create(setups, capabilities: PrinterWithFavorites());
 
         await page.LoadAsync();
 
@@ -56,15 +53,15 @@ public sealed class ViewModel_Settings_PrintingTests
             candidate.PrintType.Key == PrintTypeCatalog.NormalPrintPaperKey
         );
 
-        row.SelectedPrinter.Should().Be("Office Laser");
-        row.Landscape.Should().BeTrue();
-        row.DefaultsText.Should().Be("A4 · landscape");
+        row.SelectedPrinter.Should().Be("Label A");
+        row.SelectedFavoriteSetting.Should().Be("Tray2 Thick3");
+        row.DefaultsText.Should().Contain("Tray2 Thick3").And.Contain("Tray 2 · Thick 3");
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldOfferThePrintersTrays_WhenTheRowHasAPrinterThatReportsThem()
+    public async Task LoadAsync_ShouldOfferThePrintersFavoriteSettings_WhenTheRowHasAPrinter()
     {
-        var page = Create(capabilities: PrinterWithTrays());
+        var page = Create(capabilities: PrinterWithFavorites());
 
         await page.LoadAsync();
 
@@ -72,16 +69,15 @@ public sealed class ViewModel_Settings_PrintingTests
             candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
         );
 
-        row.TrayNames.Should().Equal(ViewModel_SettingsPrintingRow.DefaultTrayOption, "Tray1", "Tray2");
-        row.SelectedTray.Should().Be(ViewModel_SettingsPrintingRow.DefaultTrayOption);
-        row.IsTrayEnabled.Should().BeTrue();
-        row.TrayHint.Should().BeEmpty();
+        row.FavoriteSettingNames.Should().Equal("Default Setting", "Label Paper", "Tray2 Thick3");
+        row.SelectedFavoriteSetting.Should().Be("Default Setting");
+        row.IsFavoriteEnabled.Should().BeTrue();
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldDisableTheTray_WhenThePrinterReportsNoTrays()
+    public async Task SelectedFavoriteSetting_ShouldBeSavedOnTheSetup_WhenTheAdministratorPicksOne()
     {
-        var page = Create();
+        var page = Create(capabilities: PrinterWithFavorites());
 
         await page.LoadAsync();
 
@@ -89,125 +85,25 @@ public sealed class ViewModel_Settings_PrintingTests
             candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
         );
 
-        row.TrayNames.Should().BeEmpty();
-        row.IsTrayEnabled.Should().BeFalse();
-        row.TrayHint.Should().Contain("does not offer");
+        row.SelectedFavoriteSetting = "Tray2 Thick3";
+
+        row.Setup.FavoriteSettingName.Should().Be("Tray2 Thick3");
+        row.DefaultsText.Should().Contain("Tray 2 · Thick 3");
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldDisableTheTray_WhenThePrintTypeUsesNoTray()
-    {
-        var page = Create(capabilities: PrinterWithTrays());
-
-        await page.LoadAsync();
-
-        var row = page.Rows.Single(candidate =>
-            candidate.PrintType.Key == PrintTypeCatalog.MiniLabelsKey
-        );
-
-        row.IsTrayEnabled.Should().BeFalse();
-        row.TrayHint.Should().Contain("printer's own stock");
-    }
-
-    [Fact]
-    public async Task SelectedTray_ShouldBeSavedOnTheSetup_WhenTheAdministratorPicksOne()
-    {
-        var page = Create(capabilities: PrinterWithTrays());
-
-        await page.LoadAsync();
-
-        var row = page.Rows.Single(candidate =>
-            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
-        );
-
-        row.SelectedTray = "Tray2";
-
-        row.Setup.PaperSourceName.Should().Be("Tray2");
-        row.DefaultsText.Should().Contain("Tray2");
-    }
-
-    [Fact]
-    public async Task LoadAsync_ShouldOfferThePrintersPaperTypes_WhenThePrinterReportsThem()
-    {
-        var page = Create(capabilities: PrinterWithTraysAndPaperTypes());
-
-        await page.LoadAsync();
-
-        var row = page.Rows.Single(candidate =>
-            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
-        );
-
-        row.PaperTypeNames.Should()
-            .Equal(ViewModel_SettingsPrintingRow.DefaultPaperTypeOption, "Thick 3", "Thick 4");
-        row.SelectedPaperType.Should().Be(ViewModel_SettingsPrintingRow.DefaultPaperTypeOption);
-        row.IsPaperTypeEnabled.Should().BeTrue();
-        row.PaperTypeHint.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task LoadAsync_ShouldDisableThePaperType_WhenThePrinterReportsNone()
-    {
-        var page = Create(capabilities: PrinterWithTrays());
-
-        await page.LoadAsync();
-
-        var row = page.Rows.Single(candidate =>
-            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
-        );
-
-        row.PaperTypeNames.Should().BeEmpty();
-        row.IsPaperTypeEnabled.Should().BeFalse();
-        row.PaperTypeHint.Should().Contain("does not offer");
-    }
-
-    [Fact]
-    public async Task LoadAsync_ShouldDisableThePaperType_WhenThePrintTypeUsesNoTray()
-    {
-        var page = Create(capabilities: PrinterWithTraysAndPaperTypes());
-
-        await page.LoadAsync();
-
-        var row = page.Rows.Single(candidate =>
-            candidate.PrintType.Key == PrintTypeCatalog.MiniLabelsKey
-        );
-
-        row.IsPaperTypeEnabled.Should().BeFalse();
-        row.PaperTypeHint.Should().Contain("printer's own stock");
-    }
-
-    [Fact]
-    public async Task SelectedPaperType_ShouldBeSavedOnTheSetup_WhenTheAdministratorPicksOne()
-    {
-        var page = Create(capabilities: PrinterWithTraysAndPaperTypes());
-
-        await page.LoadAsync();
-
-        var row = page.Rows.Single(candidate =>
-            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
-        );
-
-        row.SelectedPaperType = "Thick 3";
-
-        row.Setup.PaperTypeName.Should().Be("Thick 3");
-        row.Setup.PaperTypeRawKind.Should().Be(260);
-        row.DefaultsText.Should().Contain("Thick 3");
-    }
-
-    [Fact]
-    public async Task LoadAsync_ShouldDropASavedPaperTypeThePrinterNoLongerOffers_WhenThePageOpens()
+    public async Task LoadAsync_ShouldFallBackToDefaultSetting_WhenTheSavedFavoriteIsGone()
     {
         var setups = new Dictionary<string, Model_PrintSetup>
         {
             [PrintTypeCatalog.NormalLabelsKey] = new()
             {
                 PrinterName = "Label A",
-                PaperName = "Letter",
-                PaperTypeName = "Thick 99",
-                PaperTypeRawKind = 999,
+                FavoriteSettingName = "Removed Favorite",
             },
         };
 
-        var page = Create(setups, capabilities: PrinterWithTraysAndPaperTypes());
+        var page = Create(setups, capabilities: PrinterWithFavorites());
 
         await page.LoadAsync();
 
@@ -215,9 +111,23 @@ public sealed class ViewModel_Settings_PrintingTests
             candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
         );
 
-        row.Setup.PaperTypeName.Should().BeEmpty();
-        row.Setup.PaperTypeRawKind.Should().Be(0);
-        row.SelectedPaperType.Should().Be(ViewModel_SettingsPrintingRow.DefaultPaperTypeOption);
+        row.Setup.FavoriteSettingName.Should().Be("Default Setting");
+        row.SelectedFavoriteSetting.Should().Be("Default Setting");
+    }
+
+    [Fact]
+    public async Task SelectedPrinter_ShouldReloadTheFavoriteSettings_WhenTheAdministratorChangesIt()
+    {
+        var page = Create(capabilities: PrinterWithFavorites());
+
+        await page.LoadAsync();
+
+        var row = page.Rows.First();
+        row.SelectedPrinter = "Label B";
+
+        row.FavoriteSettingNames.Should().Equal("Default Setting", "Label B Only");
+        row.SelectedFavoriteSetting.Should().Be("Default Setting");
+        row.Setup.PrinterName.Should().Be("Label B");
     }
 
     [Fact]
@@ -227,23 +137,24 @@ public sealed class ViewModel_Settings_PrintingTests
         settings
             .Setup(store => store.GetAsync(It.IsAny<string>()))
             .ReturnsAsync(
-                (string _) => new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" }
+                (string _) => new Model_PrintSetup
+                {
+                    PrinterName = "Label A",
+                    FavoriteSettingName = "Default Setting",
+                }
             );
         settings
             .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
-        var page = Create(
-            settings: settings,
-            capabilities: PrinterWithTraysAndPaperTypes()
-        );
+        var page = Create(settings: settings, capabilities: PrinterWithFavorites());
 
         await page.LoadAsync();
         var row = page.Rows.Single(candidate =>
             candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
         );
 
-        row.SelectedPaperType = "Thick 3";
+        row.SelectedFavoriteSetting = "Tray2 Thick3";
         await page.SaveUnsavedAsync();
 
         settings.Verify(
@@ -251,7 +162,7 @@ public sealed class ViewModel_Settings_PrintingTests
                 store.SaveAsync(
                     PrintTypeCatalog.NormalLabelsKey,
                     It.Is<Model_PrintSetup>(setup =>
-                        setup.PaperTypeName == "Thick 3" && setup.PaperTypeRawKind == 260
+                        setup.FavoriteSettingName == "Tray2 Thick3"
                     )
                 ),
             Times.Once
@@ -273,16 +184,17 @@ public sealed class ViewModel_Settings_PrintingTests
         settings
             .Setup(store => store.GetAsync(It.IsAny<string>()))
             .ReturnsAsync(
-                (string _) => new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" }
+                (string _) => new Model_PrintSetup
+                {
+                    PrinterName = "Label A",
+                    FavoriteSettingName = "Default Setting",
+                }
             );
         settings
             .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
-        var page = Create(
-            settings: settings,
-            capabilities: PrinterWithTraysAndPaperTypes()
-        );
+        var page = Create(settings: settings, capabilities: PrinterWithFavorites());
 
         await page.LoadAsync();
         await page.SaveUnsavedAsync();
@@ -294,48 +206,29 @@ public sealed class ViewModel_Settings_PrintingTests
     }
 
     [Fact]
-    public async Task LoadAsync_ShouldDropASavedTrayThePrinterNoLongerOffers_WhenThePageOpens()
-    {
-        var caps = PrinterWithTrays();
-        var setups = new Dictionary<string, Model_PrintSetup>
-        {
-            [PrintTypeCatalog.NormalLabelsKey] = new()
-            {
-                PrinterName = "Label A",
-                PaperName = "Letter",
-                PaperSourceName = "MTM No Such Tray",
-            },
-        };
-
-        var page = Create(setups, capabilities: caps);
-
-        await page.LoadAsync();
-
-        var row = page.Rows.Single(candidate =>
-            candidate.PrintType.Key == PrintTypeCatalog.NormalLabelsKey
-        );
-
-        row.Setup.PaperSourceName.Should().BeEmpty();
-        row.SelectedTray.Should().Be(ViewModel_SettingsPrintingRow.DefaultTrayOption);
-    }
-
-    [Fact]
-    public async Task SaveAsync_ShouldKeepTheChosenPrinter_WhenTheAdministratorChangesIt()
+    public async Task SaveAsync_ShouldKeepTheChosenPrinterAndFavorite_WhenTheAdministratorChangesIt()
     {
         var settings = new Mock<IService_SharedPrintSettings>();
         settings
             .Setup(store => store.GetAsync(It.IsAny<string>()))
-            .ReturnsAsync(new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" });
+            .ReturnsAsync(
+                new Model_PrintSetup
+                {
+                    PrinterName = "Label A",
+                    FavoriteSettingName = "Default Setting",
+                }
+            );
         settings
             .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
             .ReturnsAsync(Model_Dao_Result_Factory.Success());
 
-        var page = Create(settings: settings);
+        var page = Create(settings: settings, capabilities: PrinterWithFavorites());
 
         await page.LoadAsync();
 
         var row = page.Rows.First();
         row.SelectedPrinter = "Label B";
+        row.SelectedFavoriteSetting = "Label B Only";
 
         await row.SaveAsync();
 
@@ -343,7 +236,10 @@ public sealed class ViewModel_Settings_PrintingTests
             store =>
                 store.SaveAsync(
                     row.PrintType.Key,
-                    It.Is<Model_PrintSetup>(setup => setup.PrinterName == "Label B")
+                    It.Is<Model_PrintSetup>(setup =>
+                        setup.PrinterName == "Label B"
+                        && setup.FavoriteSettingName == "Label B Only"
+                    )
                 ),
             Times.Once
         );
@@ -357,14 +253,20 @@ public sealed class ViewModel_Settings_PrintingTests
         var settings = new Mock<IService_SharedPrintSettings>();
         settings
             .Setup(store => store.GetAsync(It.IsAny<string>()))
-            .ReturnsAsync(new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" });
+            .ReturnsAsync(
+                new Model_PrintSetup
+                {
+                    PrinterName = "Label A",
+                    FavoriteSettingName = "Default Setting",
+                }
+            );
         settings
             .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
             .ReturnsAsync(
                 new Model_Dao_Result { Success = false, ErrorMessage = "the row is locked" }
             );
 
-        var page = Create(settings: settings);
+        var page = Create(settings: settings, capabilities: PrinterWithFavorites());
 
         await page.LoadAsync();
         await page.Rows.First().SaveAsync();
@@ -389,19 +291,20 @@ public sealed class ViewModel_Settings_PrintingTests
                     (string key) =>
                         setups is not null && setups.TryGetValue(key, out var setup)
                             ? setup
-                            : new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" }
+                            : new Model_PrintSetup
+                            {
+                                PrinterName = "Label A",
+                                FavoriteSettingName = "Default Setting",
+                            }
                 );
             settings
                 .Setup(store => store.SaveAsync(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
                 .ReturnsAsync(Model_Dao_Result_Factory.Success());
         }
 
-        capabilities ??= new Mock<IService_SharedPrinterCapabilities>();
-        capabilities
-            .Setup(service => service.GetInstalledPrinters())
-            .Returns(new List<string> { "Label A", "Label B", "Office Laser" });
+        capabilities ??= PrinterWithFavorites();
 
-        var session = new Mock<IService_UserSessionManager>();
+        var session = new Mock<ModuleCoreServices.IService_UserSessionManager>();
         session
             .SetupGet(manager => manager.CurrentSession)
             .Returns(new Model_UserSession { User = new Model_User { EmployeeNumber = 6229 } });
@@ -414,47 +317,41 @@ public sealed class ViewModel_Settings_PrintingTests
         );
     }
 
-    /// <summary>A printer that reports the two trays the tray tests expect, and nothing else.</summary>
-    internal static Mock<IService_SharedPrinterCapabilities> PrinterWithTrays()
+    internal static Mock<IService_SharedPrinterCapabilities> PrinterWithFavorites()
     {
         var capabilities = new Mock<IService_SharedPrinterCapabilities>();
 
         capabilities
-            .Setup(service => service.GetCapabilities("Label A"))
+            .Setup(service => service.GetInstalledPrinters())
+            .Returns((string[])["Label A", "Label B", "Office Laser"]);
+        capabilities
+            .Setup(service => service.GetFavoriteSettings(It.IsAny<string>()))
             .Returns(
-                new Model_PrinterCapabilities(
-                    "Label A",
-                    true,
-                    (string[])["Letter"],
-                    (string[])["Tray1", "Tray2"],
-                    false
-                )
+                new Model_PrinterFavoriteSetting[]
+                {
+                    Model_PrinterFavoriteSetting.Default,
+                    new(
+                        "Label Paper",
+                        "Tray 2\r\nThick 3\r\nLandscape",
+                        PaperSource: 258,
+                        MediaType: 268
+                    ),
+                    new(
+                        "Tray2 Thick3",
+                        "Tray 2\r\nThick 3\r\nLandscape\r\n1 Sided",
+                        PaperSource: 258,
+                        MediaType: 268
+                    ),
+                }
             );
-
-        return capabilities;
-    }
-
-    /// <summary>A printer that also reports the two paper types the paper type tests expect.</summary>
-    internal static Mock<IService_SharedPrinterCapabilities> PrinterWithTraysAndPaperTypes()
-    {
-        var capabilities = new Mock<IService_SharedPrinterCapabilities>();
-
         capabilities
-            .Setup(service => service.GetCapabilities("Label A"))
+            .Setup(service => service.GetFavoriteSettings("Label B"))
             .Returns(
-                new Model_PrinterCapabilities(
-                    "Label A",
-                    true,
-                    (string[])["Letter"],
-                    (string[])["Tray1", "Tray2"],
-                    false,
-                    0f,
-                    0f,
-                    (Model_PrinterPaperType[])[
-                        new Model_PrinterPaperType("Thick 3", 260),
-                        new Model_PrinterPaperType("Thick 4", 262),
-                    ]
-                )
+                new Model_PrinterFavoriteSetting[]
+                {
+                    Model_PrinterFavoriteSetting.Default,
+                    new("Label B Only", "Tray 1\r\nPlain Paper\r\nPortrait"),
+                }
             );
 
         return capabilities;

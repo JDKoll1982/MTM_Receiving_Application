@@ -14,9 +14,8 @@ using MTM_Receiving_Application.Module_Shared.Settings;
 namespace MTM_Receiving_Application.Module_Settings.Core.ViewModels;
 
 /// <summary>
-/// The Printing page: every print type once, with the printer it goes to, its page and orientation
-/// defaults, and a `Test print` that proves one page without spending a real job (FR-041, FR-042,
-/// FR-043, SC-006).
+/// The Printing page: every print type once, with the printer it goes to and that printer's Favorite
+/// Setting, plus a `Test print` that proves one page without spending a real job.
 /// </summary>
 public partial class ViewModel_Settings_Printing : ObservableObject
 {
@@ -71,43 +70,26 @@ public partial class ViewModel_Settings_Printing : ObservableObject
                     printers,
                     TestPrintAsync,
                     SaveAsync,
-                    TraysForPrinter,
-                    PaperTypesForPrinter
+                    FavoritesForPrinter
                 )
             );
         }
     }
 
     /// <summary>
-    /// The trays a printer offers, which is empty for a printer that names none or cannot be asked, so the
-    /// box is disabled rather than the page failing to load.
+    /// The Favorite Settings a printer offers, falling back to Default Setting for a printer that cannot
+    /// be asked so the row still loads.
     /// </summary>
-    private IReadOnlyList<string> TraysForPrinter(string printerName)
+    private IReadOnlyList<Model_PrinterFavoriteSetting> FavoritesForPrinter(string printerName)
     {
         try
         {
-            return _capabilities.GetCapabilities(printerName)?.PaperSources ?? (string[])[];
+            return _capabilities.GetFavoriteSettings(printerName)
+                ?? (Model_PrinterFavoriteSetting[])[Model_PrinterFavoriteSetting.Default];
         }
         catch (Exception)
         {
-            return (string[])[];
-        }
-    }
-
-    /// <summary>
-    /// The paper types a printer offers, which is empty for a printer that names none or cannot be asked,
-    /// so the box is disabled rather than the page failing to load.
-    /// </summary>
-    private IReadOnlyList<Model_PrinterPaperType> PaperTypesForPrinter(string printerName)
-    {
-        try
-        {
-            return _capabilities.GetCapabilities(printerName)?.PaperTypes
-                ?? (Model_PrinterPaperType[])[];
-        }
-        catch (Exception)
-        {
-            return (Model_PrinterPaperType[])[];
+            return (Model_PrinterFavoriteSetting[])[Model_PrinterFavoriteSetting.Default];
         }
     }
 
@@ -128,8 +110,8 @@ public partial class ViewModel_Settings_Printing : ObservableObject
     }
 
     /// <summary>
-    /// Keeps every row that the operator edited, so leaving the page does not discard a changed printer,
-    /// tray, paper type or orientation.
+    /// Keeps every row that the operator edited, so leaving the page does not discard a changed printer
+    /// or Favorite Setting.
     /// </summary>
     /// <returns>A task that completes when the edited rows have been saved.</returns>
     public async Task SaveUnsavedAsync()
@@ -153,7 +135,8 @@ public partial class ViewModel_Settings_Printing : ObservableObject
         }
 
         row.MarkSaved();
-        ResultText = $"The {row.DisplayName} setup was kept for {OperatorName()}: {row.SelectedPrinter}.";
+        ResultText =
+            $"The {row.DisplayName} setup was kept for {OperatorName()}: {row.SelectedPrinter} · {row.SelectedFavoriteSetting}.";
     }
 
     private async Task TestPrintAsync(ViewModel_SettingsPrintingRow row)
@@ -168,7 +151,7 @@ public partial class ViewModel_Settings_Printing : ObservableObject
         // The outcome is reported here, in place, so the page is never left without an answer
         // (FR-042, SC-010).
         ResultText = result.Outcome == Module_Shared.Enums.Enum_PrintJobOutcome.Sent
-            ? $"{row.DisplayName}: one page was sent to {row.SelectedPrinter}. {Helper_SharedPrintResultText.Describe(result)}"
+            ? $"{row.DisplayName}: one page was sent to {row.SelectedPrinter} with {row.SelectedFavoriteSetting}. {Helper_SharedPrintResultText.Describe(result)}"
             : Helper_SharedPrintResultText.Describe(result);
     }
 

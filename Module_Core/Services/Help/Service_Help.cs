@@ -336,7 +336,7 @@ public class Service_Help : IService_Help
                     + "• Preview shows the pages before any paper is spent, and printing from there sends the same pages.\n"
                     + "• Where a page offers a single label or a LABELVIEW hand-off, it appears in the same menu and is named after the label.\n"
                     + "• Ctrl+P runs the same print action on the receiving and reprint pages.\n\n"
-                    + "The printer, tray, paper, orientation and copies are set once under Settings, Printing, for each kind of print. A saved setup that no longer applies is refused with the setting named rather than sent to another printer.",
+                    + "The printer and its Favorite Setting are chosen once under Settings, Printing, for each kind of print; the Favorite Setting carries the tray, paper type, orientation and duplex. A saved setup that no longer applies is refused with the setting named rather than sent to another printer.",
                 Category = "Printing",
                 HelpType = Enum_HelpType.Info,
             }
@@ -2218,22 +2218,6 @@ public class Service_Help : IService_Help
             {
                 Key = "Tooltip.Button.ClearDateLimit",
                 Content = "Remove the date limit",
-                HelpType = Enum_HelpType.Tip,
-            }
-        );
-        AddHelpContent(
-            new Model_HelpContent
-            {
-                Key = "Tooltip.Button.OpenPrinterSetup",
-                Content = "Open the printer's own dialog for tray, media and quality",
-                HelpType = Enum_HelpType.Tip,
-            }
-        );
-        AddHelpContent(
-            new Model_HelpContent
-            {
-                Key = "Tooltip.Button.ResetPrintSetup",
-                Content = "Back to Letter, landscape, default margins",
                 HelpType = Enum_HelpType.Tip,
             }
         );
