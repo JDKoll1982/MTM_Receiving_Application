@@ -30,6 +30,7 @@ using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Views;
+using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_Volvo.Models;
 using MTM_Receiving_Application.Module_Volvo.Requests.Queries;
@@ -65,6 +66,7 @@ public partial class ViewModel_LabelPrinting_OtherLabels
     private readonly IService_LabelPrinting? _labelPrinting;
     private readonly IService_LabelPrinting_PrintDocuments? _printDocuments;
     private readonly IService_InforVisual? _inforVisual;
+    private readonly IService_ShipRecTools_Navigation? _shipRecToolsNavigation;
     private readonly Func<View_Shared_MasterLabelDialog>? _masterLabelDialogFactory;
     private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
     private readonly Func<View_Receiving_LotCodeCardsWindow>? _lotCodeCardsWindowFactory;
@@ -94,6 +96,7 @@ public partial class ViewModel_LabelPrinting_OtherLabels
     /// <param name="savedLabelsDialogFactory">Creates a fresh saved labels window per use.</param>
     /// <param name="lotCodeCardsWindowFactory">Creates a fresh lot code cards window per use.</param>
     /// <param name="miniPartLabelsWindowFactory">Creates a fresh mini part labels window per use.</param>
+    /// <param name="shipRecToolsNavigation">Records which ShipRec tool the next page opening should show.</param>
     public ViewModel_LabelPrinting_OtherLabels(
         IService_HeaderBackNavigation headerBackNavigation,
         IService_ErrorHandler errorHandler,
@@ -113,7 +116,8 @@ public partial class ViewModel_LabelPrinting_OtherLabels
         Func<View_Shared_MasterLabelDialog>? masterLabelDialogFactory = null,
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
         Func<View_Receiving_LotCodeCardsWindow>? lotCodeCardsWindowFactory = null,
-        Func<View_Dunnage_MiniPartLabelsWindow>? miniPartLabelsWindowFactory = null
+        Func<View_Dunnage_MiniPartLabelsWindow>? miniPartLabelsWindowFactory = null,
+        IService_ShipRecTools_Navigation? shipRecToolsNavigation = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -130,6 +134,7 @@ public partial class ViewModel_LabelPrinting_OtherLabels
         _labelPrinting = labelPrinting;
         _printDocuments = printDocuments;
         _inforVisual = inforVisual;
+        _shipRecToolsNavigation = shipRecToolsNavigation;
         _masterLabelDialogFactory = masterLabelDialogFactory;
         _savedLabelsDialogFactory = savedLabelsDialogFactory;
         _lotCodeCardsWindowFactory = lotCodeCardsWindowFactory;
@@ -142,7 +147,7 @@ public partial class ViewModel_LabelPrinting_OtherLabels
     /// <summary>The five panels shown on the page.</summary>
     public IReadOnlyList<Model_PrintLabelsPanel> Panels { get; }
 
-    /// <summary>The left-hand category groups in wide mode: Location, Saved & Reprint, Reporting.</summary>
+    /// <summary>The left-hand category groups in wide mode: Location, Saved &amp; Reprint, Reporting.</summary>
     public Model_PrintLabelsPanel[] PrimaryPanels { get; }
 
     /// <summary>The right-hand category groups in wide mode: Analysis, Utilities.</summary>
@@ -297,23 +302,20 @@ public partial class ViewModel_LabelPrinting_OtherLabels
                     break;
 
                 case Helper_PrintLabelsCatalog.EndOfDayReportKey:
-                    await ShowEndOfDayReportDialogAsync();
+                    await NavigateToRouteAsync("ReportingMainPage");
                     break;
 
                 case Helper_PrintLabelsCatalog.DeliveryScheduleKey:
-                    await ShowDeliveryScheduleDialogAsync();
+                    await OpenShipRecToolAsync("DeliverySchedule");
                     break;
 
                 case Helper_PrintLabelsCatalog.ReceivingAnalyticsKey:
-                    await ShowReceivingAnalyticsDialogAsync();
+                    await OpenShipRecToolAsync("ReceivingAnalytics");
                     break;
 
                 case Helper_PrintLabelsCatalog.PartDossierKey:
-                    await ShowPartDossierDialogAsync();
-                    break;
-
                 case Helper_PrintLabelsCatalog.TransactionSheetKey:
-                    await ShowTransactionSheetDialogAsync();
+                    await OpenShipRecToolAsync("MaterialAvailabilityBoard");
                     break;
 
                 case Helper_PrintLabelsCatalog.HeatLotReportKey:
@@ -421,11 +423,6 @@ public partial class ViewModel_LabelPrinting_OtherLabels
 
         if (_printDocuments is null)
         {
-            unavailable.Add(Helper_PrintLabelsCatalog.EndOfDayReportKey);
-            unavailable.Add(Helper_PrintLabelsCatalog.DeliveryScheduleKey);
-            unavailable.Add(Helper_PrintLabelsCatalog.ReceivingAnalyticsKey);
-            unavailable.Add(Helper_PrintLabelsCatalog.PartDossierKey);
-            unavailable.Add(Helper_PrintLabelsCatalog.TransactionSheetKey);
             unavailable.Add(Helper_PrintLabelsCatalog.HeatLotReportKey);
             unavailable.Add(Helper_PrintLabelsCatalog.NonInventoriedBookKey);
         }
@@ -522,6 +519,23 @@ public partial class ViewModel_LabelPrinting_OtherLabels
         var succeeded = await _windowService.NavigateToRouteTagAsync(routeTag);
         if (!succeeded)
         {
+            ShowStatus("Unable to open the page.", InfoBarSeverity.Warning);
+        }
+    }
+
+    private async Task OpenShipRecToolAsync(string toolKey)
+    {
+        if (_windowService is null)
+        {
+            ShowStatus("Navigation is not available.", InfoBarSeverity.Warning);
+            return;
+        }
+
+        _shipRecToolsNavigation?.RequestTool(toolKey);
+        var succeeded = await _windowService.NavigateToRouteTagAsync("ShipRecToolsPage");
+        if (!succeeded)
+        {
+            _shipRecToolsNavigation?.ConsumeRequestedTool();
             ShowStatus("Unable to open the page.", InfoBarSeverity.Warning);
         }
     }
@@ -1148,166 +1162,6 @@ public partial class ViewModel_LabelPrinting_OtherLabels
         }
 
         return vendorNames;
-    }
-
-    private async Task ShowEndOfDayReportDialogAsync()
-    {
-        if (_printDocuments is null)
-        {
-            ShowStatus("The report printer is not available.", InfoBarSeverity.Warning);
-            return;
-        }
-
-        var xamlRoot = TryGetXamlRoot();
-        if (xamlRoot is null)
-        {
-            return;
-        }
-
-        var dialogViewModel = new ViewModel_LabelPrinting_EndOfDayReportDialog();
-        var dialog = new Dialog_LabelPrinting_EndOfDayReport(dialogViewModel)
-        {
-            XamlRoot = xamlRoot,
-        };
-
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-        {
-            return;
-        }
-
-        var result = await _printDocuments.PreviewEndOfDayReportAsync(
-            dialogViewModel.BuildInput(),
-            GetOwnerHandle()
-        );
-        ShowPrintResult(result);
-    }
-
-    private async Task ShowDeliveryScheduleDialogAsync()
-    {
-        if (_printDocuments is null)
-        {
-            ShowStatus("The report printer is not available.", InfoBarSeverity.Warning);
-            return;
-        }
-
-        var xamlRoot = TryGetXamlRoot();
-        if (xamlRoot is null)
-        {
-            return;
-        }
-
-        var dialogViewModel = new ViewModel_LabelPrinting_DeliveryScheduleDialog();
-        var dialog = new Dialog_LabelPrinting_DeliverySchedule(dialogViewModel)
-        {
-            XamlRoot = xamlRoot,
-        };
-
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-        {
-            return;
-        }
-
-        var result = await _printDocuments.PreviewDeliveryScheduleAsync(
-            dialogViewModel.BuildInput(),
-            GetOwnerHandle()
-        );
-        ShowPrintResult(result);
-    }
-
-    private async Task ShowReceivingAnalyticsDialogAsync()
-    {
-        if (_printDocuments is null)
-        {
-            ShowStatus("The report printer is not available.", InfoBarSeverity.Warning);
-            return;
-        }
-
-        var xamlRoot = TryGetXamlRoot();
-        if (xamlRoot is null)
-        {
-            return;
-        }
-
-        var dialogViewModel = new ViewModel_LabelPrinting_ReceivingAnalyticsDialog();
-        var dialog = new Dialog_LabelPrinting_ReceivingAnalytics(dialogViewModel)
-        {
-            XamlRoot = xamlRoot,
-        };
-
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-        {
-            return;
-        }
-
-        var result = await _printDocuments.PreviewReceivingAnalyticsAsync(
-            dialogViewModel.BuildInput(),
-            GetOwnerHandle()
-        );
-        ShowPrintResult(result);
-    }
-
-    private async Task ShowPartDossierDialogAsync()
-    {
-        if (_printDocuments is null)
-        {
-            ShowStatus("The report printer is not available.", InfoBarSeverity.Warning);
-            return;
-        }
-
-        var xamlRoot = TryGetXamlRoot();
-        if (xamlRoot is null)
-        {
-            return;
-        }
-
-        var dialogViewModel = new ViewModel_LabelPrinting_PartDossierDialog();
-        var dialog = new Dialog_LabelPrinting_PartDossier(dialogViewModel)
-        {
-            XamlRoot = xamlRoot,
-        };
-
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-        {
-            return;
-        }
-
-        var result = await _printDocuments.PreviewPartDossierAsync(
-            dialogViewModel.BuildInput(),
-            GetOwnerHandle()
-        );
-        ShowPrintResult(result);
-    }
-
-    private async Task ShowTransactionSheetDialogAsync()
-    {
-        if (_printDocuments is null)
-        {
-            ShowStatus("The report printer is not available.", InfoBarSeverity.Warning);
-            return;
-        }
-
-        var xamlRoot = TryGetXamlRoot();
-        if (xamlRoot is null)
-        {
-            return;
-        }
-
-        var dialogViewModel = new ViewModel_LabelPrinting_TransactionSheetDialog();
-        var dialog = new Dialog_LabelPrinting_TransactionSheet(dialogViewModel)
-        {
-            XamlRoot = xamlRoot,
-        };
-
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
-        {
-            return;
-        }
-
-        var result = await _printDocuments.PreviewTransactionSheetAsync(
-            dialogViewModel.BuildInput(),
-            GetOwnerHandle()
-        );
-        ShowPrintResult(result);
     }
 
     private async Task ShowHeatLotReportDialogAsync()

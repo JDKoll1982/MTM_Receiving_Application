@@ -33,4 +33,16 @@ public interface IService_ShipRecTools_Navigation
     /// </summary>
     /// <param name="tool">The tool definition to register.</param>
     void RegisterTool(Model_ToolDefinition tool);
+
+    /// <summary>
+    /// Records a tool that the next opening of the ShipRec Tools page should activate.
+    /// </summary>
+    /// <param name="toolKey">The registered key of the tool to open.</param>
+    void RequestTool(string toolKey);
+
+    /// <summary>
+    /// Takes the tool requested for this opening and clears it so a later visit opens normally.
+    /// </summary>
+    /// <returns>The requested tool key, or <c>null</c> when no tool was requested.</returns>
+    string? ConsumeRequestedTool();
 }

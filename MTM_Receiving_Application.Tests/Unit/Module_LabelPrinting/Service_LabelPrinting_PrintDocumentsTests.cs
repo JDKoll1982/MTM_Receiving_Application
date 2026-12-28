@@ -162,7 +162,7 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
     }
 
     [Fact]
-    public async Task PreviewPartDossierAsync_ShouldOpenSharedPreviewWithNormalPaperAndOwner_WhenBoardHasCards()
+    public async Task PreviewPartDossierAsync_ShouldPrintHtmlReport_WhenBoardHasCards()
     {
         var harness = new DocumentServiceHarness();
         harness
@@ -193,11 +193,16 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
             s_ownerHandle
         );
 
-        harness.AssertSharedPreviewOpened(result);
+        harness.AssertHtmlPrinted(
+            result,
+            "Stock & Supply Report",
+            "TEST-PART",
+            "<h1>Stock & Supply Report</h1>"
+        );
     }
 
     [Fact]
-    public async Task PreviewTransactionSheetAsync_ShouldOpenSharedPreviewWithNormalPaperAndOwner_WhenRangeHasCards()
+    public async Task PreviewTransactionSheetAsync_ShouldPrintHtmlSheet_WhenRangeHasCards()
     {
         var harness = new DocumentServiceHarness();
         harness
@@ -237,11 +242,16 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
             );
         harness
             .MaterialAvailability.Setup(service =>
-                service.GetReceivedLabelCountsAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>())
+                service.BuildTransactionSheetHtmlAsync(
+                    It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
+                    It.IsAny<string>(),
+                    It.IsAny<DateTime?>(),
+                    It.IsAny<DateTime?>()
+                )
             )
             .ReturnsAsync(
                 Model_Dao_Result_Factory.Success(
-                    new Dictionary<string, int> { ["TEST-PART"] = 4 }
+                    "<html><body>TEST-TRANSACTION-SHEET</body></html>"
                 )
             );
 
@@ -255,15 +265,26 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
             s_ownerHandle
         );
 
-        harness.AssertSharedPreviewOpened(result);
+        harness.AssertHtmlPrinted(
+            result,
+            "Material Availability Transaction Sheet",
+            "TEST-TRANSACTION-SHEET"
+        );
         harness
-            .Requests[0]
-            .Document.Blocks!.Should()
-            .Contain(block => block.Text == "Quantity: 0 · Skids / Pkgs: 4");
+            .MaterialAvailability.Verify(
+                service =>
+                    service.BuildTransactionSheetHtmlAsync(
+                        It.IsAny<IReadOnlyList<Model_Tool_MaterialAvailabilityCard>>(),
+                        "TEST-A to TEST-B",
+                        null,
+                        null
+                    ),
+                Times.Once
+            );
     }
 
     [Fact]
-    public async Task PreviewHeatLotReportAsync_ShouldOpenSharedPreviewWithNormalPaperAndOwner_WhenLedgerHasRows()
+    public async Task PreviewHeatLotReportAsync_ShouldPrintHtmlReport_WhenLedgerHasRows()
     {
         var harness = new DocumentServiceHarness();
         harness
@@ -293,7 +314,12 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
             s_ownerHandle
         );
 
-        harness.AssertSharedPreviewOpened(result);
+        harness.AssertHtmlPrinted(
+            result,
+            "Heat / Lot Markings",
+            "TEST-HEAT",
+            "<h1>Heat / Lot Markings</h1>"
+        );
     }
 
     [Fact]
@@ -353,6 +379,26 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
                             PrintTypeKey = request.PrintTypeKey,
                         }
                 );
+            HtmlPrinter
+                .Setup(service =>
+                    service.PrintAsync(
+                        It.IsAny<string>(),
+                        It.IsAny<string>(),
+                        It.IsAny<string>(),
+                        It.IsAny<CancellationToken>()
+                    )
+                )
+                .Callback<string, string, string, CancellationToken>(
+                    (html, title, printTypeKey, _) =>
+                        HtmlRequests.Add((html, title, printTypeKey))
+                )
+                .ReturnsAsync(
+                    new Model_PrintJobResult
+                    {
+                        Outcome = Enum_PrintJobOutcome.Sent,
+                        PrintTypeKey = PrintTypeCatalog.NormalPrintPaperKey,
+                    }
+                );
 
             ReportingSettings
                 .Setup(settings => settings.GetPreviewSettingsAsync(It.IsAny<int?>()))
@@ -377,6 +423,7 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
 
             Service = new Service_LabelPrinting_PrintDocuments(
                 Launcher.Object,
+                HtmlPrinter.Object,
                 Reporting.Object,
                 ReportingSettings.Object,
                 DeliverySchedule.Object,
@@ -393,6 +440,8 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
         }
 
         public Mock<IService_SharedPrintPreviewLauncher> Launcher { get; } = new();
+
+        public Mock<IService_SharedHtmlPrinter> HtmlPrinter { get; } = new();
 
         public Mock<IService_Reporting> Reporting { get; } = new();
 
@@ -416,6 +465,8 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
 
         public List<Model_PrintPreviewRequest> Requests { get; } = [];
 
+        public List<(string Html, string Title, string PrintTypeKey)> HtmlRequests { get; } = [];
+
         public Service_LabelPrinting_PrintDocuments Service { get; }
 
         public void AssertSharedPreviewOpened(Model_PrintJobResult result)
@@ -425,6 +476,26 @@ public sealed class Service_LabelPrinting_PrintDocumentsTests
             request.PrintTypeKey.Should().Be(PrintTypeCatalog.NormalPrintPaperKey);
             request.OwnerWindowHandle.Should().Be(s_ownerHandle);
             request.Document.Title.Should().NotBeNullOrWhiteSpace();
+            result.Outcome.Should().Be(Enum_PrintJobOutcome.Sent);
+        }
+
+        public void AssertHtmlPrinted(
+            Model_PrintJobResult result,
+            string expectedTitle,
+            params string[] expectedHtmlFragments
+        )
+        {
+            Requests.Should().BeEmpty("an HTML print does not open the in-app preview");
+            HtmlRequests
+                .Should()
+                .ContainSingle("the report is handed to the browser as one HTML document");
+            var (html, title, printTypeKey) = HtmlRequests[0];
+            title.Should().Be(expectedTitle);
+            printTypeKey.Should().Be(PrintTypeCatalog.NormalPrintPaperKey);
+            foreach (var fragment in expectedHtmlFragments)
+            {
+                html.Should().Contain(fragment);
+            }
             result.Outcome.Should().Be(Enum_PrintJobOutcome.Sent);
         }
     }

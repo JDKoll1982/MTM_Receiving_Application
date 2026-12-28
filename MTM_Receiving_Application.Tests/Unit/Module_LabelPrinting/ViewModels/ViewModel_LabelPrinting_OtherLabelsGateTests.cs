@@ -18,6 +18,7 @@ using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.Views;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
 using MTM_Receiving_Application.Module_Shared.Views;
 using Xunit;
 
@@ -30,14 +31,16 @@ public sealed class ViewModel_LabelPrinting_OtherLabelsGateTests
         Mock<IService_ReceivingWorkflow> receivingWorkflow,
         Mock<IService_DunnageWorkflow> dunnageWorkflow,
         Mock<IService_MySQL_Receiving> receivingService,
-        Mock<IService_MySQL_Dunnage>? dunnageService = null
+        Mock<IService_MySQL_Dunnage>? dunnageService = null,
+        IService_Window? windowService = null,
+        IService_ShipRecTools_Navigation? shipRecToolsNavigation = null
     ) =>
         new(
             new Mock<IService_HeaderBackNavigation>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object,
-            windowService: new Mock<IService_Window>().Object,
+            windowService: windowService ?? new Mock<IService_Window>().Object,
             sessionManager: sessionManager.Object,
             receivingService: receivingService.Object,
             dunnageService: (dunnageService ?? new Mock<IService_MySQL_Dunnage>()).Object,
@@ -51,7 +54,8 @@ public sealed class ViewModel_LabelPrinting_OtherLabelsGateTests
             masterLabelDialogFactory: () => null!,
             savedLabelsDialogFactory: () => null!,
             lotCodeCardsWindowFactory: () => null!,
-            miniPartLabelsWindowFactory: () => null!
+            miniPartLabelsWindowFactory: () => null!,
+            shipRecToolsNavigation: shipRecToolsNavigation
         );
 
     private static Mock<IService_UserSessionManager> SignedInSession()
@@ -156,6 +160,42 @@ public sealed class ViewModel_LabelPrinting_OtherLabelsGateTests
         var item = FindItem(viewModel, Helper_PrintLabelsCatalog.PrintSavedLabelsDunnageKey);
         item.IsEnabled.Should().BeFalse();
         item.DisabledReason.Should().Be(Helper_PrintLabelsGate.NoDunnageSavedLabelsReason);
+    }
+
+    [Theory]
+    [InlineData(Helper_PrintLabelsCatalog.DeliveryScheduleKey, "DeliverySchedule")]
+    [InlineData(Helper_PrintLabelsCatalog.ReceivingAnalyticsKey, "ReceivingAnalytics")]
+    [InlineData(Helper_PrintLabelsCatalog.PartDossierKey, "MaterialAvailabilityBoard")]
+    [InlineData(Helper_PrintLabelsCatalog.TransactionSheetKey, "MaterialAvailabilityBoard")]
+    public async Task HandleItemAsync_ShouldOpenShipRecToolPage_WhenAnalysisCardIsChosen(
+        string key,
+        string expectedToolKey
+    )
+    {
+        var windowService = new Mock<IService_Window>();
+        windowService
+            .Setup(service => service.NavigateToRouteTagAsync("ShipRecToolsPage"))
+            .ReturnsAsync(true);
+        var shipRecToolsNavigation = new Mock<IService_ShipRecTools_Navigation>();
+        var viewModel = CreateViewModel(
+            SignedInSession(),
+            new Mock<IService_ReceivingWorkflow>(),
+            new Mock<IService_DunnageWorkflow>(),
+            ReceivingWithOneQueuedCardRow(),
+            windowService: windowService.Object,
+            shipRecToolsNavigation: shipRecToolsNavigation.Object
+        );
+
+        await viewModel.HandleItemAsync(key);
+
+        shipRecToolsNavigation.Verify(
+            navigation => navigation.RequestTool(expectedToolKey),
+            Times.Once
+        );
+        windowService.Verify(
+            service => service.NavigateToRouteTagAsync("ShipRecToolsPage"),
+            Times.Once
+        );
     }
 
     [Fact]

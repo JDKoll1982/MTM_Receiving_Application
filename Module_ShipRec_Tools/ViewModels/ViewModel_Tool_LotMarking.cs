@@ -39,6 +39,9 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     private readonly IService_InforVisual _inforVisual;
     private readonly IService_Help _helpService;
     private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+    private readonly IService_SharedHtmlPrinter _htmlPrinter;
+    private string? _lastReportHtml;
+    private string _lastReportTitle = Helper_Tool_LotMarkingReportHtml.DocumentTitle;
 
     /// <summary>The one result strip: it reports this page's prints and sends the last one again on request.</summary>
     public ViewModel_Shared_PrintControl PrintControl { get; }
@@ -52,7 +55,8 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         IService_LoggingUtility logger,
         IService_Notification notificationService,
         IService_Help helpService,
-        IService_SharedPrintPreviewLauncher printPreviewLauncher
+        IService_SharedPrintPreviewLauncher printPreviewLauncher,
+        IService_SharedHtmlPrinter htmlPrinter
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -63,6 +67,7 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         _printPreviewLauncher =
             printPreviewLauncher
             ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+        _htmlPrinter = htmlPrinter ?? throw new ArgumentNullException(nameof(htmlPrinter));
 
         // The strip reports what this page prints, and its Print again re-sends the retained job.
         PrintControl = ViewModel_Shared_PrintControl.ForSurface(
@@ -71,6 +76,7 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
             _printPreviewLauncher,
             printAction: PrintFromControlAsync
         );
+        PrintControl.RepeatAction = PrintLastReportAsync;
         ToolTitle = "Heat / Lot Management";
         ToolDescription =
             "Find a lot's shape and color, correct it when it is wrong, and choose which parts are marked.";
@@ -563,14 +569,17 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
         IsBusy = true;
         try
         {
-            var request = new Model_PrintPreviewRequest(
-                BuildReportDocument(),
-                PrintTypeCatalog.NormalPrintPaperKey,
-                GetWindowHandle?.Invoke() ?? IntPtr.Zero
+            _lastReportHtml = BuildReportHtml();
+            _lastReportTitle = Helper_Tool_LotMarkingReportHtml.DocumentTitle;
+
+            // The report is laid out in CSS, so the browser is the renderer and the pager.
+            var result = await _htmlPrinter.PrintAsync(
+                _lastReportHtml,
+                _lastReportTitle,
+                PrintTypeCatalog.NormalPrintPaperKey
             );
 
-            // The strip reports this job and keeps the request, so Print again re-sends it (FR-057, FR-059).
-            var result = await PrintControl.SendAndReportAsync(request);
+            PrintControl.ShowResult(result);
 
             ShowStatus(
                 Helper_SharedPrintResultText.Describe(result),
@@ -600,7 +609,7 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
     /// printed sheet and the screen cannot disagree. The header lines record what the list was
     /// narrowed by, so a sheet printed from a filtered list cannot later be mistaken for a full one.
     /// </summary>
-    private Model_PrintDocument BuildReportDocument()
+    private string BuildReportHtml()
     {
         var headerLines = new List<string>
         {
@@ -619,14 +628,29 @@ public partial class ViewModel_Tool_LotMarking : ViewModel_Tool_Base
             headerLines.Add($"Part: {SelectedPart.PartId}");
         }
 
-        headerLines.Add($"Lots on this sheet: {Markings.Count}");
-
-        return Helper_Tool_LotMarkingPrintDocument.Create(
+        return Helper_Tool_LotMarkingReportHtml.BuildDocument(
             Markings,
             GetVisibleColumnKeys(),
             headerLines
         );
     }
+
+    private Task<Model_PrintJobResult> PrintLastReportAsync() =>
+        string.IsNullOrWhiteSpace(_lastReportHtml)
+            ? Task.FromResult(
+                new Model_PrintJobResult
+                {
+                    JobId = Guid.NewGuid().ToString("N"),
+                    PrintTypeKey = PrintTypeCatalog.NormalPrintPaperKey,
+                    Outcome = Enum_PrintJobOutcome.Refused,
+                    Message = "Nothing was printed.",
+                }
+            )
+            : _htmlPrinter.PrintAsync(
+                _lastReportHtml,
+                _lastReportTitle,
+                PrintTypeCatalog.NormalPrintPaperKey
+            );
 
     /// <summary>The date range in plain words, for the report header.</summary>
     private string DescribeDateRange()

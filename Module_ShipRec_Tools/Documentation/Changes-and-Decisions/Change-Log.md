@@ -19,6 +19,13 @@
 
 # Change Log
 
+## 2026-12-28 - Heat / Lot HTML report uses the transparent company logo
+
+- **Heat / Lot report and page print through HTML.** The Heat / Lot Management page and the Heat / Lot Management Report card both build a browser-printable HTML report with the visible columns and filters.
+- **Report branding and monochrome shapes.** The report masthead and footer use `Assets/MTMLogoTransparent.png`, the extra `ShipRec Tools` and ledger subtitle lines and the meta-strip lot count are gone, and the shape glyphs render black and white.
+- Files: `Helpers/Helper_Tool_LotMarkingReportHtml.cs`, `ViewModels/ViewModel_Tool_LotMarking.cs`, `Services/Service_LabelPrinting_PrintDocuments.cs`.
+- Tests: `Helper_Tool_MaterialAvailabilityReportDocumentTests`, `ViewModel_Tool_LotMarkingTests`, `Service_LabelPrinting_PrintDocumentsTests`.
+
 ## 2026-12-28 - Dunnage Book prints as a designed reference book
 
 - **The Dunnage Book output now follows the supplied reference-book design.** It prints a branded cover, a contents page with exact physical section page ranges, and one section per dunnage type with composite part cards: a strong part ID header, contained photo frame, home location and quantity type rows, then resolved custom fields in service order.

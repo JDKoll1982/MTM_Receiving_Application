@@ -35,6 +35,7 @@ public sealed class Service_LabelPrinting_PrintDocuments : IService_LabelPrintin
     private const string DefaultWarehouseCode = "002";
 
     private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
+    private readonly IService_SharedHtmlPrinter _htmlPrinter;
     private readonly IService_Reporting _reportingService;
     private readonly IService_ReportingSettings _reportingSettings;
     private readonly IService_Tool_DeliverySchedule _deliveryScheduleService;
@@ -50,6 +51,7 @@ public sealed class Service_LabelPrinting_PrintDocuments : IService_LabelPrintin
 
     /// <summary>Creates the document service.</summary>
     /// <param name="printPreviewLauncher">Opens the shared print preview.</param>
+    /// <param name="htmlPrinter">Opens a browser-printable HTML document.</param>
     /// <param name="reportingService">Loads the Reporting areas.</param>
     /// <param name="reportingSettings">Reads the saved Reporting preview settings.</param>
     /// <param name="deliveryScheduleService">Runs the Delivery Schedule search.</param>
@@ -64,6 +66,7 @@ public sealed class Service_LabelPrinting_PrintDocuments : IService_LabelPrintin
     /// <param name="logger">The application log.</param>
     public Service_LabelPrinting_PrintDocuments(
         IService_SharedPrintPreviewLauncher printPreviewLauncher,
+        IService_SharedHtmlPrinter htmlPrinter,
         IService_Reporting reportingService,
         IService_ReportingSettings reportingSettings,
         IService_Tool_DeliverySchedule deliveryScheduleService,
@@ -80,6 +83,7 @@ public sealed class Service_LabelPrinting_PrintDocuments : IService_LabelPrintin
     {
         _printPreviewLauncher =
             printPreviewLauncher ?? throw new ArgumentNullException(nameof(printPreviewLauncher));
+        _htmlPrinter = htmlPrinter ?? throw new ArgumentNullException(nameof(htmlPrinter));
         _reportingService =
             reportingService ?? throw new ArgumentNullException(nameof(reportingService));
         _reportingSettings =
@@ -494,15 +498,22 @@ public sealed class Service_LabelPrinting_PrintDocuments : IService_LabelPrintin
                     return Refused("No material cards were found for this search.");
                 }
 
-                var document = Helper_PrintLabels_Documents.CreatePartDossierDocument(
+                var lookAheadOption = string.IsNullOrWhiteSpace(input.HighlightOption)
+                    ? "30"
+                    : input.HighlightOption.Trim();
+                var html = Helper_Tool_MaterialAvailabilityPartDossier.BuildDocument(
                     cards,
                     searchLabel,
                     searchTerm,
                     DefaultWarehouseCode,
-                    input.HighlightOption
+                    lookAheadOption
                 );
 
-                return await ShowPreviewAsync(document, ownerWindowHandle);
+                return await _htmlPrinter.PrintAsync(
+                    html,
+                    Helper_Tool_MaterialAvailabilityPartDossier.ReportTitle,
+                    PrintTypeCatalog.NormalPrintPaperKey
+                );
             }
         );
 
@@ -567,46 +578,24 @@ public sealed class Service_LabelPrinting_PrintDocuments : IService_LabelPrintin
                     return Refused("No material cards were found in the location range.");
                 }
 
-                var today = DateTime.Today;
-                var receiptStart =
-                    input.ReceiptStart?.Date ?? input.ReceiptEnd?.Date ?? today;
-                var receiptEnd =
-                    input.ReceiptEnd?.Date ?? input.ReceiptStart?.Date ?? today;
-                if (receiptStart > receiptEnd)
+                var sheetResult = await _materialAvailabilityService.BuildTransactionSheetHtmlAsync(
+                    cards,
+                    $"{range.StartLocation} to {range.StopLocation}",
+                    input.ReceiptStart?.Date,
+                    input.ReceiptEnd?.Date
+                );
+                if (!sheetResult.IsSuccess || string.IsNullOrWhiteSpace(sheetResult.Data))
                 {
-                    (receiptStart, receiptEnd) = (receiptEnd, receiptStart);
-                }
-
-                IReadOnlyDictionary<string, int>? skidsOrPackages = null;
-                try
-                {
-                    var countsResult =
-                        await _materialAvailabilityService.GetReceivedLabelCountsAsync(
-                            receiptStart,
-                            receiptEnd
-                        );
-                    if (countsResult is { IsSuccess: true })
-                    {
-                        skidsOrPackages = countsResult.Data;
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(
-                        $"Could not read received skid / package counts: {ex.Message}",
-                        nameof(Service_LabelPrinting_PrintDocuments)
+                    return Refused(
+                        sheetResult.ErrorMessage ?? "The transaction sheet could not be built."
                     );
                 }
 
-                var document = Helper_PrintLabels_Documents.CreateTransactionSheetDocument(
-                    cards,
-                    $"{range.StartLocation} to {range.StopLocation}",
-                    receiptStart,
-                    receiptEnd,
-                    skidsOrPackages
+                return await _htmlPrinter.PrintAsync(
+                    sheetResult.Data,
+                    Helper_Tool_MaterialAvailabilityTransactionSheet.SheetTitle,
+                    PrintTypeCatalog.NormalPrintPaperKey
                 );
-
-                return await ShowPreviewAsync(document, ownerWindowHandle);
             }
         );
 
@@ -699,15 +688,17 @@ public sealed class Service_LabelPrinting_PrintDocuments : IService_LabelPrintin
                     headerLines.Add($"Part: {partId}");
                 }
 
-                headerLines.Add($"Lots on this sheet: {rows.Count}");
-
-                var document = Helper_Tool_LotMarkingPrintDocument.Create(
+                var html = Helper_Tool_LotMarkingReportHtml.BuildDocument(
                     rows,
                     visibleColumnKeys,
                     headerLines
                 );
 
-                return await ShowPreviewAsync(document, ownerWindowHandle);
+                return await _htmlPrinter.PrintAsync(
+                    html,
+                    Helper_Tool_LotMarkingReportHtml.DocumentTitle,
+                    PrintTypeCatalog.NormalPrintPaperKey
+                );
             }
         );
 

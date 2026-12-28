@@ -71,6 +71,19 @@ public partial class ViewModel_ShipRecTools_Main
     }
 
     /// <summary>
+    /// Opens the tool another page asked for when this page is first shown, after the shell has
+    /// finished wiring the page header so the tool's back action survives navigation.
+    /// </summary>
+    public void ActivatePendingTool()
+    {
+        var requestedTool = _navigationService.ConsumeRequestedTool();
+        if (!string.IsNullOrWhiteSpace(requestedTool))
+        {
+            NavigateToTool(requestedTool);
+        }
+    }
+
+    /// <summary>
     /// Navigates to a tool by its registered key.
     /// Called when the user clicks a tool card on the selection screen.
     /// </summary>

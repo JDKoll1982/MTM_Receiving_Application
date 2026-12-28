@@ -11,6 +11,7 @@ using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Contracts;
 using MTM_Receiving_Application.Module_Shared.Enums;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
+using MTM_Receiving_Application.Module_Shared.Settings;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels;
 
@@ -34,7 +35,8 @@ public sealed class ViewModel_Tool_LotMarkingTests
         IService_Tool_LotMarking service,
         IService_InforVisual? inforVisual = null,
         IService_ShipRecToolsSettings? settings = null,
-        IService_SharedPrintPreviewLauncher? printPreviewLauncher = null
+        IService_SharedPrintPreviewLauncher? printPreviewLauncher = null,
+        IService_SharedHtmlPrinter? htmlPrinter = null
     ) =>
         new(
             service,
@@ -44,7 +46,8 @@ public sealed class ViewModel_Tool_LotMarkingTests
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object,
             new Mock<IService_Help>().Object,
-            printPreviewLauncher ?? new Mock<IService_SharedPrintPreviewLauncher>().Object
+            printPreviewLauncher ?? new Mock<IService_SharedPrintPreviewLauncher>().Object,
+            htmlPrinter ?? new Mock<IService_SharedHtmlPrinter>().Object
         );
 
     /// <summary>
@@ -370,13 +373,38 @@ public sealed class ViewModel_Tool_LotMarkingTests
                 )
             );
 
-        Model_PrintPreviewRequest? printed = null;
+        string? printedHtml = null;
+        string? printedTitle = null;
         var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
-        launcher
-            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
-            .Callback<Model_PrintPreviewRequest>(request => printed = request)
-            .ReturnsAsync(new Model_PrintJobResult { Outcome = Enum_PrintJobOutcome.Sent });
-        var viewModel = CreateViewModel(service.Object, printPreviewLauncher: launcher.Object);
+        var printer = new Mock<IService_SharedHtmlPrinter>();
+        printer
+            .Setup(service =>
+                service.PrintAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<string>(),
+                    It.IsAny<System.Threading.CancellationToken>()
+                )
+            )
+            .Callback<string, string, string, System.Threading.CancellationToken>(
+                (html, title, _, _) =>
+                {
+                    printedHtml = html;
+                    printedTitle = title;
+                }
+            )
+            .ReturnsAsync(
+                new Model_PrintJobResult
+                {
+                    Outcome = Enum_PrintJobOutcome.Sent,
+                    PrintTypeKey = PrintTypeCatalog.NormalPrintPaperKey,
+                }
+            );
+        var viewModel = CreateViewModel(
+            service.Object,
+            printPreviewLauncher: launcher.Object,
+            htmlPrinter: printer.Object
+        );
 
         viewModel.FromDate = new DateTimeOffset(new DateTime(2026, 5, 1));
         viewModel.ToDate = new DateTimeOffset(new DateTime(2026, 5, 31));
@@ -387,18 +415,18 @@ public sealed class ViewModel_Tool_LotMarkingTests
         await viewModel.SearchMarkingsCommand.ExecuteAsync(null);
         await viewModel.PrintMarkingsAsync();
 
-        printed.Should().NotBeNull();
+        printedHtml.Should().NotBeNull();
+        printedTitle.Should().Be("Heat / Lot Markings");
+        printedHtml.Should().Contain("2026-05-01 to 2026-05-31");
+        printedHtml.Should().Contain("<th>Last received</th>");
+        printedHtml.Should().NotContain("<th>Skids</th>");
+        printedHtml.Should().Contain("TEST-HEAT-9701");
+        launcher.Verify(
+            service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()),
+            Times.Never
+        );
 
-        var blocks = printed!.Document.Blocks!;
-        var lines = blocks.Select(block => block.Text ?? string.Empty).ToList();
-        var table = blocks.Single(block => block.Kind == Enum_PrintBlockKind.Table);
-
-        lines.Should().Contain(line => line.Contains("2026-05-01 to 2026-05-31"));
-        table.Columns!.Select(column => column.Header).Should().Contain("Last received");
-        table.Columns!.Select(column => column.Header).Should().NotContain("Skids");
-        table.Rows!.SelectMany(row => row).Should().Contain("TEST-HEAT-9701");
-
-        // The strip holds the request it sent, so Print again re-sends this list (FR-057, FR-059).
+        // The strip holds the report it sent, so Print again re-sends this list (FR-057, FR-059).
         viewModel.PrintControl.HasResult.Should().BeTrue();
         viewModel
             .PrintControl.PrintAgainVisibility.Should()

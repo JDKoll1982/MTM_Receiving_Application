@@ -2,6 +2,13 @@
 
 Last Updated: 2026-12-28
 
+## 2026-12-28 - Print Labels analysis cards open ShipRec Tools and monochrome card artwork
+
+- **Analysis cards open their working pages.** Delivery Schedule and Receiving Analytics open their ShipRec Tools pages, while Stock & Supply Report (Part Dossier) and Stock & Supply Transaction Sheet open the Stock & Supply tool without a modal. The ShipRec Tools page activates the requested tool after its header is wired, so the tool's back action survives navigation.
+- **Monochrome card artwork.** The 14 Print Labels card illustrations under `Assets/Icons/PrintLabels/` are black and white.
+- Files: `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs`, `Module_ShipRec_Tools/Contracts/IService_ShipRecTools_Navigation.cs`, `Module_ShipRec_Tools/Services/Service_ShipRecTools_Navigation.cs`, `Module_ShipRec_Tools/ViewModels/ViewModel_ShipRecTools_Main.cs`, `Module_ShipRec_Tools/Views/View_ShipRecTools_Main.xaml.cs`, `Assets/Icons/PrintLabels/*.png`.
+- Tests: `ViewModel_LabelPrinting_OtherLabelsGateTests`, `ViewModel_ShipRecTools_MainTests`.
+
 ## 2026-12-28 - Print Labels directory becomes a graphical card dashboard
 
 - **Graphical card dashboard.** The Print Labels hub replaces its collapsed expander panels with five always-visible groups of native button cards. The wide layout places Location Labels, Saved & Reprint, and Reporting in the left column and Analysis and Utilities in the right column; below 1,120 effective DIPs of hub content width the same cards stack in one column in catalog order (Location Labels → Saved & Reprint → Reporting → Analysis → Utilities). The page heading is now `Choose what to print` with `Select a card to print labels or generate a report.` beneath it.

@@ -115,6 +115,39 @@ public sealed class ViewModel_ShipRecTools_MainTests
         );
     }
 
+    [Fact]
+    public void ActivatePendingTool_ShouldActivateRequestedTool_WhenNavigationRequestsOne()
+    {
+        var navigationServiceMock = new Mock<IService_ShipRecTools_Navigation>();
+        navigationServiceMock
+            .Setup(service => service.ConsumeRequestedTool())
+            .Returns("DeliverySchedule");
+        navigationServiceMock
+            .Setup(service => service.GetToolByKey("DeliverySchedule"))
+            .Returns(
+                new Model_ToolDefinition
+                {
+                    ToolKey = "DeliverySchedule",
+                    Title = "Delivery Schedule",
+                }
+            );
+        var headerBackServiceMock = new Mock<IService_HeaderBackNavigation>();
+
+        var viewModel = CreateViewModel(
+            navigationServiceMock.Object,
+            headerBackServiceMock.Object
+        );
+        viewModel.ActivatePendingTool();
+
+        viewModel.IsDeliveryScheduleVisible.Should().BeTrue();
+        viewModel.IsToolSelectionVisible.Should().BeFalse();
+        viewModel.CurrentHeaderTitle.Should().Be("Delivery Schedule");
+        headerBackServiceMock.Verify(
+            service => service.RegisterBackAction(It.IsAny<System.Func<Task>>(), "Back to Tools"),
+            Times.Once
+        );
+    }
+
     private static ViewModel_ShipRecTools_Main CreateViewModel(
         IService_ShipRecTools_Navigation navigationService,
         IService_HeaderBackNavigation headerBackNavigation
