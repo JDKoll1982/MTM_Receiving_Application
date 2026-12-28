@@ -169,6 +169,16 @@ public static class PrintValidationRules
             return "The report has no title, so the document cannot be identified.";
         }
 
+        if (blocks.Any(block => block.Kind == Enum_PrintBlockKind.ReferenceBook))
+        {
+            if (blocks.Count != 1)
+            {
+                return "A reference book must be the only content of its document.";
+            }
+
+            return CheckReferenceBook(blocks[0]);
+        }
+
         for (var blockIndex = 0; blockIndex < blocks.Count; blockIndex++)
         {
             var block = blocks[blockIndex];
@@ -186,6 +196,53 @@ public static class PrintValidationRules
             if (block.Rows is not { Count: > 0 })
             {
                 return $"Table {blockIndex + 1} has no rows, so there is nothing to print.";
+            }
+        }
+
+        return null;
+    }
+
+    private static string? CheckReferenceBook(Model_PrintBlock block)
+    {
+        var book = block.ReferenceBook;
+
+        if (book is null)
+        {
+            return "The reference book has no content, so there is nothing to print.";
+        }
+
+        if (string.IsNullOrWhiteSpace(book.Title))
+        {
+            return "The reference book has no title, so the document cannot be identified.";
+        }
+
+        if (book.Sections is not { Count: > 0 } sections)
+        {
+            return "The reference book has no selected dunnage types.";
+        }
+
+        for (var sectionIndex = 0; sectionIndex < sections.Count; sectionIndex++)
+        {
+            var section = sections[sectionIndex];
+
+            if (section is null || string.IsNullOrWhiteSpace(section.TypeName))
+            {
+                return $"Section {sectionIndex + 1} has no dunnage type name.";
+            }
+
+            if (section.Cards is not { Count: > 0 })
+            {
+                return $"Section {sectionIndex + 1} has no selected parts.";
+            }
+
+            for (var cardIndex = 0; cardIndex < section.Cards.Count; cardIndex++)
+            {
+                var card = section.Cards[cardIndex];
+
+                if (card is null || string.IsNullOrWhiteSpace(card.PartId))
+                {
+                    return $"Section {sectionIndex + 1}, card {cardIndex + 1} has no part identifier.";
+                }
             }
         }
 

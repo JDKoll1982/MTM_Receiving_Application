@@ -48,11 +48,16 @@ public static class Helper_SharedPrintTablePageRenderer
     /// <param name="document">The document to lay out; its blocks flow in the order given.</param>
     /// <param name="options">The operator's columns, order, sort and corrections.</param>
     /// <param name="area">The page area to fill, in millimetres from the page's corner.</param>
+    /// <param name="pageSize">
+    /// The physical sheet size in millimetres, when the caller knows it. The reference-book profile uses it
+    /// to place its safe insets relative to the paper edges; ordinary tables ignore it.
+    /// </param>
     /// <returns>The plan, with no pages when there is nothing to print.</returns>
     public static Model_PrintTablePlan BuildPlan(
         Model_PrintDocument document,
         Model_PrintOptions options,
-        RectangleF area
+        RectangleF area,
+        SizeF? pageSize = null
     )
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -63,6 +68,11 @@ public static class Helper_SharedPrintTablePageRenderer
         if (blocks.Count == 0 || area.Width <= 0f || area.Height <= 0f)
         {
             return new Model_PrintTablePlan((Model_PrintTablePage[])[]);
+        }
+
+        if (blocks.Any(block => block.Kind == Enum_PrintBlockKind.ReferenceBook))
+        {
+            return Helper_ReferenceBookPagePlanner.Build(document, area, pageSize);
         }
 
         var pages = new List<Model_PrintTablePage>();
@@ -248,12 +258,20 @@ public static class Helper_SharedPrintTablePageRenderer
             return;
         }
 
+        var page = plan.Pages[pageIndex];
+
+        if (page.Reference is not null)
+        {
+            Helper_ReferenceBookPageRenderer.Draw(graphics, page.Reference);
+            return;
+        }
+
         var previousUnit = graphics.PageUnit;
         graphics.PageUnit = GraphicsUnit.Millimeter;
 
         try
         {
-            foreach (var item in plan.Pages[pageIndex].Items)
+            foreach (var item in page.Items)
             {
                 switch (item.Kind)
                 {

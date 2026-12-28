@@ -22,9 +22,13 @@ public sealed record Model_PrintTablePlan(IReadOnlyList<Model_PrintTablePage> Pa
 /// </summary>
 /// <param name="Items">The items to draw, top to bottom.</param>
 /// <param name="Footer">The footer for this page, or <c>null</c> when it has none.</param>
+/// <param name="Reference">
+/// A planned reference-book page when the document opted into that profile; otherwise <c>null</c>.
+/// </param>
 public sealed record Model_PrintTablePage(
     IReadOnlyList<Model_PrintTableItem> Items,
-    string? Footer = null
+    string? Footer = null,
+    Model_PrintReferencePage? Reference = null
 );
 
 /// <summary>

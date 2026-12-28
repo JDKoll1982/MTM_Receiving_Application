@@ -214,6 +214,56 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         previewInk.Bottom.Should().BeLessThanOrEqualTo(215.9f + 0.5f);
     }
 
+    [SkippableFact]
+    public async Task ShowAsync_ShouldRenderAndSpoolReferenceBookPages_WhenTheBookIsPreviewedAndPrinted()
+    {
+        var launcher = CreateProbe(printPressed: true);
+        Skip.If(launcher is null, NoPrinterReason);
+
+        var book = new Model_PrintReferenceBook(
+            "Non-Inventoried Reference Book",
+            "December 28, 2026",
+            "TEST-Operator",
+            true,
+            true,
+            Logo: null,
+            FallbackPhoto: null,
+            (Model_PrintReferenceSection[])[
+                new(
+                    "Pallets",
+                    (Model_PrintReferenceCard[])[
+                        new("TEST-PLT-001", "DOCK-B02", "Pieces", [], null, false),
+                        new("TEST-PLT-002", "DOCK-B05", "Pieces", [], null, false),
+                    ]
+                ),
+                new(
+                    "Totes",
+                    (Model_PrintReferenceCard[])[
+                        new("TEST-TOTE-001", "RECV-C03", "Pieces", [], null, false),
+                    ]
+                ),
+            ]
+        );
+        var document = new Model_PrintDocument(
+            Enum_PrintDocumentKind.Table,
+            book.Title,
+            "normal-print-paper",
+            Blocks: (Model_PrintBlock[])[new Model_PrintBlock(Enum_PrintBlockKind.ReferenceBook, ReferenceBook: book)]
+        );
+
+        var result = await launcher!.ShowAsync(
+            new Model_PrintPreviewRequest(document, document.PrintTypeKey, IntPtr.Zero)
+        );
+
+        result.Outcome.Should().Be(Enum_PrintJobOutcome.Sent);
+        launcher.Seen.Should().NotBeNull();
+        launcher.Seen!.Pages.Should().NotBeEmpty();
+        launcher.Seen.Pages.Should().OnlyContain(page => page.Width > 0 && page.Height > 0);
+        launcher.Seen.Table.Should().BeNull("the fixed reference book has no generic table shaping");
+        launcher.Seen.PageCount.Should().Be(launcher.Seen.Pages.Count);
+        launcher.WasSpooled.Should().BeTrue();
+    }
+
     private const string NoPrinterReason = "No installed printer is available to preview against.";
 
     /// <summary>

@@ -18,6 +18,10 @@ namespace MTM_Receiving_Application.Module_Shared.Models.Printing;
 /// <param name="Columns">The columns a table block prints.</param>
 /// <param name="Rows">The rows, one cell per column, in the order they print.</param>
 /// <param name="Footer">The footer a table block prints on the pages it occupies; it belongs to the block, not the document.</param>
+/// <param name="ReferenceBook">
+/// The immutable content of a <see cref="Enum_PrintBlockKind.ReferenceBook"/> block. Null for every other
+/// block kind.
+/// </param>
 public sealed record Model_PrintBlock(
     Enum_PrintBlockKind Kind,
     bool StartsNewPage = false,
@@ -28,5 +32,6 @@ public sealed record Model_PrintBlock(
     string? Caption = null,
     IReadOnlyList<Model_PrintColumn>? Columns = null,
     IReadOnlyList<IReadOnlyList<string>>? Rows = null,
-    string? Footer = null
+    string? Footer = null,
+    Model_PrintReferenceBook? ReferenceBook = null
 );

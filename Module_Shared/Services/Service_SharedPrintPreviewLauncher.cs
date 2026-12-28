@@ -665,7 +665,8 @@ public class Service_SharedPrintPreviewLauncher : IService_SharedPrintPreviewLau
                     plan = Helper_SharedPrintTablePageRenderer.BuildPlan(
                         document,
                         options ?? new Model_PrintOptions(),
-                        area
+                        area,
+                        Helper_PrinterGeometry.ToMillimeters(args.PageBounds).Size
                     );
 
                     pageOrder.AddRange(
