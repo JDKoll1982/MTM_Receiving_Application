@@ -27,7 +27,7 @@ The printed book is a native reference-book document built from the selected-onl
 - Cards stay together when they fit a fresh page. Up to three part cards share a page. A card taller than the printable body continues across pages with the part ID marked `(continued)` and the field label repeated on every continuation segment.
 - Narrow printable areas stack the photo above the detail rows inside the same card; wider areas use the side-by-side composition with a compact two-column field grid so three typical cards fit on a landscape Letter page.
 - The section number in the colored badge is centered horizontally and vertically.
-- Photos are contained at their aspect ratio in a fixed frame. Missing, unreadable or corrupt photos use `Assets\DunnageBookNoImage.png`; if that asset is unusable, a bordered text placeholder is drawn.
+- Photos are contained at their aspect ratio in a fixed frame and honor EXIF orientation so sideways phone photos print upright. Missing, unreadable or corrupt photos use `Assets\DunnageBookNoImage.png`; if that asset is unusable, a bordered text placeholder is drawn.
 - The contents page ranges and every `Page X of Y` footer are stamped from the complete logical plan, including the physical cover and contents pages. Print ranges and copies keep the original logical page numbers.
 - The cover logo uses `Assets\MTMLogo.jpg`; if unavailable, a plain company name is printed without a broken-image box.
 

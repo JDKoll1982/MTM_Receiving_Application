@@ -15,6 +15,8 @@ namespace MTM_Receiving_Application.Module_Shared.Helpers;
 /// </summary>
 public static class Helper_ReferenceBookPageRenderer
 {
+    private const int ExifOrientationId = 0x0112;
+
     /// <summary>Draws one planned page at its physical millimetre coordinates.</summary>
     /// <param name="graphics">The destination surface.</param>
     /// <param name="page">The planned page to paint.</param>
@@ -136,7 +138,11 @@ public static class Helper_ReferenceBookPageRenderer
                 return false;
             }
 
-            size = image.Size;
+            var orientation = ReadExifOrientation(image);
+            size =
+                orientation is 5 or 6 or 7 or 8
+                    ? new Size(image.Height, image.Width)
+                    : image.Size;
             return true;
         }
         catch (Exception exception)
@@ -144,6 +150,88 @@ public static class Helper_ReferenceBookPageRenderer
         {
             return false;
         }
+    }
+
+    internal static int ReadExifOrientation(Image image)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+
+        try
+        {
+            var property = image.GetPropertyItem(ExifOrientationId);
+
+            if (property?.Value is { Length: >= 2 })
+            {
+                var orientation = BitConverter.ToUInt16(property.Value, 0);
+                return orientation is >= 1 and <= 8 ? orientation : 1;
+            }
+        }
+        catch (ArgumentException)
+        {
+            // The image has no EXIF orientation property.
+        }
+        catch (ExternalException)
+        {
+            // A damaged metadata block leaves the pixels in their stored orientation.
+        }
+
+        return 1;
+    }
+
+    internal static Bitmap CreateOrientedBitmap(Image source, int orientation)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        var swapsSides = orientation is 5 or 6 or 7 or 8;
+        var width = swapsSides ? source.Height : source.Width;
+        var height = swapsSides ? source.Width : source.Height;
+        var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
+
+        try
+        {
+            using var graphics = Graphics.FromImage(bitmap);
+            graphics.Clear(Color.Transparent);
+            graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+            using var transform = CreateOrientationMatrix(
+                source.Width,
+                source.Height,
+                orientation
+            );
+
+            if (transform is not null)
+            {
+                graphics.Transform = transform;
+            }
+
+            graphics.DrawImage(
+                source,
+                new Rectangle(0, 0, source.Width, source.Height)
+            );
+
+            return bitmap;
+        }
+        catch (Exception)
+        {
+            bitmap.Dispose();
+            throw;
+        }
+    }
+
+    private static Matrix? CreateOrientationMatrix(int width, int height, int orientation)
+    {
+        return orientation switch
+        {
+            2 => new Matrix(-1f, 0f, 0f, 1f, width, 0f),
+            3 => new Matrix(-1f, 0f, 0f, -1f, width, height),
+            4 => new Matrix(1f, 0f, 0f, -1f, 0f, height),
+            5 => new Matrix(0f, 1f, 1f, 0f, 0f, 0f),
+            6 => new Matrix(0f, 1f, -1f, 0f, height, 0f),
+            7 => new Matrix(0f, -1f, -1f, 0f, height, width),
+            8 => new Matrix(0f, -1f, 1f, 0f, 0f, width),
+            _ => null,
+        };
     }
 
     private static void DrawRectangle(
@@ -230,15 +318,63 @@ public static class Helper_ReferenceBookPageRenderer
 
         for (var index = 0; index < lines.Count; index++)
         {
+            var lineTop = element.Bounds.Top + (index * lineHeight);
+
+            if (element.Align == Enum_PrintReferenceTextAlign.Center)
+            {
+                lineTop = CenterGlyphInLineBox(
+                    lines[index],
+                    font,
+                    element.FontSizePt,
+                    lineHeight,
+                    lineTop
+                );
+            }
+
             var frame = new RectangleF(
                 element.Bounds.Left,
-                element.Bounds.Top + (index * lineHeight),
+                lineTop,
                 element.Bounds.Width,
                 lineHeight
             );
 
             graphics.DrawString(lines[index], font, brush, frame, format);
         }
+    }
+
+    private static float CenterGlyphInLineBox(
+        string text,
+        Font font,
+        float fontSizePt,
+        float lineHeight,
+        float lineTop
+    )
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return lineTop;
+        }
+
+        using var path = new GraphicsPath();
+        using var format = new StringFormat(StringFormat.GenericTypographic);
+        path.AddString(
+            text,
+            font.FontFamily,
+            (int)font.Style,
+            fontSizePt * 25.4f / 72f,
+            PointF.Empty,
+            format
+        );
+
+        var bounds = path.GetBounds();
+
+        if (bounds.Height <= 0f)
+        {
+            return lineTop;
+        }
+
+        var glyphCenter = bounds.Y + (bounds.Height / 2f);
+        return lineTop + (lineHeight / 2f) - glyphCenter;
     }
 
     private static void DrawImage(Graphics graphics, Model_PrintReferenceElement element)
@@ -258,35 +394,47 @@ public static class Helper_ReferenceBookPageRenderer
                 return;
             }
 
-            var scale = Math.Min(
-                element.Bounds.Width / image.Width,
-                element.Bounds.Height / image.Height
-            );
-            var width = image.Width * scale;
-            var height = image.Height * scale;
-            var frame = new RectangleF(
-                element.Bounds.Left + ((element.Bounds.Width - width) / 2f),
-                element.Bounds.Top + ((element.Bounds.Height - height) / 2f),
-                width,
-                height
-            );
+            var orientation = ReadExifOrientation(image);
 
-            var previousMode = graphics.InterpolationMode;
-            graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-
-            try
+            if (orientation is >= 2 and <= 8)
             {
-                graphics.DrawImage(image, frame);
+                using var oriented = CreateOrientedBitmap(image, orientation);
+                DrawContainedImage(graphics, oriented, element.Bounds);
             }
-            finally
+            else
             {
-                graphics.InterpolationMode = previousMode;
+                DrawContainedImage(graphics, image, element.Bounds);
             }
         }
         catch (Exception exception)
             when (exception is ArgumentException or IOException or ExternalException or NotSupportedException)
         {
             // The planner already substituted the fallback; an undecodable byte array is simply omitted.
+        }
+    }
+
+    private static void DrawContainedImage(Graphics graphics, Image image, RectangleF bounds)
+    {
+        var scale = Math.Min(bounds.Width / image.Width, bounds.Height / image.Height);
+        var width = image.Width * scale;
+        var height = image.Height * scale;
+        var frame = new RectangleF(
+            bounds.Left + ((bounds.Width - width) / 2f),
+            bounds.Top + ((bounds.Height - height) / 2f),
+            width,
+            height
+        );
+
+        var previousMode = graphics.InterpolationMode;
+        graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
+
+        try
+        {
+            graphics.DrawImage(image, frame);
+        }
+        finally
+        {
+            graphics.InterpolationMode = previousMode;
         }
     }
 

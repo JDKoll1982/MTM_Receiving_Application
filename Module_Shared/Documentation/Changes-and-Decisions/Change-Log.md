@@ -61,8 +61,9 @@
 
 - **Reference-book cards fit up to three per page on a landscape Letter sheet.** The planner uses a compact photo frame, tighter rows, and a two-column field grid when the detail area is wide enough, falling back to one field column on narrow or portrait areas. No section page holds more than three cards, and the section badge centers its number vertically.
 - **Changing the Favorite Setting no longer collides with the preview encoder.** `ReplacePages` raises `CurrentPageImage` once when the page count shrinks, and the preview window serializes GDI+ page rasterization behind a gate so the same metafile image is never drawn concurrently.
-- Files: `Module_Shared/Helpers/Helper_ReferenceBookPagePlanner.cs`, `Helper_ReferenceBookStyle.cs`, `Module_Shared/ViewModels/ViewModel_Shared_PrintPreview.cs`, and `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml.cs`.
-- Tests: `Helper_ReferenceBookPagePlannerTests` pins three cards on a landscape page, the three-card page cap, and badge centering; `ViewModel_Shared_PrintPreviewTests` pins the single page-image notification.
+- **Reference-book photos honor EXIF orientation and centered text centers by glyph.** `Helper_ReferenceBookPageRenderer` reads the EXIF orientation tag (`0x0112`) and rotates or flips photos before scaling them into the frame. Centered single-line text, including section number badges, aligns the measured glyph bounds with the frame center.
+- Files: `Module_Shared/Helpers/Helper_ReferenceBookPagePlanner.cs`, `Helper_ReferenceBookStyle.cs`, `Helper_ReferenceBookPageRenderer.cs`, `Module_Shared/ViewModels/ViewModel_Shared_PrintPreview.cs`, and `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml.cs`.
+- Tests: `Helper_ReferenceBookPagePlannerTests` pins three cards on a landscape page, the three-card page cap, and badge centering; `Helper_ReferenceBookPageRendererTests` pins all eight EXIF orientations and the rendered badge glyph center; `ViewModel_Shared_PrintPreviewTests` pins the single page-image notification.
 
 ## 2026-12-28 - Printing setup is the printer and its Favorite Setting
 
