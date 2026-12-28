@@ -1,7 +1,8 @@
 -- Stored Procedure: sp_Receiving_Load_GetAll
 -- Description: Retrieves all receiving loads within a date range for Edit Mode.
---              Returns the recorded weight_quantity, received_date and the real part_type
+--              Returns the recorded quantity, received_date and the real part_type
 --              column alongside the other snake_case columns from receiving_history.
+--              Edit Mode reads the quantity column; weight_quantity is not used by Edit Mode.
 -- Parameters:
 --   p_StartDate - Start date for retrieval (DATE)
 --   p_EndDate   - End date for retrieval   (DATE)
@@ -31,7 +32,6 @@ BEGIN
         remaining_quantity,
         load_number,
         quantity,
-        weight_quantity,
         heat,
         heat_shape_code,
         heat_color_code,

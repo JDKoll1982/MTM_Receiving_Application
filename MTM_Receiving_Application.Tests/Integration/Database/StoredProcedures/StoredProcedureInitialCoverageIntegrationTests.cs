@@ -4390,6 +4390,9 @@ VALUES
             matchingRow["initial_location"].Should().Be("NEW-LOC");
             matchingRow["heat"].Should().Be("HEAT-NEW");
             ConvertToInt(matchingRow["load_number"]).Should().Be(7);
+            ConvertToInt(matchingRow["quantity"])
+                .Should()
+                .Be(12, "the WeightQuantity edit mark writes the quantity column");
         }
         finally
         {

@@ -1,9 +1,9 @@
 -- Stored Procedure: sp_Receiving_Load_Update
 -- Description: Updates only the receiving_history columns the caller marks changed.
 --              Every unmarked column keeps its stored value, so a location-only edit can
---              never rewrite weight_quantity, quantity, received_date, transaction_date,
---              part_type or any other recorded field. quantity, transaction_date, load_id
---              and label_number are never written here.
+--              never rewrite quantity, received_date, transaction_date, part_type or any other
+--              recorded field. The WeightQuantity mark writes the quantity column; weight_quantity,
+--              transaction_date, load_id and label_number are never written here.
 --              The row is matched by its history record number when the caller supplies one,
 --              and by load_guid only when it does not.
 -- Parameters:  p_ChangedColumns is the comma-separated set of changed columns, compared
@@ -90,7 +90,7 @@ BEGIN
         po_number          = IF(v_change_po_number, p_PONumber, po_number),
         po_line_number     = IF(v_change_po_line_number, p_POLineNumber, po_line_number),
         load_number        = IF(v_change_load_number, p_LoadNumber, load_number),
-        weight_quantity    = IF(v_change_weight, p_WeightQuantity, weight_quantity),
+        quantity           = IF(v_change_weight, CAST(ROUND(p_WeightQuantity, 0) AS SIGNED), quantity),
         heat               = IF(v_change_heat, p_HeatLotNumber, heat),
         initial_location   = IF(v_change_location, p_InitialLocation, initial_location),
         packages_per_load  = IF(v_change_packages, p_PackagesPerLoad, packages_per_load),
@@ -117,7 +117,7 @@ BEGIN
         po_number          = IF(v_change_po_number, p_PONumber, po_number),
         po_line_number     = IF(v_change_po_line_number, p_POLineNumber, po_line_number),
         load_number        = IF(v_change_load_number, p_LoadNumber, load_number),
-        weight_quantity    = IF(v_change_weight, p_WeightQuantity, weight_quantity),
+        quantity           = IF(v_change_weight, CAST(ROUND(p_WeightQuantity, 0) AS SIGNED), quantity),
         heat               = IF(v_change_heat, p_HeatLotNumber, heat),
         initial_location   = IF(v_change_location, p_InitialLocation, initial_location),
         packages_per_load  = IF(v_change_packages, p_PackagesPerLoad, packages_per_load),

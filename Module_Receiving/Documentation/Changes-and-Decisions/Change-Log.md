@@ -27,6 +27,12 @@
 
 # Change Log
 
+## 2026-12-28 - Edit Mode reads and writes the quantity column
+
+- **Edit Mode quantity source.** Edit Mode now loads and edits the `quantity` column instead of the legacy `weight_quantity` column, so the Weight/Qty cell shows the quantity stored for each load. `sp_Receiving_Load_GetAll` returns `quantity`, and `sp_Receiving_Load_Update` writes the rounded quantity back to both `receiving_history` and the active `receiving_label_data` row when the WeightQuantity edit mark is set.
+- Files: `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql`, `sp_Receiving_Load_Update.sql`, `Module_Receiving/Data/Dao_ReceivingLoad.cs`.
+- Tests: `ReceivingHistoryEditSaveTests`, `StoredProcedureInitialCoverageIntegrationTests`.
+
 ## 2026-12-28 - Receiver search also matches the package estimate columns
 
 - **Typing in the By Receiver search box now matches the Avg / Package, Est. Left and expected package type values too.** The readable-column matcher also accepts unpadded dates such as `1/5/2026`, so any value shown in the table can be searched.
