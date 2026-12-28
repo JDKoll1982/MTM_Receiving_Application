@@ -1,6 +1,12 @@
 # Change Log
 
-Last Updated: 2026-12-18
+Last Updated: 2026-12-28
+
+## 2026-12-28 - Dunnage tag walled notice fills the lower-left card
+
+- **Walled notice is now two centred lines.** The dunnage tag's `ODC4 Textbox` fills the entire lower-left card beneath the status band and prints `Double` / `Walled` (or `Single` / `Walled`) on two centred lines at 14 mm cap height instead of a small flush-left bottom line.
+- Files: `Labels/Dunnage/Label_DunnageTemplate.cs`.
+- Tests: `LabelDunnageTemplateTests` pins the full-card frame, centre alignment, cap height and two-line text.
 
 ## 2026-12-18 - Main window search covers print features
 

@@ -68,6 +68,8 @@ public static class Label_DunnageTemplate
 
     private const double UdcCapHeightMillimeters = 5.98;
 
+    private const double WalledNoticeCapHeightMillimeters = 14.0;
+
     private const double FooterCapHeightMillimeters = 5.71;
 
     private const double PoCapHeightMillimeters = 5.44;
@@ -114,7 +116,7 @@ public static class Label_DunnageTemplate
             Text("UDC1 Textbox", 4.45, 170.59, 134.42, 180.09, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, UdcLine(content, slot: 1), bold: true),
             Text("ODC2 Textbox", 4.45, 181.2, 134.42, 190.7, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, UdcLine(content, slot: 2), bold: true),
             Text("ODC3 Textbox", 4.45, 191.82, 134.42, 201.32, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, UdcLine(content, slot: 3), bold: true),
-            Text("ODC4 Textbox", 4.45, 202.46, 134.42, 211.96, UdcCapHeightMillimeters, Enum_LabelAlignment.Left, WalledLine(content), bold: true),
+            Text("ODC4 Textbox", 0.0, 167.07, 140.56, 215.9, WalledNoticeCapHeightMillimeters, Enum_LabelAlignment.Center, WalledLine(content), bold: true),
 
             Text("PO Textbox", 143.08, 170.59, 273.05, 179.48, PoCapHeightMillimeters, Enum_LabelAlignment.Right, PoNumberLine(content), bold: true),
             Text("Date Textbox", 143.08, 181.2, 273.05, 190.09, FooterCapHeightMillimeters, Enum_LabelAlignment.Right, DateLine(content), bold: true),
@@ -209,8 +211,9 @@ public static class Label_DunnageTemplate
     }
 
     /// <summary>
-    /// The walled line: "Single Walled" when the first four slots mention both a walled and a single-wall
-    /// dunnage, "Double Walled" when they mention only a walled one, and nothing otherwise.
+    /// The walled notice, set on two lines to fill the whole card below the status band: "Single\nWalled"
+    /// when the first four slots mention both a walled and a single-wall dunnage, "Double\nWalled" when
+    /// they mention only a walled one, and nothing otherwise.
     /// </summary>
     public static string WalledLine(Model_DunnageLabelContent content)
     {
@@ -219,7 +222,7 @@ public static class Label_DunnageTemplate
             return string.Empty;
         }
 
-        return AnySingle(content) ? "Single Walled" : "Double Walled";
+        return AnySingle(content) ? "Single\nWalled" : "Double\nWalled";
     }
 
     private static bool MustBeInventoried(Model_DunnageLabelContent content) =>
