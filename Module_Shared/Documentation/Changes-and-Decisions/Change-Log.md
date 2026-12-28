@@ -57,6 +57,13 @@
 
 # Change Log
 
+## 2026-12-28 - Reference-book cards fit three per page and preview page changes serialize
+
+- **Reference-book cards fit up to three per page on a landscape Letter sheet.** The planner uses a compact photo frame, tighter rows, and a two-column field grid when the detail area is wide enough, falling back to one field column on narrow or portrait areas. No section page holds more than three cards, and the section badge centers its number vertically.
+- **Changing the Favorite Setting no longer collides with the preview encoder.** `ReplacePages` raises `CurrentPageImage` once when the page count shrinks, and the preview window serializes GDI+ page rasterization behind a gate so the same metafile image is never drawn concurrently.
+- Files: `Module_Shared/Helpers/Helper_ReferenceBookPagePlanner.cs`, `Helper_ReferenceBookStyle.cs`, `Module_Shared/ViewModels/ViewModel_Shared_PrintPreview.cs`, and `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml.cs`.
+- Tests: `Helper_ReferenceBookPagePlannerTests` pins three cards on a landscape page, the three-card page cap, and badge centering; `ViewModel_Shared_PrintPreviewTests` pins the single page-image notification.
+
 ## 2026-12-28 - Printing setup is the printer and its Favorite Setting
 
 - **The operator now chooses only the printer and one of that printer's Favorite Settings.** The

@@ -183,6 +183,112 @@ public sealed class Helper_ReferenceBookPagePlannerTests
     }
 
     [Fact]
+    public void BuildPlan_ShouldFitThreeCardsOnOneLandscapePage_WhenEachCardHasSixFields()
+    {
+        var book = Book(
+            Section(
+                "Corrugated Boxes",
+                Enumerable
+                    .Range(1, 3)
+                    .Select(index =>
+                        Card(
+                            $"TEST-BOX-{index:000}",
+                            "D-04",
+                            "Boxes",
+                            Png(300, 220),
+                            true,
+                            ("Length", "32"),
+                            ("Width", "32"),
+                            ("Wall Thickness", "Double Walled"),
+                            ("Height", "25")
+                        )
+                    )
+                    .ToArray()
+            ),
+            cover: false,
+            contents: false
+        );
+        var area = new RectangleF(4f, 4f, 271.4f, 207.9f);
+        var pageSize = new SizeF(279.4f, 215.9f);
+
+        var plan = Plan(book, area, pageSize);
+
+        plan.Count.Should().Be(1);
+        var pageText = PageText(plan.Pages[0].Reference!);
+        pageText.Should().Contain("TEST-BOX-001").And.Contain("TEST-BOX-002").And.Contain("TEST-BOX-003");
+        pageText.Should().NotContain("(continued)");
+        AssertInsideSafeArea(plan, area, pageSize);
+
+        var homeLocations = plan.Pages[0]
+            .Reference!.Elements.Where(element => element.Lines?.SequenceEqual((string[])["Home location"]) == true)
+            .ToList();
+        var quantityTypes = plan.Pages[0]
+            .Reference!.Elements.Where(element => element.Lines?.SequenceEqual((string[])["Quantity type"]) == true)
+            .ToList();
+        homeLocations.Should().HaveCount(3);
+        quantityTypes.Should().HaveCount(3);
+        quantityTypes[0].Bounds.Left.Should().BeGreaterThan(homeLocations[0].Bounds.Left);
+        quantityTypes[0]
+            .Bounds.Top.Should()
+            .BeApproximately(homeLocations[0].Bounds.Top, 0.05f);
+    }
+
+    [Fact]
+    public void BuildPlan_ShouldLimitEachPageToThreeCards_WhenAFourthCardWouldFit()
+    {
+        var book = Book(
+            Section(
+                "Corrugated Boxes",
+                Enumerable
+                    .Range(1, 4)
+                    .Select(index => Card($"TEST-BOX-{index:000}", photo: Png(300, 220)))
+                    .ToArray()
+            ),
+            cover: false,
+            contents: false
+        );
+        var area = new RectangleF(4f, 4f, 271.4f, 271.4f);
+        var pageSize = new SizeF(279.4f, 279.4f);
+
+        var plan = Plan(book, area, pageSize);
+
+        plan.Count.Should().Be(2);
+        var firstPage = PageText(plan.Pages[0].Reference!);
+        var secondPage = PageText(plan.Pages[1].Reference!);
+        firstPage.Should().Contain("TEST-BOX-001").And.Contain("TEST-BOX-002").And.Contain("TEST-BOX-003");
+        firstPage.Should().NotContain("TEST-BOX-004");
+        secondPage.Should().Contain("TEST-BOX-004");
+        AssertInsideSafeArea(plan, area, pageSize);
+    }
+
+    [Fact]
+    public void BuildPlan_ShouldCenterSectionNumberInBadge_WhenSectionPageIsPlanned()
+    {
+        var book = Book(
+            Section("Pallets", Card("TEST-PLT-001")),
+            cover: false,
+            contents: false
+        );
+
+        var plan = Plan(book);
+        var elements = plan.Pages[0].Reference!.Elements;
+        var badge = elements.Single(element =>
+            element.Kind == Enum_PrintReferenceElementKind.Rectangle
+            && element.FillHex == Helper_ReferenceBookStyle.Accent
+            && Math.Abs(element.Bounds.Width - element.Bounds.Height) < 0.01f
+        );
+        var number = elements.Single(element =>
+            element.Kind == Enum_PrintReferenceElementKind.Text
+            && element.Lines?.SequenceEqual((string[])["01"]) == true
+            && element.Align == Enum_PrintReferenceTextAlign.Center
+        );
+
+        var badgeCenterY = badge.Bounds.Top + (badge.Bounds.Height / 2f);
+        var numberCenterY = number.Bounds.Top + (number.Bounds.Height / 2f);
+        numberCenterY.Should().BeApproximately(badgeCenterY, 0.05f);
+    }
+
+    [Fact]
     public void BuildPlan_ShouldRepeatPartIdentityAndFieldLabel_WhenCardExceedsPage()
     {
         var veryLongValue = new string('X', 4_000);

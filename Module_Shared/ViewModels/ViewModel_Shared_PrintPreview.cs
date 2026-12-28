@@ -905,13 +905,22 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         ArgumentNullException.ThrowIfNull(pages);
 
         _pages = pages;
-        CurrentPageIndex = Math.Clamp(CurrentPageIndex, 0, Math.Max(0, pages.Count - 1));
+
+        var targetIndex = Math.Clamp(CurrentPageIndex, 0, Math.Max(0, pages.Count - 1));
+
+        if (CurrentPageIndex == targetIndex)
+        {
+            OnPropertyChanged(nameof(CurrentPageImage));
+        }
+        else
+        {
+            CurrentPageIndex = targetIndex;
+        }
 
         OnPropertyChanged(nameof(Pages));
         OnPropertyChanged(nameof(PageCount));
         OnPropertyChanged(nameof(PageNumber));
         OnPropertyChanged(nameof(PageIndicator));
-        OnPropertyChanged(nameof(CurrentPageImage));
         OnPropertyChanged(nameof(CanGoPrevious));
         OnPropertyChanged(nameof(CanGoNext));
         NotifyNavigationChanged();

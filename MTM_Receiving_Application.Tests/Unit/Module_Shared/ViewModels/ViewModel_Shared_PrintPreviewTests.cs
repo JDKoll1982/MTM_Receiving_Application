@@ -45,6 +45,28 @@ public sealed class ViewModel_Shared_PrintPreviewTests
     }
 
     [Fact]
+    public void ReplacePages_ShouldNotifyCurrentPageImageOnce_WhenPageCountShrinks()
+    {
+        var preview = CreatePreview(pageCount: 3);
+        preview.GoToLastCommand.Execute(null);
+        var currentPageImageNotifications = 0;
+        preview.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(ViewModel_Shared_PrintPreview.CurrentPageImage))
+            {
+                currentPageImageNotifications++;
+            }
+        };
+
+        preview.ReplacePages((Image[])[new Bitmap(110, 85)]);
+
+        currentPageImageNotifications.Should().Be(1);
+        preview.PageCount.Should().Be(1);
+        preview.CurrentPageIndex.Should().Be(0);
+        preview.CurrentPageImage.Should().BeSameAs(preview.Pages[0]);
+    }
+
+    [Fact]
     public void BeginPageLoad_ShouldDisablePrintAndNavigation_WhenPageIsLoading()
     {
         var preview = CreatePreview(pageCount: 3);

@@ -29,14 +29,14 @@ internal static class Helper_ReferenceBookStyle
     internal const float FooterPt = 9f;
 
     internal const float CardGutterMm = 5.6f;
-    internal const float CardGapMm = 4.2f;
+    internal const float CardGapMm = 2.8f;
     internal const float CardPaddingMm = 4.2f;
     internal const float CardAccentStripMm = 1.8f;
     internal const float CardBorderMm = 0.3f;
-    internal const float PhotoWidthMm = 56.8f;
-    internal const float PhotoHeightMm = 44.5f;
+    internal const float PhotoWidthMm = 40f;
+    internal const float PhotoHeightMm = 19.5f;
     internal const float LabelWidthMm = 36.3f;
-    internal const float RowMinimumHeightMm = 8.1f;
+    internal const float RowMinimumHeightMm = 5.85f;
     internal const float RowLineLeadingMm = 4.76f;
 
     internal const float CoverLogoMaxWidthMm = 79.4f;

@@ -22,18 +22,22 @@ internal static class Helper_ReferenceBookPagePlanner
     private const float FooterSecondaryLineHeightMm = 4.1f;
     private const float FooterRuleGapMm = 3.5f;
     private const float FooterBodyGapMm = 2.0f;
-    private const float RowPaddingMm = 3.175f;
+    private const float RowPaddingMm = 0.9f;
     private const float RowLabelValueGutterMm = 4.7f;
-    private const float SideBySideDetailLeftFromCardMm = 66.6f;
-    private const float CardBodyTopGapMm = 4.586f;
-    private const float CardBottomGapMm = 4.94f;
-    private const float CardMinContentHeightMm = 50.447f;
-    private const float CardRowsExtraMm = 7.761f;
+    private const float TwoColumnRowLabelValueGutterMm = 2.8f;
+    private const float TwoColumnGapMm = 5.0f;
+    private const float TwoColumnDetailMinWidthMm = 150f;
+    private const float SideBySideDetailLeftFromCardMm = 49.8f;
+    private const float CardBodyTopGapMm = 2.0f;
+    private const float CardBottomGapMm = 1.8f;
+    private const float CardMinContentHeightMm = 24f;
+    private const float CardRowsExtraMm = 1.0f;
     private const float CardHeaderTextLeftMm = 4.94f;
-    private const float CardHeaderLabelTopMm = 3.53f;
-    private const float CardHeaderPartTopMm = 8.11f;
+    private const float CardHeaderLabelTopMm = 1.1f;
+    private const float CardHeaderPartTopMm = 5.4f;
     private const float CardHeaderPartLineHeightMm = 7.41f;
     private const float CardHeaderLabelLineHeightMm = 4.2f;
+    private const int MaxCardsPerSectionPage = 3;
     private const float SectionBadgeSizeMm = 15.17f;
     private const float SectionTitleIndentMm = 19.4f;
     private const float SectionTitleTopMm = 0.35f;
@@ -401,7 +405,9 @@ internal static class Helper_ReferenceBookPagePlanner
 
             for (var cardIndex = 0; cardIndex < section.Cards.Count; cardIndex++)
             {
-                measurements.Add(MeasureCard(section.Cards[cardIndex], cardIndex));
+                measurements.Add(
+                    MeasureCard(section.Cards[cardIndex], cardIndex, fullBodyHeight)
+                );
             }
 
             var pages = new List<SectionPageBuilder>();
@@ -414,7 +420,13 @@ internal static class Helper_ReferenceBookPagePlanner
 
                 if (card.FullHeight <= fullBodyHeight)
                 {
-                    if (page.PartIndexes.Count > 0 && page.CurrentY + card.FullHeight > _bodyBottom)
+                    if (
+                        page.PartIndexes.Count > 0
+                        && (
+                            page.PartIndexes.Count >= MaxCardsPerSectionPage
+                            || page.CurrentY + card.FullHeight > _bodyBottom
+                        )
+                    )
                     {
                         page = NewSectionPage(continuation: true);
                         pages.Add(page);
@@ -424,7 +436,12 @@ internal static class Helper_ReferenceBookPagePlanner
                         card,
                         page.CurrentY,
                         card.HeaderNormalLines,
-                        card.Rows.Select(row => new RowPlacement(row, row.ValueLines)).ToList(),
+                        card.Rows
+                            .Select(
+                                (row, rowIndex) =>
+                                    new RowPlacement(row, row.ValueLines, rowIndex)
+                            )
+                            .ToList(),
                         includePhoto: true,
                         fixedFrameHeight: card.FullHeight
                     );
@@ -487,6 +504,14 @@ internal static class Helper_ReferenceBookPagePlanner
                 var draft = new PageDraft(Enum_PrintReferencePageKind.Section);
                 AddRunningHeader(draft.Elements, $"SECTION {ordinal:D2}");
 
+                var badgeTextBlock = Measure(
+                    badgeText,
+                    Helper_ReferenceBookStyle.PartIdentifierPt,
+                    bold: true,
+                    SectionBadgeSizeMm,
+                    badgeLineHeight
+                );
+
                 draft.Elements.Add(
                     RectangleElement(
                         new RectangleF(_safeLeft, sectionTop, SectionBadgeSizeMm, SectionBadgeSizeMm),
@@ -498,15 +523,9 @@ internal static class Helper_ReferenceBookPagePlanner
                 draft.Elements.Add(
                     TextElement(
                         _safeLeft,
-                        sectionTop,
+                        sectionTop + ((SectionBadgeSizeMm - badgeTextBlock.Height) / 2f),
                         SectionBadgeSizeMm,
-                        Measure(
-                            badgeText,
-                            Helper_ReferenceBookStyle.PartIdentifierPt,
-                            bold: true,
-                            SectionBadgeSizeMm,
-                            badgeLineHeight
-                        ),
+                        badgeTextBlock,
                         Helper_ReferenceBookStyle.White,
                         Helper_ReferenceBookStyle.PartIdentifierPt,
                         bold: true,
@@ -638,7 +657,9 @@ internal static class Helper_ReferenceBookPagePlanner
                         var slice = row
                             .ValueLines.Skip(cursor.ValueOffset)
                             .ToArray();
-                        placements.Add(new RowPlacement(row, slice));
+                        placements.Add(
+                            new RowPlacement(row, slice, cursor.Index)
+                        );
                         remaining -= fullHeight;
                         pending.Dequeue();
                         continue;
@@ -664,7 +685,9 @@ internal static class Helper_ReferenceBookPagePlanner
                                 .ValueLines.Skip(cursor.ValueOffset)
                                 .Take(take)
                                 .ToArray();
-                            placements.Add(new RowPlacement(row, slice));
+                            placements.Add(
+                                new RowPlacement(row, slice, cursor.Index)
+                            );
                             remaining -= partHeight;
                             cursor = cursor with { ValueOffset = cursor.ValueOffset + take };
 
@@ -1630,7 +1653,11 @@ internal static class Helper_ReferenceBookPagePlanner
             return elements;
         }
 
-        private CardMeasurement MeasureCard(Model_PrintReferenceCard card, int index)
+        private CardMeasurement MeasureCard(
+            Model_PrintReferenceCard card,
+            int index,
+            float fullBodyHeight
+        )
         {
             var sideBySide = _contentWidth >= SideBySideMinContentWidthMm;
             var headerTextWidth = Math.Max(20f, _contentWidth - CardHeaderTextLeftMm - 4.2f);
@@ -1665,29 +1692,9 @@ internal static class Helper_ReferenceBookPagePlanner
                         0f,
                         (innerRight - innerLeft - Helper_ReferenceBookStyle.PhotoWidthMm) / 2f
                     );
-            float detailLeft;
-            float detailRight = innerRight;
-            float labelWidth;
+            var detailLeft = sideBySide ? SideBySideDetailLeftFromCardMm : innerLeft;
+            var detailWidth = innerRight - detailLeft;
 
-            if (sideBySide)
-            {
-                detailLeft = SideBySideDetailLeftFromCardMm;
-                labelWidth = Helper_ReferenceBookStyle.LabelWidthMm;
-            }
-            else
-            {
-                detailLeft = innerLeft;
-                var detailWidth = detailRight - detailLeft;
-                labelWidth = Math.Min(
-                    Helper_ReferenceBookStyle.LabelWidthMm,
-                    Math.Max(22f, detailWidth * 0.34f)
-                );
-            }
-
-            var labelTextX = detailLeft + 1.0f;
-            var labelWrapWidth = Math.Max(12f, labelWidth - 1f);
-            var valueTextX = detailLeft + labelWidth + RowLabelValueGutterMm;
-            var valueWidth = Math.Max(15f, detailRight - valueTextX);
             var rowLineHeight = LineHeight(
                 Helper_ReferenceBookStyle.BodyPt,
                 bold: false,
@@ -1710,31 +1717,6 @@ internal static class Helper_ReferenceBookPagePlanner
             {
                 rowDefinitions.Add((field.Label ?? string.Empty, field.Value, false));
             }
-
-            var rows = new List<CardRow>(rowDefinitions.Count);
-            foreach (var (label, value, shaded) in rowDefinitions)
-            {
-                var labelLines = Lines(
-                    string.IsNullOrEmpty(label) ? " " : label,
-                    Helper_ReferenceBookStyle.BodyPt,
-                    bold: true,
-                    labelWrapWidth
-                );
-                var valueLines = Lines(
-                    string.IsNullOrWhiteSpace(value) ? "Not specified" : value,
-                    Helper_ReferenceBookStyle.BodyPt,
-                    bold: false,
-                    valueWidth
-                );
-                rows.Add(new CardRow(labelLines, valueLines, shaded));
-            }
-
-            var rowsTotal = rows.Sum(row =>
-                RowHeightForLines(
-                    Math.Max(row.LabelLines.Count, row.ValueLines.Count),
-                    rowLineHeight
-                )
-            );
 
             var noImageCaption = card.PhotoAttached ? "No image available" : "No image attached";
             byte[]? displayPhoto = null;
@@ -1775,29 +1757,160 @@ internal static class Helper_ReferenceBookPagePlanner
                 Helper_ReferenceBookStyle.PhotoHeightMm
                 + (captionOutside is null ? 0f : 1.76f + captionHeight);
 
-            var normalContentHeight = sideBySide
-                ? Math.Max(
-                    Math.Max(CardMinContentHeightMm, photoBlockHeight),
-                    rowsTotal + CardRowsExtraMm
-                )
-                : photoBlockHeight + 4f + rowsTotal;
-            var fullHeight =
-                headerNormalHeight + CardBodyTopGapMm + normalContentHeight + CardBottomGapMm;
+            (
+                List<CardRow> Rows,
+                int Columns,
+                float ColumnWidth,
+                float LabelTextX,
+                float LabelWrapWidth,
+                float ValueTextX,
+                float ValueWidth,
+                float FullHeight
+            ) BuildLayout(int columns)
+            {
+                float labelWidth;
+                float gutter;
+                float columnWidth;
+
+                if (columns == 2)
+                {
+                    columnWidth = (detailWidth - TwoColumnGapMm) / 2f;
+                    labelWidth = Math.Min(
+                        Helper_ReferenceBookStyle.LabelWidthMm,
+                        Math.Max(24f, columnWidth * 0.36f)
+                    );
+                    gutter = TwoColumnRowLabelValueGutterMm;
+                }
+                else if (sideBySide)
+                {
+                    columnWidth = detailWidth;
+                    labelWidth = Helper_ReferenceBookStyle.LabelWidthMm;
+                    gutter = RowLabelValueGutterMm;
+                }
+                else
+                {
+                    columnWidth = detailWidth;
+                    labelWidth = Math.Min(
+                        Helper_ReferenceBookStyle.LabelWidthMm,
+                        Math.Max(22f, detailWidth * 0.34f)
+                    );
+                    gutter = RowLabelValueGutterMm;
+                }
+
+                var labelTextX = detailLeft + 1.0f;
+                var labelWrapWidth = Math.Max(12f, labelWidth - 1f);
+                var valueTextX = detailLeft + labelWidth + gutter;
+                var valueWidth = Math.Max(15f, detailLeft + columnWidth - valueTextX);
+
+                var rows = new List<CardRow>(rowDefinitions.Count);
+                foreach (var (label, value, shaded) in rowDefinitions)
+                {
+                    var labelLines = Lines(
+                        string.IsNullOrEmpty(label) ? " " : label,
+                        Helper_ReferenceBookStyle.BodyPt,
+                        bold: true,
+                        labelWrapWidth
+                    );
+                    var valueLines = Lines(
+                        string.IsNullOrWhiteSpace(value) ? "Not specified" : value,
+                        Helper_ReferenceBookStyle.BodyPt,
+                        bold: false,
+                        valueWidth
+                    );
+                    rows.Add(new CardRow(labelLines, valueLines, shaded));
+                }
+
+                float rowsTotal;
+                if (columns == 2)
+                {
+                    rowsTotal = 0f;
+                    for (var rowIndex = 0; rowIndex < rows.Count; rowIndex += 2)
+                    {
+                        var rowHeight = RowHeightForLines(
+                            Math.Max(
+                                rows[rowIndex].LabelLines.Count,
+                                rows[rowIndex].ValueLines.Count
+                            ),
+                            rowLineHeight
+                        );
+
+                        if (rowIndex + 1 < rows.Count)
+                        {
+                            rowHeight = Math.Max(
+                                rowHeight,
+                                RowHeightForLines(
+                                    Math.Max(
+                                        rows[rowIndex + 1].LabelLines.Count,
+                                        rows[rowIndex + 1].ValueLines.Count
+                                    ),
+                                    rowLineHeight
+                                )
+                            );
+                        }
+
+                        rowsTotal += rowHeight;
+                    }
+                }
+                else
+                {
+                    rowsTotal = rows.Sum(row =>
+                        RowHeightForLines(
+                            Math.Max(row.LabelLines.Count, row.ValueLines.Count),
+                            rowLineHeight
+                        )
+                    );
+                }
+
+                var normalContentHeight = sideBySide
+                    ? Math.Max(
+                        Math.Max(CardMinContentHeightMm, photoBlockHeight),
+                        rowsTotal + CardRowsExtraMm
+                    )
+                    : photoBlockHeight + 4f + rowsTotal;
+                var fullHeight =
+                    headerNormalHeight
+                    + CardBodyTopGapMm
+                    + normalContentHeight
+                    + CardBottomGapMm;
+
+                return (
+                    rows,
+                    columns,
+                    columnWidth,
+                    labelTextX,
+                    labelWrapWidth,
+                    valueTextX,
+                    valueWidth,
+                    fullHeight
+                );
+            }
+
+            var layout = BuildLayout(
+                sideBySide && detailWidth >= TwoColumnDetailMinWidthMm ? 2 : 1
+            );
+
+            if (layout.Columns == 2 && layout.FullHeight > fullBodyHeight)
+            {
+                layout = BuildLayout(1);
+            }
 
             return new CardMeasurement(
                 card,
                 index,
-                rows,
+                layout.Rows,
                 sideBySide,
+                layout.Columns,
+                layout.ColumnWidth,
+                layout.Columns == 2 ? TwoColumnGapMm : 0f,
                 headerNormalLines,
                 headerContinuationLines,
                 headerNormalHeight,
                 headerContinuationHeight,
                 headerLineHeight,
-                labelTextX,
-                labelWrapWidth,
-                valueTextX,
-                valueWidth,
+                layout.LabelTextX,
+                layout.LabelWrapWidth,
+                layout.ValueTextX,
+                layout.ValueWidth,
                 rowLineHeight,
                 innerRight,
                 photoLeft,
@@ -1808,7 +1921,7 @@ internal static class Helper_ReferenceBookPagePlanner
                 placeholder,
                 captionLineHeight,
                 photoBlockHeight,
-                fullHeight
+                layout.FullHeight
             );
         }
 
@@ -1922,58 +2035,87 @@ internal static class Helper_ReferenceBookPagePlanner
                 AddPhotoElements(elements, card, bodyTop);
             }
 
-            foreach (var placement in placements)
-            {
-                var row = placement.Row;
-                var lines = Math.Max(row.LabelLines.Count, placement.ValueLines.Count);
-                var rowHeight = RowHeightForLines(lines, card.RowLineHeight);
-
-                if (row.Shaded)
+            var gridRows = placements
+                .Select(placement =>
                 {
-                    var fillLeft = _safeLeft + card.LabelTextX - 1f;
-                    var fillRight = _safeLeft + card.InnerRight;
+                    var lines = Math.Max(
+                        placement.Row.LabelLines.Count,
+                        placement.ValueLines.Count
+                    );
+
+                    return new
+                    {
+                        Placement = placement,
+                        Column = card.FieldColumns == 2 ? placement.RowIndex % 2 : 0,
+                        GridRow = card.FieldColumns == 2 ? placement.RowIndex / 2 : placement.RowIndex,
+                        Lines = lines,
+                        Height = RowHeightForLines(lines, card.RowLineHeight),
+                    };
+                })
+                .GroupBy(cell => cell.GridRow)
+                .OrderBy(group => group.Key)
+                .ToList();
+
+            foreach (var gridRow in gridRows)
+            {
+                var rowHeight = gridRow.Max(cell => cell.Height);
+
+                foreach (var cell in gridRow.OrderBy(cell => cell.Column))
+                {
+                    var row = cell.Placement.Row;
+                    var columnX =
+                        cell.Column
+                        * (card.FieldColumnWidth + card.FieldColumnGap);
+                    var cellLeft = card.DetailLeft + columnX;
+
+                    if (row.Shaded)
+                    {
+                        elements.Add(
+                            RectangleElement(
+                                new RectangleF(
+                                    _safeLeft + cellLeft,
+                                    currentY,
+                                    card.FieldColumnWidth,
+                                    rowHeight
+                                ),
+                                Helper_ReferenceBookStyle.Pale,
+                                null,
+                                0f
+                            )
+                        );
+                    }
+
+                    var textHeight = cell.Lines * card.RowLineHeight;
+                    var textTop =
+                        currentY + Math.Max(0f, (rowHeight - textHeight) / 2f);
 
                     elements.Add(
-                        RectangleElement(
-                            new RectangleF(
-                                fillLeft,
-                                currentY,
-                                fillRight - fillLeft,
-                                rowHeight
+                        TextElement(
+                            _safeLeft + card.LabelTextX + columnX,
+                            textTop,
+                            card.LabelWrapWidth,
+                            new TextBlock(row.LabelLines, card.RowLineHeight),
+                            Helper_ReferenceBookStyle.Ink,
+                            Helper_ReferenceBookStyle.BodyPt,
+                            bold: true
+                        )
+                    );
+
+                    elements.Add(
+                        TextElement(
+                            _safeLeft + card.ValueTextX + columnX,
+                            textTop,
+                            card.ValueWidth,
+                            new TextBlock(
+                                cell.Placement.ValueLines,
+                                card.RowLineHeight
                             ),
-                            Helper_ReferenceBookStyle.Pale,
-                            null,
-                            0f
+                            Helper_ReferenceBookStyle.Text,
+                            Helper_ReferenceBookStyle.BodyPt,
+                            bold: false
                         )
                     );
                 }
-
-                var textHeight = lines * card.RowLineHeight;
-                var textTop = currentY + Math.Max(0f, (rowHeight - textHeight) / 2f);
-
-                elements.Add(
-                    TextElement(
-                        _safeLeft + card.LabelTextX,
-                        textTop,
-                        card.LabelWrapWidth,
-                        new TextBlock(row.LabelLines, card.RowLineHeight),
-                        Helper_ReferenceBookStyle.Ink,
-                        Helper_ReferenceBookStyle.BodyPt,
-                        bold: true
-                    )
-                );
-
-                elements.Add(
-                    TextElement(
-                        _safeLeft + card.ValueTextX,
-                        textTop,
-                        card.ValueWidth,
-                        new TextBlock(placement.ValueLines, card.RowLineHeight),
-                        Helper_ReferenceBookStyle.Text,
-                        Helper_ReferenceBookStyle.BodyPt,
-                        bold: false
-                    )
-                );
 
                 elements.Add(
                     LineElement(
@@ -2636,7 +2778,8 @@ internal static class Helper_ReferenceBookPagePlanner
 
     private sealed record RowPlacement(
         CardRow Row,
-        IReadOnlyList<string> ValueLines
+        IReadOnlyList<string> ValueLines,
+        int RowIndex
     );
 
     private readonly record struct RowCursor(int Index, int ValueOffset);
@@ -2646,6 +2789,9 @@ internal static class Helper_ReferenceBookPagePlanner
         int Index,
         IReadOnlyList<CardRow> Rows,
         bool SideBySide,
+        int FieldColumns,
+        float FieldColumnWidth,
+        float FieldColumnGap,
         IReadOnlyList<string> HeaderNormalLines,
         IReadOnlyList<string> HeaderContinuationLines,
         float HeaderNormalHeight,

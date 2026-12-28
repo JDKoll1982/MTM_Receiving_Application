@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -57,6 +58,7 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
     public ViewModel_Shared_PrintPreview ViewModel { get; }
 
     private readonly Func<XamlRoot, Task>? _showHelp;
+    private readonly SemaphoreSlim _pageImageGate = new(1, 1);
     private int _pageLoadsInProgress;
     private int _pageLoadVersion;
 
@@ -92,25 +94,42 @@ public sealed partial class View_Shared_PrintPreviewWindow : Window
             // The page arrives in the printer's device pixels (a Letter sheet at 600 dpi is 6599 pixels
             // wide), so it is rasterised to a screen-sized image of the same sheet rather than shown as a
             // corner of a gigantic one. Encoding runs off the UI thread so the window opens and stays
-            // responsive while the image is prepared.
-            using var encoded = await Task.Run(() => Helper_PreviewPageImage.EncodePng(page));
+            // responsive while the image is prepared. A GDI+ image can only be drawn by one thread at a
+            // time, so a newer page waits for the in-flight encode instead of drawing the same image twice.
+            await _pageImageGate.WaitAsync();
 
-            if (version != _pageLoadVersion)
+            try
             {
-                return;
+                if (version != _pageLoadVersion)
+                {
+                    return;
+                }
+
+                using var encoded = await Task.Run(
+                    () => Helper_PreviewPageImage.EncodePng(page)
+                );
+
+                if (version != _pageLoadVersion)
+                {
+                    return;
+                }
+
+                using var stream = encoded.AsRandomAccessStream();
+
+                var source = new BitmapImage();
+                await source.SetSourceAsync(stream);
+
+                if (version != _pageLoadVersion)
+                {
+                    return;
+                }
+
+                PageImage.Source = source;
             }
-
-            using var stream = encoded.AsRandomAccessStream();
-
-            var source = new BitmapImage();
-            await source.SetSourceAsync(stream);
-
-            if (version != _pageLoadVersion)
+            finally
             {
-                return;
+                _pageImageGate.Release();
             }
-
-            PageImage.Source = source;
         }
         finally
         {
