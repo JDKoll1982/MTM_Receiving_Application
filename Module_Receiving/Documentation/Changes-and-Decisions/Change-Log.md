@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-23
+- Last Updated: 2026-12-28
 - Quick TOC:
   - Line 30-34: ## 2026-12-23 - Edit Mode saves Part and PO cell edits, and the selection bar drops the reconciliation strip
   - Line 36-48: ## 2026-12-22 - Module Receiving audit remediation (24 findings)
@@ -26,6 +26,11 @@
 -->
 
 # Change Log
+
+## 2026-12-28 - Receiver search also matches the package estimate columns
+
+- **Typing in the By Receiver search box now matches the Avg / Package, Est. Left and expected package type values too.** The readable-column matcher also accepts unpadded dates such as `1/5/2026`, so any value shown in the table can be searched.
+- File: `Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs`.
 
 ## 2026-12-23 - Receiving tooltips use the shared custom tooltip behavior
 

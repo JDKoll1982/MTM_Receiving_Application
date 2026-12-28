@@ -614,7 +614,7 @@ public partial class ViewModel_Receiving_ReceiverSelection
     private static bool MatchesSearch(Model_InforVisualReceiverRow row, string term)
     {
         return Contains(row.ReceiverNumber, term)
-            || Contains(row.ReceivedDate.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture), term)
+            || Contains(row.ReceivedDate.ToString("M/d/yyyy", CultureInfo.InvariantCulture), term)
             || Contains(row.ReceivedDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), term)
             || Contains(row.PONumber, term)
             || Contains(row.POLineNumber, term)
@@ -627,7 +627,10 @@ public partial class ViewModel_Receiving_ReceiverSelection
             || Contains(row.LocationReceivedToDisplay, term)
             || Contains(row.QtyReceivedDisplay, term)
             || Contains(row.QtyOrderedDisplay, term)
-            || Contains(row.QtyRemainingDisplay, term);
+            || Contains(row.QtyRemainingDisplay, term)
+            || Contains(row.AveragePerPackageDisplay, term)
+            || Contains(row.EstimatedRemainingDisplay, term)
+            || Contains(row.ExpectedPackageTypeName, term);
     }
 
     private static bool Contains(string? value, string term) =>
