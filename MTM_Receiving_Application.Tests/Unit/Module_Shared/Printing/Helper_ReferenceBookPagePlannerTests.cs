@@ -163,7 +163,7 @@ public sealed class Helper_ReferenceBookPagePlannerTests
     public void BuildPlan_ShouldKeepCardTogether_WhenItFitsFreshPage()
     {
         var book = Book(
-            Section("Pallets", Enumerable.Range(1, 4).Select(index => Card($"TEST-PLT-{index:000}", photo: Png(300, 220))).ToArray()),
+            Section("Pallets", Enumerable.Range(1, 5).Select(index => Card($"TEST-PLT-{index:000}", photo: Png(300, 220))).ToArray()),
             cover: false,
             contents: false
         );
@@ -174,12 +174,14 @@ public sealed class Helper_ReferenceBookPagePlannerTests
         plan.Pages.Should().OnlyContain(page => page.Reference!.Kind == Enum_PrintReferencePageKind.Section);
         var allText = string.Join("\n", plan.Pages.Select(page => PageText(page.Reference!)));
         allText.Should().NotContain("(continued)");
-        foreach (var id in new[] { "TEST-PLT-001", "TEST-PLT-002", "TEST-PLT-003", "TEST-PLT-004" })
+        foreach (var id in new[] { "TEST-PLT-001", "TEST-PLT-002", "TEST-PLT-003", "TEST-PLT-004", "TEST-PLT-005" })
         {
             PageText(plan.Pages[0].Reference!).Contains(id)
                 .Should()
                 .NotBe(PageText(plan.Pages[1].Reference!).Contains(id), $"{id} belongs to one page only");
         }
+        PageText(plan.Pages[0].Reference!).Should().Contain("TEST-PLT-004");
+        PageText(plan.Pages[1].Reference!).Should().Contain("TEST-PLT-005");
     }
 
     [Fact]
@@ -359,7 +361,7 @@ public sealed class Helper_ReferenceBookPagePlannerTests
     }
 
     [Fact]
-    public void BuildPlan_ShouldFillEachFullPageWithThreeCards_WhenTypeHasSevenParts()
+    public void BuildPlan_ShouldPackThreeCardsPerPage_WhenFourFallbackCardsDoNotFitLandscapePage()
     {
         var book = Book(
             (Model_PrintReferenceSection[])[
@@ -404,7 +406,44 @@ public sealed class Helper_ReferenceBookPagePlannerTests
     }
 
     [Fact]
-    public void BuildPlan_ShouldLimitEachPageToThreeCards_WhenAFourthCardWouldFit()
+    public void BuildPlan_ShouldFillFullPagesWithFourCards_WhenTypeHasSevenParts()
+    {
+        var book = Book(
+            Section(
+                "Corrugated Boxes",
+                Enumerable
+                    .Range(1, 7)
+                    .Select(index => Card($"TEST-BOX-{index:000}", photo: Png(300, 220)))
+                    .ToArray()
+            ),
+            cover: false,
+            contents: false
+        );
+
+        var plan = Plan(book);
+
+        plan.Count.Should().Be(2);
+        var firstPage = plan.Pages[0].Reference!;
+        var secondPage = plan.Pages[1].Reference!;
+        PageText(firstPage)
+            .Should()
+            .Contain("TEST-BOX-001")
+            .And.Contain("TEST-BOX-002")
+            .And.Contain("TEST-BOX-003")
+            .And.Contain("TEST-BOX-004");
+        PageText(firstPage).Should().NotContain("TEST-BOX-005");
+        PageText(secondPage)
+            .Should()
+            .Contain("TEST-BOX-005")
+            .And.Contain("TEST-BOX-006")
+            .And.Contain("TEST-BOX-007");
+        AssertCardsFillBody(firstPage, 4);
+        AssertCardsFillBody(secondPage, 3);
+        AssertInsideSafeArea(plan, s_letter, s_letterSize);
+    }
+
+    [Fact]
+    public void BuildPlan_ShouldEvenlyFillBodyHeightWithFourCards_WhenFourPartsFit()
     {
         var book = Book(
             Section(
@@ -417,18 +456,19 @@ public sealed class Helper_ReferenceBookPagePlannerTests
             cover: false,
             contents: false
         );
-        var area = new RectangleF(4f, 4f, 271.4f, 271.4f);
-        var pageSize = new SizeF(279.4f, 279.4f);
 
-        var plan = Plan(book, area, pageSize);
+        var plan = Plan(book);
 
-        plan.Count.Should().Be(2);
-        var firstPage = PageText(plan.Pages[0].Reference!);
-        var secondPage = PageText(plan.Pages[1].Reference!);
-        firstPage.Should().Contain("TEST-BOX-001").And.Contain("TEST-BOX-002").And.Contain("TEST-BOX-003");
-        firstPage.Should().NotContain("TEST-BOX-004");
-        secondPage.Should().Contain("TEST-BOX-004");
-        AssertInsideSafeArea(plan, area, pageSize);
+        plan.Count.Should().Be(1);
+        var page = plan.Pages[0].Reference!;
+        PageText(page)
+            .Should()
+            .Contain("TEST-BOX-001")
+            .And.Contain("TEST-BOX-002")
+            .And.Contain("TEST-BOX-003")
+            .And.Contain("TEST-BOX-004");
+        AssertCardsFillBody(page, 4);
+        AssertInsideSafeArea(plan, s_letter, s_letterSize);
     }
 
     [Fact]
@@ -868,6 +908,44 @@ public sealed class Helper_ReferenceBookPagePlannerTests
             "\n",
             page.Elements.Where(element => element.Lines is not null).SelectMany(element => element.Lines!)
         );
+
+    private static void AssertCardsFillBody(Model_PrintReferencePage page, int expectedCardCount)
+    {
+        var cardFrames = page
+            .Elements.Where(element =>
+                element.Kind == Enum_PrintReferenceElementKind.Rectangle
+                && element.FillHex is null
+                && element.StrokeHex == Helper_ReferenceBookStyle.Rule
+                && Math.Abs(element.StrokeWidthMm - Helper_ReferenceBookStyle.CardBorderMm) < 0.001f
+            )
+            .OrderBy(element => element.Bounds.Top)
+            .ToList();
+
+        cardFrames.Should().HaveCount(expectedCardCount);
+
+        var firstHeight = cardFrames[0].Bounds.Height;
+        cardFrames
+            .Select(frame => frame.Bounds.Height)
+            .Should()
+            .OnlyContain(height => Math.Abs(height - firstHeight) < 0.05f);
+
+        for (var index = 1; index < cardFrames.Count; index++)
+        {
+            (cardFrames[index].Bounds.Top - cardFrames[index - 1].Bounds.Bottom)
+                .Should()
+                .BeApproximately(Helper_ReferenceBookStyle.CardGapMm, 0.05f);
+        }
+
+        var footerRuleY = page
+            .Elements.Where(element =>
+                element.Kind == Enum_PrintReferenceElementKind.Line
+                && element.StrokeHex == Helper_ReferenceBookStyle.Accent
+            )
+            .Max(element => element.Bounds.Top);
+
+        var bottomGap = footerRuleY - cardFrames[^1].Bounds.Bottom;
+        bottomGap.Should().BeInRange(0f, 8f, "the cards should reach the body bottom, leaving only footer spacing");
+    }
 
     private static void AssertInsideSafeArea(
         Model_PrintTablePlan plan,

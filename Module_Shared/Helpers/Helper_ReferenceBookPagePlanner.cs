@@ -39,7 +39,7 @@ internal static class Helper_ReferenceBookPagePlanner
     private const float CardHeaderPartTopMm = 5.4f;
     private const float CardHeaderPartLineHeightMm = 7.41f;
     private const float CardHeaderLabelLineHeightMm = 4.2f;
-    private const int MaxCardsPerSectionPage = 3;
+    private const int MaxCardsPerSectionPage = 4;
     private const float StandardCaptionGapMm = 1.76f;
     private const float CompactPhotoHeightMm = 17.5f;
     private const float CompactCardMinContentHeightMm = 22f;
@@ -480,21 +480,7 @@ internal static class Helper_ReferenceBookPagePlanner
                         pages.Add(page);
                     }
 
-                    var elements = RenderCardSegment(
-                        card,
-                        page.CurrentY,
-                        card.HeaderNormalLines,
-                        card.Rows
-                            .Select(
-                                (row, rowIndex) =>
-                                    new RowPlacement(row, row.ValueLines, rowIndex)
-                            )
-                            .ToList(),
-                        includePhoto: true,
-                        fixedFrameHeight: card.FullHeight
-                    );
-
-                    page.Draft.Elements.AddRange(elements);
+                    page.Cards.Add(card);
                     page.PartIndexes.Add(cardIndex);
                     page.CurrentY += card.FullHeight + Helper_ReferenceBookStyle.CardGapMm;
                     continue;
@@ -512,6 +498,40 @@ internal static class Helper_ReferenceBookPagePlanner
                     pages,
                     continuation => NewSectionPage(continuation)
                 );
+            }
+
+            foreach (var builder in pages)
+            {
+                if (builder.Cards.Count == 0)
+                {
+                    continue;
+                }
+
+                var cardHeights = ResolvePageCardHeights(builder.Cards, fullBodyHeight);
+                var cardTop = bodyTop;
+
+                for (var cardIndex = 0; cardIndex < builder.Cards.Count; cardIndex++)
+                {
+                    var card = builder.Cards[cardIndex];
+                    var placements = card
+                        .Rows.Select(
+                            (row, rowIndex) =>
+                                new RowPlacement(row, row.ValueLines, rowIndex)
+                        )
+                        .ToList();
+
+                    builder.Draft.Elements.AddRange(
+                        RenderCardSegment(
+                            card,
+                            cardTop,
+                            card.HeaderNormalLines,
+                            placements,
+                            includePhoto: true,
+                            fixedFrameHeight: cardHeights[cardIndex]
+                        )
+                    );
+                    cardTop += cardHeights[cardIndex] + Helper_ReferenceBookStyle.CardGapMm;
+                }
             }
 
             for (var pageIndex = 0; pageIndex < pages.Count; pageIndex++)
@@ -1717,19 +1737,9 @@ internal static class Helper_ReferenceBookPagePlanner
         )
         {
             var standard = MeasureSectionCards(section, s_standardCardLayout, fullBodyHeight);
+            var maxTarget = Math.Min(section.Cards.Count, MaxCardsPerSectionPage);
 
-            if (section.Cards.Count < MaxCardsPerSectionPage)
-            {
-                return standard;
-            }
-
-            var threeUpLimit =
-                (
-                    fullBodyHeight
-                    - ((MaxCardsPerSectionPage - 1) * Helper_ReferenceBookStyle.CardGapMm)
-                ) / MaxCardsPerSectionPage;
-
-            if (threeUpLimit <= 0f || standard.All(card => card.FullHeight <= threeUpLimit))
+            if (maxTarget <= 1)
             {
                 return standard;
             }
@@ -1756,17 +1766,72 @@ internal static class Helper_ReferenceBookPagePlanner
                 profiles.Add(s_tightThreeColumnCardLayout);
             }
 
-            foreach (var profile in profiles)
-            {
-                var measurements = MeasureSectionCards(section, profile, fullBodyHeight);
+            var measuredProfiles = profiles
+                .Select(profile => MeasureSectionCards(section, profile, fullBodyHeight))
+                .ToList();
 
-                if (measurements.All(card => card.FullHeight <= threeUpLimit))
+            for (var target = maxTarget; target >= 2; target--)
+            {
+                if (TryFitTarget(standard, fullBodyHeight, target))
                 {
-                    return measurements;
+                    return standard;
+                }
+
+                foreach (var measurements in measuredProfiles)
+                {
+                    if (TryFitTarget(measurements, fullBodyHeight, target))
+                    {
+                        return measurements;
+                    }
                 }
             }
 
             return standard;
+        }
+
+        private static bool TryFitTarget(
+            IReadOnlyList<CardMeasurement> cards,
+            float fullBodyHeight,
+            int targetCardCount
+        )
+        {
+            var slotHeight =
+                (
+                    fullBodyHeight
+                    - ((targetCardCount - 1) * Helper_ReferenceBookStyle.CardGapMm)
+                ) / targetCardCount;
+
+            return slotHeight > 0f && cards.All(card => card.FullHeight <= slotHeight);
+        }
+
+        private static float[] ResolvePageCardHeights(
+            IReadOnlyList<CardMeasurement> cards,
+            float fullBodyHeight
+        )
+        {
+            var heights = cards.Select(card => card.FullHeight).ToArray();
+
+            if (cards.Count < 2)
+            {
+                return heights;
+            }
+
+            var requiredHeight =
+                heights.Sum() + ((cards.Count - 1) * Helper_ReferenceBookStyle.CardGapMm);
+
+            if (fullBodyHeight <= requiredHeight + 0.001f)
+            {
+                return heights;
+            }
+
+            var extraPerCard = (fullBodyHeight - requiredHeight) / cards.Count;
+
+            for (var index = 0; index < heights.Length; index++)
+            {
+                heights[index] += extraPerCard;
+            }
+
+            return heights;
         }
 
         private List<CardMeasurement> MeasureSectionCards(
@@ -2099,13 +2164,18 @@ internal static class Helper_ReferenceBookPagePlanner
         {
             var elements = new List<Model_PrintReferenceElement>();
             var headerHeight = CardHeaderPartTopMm + headerLines.Count * card.HeaderLineHeight;
-            var bodyTop = cardTop + headerHeight + card.CardBodyTopGapMm;
-            var rowStart = RowStartFor(card, cardTop, headerHeight, includePhoto);
+            var naturalFrameHeight = SegmentFrameHeightFor(
+                card,
+                cardTop,
+                headerHeight,
+                includePhoto,
+                placements
+            );
+            var frameHeight = fixedFrameHeight ?? naturalFrameHeight;
+            var contentOffset = Math.Max(0f, (frameHeight - naturalFrameHeight) / 2f);
+            var bodyTop = cardTop + headerHeight + card.CardBodyTopGapMm + contentOffset;
+            var rowStart = RowStartFor(card, cardTop, headerHeight, includePhoto) + contentOffset;
             var currentY = rowStart;
-
-            var frameHeight =
-                fixedFrameHeight
-                ?? SegmentFrameHeightFor(card, cardTop, headerHeight, includePhoto, placements);
 
             var cardRect = new RectangleF(_safeLeft, cardTop, _contentWidth, frameHeight);
 
@@ -2885,6 +2955,8 @@ internal static class Helper_ReferenceBookPagePlanner
         internal float CurrentY { get; set; }
 
         internal HashSet<int> PartIndexes { get; } = [];
+
+        internal List<CardMeasurement> Cards { get; } = [];
     }
 
     private sealed class ContentsPageBuilder
