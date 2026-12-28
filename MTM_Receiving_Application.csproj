@@ -67,7 +67,7 @@
   </ItemGroup>
   <!-- Help / documentation web files — published alongside the exe in a docs\ subfolder -->
   <ItemGroup>
-    <Content Include="docs\**">
+    <Content Include="docs\**" Exclude="docs\**\.*\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>docs\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </Content>

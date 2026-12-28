@@ -162,6 +162,22 @@ if (-not (Test-Path -LiteralPath $executablePath)) {
     Stop-WithRefusal "the payload does not contain $Executable, which is what the loader catalogue names."
 }
 
+# The loader's robocopy engine excludes dot-prefixed folders (/XD .*) so its staging folder is not copied
+# into itself. A payload that ships one of those folders fails verification after staging, so refuse it
+# here, before anything is hashed or copied.
+$dotFolders = @(
+    Get-ChildItem -LiteralPath $resolvedPayloadRoot -Recurse -Directory -Force |
+        Where-Object { $_.Name.StartsWith('.') } |
+        ForEach-Object {
+            [System.IO.Path]::GetRelativePath($resolvedPayloadRoot, $_.FullName).Replace('\', '/')
+        } |
+        Sort-Object
+)
+
+if ($dotFolders.Count -gt 0) {
+    Stop-WithRefusal "the payload contains dot-prefixed folder(s) the loader's robocopy engine excludes (/XD .*): $($dotFolders -join ', '). Exclude them from publish content before publishing."
+}
+
 # ── 4. Hash every file, then write the manifest last ───────────────────────────────────────────────
 $entries = foreach ($file in $files | Sort-Object { $_.FullName }) {
     [pscustomobject]@{
@@ -270,6 +286,32 @@ if ($Destination) {
 
         if ([version]$existing.version -gt [version]$Version) {
             Stop-WithRefusal "the store already holds $($existing.version), which is newer than $Version. Publishing it would offer every workstation an older build."
+        }
+    }
+
+    # Refuse stale destination files before copying. The verification after the copy requires the
+    # destination to contain exactly the manifest's file set, and the script never deletes there.
+    if (Test-Path -LiteralPath $resolvedDestination) {
+        $expectedPaths = [System.Collections.Generic.HashSet[string]]::new(
+            [System.StringComparer]::OrdinalIgnoreCase
+        )
+        foreach ($entry in $entries) {
+            $null = $expectedPaths.Add($entry.path)
+        }
+
+        $staleFiles = @(
+            Get-ChildItem -LiteralPath $resolvedDestination -Recurse -File -Force |
+                Where-Object { $_.Name -ne 'build-manifest.json' } |
+                ForEach-Object {
+                    [System.IO.Path]::GetRelativePath($resolvedDestination, $_.FullName).Replace('\', '/')
+                } |
+                Where-Object { -not $expectedPaths.Contains($_) } |
+                Sort-Object
+        )
+
+        if ($staleFiles.Count -gt 0) {
+            $sample = ($staleFiles | Select-Object -First 10) -join ', '
+            Stop-WithRefusal "the destination holds $($staleFiles.Count) file(s) not in this payload: $sample. Remove stale files before publishing; the loader requires the folder to match the manifest exactly."
         }
     }
 
