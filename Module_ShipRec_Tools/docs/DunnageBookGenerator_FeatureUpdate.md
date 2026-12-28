@@ -24,7 +24,7 @@ The printed book is a native reference-book document built from the selected-onl
 
 - Layout uses the printer's actual printable area plus the reference-book safe insets (14.8 mm sides, 12 mm top, 9.5 mm bottom). Nothing is positioned in screen pixels or fixed Letter coordinates.
 - The planner measures every heading, value and identifier. Long words break at the available width without ellipsis; blank values print as `Not specified`.
-- Cards stay together when they fit a fresh page. Up to three part cards share a page. A card taller than the printable body continues across pages with the part ID marked `(continued)` and the field label repeated on every continuation segment.
+- Cards stay together when they fit a fresh page. At most three part cards share a page, and when a type has three or more cards the planner compacts the cards (including a three-column field grid on wide pages) so full pages hold three. A card taller than the printable body continues across pages with the part ID marked `(continued)` and the field label repeated on every continuation segment.
 - Narrow printable areas stack the photo above the detail rows inside the same card; wider areas use the side-by-side composition with a compact two-column field grid so three typical cards fit on a landscape Letter page.
 - The section number in the colored badge is centered horizontally and vertically.
 - Photos are contained at their aspect ratio in a fixed frame and honor EXIF orientation so sideways phone photos print upright. Missing, unreadable or corrupt photos use `Assets\DunnageBookNoImage.png`; if that asset is unusable, a bordered text placeholder is drawn.

@@ -234,6 +234,176 @@ public sealed class Helper_ReferenceBookPagePlannerTests
     }
 
     [Fact]
+    public void BuildPlan_ShouldFitThreeCardsOnOneLandscapePage_WhenPhotosUseTheFallbackCaption()
+    {
+        var book = Book(
+            (Model_PrintReferenceSection[])[
+                Section(
+                    "Bags",
+                    Enumerable
+                        .Range(1, 3)
+                        .Select(index =>
+                            Card(
+                                $"TEST-BAG-{index:000}",
+                                "D-04",
+                                "Bags",
+                                null,
+                                false,
+                                ("Length", "32"),
+                                ("Width", "32"),
+                                ("Height", "25"),
+                                ("Style", "Lay Flat")
+                            )
+                        )
+                        .ToArray()
+                ),
+            ],
+            cover: false,
+            contents: false,
+            fallback: Png(200, 200)
+        );
+        var area = new RectangleF(4f, 4f, 271.4f, 207.9f);
+        var pageSize = new SizeF(279.4f, 215.9f);
+
+        var plan = Plan(book, area, pageSize);
+
+        plan.Count.Should().Be(1);
+        var pageText = PageText(plan.Pages[0].Reference!);
+        pageText.Should().Contain("TEST-BAG-001").And.Contain("TEST-BAG-002").And.Contain("TEST-BAG-003");
+        pageText.Should().NotContain("(continued)");
+        AssertInsideSafeArea(plan, area, pageSize);
+    }
+
+    [Fact]
+    public void BuildPlan_ShouldFitThreeDenseCardsOnOneLandscapePage_WhenEachCardHasTenRows()
+    {
+        var book = Book(
+            Section(
+                "Dense",
+                Enumerable
+                    .Range(1, 3)
+                    .Select(index =>
+                        Card(
+                            $"TEST-DENSE-{index:000}",
+                            "D-04",
+                            "Boxes",
+                            Png(300, 220),
+                            true,
+                            ("Length", "32"),
+                            ("Width", "32"),
+                            ("Wall Thickness", "Double Walled"),
+                            ("Height", "25"),
+                            ("Material", "Corrugated"),
+                            ("Grade", "32 ECT"),
+                            ("Color", "Kraft"),
+                            ("Reusable", "Yes")
+                        )
+                    )
+                    .ToArray()
+            ),
+            cover: false,
+            contents: false
+        );
+        var area = new RectangleF(4f, 4f, 271.4f, 207.9f);
+        var pageSize = new SizeF(279.4f, 215.9f);
+
+        var plan = Plan(book, area, pageSize);
+
+        plan.Count.Should().Be(1);
+        var pageText = PageText(plan.Pages[0].Reference!);
+        pageText.Should().Contain("TEST-DENSE-001").And.Contain("TEST-DENSE-002").And.Contain("TEST-DENSE-003");
+        pageText.Should().NotContain("(continued)");
+        AssertInsideSafeArea(plan, area, pageSize);
+    }
+
+    [Fact]
+    public void BuildPlan_ShouldFitThreeDenseCardsOnOnePortraitPage_WhenEachCardHasTenRows()
+    {
+        var book = Book(
+            (Model_PrintReferenceSection[])[
+                Section(
+                    "Dense",
+                    Enumerable
+                        .Range(1, 3)
+                        .Select(index =>
+                            Card(
+                                $"TEST-DENSE-{index:000}",
+                                "D-04",
+                                "Boxes",
+                                Png(300, 220),
+                                true,
+                                ("Length", "32"),
+                                ("Width", "32"),
+                                ("Wall Thickness", "Double Walled"),
+                                ("Height", "25"),
+                                ("Material", "Corrugated"),
+                                ("Grade", "32 ECT"),
+                                ("Color", "Kraft"),
+                                ("Reusable", "Yes")
+                            )
+                        )
+                        .ToArray()
+                ),
+            ],
+            cover: false,
+            contents: false
+        );
+
+        var plan = Plan(book);
+
+        plan.Count.Should().Be(1);
+        var pageText = PageText(plan.Pages[0].Reference!);
+        pageText.Should().Contain("TEST-DENSE-001").And.Contain("TEST-DENSE-002").And.Contain("TEST-DENSE-003");
+        pageText.Should().NotContain("(continued)");
+        AssertInsideSafeArea(plan, s_letter, s_letterSize);
+    }
+
+    [Fact]
+    public void BuildPlan_ShouldFillEachFullPageWithThreeCards_WhenTypeHasSevenParts()
+    {
+        var book = Book(
+            (Model_PrintReferenceSection[])[
+                Section(
+                    "Corrugated Boxes",
+                    Enumerable
+                        .Range(1, 7)
+                        .Select(index =>
+                            Card(
+                                $"TEST-BOX-{index:000}",
+                                "D-04",
+                                "Boxes",
+                                null,
+                                false,
+                                ("Length", "32"),
+                                ("Width", "32"),
+                                ("Wall Thickness", "Double Walled"),
+                                ("Height", "25")
+                            )
+                        )
+                        .ToArray()
+                ),
+            ],
+            cover: false,
+            contents: false,
+            fallback: Png(200, 200)
+        );
+        var area = new RectangleF(4f, 4f, 271.4f, 207.9f);
+        var pageSize = new SizeF(279.4f, 215.9f);
+
+        var plan = Plan(book, area, pageSize);
+
+        plan.Count.Should().Be(3);
+        var firstPage = PageText(plan.Pages[0].Reference!);
+        var secondPage = PageText(plan.Pages[1].Reference!);
+        var thirdPage = PageText(plan.Pages[2].Reference!);
+        firstPage.Should().Contain("TEST-BOX-001").And.Contain("TEST-BOX-002").And.Contain("TEST-BOX-003");
+        secondPage.Should().Contain("TEST-BOX-004").And.Contain("TEST-BOX-005").And.Contain("TEST-BOX-006");
+        thirdPage.Should().Contain("TEST-BOX-007");
+        thirdPage.Should().NotContain("TEST-BOX-001");
+        AssertInsideSafeArea(plan, area, pageSize);
+    }
+
+    [Fact]
     public void BuildPlan_ShouldLimitEachPageToThreeCards_WhenAFourthCardWouldFit()
     {
         var book = Book(
