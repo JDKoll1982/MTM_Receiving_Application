@@ -299,6 +299,53 @@ public sealed class Helper_ReferenceBookPagePlannerTests
         AssertInsideSafeArea(plan, area, pageSize);
     }
 
+    [Theory]
+    [InlineData("Non-Inventoried Reference Book", 279.4f, 215.9f, 4f, 4f, 271.4f, 207.9f)]
+    [InlineData("Corrugated Boxes, Pallets, Totes and Foam Inserts Non-Inventoried Shop Floor Reference Book", 215.9f, 279.4f, 0f, 0f, 215.9f, 279.4f)]
+    public void BuildPlan_ShouldFitTheCoverOnOnePage_WhenTitleIsLongOrGeometryIsLandscape(
+        string title,
+        float pageWidth,
+        float pageHeight,
+        float areaLeft,
+        float areaTop,
+        float areaWidth,
+        float areaHeight
+    )
+    {
+        var book = Book(Section("Pallets", Card("TEST-PLT-001")), cover: true, contents: true) with
+        {
+            Title = title,
+        };
+        var area = new RectangleF(areaLeft, areaTop, areaWidth, areaHeight);
+        var pageSize = new SizeF(pageWidth, pageHeight);
+
+        var plan = Plan(book, area, pageSize);
+
+        plan.Pages[0].Reference!.Kind.Should().Be(Enum_PrintReferencePageKind.Cover);
+        var coverText = string.Join(
+            " ",
+            PageText(plan.Pages[0].Reference!)
+                .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)
+        );
+        coverText.Should().Contain(title);
+        AssertInsideSafeArea(plan, area, pageSize);
+    }
+
+    [Fact]
+    public void BuildPlan_ShouldFitTheCover_WhenOperatorNameIsLong()
+    {
+        var book = Book(Section("Pallets", Card("TEST-PLT-001")), cover: true, contents: true) with
+        {
+            GeneratedBy = "TEST-" + new string('W', 120),
+        };
+
+        var plan = Plan(book);
+
+        plan.Pages[0].Reference!.Kind.Should().Be(Enum_PrintReferencePageKind.Cover);
+        PageText(plan.Pages[0].Reference!).Replace("\n", string.Empty).Should().Contain(new string('W', 120));
+        AssertInsideSafeArea(plan, s_letter, s_letterSize);
+    }
+
     [Fact]
     public void BuildPlan_ShouldRejectUnusableGeometry_WhenAreaIsTooSmall()
     {

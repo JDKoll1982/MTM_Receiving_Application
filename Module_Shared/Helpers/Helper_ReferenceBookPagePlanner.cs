@@ -1214,20 +1214,30 @@ internal static class Helper_ReferenceBookPagePlanner
         {
             var typeCount = _book.Sections.Count;
             var partCount = _book.Sections.Sum(section => section.Cards.Count);
-            var titleSizes = new[] { 42f, 38f, 34f, 30f, 26f };
+            var titleSizes = new[] { 42f, 38f, 34f, 30f, 26f, 24f, 22f, 20f, 18f, 16f };
+            var verticalScales = new[] { 1f, 0.85f, 0.7f, 0.55f, 0.4f, 0.25f, 0.15f };
 
             foreach (var titleSize in titleSizes)
             {
-                var elements = TryBuildCover(titleSize, typeCount, partCount, out var bottom);
-
-                if (bottom <= _bodyBottom)
+                foreach (var verticalScale in verticalScales)
                 {
-                    var draft = new PageDraft(Enum_PrintReferencePageKind.Cover)
+                    var elements = TryBuildCover(
+                        titleSize,
+                        verticalScale,
+                        typeCount,
+                        partCount,
+                        out var bottom
+                    );
+
+                    if (bottom <= _bodyBottom)
                     {
-                        FooterContext = "Cover",
-                    };
-                    draft.Elements.AddRange(elements);
-                    return draft;
+                        var draft = new PageDraft(Enum_PrintReferencePageKind.Cover)
+                        {
+                            FooterContext = "Cover",
+                        };
+                        draft.Elements.AddRange(elements);
+                        return draft;
+                    }
                 }
             }
 
@@ -1238,6 +1248,7 @@ internal static class Helper_ReferenceBookPagePlanner
 
         private List<Model_PrintReferenceElement> TryBuildCover(
             float titleSizePt,
+            float verticalScale,
             int typeCount,
             int partCount,
             out float bottom
@@ -1252,7 +1263,12 @@ internal static class Helper_ReferenceBookPagePlanner
             var logoHeight =
                 logoWidth
                 * (Helper_ReferenceBookStyle.CoverLogoMaxHeightMm / Helper_ReferenceBookStyle.CoverLogoMaxWidthMm);
-            var logoRect = new RectangleF(_safeLeft, _safeTop + 7.05f, logoWidth, logoHeight);
+            var logoRect = new RectangleF(
+                _safeLeft,
+                _safeTop + (7.05f * verticalScale),
+                logoWidth,
+                logoHeight
+            );
 
             if (Helper_ReferenceBookPageRenderer.TryGetImageSize(_book.Logo, out _))
             {
@@ -1321,7 +1337,7 @@ internal static class Helper_ReferenceBookPagePlanner
                 )
             );
 
-            var firstRuleY = Math.Max(logoRect.Bottom + 8.8f, _safeTop + 54f);
+            var firstRuleY = logoRect.Bottom + (8.8f * verticalScale);
             elements.Add(
                 LineElement(
                     _safeLeft,
@@ -1333,7 +1349,7 @@ internal static class Helper_ReferenceBookPagePlanner
                 )
             );
 
-            var eyebrowTop = firstRuleY + 9.9f;
+            var eyebrowTop = firstRuleY + (9.9f * verticalScale);
             var eyebrowBlock = Measure(
                 "DUNNAGE BOOK",
                 12f,
@@ -1353,7 +1369,7 @@ internal static class Helper_ReferenceBookPagePlanner
                 )
             );
 
-            var titleTop = firstRuleY + 20.8f;
+            var titleTop = eyebrowTop + eyebrowBlock.Height + (5.6f * verticalScale);
             var titleLineHeight = LineHeight(titleSizePt, bold: true, titleSizePt * 0.386f);
             var titleBlock = Measure(
                 _book.Title,
@@ -1375,7 +1391,7 @@ internal static class Helper_ReferenceBookPagePlanner
             );
 
             var titleBottom = titleTop + titleBlock.Height;
-            var subtitleTop = titleBottom + 7.05f;
+            var subtitleTop = titleBottom + (7.05f * verticalScale);
             var subtitleBlock = Measure(
                 "Part identification and storage reference",
                 15f,
@@ -1395,10 +1411,7 @@ internal static class Helper_ReferenceBookPagePlanner
                 )
             );
 
-            var secondRuleY = Math.Max(
-                titleBottom + 19.05f,
-                subtitleTop + subtitleBlock.Height + 3.8f
-            );
+            var secondRuleY = subtitleTop + subtitleBlock.Height + (5.5f * verticalScale);
             elements.Add(
                 LineElement(
                     _safeLeft,
@@ -1410,7 +1423,7 @@ internal static class Helper_ReferenceBookPagePlanner
                 )
             );
 
-            var countsTop = Math.Max(titleBottom + 28.22f, secondRuleY + 6f);
+            var countsTop = secondRuleY + (9.2f * verticalScale);
             var valueLineHeight = LineHeight(34f, bold: true, 14f);
             var countLabelLineHeight = LineHeight(12f, bold: false, 5f);
             var valueBlock = Measure(
@@ -1427,7 +1440,10 @@ internal static class Helper_ReferenceBookPagePlanner
                 _contentWidth / 2f - 2f,
                 valueLineHeight
             );
-            var countLabelTop = countsTop + Math.Max(14.82f, Math.Max(valueBlock.Height, secondValueBlock.Height) + 0.5f);
+            var countLabelTop =
+                countsTop
+                + Math.Max(valueBlock.Height, secondValueBlock.Height)
+                + (1.2f * verticalScale);
             var firstLabel = Measure(
                 typeCount == 1 ? "Dunnage type" : "Dunnage types",
                 12f,
@@ -1490,7 +1506,9 @@ internal static class Helper_ReferenceBookPagePlanner
 
             var dividerX = _safeLeft + (_contentWidth / 2f) - 4.94f;
             var dividerBottom =
-                countLabelTop + Math.Max(firstLabel.Height, secondLabel.Height) + 0.6f;
+                countLabelTop
+                + Math.Max(firstLabel.Height, secondLabel.Height)
+                + (0.6f * verticalScale);
             elements.Add(
                 LineElement(
                     dividerX,
@@ -1503,8 +1521,8 @@ internal static class Helper_ReferenceBookPagePlanner
             );
 
             var metaTop = Math.Max(
-                countsTop + 37.04f,
-                dividerBottom + 8f
+                countsTop + (37.04f * verticalScale),
+                dividerBottom + (8f * verticalScale)
             );
             var metaLabelLineHeight = LineHeight(9f, bold: true, 4.2f);
             var metaValueLineHeight = LineHeight(14f, bold: true, 6.2f);
@@ -1540,17 +1558,19 @@ internal static class Helper_ReferenceBookPagePlanner
                 rightMetaWidth,
                 metaValueLineHeight
             );
+            var metaLabelTopOffset = 4.59f * verticalScale;
             var metaValueTop =
                 metaTop
                 + Math.Max(
-                    11.64f,
-                    Math.Max(generatedLabel.Height, generatedByLabel.Height) + 2.0f
+                    11.64f * verticalScale,
+                    Math.Max(generatedLabel.Height, generatedByLabel.Height)
+                        + (2.0f * verticalScale)
                 );
             var metaHeight = Math.Max(
-                27.52f,
+                27.52f * verticalScale,
                 (metaValueTop - metaTop)
                     + Math.Max(generatedValue.Height, generatedByValue.Height)
-                    + 4.5f
+                    + (4.5f * verticalScale)
             );
 
             elements.Add(
@@ -1564,7 +1584,7 @@ internal static class Helper_ReferenceBookPagePlanner
             elements.Add(
                 TextElement(
                     leftMetaX,
-                    metaTop + 4.59f,
+                    metaTop + metaLabelTopOffset,
                     leftMetaWidth,
                     generatedLabel,
                     Helper_ReferenceBookStyle.Accent,
@@ -1575,7 +1595,7 @@ internal static class Helper_ReferenceBookPagePlanner
             elements.Add(
                 TextElement(
                     rightMetaX,
-                    metaTop + 4.59f,
+                    metaTop + metaLabelTopOffset,
                     rightMetaWidth,
                     generatedByLabel,
                     Helper_ReferenceBookStyle.Accent,
