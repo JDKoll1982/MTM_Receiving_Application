@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Scanner — MTM Receiving Application</title>
+    <title>Transaction Assistant — MTM Receiving Application</title>
     <link rel="stylesheet" href="../shared/styles.css" />
 </head>
 <body>
@@ -20,7 +20,7 @@
             <li><a href="../reporting/index.html"><span class="nav-icon" aria-hidden="true">📊</span> Reporting</a></li>
             <li><a href="../volvo/index.html"><span class="nav-icon" aria-hidden="true">🚚</span> Volvo</a></li>
             <li><a href="../shiprec-tools/index.html"><span class="nav-icon" aria-hidden="true">🛠️</span> ShipRec Tools</a></li>
-            <li><a href="../scanner/index.html" class="is-current"><span class="nav-icon" aria-hidden="true">🖥️</span> Scanner</a></li>
+            <li><a href="../scanner/index.html" class="is-current"><span class="nav-icon" aria-hidden="true">🖥️</span> Transaction Assistant</a></li>
             <li><a href="../../database/index.html"><span class="nav-icon" aria-hidden="true">🗄️</span> Database</a></li>
             <li><a href="../../help/index.html"><span class="nav-icon" aria-hidden="true">🎓</span> Help</a></li>
         </ul>
@@ -33,7 +33,7 @@
         <p class="sidebar-label">On this page</p>
         <ul class="sidebar-nav">
             <li><a href="#overview">Overview</a></li>
-            <li><a href="#what-it-does">What Scanner Does</a></li>
+            <li><a href="#what-it-does">What Transaction Assistant Does</a></li>
             <li><a href="#access">Access Control</a></li>
             <li><a href="#tabs">The Three Tabs</a></li>
             <li><a href="#workflow">Transfer Workflow</a></li>
@@ -43,7 +43,7 @@
         <p class="sidebar-section-label">Related</p>
         <ul class="sidebar-nav">
             <li><a href="../../help/scanner/index.html">End-user guide</a></li>
-            <li><a href="../../database/index.html#receiving">Scanner tables</a></li>
+            <li><a href="../../database/index.html#receiving">Transaction Assistant tables</a></li>
         </ul>
     </nav>
 
@@ -51,10 +51,10 @@
 
         <div class="module-hero">
             <div class="module-badge">🖥️ Module</div>
-            <h1>Scanner</h1>
+            <h1>Transaction Assistant</h1>
             <p class="lead">
                 A batch transfer tool. Build a short list of location-to-location moves, then let
-                Scanner drive Infor Visual's Inventory Transfers screen and send each line for you.
+                Transaction Assistant drive Infor Visual's Inventory Transfers screen and send each line for you.
             </p>
         </div>
 
@@ -63,7 +63,7 @@
             <h2>Overview</h2>
             <p>
                 Moving material between locations one screen at a time is slow and error-prone.
-                Scanner turns that into a two-part job: compose the whole list up front in a
+                Transaction Assistant turns that into a two-part job: compose the whole list up front in a
                 spreadsheet-style grid, then run it while Infor Visual works through the lines.
             </p>
             <p>
@@ -74,8 +74,8 @@
 
             <figure class="doc-figure">
                 <img src="../../Tutorial_Images/Module_Scanner/View_Scanner_Workbench/View_Scanner_Workbench-WithRows.png"
-                     alt="Scanner Workbench showing the tab switcher, location range inputs, and a table of transfer lines" />
-                <figcaption class="doc-figure-caption">The Scanner Workbench — entry bar at the top, the current list in the middle, send actions at the bottom</figcaption>
+                     alt="Transaction Assistant Workbench showing the tab switcher, location range inputs, and a table of transfer lines" />
+                <figcaption class="doc-figure-caption">The Transaction Assistant Workbench — entry bar at the top, the current list in the middle, send actions at the bottom</figcaption>
             </figure>
 
             <div class="card-grid">
@@ -83,7 +83,7 @@
                     <div class="info-card-icon">🧾</div>
                     <h3>Compose first, send later</h3>
                     <p>Add every line before touching Infor Visual. Validate the list, fix the
-                    problems Scanner identifies, then send.</p>
+                    problems Transaction Assistant identifies, then send.</p>
                 </div>
                 <div class="info-card card-green">
                     <div class="info-card-icon">🔄</div>
@@ -96,9 +96,9 @@
 
         <!-- What Scanner Does -->
         <section id="what-it-does" class="content-section">
-            <h2>What Scanner Does</h2>
+            <h2>What Transaction Assistant Does</h2>
             <p>
-                Scanner is a <strong>transfer</strong> tool. Its only job is to tell Infor Visual
+                Transaction Assistant is a <strong>transfer</strong> tool. Its only job is to tell Infor Visual
                 that a quantity of a part moved from one warehouse location to another.
             </p>
 
@@ -113,9 +113,9 @@
             <div class="callout callout-info">
                 <span class="callout-icon" aria-hidden="true">ℹ️</span>
                 <div class="callout-body">
-                    <strong>Scanner does not receive material and does not change purchase
+                    <strong>Transaction Assistant does not receive material and does not change purchase
                     orders.</strong> Receiving quantities live in the
-                    <a href="../receiving/index.html">Receiving</a> module. Scanner only moves
+                    <a href="../receiving/index.html">Receiving</a> module. Transaction Assistant only moves
                     stock that is already on hand.
                 </div>
             </div>
@@ -125,14 +125,14 @@
         <section id="access" class="content-section">
             <h2>Access Control</h2>
             <p>
-                Scanner is restricted to an approved list of employee numbers. The approval list
-                is plant-wide and maintained from <strong>Core Settings ▸ Scanner Access</strong>.
+                Transaction Assistant is restricted to an approved list of employee numbers. The approval list
+                is plant-wide and maintained from <strong>Core Settings ▸ Transaction Assistant Access</strong>.
             </p>
             <ul>
-                <li>If your employee number is not on the list, the Scanner button is hidden from the module navigation.</li>
+                <li>If your employee number is not on the list, the Transaction Assistant button is hidden from the module navigation.</li>
                 <li>The keyboard shortcut will not open it either.</li>
                 <li>There is nothing to install per workstation — the change applies everywhere at once.</li>
-                <li>Access is re-checked each time Scanner is opened, so a change takes effect immediately.</li>
+                <li>Access is re-checked each time Transaction Assistant is opened, so a change takes effect immediately.</li>
             </ul>
         </section>
 
@@ -140,7 +140,7 @@
         <section id="tabs" class="content-section">
             <h2>The Three Tabs</h2>
             <p>
-                Scanner hosts three views behind a tab switcher at the top of the page. Switching
+                Transaction Assistant hosts three views behind a tab switcher at the top of the page. Switching
                 tabs never discards the list you are working on.
             </p>
 
@@ -171,14 +171,14 @@
             <h2>Transfer Workflow</h2>
             <p>
                 Every transfer follows the same five steps. The first three happen entirely inside
-                Scanner; the last two are driven by Scanner while Infor Visual is open.
+                Transaction Assistant; the last two are driven by Transaction Assistant while Infor Visual is open.
             </p>
 
             <ol>
                 <li><strong>Find the material</strong> — search by part number, or switch to location search and start from a shelf.</li>
                 <li><strong>Add lines to the list</strong> — each added line carries its own from/to locations and quantity.</li>
-                <li><strong>Validate and fix</strong> — Scanner highlights lines that cannot be sent and explains why, so they can be corrected before the send starts.</li>
-                <li><strong>Send</strong> — Scanner activates Infor Visual, enters each line, and moves to the next one.</li>
+                <li><strong>Validate and fix</strong> — Transaction Assistant highlights lines that cannot be sent and explains why, so they can be corrected before the send starts.</li>
+                <li><strong>Send</strong> — Transaction Assistant activates Infor Visual, enters each line, and moves to the next one.</li>
                 <li><strong>Review the results</strong> — each line finishes as Sent or Failed, with a message recorded on the line and in History.</li>
             </ol>
 
@@ -186,7 +186,7 @@
                 <span class="callout-icon" aria-hidden="true">⚠️</span>
                 <div class="callout-body">
                     <strong>Do not use the mouse or keyboard while a send is running.</strong>
-                    Scanner is driving Infor Visual through window activation and keystrokes, so
+                    Transaction Assistant is driving Infor Visual through window activation and keystrokes, so
                     interference can misplace a value or stop the run.
                 </div>
             </div>
@@ -200,7 +200,7 @@
                 <div class="info-card card-green">
                     <div class="info-card-icon" aria-hidden="true">⚙️</div>
                     <h3><a href="../../help/scanner/settings.html">Profiles and settings guide</a></h3>
-                    <p>How to configure Scanner for a workstation or an Infor Visual version.</p>
+                    <p>How to configure Transaction Assistant for a workstation or an Infor Visual version.</p>
                 </div>
                 <div class="info-card card-blue">
                     <div class="info-card-icon" aria-hidden="true">🎬</div>
@@ -214,7 +214,7 @@
         <section id="data" class="content-section">
             <h2>Data &amp; Integrations</h2>
             <p>
-                Scanner reads part and location data from Infor Visual (SQL Server, read-only) and
+                Transaction Assistant reads part and location data from Infor Visual (SQL Server, read-only) and
                 stores its own lists in MySQL. Three MySQL tables back the module:
             </p>
             <div class="table-wrapper">
@@ -232,20 +232,20 @@
 
             <h3>Sending to Infor Visual</h3>
             <p>
-                Scanner does not call an Infor Visual API. It drives the desktop client directly:
+                Transaction Assistant does not call an Infor Visual API. It drives the desktop client directly:
                 it locates the Inventory Transfers window using the titles configured in the
                 active profile, then enters each line and confirms it.
             </p>
             <ul>
                 <li>Infor Visual must be <strong>open</strong> and on the transfers screen before a send starts.</li>
                 <li>Window titles differ by Infor Visual version and language, which is why they are configurable rather than hard-coded.</li>
-                <li>Timing values in the profile control how long Scanner waits between fields and popups — raise them on a slow workstation.</li>
+                <li>Timing values in the profile control how long Transaction Assistant waits between fields and popups — raise them on a slow workstation.</li>
             </ul>
 
             <div class="callout callout-info">
                 <span class="callout-icon" aria-hidden="true">ℹ️</span>
                 <div class="callout-body">
-                    Scanner never writes to Infor Visual's database. Every change it makes is a
+                    Transaction Assistant never writes to Infor Visual's database. Every change it makes is a
                     normal transaction entered through the client, so the ERP audit trail is
                     identical to manual entry.
                 </div>
@@ -256,10 +256,10 @@
         <section id="faq" class="content-section">
             <h2>Common Questions</h2>
 
-            <h3>Scanner is missing from my navigation bar</h3>
+            <h3>Transaction Assistant is missing from my navigation bar</h3>
             <p>
                 Your employee number is not on the approved list. Ask a supervisor or administrator
-                to add you in <strong>Core Settings ▸ Scanner Access</strong>.
+                to add you in <strong>Core Settings ▸ Transaction Assistant Access</strong>.
             </p>
 
             <h3>The send stops partway through my list</h3>
@@ -289,7 +289,7 @@
 <footer class="page-footer" role="contentinfo">
     <span>MTM Receiving Application</span>
     <span aria-hidden="true">·</span>
-    <span>Scanner</span>
+    <span>Transaction Assistant</span>
 </footer>
 
 <button id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>

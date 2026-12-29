@@ -24,7 +24,7 @@
             <li><a href="../../features/reporting/index.html"><span class="nav-icon" aria-hidden="true">📊</span> Reporting</a></li>
             <li><a href="../../features/volvo/index.html"><span class="nav-icon" aria-hidden="true">🚚</span> Volvo</a></li>
             <li><a href="../../features/shiprec-tools/index.html"><span class="nav-icon" aria-hidden="true">🛠️</span> ShipRec Tools</a></li>
-            <li><a href="../../features/scanner/index.html"><span class="nav-icon" aria-hidden="true">🖥️</span> Scanner</a></li>
+            <li><a href="../../features/scanner/index.html"><span class="nav-icon" aria-hidden="true">🖥️</span> Transaction Assistant</a></li>
             <li><a href="../../database/index.html"><span class="nav-icon" aria-hidden="true">🗄️</span> Database</a></li>
             <li><a href="../index.html" class="is-current"><span class="nav-icon" aria-hidden="true">🎓</span> Help</a></li>
         </ul>
@@ -44,11 +44,11 @@
             <li><a href="#profiles">Working with Profiles</a></li>
             <li><a href="#fields">Profile Fields</a></li>
             <li><a href="#actions">Save, Delete, Set Default</a></li>
-            <li><a href="#access">Scanner Access</a></li>
+            <li><a href="#access">Transaction Assistant Access</a></li>
             <li><a href="#faq">Common Questions</a></li>
         </ul>
 
-        <p class="sidebar-section-label">Scanner Guides</p>
+        <p class="sidebar-section-label">Transaction Assistant Guides</p>
         <ul class="sidebar-nav">
             <li><a href="index.html">Overview</a></li>
             <li><a href="workbench.html">The Workbench</a></li>
@@ -71,7 +71,7 @@
             <span class="breadcrumb-sep" aria-hidden="true">›</span>
             <a href="../index.html">Help Center</a>
             <span class="breadcrumb-sep" aria-hidden="true">›</span>
-            <a href="index.html">Scanner</a>
+            <a href="index.html">Transaction Assistant</a>
             <span class="breadcrumb-sep" aria-hidden="true">›</span>
             <span class="breadcrumb-current">Profiles &amp; Settings</span>
         </nav>
@@ -87,9 +87,9 @@
 
         <div class="tut-hero">
             <div class="module-badge">🎓 End-User Help</div>
-            <h1>Scanner Profiles &amp; Settings</h1>
+            <h1>Transaction Assistant Profiles &amp; Settings</h1>
             <p class="lead">
-                A profile tells Scanner how to drive Infor Visual — which program to use, which
+                A profile tells Transaction Assistant how to drive Infor Visual — which program to use, which
                 window to type into, and which shortcut triggers a send. Most operators never
                 need to change anything here.
             </p>
@@ -99,7 +99,7 @@
             <span class="callout-icon" aria-hidden="true">⚠️</span>
             <div class="callout-body">
                 <strong>This page is for setup and troubleshooting.</strong>
-                Changing a profile can stop Scanner from sending. If you are unsure, ask a
+                Changing a profile can stop Transaction Assistant from sending. If you are unsure, ask a
                 developer before saving.
             </div>
         </div>
@@ -108,7 +108,7 @@
         <section id="overview" class="content-section">
             <h2>What a Profile Is</h2>
             <p>
-                Scanner does not talk to Infor Visual behind the scenes — it drives the same
+                Transaction Assistant does not talk to Infor Visual behind the scenes — it drives the same
                 windows you would use by hand. A profile is the set of instructions it follows:
             </p>
 
@@ -135,17 +135,17 @@
 
             <a href="../../Tutorial_Images/Module_Scanner/View_Scanner_Settings/View_Scanner_Settings-Main.png"
                class="screenshot-wrap"
-               data-caption="Scanner Settings — profile list on the left, profile editor on the right"
-               aria-label="Click to enlarge: Scanner Settings">
+               data-caption="Transaction Assistant Settings — profile list on the left, profile editor on the right"
+               aria-label="Click to enlarge: Transaction Assistant Settings">
                 <img src="../../Tutorial_Images/Module_Scanner/View_Scanner_Settings/View_Scanner_Settings-Main.png"
-                     alt="Scanner Settings tab showing a Profiles list with a Reload button and a Profile Editor with several fields" />
+                     alt="Transaction Assistant Settings tab showing a Profiles list with a Reload button and a Profile Editor with several fields" />
             </a>
             <span class="screenshot-caption">Profile list (left) · profile editor (right)</span>
             <a href="../../Tutorial_Images/Module_Scanner/View_Scanner_Settings/View_Scanner_Settings-Editor.png"
                class="screenshot-wrap"
                data-caption="Profile Editor — the heading (1), the fields (2), and Save, Delete and Set Default (3)"
                aria-label="Click to enlarge: Profile Editor — the heading (1), the fields (2), and Save, Delete and Set Default (3)">
-                <img src="../../Tutorial_Images/Module_Scanner/View_Scanner_Settings/View_Scanner_Settings-Editor.png" alt="Close-up of the Scanner Profile Editor: Profile Name, Target Executable, App Window Title, Child Window Title, Window Class, warehouse defaults, the send shortcut, and the Save, Delete and Set Default buttons" />
+                <img src="../../Tutorial_Images/Module_Scanner/View_Scanner_Settings/View_Scanner_Settings-Editor.png" alt="Close-up of the Transaction Assistant Profile Editor: Profile Name, Target Executable, App Window Title, Child Window Title, Window Class, warehouse defaults, the send shortcut, and the Save, Delete and Set Default buttons" />
             </a>
             <span class="screenshot-caption">Profile Editor — the heading (1), the fields (2), and Save, Delete and Set Default (3)</span>
 
@@ -185,7 +185,7 @@
                     <h4>Press Save</h4>
                     <p>
                         Nothing is written until you save. The message strip confirms
-                        <em>“Scanner profile saved.”</em>
+                        <em>“Transaction Assistant profile saved.”</em>
                     </p>
                 </div>
             </div>
@@ -219,15 +219,15 @@
                         </tr>
                         <tr>
                             <td><strong>Target Executable</strong></td>
-                            <td>The Infor Visual program Scanner starts or looks for. Required.</td>
+                            <td>The Infor Visual program Transaction Assistant starts or looks for. Required.</td>
                         </tr>
                         <tr>
                             <td><strong>App Window Title</strong></td>
-                            <td>The main window title Scanner waits for before it starts typing.</td>
+                            <td>The main window title Transaction Assistant waits for before it starts typing.</td>
                         </tr>
                         <tr>
                             <td><strong>Child Window Title</strong></td>
-                            <td>The inner window Scanner expects to work in. Required.</td>
+                            <td>The inner window Transaction Assistant expects to work in. Required.</td>
                         </tr>
                         <tr>
                             <td><strong>Window Class</strong></td>
@@ -253,7 +253,7 @@
                 <span class="callout-icon" aria-hidden="true">⚠️</span>
                 <div class="callout-body">
                     <strong>Profile Name, Target Executable, and Child Window Title are required.</strong>
-                    Scanner refuses to save the profile without them and tells you which one is
+                    Transaction Assistant refuses to save the profile without them and tells you which one is
                     missing.
                 </div>
             </div>
@@ -282,7 +282,7 @@
                         </tr>
                         <tr>
                             <td><strong>Set Default</strong></td>
-                            <td>Makes the selected profile the one Scanner uses automatically. Select a profile first.</td>
+                            <td>Makes the selected profile the one Transaction Assistant uses automatically. Select a profile first.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -290,37 +290,37 @@
 
             <p>
                 Each action confirms itself in the message strip — for example
-                <em>“Default scanner profile updated.”</em> If you press Delete or Set Default
-                without a profile selected, Scanner tells you to pick one first.
+                <em>“Default Transaction Assistant profile updated.”</em> If you press Delete or Set Default
+                without a profile selected, Transaction Assistant tells you to pick one first.
             </p>
         </section>
 
         <!-- -------- Access -------- -->
         <section id="access" class="content-section">
-            <h2>Scanner Access</h2>
+            <h2>Transaction Assistant Access</h2>
             <p>
-                Who may use Scanner is controlled separately, from the main application settings
+                Who may use Transaction Assistant is controlled separately, from the main application settings
                 rather than from this page.
             </p>
 
             <ol>
                 <li>Open <strong>Settings</strong> from the left-hand navigation bar.</li>
-                <li>Choose the <strong>Scanner Access</strong> card.</li>
+                <li>Choose the <strong>Transaction Assistant Access</strong> card.</li>
                 <li>Add or remove employee numbers, then save.</li>
             </ol>
 
             <ul>
                 <li>The list applies to <strong>every workstation</strong> at once.</li>
-                <li>Only administrators and developers can see the Scanner Access card.</li>
-                <li>Each affected operator sees the change the next time they open Scanner.</li>
-                <li>While the list is empty, Scanner falls back to its built-in developer rule.</li>
+                <li>Only administrators and developers can see the Transaction Assistant Access card.</li>
+                <li>Each affected operator sees the change the next time they open Transaction Assistant.</li>
+                <li>While the list is empty, Transaction Assistant falls back to its built-in developer rule.</li>
             </ul>
 
             <div class="callout callout-warning">
                 <span class="callout-icon" aria-hidden="true">⚠️</span>
                 <div class="callout-body">
                     <strong>Removing the last entry can lock people out.</strong>
-                    Make sure at least one person who needs Scanner stays on the list before you
+                    Make sure at least one person who needs Transaction Assistant stays on the list before you
                     save.
                 </div>
             </div>
@@ -355,7 +355,7 @@
                 </details>
 
                 <details class="faq-item">
-                    <summary>Scanner opens Infor Visual but nothing is typed.</summary>
+                    <summary>Transaction Assistant opens Infor Visual but nothing is typed.</summary>
                     <div class="faq-body">
                         The window title in the profile probably does not match the Infor Visual
                         window on your machine. Compare the profile’s
@@ -368,7 +368,7 @@
                     <summary>Can I have more than one profile?</summary>
                     <div class="faq-body">
                         Yes. Multiple profiles can exist, for example one per site or per Infor
-                        Visual version. <strong>Set Default</strong> chooses which one Scanner
+                        Visual version. <strong>Set Default</strong> chooses which one Transaction Assistant
                         uses.
                     </div>
                 </details>
@@ -389,7 +389,7 @@
                 <a href="index.html#access" class="related-link">
                     <span class="related-link-icon" aria-hidden="true">🔐</span>
                     <span class="related-link-text">
-                        <strong>Scanner Overview → Who Can Use Scanner</strong>
+                        <strong>Transaction Assistant Overview → Who Can Use Transaction Assistant</strong>
                         <span>How the access allow-list works.</span>
                     </span>
                 </a>
@@ -405,7 +405,7 @@
 <footer class="page-footer" role="contentinfo">
     <span>MTM Receiving Application</span>
     <span aria-hidden="true">·</span>
-    <a href="index.html">Scanner Help</a>
+    <a href="index.html">Transaction Assistant Help</a>
     <span aria-hidden="true">·</span>
     <span>Profiles &amp; Settings</span>
 </footer>
