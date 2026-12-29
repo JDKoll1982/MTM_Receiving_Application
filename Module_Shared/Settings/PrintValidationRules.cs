@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_LabelPrinting.Services;
 using MTM_Receiving_Application.Module_Shared.Enums;
@@ -26,8 +27,9 @@ public static class PrintValidationRules
     /// <summary>
     /// One value every tag must carry: the name the refusal uses for it, and every element name the
     /// label templates print it in. Each template keeps the label file's own control name, so the same
-    /// value sits in differently named controls: the 11 x 8.5 receiving, master and Volvo tags print the
-    /// part number in an element named "Part ID", the dunnage tag prints it in "HeaderText", the miniature
+    /// value sits in differently named controls: the 11 x 8.5 receiving and Volvo tags print the
+    /// part number in an element named "Part ID", the multi-line master label prints one part id per
+    /// table row ("Row1PartId" … "Row10PartId"), the dunnage tag prints it in "HeaderText", the miniature
     /// receiving tag keeps the label file's "Text9", and the miniature dunnage tag also uses "HeaderText".
     /// </summary>
     /// <param name="DisplayName">What the operator sees in the refusal.</param>
@@ -42,9 +44,18 @@ public static class PrintValidationRules
         StringComparer.Ordinal
     )
     {
-        [PrintTypeCatalog.NormalLabelsKey] = [new RequiredLabelValue("Part ID", "Part ID", "HeaderText")],
+        [PrintTypeCatalog.NormalLabelsKey] =
+        [
+            new RequiredLabelValue(
+                "Part ID",
+                ["Part ID", "HeaderText", .. MasterLabelPartIdElementNames()]
+            ),
+        ],
         [PrintTypeCatalog.MiniLabelsKey] = [new RequiredLabelValue("Part ID", "Text9", "HeaderText")],
     };
+
+    private static IEnumerable<string> MasterLabelPartIdElementNames() =>
+        Enumerable.Range(1, Label_MasterTemplate.MaxRowsPerSheet).Select(row => $"Row{row}PartId");
 
     /// <summary>
     /// Applies the rules for one print type to one document.

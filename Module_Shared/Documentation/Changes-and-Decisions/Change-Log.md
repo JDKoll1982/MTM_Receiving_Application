@@ -57,6 +57,12 @@
 
 # Change Log
 
+## 2026-12-29 - The multi-line master label passes the pre-print rule
+
+- **Master labels are no longer refused as blank.** The Normal Labels rule looked for a text element named `Part ID`, which the rebuilt multi-line master layout no longer has — it prints one `Row{n}PartId` element per table row — so every master label was refused with "Tag 1 has no value for 'Part ID'". The rule now also accepts the master label's table-row part ids, so a populated master label prints and a master label with no part number in any row is still refused.
+- Files: `Settings/PrintValidationRules.cs`.
+- Tests: `Service_SharedPrintJobValidatorTests` covers a populated master label passing and a master label without a part number still being refused.
+
 ## 2026-12-29 - Master label accepts mixed POs and part numbers
 
 - **One master label may cover several PO numbers and part numbers.** `Add Master Label` no longer rejects a selection whose rows differ in PO number, part number, location, work date or operator; the pending card shows the distinct parts and PO numbers, `WorkDate` is today, and `Helper_MasterLabelLines.Group` turns the rows into one printed line per distinct part and PO pair.

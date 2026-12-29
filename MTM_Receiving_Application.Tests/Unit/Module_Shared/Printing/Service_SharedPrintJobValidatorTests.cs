@@ -4,9 +4,11 @@ using System.IO;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.LotCodeCard;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Receiving;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.ReceivingMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
@@ -99,6 +101,77 @@ public sealed class Service_SharedPrintJobValidatorTests
 
         refusal.Should().NotBeNull();
         refusal!.Message.Should().Contain("Tag 1").And.Contain("Part ID");
+    }
+
+    [Fact]
+    public void FindRefusal_ShouldAllowTheMasterLabel_WhenItsTableRowsCarryPartNumbers()
+    {
+        // Regression: the multi-line master layout replaced the single "Part ID" element with one
+        // Row{n}PartId per table row, so the Normal Labels rule refused every master label as blank.
+        var page = Label_MasterTemplate.Create(
+            new Model_MasterLabelContent
+            {
+                Lines =
+                (Model_MasterLabelLine[])[
+                    new()
+                    {
+                        PartId = "TEST-PART-1",
+                        PoNumber = "TEST-PO-1",
+                        PieceQuantity = 5m,
+                    },
+                    new()
+                    {
+                        PartId = "TEST-PART-2",
+                        PoNumber = "TEST-PO-2",
+                        PieceQuantity = 3m,
+                    },
+                ],
+                OperatorEmployeeNumber = 6229,
+                WorkDate = new DateOnly(2026, 12, 29),
+            },
+            s_missingLogo
+        );
+
+        var refusal = CreateValidator().FindRefusal(
+            "job-master-1",
+            LabelDocument(PrintTypeCatalog.NormalLabelsKey, page),
+            Setup(),
+            6229
+        );
+
+        refusal.Should().BeNull();
+    }
+
+    [Fact]
+    public void FindRefusal_ShouldRefuseTheMasterLabel_WhenNoTableRowCarriesAPartNumber()
+    {
+        var page = Label_MasterTemplate.Create(
+            new Model_MasterLabelContent
+            {
+                Lines =
+                (Model_MasterLabelLine[])[
+                    new()
+                    {
+                        PartId = string.Empty,
+                        PoNumber = "TEST-PO-1",
+                        PieceQuantity = 5m,
+                    },
+                ],
+                OperatorEmployeeNumber = 6229,
+                WorkDate = new DateOnly(2026, 12, 29),
+            },
+            s_missingLogo
+        );
+
+        var refusal = CreateValidator().FindRefusal(
+            "job-master-2",
+            LabelDocument(PrintTypeCatalog.NormalLabelsKey, page),
+            Setup(),
+            6229
+        );
+
+        refusal.Should().NotBeNull();
+        refusal!.Message.Should().Contain("Tag 1").And.Contain("'Part ID'");
     }
 
     [Fact]
