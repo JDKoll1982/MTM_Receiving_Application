@@ -37,6 +37,9 @@ public static class Helper_Tool_LotMarkingReportHtml
         [Model_Tool_LotMarkingColumnCatalog.LastLine] = 26f,
     };
 
+    // Leaves room for the masthead, title, meta strip and footer so the last row never clips.
+    private const int RowsPerPage = 22;
+
     /// <summary>Builds the report document for one print of the markings list.</summary>
     /// <param name="rows">The lots the list is showing.</param>
     /// <param name="visibleColumnKeys">The columns the grid is showing, by key.</param>
@@ -57,6 +60,12 @@ public static class Helper_Tool_LotMarkingReportHtml
             .All.Where(column => visible.Contains(column.Key))
             .ToList();
         var totalWidth = columns.Sum(column => ColumnWidth(column.Key));
+        var metaLines = headerLines
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+            .Select(line => line.Trim())
+            .ToList();
+        var printedAt = DateTime.Now;
+        var pageCount = Math.Max(1, (int)Math.Ceiling(rows.Count / (double)RowsPerPage));
         var html = new StringBuilder();
 
         html.Append(
@@ -65,25 +74,31 @@ public static class Helper_Tool_LotMarkingReportHtml
             .Append(DocumentTitle)
             .Append("</title><style>")
             .Append(ReportCss)
-            .Append("</style></head><body><div class=\"sheet\">");
+            .Append("</style></head><body>");
 
-        AppendMasthead(html);
-        html.Append("<main class=\"report\"><div class=\"title-row\"><h1>")
-            .Append(DocumentTitle)
-            .Append("</h1><span class=\"count\">")
-            .Append(rows.Count.ToString(CultureInfo.InvariantCulture))
-            .Append(rows.Count == 1 ? " lot" : " lots")
-            .Append("</span></div>");
+        for (var pageIndex = 0; pageIndex < pageCount; pageIndex++)
+        {
+            var pageRows = rows
+                .Skip(pageIndex * RowsPerPage)
+                .Take(RowsPerPage)
+                .ToList();
 
-        AppendMetaStrip(html, headerLines);
-        AppendTable(html, columns, rows, totalWidth);
+            html.Append("<section class=\"page\">");
+            AppendMasthead(html);
+            html.Append("<main class=\"report\"><div class=\"title-row\"><h1>")
+                .Append(DocumentTitle)
+                .Append("</h1><span class=\"count\">")
+                .Append(rows.Count.ToString(CultureInfo.InvariantCulture))
+                .Append(rows.Count == 1 ? " lot" : " lots")
+                .Append("</span></div>");
 
-        html.Append("<footer class=\"report-footer\"><span class=\"footer-brand\">")
-            .Append(BuildLogoHtml("footer-logo"))
-            .Append("</span><span>")
-            .Append(Escape($"Printed {DateTime.Now:yyyy-MM-dd HH:mm}"))
-            .Append("</span></footer></main></div></body></html>");
+            AppendMetaStrip(html, metaLines);
+            AppendTable(html, columns, pageRows, totalWidth);
+            AppendFooter(html, printedAt);
+            html.Append("</main></section>");
+        }
 
+        html.Append("</body></html>");
         return html.ToString();
     }
 
@@ -104,12 +119,8 @@ public static class Helper_Tool_LotMarkingReportHtml
             : $"<img class=\"{cssClass}\" src=\"{dataUri}\" alt=\"MTM\">";
     }
 
-    private static void AppendMetaStrip(StringBuilder html, IEnumerable<string> headerLines)
+    private static void AppendMetaStrip(StringBuilder html, IReadOnlyList<string> lines)
     {
-        var lines = headerLines
-            .Where(line => !string.IsNullOrWhiteSpace(line))
-            .Select(line => line.Trim())
-            .ToList();
         if (lines.Count == 0)
         {
             return;
@@ -121,6 +132,15 @@ public static class Helper_Tool_LotMarkingReportHtml
             html.Append("<span>").Append(Escape(line)).Append("</span>");
         }
         html.Append("</div>");
+    }
+
+    private static void AppendFooter(StringBuilder html, DateTime printedAt)
+    {
+        html.Append("<footer class=\"report-footer\"><span class=\"footer-brand\">")
+            .Append(BuildLogoHtml("footer-logo"))
+            .Append("</span><span>")
+            .Append(Escape($"Printed {printedAt:yyyy-MM-dd HH:mm}"))
+            .Append("</span></footer>");
     }
 
     private static void AppendTable(
@@ -162,9 +182,17 @@ public static class Helper_Tool_LotMarkingReportHtml
                 foreach (var column in columns)
                 {
                     var cssClass = CellClass(column.Key);
-                    html.Append(cssClass.Length == 0 ? "<td>" : $"<td class=\"{cssClass}\">")
-                        .Append(Escape(Value(row, column.Key)))
-                        .Append("</td>");
+                    var value = Escape(Value(row, column.Key));
+                    html.Append(cssClass.Length == 0 ? "<td>" : $"<td class=\"{cssClass}\">");
+                    if (column.Key == Model_Tool_LotMarkingColumnCatalog.Shape)
+                    {
+                        html.Append("<span class=\"shape-glyph\">").Append(value).Append("</span>");
+                    }
+                    else
+                    {
+                        html.Append(value);
+                    }
+                    html.Append("</td>");
                 }
                 html.Append("</tr>");
             }
@@ -200,13 +228,16 @@ public static class Helper_Tool_LotMarkingReportHtml
     private static string Escape(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
 
     private const string ReportCss =
-        "@page{size:letter;margin:0.45in 0.45in 0.55in}"
+        "@page{size:letter;margin:0}"
         + "*{box-sizing:border-box}"
         + "html,body{margin:0;padding:0;background:#eef2f4}"
         + "body{font-family:'Segoe UI',Arial,sans-serif;color:#162832;font-size:10pt;line-height:1.35;"
         + "-webkit-print-color-adjust:exact;print-color-adjust:exact}"
-        + ".sheet{max-width:8.5in;margin:0 auto;background:#fff;padding:0.42in 0.45in 0.38in}"
-        + ".masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;"
+        + ".page{width:8.5in;height:11in;margin:0 auto 18px;padding:0.42in 0.45in 0.38in;"
+        + "display:flex;flex-direction:column;overflow:hidden;background:#fff;"
+        + "page-break-after:always;break-after:page}"
+        + ".page:last-child{page-break-after:auto;break-after:auto}"
+        + ".masthead{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;"
         + "padding-bottom:12px;border-bottom:3px solid #28586a}"
         + ".brand{display:flex;align-items:center;gap:12px}"
         + ".logo{height:46px;width:auto;display:block;flex:0 0 auto}"
@@ -214,16 +245,17 @@ public static class Helper_Tool_LotMarkingReportHtml
         + ".logo-fallback{font-size:15pt;font-weight:800;letter-spacing:-.5px;color:#172b37}"
         + ".company{font-size:9pt;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#172b37}"
         + ".eyebrow{font-size:8pt;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4d626e}"
-        + ".report{padding-top:16px}"
-        + ".title-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}"
+        + ".report{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-top:16px}"
+        + ".title-row{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}"
         + "h1{margin:0;font-size:22pt;line-height:1.1;letter-spacing:-.02em;color:#172b37}"
         + ".count{flex:0 0 auto;border:1px solid #b9c9cd;border-radius:999px;padding:4px 11px;"
         + "background:#f4f8f8;color:#28586a;font-size:9pt;font-weight:700}"
-        + ".meta-strip{display:flex;flex-wrap:wrap;gap:4px 16px;background:#f1f5f5;"
+        + ".meta-strip{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:4px 16px;background:#f1f5f5;"
         + "border-left:4px solid #28586a;padding:9px 12px;margin-bottom:14px;"
         + "font-size:8.5pt;line-height:1.45;color:#344b57}"
         + ".meta-strip span{display:inline-flex}"
-        + ".table-wrap{border:1px solid #b9c9cd;border-radius:3px;overflow:hidden}"
+        + ".table-wrap{flex:0 1 auto;min-height:0;border:1px solid #b9c9cd;border-radius:3px;"
+        + "overflow:hidden;margin-bottom:14px}"
         + ".report-table{width:100%;border-collapse:collapse;font-size:8.6pt;table-layout:fixed}"
         + "thead{display:table-header-group}"
         + ".report-table th{text-align:left;vertical-align:bottom;padding:8px 7px;background:#eaf0f1;"
@@ -234,12 +266,12 @@ public static class Helper_Tool_LotMarkingReportHtml
         + ".report-table tbody tr:last-child td{border-bottom:0}"
         + ".report-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}"
         + ".report-table .shape{font-family:'Segoe UI Symbol','Segoe UI',sans-serif;"
-        + "font-variant-emoji:text;filter:grayscale(1) brightness(0);line-height:1.1}"
+        + "font-variant-emoji:text;line-height:1.1}"
+        + ".report-table .shape-glyph{filter:grayscale(1) brightness(0)}"
         + ".report-table .empty{text-align:center;padding:22px 10px;color:#5b6d78;font-style:italic}"
-        + ".report-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding-top:8px;"
-        + "border-top:1px solid #bac7cc;font-size:8pt;color:#516673}"
+        + ".report-footer{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;"
+        + "gap:16px;margin-top:auto;padding-top:8px;border-top:1px solid #bac7cc;font-size:8pt;color:#516673}"
         + ".footer-brand{display:inline-flex;align-items:center}"
         + "tr{break-inside:avoid;page-break-inside:avoid}"
-        + "@media print{html,body{background:#fff}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}"
-        + ".report-footer{position:fixed;left:0;right:0;bottom:0;margin:0;padding-top:6px;background:#fff}}";
+        + "@media print{html,body{background:#fff}.page{margin:0;box-shadow:none}}";
 }

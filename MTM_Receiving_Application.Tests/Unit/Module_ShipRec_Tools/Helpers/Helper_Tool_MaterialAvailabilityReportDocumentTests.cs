@@ -220,6 +220,74 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
         document.Should().Contain("filter:grayscale(1)");
     }
 
+    [Fact]
+    public void LotMarkingReportHtml_ShouldApplyTheMonochromeFilterToTheGlyph_WhenTheShapeCellRenders()
+    {
+        var rows = new[]
+        {
+            new Model_Tool_LotMarking
+            {
+                HeatNumber = "TEST-HEAT-1",
+                ShapeCode = "Circle",
+            },
+        };
+
+        var document = Helper_Tool_LotMarkingReportHtml.BuildDocument(
+            rows,
+            (string[])[Model_Tool_LotMarkingColumnCatalog.Shape],
+            Array.Empty<string>()
+        );
+
+        document
+            .Should()
+            .Contain("<td class=\"shape\"><span class=\"shape-glyph\">Circle</span></td>");
+        document
+            .Should()
+            .Contain(".report-table .shape-glyph{filter:grayscale(1) brightness(0)}");
+        document
+            .Should()
+            .NotContain(
+                ".report-table .shape{font-family:'Segoe UI Symbol','Segoe UI',sans-serif;font-variant-emoji:text;filter",
+                "the filter must not blacken the alternating row background"
+            );
+    }
+
+    [Fact]
+    public void LotMarkingReportHtml_ShouldStartANewPageAfterTwentyTwoRows_WhenTheReportHasMoreRows()
+    {
+        var rows = Enumerable
+            .Range(1, 25)
+            .Select(index => new Model_Tool_LotMarking
+            {
+                HeatNumber = $"TEST-HEAT-{index}",
+                ShapeCode = "Circle",
+            })
+            .ToList();
+
+        var document = Helper_Tool_LotMarkingReportHtml.BuildDocument(
+            rows,
+            (string[])[Model_Tool_LotMarkingColumnCatalog.Heat],
+            (string[])["Printed: TEST-DATE"]
+        );
+
+        document
+            .Split("<section class=\"page\">")
+            .Should()
+            .HaveCount(3, "twenty-two rows fill a page, so twenty-five rows take two pages");
+        document.Split("<tbody>").Should().HaveCount(3, "each page owns its table body");
+        document
+            .Should()
+            .NotContain(
+                "position:fixed",
+                "a fixed footer would cover the last row of the page"
+            );
+        document.Should().Contain("height:11in");
+        document
+            .IndexOf("TEST-HEAT-20", StringComparison.Ordinal)
+            .Should()
+            .BeLessThan(document.IndexOf("TEST-HEAT-21", StringComparison.Ordinal));
+    }
+
     private static Model_Tool_MaterialAvailabilityCard ShortPart() =>
         new()
         {

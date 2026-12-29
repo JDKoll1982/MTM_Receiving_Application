@@ -110,7 +110,24 @@ public sealed class ViewModel_LabelPrinting_DocumentDialogsTests
     }
 
     [Fact]
-    public void HeatLotDialog_ShouldSendNullDatesAndPart_WhenEverythingIsBlank()
+    public void HeatLotDialog_ShouldDefaultToTheLastThreeMonths_WhenTheModalOpens()
+    {
+        var today = DateTime.Today;
+        var viewModel = new ViewModel_LabelPrinting_HeatLotReportDialog(
+            (string[])["TEST-PART"]
+        );
+
+        viewModel.FromDate!.Value.Date.Should().Be(today.AddMonths(-3));
+        viewModel.ToDate!.Value.Date.Should().Be(today);
+        viewModel
+            .DateRangeText.Should()
+            .Be(
+                $"{today.AddMonths(-3):MM/dd/yyyy} - {today:MM/dd/yyyy}"
+            );
+    }
+
+    [Fact]
+    public void HeatLotDialog_ShouldSendDefaultDateRangeAndNoPart_WhenOnlyDatesDefault()
     {
         var viewModel = new ViewModel_LabelPrinting_HeatLotReportDialog(
             (string[])["TEST-PART"]
@@ -120,8 +137,8 @@ public sealed class ViewModel_LabelPrinting_DocumentDialogsTests
 
         input.SearchText.Should().BeEmpty();
         input.PartId.Should().BeNull();
-        input.FromDate.Should().BeNull();
-        input.ToDate.Should().BeNull();
+        input.FromDate.Should().NotBeNull();
+        input.ToDate.Should().NotBeNull();
     }
 
     [Fact]
@@ -130,16 +147,42 @@ public sealed class ViewModel_LabelPrinting_DocumentDialogsTests
         var viewModel = new ViewModel_LabelPrinting_HeatLotReportDialog(
             (string[])["TEST-PART"]
         );
-        viewModel.UseDateRange = true;
         viewModel.SelectedPartOption = "TEST-PART";
-        viewModel.SetFromDate(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
-        viewModel.SetToDate(new DateTimeOffset(2026, 1, 2, 0, 0, 0, TimeSpan.Zero));
+        viewModel.FromDate = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        viewModel.ToDate = new DateTimeOffset(2026, 1, 2, 0, 0, 0, TimeSpan.Zero);
 
         var input = viewModel.BuildInput();
 
         input.PartId.Should().Be("TEST-PART");
-        input.FromDate.Should().NotBeNull();
-        input.ToDate.Should().NotBeNull();
+        input.FromDate!.Value.Date.Should().Be(new DateTime(2026, 1, 1));
+        input.ToDate!.Value.Date.Should().Be(new DateTime(2026, 1, 2));
+        viewModel.DateRangeText.Should().Be("01/01/2026 - 01/02/2026");
+    }
+
+    [Fact]
+    public void HeatLotDialog_ShouldSayAnyDate_WhenBothDatesAreCleared()
+    {
+        var viewModel = new ViewModel_LabelPrinting_HeatLotReportDialog();
+        viewModel.FromDate = null;
+        viewModel.ToDate = null;
+
+        viewModel.DateRangeText.Should().Be("Any date");
+        viewModel.BuildInput().FromDate.Should().BeNull();
+        viewModel.BuildInput().ToDate.Should().BeNull();
+        viewModel.Validate().Should().BeTrue();
+    }
+
+    [Fact]
+    public void HeatLotDialog_ShouldRejectABackwardsRange_WhenFromIsAfterTo()
+    {
+        var viewModel = new ViewModel_LabelPrinting_HeatLotReportDialog
+        {
+            FromDate = new DateTimeOffset(2026, 1, 2, 0, 0, 0, TimeSpan.Zero),
+            ToDate = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
+        };
+
+        viewModel.Validate().Should().BeFalse();
+        viewModel.ValidationMessage.Should().Contain("from date");
     }
 
     [Fact]
