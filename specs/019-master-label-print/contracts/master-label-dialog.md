@@ -34,7 +34,7 @@ Task ShowAsync(
 | Purpose | Control | Count |
 |---|---|---|
 | One selectable source row | `DevWinUI.CheckBoxWithDescriptionControl`; description line names load number, part id, quantity and lot | one per row (FR-027) |
-| One pending master label | `DevWinUI.Card`; row count, piece total, lots, and a remove action | one per pending label (FR-028) |
+| One pending master label | `DevWinUI.Card`; row count, piece total, lots, distinct parts and PO numbers, and a remove action | one per pending label (FR-028) |
 | Add the current ticks | `Button` labelled `Add Master Label` | one |
 | Save and print | `DevWinUI.ProgressButton` labelled `Save & Print`, with `DevWinUI.LoadingIndicator` while working | one (FR-030) |
 | Result toast | `DevWinUI.Growl` | one |
@@ -57,19 +57,19 @@ IRelayCommand<Model_MasterLabelPendingViewModel> RemovePendingLabelCommand
 IAsyncRelayCommand SaveAndPrintCommand
 ```
 
-A row view model exposes `IsSelected`, `IsAssigned`, `Description`, and the underlying source row. A pending view model exposes `Rows`, `SourceRowCount`, `PieceQuantity`, `LotNumbersDisplay`, and `LabelIndex`.
+A row view model exposes `IsSelected`, `IsAssigned`, `Description`, and the underlying source row. A pending view model exposes `Rows`, `Lines`, `SourceRowCount`, `PieceQuantity`, `LotNumbersDisplay`, `PartsDisplay`, `PoNumbersDisplay`, and `LabelIndex`.
 
 ## Invariants
 
 1. `PieceQuantity` is never editable. It equals the exact sum of the pending label's rows' `WeightQuantity`, and the card carries a caption saying it cannot be changed (FR-008 as superseded by the recorded `quantity-computed` decision, US1 scenario 3).
 2. `Add Master Label` with no ticks creates nothing and sets `StatusMessage` to a message requiring a selection (FR-022).
 3. A ticked row already in a pending label is not offered for selection, and `Add Master Label` never takes it (FR-006).
-4. A selection whose rows disagree on PO number, part number, location, work date or operator is rejected with a message naming the differing field(s) (FR-025).
+4. A selection whose rows disagree on PO number, part number, location, work date or operator is accepted into one pending label; the pending label carries the distinct part and PO values and `Helper_MasterLabelLines.Group` prints one line per distinct part and PO pair (FR-025).
 5. `LabelIndex` starts at 1 for the first pending label of the session and increments by one per added label (FR-012).
 6. `RemovePendingLabelCommand` returns the card's rows to unassigned and never renumbers the remaining cards.
 7. `SaveAndPrintCommand` with zero pending labels writes nothing and launches nothing (FR-022).
 8. `SaveAndPrintCommand` writes every pending label first. If the resolved path is empty or invalid, the rows are still saved and the toast reports that the master label file is not configured (US4 scenario 3). If a write fails, the toast reports failure and the pending labels remain.
-9. The dialog never renders the `|` lot string or the newline per-row text. Cards show a human-readable lot list (lots joined with `, `); the stored strings never reach the visual tree (FR-029).
+9. The dialog never renders the `|` lot string, the newline per-row text, or the newline line text. Cards show a human-readable lot list (lots joined with `, `) and the distinct parts and PO numbers; the stored strings never reach the visual tree (FR-029).
 10. All bindings are `x:Bind`. No `{Binding}` is introduced (FR-031).
 
 ## Module responsibilities

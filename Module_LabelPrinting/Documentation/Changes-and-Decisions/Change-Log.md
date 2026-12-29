@@ -1,6 +1,19 @@
 # Change Log
 
-Last Updated: 2026-12-28
+Last Updated: 2026-12-29
+
+## 2026-12-29 - Master label prints multiple part / PO lines
+
+- **Multi-line master label.** The master label replaces its single giant Part ID and Quantity blocks with a `PART ID | QUANTITY | PO NUMBER` table plus a `TOTAL` line; each row prints one distinct part and PO pair with its quantity rounded up. Row text shrinks to fit up to ten lines; more lines continue on further balanced sheets carrying a `Sheet x of y` marker and the same total.
+- **Divided footer.** A centre rule divides the footer: `Label Created on`, the package summary and `Vendor` share one text style on the left (spread to the bottom edge), and `Created By` with the operator number is centred in the right block. Barcodes are removed.
+- Files: `Labels/Master/Label_MasterTemplate.cs`, `Models/Model_MasterLabelContent.cs`.
+- Tests: `LabelMasterTemplateTests`.
+
+## 2026-12-29 - Heat / Lot Management Report modal uses the shared date range control
+
+- **Date range next to the part picker.** The Heat / Lot Management Report modal replaces the "Limit by dates" checkbox and inline date pickers with the shared date range flyout button placed to the right of the Part combo box. The range defaults to the last three months and is always sent with the report request.
+- Files: `Dialogs/Dialog_LabelPrinting_HeatLotReport.xaml`, `Dialogs/Dialog_LabelPrinting_HeatLotReport.xaml.cs`, `ViewModels/ViewModel_LabelPrinting_HeatLotReportDialog.cs`.
+- Tests: `ViewModel_LabelPrinting_DocumentDialogsTests` covers the default last-three-months range, range text, clearing dates, and backwards-range validation.
 
 ## 2026-12-28 - Print Labels card artwork restored to color
 

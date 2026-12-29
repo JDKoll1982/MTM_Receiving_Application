@@ -1,8 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using FluentAssertions;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using Xunit;
@@ -10,17 +10,9 @@ using Xunit;
 namespace MTM_Receiving_Application.Tests.Unit.Module_LabelPrinting.Labels;
 
 /// <summary>
-/// The master receiving label against its decoded definition: the 11 x 8.5 inch sheet, every control's own
-/// frame, the title and revision colours, the red operator number, the two bar codes, the vendor line's
-/// two states and what the label does not carry (FR-020, FR-021, FR-074).
+/// The multi-line master receiving label: the 11 x 8.5 inch sheet, the shared header, the part /
+/// quantity / PO table, the grand total and the divided footer.
 /// </summary>
-/// <remarks>
-/// There is no stored reference image for this label. Its decoded resolved-text table prints empty for
-/// <c>Part ID</c> and <c>Material Barcode</c> while the designer's thumbnail prints a sample part type in
-/// both, so a picture comparison would either certify our own guess or compare against a value the parser
-/// never bound. What is asserted instead is everything the decode does state: the geometry, the colours,
-/// the underline flags, and the text of every control the parser did bind.
-/// </remarks>
 public sealed class LabelMasterTemplateTests
 {
     private static readonly string s_missingLogoPath = System.IO.Path.Combine(
@@ -50,17 +42,7 @@ public sealed class LabelMasterTemplateTests
     [InlineData("WeldImage", 228.47, 12.6, 279.27, 38.0)]
     [InlineData("RevisionNumberLabel", 140.41, 0.0, 279.27, 11.73)]
     [InlineData("NormalLabelTagText", 50.01, 8.53, 227.68, 42.08)]
-    [InlineData("MaterialIDLabel", 5.49, 51.79, 209.05, 62.31)]
-    [InlineData("Part ID", 5.49, 64.03, 209.05, 102.46)]
-    [InlineData("Material Barcode", 216.76, 64.03, 266.45, 102.46)]
-    [InlineData("Quantity/WeightLabel", 5.49, 117.5, 209.05, 128.02)]
-    [InlineData("Quantity", 5.49, 128.73, 209.05, 167.16)]
-    [InlineData("Barcode2", 216.16, 128.75, 266.45, 167.18)]
-    [InlineData("Left1TextBox", 5.49, 175.34, 138.84, 188.04)]
-    [InlineData("Left2Textbox", 5.49, 188.04, 173.77, 200.74)]
-    [InlineData("Text1", 172.69, 175.34, 272.13, 188.83)]
-    [InlineData("Right3TextBox", 172.7, 188.82, 272.14, 213.43)]
-    public void Create_ShouldPlaceTheControlOnItsDecodedFrame_WhenTheSampleIsBuilt(
+    public void Create_ShouldKeepTheDesignsHeaderFrames_WhenTheSampleIsBuilt(
         string name,
         double left,
         double top,
@@ -77,42 +59,212 @@ public sealed class LabelMasterTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldDrawTheOneBarLine_WhenTheSampleIsBuilt()
+    public void Create_ShouldPrintTheThreeColumnHeadings_WhenTheSampleIsBuilt()
     {
-        var line = Element("Line2");
+        Text("PartIdHeader").Should().Be("PART ID");
+        Text("QuantityHeader").Should().Be("QUANTITY");
+        Text("PoNumberHeader").Should().Be("PO NUMBER");
 
-        line.LeftMillimeters.Should().Be(0.0);
-        line.TopMillimeters.Should().Be(173.99);
-        line.RightMillimeters.Should().Be(279.4);
+        foreach (var name in (string[])["PartIdHeader", "QuantityHeader", "PoNumberHeader"])
+        {
+            var header = (Model_LabelTextElement)Element(name);
+            header.Style.Bold.Should().BeTrue();
+            header.Style.Underlined.Should().BeTrue();
+        }
     }
 
     [Fact]
-    public void Create_ShouldEncodeThePartIdAndTheQuantity_WhenTheSampleIsBuilt()
+    public void Create_ShouldAlignTheColumnsLeftCenterRight_WhenTheSampleIsBuilt()
     {
-        var barcodes = Barcodes();
+        foreach (var name in (string[])["PartIdHeader", "Row1PartId"])
+        {
+            TextElement(Layout(), name).Style.Alignment.Should().Be(Enum_LabelAlignment.Left);
+        }
 
-        barcodes.Should().HaveCount(2);
-        barcodes
-            .Single(barcode => barcode.Name == "Material Barcode")
-            .Value.Should()
-            .Be("TEST-961614", "the design's own value there is a sample part type, not a field name");
-        barcodes.Single(barcode => barcode.Name == "Barcode2").Value.Should().Be("1250");
-        barcodes.Should().OnlyContain(barcode => barcode.Symbology == Enum_LabelBarcodeSymbology.Code128);
+        foreach (var name in (string[])["QuantityHeader", "Row1Quantity"])
+        {
+            TextElement(Layout(), name).Style.Alignment.Should().Be(Enum_LabelAlignment.Center);
+        }
+
+        foreach (var name in (string[])["PoNumberHeader", "Row1PoNumber"])
+        {
+            TextElement(Layout(), name).Style.Alignment.Should().Be(Enum_LabelAlignment.Right);
+        }
     }
 
     [Fact]
-    public void Create_ShouldRoundTheQuantityUp_WhenTheRowsDoNotTotalAWholePiece()
+    public void Create_ShouldPrintOneRowPerLine_WhenTheSampleCoversThreePartAndPoPairs()
     {
-        var layout = Label_MasterTemplate.Create(
-            Sample() with { PieceQuantity = 1249.2m },
-            s_missingLogoPath
-        );
+        var layout = Layout();
 
-        TextOf(layout, "Quantity").Should().Be("1250", "the label's own expression rounds up");
-        BarcodesOf(layout)
-            .Single(barcode => barcode.Name == "Barcode2")
-            .Value.Should()
-            .Be("1250");
+        TextOf(layout, "Row1PartId").Should().Be("GENFOAM4");
+        TextOf(layout, "Row1Quantity").Should().Be("48");
+        TextOf(layout, "Row1PoNumber").Should().Be("PO-073424");
+
+        TextOf(layout, "Row2PartId").Should().Be("GENFOAM3");
+        TextOf(layout, "Row2Quantity").Should().Be("192");
+        TextOf(layout, "Row2PoNumber").Should().Be("PO-073418");
+
+        TextOf(layout, "Row3PartId").Should().Be("0L5741-Blank");
+        TextOf(layout, "Row3Quantity").Should().Be("960");
+        TextOf(layout, "Row3PoNumber").Should().Be("PO-073361");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintTheGrandTotal_WhenTheSampleIsBuilt()
+    {
+        TextOf(Layout(), "TotalLine").Should().Be("TOTAL: 3 PART NUMBERS · 1,200 PCS");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintTheSingularPartLabel_WhenTheLabelCoversOnePart()
+    {
+        var layout = Label_MasterTemplate.Create(SingleLine(), s_missingLogoPath);
+
+        TextOf(layout, "TotalLine").Should().Be("TOTAL: 1 PART NUMBER · 1,250 PCS");
+    }
+
+    [Fact]
+    public void Create_ShouldCountDistinctParts_WhenTheSamePartPrintsOnTwoPos()
+    {
+        var content = Sample() with
+        {
+            Lines =
+            (Model_MasterLabelLine[])[
+                new() { PartId = "TEST-PART", PoNumber = "TEST-PO-1", PieceQuantity = 100m },
+                new() { PartId = "TEST-PART", PoNumber = "TEST-PO-2", PieceQuantity = 200m },
+            ],
+        };
+
+        var layout = Label_MasterTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "TotalLine").Should().Be("TOTAL: 1 PART NUMBER · 300 PCS");
+        TextOf(layout, "Row1PoNumber").Should().Be("TEST-PO-1");
+        TextOf(layout, "Row2PoNumber").Should().Be("TEST-PO-2");
+    }
+
+    [Fact]
+    public void Create_ShouldRoundEachLineQuantityUp_WhenALineIsNotAWholePiece()
+    {
+        var content = Sample() with
+        {
+            Lines =
+            (Model_MasterLabelLine[])[
+                new() { PartId = "TEST-PART", PoNumber = "073424", PieceQuantity = 1249.2m },
+            ],
+        };
+
+        var layout = Label_MasterTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "Row1Quantity").Should().Be("1,250", "the label's own expression rounds up");
+        TextOf(layout, "TotalLine").Should().Be("TOTAL: 1 PART NUMBER · 1,250 PCS");
+    }
+
+    [Fact]
+    public void Create_ShouldPrefixANumericPoWithoutOne_WhenThePoCellIsPrinted()
+    {
+        var content = Sample() with
+        {
+            Lines =
+            (Model_MasterLabelLine[])[
+                new() { PartId = "TEST-PART", PoNumber = "073424", PieceQuantity = 48m },
+            ],
+        };
+
+        var layout = Label_MasterTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "Row1PoNumber").Should().Be("PO-073424");
+    }
+
+    [Fact]
+    public void Create_ShouldPrintANonPoReferenceAsTyped_WhenThePoCellIsPrinted()
+    {
+        var content = Sample() with
+        {
+            Lines =
+            (Model_MasterLabelLine[])[
+                new() { PartId = "TEST-PART", PoNumber = "Return to Vendor", PieceQuantity = 48m },
+            ],
+        };
+
+        var layout = Label_MasterTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "Row1PoNumber").Should().Be("Return to Vendor");
+    }
+
+    [Fact]
+    public void Create_ShouldDrawTheTableAndFooterRules_WhenTheSampleIsBuilt()
+    {
+        var layout = Layout();
+
+        foreach (var name in (string[])["TableHeaderRule", "Row1Rule", "Row2Rule", "TableBottomRule", "Line2", "FooterDivider"])
+        {
+            layout.Elements.Should().Contain(element => element.Name == name);
+        }
+    }
+
+    [Fact]
+    public void Create_ShouldPlaceTheTableRulesBetweenTheRows_WhenTheSampleIsBuilt()
+    {
+        var headerRule = Element("TableHeaderRule");
+        var rowOneRule = Element("Row1Rule");
+        var rowTwoRule = Element("Row2Rule");
+        var bottomRule = Element("TableBottomRule");
+
+        headerRule.TopMillimeters.Should().BeApproximately(61.5, 0.001);
+        headerRule.LeftMillimeters.Should().BeApproximately(5.49, 0.001);
+        headerRule.RightMillimeters.Should().BeApproximately(272.13, 0.001);
+        rowOneRule.TopMillimeters.Should().BeGreaterThan(headerRule.BottomMillimeters);
+        rowTwoRule.TopMillimeters.Should().BeGreaterThan(rowOneRule.BottomMillimeters);
+        bottomRule.BottomMillimeters.Should().BeApproximately(152.0, 0.001);
+    }
+
+    [Fact]
+    public void Create_ShouldCenterTheFooterDividerOnTheSheet_WhenTheSampleIsBuilt()
+    {
+        var divider = Element("FooterDivider");
+
+        ((divider.LeftMillimeters + divider.RightMillimeters) / 2d)
+            .Should()
+            .BeApproximately(139.7, 0.01, "the divider splits the footer halves at the sheet centre");
+        divider.TopMillimeters.Should().BeApproximately(170.4, 0.001);
+        divider.BottomMillimeters.Should().BeApproximately(215.9, 0.001, "the divider runs to the bottom edge");
+    }
+
+    [Fact]
+    public void Create_ShouldSpreadTheLeftFooterLinesToTheBottom_WhenTheSampleIsBuilt()
+    {
+        var createdOn = (Model_LabelTextElement)Element("Left1TextBox");
+        var vendor = (Model_LabelTextElement)Element("Left2Textbox");
+        var createdBy = (Model_LabelTextElement)Element("Text1");
+        var operatorNumber = (Model_LabelTextElement)Element("Right3TextBox");
+
+        createdOn.Text.Should().Be("Label Created on: 12/8/2026");
+        createdOn.TopMillimeters.Should().BeApproximately(170.4, 0.001);
+        createdOn.BottomMillimeters.Should().BeApproximately(184.74, 0.001);
+        createdOn.Style.Bold.Should().BeTrue();
+
+        vendor.Text.Should().Be("Vendor: TEST-Dalco Metals, Inc.");
+        vendor.BottomMillimeters.Should().BeApproximately(213.43, 0.001, "the vendor line reaches the bottom like the Created By block");
+        vendor.Style.Bold.Should().BeTrue();
+
+        createdOn.RightMillimeters.Should().BeLessThan(139.7, "the left block ends before the centred divider");
+        vendor.RightMillimeters.Should().BeLessThan(139.7);
+        createdBy.LeftMillimeters.Should().BeGreaterThan(139.7, "the right block starts after the centred divider");
+        operatorNumber.LeftMillimeters.Should().BeGreaterThan(139.7);
+    }
+
+    [Fact]
+    public void Create_ShouldCenterTheCreatedByBlock_WhenTheSampleIsBuilt()
+    {
+        var createdBy = (Model_LabelTextElement)Element("Text1");
+        var operatorNumber = (Model_LabelTextElement)Element("Right3TextBox");
+
+        createdBy.Text.Should().Be("Created By:");
+        createdBy.Style.Alignment.Should().Be(Enum_LabelAlignment.Center);
+        createdBy.Style.Bold.Should().BeTrue();
+        operatorNumber.Style.Alignment.Should().Be(Enum_LabelAlignment.Center);
+        operatorNumber.Text.Should().Be("6229");
     }
 
     [Fact]
@@ -120,139 +272,48 @@ public sealed class LabelMasterTemplateTests
     {
         var title = (Model_LabelTextElement)Element("NormalLabelTagText");
         var revision = (Model_LabelTextElement)Element("RevisionNumberLabel");
-        var createdBy = (Model_LabelTextElement)Element("Text1");
         var operatorNumber = (Model_LabelTextElement)Element("Right3TextBox");
 
         title.Style.Colour.Should().Be(Color.FromArgb(1, 6, 248));
         revision.Style.Colour.Should().Be(Color.FromArgb(5, 12, 100));
         operatorNumber.Style.Colour.Should().Be(Color.FromArgb(219, 32, 4));
-        createdBy.Style.Colour.Should().Be(Color.Black);
     }
 
     [Fact]
-    public void Create_ShouldUnderlineTheCaptionsAndTheTitle_WhenTheSampleIsBuilt()
-    {
-        string[] underlined = ["NormalLabelTagText", "MaterialIDLabel", "Quantity/WeightLabel"];
-
-        foreach (var name in underlined)
-        {
-            ((Model_LabelTextElement)Element(name))
-                .Style.Underlined.Should()
-                .BeTrue($"{name} is underlined in the design's own rendering");
-        }
-    }
-
-    [Fact]
-    public void Create_ShouldPrintTheDesignsLiterals_WhenTheSampleIsBuilt()
+    public void Create_ShouldPrintTheDesignsTitleAndRevision_WhenTheSampleIsBuilt()
     {
         Text("NormalLabelTagText").Should().Be("MASTER LABEL");
         Text("RevisionNumberLabel").Should().Be("QF840-3-1 Rev. B.");
-        Text("MaterialIDLabel").Should().Be("Part ID");
-        Text("Quantity/WeightLabel").Should().Be("Quantity / Weight");
-        Text("Text1").Should().Be("Created By:");
     }
 
     [Fact]
-    public void Create_ShouldPrintTheFooterLines_WhenTheSampleIsBuilt()
+    public void Create_ShouldCarryNoBarCodes_WhenTheSampleIsBuilt()
     {
-        Text("Left1TextBox").Should().Be("Label Created on: 12/8/2026");
-        Text("Left2Textbox").Should().Be("PO Number: PO-073424");
-        Text("Right3TextBox").Should().Be("6229");
+        Layout().Elements.Should().NotContain(element => element is Model_LabelBarcodeElement);
     }
 
     [Fact]
-    public void Create_ShouldAddThePoPrefix_WhenTheNumberHasNone()
+    public void Create_ShouldPrintThePackageSummaryBetweenCreatedOnAndVendor_WhenOneIsGiven()
     {
         var layout = Label_MasterTemplate.Create(
-            Sample() with { PoNumber = "073424" },
-            s_missingLogoPath
-        );
-
-        TextOf(layout, "Left2Textbox").Should().Be("PO Number: PO-073424");
-    }
-
-    [Fact]
-    public void Create_ShouldPrintCustomerSuppliedWithoutCaption_WhenThePoIsAnAlternative()
-    {
-        var layout = Label_MasterTemplate.Create(
-            Sample() with { PoNumber = "Customer Supplied" },
-            s_missingLogoPath
-        );
-
-        TextOf(layout, "Left2Textbox").Should().Be("Customer Supplied");
-    }
-
-    [Fact]
-    public void Create_ShouldNameTheVendorInTheOrder_WhenThePoIsCustomerSupplied()
-    {
-        var layout = Label_MasterTemplate.Create(
-            Sample() with { PoNumber = "Customer Supplied", VendorName = "TEST-Somebody Else" },
-            s_missingLogoPath
-        );
-
-        TextOf(layout, "Right2TextBox").Should().Be("Vendor: Customer Supplied");
-    }
-
-    [Fact]
-    public void Create_ShouldPrintAReturnPoWithoutCaption_WhenThePoSaysSo()
-    {
-        var layout = Label_MasterTemplate.Create(
-            Sample() with { PoNumber = "Return to Vendor" },
-            s_missingLogoPath
-        );
-
-        TextOf(layout, "Left2Textbox").Should().Be("Return to Vendor");
-    }
-
-    [Fact]
-    public void Create_ShouldPrintTheVendorLine_WhenAVendorIsKnown()
-    {
-        var vendor = (Model_LabelTextElement)Element("Right2TextBox");
-
-        vendor.Text.Should().Be("Vendor: TEST-Dalco Metals, Inc.");
-        vendor.LeftMillimeters.Should().BeApproximately(5.48, 0.001);
-        vendor.BottomMillimeters.Should().BeApproximately(213.44, 0.001);
-    }
-
-    [Fact]
-    public void Create_ShouldCenterThePartAndQuantityBlocksAndRightAlignRevisionAndCreator_WhenTheSampleIsBuilt()
-    {
-        var layout = Layout();
-
-        foreach (var name in (string[])["MaterialIDLabel", "Part ID", "Quantity/WeightLabel", "Quantity"])
-        {
-            TextElement(layout, name)
-                .Style.Alignment.Should()
-                .Be(Enum_LabelAlignment.Center, $"{name} shares the centered part/quantity column");
-        }
-
-        TextElement(layout, "RevisionNumberLabel")
-            .Style.Alignment.Should()
-            .Be(Enum_LabelAlignment.Right, "the QF revision stamp sits at the right edge");
-        TextElement(layout, "Text1")
-            .Style.Alignment.Should()
-            .Be(Enum_LabelAlignment.Right, "Created By: is right justified with the operator number");
-    }
-
-    [Fact]
-    public void Create_ShouldPrintThePackageSummaryUnderThePoNumber_WhenOneIsGiven()
-    {
-        var layout = Label_MasterTemplate.Create(
-            Sample()
-                with
-                {
-                    PackageSummary = "Boxes: 6 (5 @ 60 EA, 1 @ 18 EA)",
-                },
+            Sample() with
+            {
+                PackageSummary = "Boxes: 6 (5 @ 60 EA, 1 @ 18 EA)",
+            },
             s_missingLogoPath
         );
 
         var summary = TextElement(layout, "Left3TextBox");
+        var createdOn = TextElement(layout, "Left1TextBox");
+        var vendor = TextElement(layout, "Left2Textbox");
 
         summary.Text.Should().Be("Boxes: 6 (5 @ 60 EA, 1 @ 18 EA)");
         summary.Style.Alignment.Should().Be(Enum_LabelAlignment.Left);
-        summary.LeftMillimeters.Should().BeApproximately(5.49, 0.001);
-        summary.TopMillimeters.Should().BeApproximately(200.74, 0.001);
-        summary.BottomMillimeters.Should().BeApproximately(213.44, 0.001);
+        summary.TopMillimeters.Should().BeGreaterThanOrEqualTo(createdOn.BottomMillimeters);
+        summary.BottomMillimeters.Should().BeLessThanOrEqualTo(vendor.TopMillimeters);
+        summary.Style.CapHeightMillimeters.Should().Be(createdOn.Style.CapHeightMillimeters);
+        summary.Style.CapHeightMillimeters.Should().Be(vendor.Style.CapHeightMillimeters);
+        summary.Style.Bold.Should().BeTrue("all three left-footer lines share the same text formatting");
     }
 
     [Fact]
@@ -264,23 +325,87 @@ public sealed class LabelMasterTemplateTests
     [Fact]
     public void Create_ShouldPrintNoVendorLine_WhenNoVendorIsKnown()
     {
-        // A dangling "Vendor:" with nothing after it would be worse than no line, and this application
-        // does not collect the field the design reads it from.
         var layout = Label_MasterTemplate.Create(
             Sample() with { VendorName = string.Empty },
             s_missingLogoPath
         );
 
-        layout.Elements.Should().NotContain(element => element.Name == "Right2TextBox");
+        layout.Elements.Should().NotContain(element => element.Name == "Left2Textbox");
     }
 
     [Fact]
-    public void Create_ShouldCarryNoLotMarking_WhenTheSampleIsBuilt()
+    public void Create_ShouldNameTheVendorInTheOrder_WhenAnyPoIsCustomerSupplied()
     {
-        // The master label states a part and a quantity, and the design puts no lot marking on it.
-        var layout = Label_MasterTemplate.Create(Sample(), s_missingLogoPath);
+        var content = Sample() with
+        {
+            VendorName = "TEST-Somebody Else",
+            Lines =
+            (Model_MasterLabelLine[])[
+                new() { PartId = "TEST-PART", PoNumber = "Customer Supplied", PieceQuantity = 48m },
+                new() { PartId = "TEST-OTHER", PoNumber = "073424", PieceQuantity = 48m },
+            ],
+        };
 
-        layout.Elements.Should().NotContain(element => element is Model_LabelLotMarkElement);
+        var layout = Label_MasterTemplate.Create(content, s_missingLogoPath);
+
+        TextOf(layout, "Left2Textbox").Should().Be("Vendor: Customer Supplied");
+    }
+
+    [Fact]
+    public void CreatePages_ShouldShrinkTheRows_WhenTheLabelCoversSixLines()
+    {
+        var content = Sample() with { Lines = Lines(6) };
+
+        var pages = Label_MasterTemplate.CreatePages(content, s_missingLogoPath);
+
+        var page = pages.Should().ContainSingle().Subject;
+        page.Elements.Should().Contain(element => element.Name == "Row6PartId");
+        page.Elements.Should().NotContain(element => element.Name == "Row7PartId");
+
+        var threeLineCapHeight = TextElement(Layout(), "Row1PartId").Style.CapHeightMillimeters;
+        var sixLineCapHeight = TextElement(page, "Row1PartId").Style.CapHeightMillimeters;
+
+        sixLineCapHeight.Should().BeLessThan(threeLineCapHeight, "more rows share the same table height");
+    }
+
+    [Fact]
+    public void CreatePages_ShouldKeepEveryRowInsideTheTable_WhenTheLabelCoversSixLines()
+    {
+        var page = Label_MasterTemplate
+            .CreatePages(Sample() with { Lines = Lines(6) }, s_missingLogoPath)
+            .Single();
+
+        for (var row = 1; row <= 6; row++)
+        {
+            var element = page.Elements.Single(candidate => candidate.Name == $"Row{row}PartId");
+            element.TopMillimeters.Should().BeGreaterThanOrEqualTo(61.7);
+            element.BottomMillimeters.Should().BeLessThanOrEqualTo(151.8 + 0.001);
+        }
+    }
+
+    [Fact]
+    public void CreatePages_ShouldContinueOnAnotherSheet_WhenTheLinesExceedOneSheet()
+    {
+        var content = Sample() with
+        {
+            Lines = Lines(12),
+        };
+
+        var pages = Label_MasterTemplate.CreatePages(content, s_missingLogoPath);
+
+        pages.Should().HaveCount(2);
+        pages[0].Elements.Should().Contain(element => element.Name == "SheetMarker" && ((Model_LabelTextElement)element).Text == "Sheet 1 of 2");
+        pages[1].Elements.Should().Contain(element => element.Name == "SheetMarker" && ((Model_LabelTextElement)element).Text == "Sheet 2 of 2");
+        pages[0].Elements.Should().Contain(element => element.Name == "Row6PartId");
+        pages[0].Elements.Should().NotContain(element => element.Name == "Row7PartId");
+        pages[1].Elements.Should().Contain(element => element.Name == "Row6PartId");
+        TextOf(pages[0], "TotalLine").Should().Be(TextOf(pages[1], "TotalLine"));
+    }
+
+    [Fact]
+    public void Create_ShouldPrintNoSheetMarker_WhenTheLabelFitsOneSheet()
+    {
+        Layout().Elements.Should().NotContain(element => element.Name == "SheetMarker");
     }
 
     [Fact]
@@ -296,7 +421,7 @@ public sealed class LabelMasterTemplateTests
     }
 
     [Fact]
-    public void Create_ShouldPrintWeldedBeneathTheWelder_WhenThePartMustBeWelded()
+    public void Create_ShouldPrintWeldedBeneathTheWelderWithoutReachingTheTable_WhenThePartMustBeWelded()
     {
         var layout = Label_MasterTemplate.Create(
             Sample() with { RequiresWeld = true },
@@ -306,42 +431,14 @@ public sealed class LabelMasterTemplateTests
 
         var caption = (Model_LabelTextElement)layout.Elements.Single(e => e.Name == "WeldCaption");
         var welder = layout.Elements.OfType<Model_LabelImageElement>().Single(e => e.Name == "WeldImage");
+        var checkBox = (Model_LabelTextElement)layout.Elements.Single(e => e.Name == "WeldCheckBox");
+        var header = layout.Elements.Single(e => e.Name == "PartIdHeader");
 
         caption.Text.Should().Be("Requires Welding");
         caption.Style.Bold.Should().BeTrue();
         caption.TopMillimeters.Should().BeGreaterThanOrEqualTo(welder.BottomMillimeters);
-
-        var captionCentreX = caption.LeftMillimeters + (caption.WidthMillimeters / 2d);
-        var welderCentreX = welder.LeftMillimeters + (welder.WidthMillimeters / 2d);
-
-        captionCentreX.Should().BeApproximately(
-            welderCentreX,
-            0.01,
-            "the word sits under the middle of the welder"
-        );
-    }
-
-    [Fact]
-    public void Create_ShouldPrintAnEmptyTickBoxBeneathTheWord_WhenThePartMustBeWelded()
-    {
-        var layout = Label_MasterTemplate.Create(
-            Sample() with { RequiresWeld = true },
-            s_missingLogoPath,
-            s_missingWeldPath
-        );
-
-        var caption = (Model_LabelTextElement)layout.Elements.Single(e => e.Name == "WeldCaption");
-        var box = (Model_LabelTextElement)layout.Elements.Single(e => e.Name == "WeldCheckBox");
-
-        box.Text.Should().BeEmpty("the handler ticks it once the coil has been welded");
-        box.BorderColour.Should().NotBeNull("an unticked box is a printed outline");
-        box.TopMillimeters.Should().BeGreaterThanOrEqualTo(caption.BottomMillimeters);
-
-        var boxCentreX = box.LeftMillimeters + (box.WidthMillimeters / 2d);
-        var captionCentreX = caption.LeftMillimeters + (caption.WidthMillimeters / 2d);
-
-        boxCentreX.Should().BeApproximately(captionCentreX, 0.01, "the box sits under the middle of the word");
-        box.WidthMillimeters.Should().BeApproximately(box.HeightMillimeters, 0.01);
+        checkBox.Text.Should().BeEmpty("the handler ticks it once the coil has been welded");
+        checkBox.BottomMillimeters.Should().BeLessThanOrEqualTo(header.TopMillimeters);
     }
 
     [Fact]
@@ -385,17 +482,38 @@ public sealed class LabelMasterTemplateTests
     private static string TextOf(Model_LabelLayout layout, string name) =>
         ((Model_LabelTextElement)layout.Elements.Single(element => element.Name == name)).Text;
 
-    private static IReadOnlyList<Model_LabelBarcodeElement> Barcodes() => BarcodesOf(Layout());
-
-    private static IReadOnlyList<Model_LabelBarcodeElement> BarcodesOf(Model_LabelLayout layout) =>
-        layout.Elements.OfType<Model_LabelBarcodeElement>().ToList();
+    private static Model_MasterLabelLine[] Lines(int count) =>
+        Enumerable
+            .Range(1, count)
+            .Select(index => new Model_MasterLabelLine
+            {
+                PartId = $"TEST-PART-{index}",
+                PoNumber = $"TEST-PO-{index}",
+                PieceQuantity = 10m,
+            })
+            .ToArray();
 
     private static Model_MasterLabelContent Sample() =>
         new()
         {
-            PartId = "TEST-961614",
-            PieceQuantity = 1250m,
-            PoNumber = "073424",
+            Lines =
+            (Model_MasterLabelLine[])[
+                new() { PartId = "GENFOAM4", PoNumber = "073424", PieceQuantity = 48m },
+                new() { PartId = "GENFOAM3", PoNumber = "073418", PieceQuantity = 192m },
+                new() { PartId = "0L5741-Blank", PoNumber = "073361", PieceQuantity = 960m },
+            ],
+            VendorName = "TEST-Dalco Metals, Inc.",
+            OperatorEmployeeNumber = 6229,
+            WorkDate = new DateOnly(2026, 12, 8),
+        };
+
+    private static Model_MasterLabelContent SingleLine() =>
+        new()
+        {
+            Lines =
+            (Model_MasterLabelLine[])[
+                new() { PartId = "TEST-961614", PoNumber = "073424", PieceQuantity = 1250m },
+            ],
             VendorName = "TEST-Dalco Metals, Inc.",
             OperatorEmployeeNumber = 6229,
             WorkDate = new DateOnly(2026, 12, 8),

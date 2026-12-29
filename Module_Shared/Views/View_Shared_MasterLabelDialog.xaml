@@ -340,6 +340,17 @@
                                                             <Run Text=" • Lots: " />
                                                             <Run Text="{x:Bind LotNumbersDisplay}" />
                                                         </TextBlock>
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            TextWrapping="Wrap"
+                                                            Text="{x:Bind PartsDisplay}" />
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            TextWrapping="Wrap"
+                                                            Text="{x:Bind PoNumbersDisplay}"
+                                                            Visibility="{x:Bind helpers:Helper_Visibility.FromBool(HasPoNumbers)}" />
                                                     </StackPanel>
                                                 </Grid>
                                             </Border>

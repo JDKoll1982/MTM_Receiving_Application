@@ -59,6 +59,7 @@ public sealed class MasterLabelStoredProcedureTests : StoredProcedureTestBase, I
             Parameter("p_source_row_count", 4),
             Parameter("p_lot_numbers", "TEST-LOT-1|TEST-LOT-2|TEST-LOT-3|TEST-LOT-4"),
             Parameter("p_row_data", "TEST-LOAD-1|48|TEST-LOT-1|TEST-LOC-01"),
+            Parameter("p_line_data", $"TEST-PART-01|192|{_poNumber}"),
             Parameter("p_label_index", 1),
             Parameter("p_created_by", "TEST-USER"),
             new MySqlParameter("p_new_id", MySqlDbType.Int32)
@@ -94,6 +95,7 @@ public sealed class MasterLabelStoredProcedureTests : StoredProcedureTestBase, I
         ToText(row["lot_numbers"])
             .Should()
             .Be("TEST-LOT-1|TEST-LOT-2|TEST-LOT-3|TEST-LOT-4");
+        ToText(row["line_data"]).Should().Be($"TEST-PART-01|192|{_poNumber}");
         ToInt(row["piece_quantity"]).Should().Be(192);
 
         var cleared = await ExecuteProcedureWithOutputsAsync(
@@ -143,6 +145,7 @@ public sealed class MasterLabelStoredProcedureTests : StoredProcedureTestBase, I
             Parameter("p_source_row_count", 1),
             Parameter("p_lot_numbers", "TEST-LOT-1"),
             Parameter("p_row_data", "TEST-LOAD-1|48|TEST-LOT-1|TEST-LOC-01"),
+            Parameter("p_line_data", $"TEST-PART-01|48|{_poNumber}"),
             Parameter("p_label_index", 1),
             Parameter("p_created_by", "TEST-USER"),
             new MySqlParameter("p_new_id", MySqlDbType.Int32)

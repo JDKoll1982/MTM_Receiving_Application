@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-28
+- Last Updated: 2026-12-29
   - Quick TOC:
   - Line 59-64: ## 2026-12-22 - Title-bar version status pill publishes match or mismatch
   - Line 59-62: ## 2026-12-22 - Typed lookup collapses an empty header
@@ -56,6 +56,25 @@
 -->
 
 # Change Log
+
+## 2026-12-29 - Master label accepts mixed POs and part numbers
+
+- **One master label may cover several PO numbers and part numbers.** `Add Master Label` no longer rejects a selection whose rows differ in PO number, part number, location, work date or operator; the pending card shows the distinct parts and PO numbers, `WorkDate` is today, and `Helper_MasterLabelLines.Group` turns the rows into one printed line per distinct part and PO pair.
+- Files: `ViewModels/ViewModel_Shared_MasterLabelDialog.cs`, `Models/Master/Model_MasterLabelPendingViewModel.cs`, `Views/View_Shared_MasterLabelDialog.xaml`, `Settings/LabelCatalog.cs`.
+- Tests: `ViewModel_Shared_MasterLabelDialogTests`, `ViewModel_Shared_MasterLabelDialogMultiLabelTests`.
+
+## 2026-12-29 - Print Saved Labels group panels use one smart selection button
+
+- **Each group panel now offers a single button that names its next action.** It reads `Select all` while any row in the panel is unticked, including when none are, and `Select none` once every row is ticked; clicking it performs that action. Partial panels are completed in one click.
+- Files: `Module_Shared/Models/Printing/Model_PrintSavedLabelGroupViewModel.cs`, `Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml`.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests` pins the text for none, some and all selected and the toggle through both states.
+
+## 2026-12-29 - Print Saved Labels group headers read as table columns on a 12-hour clock
+
+- **Each collapsed group header splits its heading into fixed-width columns.** The part number, label count, saved date and saved time now sit in their own 160, 96, 56 and 80 pixel columns, so rows line up from panel to panel instead of shifting with the text length.
+- **The saved time uses a 12-hour clock.** `Model_PrintSavedLabelGroupViewModel` formats the time as `h:mm tt` (`1:17 PM`) and keeps the one-sentence `Title` for accessibility and tests.
+- Files: `Module_Shared/Models/Printing/Model_PrintSavedLabelGroupViewModel.cs`, `Module_Shared/ViewModels/ViewModel_Shared_PrintSavedLabels.cs`, `Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml`.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests.InitializeAsync_ShouldSplitTheGroupHeadingIntoTableColumns_WhenRowsShareASaveTime` pins the four column values and the 12-hour time.
 
 ## 2026-12-28 - Favorite Setting orientation follows the driver's visible comment
 

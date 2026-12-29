@@ -172,19 +172,23 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
 
         group.IsSelectionChecked.Should().BeFalse();
         group.SelectionStateDescription.Should().Be("Some rows selected");
+        group.SelectionToggleText.Should().Be("Select all", "a partial panel is completed by one click");
 
         viewModel.Rows[1].IsSelected = true;
 
         group.IsSelectionChecked.Should().BeTrue();
         group.SelectionStateDescription.Should().Be("All rows selected");
 
-        group.SelectNoneCommand.Execute(null);
+        group.SelectionToggleText.Should().Be("Select none");
+        group.ToggleSelectionCommand.Execute(null);
 
         group.IsSelectionChecked.Should().BeFalse();
+        group.SelectionToggleText.Should().Be("Select all");
 
-        group.SelectAllCommand.Execute(null);
+        group.ToggleSelectionCommand.Execute(null);
 
         group.IsSelectionChecked.Should().BeTrue();
+        group.SelectionToggleText.Should().Be("Select none");
     }
 
     [Fact]
@@ -213,7 +217,8 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
             .Should()
             .Equal(
                 nameof(Model_PrintSavedLabelGroupViewModel.IsSelectionChecked),
-                nameof(Model_PrintSavedLabelGroupViewModel.SelectionStateDescription)
+                nameof(Model_PrintSavedLabelGroupViewModel.SelectionStateDescription),
+                nameof(Model_PrintSavedLabelGroupViewModel.SelectionToggleText)
             );
 
         group.IsSelectionChecked = false;
@@ -349,6 +354,22 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
     }
 
     [Fact]
+    public async Task InitializeAsync_ShouldSplitTheGroupHeadingIntoTableColumns_WhenRowsShareASaveTime()
+    {
+        var savedAt = new DateTime(2026, 12, 29, 13, 17, 0);
+        var viewModel = await CreateViewModelAsync(
+            Row("1", partId: "MMC0001025", groupKey: "MMC0001025|1", groupTimestamp: savedAt),
+            Row("2", partId: "MMC0001025", groupKey: "MMC0001025|1", groupTimestamp: savedAt)
+        );
+
+        var group = viewModel.Groups.Should().ContainSingle().Subject;
+        group.PartNumberText.Should().Be("MMC0001025");
+        group.LabelCountText.Should().Be("2 labels");
+        group.SavedDateText.Should().Be("12/29");
+        group.SavedTimeText.Should().Be("1:17 PM", "the header reads on a 12-hour clock");
+    }
+
+    [Fact]
     public async Task InitializeAsync_ShouldShowPartLotsPoLabelAndPackageSummary_WhenRowsCarryReceivingDetails()
     {
         var viewModel = await CreateViewModelAsync(
@@ -402,13 +423,13 @@ public sealed class ViewModel_Shared_PrintSavedLabelsTests
             Row("3", partId: "MMC0000761", groupKey: "MMC0000761|2", groupTimestamp: newer)
         );
 
-        viewModel.Groups[0].SelectAllCommand.Execute(null);
+        viewModel.Groups[0].ToggleSelectionCommand.Execute(null);
 
         viewModel.Groups[0].Rows.Should().OnlyContain(row => row.IsSelected);
         viewModel.Groups[1].Rows.Should().OnlyContain(row => !row.IsSelected);
         viewModel.SelectedCount.Should().Be(2);
 
-        viewModel.Groups[0].SelectNoneCommand.Execute(null);
+        viewModel.Groups[0].ToggleSelectionCommand.Execute(null);
 
         viewModel.Groups[0].Rows.Should().OnlyContain(row => !row.IsSelected);
         viewModel.SelectedCount.Should().Be(0);

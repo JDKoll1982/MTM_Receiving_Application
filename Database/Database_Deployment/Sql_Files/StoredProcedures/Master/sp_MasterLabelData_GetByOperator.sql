@@ -23,6 +23,7 @@ BEGIN
         source_row_count,
         lot_numbers,
         row_data,
+        line_data,
         label_index,
         created_at,
         created_by

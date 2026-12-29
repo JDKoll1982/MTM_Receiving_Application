@@ -2,13 +2,19 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-01
+- Last Updated: 2026-12-29
 - Quick TOC:
   - Line 7-9: ## 2026-12-01 - Private field naming
 [DOC-META-END]
 -->
 
 # Change Log
+
+## 2026-12-29 - Master label holds multiple parts and POs
+
+- `master_label_data`: `po_number`, `part_id` and `location` widen to `VARCHAR(1000)` and hold the distinct values joined with `, `; new `line_data TEXT NOT NULL` holds one `PartId|Quantity|PoNumber` record per printed line.
+- `sp_MasterLabelData_Insert` takes `p_po_number`, `p_part_id`, `p_location` as `VARCHAR(1000)` and the new `p_line_data TEXT`; `sp_MasterLabelData_GetByOperator` returns `line_data`.
+- Feature: `specs/019-master-label-print`.
 
 ## 2026-12-07 - Master label persistence
 
