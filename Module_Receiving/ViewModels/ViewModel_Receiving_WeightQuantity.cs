@@ -32,6 +32,19 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
     [ObservableProperty]
     public partial bool HasWarning { get; set; }
 
+    public const string CurrentTotalWarningText =
+        "Remember to validate Current Total to your Packing Slip!";
+
+    public const string CurrentTotalMatchedText =
+        "Correct value entered — Current Total matches the receiver.";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentTotalReminderText))]
+    public partial bool IsReceiverQuantityMatched { get; set; }
+
+    public string CurrentTotalReminderText =>
+        IsReceiverQuantityMatched ? CurrentTotalMatchedText : CurrentTotalWarningText;
+
     private string _currentTotal = string.Empty;
     private bool _animationsEnabled = true;
 
@@ -365,7 +378,10 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
 
     private void UpdateCurrentTotal()
     {
-        var nextTotal = Loads.Sum(load => load.WeightQuantity).ToString("N2");
+        var totalValue = Loads.Sum(load => load.WeightQuantity);
+        var nextTotal = totalValue.ToString("N2");
+        UpdateReceiverQuantityMatch(totalValue);
+
         if (string.Equals(_currentTotal, nextTotal, StringComparison.Ordinal))
         {
             return;
@@ -378,6 +394,17 @@ public partial class ViewModel_Receiving_WeightQuantity : ViewModel_Receiving_St
         }
 
         CurrentTotalCueRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void UpdateReceiverQuantityMatch(decimal totalValue)
+    {
+        var isMatched =
+            _workflowService.IsByReceiverFlow
+            && _workflowService.SelectedReceiver is { } receiver
+            && Loads.Count > 0
+            && totalValue == receiver.QtyReceived;
+
+        IsReceiverQuantityMatched = isMatched;
     }
 
     [RelayCommand]

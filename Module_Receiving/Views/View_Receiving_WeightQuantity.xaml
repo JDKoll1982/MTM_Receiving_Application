@@ -17,6 +17,7 @@
         <converters:Converter_DecimalToDouble x:Key="DecimalToDoubleConverter" />
         <converters:Converter_DecimalToBlankText x:Key="DecimalToBlankTextConverter" />
         <converters:Converter_BooleanToVisibility x:Key="BooleanToVisibilityConverter" />
+        <converters:Converter_InverseBooleanToVisibility x:Key="InverseBooleanToVisibilityConverter" />
     </UserControl.Resources>
 
     <Grid x:Name="WeightQuantityRootGrid">
@@ -204,18 +205,26 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <FontIcon
+                                <Grid
                                     Grid.Column="0"
-                                    VerticalAlignment="Center"
-                                    FontSize="{StaticResource FontSizeBody}"
-                                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                    Glyph="&#xE7BA;" />
+                                    VerticalAlignment="Center">
+                                    <FontIcon
+                                        FontSize="{StaticResource FontSizeBody}"
+                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                        Glyph="&#xE7BA;"
+                                        Visibility="{x:Bind ViewModel.IsReceiverQuantityMatched, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
+                                    <FontIcon
+                                        FontSize="{StaticResource FontSizeBody}"
+                                        Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                        Glyph="&#xE73E;"
+                                        Visibility="{x:Bind ViewModel.IsReceiverQuantityMatched, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </Grid>
                                 <TextBlock
                                     Grid.Column="1"
                                     VerticalAlignment="Center"
                                     MaxLines="1"
                                     Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="Remember to validate Current Total to your Packing Slip!"
+                                    Text="{x:Bind ViewModel.CurrentTotalReminderText, Mode=OneWay}"
                                     TextTrimming="CharacterEllipsis"
                                     TextWrapping="NoWrap" />
                             </Grid>

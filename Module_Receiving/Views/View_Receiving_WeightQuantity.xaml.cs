@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -90,6 +91,7 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
         _isViewLoaded = false;
         StopCurrentTotalReminderAnimation();
         ViewModel.CurrentTotalCueRequested -= ViewModel_CurrentTotalCueRequested;
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
         ViewModel.StepHidden -= ViewModel_StepHidden;
         SizeChanged -= View_Receiving_WeightQuantity_SizeChanged;
     }
@@ -99,6 +101,8 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
         _isViewLoaded = true;
         ViewModel.CurrentTotalCueRequested -= ViewModel_CurrentTotalCueRequested;
         ViewModel.CurrentTotalCueRequested += ViewModel_CurrentTotalCueRequested;
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
         ViewModel.StepHidden -= ViewModel_StepHidden;
         ViewModel.StepHidden += ViewModel_StepHidden;
         SizeChanged -= View_Receiving_WeightQuantity_SizeChanged;
@@ -112,6 +116,16 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
         _ = sender;
         _ = e;
         StopCurrentTotalReminderAnimation();
+        ApplyCurrentTotalReminderState();
+    }
+
+    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        _ = sender;
+        if (e.PropertyName == nameof(ViewModel_Receiving_WeightQuantity.IsReceiverQuantityMatched))
+        {
+            ApplyCurrentTotalReminderState();
+        }
     }
 
     private void View_Receiving_WeightQuantity_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -137,7 +151,7 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
         }
 
         ApplyCurrentTotalReminderState();
-        if (ViewModel.ShowStaticCurrentTotal)
+        if (ViewModel.ShowStaticCurrentTotal || ViewModel.IsReceiverQuantityMatched)
         {
             return;
         }
@@ -147,9 +161,30 @@ public sealed partial class View_Receiving_WeightQuantity : UserControl, IReceiv
 
     private void ApplyCurrentTotalReminderState()
     {
+        if (ViewModel.IsReceiverQuantityMatched)
+        {
+            StopCurrentTotalReminderAnimation();
+            CurrentTotalReminderCard.BorderBrush = ResolveThemeBrush("SystemFillColorSuccessBrush");
+            return;
+        }
+
+        CurrentTotalReminderCard.BorderBrush = _currentTotalReminderBorderBrush;
         _currentTotalReminderBorderBrush.Color = ViewModel.ShowStaticCurrentTotal
             ? Windows.UI.Color.FromArgb(255, 204, 0, 0)
             : Windows.UI.Color.FromArgb(255, 0, 0, 0);
+    }
+
+    private static Brush ResolveThemeBrush(string resourceKey)
+    {
+        if (
+            Application.Current?.Resources.TryGetValue(resourceKey, out var value) is true
+            && value is Brush themeBrush
+        )
+        {
+            return themeBrush;
+        }
+
+        return new SolidColorBrush(Windows.UI.Color.FromArgb(255, 16, 137, 62));
     }
 
     private void InitializeCurrentTotalReminderAnimation()

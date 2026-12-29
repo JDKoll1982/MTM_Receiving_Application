@@ -5,6 +5,7 @@ using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
+using MTM_Receiving_Application.Module_Core.Models.InforVisual;
 using MTM_Receiving_Application.Module_Receiving.Contracts;
 using MTM_Receiving_Application.Module_Receiving.Models;
 using MTM_Receiving_Application.Module_Receiving.ViewModels;
@@ -191,6 +192,72 @@ public sealed class View_Receiving_WeightQuantityLifecycleTests
 
         xaml.Should().Contain("x:Name=\"CurrentTotalReminderCard\"");
         xaml.Should().Contain("Text=\"{x:Bind ViewModel.CurrentTotal, Mode=OneWay}\"");
+    }
+
+    [Fact]
+    public void WeightQuantityXaml_ShouldShowGreenCheckAndMatchedText_WhenReceiverQuantityMatches()
+    {
+        var xaml = ReadRepositoryFile(
+            "Module_Receiving",
+            "Views",
+            "View_Receiving_WeightQuantity.xaml"
+        );
+
+        xaml.Should().Contain("Glyph=\"&#xE73E;\"");
+        xaml.Should().Contain("Foreground=\"{ThemeResource SystemFillColorSuccessBrush}\"");
+        xaml.Should().Contain("ViewModel.CurrentTotalReminderText");
+        xaml.Should().Contain("InverseBooleanToVisibilityConverter");
+    }
+
+    [Fact]
+    public async Task ReceiverQuantityMatch_ShouldShowMatchedText_WhenByReceiverTotalEqualsReceiverQuantity()
+    {
+        var load = new Model_ReceivingLoad { LoadNumber = 1, WeightQuantity = 4m };
+        var workflow = CreateWorkflowMock(load);
+        workflow.SetupGet(service => service.IsByReceiverFlow).Returns(true);
+        workflow
+            .SetupGet(service => service.SelectedReceiver)
+            .Returns(new Model_InforVisualReceiverRow { QtyReceived = 10m });
+        var viewModel = CreateViewModel(workflow);
+        await viewModel.OnNavigatedToAsync();
+
+        viewModel.IsReceiverQuantityMatched.Should().BeFalse();
+        viewModel
+            .CurrentTotalReminderText.Should()
+            .Be(ViewModel_Receiving_WeightQuantity.CurrentTotalWarningText);
+
+        load.WeightQuantity = 10m;
+
+        viewModel.IsReceiverQuantityMatched.Should().BeTrue();
+        viewModel
+            .CurrentTotalReminderText.Should()
+            .Be(ViewModel_Receiving_WeightQuantity.CurrentTotalMatchedText);
+
+        load.WeightQuantity = 12m;
+
+        viewModel.IsReceiverQuantityMatched.Should().BeFalse();
+        viewModel
+            .CurrentTotalReminderText.Should()
+            .Be(ViewModel_Receiving_WeightQuantity.CurrentTotalWarningText);
+    }
+
+    [Fact]
+    public async Task ReceiverQuantityMatch_ShouldStayFalse_WhenReceptionIsNotInByReceiverMode()
+    {
+        var load = new Model_ReceivingLoad { LoadNumber = 1, WeightQuantity = 10m };
+        var workflow = CreateWorkflowMock(load);
+        workflow.SetupGet(service => service.IsByReceiverFlow).Returns(false);
+        workflow
+            .SetupGet(service => service.SelectedReceiver)
+            .Returns(new Model_InforVisualReceiverRow { QtyReceived = 10m });
+        var viewModel = CreateViewModel(workflow);
+
+        await viewModel.OnNavigatedToAsync();
+
+        viewModel.IsReceiverQuantityMatched.Should().BeFalse();
+        viewModel
+            .CurrentTotalReminderText.Should()
+            .Be(ViewModel_Receiving_WeightQuantity.CurrentTotalWarningText);
     }
 
     private static Mock<IService_ReceivingWorkflow> CreateWorkflowMock(params Model_ReceivingLoad[] loads)
