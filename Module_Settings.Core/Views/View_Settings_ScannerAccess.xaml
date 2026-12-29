@@ -27,16 +27,16 @@
                     BorderThickness="1"
                     CornerRadius="8">
                     <StackPanel Spacing="12">
-                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Plant-wide Scanner access" />
+                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Plant-wide Transaction Assistant access" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                             Style="{StaticResource BodyTextBlockStyle}"
-                            Text="This allow-list applies to every workstation. A user can only open the Scanner module when their name is checked below and the list is saved."
+                            Text="This allow-list applies to every workstation. A user can only open the Transaction Assistant module when their name is checked below and the list is saved."
                             TextWrapping="WrapWholeWords" />
                         <InfoBar
                             IsClosable="False"
                             IsOpen="{x:Bind ViewModel.UsesLegacyDeveloperRule, Mode=OneWay}"
-                            Message="No allow-list is saved, so Scanner is still limited to the legacy developer accounts. Check the users who should have access and save to take over."
+                            Message="No allow-list is saved, so Transaction Assistant is still limited to the legacy developer accounts. Check the users who should have access and save to take over."
                             Severity="Warning" />
                         <TextBlock
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}"

@@ -401,6 +401,9 @@
   <ItemGroup>
     <PRIResource Remove="Scripts\**" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MTM_WinUI3_Library\MTM_WinUI3_Library.Workflow_Screenshots\MTM_WinUI3_Library.Workflow_Screenshots.csproj" />
+  </ItemGroup>
   <!--
     Runs only during non-Visual-Studio design-time builds, right after the Windows App SDK injects the
     generated XAML compile items. That injection globs $(IntermediateOutputPath)** recursively, so it

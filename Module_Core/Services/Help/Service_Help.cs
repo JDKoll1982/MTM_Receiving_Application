@@ -885,13 +885,13 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Scanner.Main",
-                Title = "Scanner",
+                Title = "Transaction Assistant",
                 Content =
-                    "Scanner workbench, history, and settings.\n\n"
-                    + "• Workbench - run scanner send/sweep operations\n"
+                    "Transaction Assistant workbench, history, and settings.\n\n"
+                    + "• Workbench - run Transaction Assistant send/sweep operations\n"
                     + "• History - review past scan results\n"
-                    + "• Settings - configure scanner behavior\n"
-                    + "• Help Center > Scanner > The Workbench > Watch the Walkthrough plays a 1:35 captioned video of a whole location being moved",
+                    + "• Settings - configure Transaction Assistant behavior\n"
+                    + "• Help Center > Transaction Assistant > The Workbench > Watch the Walkthrough plays a 1:35 captioned video of a whole location being moved",
                 Category = "Scanner",
                 HelpType = Enum_HelpType.Info,
                 Icon = "ScanHelper",
@@ -1348,7 +1348,7 @@ public class Service_Help : IService_Help
                 Key = "Scanner.ManageItems",
                 Title = "Manage Items",
                 Content =
-                    "Rearrange the scanner batch before sending.\n\n"
+                    "Rearrange the Transaction Assistant batch before sending.\n\n"
                     + "• Add or duplicate an item\n"
                     + "• Move items up/down to set the order\n"
                     + "• Apply saves your changes to the batch",

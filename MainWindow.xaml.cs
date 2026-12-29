@@ -28,6 +28,7 @@ using MTM_Receiving_Application.Module_Settings.Core.Services;
 using MTM_Receiving_Application.Module_Settings.Core.Views;
 using MTM_Receiving_Application.Module_Shared.Services;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
+using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 using Windows.Graphics;
 using StepBarItem = DevWinUI.StepBarItem;
 
@@ -62,6 +63,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private readonly IService_ErrorHandler _errorHandler;
     private readonly Module_Shared.Contracts.IService_SharedPrintSetupReadiness _printSetupReadiness;
     private readonly IService_HeaderBackNavigation _headerBackNavigation;
+    private readonly IService_WorkflowScreenshotService? _workflowScreenshotService;
     private const int LabelButtonsPerRow = 4;
     private readonly List<Model_MainWindowLabelButton> _allLabelButtons = new();
     private readonly List<Model_MainWindowLabelButton> _configuredLabelButtons = new();
@@ -122,7 +124,8 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         IService_ErrorHandler errorHandler,
         Module_Shared.Contracts.IService_SharedPrintSetupReadiness printSetupReadiness,
         ViewModel_Shared_InforVisualCacheNotice cacheNoticeViewModel,
-        ViewModel_Shared_VersionStatus versionStatusViewModel
+        ViewModel_Shared_VersionStatus versionStatusViewModel,
+        IService_WorkflowScreenshotService? workflowScreenshotService = null
     )
     {
         InitializeComponent();
@@ -150,6 +153,13 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         _errorHandler = errorHandler ?? throw new ArgumentNullException(nameof(errorHandler));
         _printSetupReadiness =
             printSetupReadiness ?? throw new ArgumentNullException(nameof(printSetupReadiness));
+        _workflowScreenshotService = workflowScreenshotService;
+
+        if (_workflowScreenshotService is not null)
+        {
+            WorkflowScreenshotButton.Service = _workflowScreenshotService;
+            _workflowScreenshotService.Attach(this);
+        }
 
         if (ViewModel.NotificationService is not null)
         {
@@ -446,7 +456,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private void NotifyScannerAccessDenied()
     {
         ViewModel.NotificationService.ShowStatus(
-            "Scanner is not enabled for your user name. Ask an admin or developer to add you in Core Settings ▸ Scanner Access.",
+            "Transaction Assistant is not enabled for your user name. Ask an admin or developer to add you in Core Settings ▸ Transaction Assistant Access.",
             global::MTM_Receiving_Application.Module_Core.Models.Enums.InfoBarSeverity.Warning
         );
     }

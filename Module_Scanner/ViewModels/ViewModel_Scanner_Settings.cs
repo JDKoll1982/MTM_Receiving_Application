@@ -112,7 +112,7 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
             {
                 ShowStatus(
                     string.IsNullOrWhiteSpace(result.ErrorMessage)
-                        ? "Unable to load scanner profiles."
+                        ? "Unable to load Transaction Assistant profiles."
                         : result.ErrorMessage,
                     InfoBarSeverity.Error
                 );
@@ -129,7 +129,7 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
                 ApplyProfileToEditor(SelectedProfile);
             }
 
-            ShowStatus($"Loaded {Profiles.Count} scanner profiles.", InfoBarSeverity.Success);
+            ShowStatus($"Loaded {Profiles.Count} Transaction Assistant profiles.", InfoBarSeverity.Success);
         }
         finally
         {
@@ -190,7 +190,7 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
         {
             ShowStatus(
                 string.IsNullOrWhiteSpace(result.ErrorMessage)
-                    ? "Unable to save scanner profile."
+                    ? "Unable to save Transaction Assistant profile."
                     : result.ErrorMessage,
                 InfoBarSeverity.Error
             );
@@ -198,7 +198,7 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
         }
 
         await LoadProfilesAsync();
-        ShowStatus("Scanner profile saved.", InfoBarSeverity.Success);
+        ShowStatus("Transaction Assistant profile saved.", InfoBarSeverity.Success);
     }
 
     [RelayCommand]
@@ -218,7 +218,7 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
         {
             ShowStatus(
                 string.IsNullOrWhiteSpace(result.ErrorMessage)
-                    ? "Unable to delete scanner profile."
+                    ? "Unable to delete Transaction Assistant profile."
                     : result.ErrorMessage,
                 InfoBarSeverity.Error
             );
@@ -227,7 +227,7 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
 
         SelectedProfile = null;
         await LoadProfilesAsync();
-        ShowStatus("Scanner profile deleted.", InfoBarSeverity.Success);
+        ShowStatus("Transaction Assistant profile deleted.", InfoBarSeverity.Success);
     }
 
     [RelayCommand]
@@ -247,7 +247,7 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
         {
             ShowStatus(
                 string.IsNullOrWhiteSpace(result.ErrorMessage)
-                    ? "Unable to set the default scanner profile."
+                    ? "Unable to set the default Transaction Assistant profile."
                     : result.ErrorMessage,
                 InfoBarSeverity.Error
             );
@@ -255,7 +255,7 @@ public partial class ViewModel_Scanner_Settings : ViewModel_Shared_Base
         }
 
         await LoadProfilesAsync();
-        ShowStatus("Default scanner profile updated.", InfoBarSeverity.Success);
+        ShowStatus("Default Transaction Assistant profile updated.", InfoBarSeverity.Success);
     }
 
     partial void OnSelectedProfileChanged(Model_ScannerProfile? value)

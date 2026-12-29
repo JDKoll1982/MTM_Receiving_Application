@@ -136,6 +136,8 @@ public sealed class SearchDestinationCatalogTests
     }
 
     [Theory]
+    [InlineData("Transaction Assistant", "ScannerMainPage")]
+    [InlineData("transaction assistant workbench", "ScannerMainPage")]
     [InlineData("Rack Label", "OtherLabelsPage")]
     [InlineData("Home Location Label", "OtherLabelsPage")]
     [InlineData("Die Location Label", "OtherLabelsPage")]
@@ -180,6 +182,16 @@ public sealed class SearchDestinationCatalogTests
             .Select(RouteTag)
             .Should()
             .Contain(expectedRoute, $"searching '{query}' should offer '{expectedRoute}'");
+    }
+
+    [Fact]
+    public void Catalog_ShouldLabelTheScannerRouteAsTransactionAssistant_WhenThePageIsDescribed()
+    {
+        var scannerDestination = CatalogList()
+            .Cast<object>()
+            .Single(item => RouteTag(item) == "ScannerMainPage");
+
+        Label(scannerDestination).Should().Be("Transaction Assistant");
     }
 
     [Fact]

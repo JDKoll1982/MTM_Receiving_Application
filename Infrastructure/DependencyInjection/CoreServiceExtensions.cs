@@ -18,6 +18,7 @@ using MTM_Receiving_Application.Module_Core.Services.UI;
 using MTM_Receiving_Application.Module_Core.Services.Versioning;
 using MTM_Receiving_Application.Module_Settings.Core.Data;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
+using MTM_WinUI3_Library.Workflow_Screenshots.Infrastructure;
 
 namespace MTM_Receiving_Application.Infrastructure.DependencyInjection;
 
@@ -108,6 +109,12 @@ public static class CoreServiceExtensions
             IService_VisualCredentialValidator,
             Service_VisualCredentialValidator
         >();
+
+        // Reusable workflow screenshot capture (top-bar button, hotkeys, auto-capture, settings page).
+        services.AddWorkflowScreenshots(options =>
+        {
+            options.AppName = "MTM Receiving Application";
+        });
 
         return services;
     }

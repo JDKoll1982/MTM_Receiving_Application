@@ -90,7 +90,7 @@ public sealed partial class MainWindow
         ),
         ["ScannerMainPage"] = (
             typeof(Module_Scanner.Views.View_Scanner_Main),
-            "Scanner"
+            "Transaction Assistant"
         ),
         ["ReprintLabelsPage"] = (
             typeof(Module_Reprint.Views.View_Reprint_Main),
@@ -477,8 +477,11 @@ public sealed partial class MainWindow
             ),
             CreateFrameDestination(
                 "ScannerMainPage",
-                "Scanner",
-                "Scanner workbench, history, and settings",
+                "Transaction Assistant",
+                "Transaction Assistant workbench, history, and settings",
+                "transaction assistant",
+                "transaction assistant module",
+                "transaction assistant workbench",
                 "scanner",
                 "scanner module",
                 "scan"

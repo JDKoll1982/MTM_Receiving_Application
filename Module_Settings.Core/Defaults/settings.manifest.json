@@ -379,18 +379,18 @@
     {
       "category": "Scanner",
       "key": "Scanner.Access.AllowedEmployeeNumbers",
-      "displayName": "Scanner Access - Allowed Users",
+      "displayName": "Transaction Assistant Access - Allowed Users",
       "defaultValue": "[]",
       "dataType": "Json",
       "scope": "System",
       "permissionLevel": "Admin",
       "isSensitive": false,
-      "validationRules": "JSON array of employee numbers allowed to use the Scanner module. An empty array falls back to the legacy developer-only rule."
+      "validationRules": "JSON array of employee numbers allowed to use the Transaction Assistant module. An empty array falls back to the legacy developer-only rule."
     },
     {
       "category": "Scanner",
       "key": "Scanner.Automation.AutoModeEnabled",
-      "displayName": "Scanner Automation - Auto Mode",
+      "displayName": "Transaction Assistant Automation - Auto Mode",
       "defaultValue": "false",
       "dataType": "Bool",
       "scope": "User",

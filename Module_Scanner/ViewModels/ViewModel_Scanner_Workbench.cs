@@ -1350,7 +1350,7 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
             {
                 ShowStatus(
                     string.IsNullOrWhiteSpace(result.ErrorMessage)
-                        ? "Unable to send the selected scanner item."
+                        ? "Unable to send the selected Transaction Assistant item."
                         : result.ErrorMessage,
                     InfoBarSeverity.Error
                 );
@@ -1538,8 +1538,8 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
             RecomputeSendEnabled();
             ShowStatus(
                 invalidCount == 0
-                    ? $"Validated {rowsToValidate.Count} scanner item(s). All are ready for send review."
-                    : $"Validated {rowsToValidate.Count} scanner item(s). {invalidCount} still require review.",
+                    ? $"Validated {rowsToValidate.Count} Transaction Assistant item(s). All are ready for send review."
+                    : $"Validated {rowsToValidate.Count} Transaction Assistant item(s). {invalidCount} still require review.",
                 invalidCount == 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning
             );
         }
@@ -1655,12 +1655,12 @@ public partial class ViewModel_Scanner_Workbench : ViewModel_Shared_Base
         var exportDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         var exportPath = Path.Combine(
             exportDirectory,
-            $"scanner-export-{DateTime.UtcNow:yyyyMMdd-HHmmss}.txt"
+            $"transaction-assistant-export-{DateTime.UtcNow:yyyyMMdd-HHmmss}.txt"
         );
 
         var lines = new System.Collections.Generic.List<string>
         {
-            "Scanner workbench export",
+            "Transaction Assistant workbench export",
             $"Session: {CurrentSession.SessionName}",
             $"Status: {CurrentSession.Status}",
             $"Items: {CurrentSession.Items.Count}",

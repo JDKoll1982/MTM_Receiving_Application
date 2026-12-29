@@ -36,6 +36,11 @@ public sealed class SettingsManifestScannerAccessTests
                     == "Scanner.Access.AllowedEmployeeNumbers"
             );
 
+        definition
+            .GetProperty("displayName")
+            .GetString()
+            .Should()
+            .Be("Transaction Assistant Access - Allowed Users");
         definition.GetProperty("scope").GetString().Should().Be("System");
         definition.GetProperty("permissionLevel").GetString().Should().Be("Admin");
         definition.GetProperty("dataType").GetString().Should().Be("Json");

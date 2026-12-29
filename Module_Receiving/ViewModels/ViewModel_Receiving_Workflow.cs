@@ -32,6 +32,7 @@ using MTM_Receiving_Application.Module_Shared.Settings;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
 using MTM_Receiving_Application.Module_Shared.Views;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Contracts;
+using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 using InfoBarSeverity = MTM_Receiving_Application.Module_Core.Models.Enums.InfoBarSeverity;
 
 namespace MTM_Receiving_Application.Module_Receiving.ViewModels;
@@ -59,6 +60,7 @@ public partial class ViewModel_Receiving_Workflow
     private readonly IService_SharedProgressStatus? _progressStatus;
     private readonly IService_UserPrivileges? _userPrivileges;
     private readonly IService_ReceivingPackageEstimate? _packageEstimateService;
+    private readonly IService_WorkflowScreenshotService? _workflowScreenshotService;
 
     /// <summary>
     /// The loads the last successful save queued. The finish page prints from this snapshot rather
@@ -464,7 +466,8 @@ public partial class ViewModel_Receiving_Workflow
         Func<View_Receiving_LotCodeCardsWindow>? lotCodeCardsWindowFactory = null,
         IService_SharedProgressStatus? progressStatus = null,
         IService_UserPrivileges? userPrivileges = null,
-        IService_ReceivingPackageEstimate? packageEstimateService = null
+        IService_ReceivingPackageEstimate? packageEstimateService = null,
+        IService_WorkflowScreenshotService? workflowScreenshotService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -490,6 +493,7 @@ public partial class ViewModel_Receiving_Workflow
         _progressStatus = progressStatus;
         _userPrivileges = userPrivileges;
         _packageEstimateService = packageEstimateService;
+        _workflowScreenshotService = workflowScreenshotService;
 
         PrintControl = new ViewModel_Shared_PrintControl(
             PrintTypeCatalog.NormalLabelsKey,
@@ -820,6 +824,14 @@ public partial class ViewModel_Receiving_Workflow
         RefreshHeaderStepBar();
         RefreshShellActions();
         _ = RefreshClearLabelDataAvailabilityAsync();
+
+        if (_workflowScreenshotService is not null)
+        {
+            _ = _workflowScreenshotService.NotifyWorkflowStepAsync(
+                CurrentStepTitle,
+                _workflowService.CurrentStep == Enum_ReceivingWorkflowStep.Complete
+            );
+        }
     }
 
     public async Task RefreshClearLabelDataAvailabilityAsync()

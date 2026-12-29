@@ -10,6 +10,7 @@
     xmlns:local="using:MTM_Receiving_Application"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:shared="using:MTM_Receiving_Application.Module_Shared.Services"
+    xmlns:wfs="using:MTM_WinUI3_Library.Workflow_Screenshots.Controls"
     x:Name="MainWindowRoot"
     Title="MTM_Receiving_Application"
     mc:Ignorable="d">
@@ -351,6 +352,10 @@
                             Text="!" />
                     </Border>
                 </Grid>
+                <wfs:WorkflowScreenshotTitleBarButton
+                    x:Name="WorkflowScreenshotButton"
+                    Margin="4,0,0,0"
+                    VerticalAlignment="Center" />
             </StackPanel>
         </Grid>
 
@@ -629,9 +634,9 @@
                 </NavigationViewItem>
                 <NavigationViewItem
                     Margin="0,0,0,4"
-                    Content="Scanner"
+                    Content="Transaction Assistant"
                     IsEnabled="False"
-                    shared:TooltipBehavior.FallbackText="The Scanner module is not yet fully implemented. Use it with caution."
+                    shared:TooltipBehavior.FallbackText="The Transaction Assistant module is not yet fully implemented. Use it with caution."
                     Tag="ScannerMainPage">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8A1;" />
