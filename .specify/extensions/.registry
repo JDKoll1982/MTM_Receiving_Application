@@ -82,14 +82,15 @@
       "installed_at": "2026-11-17T16:38:22.252950+00:00"
     },
     "companion": {
-      "version": "0.31.0",
+      "version": "0.45.0",
       "source": "local",
-      "manifest_hash": "sha256:a9925c9a5c8a4a3c4088855a2df6e452ad3a31c29d15f365ad16ed5ffa744ca2",
+      "manifest_hash": "sha256:b479062fd8ddd776209adf3254666b7c6642e52db2c181fee30316cfc743b8d3",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
         "copilot": [
           "speckit.companion.before-step",
+          "speckit.companion.after-step",
           "speckit.companion.after-specify",
           "speckit.companion.after-plan",
           "speckit.companion.after-tasks",
@@ -115,7 +116,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-12-20T17:03:13.974025+00:00"
+      "installed_at": "2026-12-30T11:48:03.450143+00:00"
     }
   }
 }

@@ -178,6 +178,14 @@ hooks:
     prompt: Commit outstanding changes before clarification?
     description: Auto-commit before spec clarification
     condition: null
+  - extension: companion
+    command: speckit.companion.before-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-step?
+    description: Record the clarify start
+    condition: null
   before_checklist:
   - extension: git
     command: speckit.git.commit
@@ -187,6 +195,14 @@ hooks:
     prompt: Commit outstanding changes before checklist?
     description: Auto-commit before checklist generation
     condition: null
+  - extension: companion
+    command: speckit.companion.before-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-step?
+    description: Record the checklist start
+    condition: null
   before_analyze:
   - extension: git
     command: speckit.git.commit
@@ -195,6 +211,14 @@ hooks:
     priority: 10
     prompt: Commit outstanding changes before analysis?
     description: Auto-commit before analysis
+    condition: null
+  - extension: companion
+    command: speckit.companion.before-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.before-step?
+    description: Record the analyze start
     condition: null
   before_taskstoissues:
   - extension: git
@@ -223,6 +247,14 @@ hooks:
     prompt: Commit clarification changes?
     description: Auto-commit after spec clarification
     condition: null
+  - extension: companion
+    command: speckit.companion.after-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-step?
+    description: Record the clarify finish
+    condition: null
   after_checklist:
   - extension: git
     command: speckit.git.commit
@@ -232,6 +264,14 @@ hooks:
     prompt: Commit checklist changes?
     description: Auto-commit after checklist generation
     condition: null
+  - extension: companion
+    command: speckit.companion.after-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-step?
+    description: Record the checklist finish
+    condition: null
   after_analyze:
   - extension: git
     command: speckit.git.commit
@@ -240,6 +280,14 @@ hooks:
     priority: 10
     prompt: Commit analysis results?
     description: Auto-commit after analysis
+    condition: null
+  - extension: companion
+    command: speckit.companion.after-step
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.companion.after-step?
+    description: Record the analyze finish
     condition: null
   after_taskstoissues:
   - extension: git
