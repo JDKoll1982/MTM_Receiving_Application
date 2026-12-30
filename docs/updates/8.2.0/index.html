@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Version 8.2.0 - MTM Receiving Application</title>
+    <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-brand">
+                <img class="hero-logo" src="../../../Assets/MTMLogo.jpg" alt="MTM Tool and Manufacturing logo" />
+                <div>
+                    <p class="eyebrow">MTM Receiving Application</p>
+                    <h1>Version 8.2.0</h1>
+                    <p class="hero-copy">This update brings illustrated navigation buttons, a multi-line master label, a faster Receiving Validator, and printing refinements.</p>
+                </div>
+            </div>
+            <div class="hero-meta">
+                <span class="badge">Version 8.2.0</span>
+                <span class="meta-text">Released December 30, 2026</span>
+                <div class="hero-actions">
+                    <button type="button" class="button button-primary" data-scroll-target="#highlights">View highlights</button>
+                    <button type="button" class="button button-secondary" id="toggle-details">Expand all details</button>
+                </div>
+            </div>
+        </header>
+
+        <main id="main-content" class="content-grid">
+            <aside class="sidebar card">
+                <h2>On this page</h2>
+                <nav>
+                    <a href="#highlights">Highlights</a>
+                    <a href="#changes">What changed</a>
+                    <a href="#impact">Why it matters</a>
+                    <a href="#action">What you need to do</a>
+                    <a href="#support">Need help?</a>
+                </nav>
+                <button type="button" class="button button-secondary button-block" id="copy-version" data-copy-text="8.2.0">Copy version</button>
+                <p class="sidebar-note">Share this version number when reporting issues to your supervisor or the MTM IT support team.</p>
+            </aside>
+
+            <div class="main-column">
+                <section id="highlights" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Highlights</p>
+                        <h2>What is new in 8.2.0</h2>
+                    </div>
+                    <div class="highlight-grid">
+                        <article class="highlight-card accent-blue">
+                            <p class="highlight-title">Navigation pane buttons use their own artwork</p>
+                            <p class="highlight-text">The navigation pane shows a compact tile for each destination when collapsed, and an illustrated panel with the full name and short description when opened. The selected button switches to solid blue.</p>
+                        </article>
+                        <article class="highlight-card accent-green">
+                            <p class="highlight-title">Master labels print every part and PO line</p>
+                            <p class="highlight-text">One master label can now hold rows from several part numbers and PO numbers. The label prints a table with one line per part and PO pair, a total, and a divided footer, and continues onto further sheets when it has more than ten lines.</p>
+                        </article>
+                        <article class="highlight-card accent-gold">
+                            <p class="highlight-title">Receiving Validator gains Accept All and exact allocation</p>
+                            <p class="highlight-text">The validator now fills each destination location exactly when possible, removing false Extra Surplus findings, and a new Accept All button applies every writable proposal in one step. The backlog sweep has been removed, and Scanner is renamed Transaction Assistant.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="changes" class="card section-block">
+                    <div class="section-heading split-heading">
+                        <div>
+                            <p class="section-label">What changed</p>
+                            <h2>Details of this release</h2>
+                        </div>
+                        <div class="filter-row" role="group" aria-label="Filter update details">
+                            <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+                            <button type="button" class="filter-chip" data-filter="workflow">Workflow</button>
+                            <button type="button" class="filter-chip" data-filter="tools">Tools</button>
+                            <button type="button" class="filter-chip" data-filter="support">Support</button>
+                        </div>
+                    </div>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Receiving Validator fills destinations exactly and adds Accept All</summary>
+                        <p>The Receiving Validator now searches for a row-to-location assignment that fills every destination bucket exactly. This removes false Extra Surplus findings caused by greedy packing, such as a receiver whose rows divide evenly between two locations.</p>
+                        <ul>
+                            <li>A new full-width Accept All button under the detail card writes every writable finding using its proposed destination. If a write fails, it stops and keeps that line selected.</li>
+                            <li>The detail pane clears its movement count and source locations when its destination bucket is removed, and the selection clears when the selected finding leaves the filtered grid.</li>
+                            <li>The backlog sweep control and its date pickers have been removed. The validator still reviews one day at a time from the day bar.</li>
+                        </ul>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Edit Mode button reads Remove Rows for several selected skids</summary>
+                        <p>With two or more skids ticked in Receiving Edit Mode, the selection button now reads Remove Rows. With zero or one skid selected it keeps the configured singular label, Remove Row by default.</p>
+                    </details>
+
+                    <details class="change-item" data-category="workflow" open>
+                        <summary>Scanner is renamed Transaction Assistant</summary>
+                        <p>The navigation pane, search suggestions, help content, and the Core Settings access page now use the name Transaction Assistant. Existing scanner access assignments are kept, and the saved settings behind them are unchanged.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Master labels print multiple part and PO lines</summary>
+                        <p>A master label may now hold rows from several PO numbers, part numbers, locations, work dates, and operators. It records every distinct value, and its pending card shows the distinct part numbers and PO numbers.</p>
+                        <ul>
+                            <li>The printed label shows a PART ID, QUANTITY, and PO NUMBER table with one line per distinct part and PO pair and its quantity rounded up, plus a TOTAL line naming the distinct part count and total quantity.</li>
+                            <li>A divided footer carries Label Created on, the package summary, and Vendor on the left, and Created By with the operator number on the right.</li>
+                            <li>Up to ten lines share one sheet; more lines continue on further balanced sheets carrying the same total and a Sheet x of y marker.</li>
+                            <li>The pre-print check accepts the table-row part numbers, so a populated master label prints while a master label with no part number is still refused.</li>
+                        </ul>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Saved-label group panels align as columns and toggle selection in one click</summary>
+                        <p>Each saved-label group header now splits into fixed columns for part number, label count, saved date, and saved time, with the time shown on a 12-hour clock such as 1:17 PM. Each group also offers one button that reads Select all while any row is unticked and Select none once every row is ticked.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Heat / Lot report uses the shared date range control</summary>
+                        <p>The Heat / Lot Management Report window replaces its Limit by dates checkbox and inline date pickers with the shared date range button beside the Part list. The range starts at the last three months, ends today, and is always included in the report request.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Lot Marking report prints across letter pages</summary>
+                        <p>Long Lot Marking lists now break across letter pages of 22 rows, each carrying the company masthead, table header, and page footer. The lot shape column prints as a monochrome shape so the shapes stay readable in black-and-white printing.</p>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Workflow Screenshots capture is built into the application</summary>
+                        <p>A new title-bar button opens the workflow screenshot capture tool for building tutorial screenshots. It records page navigation, guided-walk steps, and dialog and control changes automatically, with Ctrl+Shift+F9 to capture now and Ctrl+Shift+F10 to start or stop.</p>
+                        <ul>
+                            <li>The screenshot tools add a Workflow Screenshots settings page under Core Settings.</li>
+                        </ul>
+                    </details>
+
+                    <details class="change-item" data-category="tools" open>
+                        <summary>Earlier 8.1.x updates remain included</summary>
+                        <p>The By Receiver quantity confirmation from 8.1.2, the color Print Labels artwork from 8.1.1, and the card dashboard, Non-Inventoried Book layout, and browser-printed reports from 8.1.0 remain in this build.</p>
+                    </details>
+
+                    <details class="change-item" data-category="support" open>
+                        <summary>No operator setup change is required</summary>
+                        <p>Existing settings, saved label data, and search or entry defaults carry forward unchanged. The master label table and its save and read procedures were updated to store the multiple part and PO lines; the MTM IT support team handles that database deployment.</p>
+                    </details>
+                </section>
+
+                <section id="impact" class="card section-block">
+                    <div class="section-heading">
+                        <p class="section-label">Why it matters</p>
+                        <h2>What this means on the floor</h2>
+                    </div>
+                    <div class="impact-list">
+                        <article>
+                            <h3>The main menu is easier to recognize</h3>
+                            <p>Each destination has its own illustrated button, and the open pane shows the full name and a short description so new users can find the right workflow.</p>
+                        </article>
+                        <article>
+                            <h3>One master label can cover a mixed selection</h3>
+                            <p>A single master label now replaces many separate labels when a selection spans several parts or purchase orders, and every part and PO line prints on the label with its total.</p>
+                        </article>
+                        <article>
+                            <h3>The Receiving Validator finishes a day faster</h3>
+                            <p>Exact destination matching removes false surplus lines, Accept All applies the proposals in one action, and each review still works one day at a time.</p>
+                        </article>
+                    </div>
+                </section>
+
+                <section id="action" class="card section-block action-panel">
+                    <div>
+                        <p class="section-label">What you need to do</p>
+                        <h2>Install the update normally</h2>
+                    </div>
+                    <p class="action-state success">No action is required from operators after this update.</p>
+                    <ul class="action-list">
+                        <li>When the loader offers version 8.2.0, install it normally.</li>
+                        <li>Existing settings and saved label data carry forward, and scanner access assignments are unchanged under the new Transaction Assistant name.</li>
+                        <li>The master label database update is deployed by the MTM IT support team.</li>
+                    </ul>
+                </section>
+
+                <section id="support" class="card section-block support-panel">
+                    <div>
+                        <p class="section-label">Need help?</p>
+                        <h2>Reporting a problem</h2>
+                    </div>
+                    <p>If a navigation button shows missing artwork, a master label refuses to print or misses a part line, the Receiving Validator shows an unexpected Extra Surplus line, or the application will not start, contact your supervisor or the MTM IT support team and include the version number shown at the top of this page.</p>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">Top</button>
+
+    <script src="../app.js"></script>
+</body>
+</html>
