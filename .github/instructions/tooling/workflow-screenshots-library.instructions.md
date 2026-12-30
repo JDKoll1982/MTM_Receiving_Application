@@ -223,6 +223,31 @@ workflowScreenshotService.NotifyWorkflowTrigger(
 - Use stable, specific values (a page route/type name, a workflow-start key, or the exact step name)
   and mirror them in `workflow-triggers.json`.
 
+## Record App Log Events
+
+The capture session writes `<Workflow>.activity.json` beside the manifest. It contains one ordered
+`events` array for the whole recording (`sessionStarted` through `sessionStopped`) with `category`
+values `Mouse`, `Keyboard` and `App`. Mouse and keyboard actions in the host application's windows
+(including secondary windows and popups) are recorded automatically by the library while a session
+is active.
+
+Forward host log events while a session is active with `RecordAppLogEvent`:
+
+```csharp
+workflowScreenshotService.RecordAppLogEvent(
+    "INFO",
+    "Saved 8 labels",
+    "Receiving",
+    new Dictionary<string, object?> { ["count"] = 8 });
+```
+
+`RecordAppLogEvent(severity, message, context, properties, exception)` is a no-op while idle and does
+not throw. In the MTM Receiving host, `Service_LoggingUtility` and its Serilog sink already forward
+app log events. The library also writes `captureSaved`, `workflowStep`, `workflowTrigger`,
+`workflowCompleted`, `workflowIncomplete` and session lifecycle events into the same file. Activity
+files are private capture evidence: keep them with the raw workflow files and do not include them in
+public exports.
+
 ## Create workflow-triggers.json
 
 The auto-detection file is repo-local and lives in the screenshots output folder, beside the
@@ -333,8 +358,13 @@ Default capture behaviour:
   ahead of `SessionStart`.
 - **Automatic capture on screen change:** after the UI settles (`autoCaptureSettleDelayMs`, default
   700 ms), the host window is captured and compared with the previous capture; it is saved only
-  when the changed-pixel percentage meets `autoCaptureMinimumChangePercent` (default 1.5 %). Trigger
-  `UiChange`.
+  when the changed-pixel percentage meets `autoCaptureMinimumChangePercent` (default 1.5 %).
+  Trigger `UiChange`. Transient windows (open ComboBox dropdowns, Flyouts, MenuFlyouts and context
+  menus) are composited into their owner window capture instead of being saved separately.
+- **Interactive state changes:** UI Automation show, state, value, selection and invoke events are
+  observed as well as pointer/key activity. Opening a ComboBox or flyout, or changing a checkbox,
+  toggle button, ToggleSwitch, radio button, slider or selection, triggers an automatic capture
+  even when the changed pixels are below the normal screen-change threshold.
 - **Explicit steps:** `NotifyWorkflowStepAsync` captures with trigger `WorkflowStep`. A final
   semantic step (`isWorkflowComplete: true`) bypasses the threshold.
 - **Manual:** the **Capture Now** hotkey or button captures immediately (trigger `Manual`).
@@ -357,6 +387,7 @@ docs/Tutorial Screenshots/
   workflow-triggers.json              # repo-local auto-detection config
   {WorkflowName}/
     {WorkflowName}.json               # manifest: workflow, app, timestamps, completion, steps
+    {WorkflowName}.activity.json      # mouse/keyboard/app event timeline for the session
     {WorkflowName}.annotations.json   # agent-authored annotation spec
     {WorkflowName}.review.json        # review sidecar: decisions, alt text, blocking issues
     raw/

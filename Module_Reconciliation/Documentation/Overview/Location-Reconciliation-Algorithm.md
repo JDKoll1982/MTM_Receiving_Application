@@ -27,7 +27,7 @@ This document replaced the Receiving reconciliation process note when the algori
 
 - Movement discovery reads the receipt day plus and minus two days.
 - Strict validation treats the receipt day and the receipt day plus one as inside the receipt.
-- Both windows are settings. A sweep uses the same two values for every day it touches and never widens them.
+- Both windows are settings, read for every day the module works.
 
 ## Chained move rule
 

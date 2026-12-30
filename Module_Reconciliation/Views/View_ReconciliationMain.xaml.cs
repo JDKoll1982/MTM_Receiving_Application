@@ -103,40 +103,6 @@ public sealed partial class View_ReconciliationMain : Page
         await ViewModel.SelectDateAsync(selected);
     }
 
-    private void OnSweepStartChanged(object sender, DatePickerValueChangedEventArgs e)
-    {
-        _ = sender;
-
-        if (e.NewDate == default)
-        {
-            return;
-        }
-
-        DateOnly start = DateOnly.FromDateTime(e.NewDate.Date);
-
-        if (start != ViewModel.SweepStartDate)
-        {
-            ViewModel.SweepStartDate = start;
-        }
-    }
-
-    private void OnSweepEndChanged(object sender, DatePickerValueChangedEventArgs e)
-    {
-        _ = sender;
-
-        if (e.NewDate == default)
-        {
-            return;
-        }
-
-        DateOnly end = DateOnly.FromDateTime(e.NewDate.Date);
-
-        if (end != ViewModel.SweepEndDate)
-        {
-            ViewModel.SweepEndDate = end;
-        }
-    }
-
     private void OnPageKeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
     {
         _ = sender;

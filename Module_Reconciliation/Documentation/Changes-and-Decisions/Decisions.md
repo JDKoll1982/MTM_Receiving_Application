@@ -1,6 +1,6 @@
 # Decisions
 
-Last Updated: 2026-12-04
+Last Updated: 2026-12-30
 
 ## D-01 — The module boundary is a namespace rule, not a project reference
 
@@ -75,3 +75,7 @@ A saved destination is a seed, not proof: the same lane can receive several skid
 ## D-16 - A direct receipt is a destination
 
 A receipt into a location other than the receiving location produces no transfer pair, so the movement graph cannot see it. The receipt itself carries the quantity and the location, and it is added as a destination bucket for the group's own purchase order only. Without this the rows that arrived that way reported a surplus at the lane and a shortfall at the receiving location.
+
+## D-17 - The backlog sweep is removed
+
+The module works one day at a time and the backlog sweep is no longer part of the working page. The single-day path already covers a day at a time, and the sweep added a second way to run the module without changing what a day sees. Removed the sweep partial, its controls, the completed-day marker and the sweep-only settings dependency. (2026-12-30)

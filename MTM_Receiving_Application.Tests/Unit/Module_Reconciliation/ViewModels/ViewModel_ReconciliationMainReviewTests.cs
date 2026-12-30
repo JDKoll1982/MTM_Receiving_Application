@@ -323,7 +323,6 @@ public sealed class ViewModel_ReconciliationMainReviewTests
             _preview.Object,
             new Mock<IService_ReconciliationDayReader>().Object,
             _writeService.Object,
-            new Mock<IService_ReconciliationSettings>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object

@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
+using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 using Serilog;
 
 namespace MTM_Receiving_Application.Module_Core.Services.Database;
@@ -17,9 +18,11 @@ public class Service_LoggingUtility : IService_LoggingUtility
     private readonly string _logDirectory;
     private readonly object _lockObject = new object();
     private readonly System.Collections.Concurrent.BlockingCollection<string> _logQueue = new();
+    private readonly IService_WorkflowScreenshotService? _workflowScreenshotService;
 
-    public Service_LoggingUtility()
+    public Service_LoggingUtility(IService_WorkflowScreenshotService? workflowScreenshotService = null)
     {
+        _workflowScreenshotService = workflowScreenshotService;
         _logDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "MTM_Receiving_Application",
@@ -248,6 +251,7 @@ public class Service_LoggingUtility : IService_LoggingUtility
     {
         try
         {
+            _workflowScreenshotService?.RecordAppLogEvent(severity, message, context, null, exception);
             string logFilePath = GetCurrentLogFilePath();
             var logEntry = new StringBuilder();
 

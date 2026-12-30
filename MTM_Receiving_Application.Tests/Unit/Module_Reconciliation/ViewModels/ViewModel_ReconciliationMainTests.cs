@@ -52,22 +52,6 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public void SweepOffsets_ShouldRoundTripToTheSameDay_InLocalTime()
-    {
-        ViewModel_ReconciliationMain viewModel = Build();
-
-        viewModel.SweepStartDate = new DateOnly(2026, 11, 1);
-        viewModel.SweepEndDate = new DateOnly(2026, 11, 12);
-
-        DateOnly.FromDateTime(viewModel.SweepStartDateOffset.Date)
-            .Should()
-            .Be(new DateOnly(2026, 11, 1));
-        DateOnly.FromDateTime(viewModel.SweepEndDateOffset.Date)
-            .Should()
-            .Be(new DateOnly(2026, 11, 12));
-    }
-
-    [Fact]
     public void MovementTimeText_ShouldOmitTheTime_WhenVisualHeldOnlyADate()
     {
         var finding = new Model_ReconciliationFinding(
@@ -743,7 +727,6 @@ public sealed class ViewModel_ReconciliationMainTests
             _preview.Object,
             _dayReader.Object,
             new Mock<IService_ReconciliationWriteService>().Object,
-            new Mock<IService_ReconciliationSettings>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object

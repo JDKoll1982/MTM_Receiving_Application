@@ -2,6 +2,33 @@
 
 Last Updated: 2026-12-30
 
+## 2026-12-30 — Backlog sweep removed
+
+**What changed**
+
+- Removed the `Sweep a backlog` expander and its start/end date pickers from the working page.
+- Removed `ViewModel_ReconciliationMain.Sweep.cs` (sweep dates, start/stop commands, per-day progress, completed-day markers) and the `IsSelectedDayCompleted` day-complete badge.
+- `ViewModel_ReconciliationMain` no longer depends on `IService_ReconciliationSettings`; the sweep was its only consumer.
+- Removed the unused `Model_ReconciliationRun.IsSweepChild` property.
+- Removed the sweep tests and the sweep date-offset test.
+
+**Why**
+
+- The operator asked for the sweep feature to be removed from the reconciliation module. The module still works one day at a time through the day bar.
+
+**Files**
+
+- `ViewModels/ViewModel_ReconciliationMain.Sweep.cs` (deleted)
+- `ViewModels/ViewModel_ReconciliationMain.cs`
+- `Views/View_ReconciliationMain.xaml`
+- `Views/View_ReconciliationMain.xaml.cs`
+- `Models/Model_ReconciliationRun.cs`
+
+**Tests**
+
+- `ViewModel_ReconciliationMainSweepTests.cs` (deleted)
+- `ViewModel_ReconciliationMainTests.cs`
+
 ## 2026-12-30 — Exact bucket partition prevents false surplus; Accept All and detail reset
 
 **What changed**

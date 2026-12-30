@@ -20,10 +20,6 @@ Type over the destination in the detail pane, then press Enter. The line is writ
 
 Press **Needs Attention**. It is enabled only when something is waiting. Each line shows why it could not be answered, the evidence behind it, and the raw difference. Type a location for a line and set it; the write goes through the same path as an accepted line.
 
-## Clear a backlog
-
-Set a start and end day in the sweep controls and choose **Start sweep**. Each day is worked through the same single-day pass. The sweep stops on the first day that fails and leaves you on it, so you can see what went wrong. **Stop** ends the sweep between days.
-
 ## Move between days
 
 Use **Previous** and **Next** to move to the nearest day that has receiving rows. **Today** brings you back in one press.

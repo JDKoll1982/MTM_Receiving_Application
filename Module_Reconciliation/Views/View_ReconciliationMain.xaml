@@ -129,7 +129,6 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -202,17 +201,6 @@
                 VerticalAlignment="Bottom"
                 Orientation="Horizontal"
                 Spacing="{StaticResource SpacingSnug}">
-                <Border
-                    Padding="12,8,12,8"
-                    VerticalAlignment="Bottom"
-                    Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                    CornerRadius="4"
-                    Visibility="{x:Bind ViewModel.IsSelectedDayCompleted, Mode=OneWay}">
-                    <TextBlock
-                        AutomationProperties.Name="This day is complete for this session"
-                        FontSize="{StaticResource FontSizeCaptionLarge}"
-                        Text="Day complete" />
-                </Border>
                 <Button
                     VerticalAlignment="Bottom"
                     AutomationProperties.Name="Open the lines that need attention"
@@ -270,44 +258,9 @@
                 TextWrapping="Wrap" />
         </StackPanel>
 
-        <!--  Row 2: the sweep, folded away so it does not compete with the day  -->
-        <Expander
-            Grid.Row="2"
-            HorizontalAlignment="Stretch"
-            AutomationProperties.Name="Sweep a backlog one day at a time"
-            Header="Sweep a backlog">
-            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                <DatePicker
-                    AutomationProperties.Name="Sweep start date"
-                    Date="{x:Bind ViewModel.SweepStartDateOffset, Mode=OneWay}"
-                    DateChanged="OnSweepStartChanged"
-                    Header="From" />
-                <DatePicker
-                    AutomationProperties.Name="Sweep end date"
-                    Date="{x:Bind ViewModel.SweepEndDateOffset, Mode=OneWay}"
-                    DateChanged="OnSweepEndChanged"
-                    Header="To" />
-                <Button
-                    VerticalAlignment="Bottom"
-                    AutomationProperties.Name="Start the backlog sweep"
-                    Command="{x:Bind ViewModel.StartSweepCommand, Mode=OneWay}"
-                    Content="Start" />
-                <Button
-                    VerticalAlignment="Bottom"
-                    AutomationProperties.Name="Stop the backlog sweep between days"
-                    Command="{x:Bind ViewModel.StopSweepCommand, Mode=OneWay}"
-                    Content="Stop" />
-                <TextBlock
-                    Margin="8,0,0,4"
-                    VerticalAlignment="Bottom"
-                    AutomationProperties.Name="Sweep progress"
-                    Text="{x:Bind ViewModel.SweepProgressText, Mode=OneWay}" />
-            </StackPanel>
-        </Expander>
-
-        <!--  Row 3: Infor Visual retry banner  -->
+        <!--  Row 2: Infor Visual retry banner  -->
         <InfoBar
-            Grid.Row="3"
+            Grid.Row="2"
             AutomationProperties.Name="Infor Visual retry banner"
             IsClosable="False"
             IsOpen="{x:Bind ViewModel.IsVisualUnavailable, Mode=OneWay}"
@@ -315,8 +268,8 @@
             Severity="Warning"
             Title="Infor Visual unavailable" />
 
-        <!--  Row 4: page-level states  -->
-        <StackPanel Grid.Row="4" Spacing="{StaticResource SpacingHairline}">
+        <!--  Row 3: page-level states  -->
+        <StackPanel Grid.Row="3" Spacing="{StaticResource SpacingHairline}">
             <!--  FR-024 and FR-048: the residual disagreement is a page-level state, not a line reason.
                   An empty TextBlock still measures a full line, so the row is collapsed rather than
                   left blank when the residual agrees.  -->
@@ -336,8 +289,8 @@
                 TextWrapping="Wrap" />
         </StackPanel>
 
-        <!--  Row 5: the day's lines on the left, the selected line on the right  -->
-        <Grid Grid.Row="5" ColumnSpacing="{StaticResource SpacingRoomy}">
+        <!--  Row 4: the day's lines on the left, the selected line on the right  -->
+        <Grid Grid.Row="4" ColumnSpacing="{StaticResource SpacingRoomy}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="2*" MinWidth="320" />

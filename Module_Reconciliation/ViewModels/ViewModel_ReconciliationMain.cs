@@ -36,7 +36,6 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
         IService_ReconciliationPreview preview,
         IService_ReconciliationDayReader dayReader,
         IService_ReconciliationWriteService writeService,
-        IService_ReconciliationSettings settings,
         IService_ErrorHandler errorHandler,
         IService_LoggingUtility logger,
         IService_Notification notificationService,
@@ -48,18 +47,12 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
         _dayReader = dayReader;
         _searchTokenService = searchTokenService;
         WriteService = writeService;
-        ReconciliationSettings = settings;
 
         SelectedDate = DateOnly.FromDateTime(DateTime.Today);
-        SweepStartDate = SelectedDate;
-        SweepEndDate = SelectedDate;
     }
 
     /// <summary>The write service the review cycle submits every accepted line through.</summary>
     protected IService_ReconciliationWriteService WriteService { get; }
-
-    /// <summary>The module's two windows, read once by a sweep and never written here.</summary>
-    protected IService_ReconciliationSettings ReconciliationSettings { get; }
 
     /// <summary>The finding currently selected in the grid.</summary>
     [ObservableProperty]

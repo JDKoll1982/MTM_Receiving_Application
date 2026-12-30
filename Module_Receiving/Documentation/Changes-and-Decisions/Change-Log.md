@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-28
+- Last Updated: 2026-12-30
 - Quick TOC:
   - Line 30-34: ## 2026-12-23 - Edit Mode saves Part and PO cell edits, and the selection bar drops the reconciliation strip
   - Line 36-48: ## 2026-12-22 - Module Receiving audit remediation (24 findings)
@@ -26,6 +26,12 @@
 -->
 
 # Change Log
+
+## 2026-12-30 - Edit Mode Remove Row button becomes Remove Rows for a multi-row selection
+
+- **The selection action now names the plural operation.** With two or more skids selected, the Edit Mode button reads `Remove Rows`; with zero or one selected it keeps the configured singular label (`Remove Row` by default). The label follows selection changes and remains based on the existing configurable UI text.
+- Files: `Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs`, `Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.Selection.cs`, `Module_Receiving/Views/View_Receiving_EditMode.xaml`.
+- Verification: receiving Edit Mode selection tests cover zero, one, multiple selected skids, and returning to one; build and test project pass.
 
 ## 2026-12-28 - Edit Mode reads and writes the quantity column
 

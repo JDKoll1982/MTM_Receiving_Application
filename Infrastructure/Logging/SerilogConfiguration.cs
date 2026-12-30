@@ -25,5 +25,6 @@ public static class SerilogConfiguration
         // Configure Serilog from appsettings.json
         // Supports environment-specific configuration (Development, Staging, Production)
         loggerConfiguration.ReadFrom.Configuration(appConfiguration);
+        loggerConfiguration.WriteTo.Sink(new ScreenshotActivitySink());
     }
 }

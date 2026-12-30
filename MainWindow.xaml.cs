@@ -155,6 +155,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         _printSetupReadiness =
             printSetupReadiness ?? throw new ArgumentNullException(nameof(printSetupReadiness));
         _workflowScreenshotService = workflowScreenshotService;
+        Infrastructure.Logging.ScreenshotActivitySink.Attach(_workflowScreenshotService);
 
         if (_workflowScreenshotService is not null)
         {

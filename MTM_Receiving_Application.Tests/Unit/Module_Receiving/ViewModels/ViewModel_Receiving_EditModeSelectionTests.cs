@@ -105,6 +105,33 @@ public sealed class ViewModel_Receiving_EditModeSelectionTests
     }
 
     [Fact]
+    public async Task EditModeRemoveRowText_ShouldUseRemoveRow_WhenNoSkidIsSelected()
+    {
+        var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
+            TestSupport_EditModeViewModelFactory.FortyLoads()
+        );
+
+        viewModel.EditModeRemoveRowText.Should().Be("Remove Row");
+    }
+
+    [Fact]
+    public async Task EditModeRemoveRowText_ShouldSwitchToRemoveRows_WhenSecondSkidIsSelected()
+    {
+        var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
+            TestSupport_EditModeViewModelFactory.FortyLoads()
+        );
+
+        viewModel.Loads[0].IsSelected = true;
+        viewModel.EditModeRemoveRowText.Should().Be("Remove Row");
+
+        viewModel.Loads[1].IsSelected = true;
+        viewModel.EditModeRemoveRowText.Should().Be("Remove Rows");
+
+        viewModel.Loads[1].IsSelected = false;
+        viewModel.EditModeRemoveRowText.Should().Be("Remove Row");
+    }
+
+    [Fact]
     public async Task ToggleRowSelection_ShouldAddAndRemoveOneRow_WhenCalledTwice()
     {
         var viewModel = await TestSupport_EditModeViewModelFactory.CreateAsync(
