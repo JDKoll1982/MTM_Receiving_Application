@@ -575,6 +575,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private void PaneToggleButton_Click(object sender, RoutedEventArgs e)
     {
         NavView.IsPaneOpen = !NavView.IsPaneOpen;
+        UpdateNavigationButtonVisuals();
     }
 
     private async void StatusInfoBarActionButton_Click(object sender, RoutedEventArgs e)
@@ -948,11 +949,12 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         );
     }
 
-    private void NavView_Loaded(object sender, RoutedEventArgs e)
+    private async void NavView_Loaded(object sender, RoutedEventArgs e)
     {
         UpdateSettingsToggleText();
         UpdateSettingsBackButtonState();
         UpdateNavigationButtonVisuals();
+        await PreloadNavigationArtworkAsync();
     }
 
     private void NavView_BackRequested(
@@ -1248,36 +1250,24 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     {
         return
         [
-            CreateNavigationItem("Core Settings", "CoreSettingsHub", "\uE713"),
+            CreateSettingsNavigationItem("CoreSettingsHub"),
             new NavigationViewItemSeparator(),
-            CreateNavigationItem("Receiving Navigation", "ReceivingSettingsHub", "\uE74C"),
-            CreateNavigationItem("Non-Inventoried Labels Navigation", "DunnageSettingsHub", "\uE7B8"),
-            CreateNavigationItem("Reporting Navigation", "ReportingSettingsHub", "\uE9F9"),
-            CreateNavigationItem("Volvo Navigation", "VolvoSettingsHub", "\uE7C1"),
+            CreateSettingsNavigationItem("ReceivingSettingsHub"),
+            CreateSettingsNavigationItem("DunnageSettingsHub"),
+            CreateSettingsNavigationItem("ReportingSettingsHub"),
+            CreateSettingsNavigationItem("VolvoSettingsHub"),
         ];
-    }
-
-    private static NavigationViewItem CreateNavigationItem(
-        string content,
-        string tag,
-        string glyph
-    )
-    {
-        return new NavigationViewItem
-        {
-            Margin = new Thickness(0, 0, 0, 4),
-            Content = content,
-            Tag = tag,
-            Icon = new FontIcon { Glyph = glyph },
-        };
     }
 
     private void UpdateSettingsToggleText()
     {
-        if (NavView.SettingsItem is NavigationViewItem settingsItem)
+        if (NavView.SettingsItem is not NavigationViewItem settingsItem)
         {
-            settingsItem.Content = _isSettingsMode ? "Return" : "Settings";
+            return;
         }
+
+        EnsureSettingsNavigationVisual(settingsItem);
+        UpdateSettingsNavigationText(_isSettingsMode);
     }
 
     private void UpdateSettingsBackButtonState()

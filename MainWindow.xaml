@@ -377,8 +377,10 @@
             IsSettingsVisible="True"
             Loaded="NavView_Loaded"
             PaneClosed="NavView_PaneStateChanged"
+            PaneClosing="NavView_PaneStateChanged"
             PaneDisplayMode="Left"
             PaneOpened="NavView_PaneStateChanged"
+            PaneOpening="NavView_PaneStateChanged"
             SelectionChanged="NavView_SelectionChanged">
             <NavigationView.Resources>
                 <Thickness x:Key="NavigationViewItemContentPresenterMargin">0</Thickness>
@@ -565,7 +567,7 @@
             <!--
                 These items carry no Content or Icon here: the shell builds each button from its
                 illustration and text in MainWindow.NavigationButtons.cs, and toggles the compact
-                (1:1) tile while the pane is closed against the expanded (16:9) button while it is open.
+                (1:1) tile while the pane is closed against the expanded (1:1) tile while it is open.
             -->
             <NavigationView.MenuItems>
                 <NavigationViewItem Margin="0,0,0,4" Tag="ReceivingWorkflowView" />
