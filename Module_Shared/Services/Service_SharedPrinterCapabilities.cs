@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing.Printing;
@@ -12,30 +11,19 @@ using MTM_Receiving_Application.Module_Shared.Settings;
 namespace MTM_Receiving_Application.Module_Shared.Services;
 
 /// <summary>
-/// The one owner of printer discovery, validity, offered media, saved-selection resolution and applying
-/// a setup to one job. The DEVMODE interop stays in <see cref="Helper_PrinterDevMode"/>; this service
-/// only decides which printer, paper and tray are offered and whether a saved setup still applies.
+/// The one owner of printer discovery, Favorite Setting discovery, validity and applying a setup to one
+/// job. The application never asks the driver for individual trays or paper types: the operator chooses
+/// a printer and one of that printer's Favorite Settings.
 /// </summary>
 public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCapabilities
 {
     private const string PrinterSettingName = "printer";
-    private const string PaperSettingName = "paper";
-    private const string TraySettingName = "tray";
-    private const string PaperTypeSettingName = "paper type";
-    private const string OrientationSettingName = "orientation";
-    private const string DriverSettingsSettingName = "driver settings";
+    private const string FavoriteSettingName = "favorite setting";
 
-    /// <summary>
-    /// How long a printer description is trusted. One print asks the same printer the same questions
-    /// several times — the pre-print checks, the preview render and the window's own printer list — and
-    /// opening a network printer's settings costs hundreds of milliseconds each time. A short window
-    /// collapses that to one open without hiding a printer that was just installed.
-    /// </summary>
     private static readonly TimeSpan s_capabilitiesLifetime = TimeSpan.FromSeconds(30);
-
     private static readonly TimeSpan s_installedPrintersLifetime = TimeSpan.FromSeconds(30);
 
-    private readonly ConcurrentDictionary<
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<
         string,
         (DateTimeOffset CapturedAt, Model_PrinterCapabilities Value)
     > _capabilities = new(StringComparer.OrdinalIgnoreCase);
@@ -122,6 +110,10 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
         return value;
     }
 
+    /// <inheritdoc />
+    public IReadOnlyList<Model_PrinterFavoriteSetting> GetFavoriteSettings(string printerName) =>
+        Helper_PrinterFavoriteSettings.Read(printerName);
+
     private static Model_PrinterCapabilities ReadCapabilities(string name)
     {
         try
@@ -133,35 +125,9 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
                 return Invalid(name);
             }
 
-            var papers = new List<string>();
-
-            foreach (PaperSize paper in settings.PaperSizes)
-            {
-                papers.Add(paper.PaperName);
-            }
-
-            var sources = new List<string>();
-
-            foreach (PaperSource source in settings.PaperSources)
-            {
-                sources.Add(source.SourceName);
-            }
-
-            // The printable area is the one fact a page-fit check needs, so it is read here while the
-            // printer is open rather than by every caller.
             var area = ReadPrintableArea(name);
-            var paperTypes = Helper_PrinterPaperTypes.Read(name);
 
-            return new Model_PrinterCapabilities(
-                name,
-                true,
-                papers,
-                sources,
-                settings.SupportsColor,
-                area.Width,
-                area.Height,
-                paperTypes
-            );
+            return new Model_PrinterCapabilities(name, true, area.Width, area.Height);
         }
         catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)
         {
@@ -169,10 +135,6 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
         }
     }
 
-    /// <summary>
-    /// Reads the area the printer can actually mark, in millimetres from the sheet's corner. A printer
-    /// that will not report one answers zero, which the page-fit check treats as unknown.
-    /// </summary>
     private static (float Width, float Height) ReadPrintableArea(string printerName)
     {
         try
@@ -194,12 +156,10 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
     public Model_PrintResolution Resolve(string printTypeKey, Model_PrintSetup setup)
     {
         ArgumentNullException.ThrowIfNull(setup);
+        _ = PrintTypeCatalog.Get(printTypeKey);
 
-        var definition = PrintTypeCatalog.Get(printTypeKey);
         var failing = new List<string>();
         var printerName = setup.PrinterName?.Trim();
-
-        Model_PrinterCapabilities? capabilities = null;
 
         if (string.IsNullOrWhiteSpace(printerName))
         {
@@ -207,98 +167,19 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
         }
         else
         {
-            capabilities = GetCapabilities(printerName);
+            var capabilities = GetCapabilities(printerName);
 
             if (!capabilities.IsValid)
             {
                 failing.Add(PrinterSettingName);
             }
-        }
-
-        var devModeApplied = false;
-
-        if (capabilities is { IsValid: true } && printerName is not null)
-        {
-            var probe = CreateSettings(printerName);
-
-            if (probe is not null)
+            else if (!OffersFavorite(printerName, setup.FavoriteSettingName))
             {
-                // The driver rarely spells a paper the way a person does: the same Letter sheet can be
-                // "Letter" or "8 1/2x11", so the setup is matched the same way the job applies it.
-                if (!string.IsNullOrWhiteSpace(setup.PaperName) && ResolvePaper(probe, setup) is null)
-                {
-                    failing.Add(PaperSettingName);
-                }
-
-                if (
-                    definition.UsesTray
-                    && !string.IsNullOrWhiteSpace(setup.PaperSourceName)
-                    && ResolvePaperSource(probe, setup) is null
-                )
-                {
-                    failing.Add(TraySettingName);
-                }
-
-                if (
-                    definition.UsesTray
-                    && (capabilities.PaperTypes ?? []).Count > 0
-                    && (
-                        !string.IsNullOrWhiteSpace(setup.PaperTypeName)
-                        || setup.PaperTypeRawKind > 0
-                    )
-                    && Helper_PrinterMediaMatch.FindPaperType(
-                        capabilities.PaperTypes ?? [],
-                        setup
-                    ) is null
-                )
-                {
-                    failing.Add(PaperTypeSettingName);
-                }
-
-                if (setup.Landscape && probe.LandscapeAngle == 0)
-                {
-                    failing.Add(OrientationSettingName);
-                }
-
-                var devMode = setup.GetDevMode();
-
-                if (devMode is { Length: > 0 })
-                {
-                    var applied = false;
-
-                    try
-                    {
-                        applied = Helper_PrinterDevMode.TryApply(probe, devMode);
-                    }
-                    catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)
-                    {
-                        applied = false;
-                    }
-
-                    if (applied)
-                    {
-                        devModeApplied = true;
-                    }
-                    else
-                    {
-                        failing.Add(DriverSettingsSettingName);
-                    }
-                }
+                failing.Add(FavoriteSettingName);
             }
         }
 
-        if (failing.Count > 0)
-        {
-            return new Model_PrintResolution(false, failing);
-        }
-
-        var paperName = string.IsNullOrWhiteSpace(setup.PaperName) ? null : setup.PaperName;
-        var paperSourceName =
-            definition.UsesTray && !string.IsNullOrWhiteSpace(setup.PaperSourceName)
-                ? setup.PaperSourceName
-                : null;
-
-        return new Model_PrintResolution(true, Array.Empty<string>(), paperName, paperSourceName, devModeApplied);
+        return new Model_PrintResolution(failing.Count == 0, failing);
     }
 
     /// <inheritdoc />
@@ -315,111 +196,55 @@ public sealed class Service_SharedPrinterCapabilities : IService_SharedPrinterCa
         try
         {
             var settings = document.PrinterSettings;
-            settings.PrinterName = setup.PrinterName;
+            settings.PrinterName = setup.PrinterName.Trim();
 
             if (!settings.IsValid)
             {
                 return false;
             }
 
-            // A driver block that cannot be re-applied is dropped rather than failing the job: the paper,
-            // tray and rotation below still describe the page, and the preview already told the operator
-            // which saved setting no longer fits (FR-008, FR-062).
-            var devMode = setup.GetDevMode();
+            var favorite = ResolveFavorite(settings.PrinterName, setup.FavoriteSettingName);
 
-            if (devMode is { Length: > 0 })
+            if (favorite is null || !Helper_PrinterDevMode.TryApplyFavorite(settings, favorite))
             {
-                try
-                {
-                    Helper_PrinterDevMode.TryApply(settings, devMode);
-                }
-                catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)
-                {
-                    // The printer's own defaults stand in for a block this driver will not take.
-                }
+                return false;
             }
 
             settings.Copies = (short)setup.ResolveCopies();
-
-            var pageSettings = document.DefaultPageSettings;
-            pageSettings.Landscape = setup.Landscape;
-
-            if (!string.IsNullOrWhiteSpace(setup.PaperName))
-            {
-                var paper = ResolvePaper(settings, setup);
-
-                if (paper is not null)
-                {
-                    pageSettings.PaperSize = paper;
-
-                    // Setting the paper can put the orientation back, so the rotation is set again.
-                    pageSettings.Landscape = setup.Landscape;
-                }
-            }
-
-            if (!string.IsNullOrWhiteSpace(setup.PaperSourceName))
-            {
-                var source = ResolvePaperSource(settings, setup);
-
-                if (source is not null)
-                {
-                    pageSettings.PaperSource = source;
-                }
-            }
-
-            // Colour is a job setting rather than a driver one, so it is set last and always
-            // (FR-008: the job is greyscale, not only the picture of it).
-            pageSettings.Color = !setup.Grayscale;
-
-            if (
-                !string.IsNullOrWhiteSpace(setup.PaperTypeName) || setup.PaperTypeRawKind > 0
-            )
-            {
-                var paperType = Helper_PrinterMediaMatch.FindPaperType(
-                    GetCapabilities(setup.PrinterName).PaperTypes ?? [],
-                    setup
-                );
-                var rawKind = paperType?.RawKind ?? setup.PaperTypeRawKind;
-
-                if (rawKind > 0)
-                {
-                    Helper_PrinterDevMode.TrySetMediaType(settings, rawKind);
-                }
-            }
-
-            // The spooler merges the settings through the driver, and only what is in the block before
-            // that merge reaches the driver's private part. Without this the chosen tray is patched
-            // afterwards and the driver keeps feeding from the tray the earlier block named.
-            Helper_PrinterDevMode.TryWritePageSettings(settings, pageSettings);
-
             return true;
         }
-        catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)
+        catch (Exception ex)
+            when (ex is InvalidPrinterException or Win32Exception or ArgumentException)
         {
             return false;
         }
     }
 
-    private static PrinterSettings? CreateSettings(string printerName)
+    private bool OffersFavorite(string printerName, string? favoriteName)
     {
-        try
-        {
-            var settings = new PrinterSettings { PrinterName = printerName };
+        var wanted = string.IsNullOrWhiteSpace(favoriteName)
+            ? Model_PrinterFavoriteSetting.DefaultSettingName
+            : favoriteName.Trim();
 
-            return settings.IsValid ? settings : null;
-        }
-        catch (Exception ex) when (ex is InvalidPrinterException or Win32Exception)
-        {
-            return null;
-        }
+        return GetFavoriteSettings(printerName)
+            .Any(item => string.Equals(item.Name, wanted, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static PaperSize? ResolvePaper(PrinterSettings settings, Model_PrintSetup setup) =>
-        Helper_PrinterMediaMatch.FindPaper(settings.PaperSizes.Cast<PaperSize>(), setup);
+    private Model_PrinterFavoriteSetting? ResolveFavorite(
+        string printerName,
+        string? favoriteName
+    )
+    {
+        var wanted = string.IsNullOrWhiteSpace(favoriteName)
+            ? Model_PrinterFavoriteSetting.DefaultSettingName
+            : favoriteName.Trim();
 
-    private static PaperSource? ResolvePaperSource(PrinterSettings settings, Model_PrintSetup setup) =>
-        Helper_PrinterMediaMatch.FindSource(settings.PaperSources.Cast<PaperSource>(), setup);
+        return GetFavoriteSettings(printerName)
+            .FirstOrDefault(item =>
+                string.Equals(item.Name, wanted, StringComparison.OrdinalIgnoreCase)
+            );
+    }
 
     private static Model_PrinterCapabilities Invalid(string printerName) =>
-        new(printerName, false, Array.Empty<string>(), Array.Empty<string>(), false);
+        new(printerName, false);
 }

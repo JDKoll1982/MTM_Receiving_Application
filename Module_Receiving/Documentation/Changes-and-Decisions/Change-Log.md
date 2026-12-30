@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-23
+- Last Updated: 2026-12-30
 - Quick TOC:
   - Line 30-34: ## 2026-12-23 - Edit Mode saves Part and PO cell edits, and the selection bar drops the reconciliation strip
   - Line 36-48: ## 2026-12-22 - Module Receiving audit remediation (24 findings)
@@ -26,6 +26,23 @@
 -->
 
 # Change Log
+
+## 2026-12-30 - Edit Mode Remove Row button becomes Remove Rows for a multi-row selection
+
+- **The selection action now names the plural operation.** With two or more skids selected, the Edit Mode button reads `Remove Rows`; with zero or one selected it keeps the configured singular label (`Remove Row` by default). The label follows selection changes and remains based on the existing configurable UI text.
+- Files: `Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.cs`, `Module_Receiving/ViewModels/ViewModel_Receiving_EditMode.Selection.cs`, `Module_Receiving/Views/View_Receiving_EditMode.xaml`.
+- Verification: receiving Edit Mode selection tests cover zero, one, multiple selected skids, and returning to one; build and test project pass.
+
+## 2026-12-28 - Edit Mode reads and writes the quantity column
+
+- **Edit Mode quantity source.** Edit Mode now loads and edits the `quantity` column instead of the legacy `weight_quantity` column, so the Weight/Qty cell shows the quantity stored for each load. `sp_Receiving_Load_GetAll` returns `quantity`, and `sp_Receiving_Load_Update` writes the rounded quantity back to both `receiving_history` and the active `receiving_label_data` row when the WeightQuantity edit mark is set.
+- Files: `Database/Database_Deployment/Sql_Files/StoredProcedures/Receiving/sp_Receiving_Load_GetAll.sql`, `sp_Receiving_Load_Update.sql`, `Module_Receiving/Data/Dao_ReceivingLoad.cs`.
+- Tests: `ReceivingHistoryEditSaveTests`, `StoredProcedureInitialCoverageIntegrationTests`.
+
+## 2026-12-28 - Receiver search also matches the package estimate columns
+
+- **Typing in the By Receiver search box now matches the Avg / Package, Est. Left and expected package type values too.** The readable-column matcher also accepts unpadded dates such as `1/5/2026`, so any value shown in the table can be searched.
+- File: `Module_Receiving/ViewModels/ViewModel_Receiving_ReceiverSelection.cs`.
 
 ## 2026-12-23 - Receiving tooltips use the shared custom tooltip behavior
 

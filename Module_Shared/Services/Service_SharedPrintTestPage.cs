@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing.Printing;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
@@ -58,6 +59,15 @@ public sealed class Service_SharedPrintTestPage : IService_SharedPrintTestPage
         ArgumentNullException.ThrowIfNull(printType);
         ArgumentNullException.ThrowIfNull(setup);
 
+        var favorite = _capabilities
+            .GetFavoriteSettings(setup.PrinterName)
+            ?.FirstOrDefault(item =>
+                string.Equals(
+                    item.Name,
+                    setup.FavoriteSettingName,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
         var lines = new List<Model_PrintBlock>
         {
             new(Enum_PrintBlockKind.Text, Text: "MTM print test", Style: Enum_PrintTextStyle.Title),
@@ -65,17 +75,12 @@ public sealed class Service_SharedPrintTestPage : IService_SharedPrintTestPage
             new(Enum_PrintBlockKind.Text, Text: $"Printer: {setup.PrinterName}"),
             new(
                 Enum_PrintBlockKind.Text,
-                Text:
-                    $"Media: {(string.IsNullOrWhiteSpace(setup.PaperName) ? "the printer's own stock" : setup.PaperName)}"
+                Text: $"Favorite Setting: {setup.FavoriteSettingName}"
             ),
             new(
                 Enum_PrintBlockKind.Text,
                 Text:
-                    $"Paper type: {(string.IsNullOrWhiteSpace(setup.PaperTypeName) ? "the printer's own paper type" : setup.PaperTypeName)}"
-            ),
-            new(
-                Enum_PrintBlockKind.Text,
-                Text: $"Orientation: {(setup.Landscape ? "landscape" : "portrait")}"
+                    $"Configuration: {(string.IsNullOrWhiteSpace(favorite?.Summary) ? "printer's own defaults" : favorite.Summary)}"
             ),
             new(
                 Enum_PrintBlockKind.Text,
@@ -153,7 +158,7 @@ public sealed class Service_SharedPrintTestPage : IService_SharedPrintTestPage
 
                         var plan = Helper_SharedPrintTablePageRenderer.BuildPlan(
                             document,
-                            new Model_PrintOptions { Landscape = setup.Landscape },
+                            new Model_PrintOptions(),
                             new System.Drawing.RectangleF(
                                 0f,
                                 0f,

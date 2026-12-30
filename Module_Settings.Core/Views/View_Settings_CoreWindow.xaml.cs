@@ -424,12 +424,16 @@ public sealed partial class View_Settings_CoreWindow : Window, ISettingsNavigati
                 "Give every heat number and supplier a permanent shape and color, and choose which parts receive markings."
             ),
             "View_Settings_ScannerAccess" => (
-                "Scanner Access",
-                "Choose which users may open the Scanner module. This allow-list applies to every workstation."
+                "Transaction Assistant Access",
+                "Choose which users may open the Transaction Assistant module. This allow-list applies to every workstation."
             ),
             "View_Settings_Printing" => (
                 "Printing",
                 "Choose the printer each print type uses, and test print one page to prove the device and its media."
+            ),
+            "View_WorkflowScreenshots_Settings" => (
+                "Workflow Screenshots",
+                "Capture tutorial screenshots during a workflow and configure hotkeys and output paths."
             ),
 
             _ => (string.Empty, string.Empty),

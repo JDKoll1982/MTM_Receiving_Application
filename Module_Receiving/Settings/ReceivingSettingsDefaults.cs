@@ -24,9 +24,12 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.UiText.ShellGuided] = "Guided",
             [ReceivingSettingsKeys.UiText.ShellManual] = "Manual",
             [ReceivingSettingsKeys.UiText.ShellEdit] = "Edit",
-            [ReceivingSettingsKeys.UiText.ShellGuidedDefaultTooltip] = "make Guided my default",
-            [ReceivingSettingsKeys.UiText.ShellManualDefaultTooltip] = "make Manual my default",
-            [ReceivingSettingsKeys.UiText.ShellEditDefaultTooltip] = "make Edit my default",
+            [ReceivingSettingsKeys.UiText.ShellGuidedDefaultTooltip] =
+                "Set Guided as my default.",
+            [ReceivingSettingsKeys.UiText.ShellManualDefaultTooltip] =
+                "Set Manual as my default.",
+            [ReceivingSettingsKeys.UiText.ShellEditDefaultTooltip] =
+                "Set Edit as my default.",
             [ReceivingSettingsKeys.UiText.ShellDefault] = "Default",
 
             // Completion
@@ -132,7 +135,7 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.UiText.HeatLotHeader] = "Load Entries",
             [ReceivingSettingsKeys.UiText.HeatLotAutoFill] = "Auto-Fill",
             [ReceivingSettingsKeys.UiText.HeatLotAutoFillTooltip] =
-                "Fill blank heat numbers from rows above",
+                "Fill blank heat/lot numbers using the rows above.",
             [ReceivingSettingsKeys.UiText.HeatLotLoadPrefix] = "Load #{0}",
             [ReceivingSettingsKeys.UiText.HeatLotFieldHeader] = "Heat/Lot Number (Optional)",
             [ReceivingSettingsKeys.UiText.HeatLotFieldPlaceholder] =
@@ -146,7 +149,7 @@ public static class ReceivingSettingsDefaults
             [ReceivingSettingsKeys.UiText.PackageTypeCustomHeader] = "Custom Name",
             [ReceivingSettingsKeys.UiText.PackageTypeAutoFill] = "Auto-Fill",
             [ReceivingSettingsKeys.UiText.PackageTypeAutoFillTooltip] =
-                "Fill blank package counts from rows above",
+                "Fill blank package counts using the rows above.",
             [ReceivingSettingsKeys.UiText.PackageTypeSaveAsDefault] =
                 "Save as default for this part",
             [ReceivingSettingsKeys.UiText.PackageTypeLoadNumberPrefix] = "#{0}",
@@ -342,7 +345,7 @@ public static class ReceivingSettingsDefaults
 
             [ReceivingSettingsKeys.UiText.ShellByReceiver] = "By Receiver",
             [ReceivingSettingsKeys.UiText.ShellByReceiverDefaultTooltip] =
-                "make By Receiver my default",
+                "Set By Receiver as my default.",
 
             [ReceivingSettingsKeys.Accessibility.ReceiverSelectionSearch] = "Receiver search",
             [ReceivingSettingsKeys.Accessibility.ReceiverSelectionRowsPerPage] = "Rows per page",

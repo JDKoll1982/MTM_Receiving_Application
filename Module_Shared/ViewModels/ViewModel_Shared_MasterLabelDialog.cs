@@ -312,34 +312,46 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
 
     /// <summary>
     /// Draws one saved master label on the application's own layout, marking a welded coil when the
-    /// caller's welded-coil list names its part.
+    /// caller's welded-coil list names any part the label covers.
     /// </summary>
     private static Model_PrintDocument BuildDocument(
         Model_MasterLabel label,
         IReadOnlySet<string>? weldedParts
-    ) =>
-        new(
+    )
+    {
+        var lines = label.Lines.Count > 0
+            ? label.Lines
+            : Helper_MasterLabelLines.Parse(
+                label.LineData,
+                label.PartId,
+                label.PoNumber,
+                label.PieceQuantity
+            );
+
+        var requiresWeld =
+            weldedParts is not null
+            && lines.Any(line =>
+                weldedParts.Contains((line.PartId ?? string.Empty).Trim())
+            );
+
+        var pages = Label_MasterTemplate.CreatePages(
+            new Model_MasterLabelContent
+            {
+                Lines = lines,
+                PackageSummary = label.PackageSummary,
+                OperatorEmployeeNumber = label.OperatorEmployeeNumber,
+                WorkDate = label.WorkDate,
+                RequiresWeld = requiresWeld,
+            }
+        );
+
+        return new Model_PrintDocument(
             Enum_PrintDocumentKind.Label,
             LabelCatalog.Get(LabelCatalog.MasterKey).LabelName,
             PrintTypeCatalog.NormalLabelsKey,
-            Pages:
-            (Model_LabelLayout[])[
-                Label_MasterTemplate.Create(
-                    new Model_MasterLabelContent
-                    {
-                        PartId = label.PartId,
-                        PieceQuantity = label.PieceQuantity,
-                        PoNumber = label.PoNumber ?? string.Empty,
-                        PackageSummary = label.PackageSummary,
-                        OperatorEmployeeNumber = label.OperatorEmployeeNumber,
-                        WorkDate = label.WorkDate,
-                        RequiresWeld =
-                            weldedParts is not null
-                            && weldedParts.Contains(label.PartId.Trim()),
-                    }
-                ),
-            ]
+            Pages: pages.ToArray()
         );
+    }
 
     /// <summary>Runs the dialog's own menu items.</summary>
     private async Task RunSurfaceActionAsync(string actionKey)
@@ -457,16 +469,6 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             return;
         }
 
-        var differingFields = BuildDifferingFields(selected);
-        if (differingFields.Count > 0)
-        {
-            StatusMessage =
-                "Selected rows must share the same PO number, part number, location, work date and operator. "
-                + $"Differing fields: {string.Join(", ", differingFields)}.";
-            StatusTone = Enum_MasterLabelStatus.Warning;
-            return;
-        }
-
         var sourceRows = selected.ConvertAll(row => row.SourceRow);
         var pieceQuantity = sourceRows.Sum(row => row.WeightQuantity);
         if (pieceQuantity <= 0)
@@ -476,15 +478,11 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             return;
         }
 
-        var first = sourceRows[0];
         var pending = new Model_MasterLabelPendingViewModel(
             Module,
             OperatorEmployeeNumber,
             OperatorName,
-            first.WorkDate,
-            first.PoNumber,
-            first.PartId,
-            first.Location,
+            DateOnly.FromDateTime(DateTime.Today),
             sourceRows,
             _nextLabelIndex,
             RemovePendingLabelCommand
@@ -679,46 +677,12 @@ public partial class ViewModel_Shared_MasterLabelDialog : ObservableObject
             SourceRowCount = pending.SourceRowCount,
             LotNumbers = Helper_MasterLabelPayload.BuildLotNumbers(pending.Rows),
             RowData = Helper_MasterLabelPayload.BuildRowData(pending.Rows),
+            LineData = Helper_MasterLabelLines.BuildLineData(pending.Lines),
+            Lines = pending.Lines,
             PackageSummary = pending.PackageSummary,
             LabelIndex = pending.LabelIndex,
             CreatedBy = pending.OperatorName,
         };
-    }
-
-    private static IReadOnlyList<string> BuildDifferingFields(
-        IEnumerable<Model_MasterLabelSourceRowViewModel> selectedRows
-    )
-    {
-        var rows = selectedRows.Select(row => row.SourceRow).ToList();
-        var first = rows[0];
-        var differingFields = new List<string>();
-
-        if (rows.Any(row => row.PoNumber != first.PoNumber))
-        {
-            differingFields.Add("PO number");
-        }
-
-        if (rows.Any(row => row.PartId != first.PartId))
-        {
-            differingFields.Add("part number");
-        }
-
-        if (rows.Any(row => row.Location != first.Location))
-        {
-            differingFields.Add("location");
-        }
-
-        if (rows.Any(row => row.WorkDate != first.WorkDate))
-        {
-            differingFields.Add("work date");
-        }
-
-        if (rows.Any(row => row.OperatorEmployeeNumber != first.OperatorEmployeeNumber))
-        {
-            differingFields.Add("operator");
-        }
-
-        return differingFields;
     }
 
     private void RefreshCounts()

@@ -10,14 +10,15 @@ One row per saved master label in `master_label_data`. It stands alone: no forei
 | `module` | `VARCHAR(20)` | no | One of `Receiving`, `Dunnage`, `Volvo`. |
 | `operator_employee_number` | `INT` | no | Greater than zero. The operator who built and saved the label. |
 | `operator_name` | `VARCHAR(100)` | no | The signed-in Windows user name at save time. |
-| `work_date` | `DATE` | no | Work date of the source rows, not the save time. |
-| `po_number` | `VARCHAR(50)` | yes | PO number shared by every row in the label; empty when the module has none. |
-| `part_id` | `VARCHAR(50)` | no | Part identifier shared by every row in the label. |
-| `location` | `VARCHAR(100)` | yes | Location shared by every row in the label; empty when the module has none. |
+| `work_date` | `DATE` | no | The day the label was created (today's date). |
+| `po_number` | `VARCHAR(1000)` | yes | Distinct PO numbers or references in label order, separated by a comma and a space; empty when the module has none. |
+| `part_id` | `VARCHAR(1000)` | no | Distinct part identifiers in label order, separated by a comma and a space. |
+| `location` | `VARCHAR(1000)` | yes | Distinct locations in label order, separated by a comma and a space; empty when the module has none. |
 | `piece_quantity` | `DECIMAL(18,2)` | no | Greater than zero. Exactly the sum of the rows' `WeightQuantity`. Never operator-edited. |
 | `source_row_count` | `INT` | no | At least one. Number of rows combined. |
 | `lot_numbers` | `TEXT` | no | Heat/lot numbers of the rows, in selection order, separated by `|`. One entry per row, including empty ones. |
 | `row_data` | `TEXT` | no | One record per row, in selection order, separated by newline. Each record is `LoadNumber|WeightQuantity|HeatLotNumber|InitialLocation`. |
+| `line_data` | `TEXT` | no | One record per printed line, in label order, separated by newline. Each record is `PartId|Quantity|PoNumber`. |
 | `label_index` | `INT` | no | At least one. Counts from 1 within one dialog session. Restarts at 1 in a later session; earlier rows keep their own values. |
 | `created_at` | `TIMESTAMP` | no | Defaults to the current timestamp. |
 | `created_by` | `VARCHAR(100)` | no | The signed-in Windows user name that wrote the row. |
@@ -51,12 +52,15 @@ Exists between `Add Master Label` and `Save & Print`, or until it is removed. It
 | Field | Derivation |
 |---|---|
 | `Module`, `OperatorEmployeeNumber`, `OperatorName` | From the dialog session. |
-| `PoNumber`, `PartId`, `Location`, `WorkDate` | From the selected rows; all must agree (FR-025). |
+| `PoNumber`, `PartId`, `Location` | The selected rows' distinct values, trimmed and joined with `, ` (FR-025). |
+| `WorkDate` | Today's date when the label was added. |
 | `Rows` | The selected source rows. |
+| `Lines` | `Helper_MasterLabelLines.Group(Rows)`: one line per distinct part and PO pair, summing the pair's quantity. |
 | `SourceRowCount` | `Rows.Count`. |
 | `PieceQuantity` | `Rows.Sum(row => row.WeightQuantity)`. Read-only. |
 | `LotNumbers` | `Helper_MasterLabelPayload.BuildLotNumbers(Rows)`. |
 | `RowData` | `Helper_MasterLabelPayload.BuildRowData(Rows)`. |
+| `LineData` | `Helper_MasterLabelLines.BuildLineData(Lines)`. |
 | `LabelIndex` | Pending-label count at creation plus one. |
 
 A source row belongs to at most one pending label (FR-006). Removing a card releases its rows back to the unassigned list.
@@ -80,7 +84,7 @@ No relationship reaches a history or saved table: master labels are built only f
 
 1. An empty selection creates no pending label and reports that a selection is required (FR-022).
 2. A row already in a pending label cannot be selected for another (FR-006).
-3. Every row in one pending label shares PO number, part number, location, work date and operator; a mixed selection is rejected with a message naming the differing field(s) (FR-025).
+3. Rows in one pending label may differ in PO number, part number, location, work date and operator; the label records every distinct value and prints one line per distinct part and PO pair (FR-025).
 4. The summed quantity must be greater than zero; zero or negative sums are rejected (FR-023).
 5. `SourceRowCount` equals the number of selected rows and is at least one (FR-009).
 6. `lot_numbers` has exactly one entry per row, in selection order, so an empty lot leaves an empty entry (edge case).
@@ -89,6 +93,8 @@ No relationship reaches a history or saved table: master labels are built only f
 9. Confirming with zero pending labels writes nothing and opens no label file (FR-022).
 10. Reading master rows returns only the requested module's rows for the requested operator (FR-024).
 11. If the module has no master label path, the rows are still saved and the dialog reports that the master label file is not configured (US4 scenario 3).
+12. `line_data` has one record per distinct part and PO pair; a part on two different POs produces two lines (FR-025).
+13. Row quantities and the grand total are rounded up; each line's quantity is the ceiling of its combined `WeightQuantity` (FR-025a).
 
 ## State transitions
 

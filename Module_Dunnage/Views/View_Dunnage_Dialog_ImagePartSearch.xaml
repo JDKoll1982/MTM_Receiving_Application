@@ -49,7 +49,7 @@
                     IsOn="{x:Bind ViewModel.ShowPartsWithoutImages, Mode=TwoWay}"
                     OffContent="Images only"
                     OnContent="Show all"
-                    shared:TooltipBehavior.FallbackText="Include parts that do not have an image"
+                    shared:TooltipBehavior.FallbackText="Include parts that do not have an image."
                     Toggled="OnShowPartsWithoutImagesToggled" />
             </Grid>
 

@@ -1,5 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
@@ -10,6 +14,7 @@ using MTM_Receiving_Application.Module_Dunnage.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Models;
 using MTM_Receiving_Application.Module_ShipRec_Tools.Services;
 using MTM_Receiving_Application.Module_Shared.Enums;
+using MTM_Receiving_Application.Module_Shared.Helpers;
 using MTM_Receiving_Application.Module_Shared.Models.Printing;
 using MTM_Receiving_Application.Tests.Unit.Module_Dunnage;
 
@@ -18,22 +23,6 @@ namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.Services;
 [Collection(DunnageImagePathCollection.Name)]
 public sealed class Service_Tool_DunnageBookTests : IDisposable
 {
-    /// <summary>The text the document draws, for the assertions that look for content.</summary>
-    private static List<string> Texts(Model_PrintDocument document) =>
-        (document.Blocks ?? (Model_PrintBlock[])[])
-            .Select(block => block.Text ?? string.Empty)
-            .Concat(
-                (document.Blocks ?? (Model_PrintBlock[])[])
-                    .Where(block => block.Rows is not null)
-                    .SelectMany(block => block.Rows!)
-                    .SelectMany(row => row)
-            )
-            .ToList();
-    /// <summary>
-    /// Puts the shared image roots back after every test, so a test that pointed them at a temporary
-    /// folder cannot leave the next test - or another class - writing into a directory that has been
-    /// deleted.
-    /// </summary>
     public void Dispose()
     {
         Helper_DunnageImagePaths.SetRootFolder(null);
@@ -62,7 +51,8 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
 
     private static IService_MySQL_Dunnage CreateDunnageServiceMock(
         List<Model_DunnageType> types,
-        List<Model_DunnagePart> parts
+        List<Model_DunnagePart> parts,
+        List<Model_CustomFieldDefinition>? customFields = null
     )
     {
         var mock = new Mock<IService_MySQL_Dunnage>();
@@ -71,12 +61,19 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
         mock.Setup(service => service.GetAllPartsAsync())
             .ReturnsAsync(Model_Dao_Result_Factory.Success(parts));
         mock.Setup(service => service.GetCustomFieldsByTypeAsync(It.IsAny<int>()))
-            .ReturnsAsync(Model_Dao_Result_Factory.Success(new List<Model_CustomFieldDefinition>()));
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Success(customFields ?? new List<Model_CustomFieldDefinition>())
+            );
         return mock.Object;
     }
 
     private static Service_Tool_DunnageBook CreateService(IService_MySQL_Dunnage dunnageService) =>
         new(dunnageService, new Mock<IService_LoggingUtility>().Object);
+
+    private static Model_PrintReferenceBook Book(Model_PrintDocument document) =>
+        (document.Blocks ?? (Model_PrintBlock[])[])
+            .Single(block => block.Kind == Enum_PrintBlockKind.ReferenceBook)
+            .ReferenceBook!;
 
     [Fact]
     public async Task LoadDunnageGroupsAsync_ShouldGroupParts_ByTypeAndResolveCustomFieldValues()
@@ -85,37 +82,20 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
         {
             new() { DisplayOrder = 1, FieldName = "Length" },
         };
-
-        var dunnageMock = new Mock<IService_MySQL_Dunnage>();
-        dunnageMock
-            .Setup(service => service.GetAllTypesAsync())
-            .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new List<Model_DunnageType> { CreateType(1, "Pallets") }
-                )
-            );
-        dunnageMock
-            .Setup(service => service.GetAllPartsAsync())
-            .ReturnsAsync(
-                Model_Dao_Result_Factory.Success(
-                    new List<Model_DunnagePart>
-                    {
-                        CreatePart(1, "PLT-001", 1, "Pallets"),
-                        CreatePart(2, "PLT-002", 1, "Pallets"),
-                    }
-                )
-            );
-        dunnageMock
-            .Setup(service => service.GetCustomFieldsByTypeAsync(1))
-            .ReturnsAsync(Model_Dao_Result_Factory.Success(customFields));
-
-        var parts = dunnageMock.Object;
-        var service = CreateService(parts);
+        var part = CreatePart(1, "PLT-001", 1, "Pallets");
+        part.SetUdcValue(1, "48 in");
+        var service = CreateService(
+            CreateDunnageServiceMock(
+                [CreateType(1, "Pallets")],
+                [part, CreatePart(2, "PLT-002", 1, "Pallets")],
+                customFields
+            )
+        );
 
         var result = await service.LoadDunnageGroupsAsync();
 
         result.IsSuccess.Should().BeTrue();
-        result.Data.Should().HaveCount(1);
+        result.Data.Should().ContainSingle();
         var group = result.Data![0];
         group.TypeName.Should().Be("Pallets");
         group.Entries.Should().HaveCount(2);
@@ -125,11 +105,9 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
     [Fact]
     public async Task BuildBookAsync_ShouldReturnFailure_WhenNoEntriesAreSelected()
     {
-        var dunnageService = CreateDunnageServiceMock(
-            [CreateType(1, "Pallets")],
-            [CreatePart(1, "PLT-001", 1, "Pallets")]
+        var service = CreateService(
+            CreateDunnageServiceMock([CreateType(1, "Pallets")], [CreatePart(1, "PLT-001", 1, "Pallets")])
         );
-        var service = CreateService(dunnageService);
         var groupsResult = await service.LoadDunnageGroupsAsync();
 
         var result = await service.BuildBookAsync(groupsResult.Data!, new Model_Tool_DunnageBook_Config());
@@ -138,13 +116,11 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
     }
 
     [Fact]
-    public async Task BuildBookAsync_ShouldIncludeCoverAndTableOfContentsWithPageNumbers_WhenBothOptionsAreEnabled()
+    public async Task BuildBookAsync_ShouldCaptureTitleMetadataAndPageRanges_WhenBothOptionsAreEnabled()
     {
-        var dunnageService = CreateDunnageServiceMock(
-            [CreateType(1, "Pallets")],
-            [CreatePart(1, "PLT-001", 1, "Pallets")]
+        var service = CreateService(
+            CreateDunnageServiceMock([CreateType(1, "Pallets")], [CreatePart(1, "PLT-001", 1, "Pallets")])
         );
-        var service = CreateService(dunnageService);
         var groupsResult = await service.LoadDunnageGroupsAsync();
         groupsResult.Data![0].Entries[0].IsSelected = true;
 
@@ -152,32 +128,47 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
             groupsResult.Data!,
             new Model_Tool_DunnageBook_Config
             {
-                CoverTitle = "My Book",
+                CoverTitle = " My Book ",
                 IncludeCoverPage = true,
                 IncludeTableOfContents = true,
             }
         );
 
-        result.IsSuccess.Should().BeTrue();
+        result.IsSuccess.Should().BeTrue(result.ErrorMessage);
+        var book = Book(result.Data!);
+        book.Title.Should().Be("My Book");
+        book.GeneratedBy.Should().Be(Environment.UserName);
+        book.GeneratedOn.Should().Be(DateTime.Now.ToString("MMMM d, yyyy"));
+        book.IncludeCover.Should().BeTrue();
+        book.IncludeContents.Should().BeTrue();
+        book.Sections.Should().ContainSingle();
+        book.Sections[0].Cards.Should().ContainSingle();
 
-        var texts = Texts(result.Data!);
+        var plan = Helper_SharedPrintTablePageRenderer.BuildPlan(
+            result.Data!,
+            new Model_PrintOptions(),
+            new RectangleF(0f, 0f, 215.9f, 279.4f),
+            new SizeF(215.9f, 279.4f)
+        );
 
-        texts.Should().Contain("My Book");
-        texts.Should().Contain("Table of Contents");
-        texts.Should().Contain("1. Pallets (1)");
+        plan.Count.Should().Be(3);
+        var contentsText = string.Join(
+            " ",
+            plan.Pages[1].Reference!.Elements.SelectMany(element => element.Lines ?? (string[])[])
+        );
+        contentsText.Should().Contain("Pallets");
+        contentsText.Should().Contain("3");
     }
 
     [Fact]
     public async Task BuildBookAsync_ShouldExcludeUnselectedEntries_WhenSomeEntriesAreUnselected()
     {
-        var dunnageService = CreateDunnageServiceMock(
-            [CreateType(1, "Pallets")],
-            [
-                CreatePart(1, "PLT-001", 1, "Pallets"),
-                CreatePart(2, "PLT-002", 1, "Pallets"),
-            ]
+        var service = CreateService(
+            CreateDunnageServiceMock(
+                [CreateType(1, "Pallets")],
+                [CreatePart(1, "PLT-001", 1, "Pallets"), CreatePart(2, "PLT-002", 1, "Pallets")]
+            )
         );
-        var service = CreateService(dunnageService);
         var groupsResult = await service.LoadDunnageGroupsAsync();
         groupsResult.Data![0].Entries[0].IsSelected = true;
         groupsResult.Data[0].Entries[1].IsSelected = false;
@@ -191,22 +182,42 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
             }
         );
 
-        result.IsSuccess.Should().BeTrue();
-
-        var texts = Texts(result.Data!);
-
-        texts.Should().Contain("PLT-001");
-        texts.Should().NotContain("PLT-002");
+        result.IsSuccess.Should().BeTrue(result.ErrorMessage);
+        var ids = Book(result.Data!).Sections.SelectMany(section => section.Cards).Select(card => card.PartId);
+        ids.Should().Contain("PLT-001").And.NotContain("PLT-002");
     }
 
     [Fact]
-    public async Task BuildBookAsync_ShouldEmbedFallbackImage_WhenPartHasNoImage()
+    public async Task BuildBookAsync_ShouldPreserveResolvedFields_WhenPartHasCustomValues()
     {
-        var dunnageService = CreateDunnageServiceMock(
-            [CreateType(1, "Pallets")],
-            [CreatePart(1, "PLT-001", 1, "Pallets")]
+        var part = CreatePart(1, "PLT-001", 1, "Pallets");
+        part.SetUdcValue(1, "48 in");
+        part.SetUdcValue(2, "Wood");
+        var fields = new List<Model_CustomFieldDefinition>
+        {
+            new() { DisplayOrder = 2, FieldName = "Material" },
+            new() { DisplayOrder = 1, FieldName = "Length" },
+        };
+        var service = CreateService(
+            CreateDunnageServiceMock([CreateType(1, "Pallets")], [part], fields)
         );
-        var service = CreateService(dunnageService);
+        var groupsResult = await service.LoadDunnageGroupsAsync();
+        groupsResult.Data![0].Entries[0].IsSelected = true;
+
+        var result = await service.BuildBookAsync(groupsResult.Data!, new Model_Tool_DunnageBook_Config());
+
+        result.IsSuccess.Should().BeTrue(result.ErrorMessage);
+        var fieldsOnCard = Book(result.Data!).Sections[0].Cards[0].Fields;
+        fieldsOnCard.Select(field => field.Label).Should().Equal("Length", "Material");
+        fieldsOnCard.Select(field => field.Value).Should().Equal("48 in", "Wood");
+    }
+
+    [Fact]
+    public async Task BuildBookAsync_ShouldStoreFallbackPhoto_WhenPartHasNoImage()
+    {
+        var service = CreateService(
+            CreateDunnageServiceMock([CreateType(1, "Pallets")], [CreatePart(1, "PLT-001", 1, "Pallets")])
+        );
         var groupsResult = await service.LoadDunnageGroupsAsync();
         groupsResult.Data![0].Entries[0].IsSelected = true;
 
@@ -219,27 +230,19 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
             }
         );
 
-        result.IsSuccess.Should().BeTrue();
-        result
-            .Data!.Blocks.Should()
-            .Contain(block =>
-                block.Kind == Enum_PrintBlockKind.Image
-                && block.Image != null
-                && block.Image.Length > 0
-            );
+        result.IsSuccess.Should().BeTrue(result.ErrorMessage);
+        var book = Book(result.Data!);
+        book.FallbackPhoto.Should().NotBeNull().And.NotBeEmpty();
+        var card = book.Sections[0].Cards[0];
+        card.Photo.Should().BeNull();
+        card.PhotoAttached.Should().BeFalse();
     }
 
     [Fact]
-    public async Task BuildBookAsync_ShouldEmbedSharedRootImage_WhenCachedCopyIsStale()
+    public async Task BuildBookAsync_ShouldSnapshotSharedRootImage_WhenCachedCopyIsStale()
     {
-        var sharedRoot = Path.Combine(
-            Path.GetTempPath(),
-            $"dunnage-book-shared-{Guid.NewGuid():N}"
-        );
-        var cacheRoot = Path.Combine(
-            Path.GetTempPath(),
-            $"dunnage-book-cache-{Guid.NewGuid():N}"
-        );
+        var sharedRoot = Path.Combine(Path.GetTempPath(), $"dunnage-book-shared-{Guid.NewGuid():N}");
+        var cacheRoot = Path.Combine(Path.GetTempPath(), $"dunnage-book-cache-{Guid.NewGuid():N}");
         var sharedImagePath = Path.Combine(sharedRoot, "Parts", "Test.png");
         var cachedImagePath = Path.Combine(cacheRoot, "Parts", "Test.png");
 
@@ -247,7 +250,6 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
         {
             Helper_DunnageImagePaths.SetRootFolder(sharedRoot);
             Helper_DunnageImagePaths.SetLocalCacheRootFolder(cacheRoot);
-
             Directory.CreateDirectory(Path.GetDirectoryName(sharedImagePath)!);
             Directory.CreateDirectory(Path.GetDirectoryName(cachedImagePath)!);
             var sharedBytes = new byte[] { 0x01, 0x02, 0x03, 0x04 };
@@ -255,11 +257,9 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
             File.WriteAllBytes(sharedImagePath, sharedBytes);
             File.WriteAllBytes(cachedImagePath, staleCachedBytes);
 
-            var dunnageService = CreateDunnageServiceMock(
-                [CreateType(1, "Pallets")],
-                [CreatePart(1, "PLT-001", 1, "Pallets")]
+            var service = CreateService(
+                CreateDunnageServiceMock([CreateType(1, "Pallets")], [CreatePart(1, "PLT-001", 1, "Pallets")])
             );
-            var service = CreateService(dunnageService);
             var groupsResult = await service.LoadDunnageGroupsAsync();
             var entry = groupsResult.Data![0].Entries[0];
             entry.IsSelected = true;
@@ -274,12 +274,8 @@ public sealed class Service_Tool_DunnageBookTests : IDisposable
                 }
             );
 
-            result.IsSuccess.Should().BeTrue();
-
-            var photo = result
-                .Data!.Blocks!.Single(block => block.Kind == Enum_PrintBlockKind.Image)
-                .Image;
-
+            result.IsSuccess.Should().BeTrue(result.ErrorMessage);
+            var photo = Book(result.Data!).Sections[0].Cards[0].Photo;
             photo.Should().Equal(sharedBytes, "the shared root is the source of truth");
             photo.Should().NotEqual(staleCachedBytes);
         }

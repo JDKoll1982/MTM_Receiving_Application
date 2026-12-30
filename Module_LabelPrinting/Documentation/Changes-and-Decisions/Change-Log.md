@@ -1,6 +1,51 @@
 # Change Log
 
-Last Updated: 2026-12-18
+Last Updated: 2026-12-29
+
+## 2026-12-29 - Master label prints multiple part / PO lines
+
+- **Multi-line master label.** The master label replaces its single giant Part ID and Quantity blocks with a `PART ID | QUANTITY | PO NUMBER` table plus a `TOTAL` line; each row prints one distinct part and PO pair with its quantity rounded up. Row text shrinks to fit up to ten lines; more lines continue on further balanced sheets carrying a `Sheet x of y` marker and the same total.
+- **Divided footer.** A centre rule divides the footer: `Label Created on`, the package summary and `Vendor` share one text style on the left (spread to the bottom edge), and `Created By` with the operator number is centred in the right block. Barcodes are removed.
+- Files: `Labels/Master/Label_MasterTemplate.cs`, `Models/Model_MasterLabelContent.cs`.
+- Tests: `LabelMasterTemplateTests`.
+
+## 2026-12-29 - Heat / Lot Management Report modal uses the shared date range control
+
+- **Date range next to the part picker.** The Heat / Lot Management Report modal replaces the "Limit by dates" checkbox and inline date pickers with the shared date range flyout button placed to the right of the Part combo box. The range defaults to the last three months and is always sent with the report request.
+- Files: `Dialogs/Dialog_LabelPrinting_HeatLotReport.xaml`, `Dialogs/Dialog_LabelPrinting_HeatLotReport.xaml.cs`, `ViewModels/ViewModel_LabelPrinting_HeatLotReportDialog.cs`.
+- Tests: `ViewModel_LabelPrinting_DocumentDialogsTests` covers the default last-three-months range, range text, clearing dates, and backwards-range validation.
+
+## 2026-12-28 - Print Labels card artwork restored to color
+
+- **Color artwork restored.** The 14 Print Labels card illustrations under `Assets/Icons/PrintLabels/` are back to their full-color artwork.
+- Files: `Assets/Icons/PrintLabels/*.png`.
+
+## 2026-12-28 - Print Labels analysis cards open ShipRec Tools and monochrome card artwork
+
+- **Analysis cards open their working pages.** Delivery Schedule and Receiving Analytics open their ShipRec Tools pages, while Stock & Supply Report (Part Dossier) and Stock & Supply Transaction Sheet open the Stock & Supply tool without a modal. The ShipRec Tools page activates the requested tool after its header is wired, so the tool's back action survives navigation.
+- **Monochrome card artwork.** The 14 Print Labels card illustrations under `Assets/Icons/PrintLabels/` are black and white.
+- Files: `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs`, `Module_ShipRec_Tools/Contracts/IService_ShipRecTools_Navigation.cs`, `Module_ShipRec_Tools/Services/Service_ShipRecTools_Navigation.cs`, `Module_ShipRec_Tools/ViewModels/ViewModel_ShipRecTools_Main.cs`, `Module_ShipRec_Tools/Views/View_ShipRecTools_Main.xaml.cs`, `Assets/Icons/PrintLabels/*.png`.
+- Tests: `ViewModel_LabelPrinting_OtherLabelsGateTests`, `ViewModel_ShipRecTools_MainTests`.
+
+## 2026-12-28 - Print Labels directory becomes a graphical card dashboard
+
+- **Graphical card dashboard.** The Print Labels hub replaces its collapsed expander panels with five always-visible groups of native button cards. The wide layout places Location Labels, Saved & Reprint, and Reporting in the left column and Analysis and Utilities in the right column; below 1,120 effective DIPs of hub content width the same cards stack in one column in catalog order (Location Labels → Saved & Reprint → Reporting → Analysis → Utilities). The page heading is now `Choose what to print` with `Select a card to print labels or generate a report.` beneath it.
+- **Card artwork and states.** Each card uses a 96 × 96 packaged illustration from `Assets/Icons/PrintLabels/`, a bold title, a secondary description, and an enabled-only chevron. Disabled cards keep their existing `DisabledReason` tooltip and help text, are genuinely disabled, dim their artwork and text, and hide the chevron.
+- **Catalog presentation.** Added a URI-to-image-source converter and presentation-only `PrimaryPanels`/`SecondaryPanels` projections over the existing catalog panels; gate application still updates the same panel and item instances. Updated catalog descriptions to the concise approved card copy.
+- Files: `Module_LabelPrinting/Views/View_LabelPrinting_OtherLabels.xaml(.cs)`, `Module_LabelPrinting/ViewModels/ViewModel_LabelPrinting_OtherLabels.cs`, `Module_LabelPrinting/Models/Model_PrintLabelsItem.cs`, `Module_LabelPrinting/Helpers/Helper_PrintLabelsCatalog.cs`, `Module_Core/Converters/Converter_UriToImageSource.cs`, `MTM_Receiving_Application.csproj`, `Assets/Icons/PrintLabels/*.png`.
+- Tests: `Helper_PrintLabelsCatalogTests`, `ViewModel_LabelPrinting_OtherLabelsGateTests`, `Model_PrintLabelsItemTests`.
+
+## 2026-12-28 - Non-Inventoried Book modal gains select-all toggle
+
+- **Select all / Deselect all button.** The Non-Inventoried Book modal now has a button above the part list that selects every part currently shown by the type and search filters, or clears them when all are selected. The label switches between `Select all` and `Deselect all` and stays disabled when the filters show no parts.
+- Files: `Dialogs/Dialog_LabelPrinting_NonInventoriedBook.xaml`, `ViewModels/ViewModel_LabelPrinting_NonInventoriedBookDialog.cs`.
+- Tests: `ViewModel_LabelPrinting_DocumentDialogsTests` covers toggling all visible parts, filtered selection, and label state after individual ticks.
+
+## 2026-12-28 - Dunnage tag walled notice fills the lower-left card
+
+- **Walled notice is now two centred lines.** The dunnage tag's `ODC4 Textbox` fills the entire lower-left card beneath the status band and prints `Double` / `Walled` (or `Single` / `Walled`) on two centred lines at 14 mm cap height instead of a small flush-left bottom line.
+- Files: `Labels/Dunnage/Label_DunnageTemplate.cs`.
+- Tests: `LabelDunnageTemplateTests` pins the full-card frame, centre alignment, cap height and two-line text.
 
 ## 2026-12-18 - Main window search covers print features
 

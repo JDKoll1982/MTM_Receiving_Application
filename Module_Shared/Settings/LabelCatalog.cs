@@ -99,8 +99,8 @@ public static class LabelCatalog
                 VerificationFixture = "LabelMasterTemplateTests",
                 Assumptions =
                 (string[])[
-                    "Material Barcode encodes the part id, which its decoded value does not state.",
-                    "WeldImage prints the company logo: this tag carries no welded-coil flag, unlike the receiving tag.",
+                    "The table prints one line per distinct part and PO pair, rounding each quantity and the grand total up.",
+                    "Up to ten lines share the table height; any more continue on further sheets carrying the same total.",
                     "The vendor line is omitted when no vendor is known, rather than printing a bare caption.",
                 ],
             },

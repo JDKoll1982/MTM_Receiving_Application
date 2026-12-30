@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-23
+- Last Updated: 2026-12-29
   - Quick TOC:
   - Line 23-28: ## 2026-12-22 - Version mismatch becomes a title-bar status instead of a startup block
   - Line 24-38: ## 2026-12-14 - The main window title bar drags again
@@ -22,6 +22,12 @@
 -->
 
 # Change Log
+
+## 2026-12-29 - Master label lines and multi-value columns
+
+- **Printed master-label lines.** Added `Model_MasterLabelLine` and `Helper_MasterLabelLines` (group rows into part / PO lines, build and parse `line_data`, join distinct values). `Model_MasterLabel` carries `LineData` and `Lines`; the DAO reads and writes `line_data` through the updated stored procedures.
+- Files: `Models/Master/Model_MasterLabelLine.cs`, `Models/Master/Model_MasterLabel.cs`, `Helpers/Master/Helper_MasterLabelLines.cs`, `Data/Dao_MasterLabelData.cs`.
+- Tests: `Helper_MasterLabelLinesTests`.
 
 ## 2026-12-23 - Rich tooltip styles and structured help metadata
 

@@ -90,7 +90,7 @@ public sealed partial class MainWindow
         ),
         ["ScannerMainPage"] = (
             typeof(Module_Scanner.Views.View_Scanner_Main),
-            "Scanner"
+            "Transaction Assistant"
         ),
         ["ReprintLabelsPage"] = (
             typeof(Module_Reprint.Views.View_Reprint_Main),
@@ -477,8 +477,11 @@ public sealed partial class MainWindow
             ),
             CreateFrameDestination(
                 "ScannerMainPage",
-                "Scanner",
-                "Scanner workbench, history, and settings",
+                "Transaction Assistant",
+                "Transaction Assistant workbench, history, and settings",
+                "transaction assistant",
+                "transaction assistant module",
+                "transaction assistant workbench",
                 "scanner",
                 "scanner module",
                 "scan"
@@ -1336,6 +1339,7 @@ public sealed partial class MainWindow
             var docsUri = new Uri(docsPath);
             _ = await Windows.System.Launcher.LaunchUriAsync(docsUri);
             SetNavigationSelectionByTag("AppDocumentation");
+            NotifyWorkflowPageNavigation("AppDocumentation");
             return true;
         }
 
@@ -1358,7 +1362,13 @@ public sealed partial class MainWindow
         }
 
         SetNavigationSelectionByTag(routeTag);
-        return NavigateWithDI(route.PageType, route.Title);
+        var navigationSucceeded = NavigateWithDI(route.PageType, route.Title);
+        if (navigationSucceeded)
+        {
+            NotifyWorkflowPageNavigation(routeTag);
+        }
+
+        return navigationSucceeded;
     }
 
     /// <summary>

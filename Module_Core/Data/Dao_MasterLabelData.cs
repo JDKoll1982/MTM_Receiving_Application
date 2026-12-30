@@ -4,6 +4,7 @@ using System.Data;
 using System.Threading.Tasks;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Helpers.Database;
+using MTM_Receiving_Application.Module_Core.Helpers.Master;
 using MTM_Receiving_Application.Module_Core.Models.Core;
 using MTM_Receiving_Application.Module_Core.Models.Master;
 using MySql.Data.MySqlClient;
@@ -214,6 +215,7 @@ public class Dao_MasterLabelData : IDao_MasterLabelData
         command.Parameters.AddWithValue("p_source_row_count", label.SourceRowCount);
         command.Parameters.AddWithValue("p_lot_numbers", label.LotNumbers);
         command.Parameters.AddWithValue("p_row_data", label.RowData);
+        command.Parameters.AddWithValue("p_line_data", label.LineData ?? string.Empty);
         command.Parameters.AddWithValue("p_label_index", label.LabelIndex);
         command.Parameters.AddWithValue("p_created_by", label.CreatedBy);
 
@@ -253,6 +255,15 @@ public class Dao_MasterLabelData : IDao_MasterLabelData
 
     private static Model_MasterLabel MapFromReader(IDataReader reader)
     {
+        var poNumber = reader.IsDBNull(reader.GetOrdinal("po_number"))
+            ? null
+            : reader.GetString(reader.GetOrdinal("po_number"));
+        var partId = reader.GetString(reader.GetOrdinal("part_id"));
+        var pieceQuantity = Convert.ToDecimal(reader.GetValue(reader.GetOrdinal("piece_quantity")));
+        var lineData = reader.IsDBNull(reader.GetOrdinal("line_data"))
+            ? string.Empty
+            : reader.GetString(reader.GetOrdinal("line_data"));
+
         return new Model_MasterLabel
         {
             Id = reader.GetInt32(reader.GetOrdinal("id")),
@@ -262,19 +273,17 @@ public class Dao_MasterLabelData : IDao_MasterLabelData
             ),
             OperatorName = reader.GetString(reader.GetOrdinal("operator_name")),
             WorkDate = DateOnly.FromDateTime(reader.GetDateTime(reader.GetOrdinal("work_date"))),
-            PoNumber = reader.IsDBNull(reader.GetOrdinal("po_number"))
-                ? null
-                : reader.GetString(reader.GetOrdinal("po_number")),
-            PartId = reader.GetString(reader.GetOrdinal("part_id")),
+            PoNumber = poNumber,
+            PartId = partId,
             Location = reader.IsDBNull(reader.GetOrdinal("location"))
                 ? null
                 : reader.GetString(reader.GetOrdinal("location")),
-            PieceQuantity = Convert.ToDecimal(
-                reader.GetValue(reader.GetOrdinal("piece_quantity"))
-            ),
+            PieceQuantity = pieceQuantity,
             SourceRowCount = reader.GetInt32(reader.GetOrdinal("source_row_count")),
             LotNumbers = reader.GetString(reader.GetOrdinal("lot_numbers")),
             RowData = reader.GetString(reader.GetOrdinal("row_data")),
+            LineData = lineData,
+            Lines = Helper_MasterLabelLines.Parse(lineData, partId, poNumber, pieceQuantity),
             LabelIndex = reader.GetInt32(reader.GetOrdinal("label_index")),
             CreatedAt = reader.GetDateTime(reader.GetOrdinal("created_at")),
             CreatedBy = reader.GetString(reader.GetOrdinal("created_by")),

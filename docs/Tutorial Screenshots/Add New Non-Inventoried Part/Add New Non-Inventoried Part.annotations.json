@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "workflow": "Add New Non-Inventoried Part",
+  "images": [
+    {
+      "source": "Add New Non-Inventoried Part-001.png",
+      "output": "Add New Non-Inventoried Part-001.png",
+      "crop": [300, 800, 1000, 248],
+      "titleBar": {
+        "text": "Add a new non-inventoried part",
+        "subtitle": "Select Part · Add New Part",
+        "accent": "#D9A441"
+      },
+      "callouts": [
+        {
+          "box": [356, 888, 142, 42],
+          "number": 1,
+          "color": "#D9A441"
+        }
+      ],
+      "captions": [
+        {
+          "text": "Select + Add New Part to open the four-step setup.",
+          "color": "#D9A441"
+        }
+      ]
+    },
+    {
+      "source": "Add New Non-Inventoried Part-002.png",
+      "output": "Add New Non-Inventoried Part-002.png",
+      "crop": [420, 120, 1100, 880],
+      "titleBar": {
+        "text": "Part Setup — enter the Part ID",
+        "subtitle": "Add New Non-Inventoried Part · Step 1 of 3",
+        "accent": "#D9A441"
+      },
+      "callouts": [
+        {
+          "box": [480, 318, 332, 50],
+          "number": 1,
+          "color": "#D9A441"
+        },
+        {
+          "box": [481, 369, 124, 34],
+          "number": 2,
+          "color": "#D9A441"
+        },
+        {
+          "box": [480, 447, 142, 57],
+          "number": 3,
+          "color": "#D9A441"
+        },
+        {
+          "box": [481, 551, 332, 43],
+          "number": 4,
+          "color": "#D9A441"
+        },
+        {
+          "box": [965, 387, 190, 38],
+          "number": 5,
+          "color": "#D9A441"
+        }
+      ],
+      "captions": [
+        {
+          "text": "1 Part ID · 2 Suggest Part ID · 3 Inventory Type\n4 Home Location · 5 Optional part image\nSelect Next to continue to Type Specs.",
+          "position": [435, 877],
+          "color": "#D9A441"
+        }
+      ]
+    },
+    {
+      "source": "Add New Non-Inventoried Part-003.png",
+      "output": "Add New Non-Inventoried Part-003.png",
+      "crop": [420, 105, 1100, 895],
+      "titleBar": {
+        "text": "Part Setup — Waitlist Item is checked",
+        "subtitle": "Add New Non-Inventoried Part · Step 1 of 3",
+        "accent": "#D9A441"
+      },
+      "callouts": [
+        {
+          "box": [480, 504, 310, 30],
+          "number": 1,
+          "color": "#FFB900"
+        },
+        {
+          "box": [478, 664, 104, 34],
+          "number": 2,
+          "color": "#D9A441"
+        },
+        {
+          "box": [480, 740, 332, 42],
+          "number": 3,
+          "color": "#D9A441"
+        }
+      ],
+      "captions": [
+        {
+          "text": "1 Waitlist Name is required when Waitlist Item is checked\n2 Waitlist Item is selected\n3 Enter the name shown on waitlist surfaces to continue.",
+          "position": [435, 890],
+          "color": "#D9A441"
+        }
+      ]
+    },
+    {
+      "source": "Add New Non-Inventoried Part-004.png",
+      "output": "Add New Non-Inventoried Part-004.png",
+      "crop": [420, 120, 1100, 880],
+      "titleBar": {
+        "text": "Part Setup — save the waitlist name",
+        "subtitle": "Add New Non-Inventoried Part · Step 1 of 3",
+        "accent": "#D9A441"
+      },
+      "callouts": [
+        {
+          "box": [480, 722, 332, 42],
+          "number": 1,
+          "color": "#D9A441"
+        },
+        {
+          "box": [1370, 800, 112, 44],
+          "number": 2,
+          "color": "#D9A441",
+          "badge": [1415, 768]
+        }
+      ],
+      "captions": [
+        {
+          "text": "1 Waitlist Name is filled in\n2 Select Add Part to save the new part.",
+          "position": [435, 878],
+          "color": "#D9A441"
+        }
+      ]
+    },
+    {
+      "source": "Add New Non-Inventoried Part-005.png",
+      "output": "Add New Non-Inventoried Part-005.png",
+      "crop": [470, 230, 1000, 660],
+      "titleBar": {
+        "text": "Type Specs — enter the part dimensions",
+        "subtitle": "Add New Non-Inventoried Part · Step 2 of 3",
+        "accent": "#D9A441"
+      },
+      "callouts": [
+        {
+          "box": [1238, 390, 196, 38],
+          "number": 1,
+          "color": "#D9A441"
+        },
+        {
+          "box": [520, 503, 452, 38],
+          "number": 2,
+          "color": "#D9A441"
+        },
+        {
+          "box": [966, 503, 448, 38],
+          "number": 3,
+          "color": "#D9A441"
+        },
+        {
+          "box": [520, 567, 452, 37],
+          "number": 4,
+          "color": "#D9A441"
+        },
+        {
+          "box": [966, 567, 448, 37],
+          "number": 5,
+          "color": "#D9A441"
+        }
+      ],
+      "captions": [
+        {
+          "text": "1 Copy details from an existing part if helpful\n2-5 Enter Length, Width, Wall Thickness, and Height\nSelect Next to continue to Quantity Type.",
+          "position": [485, 760],
+          "color": "#D9A441"
+        }
+      ]
+    },
+    {
+      "source": "Add New Non-Inventoried Part-006.png",
+      "output": "Add New Non-Inventoried Part-006.png",
+      "crop": [470, 120, 1000, 880],
+      "titleBar": {
+        "text": "Quantity Type — choose the label header",
+        "subtitle": "Add New Non-Inventoried Part · Step 3 of 3",
+        "accent": "#D9A441"
+      },
+      "callouts": [
+        {
+          "box": [520, 351, 888, 44],
+          "number": 1,
+          "color": "#D9A441"
+        },
+        {
+          "box": [520, 446, 890, 288],
+          "number": 2,
+          "color": "#D9A441"
+        },
+        {
+          "box": [1312, 799, 112, 44],
+          "number": 3,
+          "color": "#D9A441",
+          "badge": [1350, 760]
+        }
+      ],
+      "captions": [
+        {
+          "text": "1 Type a custom label header, or\n2 Pick a saved quantity type from the list\n3 Select Add Part to finish.",
+          "position": [485, 875],
+          "color": "#D9A441"
+        }
+      ]
+    },
+    {
+      "source": "Add New Non-Inventoried Part-007.png",
+      "output": "Add New Non-Inventoried Part-007.png",
+      "crop": [330, 630, 1280, 330],
+      "titleBar": {
+        "text": "New part ready",
+        "subtitle": "Add New Non-Inventoried Part · Select Part",
+        "accent": "#4CC38A"
+      },
+      "callouts": [
+        {
+          "box": [348, 648, 1050, 190],
+          "number": 1,
+          "color": "#4CC38A",
+          "badge": [338, 792]
+        }
+      ],
+      "captions": [
+        {
+          "text": "The new part appears in the list and\nits details are shown here.\nUse Add New Part again or continue with Next.",
+          "position": [800, 678],
+          "color": "#4CC38A"
+        }
+      ]
+    }
+  ]
+}

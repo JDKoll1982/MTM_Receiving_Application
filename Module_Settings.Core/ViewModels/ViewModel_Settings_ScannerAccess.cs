@@ -64,7 +64,7 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
         _userDirectory = userDirectory ?? throw new ArgumentNullException(nameof(userDirectory));
         _accessPolicy = accessPolicy ?? throw new ArgumentNullException(nameof(accessPolicy));
         _searchTokenService = searchTokenService;
-        Title = "Scanner Access";
+        Title = "Transaction Assistant Access";
         _ = LoadAsync();
     }
 
@@ -72,8 +72,8 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
 
     public string AccessSummary =>
         UsesLegacyDeveloperRule
-            ? "No allow-list saved. Scanner is currently limited to the legacy developer accounts."
-            : $"{AllowedUserCount} user(s) may use Scanner on every workstation.";
+            ? "No allow-list saved. Transaction Assistant is currently limited to the legacy developer accounts."
+            : $"{AllowedUserCount} user(s) may use Transaction Assistant on every workstation.";
 
     [RelayCommand]
     private async Task ReloadAsync()
@@ -116,7 +116,7 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
             if (!result.Success)
             {
                 await _errorHandler.HandleDaoErrorAsync(result, nameof(SaveAsync));
-                ShowStatus("Failed to save the Scanner access allow-list.");
+                ShowStatus("Failed to save the Transaction Assistant access allow-list.");
                 return;
             }
 
@@ -124,15 +124,15 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
             RefreshSummary();
             ShowStatus(
                 UsesLegacyDeveloperRule
-                    ? "Allow-list cleared. Scanner is back to the legacy developer-only rule."
-                    : $"Scanner access saved for {allowedEmployeeNumbers.Length} user(s)."
+                    ? "Allow-list cleared. Transaction Assistant is back to the legacy developer-only rule."
+                    : $"Transaction Assistant access saved for {allowedEmployeeNumbers.Length} user(s)."
             );
         }
         catch (Exception ex)
         {
             _logger.LogError("Failed to save Scanner access.", ex, nameof(SaveAsync));
             await _errorHandler.HandleErrorAsync(
-                "Failed to save Scanner access.",
+                "Failed to save Transaction Assistant access.",
                 Enum_ErrorSeverity.Medium,
                 ex,
                 true
@@ -177,7 +177,7 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
             if (!allowedResult.Success || allowedResult.Data is null)
             {
                 await _errorHandler.HandleDaoErrorAsync(allowedResult, nameof(LoadAsync));
-                ShowStatus("Failed to load the Scanner access allow-list.");
+                ShowStatus("Failed to load the Transaction Assistant access allow-list.");
                 return;
             }
 
@@ -198,12 +198,12 @@ public partial class ViewModel_Settings_ScannerAccess : ViewModel_Shared_Base
             UsesLegacyDeveloperRule = allowedEmployeeNumbers.Count == 0;
             ApplyFilter();
             RefreshSummary();
-            ShowStatus("Scanner access loaded.");
+            ShowStatus("Transaction Assistant access loaded.");
         }
         catch (Exception ex)
         {
             _logger.LogError("Failed to load Scanner access.", ex, nameof(LoadAsync));
-            ShowStatus("Failed to load Scanner access.");
+            ShowStatus("Failed to load Transaction Assistant access.");
         }
         finally
         {

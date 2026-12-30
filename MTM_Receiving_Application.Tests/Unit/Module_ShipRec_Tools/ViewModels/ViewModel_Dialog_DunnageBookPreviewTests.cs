@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -18,63 +19,72 @@ using Xunit;
 
 namespace MTM_Receiving_Application.Tests.Unit.Module_ShipRec_Tools.ViewModels;
 
-/// <summary>
-/// The dunnage book is a report document of a cover, a contents page and one card section per dunnage type,
-/// and the dialog prints it through the launcher with no embedded preview and no file on disk (FR-002,
-/// FR-003, FR-014, FR-017).
-/// </summary>
 public sealed class ViewModel_Dialog_DunnageBookPreviewTests
 {
     private static readonly RectangleF s_page = new(0f, 0f, 215.9f, 279.4f);
+    private static readonly SizeF s_pageSize = new(215.9f, 279.4f);
 
     [Fact]
-    public void Create_ShouldMakeACoverAContentsAndOneSectionPerType_WhenTheBookIsBuilt()
+    public void Create_ShouldCaptureOrderedSectionsAsSemanticBook_WhenTheBookIsBuilt()
     {
-        var document = Build(config: new Model_Tool_DunnageBook_Config());
+        var document = Build(new Model_Tool_DunnageBook_Config());
 
         document.Kind.Should().Be(Enum_PrintDocumentKind.Table);
-
-        var texts = document.Blocks!.Select(block => block.Text ?? string.Empty).ToList();
-
-        texts.Should().Contain(Model_Tool_DunnageBook_Config.DefaultCoverTitle);
-        texts.Should().Contain("Table of Contents");
-        texts.Should().Contain(text => text.StartsWith("1. Steel Coil", System.StringComparison.Ordinal));
-        texts.Should().Contain(text => text.StartsWith("2. Nesting", System.StringComparison.Ordinal));
+        var block = document.Blocks!.Single();
+        block.Kind.Should().Be(Enum_PrintBlockKind.ReferenceBook);
+        var book = block.ReferenceBook!;
+        book.Title.Should().Be(Model_Tool_DunnageBook_Config.DefaultCoverTitle);
+        book.Sections.Select(section => section.TypeName).Should().Equal("Steel Coil", "Nesting");
+        book.Sections[0].Cards.Select(card => card.PartId).Should().Equal("TEST-COIL-1", "TEST-COIL-2");
+        book.Sections[1].Cards.Select(card => card.PartId).Should().Equal("TEST-NEST-1");
     }
 
     [Fact]
-    public void Create_ShouldListEverySectionOnceInBodyOrder_WhenTheContentsIsBuilt()
+    public void BuildPlan_ShouldListEverySectionWithPhysicalPageRanges_WhenContentsIsBuilt()
     {
-        var document = Build(config: new Model_Tool_DunnageBook_Config());
+        var document = Build(new Model_Tool_DunnageBook_Config());
 
-        var contents = document.Blocks!
-            .Single(block => block.Kind == Enum_PrintBlockKind.Table && block.Columns![0].Key == "section");
+        var plan = Plan(document);
 
-        contents.Columns!.Select(column => column.Key).Should().Equal("section", "name", "parts");
-        contents.Rows!.Select(row => row[1]).Should().Equal("Steel Coil", "Nesting");
-        contents.Rows!.Select(row => row[0]).Should().Equal("1", "2");
+        plan.Count.Should().Be(4);
+        plan.Pages.Select(page => page.Reference!.Kind).Should().Equal(
+            Enum_PrintReferencePageKind.Cover,
+            Enum_PrintReferencePageKind.Contents,
+            Enum_PrintReferencePageKind.Section,
+            Enum_PrintReferencePageKind.Section
+        );
+        var contents = PageText(plan.Pages[1].Reference!);
+        contents.Should().Contain("Table of contents");
+        contents.Should().Contain("Steel Coil");
+        contents.Should().Contain("Nesting");
+        contents.Should().Contain("3");
+        contents.Should().Contain("4");
+        PageText(plan.Pages[0].Reference!).Should().Contain("Page 1 of 4");
+        PageText(plan.Pages[1].Reference!).Should().Contain("Page 2 of 4");
+        PageText(plan.Pages[3].Reference!).Should().Contain("Page 4 of 4");
     }
 
     [Fact]
-    public void Create_ShouldLeaveOutTheCoverAndContents_WhenTheyAreNotAskedFor()
+    public void BuildPlan_ShouldLeaveOutCoverAndContents_WhenTheyAreNotAskedFor()
     {
         var document = Build(
-            config: new Model_Tool_DunnageBook_Config
+            new Model_Tool_DunnageBook_Config
             {
                 IncludeCoverPage = false,
                 IncludeTableOfContents = false,
             }
         );
 
-        var texts = document.Blocks!.Select(block => block.Text ?? string.Empty).ToList();
+        var plan = Plan(document);
 
-        texts.Should().NotContain("Table of Contents");
-        texts.Should().NotContain(Model_Tool_DunnageBook_Config.DefaultCoverTitle);
-        texts.Should().Contain("1. Steel Coil (2)");
+        plan.Count.Should().Be(2);
+        plan.Pages.Should().OnlyContain(page => page.Reference!.Kind == Enum_PrintReferencePageKind.Section);
+        PageText(plan.Pages[0].Reference!).Should().NotContain("Table of contents");
+        PageText(plan.Pages[1].Reference!).Should().Contain("Page 2 of 2");
     }
 
     [Fact]
-    public void Create_ShouldKeepThePageCountModest_WhenTheBookHoldsManyParts()
+    public void BuildPlan_ShouldKeepThePageCountModest_WhenTheBookHoldsManyParts()
     {
         var sections = new List<(string, IReadOnlyList<Model_Tool_DunnageBook_Entry>)>
         {
@@ -91,10 +101,10 @@ public sealed class ViewModel_Dialog_DunnageBookPreviewTests
         var plan = Helper_SharedPrintTablePageRenderer.BuildPlan(
             document,
             new Model_PrintOptions(),
-            s_page
+            s_page,
+            s_pageSize
         );
 
-        // Twelve cards with no photos fit in a few pages; a runaway layout would be dozens.
         plan.Count.Should().BeLessThan(12);
         plan.Count.Should().BeGreaterThan(0);
     }
@@ -115,8 +125,7 @@ public sealed class ViewModel_Dialog_DunnageBookPreviewTests
             launcher.Object
         );
 
-        viewModel.Initialize(Build(config: new Model_Tool_DunnageBook_Config()), partCount: 3);
-
+        viewModel.Initialize(Build(new Model_Tool_DunnageBook_Config()), partCount: 3);
         var before = HtmlFilesInTemp();
 
         await viewModel.PrintCommand.ExecuteAsync(null);
@@ -124,12 +133,8 @@ public sealed class ViewModel_Dialog_DunnageBookPreviewTests
         seen.Should().ContainSingle();
         seen[0].Document.Kind.Should().Be(Enum_PrintDocumentKind.Table);
         HtmlFilesInTemp().Should().BeEquivalentTo(before, "no file is written to reach a browser");
-
-        // The strip holds the request it sent, so Print again re-sends this book (FR-057, FR-059).
         viewModel.PrintControl.HasResult.Should().BeTrue();
-        viewModel
-            .PrintControl.PrintAgainVisibility.Should()
-            .Be(Microsoft.UI.Xaml.Visibility.Visible);
+        viewModel.PrintControl.PrintAgainVisibility.Should().Be(Microsoft.UI.Xaml.Visibility.Visible);
     }
 
     [Fact]
@@ -141,16 +146,30 @@ public sealed class ViewModel_Dialog_DunnageBookPreviewTests
             new Mock<IService_SharedPrintPreviewLauncher>().Object
         );
 
-        viewModel.Initialize(Build(config: new Model_Tool_DunnageBook_Config()), partCount: 3);
+        viewModel.Initialize(Build(new Model_Tool_DunnageBook_Config()), partCount: 3);
 
         viewModel.DialogTitle.Should().Be(Model_Tool_DunnageBook_Config.DefaultCoverTitle);
         viewModel.SummaryText.Should().Be("3 parts ready to print.");
     }
 
+    private static string PageText(Model_PrintReferencePage page) =>
+        string.Join(
+            "\n",
+            page.Elements.Where(element => element.Lines is not null).SelectMany(element => element.Lines!)
+        );
+
+    private static Model_PrintTablePlan Plan(Model_PrintDocument document) =>
+        Helper_SharedPrintTablePageRenderer.BuildPlan(
+            document,
+            new Model_PrintOptions(),
+            s_page,
+            s_pageSize
+        );
+
     private static HashSet<string> HtmlFilesInTemp() =>
         Directory
             .EnumerateFiles(Path.GetTempPath(), "*.html", SearchOption.TopDirectoryOnly)
-            .ToHashSet(System.StringComparer.OrdinalIgnoreCase);
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     private static Model_PrintDocument Build(Model_Tool_DunnageBook_Config config) =>
         Helper_Tool_DunnageBookPrintDocument.Create(

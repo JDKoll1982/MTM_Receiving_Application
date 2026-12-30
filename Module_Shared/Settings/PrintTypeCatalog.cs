@@ -13,16 +13,16 @@ namespace MTM_Receiving_Application.Module_Shared.Settings;
 /// </summary>
 public static class PrintTypeCatalog
 {
-    /// <summary>The key for the normal label stock, printed landscape.</summary>
+    /// <summary>The key for the normal label stock.</summary>
     public const string NormalLabelsKey = "normal-labels";
 
     /// <summary>
-    /// The key for the Zebra mini labels, which never use a tray. The 6 x 4 inch rack labels share
-    /// this print type so they use the same printer setup as every other 6 x 4 inch label.
+    /// The key for the Zebra mini labels. The 6 x 4 inch rack labels share this print type so they use
+    /// the same printer setup as every other 6 x 4 inch label.
     /// </summary>
     public const string MiniLabelsKey = "mini-labels";
 
-    /// <summary>The key for ordinary paper documents, printed portrait.</summary>
+    /// <summary>The key for ordinary paper documents.</summary>
     public const string NormalPrintPaperKey = "normal-print-paper";
 
     /// <summary>Every print type the application prints.</summary>
@@ -34,33 +34,18 @@ public static class PrintTypeCatalog
                 Key = NormalLabelsKey,
                 DisplayName = "normal labels",
                 Shape = Enum_PrintTypeShape.Label,
-                DefaultPaperName = "Letter",
-                DefaultLandscape = true,
-                UsesTray = true,
-                OffersColour = true,
             },
             new()
             {
                 Key = MiniLabelsKey,
                 DisplayName = "mini labels",
                 Shape = Enum_PrintTypeShape.Label,
-
-                // The Zebra's own stock is the only media it has, so nothing is named and a saved tray
-                // is ignored rather than checked (FR-035).
-                DefaultPaperName = string.Empty,
-                DefaultLandscape = false,
-                UsesTray = false,
-                OffersColour = true,
             },
             new()
             {
                 Key = NormalPrintPaperKey,
                 DisplayName = "normal print paper",
                 Shape = Enum_PrintTypeShape.Table,
-                DefaultPaperName = "Letter",
-                DefaultLandscape = false,
-                UsesTray = true,
-                OffersColour = true,
             },
         }.AsReadOnly();
 

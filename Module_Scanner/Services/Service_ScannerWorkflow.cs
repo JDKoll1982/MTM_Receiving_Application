@@ -407,7 +407,7 @@ public sealed class Service_ScannerWorkflow : IService_ScannerWorkflow
 	private static string BuildDefaultSessionName(string? ownerDisplayName)
 	{
 		var display = string.IsNullOrWhiteSpace(ownerDisplayName)
-			? "Scanner"
+			? "Transaction Assistant"
 			: ownerDisplayName.Trim();
 		return $"{display} {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss}";
 	}

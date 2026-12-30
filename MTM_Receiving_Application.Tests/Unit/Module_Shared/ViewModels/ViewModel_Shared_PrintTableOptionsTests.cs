@@ -114,6 +114,36 @@ public sealed class ViewModel_Shared_PrintTableOptionsTests
             .BeFalse("a chart and summary lines have no columns to shape");
     }
 
+    [Fact]
+    public void BelongsTo_ShouldBeFalse_WhenDocumentIsAFixedReferenceBook()
+    {
+        var book = new Model_PrintReferenceBook(
+            "Reference Book",
+            "December 28, 2026",
+            "TEST-Operator",
+            false,
+            false,
+            null,
+            null,
+            (Model_PrintReferenceSection[])[
+                new(
+                    "Pallets",
+                    (Model_PrintReferenceCard[])[
+                        new("TEST-PLT-001", "LOC", "Pieces", [], null, false),
+                    ]
+                ),
+            ]
+        );
+        var document = new Model_PrintDocument(
+            Enum_PrintDocumentKind.Table,
+            book.Title,
+            "normal-print-paper",
+            Blocks: (Model_PrintBlock[])[new Model_PrintBlock(Enum_PrintBlockKind.ReferenceBook, ReferenceBook: book)]
+        );
+
+        ViewModel_Shared_PrintTableOptions.BelongsTo(document).Should().BeFalse();
+    }
+
     private static IEnumerable<string> VisibleKeys(ViewModel_Shared_PrintTableOptions options) =>
         options.Columns.Where(column => column.IsVisible).Select(column => column.Key);
 

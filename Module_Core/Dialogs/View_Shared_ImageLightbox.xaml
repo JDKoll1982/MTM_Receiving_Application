@@ -31,7 +31,7 @@
             AutomationProperties.Name="Close image"
             Click="OnCloseClicked"
             CornerRadius="8"
-            shared:TooltipBehavior.FallbackText="Close image">
+            shared:TooltipBehavior.FallbackText="Close the image.">
             <FontIcon FontSize="{StaticResource FontSizeBodyLarge}" Glyph="&#xE711;" />
         </Button>
     </Grid>

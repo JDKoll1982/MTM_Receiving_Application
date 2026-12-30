@@ -25,7 +25,7 @@ public sealed partial class Control_Shared_MathQuantityTextBox : UserControl
 {
     /// <summary>One-line summary shown when the operator points at the box.</summary>
     public const string InputToolTipText =
-        "Whole numbers only, no negatives.\nMath like 12*4 or (8+4)/2 works.\nCtrl+I for help.";
+        "Enter whole numbers only; negative values are not allowed.\nSimple math such as 12*4 or (8+4)/2 is supported.\nPress Ctrl+I for help.";
 
     private const string AcceptedToolTip = "Whole number — ready to use.";
     private const string InvalidToolTip =

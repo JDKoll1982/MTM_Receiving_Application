@@ -31,7 +31,7 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
     }
 
     [Fact]
-    public async Task AddMasterLabel_ShouldRejectSelectionNamingDifferingFields_WhenRowsMixIdentity()
+    public async Task AddMasterLabel_ShouldCreateOnePendingLabel_WhenRowsMixPoPartLocationDateAndOperator()
     {
         var rows = new[]
         {
@@ -53,12 +53,76 @@ public sealed class ViewModel_Shared_MasterLabelDialogTests
 
         await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
 
-        viewModel.PendingLabels.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Contain("PO number");
-        viewModel.StatusMessage.Should().Contain("part number");
-        viewModel.StatusMessage.Should().Contain("location");
-        viewModel.StatusMessage.Should().Contain("work date");
-        viewModel.StatusMessage.Should().Contain("operator");
+        viewModel.PendingLabels.Should().ContainSingle();
+        var pending = viewModel.PendingLabels[0];
+        pending.PartId.Should().Be("TEST-PART-A, TEST-PART-B");
+        pending.PoNumber.Should().Be("TEST-PO-A, TEST-PO-B");
+        pending.Location.Should().Be("TEST-LOC-A, TEST-LOC-B");
+        pending.Lines.Should().HaveCount(2);
+        pending.WorkDate.Should().Be(DateOnly.FromDateTime(DateTime.Today));
+    }
+
+    [Fact]
+    public async Task AddMasterLabel_ShouldGroupRowsIntoOneLine_WhenRowsSharePartAndPo()
+    {
+        var rows = new[]
+        {
+            CreateRow(loadNumber: "1", weight: 48, partId: "TEST-PART-A", poNumber: "TEST-PO-A"),
+            CreateRow(loadNumber: "2", weight: 48, partId: "TEST-PART-a", poNumber: "TEST-PO-a"),
+            CreateRow(loadNumber: "3", weight: 48, partId: "TEST-PART-A", poNumber: "TEST-PO-B"),
+        };
+        var viewModel = CreateViewModel(rows: rows);
+        foreach (var row in viewModel.SourceRows)
+        {
+            row.IsSelected = true;
+        }
+
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+
+        var pending = viewModel.PendingLabels.Should().ContainSingle().Subject;
+        pending.Lines.Should().HaveCount(2);
+        pending.Lines[0].PartId.Should().Be("TEST-PART-A");
+        pending.Lines[0].PoNumber.Should().Be("TEST-PO-A");
+        pending.Lines[0].PieceQuantity.Should().Be(96m);
+        pending.Lines[1].PoNumber.Should().Be("TEST-PO-B");
+        pending.Lines[1].PieceQuantity.Should().Be(48m);
+    }
+
+    [Fact]
+    public async Task SaveAndPrint_ShouldWriteTheLineDataForEveryLine_WhenRowsMixPartsAndPos()
+    {
+        IReadOnlyList<Model_MasterLabel>? saved = null;
+        var masterLabelData = new Mock<IService_MasterLabelData>();
+        masterLabelData
+            .Setup(service =>
+                service.SaveAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Model_MasterLabel>>())
+            )
+            .Callback<string, IReadOnlyList<Model_MasterLabel>>((_, labels) => saved = labels)
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+        var labelViewLauncher = new Mock<IService_LabelViewLauncher>();
+        labelViewLauncher
+            .Setup(service => service.LaunchOrFocusLabelAsync(It.IsAny<string>()))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var rows = new[]
+        {
+            CreateRow(loadNumber: "1", weight: 48, partId: "TEST-PART-A", poNumber: "TEST-PO-A"),
+            CreateRow(loadNumber: "2", weight: 48, partId: "TEST-PART-B", poNumber: "TEST-PO-B"),
+        };
+        var viewModel = CreateViewModel(masterLabelData, labelViewLauncher, rows);
+        foreach (var row in viewModel.SourceRows)
+        {
+            row.IsSelected = true;
+        }
+
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+        await viewModel.SaveAndPrintCommand.ExecuteAsync(null);
+
+        var label = saved.Should().ContainSingle().Subject;
+        label.PartId.Should().Be("TEST-PART-A, TEST-PART-B");
+        label.PoNumber.Should().Be("TEST-PO-A, TEST-PO-B");
+        label.LineData.Should().Be("TEST-PART-A|48|TEST-PO-A\nTEST-PART-B|48|TEST-PO-B");
+        label.Lines.Should().HaveCount(2);
     }
 
     [Fact]

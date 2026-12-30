@@ -1,0 +1,8 @@
+{
+  "version": "1.0.1",
+  "files": {
+    "scripts/check.py": "22d6a042d9f78b9239a8817539d498465e366de68ca148cb2b99e95b9be1a211",
+    "scripts/test_check.py": "7c62d450caaa378e095b1938d3a6f50b923b434c53bee4b2d6c8e318b3c9b451",
+    "SKILL.md": "b3480135c2b65defc180dba326b855963fe98f01097af198ace93cb717358a0b"
+  }
+}

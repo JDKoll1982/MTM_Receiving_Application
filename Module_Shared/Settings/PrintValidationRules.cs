@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
 using MTM_Receiving_Application.Module_LabelPrinting.Services;
 using MTM_Receiving_Application.Module_Shared.Enums;
@@ -26,8 +27,9 @@ public static class PrintValidationRules
     /// <summary>
     /// One value every tag must carry: the name the refusal uses for it, and every element name the
     /// label templates print it in. Each template keeps the label file's own control name, so the same
-    /// value sits in differently named controls: the 11 x 8.5 receiving, master and Volvo tags print the
-    /// part number in an element named "Part ID", the dunnage tag prints it in "HeaderText", the miniature
+    /// value sits in differently named controls: the 11 x 8.5 receiving and Volvo tags print the
+    /// part number in an element named "Part ID", the multi-line master label prints one part id per
+    /// table row ("Row1PartId" … "Row10PartId"), the dunnage tag prints it in "HeaderText", the miniature
     /// receiving tag keeps the label file's "Text9", and the miniature dunnage tag also uses "HeaderText".
     /// </summary>
     /// <param name="DisplayName">What the operator sees in the refusal.</param>
@@ -42,9 +44,18 @@ public static class PrintValidationRules
         StringComparer.Ordinal
     )
     {
-        [PrintTypeCatalog.NormalLabelsKey] = [new RequiredLabelValue("Part ID", "Part ID", "HeaderText")],
+        [PrintTypeCatalog.NormalLabelsKey] =
+        [
+            new RequiredLabelValue(
+                "Part ID",
+                ["Part ID", "HeaderText", .. MasterLabelPartIdElementNames()]
+            ),
+        ],
         [PrintTypeCatalog.MiniLabelsKey] = [new RequiredLabelValue("Part ID", "Text9", "HeaderText")],
     };
+
+    private static IEnumerable<string> MasterLabelPartIdElementNames() =>
+        Enumerable.Range(1, Label_MasterTemplate.MaxRowsPerSheet).Select(row => $"Row{row}PartId");
 
     /// <summary>
     /// Applies the rules for one print type to one document.
@@ -169,6 +180,16 @@ public static class PrintValidationRules
             return "The report has no title, so the document cannot be identified.";
         }
 
+        if (blocks.Any(block => block.Kind == Enum_PrintBlockKind.ReferenceBook))
+        {
+            if (blocks.Count != 1)
+            {
+                return "A reference book must be the only content of its document.";
+            }
+
+            return CheckReferenceBook(blocks[0]);
+        }
+
         for (var blockIndex = 0; blockIndex < blocks.Count; blockIndex++)
         {
             var block = blocks[blockIndex];
@@ -186,6 +207,53 @@ public static class PrintValidationRules
             if (block.Rows is not { Count: > 0 })
             {
                 return $"Table {blockIndex + 1} has no rows, so there is nothing to print.";
+            }
+        }
+
+        return null;
+    }
+
+    private static string? CheckReferenceBook(Model_PrintBlock block)
+    {
+        var book = block.ReferenceBook;
+
+        if (book is null)
+        {
+            return "The reference book has no content, so there is nothing to print.";
+        }
+
+        if (string.IsNullOrWhiteSpace(book.Title))
+        {
+            return "The reference book has no title, so the document cannot be identified.";
+        }
+
+        if (book.Sections is not { Count: > 0 } sections)
+        {
+            return "The reference book has no selected dunnage types.";
+        }
+
+        for (var sectionIndex = 0; sectionIndex < sections.Count; sectionIndex++)
+        {
+            var section = sections[sectionIndex];
+
+            if (section is null || string.IsNullOrWhiteSpace(section.TypeName))
+            {
+                return $"Section {sectionIndex + 1} has no dunnage type name.";
+            }
+
+            if (section.Cards is not { Count: > 0 })
+            {
+                return $"Section {sectionIndex + 1} has no selected parts.";
+            }
+
+            for (var cardIndex = 0; cardIndex < section.Cards.Count; cardIndex++)
+            {
+                var card = section.Cards[cardIndex];
+
+                if (card is null || string.IsNullOrWhiteSpace(card.PartId))
+                {
+                    return $"Section {sectionIndex + 1}, card {cardIndex + 1} has no part identifier.";
+                }
             }
         }
 

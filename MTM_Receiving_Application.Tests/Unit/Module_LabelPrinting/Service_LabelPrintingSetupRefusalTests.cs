@@ -41,11 +41,15 @@ public sealed class Service_LabelPrintingSetupRefusalTests
     public async Task PrintReceivingLabelsAsync_ShouldKeepTheSavedValues_WhenTheSetupDoesNotApply()
     {
         var harness = LabelPrintingHarness.Create(
-            new Model_PrintSetup { PrinterName = "Receiving Printer", PaperSourceName = "Tray 9" },
+            new Model_PrintSetup
+            {
+                PrinterName = "Receiving Printer",
+                FavoriteSettingName = "Missing Favorite",
+            },
             capabilities: mock =>
                 mock
                     .Setup(service => service.Resolve(It.IsAny<string>(), It.IsAny<Model_PrintSetup>()))
-                    .Returns(new Model_PrintResolution(false, (string[])["tray"]))
+                    .Returns(new Model_PrintResolution(false, (string[])["favorite setting"]))
         );
 
         await harness.Service.PrintReceivingLabelsAsync((MTM_Receiving_Application.Module_LabelPrinting.Models.Model_ReceivingLabelContent[])[Service_LabelPrintingTests.SampleTag()]);

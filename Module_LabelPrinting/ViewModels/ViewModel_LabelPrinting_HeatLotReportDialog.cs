@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MTM_Receiving_Application.Module_LabelPrinting.Helpers;
 using MTM_Receiving_Application.Module_LabelPrinting.Models;
@@ -9,6 +10,8 @@ namespace MTM_Receiving_Application.Module_LabelPrinting.ViewModels;
 /// <summary>The Heat / Lot Management Report modal's view model.</summary>
 public partial class ViewModel_LabelPrinting_HeatLotReportDialog : ObservableObject
 {
+    private const int DefaultDateRangeMonths = 3;
+
     /// <summary>Creates the modal view model with the enabled part choices.</summary>
     /// <param name="partOptions">The enabled part numbers, or empty when none loaded.</param>
     public ViewModel_LabelPrinting_HeatLotReportDialog(IReadOnlyList<string>? partOptions = null)
@@ -21,6 +24,10 @@ public partial class ViewModel_LabelPrinting_HeatLotReportDialog : ObservableObj
 
         PartOptions = options;
         SelectedPartOption = AllPartsLabel;
+
+        var today = DateTime.Today;
+        FromDate = new DateTimeOffset(today.AddMonths(-DefaultDateRangeMonths));
+        ToDate = new DateTimeOffset(today);
     }
 
     /// <summary>The picker option that means every enabled part.</summary>
@@ -37,17 +44,27 @@ public partial class ViewModel_LabelPrinting_HeatLotReportDialog : ObservableObj
     [ObservableProperty]
     public partial string SelectedPartOption { get; set; }
 
-    /// <summary>True to limit the report by the From/To dates.</summary>
+    /// <summary>First date to include in the report; defaults to three months ago.</summary>
     [ObservableProperty]
-    public partial bool UseDateRange { get; set; }
+    [NotifyPropertyChangedFor(nameof(DateRangeText))]
+    public partial DateTimeOffset? FromDate { get; set; }
 
-    /// <summary>First date to include when the date range is on.</summary>
+    /// <summary>Last date to include in the report; defaults to today.</summary>
     [ObservableProperty]
-    public partial DateTimeOffset FromDate { get; set; } = DateTimeOffset.Now.Date.AddDays(-30);
+    [NotifyPropertyChangedFor(nameof(DateRangeText))]
+    public partial DateTimeOffset? ToDate { get; set; }
 
-    /// <summary>Last date to include when the date range is on.</summary>
-    [ObservableProperty]
-    public partial DateTimeOffset ToDate { get; set; } = DateTimeOffset.Now.Date;
+    /// <summary>
+    /// The chosen range as it is written on the button that opens the shared date flyout.
+    /// </summary>
+    public string DateRangeText =>
+        (FromDate, ToDate) switch
+        {
+            ({ } from, { } to) => $"{FormatDay(from)} - {FormatDay(to)}",
+            ({ } from, null) => $"From {FormatDay(from)}",
+            (null, { } to) => $"To {FormatDay(to)}",
+            _ => "Any date",
+        };
 
     /// <summary>The validation message shown in the modal, or empty.</summary>
     [ObservableProperty]
@@ -56,14 +73,6 @@ public partial class ViewModel_LabelPrinting_HeatLotReportDialog : ObservableObj
 
     /// <summary>True when the validation message has text.</summary>
     public bool HasValidationMessage => !string.IsNullOrEmpty(ValidationMessage);
-
-    /// <summary>Sets the from date from the date picker.</summary>
-    /// <param name="value">The picked date.</param>
-    public void SetFromDate(DateTimeOffset value) => FromDate = value;
-
-    /// <summary>Sets the to date from the date picker.</summary>
-    /// <param name="value">The picked date.</param>
-    public void SetToDate(DateTimeOffset value) => ToDate = value;
 
     /// <summary>Builds the input record passed to the document service.</summary>
     /// <returns>The modal inputs.</returns>
@@ -78,10 +87,13 @@ public partial class ViewModel_LabelPrinting_HeatLotReportDialog : ObservableObj
         return new Model_PrintLabels_HeatLotInput(
             SearchText,
             partId,
-            UseDateRange ? FromDate : null,
-            UseDateRange ? ToDate : null
+            FromDate,
+            ToDate
         );
     }
+
+    private static string FormatDay(DateTimeOffset value) =>
+        value.Date.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture);
 
     /// <summary>Validates the inputs and records the message for the modal.</summary>
     /// <returns>True when valid.</returns>

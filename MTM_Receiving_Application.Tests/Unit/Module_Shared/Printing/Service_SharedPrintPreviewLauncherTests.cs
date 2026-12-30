@@ -87,6 +87,25 @@ public sealed class Service_SharedPrintPreviewLauncherTests
     }
 
     [SkippableFact]
+    public async Task ShowAsync_ShouldOpenThePreviewOnDefaultSetting_WhenTheSavedFavoriteIsGone()
+    {
+        var launcher = CreateProbe(
+            printPressed: false,
+            savedFavorite: "TEST-No Such Favorite"
+        );
+        Skip.If(launcher is null, NoPrinterReason);
+
+        var result = await launcher!.ShowAsync(Request());
+
+        launcher.Seen.Should().NotBeNull("the preview opens so another Favorite Setting can be chosen");
+        launcher
+            .Seen!.SelectedFavoriteSetting.Should()
+            .Be(Model_PrinterFavoriteSetting.DefaultSettingName);
+        launcher.Seen.CanPrint.Should().BeTrue();
+        result.Outcome.Should().Be(Enum_PrintJobOutcome.Cancelled);
+    }
+
+    [SkippableFact]
     public async Task ShowAsync_ShouldOpenNothing_WhenTheJobIsCancelledBeforeItIsRendered()
     {
         var launcher = CreateProbe(printPressed: true);
@@ -195,6 +214,56 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         previewInk.Bottom.Should().BeLessThanOrEqualTo(215.9f + 0.5f);
     }
 
+    [SkippableFact]
+    public async Task ShowAsync_ShouldRenderAndSpoolReferenceBookPages_WhenTheBookIsPreviewedAndPrinted()
+    {
+        var launcher = CreateProbe(printPressed: true);
+        Skip.If(launcher is null, NoPrinterReason);
+
+        var book = new Model_PrintReferenceBook(
+            "Non-Inventoried Reference Book",
+            "December 28, 2026",
+            "TEST-Operator",
+            true,
+            true,
+            Logo: null,
+            FallbackPhoto: null,
+            (Model_PrintReferenceSection[])[
+                new(
+                    "Pallets",
+                    (Model_PrintReferenceCard[])[
+                        new("TEST-PLT-001", "DOCK-B02", "Pieces", [], null, false),
+                        new("TEST-PLT-002", "DOCK-B05", "Pieces", [], null, false),
+                    ]
+                ),
+                new(
+                    "Totes",
+                    (Model_PrintReferenceCard[])[
+                        new("TEST-TOTE-001", "RECV-C03", "Pieces", [], null, false),
+                    ]
+                ),
+            ]
+        );
+        var document = new Model_PrintDocument(
+            Enum_PrintDocumentKind.Table,
+            book.Title,
+            "normal-print-paper",
+            Blocks: (Model_PrintBlock[])[new Model_PrintBlock(Enum_PrintBlockKind.ReferenceBook, ReferenceBook: book)]
+        );
+
+        var result = await launcher!.ShowAsync(
+            new Model_PrintPreviewRequest(document, document.PrintTypeKey, IntPtr.Zero)
+        );
+
+        result.Outcome.Should().Be(Enum_PrintJobOutcome.Sent);
+        launcher.Seen.Should().NotBeNull();
+        launcher.Seen!.Pages.Should().NotBeEmpty();
+        launcher.Seen.Pages.Should().OnlyContain(page => page.Width > 0 && page.Height > 0);
+        launcher.Seen.Table.Should().BeNull("the fixed reference book has no generic table shaping");
+        launcher.Seen.PageCount.Should().Be(launcher.Seen.Pages.Count);
+        launcher.WasSpooled.Should().BeTrue();
+    }
+
     private const string NoPrinterReason = "No installed printer is available to preview against.";
 
     /// <summary>
@@ -215,7 +284,11 @@ public sealed class Service_SharedPrintPreviewLauncherTests
         return (area.Width * 25.4f / 100f, area.Height * 25.4f / 100f);
     }
 
-    private static ProbeLauncher? CreateProbe(bool printPressed, string? savedPrinter = null)
+    private static ProbeLauncher? CreateProbe(
+        bool printPressed,
+        string? savedPrinter = null,
+        string? savedFavorite = null
+    )
     {
         var printerName = savedPrinter ?? DefaultPrinterName();
 
@@ -226,6 +299,13 @@ public sealed class Service_SharedPrintPreviewLauncherTests
 
         var logger = new Mock<IService_LoggingUtility>();
         var capabilities = new Service_SharedPrinterCapabilities();
+        var favoriteName =
+            savedFavorite
+            ?? capabilities
+                .GetFavoriteSettings(printerName)
+                .FirstOrDefault(item => !item.IsDefault)
+                ?.Name
+            ?? Model_PrinterFavoriteSetting.DefaultSettingName;
 
         var settings = new Mock<IService_SharedPrintSettings>();
         settings
@@ -234,21 +314,7 @@ public sealed class Service_SharedPrintPreviewLauncherTests
                 new Model_PrintSetup
                 {
                     PrinterName = printerName,
-                    PaperName = string.Empty,
-                    Landscape = true,
-                    Copies = 1,
-                }
-            );
-        settings
-            .Setup(store =>
-                store.GetForJobAsync(It.IsAny<string>(), It.IsAny<bool?>())
-            )
-            .ReturnsAsync(
-                new Model_PrintSetup
-                {
-                    PrinterName = printerName,
-                    PaperName = string.Empty,
-                    Landscape = true,
+                    FavoriteSettingName = favoriteName,
                     Copies = 1,
                 }
             );

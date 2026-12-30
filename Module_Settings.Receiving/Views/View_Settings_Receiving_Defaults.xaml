@@ -35,7 +35,7 @@
                                 Grid.Column="0"
                                 Header="Default Location"
                                 Text="{x:Bind ViewModel.DefaultLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                shared:TooltipBehavior.FallbackText="Applied when a receiving load advances without a location entered." />
+                                shared:TooltipBehavior.FallbackText="Used when a receiving load advances and no location has been entered." />
 
                             <StackPanel
                                 Grid.Row="1"

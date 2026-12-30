@@ -21,7 +21,7 @@ public partial class ViewModel_Scanner_Main
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentHeaderTitle))]
-    public partial string CurrentPageTitle { get; set; } = "Scanner - Workbench";
+    public partial string CurrentPageTitle { get; set; } = "Transaction Assistant - Workbench";
 
     [ObservableProperty]
     public partial bool IsWorkbenchVisible { get; set; } = true;
@@ -73,9 +73,9 @@ public partial class ViewModel_Scanner_Main
 
         CurrentPageTitle = _navigationService.CurrentPage switch
         {
-            Enum_ScannerPage.Workbench => "Scanner - Workbench",
-            Enum_ScannerPage.Settings => "Scanner - Settings",
-            _ => "Scanner",
+            Enum_ScannerPage.Workbench => "Transaction Assistant - Workbench",
+            Enum_ScannerPage.Settings => "Transaction Assistant - Settings",
+            _ => "Transaction Assistant",
         };
     }
 

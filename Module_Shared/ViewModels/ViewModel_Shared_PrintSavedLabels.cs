@@ -563,7 +563,6 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         return grouped
             .Select(group => new Model_PrintSavedLabelGroupViewModel(
                 group.Key,
-                BuildGroupTitle(group.Rows),
                 _expandedGroupKeys.Contains(group.Key),
                 group.Rows
             ))
@@ -597,17 +596,6 @@ public partial class ViewModel_Shared_PrintSavedLabels : ObservableObject
         }
 
         return newestKey;
-    }
-
-    private static string BuildGroupTitle(IReadOnlyList<Model_PrintSavedLabelRowViewModel> rows)
-    {
-        var firstRow = rows[0];
-        var part = string.IsNullOrWhiteSpace(firstRow.PartId) ? "Saved labels" : firstRow.PartId;
-        var count = rows.Count == 1 ? "1 label" : $"{rows.Count} labels";
-
-        return firstRow.Row.GroupTimestamp is { } timestamp
-            ? $"{part} — {count} · {timestamp.ToString("MM/dd HH:mm", CultureInfo.InvariantCulture)}"
-            : $"{part} — {count}";
     }
 
     private void DetachGroups()

@@ -278,7 +278,7 @@ public sealed class ViewModel_Shared_ShellActionBarTests
                 Mode = "guided",
                 Label = "Guided",
                 CanBeDefault = true,
-                DefaultTooltip = "make Guided my default",
+                DefaultTooltip = "Set Guided as my default.",
                 ShowDividerAfter = true,
                 IsActive = true,
             },
@@ -287,7 +287,7 @@ public sealed class ViewModel_Shared_ShellActionBarTests
                 Mode = "manual",
                 Label = "Manual",
                 CanBeDefault = true,
-                DefaultTooltip = "make Manual my default",
+                DefaultTooltip = "Set Manual as my default.",
                 ShowDividerAfter = true,
             },
             Edit = new Model_ShellModeAction
@@ -295,7 +295,7 @@ public sealed class ViewModel_Shared_ShellActionBarTests
                 Mode = "edit",
                 Label = "Edit",
                 CanBeDefault = true,
-                DefaultTooltip = "make Edit my default",
+                DefaultTooltip = "Set Edit as my default.",
                 ShowDividerAfter = true,
             },
             Back = new Model_ShellActionSlot

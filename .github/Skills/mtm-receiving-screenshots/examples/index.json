@@ -1,0 +1,58 @@
+[
+  {
+    "id": "01",
+    "source": "Add New Non-Inventoried Part-001.png",
+    "sha256": "4f5d776d6476e1c23b43d6ee6114bfc742fbaa69454ace14ba25a12a2da499f9",
+    "spec": "0.json",
+    "alt": "Open Add New Part. Select Part   /   Use the toolbar below the part list."
+  },
+  {
+    "id": "02",
+    "source": "Add New Non-Inventoried Part-002.png",
+    "sha256": "bac7ca73563dc6c380dc96789e601997f621a493728ec0ca4ac23d21fcf136e6",
+    "spec": "0.json",
+    "alt": "Enter the Part ID. For a suggested ID, select Suggest Part ID."
+  },
+  {
+    "id": "03",
+    "source": "Create Non-Inventoried Labels by Item Search-002.png",
+    "sha256": "084c39b93b77736db9485868efcbd6660f031cb8b7a2ba58a716049b4669c4d1",
+    "spec": "1.json",
+    "alt": "Keep your current entry. Select Stay Here. Leaving clears the fields."
+  },
+  {
+    "id": "04",
+    "source": "Create Non-Inventoried Labels by Item Search-004.png",
+    "sha256": "23e5792c76348000331bded29479c9a0890aa527ffdb68e1e875743420a6f6c3",
+    "spec": "1.json",
+    "alt": "Filter the list. Type a search term in Filter by anything."
+  },
+  {
+    "id": "05",
+    "source": "Create Non-Inventoried Labels by Item Search-019.png",
+    "sha256": "77379cd6a3875dd362536801033ccd2febad7f1cbf43553a85bdb4c991ebe6b9",
+    "spec": "1.json",
+    "alt": "Check both save results. Look for Saved beside Label Queue and Database."
+  },
+  {
+    "id": "06",
+    "source": "Receiving By Receiver-002.png",
+    "sha256": "e3ad7f1c308308e5f60be956764448550c3eb6ea1db9fd5af452bce084e276f5",
+    "spec": "2.json",
+    "alt": "Enter the number of labels. Use a whole number from 1 to 99."
+  },
+  {
+    "id": "07",
+    "source": "Receiving By Receiver-004.png",
+    "sha256": "06a89f4cc1cf5aaaf7b16e95e77ae4a7b3593d1ac21b305548a7fc52e0b46f0f",
+    "spec": "2.json",
+    "alt": "Enter the quantity for Load #1. Use a whole number for each load."
+  },
+  {
+    "id": "08",
+    "source": "Add New Non-Inventoried Part-002.png",
+    "sha256": "bac7ca73563dc6c380dc96789e601997f621a493728ec0ca4ac23d21fcf136e6",
+    "spec": "0-pair.json",
+    "alt": "Check the part details. 1  Inventory Type     2  Home Location"
+  }
+]

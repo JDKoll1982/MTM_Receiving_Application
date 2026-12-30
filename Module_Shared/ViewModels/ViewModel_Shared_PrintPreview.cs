@@ -18,14 +18,14 @@ namespace MTM_Receiving_Application.Module_Shared.ViewModels;
 
 /// <summary>
 /// The one preview: the pages the printer will receive, from the job's own document, with paging, zoom,
-/// the saved orientation and colour, the page range and the one-line summary. Closing it sends nothing
-/// (FR-003 … FR-009, FR-012, FR-015, FR-066, FR-078).
+/// the printer and Favorite Setting it will use, and the one-line summary. Closing it sends nothing.
 /// </summary>
 public partial class ViewModel_Shared_PrintPreview : ObservableObject
 {
     private readonly Model_PrintSetup _setup;
     private readonly IService_SharedPrintSettings? _settings;
-    private readonly Dictionary<int, Image> _desaturated = [];
+    private readonly IService_SharedPrinterCapabilities? _capabilities;
+    private IReadOnlyList<Model_PrinterFavoriteSetting> _favoriteSettings = [];
 
     /// <summary>What the window binds to when there is no table: one empty list instead of a missing one.</summary>
     private readonly ObservableCollection<ViewModel_SharedPrintColumnRow> _noTableColumns = [];
@@ -62,15 +62,17 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// <param name="printers">The installed printers to offer, when the caller has them.</param>
     /// <param name="exporter">What writes a table job's workbook, when the surface offers it.</param>
     /// <param name="printerRefusal">
-    /// Why the setup's printer cannot take the job, when it cannot. A printer that is missing, gone or
-    /// no longer matches its saved block is not a reason to keep the window shut: the preview opens on
-    /// whatever printer is usable, says this, and holds Print until the operator fixes it (FR-006, FR-062).
+    /// Why the setup's printer cannot take the job, when it cannot. A printer that is missing or gone, or
+    /// a Favorite Setting it no longer offers, is not a reason to keep the window shut: the preview opens
+    /// on whatever printer is usable, says this, and holds Print until the operator fixes it.
     /// </param>
     /// <param name="ownerWindowHandle">The window the preview belongs to, which it centres itself on (FR-015).</param>
     /// <param name="applicationVersion">
     /// The application's own version, shown beside the title so an operator reporting a printing problem can
     /// say which build they saw it in.
     /// </param>
+    /// <param name="capabilities">The printer capability service that lists the chosen printer's Favorite Settings.</param>
+    /// <param name="pageArea">The page area in millimetres used to lay out a table preview, when the caller knows it.</param>
     public ViewModel_Shared_PrintPreview(
         IReadOnlyList<Image> pages,
         Model_PrintDocument document,
@@ -80,7 +82,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         IService_SharedPrintExcelExporter? exporter = null,
         string? printerRefusal = null,
         IntPtr ownerWindowHandle = default,
-        string? applicationVersion = null
+        string? applicationVersion = null,
+        IService_SharedPrinterCapabilities? capabilities = null,
+        RectangleF? pageArea = null
     )
     {
         ArgumentNullException.ThrowIfNull(pages);
@@ -92,6 +96,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         _pages = pages;
         _setup = setup;
         _settings = settings;
+        _capabilities = capabilities;
         _printerRefusal = printerRefusal;
         OwnerWindowHandle = ownerWindowHandle;
         Title = document.Title;
@@ -101,26 +106,16 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         PrinterNames = printers ?? (string[])[];
         var savedPrinter = setup.PrinterName;
         SelectedPrinter = ResolvePrinter(PrinterNames, savedPrinter);
-
-        if (!string.Equals(savedPrinter, SelectedPrinter, StringComparison.Ordinal))
-        {
-            // The saved driver block describes the printer that is gone, so the replacement starts
-            // from its own defaults rather than a block it never wrote.
-            _setup.SetDevMode(null);
-        }
-
         _setup.PrinterName = SelectedPrinter;
+
+        var savedFavorite = setup.FavoriteSettingName;
+        LoadFavoriteSettings(SelectedPrinter, savedFavorite);
+
         PrinterMessage = string.IsNullOrWhiteSpace(printerRefusal)
             ? DescribePrinter(_printersKnown, PrinterNames, savedPrinter, SelectedPrinter)
             : printerRefusal;
-        Landscape = setup.Landscape;
-        Grayscale = setup.Grayscale;
         PageRange = new Model_PrintPageRange();
-        PrintOptions = new Model_PrintOptions
-        {
-            Landscape = setup.Landscape,
-            Grayscale = setup.Grayscale,
-        };
+        PrintOptions = new Model_PrintOptions();
 
         if (
             PrintType.Shape == Enums.Enum_PrintTypeShape.Table
@@ -130,7 +125,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
             Table = new ViewModel_Shared_PrintTableOptions(
                 document,
                 PrintOptions,
-                AreaFor(setup),
+                pageArea ?? new RectangleF(0f, 0f, 215.9f, 279.4f),
                 exporter
             )
             {
@@ -171,7 +166,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// <summary>The print type, which decides whether the table controls may exist at all.</summary>
     public Model_PrintTypeDefinition PrintType { get; }
 
-    /// <summary>The operator's layer over the document: columns, sort, corrections and the page range.</summary>
+    /// <summary>The operator's layer over a table document: columns, sort and corrections.</summary>
     public Model_PrintOptions PrintOptions { get; }
 
     /// <summary>How many pages the job holds.</summary>
@@ -186,32 +181,15 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     /// <summary>The page indicator text.</summary>
     public string PageIndicator => $"Page {PageNumber} of {PageCount}";
 
-    /// <summary>The page image currently on show, in greyscale when the job will print greyscale.</summary>
-    public Image? CurrentPageImage
-    {
-        get
-        {
-            var page = RawPage;
-
-            if (page is null || !Grayscale)
-            {
-                return page;
-            }
-
-            if (!_desaturated.TryGetValue(CurrentPageIndex, out var grey))
-            {
-                grey = Desaturate(page);
-                _desaturated[CurrentPageIndex] = grey;
-            }
-
-            return grey;
-        }
-    }
-
-    private Image? RawPage =>
+    /// <summary>The page image currently on show.</summary>
+    public Image? CurrentPageImage =>
         _pages.Count == 0 || CurrentPageIndex < 0 || CurrentPageIndex >= _pages.Count
             ? null
             : _pages[CurrentPageIndex];
+
+    /// <summary>The Favorite Settings the selected printer offers.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> FavoriteSettingNames { get; set; } = (string[])[];
 
     /// <summary>The page being shown, counted from zero.</summary>
     [ObservableProperty]
@@ -278,7 +256,6 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         OnPropertyChanged(nameof(CanExportTable));
         OnPropertyChanged(nameof(CanEditCustomRange));
         NotifyNavigationChanged();
-        ShowPrintSetupCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>Marks the window busy while the current page image is prepared.</summary>
@@ -338,13 +315,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     [ObservableProperty]
     public partial string SelectedPrinter { get; set; }
 
-    /// <summary>The orientation the job will use; it opens on the saved value.</summary>
+    /// <summary>The printer Favorite Setting this job uses.</summary>
     [ObservableProperty]
-    public partial bool Landscape { get; set; }
-
-    /// <summary>Colour or greyscale, applied to the job and only desaturated in the preview (FR-008).</summary>
-    [ObservableProperty]
-    public partial bool Grayscale { get; set; }
+    public partial string SelectedFavoriteSetting { get; set; } = Model_PrinterFavoriteSetting.DefaultSettingName;
 
     /// <summary>Which of all pages, the page on show, or a span the job covers (FR-009).</summary>
     [ObservableProperty]
@@ -442,20 +415,14 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     }
 
     /// <summary>
-    /// Redraws the pages for a setup changed here, which the surface supplies because only the job can
-    /// render its own pages. It runs on a worker, so a slow printer cannot freeze the window while the
-    /// operator turns a page through landscape (FR-069). Without it the pages already rendered are kept.
+    /// Redraws the pages for a printer or Favorite Setting changed here, which the surface supplies
+    /// because only the job can render its own pages. It runs on a worker, so a slow printer cannot
+    /// freeze the window. Without it the pages already rendered are kept.
     /// </summary>
     public Func<Model_PrintSetup, Task<IReadOnlyList<Image>>>? Rerender { get; set; }
 
     /// <summary>The token a redraw is abandoned with, which is the job's own (FR-069).</summary>
     public System.Threading.CancellationToken RerenderToken { get; set; }
-
-    /// <summary>
-    /// Opens the printer's own setup dialog, which is the exception path rather than the ordinary one,
-    /// and answers whether the setup changed (FR-010, FR-013).
-    /// </summary>
-    public Func<Task<bool>>? RequestPrintSetup { get; set; }
 
     /// <summary>
     /// Invoked once the preview window is on screen, so whoever opened it can close the status window it
@@ -468,8 +435,8 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
     public partial string SummaryText { get; set; } = string.Empty;
 
     /// <summary>
-    /// Where the job goes and in what form — printer, paper, orientation, copies — for the header line
-    /// under the title, which states the page count in the pager instead.
+    /// Where the job goes and in what form — printer, Favorite Setting and its description — for the
+    /// header line under the title, which states the page count in the pager instead.
     /// </summary>
     [ObservableProperty]
     public partial string DestinationText { get; set; } = string.Empty;
@@ -634,7 +601,7 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
     private double PageDisplaySize(bool horizontal)
     {
-        if (IsFitToWindow || RawPage is not { } page)
+        if (IsFitToWindow || CurrentPageImage is not { } page)
         {
             return double.NaN;
         }
@@ -711,86 +678,79 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         GoToLastCommand.NotifyCanExecuteChanged();
     }
 
-    partial void OnLandscapeChanged(bool value)
-    {
-        if (_isInitialising)
-        {
-            return;
-        }
-
-        _setup.Landscape = value;
-        RefreshSummary();
-        _ = RerenderIfPossibleAsync();
-    }
-
-    partial void OnGrayscaleChanged(bool value)
-    {
-        if (_isInitialising)
-        {
-            return;
-        }
-
-        _setup.Grayscale = value;
-        OnPropertyChanged(nameof(CurrentPageImage));
-
-        // The grey copy is a different image object; a page whose resolution it did not keep would be
-        // shown at the wrong size, so the window is told to measure the page again.
-        NotifyPageSizeChanged();
-    }
-
     partial void OnSelectedPrinterChanged(string value)
     {
-        // The constructor's own printer resolution is not the operator choosing a printer: it must not
-        // answer a caller's refusal or start a render before the surface exists.
         if (_isInitialising || string.IsNullOrWhiteSpace(value))
         {
             return;
         }
 
-        if (!string.Equals(_setup.PrinterName, value, StringComparison.Ordinal))
-        {
-            // A different printer is a different driver, so the saved block no longer describes the job.
-            _setup.SetDevMode(null);
-        }
-
         _setup.PrinterName = value;
 
-        // Choosing another printer is the operator answering the refusal; the send checks the new one.
-        if (_printerRefusal is not null)
-        {
-            _printerRefusal = null;
-            PrinterMessage = string.Empty;
-            OnPropertyChanged(nameof(CanPrint));
-        }
+        _suspendRerender = true;
+        LoadFavoriteSettings(value, _setup.FavoriteSettingName);
+        _suspendRerender = false;
 
+        ClearPrinterRefusal();
         RefreshSummary();
         _ = RerenderIfPossibleAsync();
     }
 
-    /// <summary>
-    /// Opens the printer's own setup, then shows what it chose: the exception path, offered beside the
-    /// ordinary one and never in place of it (FR-010, FR-013).
-    /// </summary>
-    [RelayCommand(CanExecute = nameof(CanInteract))]
-    private async Task ShowPrintSetupAsync()
+    partial void OnSelectedFavoriteSettingChanged(string value)
     {
-        if (!CanInteract || RequestPrintSetup is null || !await RequestPrintSetup())
+        if (_isInitialising || string.IsNullOrWhiteSpace(value))
         {
             return;
         }
 
-        _suspendRerender = true;
-        SelectedPrinter = _setup.PrinterName;
-        Landscape = _setup.Landscape;
-        Grayscale = _setup.Grayscale;
-        _suspendRerender = false;
-
-        OnPropertyChanged(nameof(SelectedPrinter));
-        OnPropertyChanged(nameof(Landscape));
-        OnPropertyChanged(nameof(Grayscale));
-        OnPropertyChanged(nameof(CurrentPageImage));
+        _setup.FavoriteSettingName = value;
+        ClearPrinterRefusal();
         RefreshSummary();
         _ = RerenderIfPossibleAsync();
+    }
+
+    private void ClearPrinterRefusal()
+    {
+        if (_printerRefusal is null)
+        {
+            return;
+        }
+
+        _printerRefusal = null;
+        PrinterMessage = string.Empty;
+        OnPropertyChanged(nameof(CanPrint));
+    }
+
+    private void LoadFavoriteSettings(string printerName, string preferred)
+    {
+        IReadOnlyList<Model_PrinterFavoriteSetting> offered;
+
+        try
+        {
+            offered =
+                _capabilities is null || string.IsNullOrWhiteSpace(printerName)
+                    ? (Model_PrinterFavoriteSetting[])[Model_PrinterFavoriteSetting.Default]
+                    : _capabilities.GetFavoriteSettings(printerName);
+        }
+        catch (Exception)
+        {
+            offered = (Model_PrinterFavoriteSetting[])[Model_PrinterFavoriteSetting.Default];
+        }
+
+        _favoriteSettings = offered;
+        FavoriteSettingNames = offered.Select(item => item.Name).ToList();
+
+        var match = offered.FirstOrDefault(item =>
+                string.Equals(item.Name, preferred, StringComparison.OrdinalIgnoreCase)
+            )
+            ?? offered.FirstOrDefault(item => item.IsDefault)
+            ?? offered.FirstOrDefault();
+
+        _setup.FavoriteSettingName =
+            match?.Name ?? Model_PrinterFavoriteSetting.DefaultSettingName;
+        SelectedFavoriteSetting = _setup.FavoriteSettingName;
+        OnPropertyChanged(nameof(SelectedFavoriteSetting));
+        OnPropertyChanged(nameof(FavoriteSettingNames));
     }
 
     /// <summary>Moves to the first page.</summary>
@@ -875,11 +835,9 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
 
         try
         {
-            // What the operator chose here is what the next job of this type opens on (FR-039, FR-043).
+            // What the operator chose here is what the next job of this type opens on.
             if (_settings is not null)
             {
-                _setup.Landscape = Landscape;
-                _setup.Grayscale = Grayscale;
                 _setup.SavedAt = DateTimeOffset.UtcNow;
 
                 try
@@ -947,14 +905,22 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         ArgumentNullException.ThrowIfNull(pages);
 
         _pages = pages;
-        _desaturated.Clear();
-        CurrentPageIndex = Math.Clamp(CurrentPageIndex, 0, Math.Max(0, pages.Count - 1));
+
+        var targetIndex = Math.Clamp(CurrentPageIndex, 0, Math.Max(0, pages.Count - 1));
+
+        if (CurrentPageIndex == targetIndex)
+        {
+            OnPropertyChanged(nameof(CurrentPageImage));
+        }
+        else
+        {
+            CurrentPageIndex = targetIndex;
+        }
 
         OnPropertyChanged(nameof(Pages));
         OnPropertyChanged(nameof(PageCount));
         OnPropertyChanged(nameof(PageNumber));
         OnPropertyChanged(nameof(PageIndicator));
-        OnPropertyChanged(nameof(CurrentPageImage));
         OnPropertyChanged(nameof(CanGoPrevious));
         OnPropertyChanged(nameof(CanGoNext));
         NotifyNavigationChanged();
@@ -1025,22 +991,6 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         }
     }
 
-    /// <summary>The page area a table job is laid out into, in millimetres from the sheet's corner.</summary>
-    private static RectangleF AreaFor(Model_PrintSetup setup)
-    {
-        var (widthInches, heightInches) = setup.ResolvePageSize();
-
-        const float millimetresPerInch = 25.4f;
-
-        // The margins are zero on every job this application sends, so the sheet is the printable area.
-        return new RectangleF(
-            0f,
-            0f,
-            widthInches * millimetresPerInch,
-            heightInches * millimetresPerInch
-        );
-    }
-
     /// <summary>
     /// The printer to open on: the saved one when the machine still has it, otherwise the machine
     /// default, otherwise the first there is (FR-006, FR-012).
@@ -1103,62 +1053,21 @@ public partial class ViewModel_Shared_PrintPreview : ObservableObject
         }
     }
 
-    /// <summary>
-    /// Grey copy of one page, for showing what a greyscale job will look like.
-    /// </summary>
-    /// <remarks>
-    /// The copy keeps the page's resolution. A fresh bitmap is 96 dpi, and the preview turns a page's pixels
-    /// back into the sheet's size by dividing by that resolution, so a copy that lost it was shown a third
-    /// larger than the sheet and the bottom of the page fell out of the view.
-    /// </remarks>
-    private static Image Desaturate(Image page)
-    {
-        var bitmap = new Bitmap(Math.Max(1, page.Width), Math.Max(1, page.Height));
-
-        if (page.HorizontalResolution > 0 && page.VerticalResolution > 0)
-        {
-            bitmap.SetResolution(page.HorizontalResolution, page.VerticalResolution);
-        }
-
-        using var graphics = Graphics.FromImage(bitmap);
-        using var attributes = new System.Drawing.Imaging.ImageAttributes();
-
-        attributes.SetColorMatrix(
-            new System.Drawing.Imaging.ColorMatrix(
-                new[]
-                {
-                    new[] { 0.299f, 0.299f, 0.299f, 0f, 0f },
-                    new[] { 0.587f, 0.587f, 0.587f, 0f, 0f },
-                    new[] { 0.114f, 0.114f, 0.114f, 0f, 0f },
-                    new[] { 0f, 0f, 0f, 1f, 0f },
-                    new[] { 0f, 0f, 0f, 0f, 1f },
-                }
-            )
-        );
-
-        graphics.DrawImage(
-            page,
-            new Rectangle(0, 0, bitmap.Width, bitmap.Height),
-            0,
-            0,
-            page.Width,
-            page.Height,
-            GraphicsUnit.Pixel,
-            attributes
-        );
-
-        return bitmap;
-    }
-
     private void RefreshSummary()
     {
+        var favorite = _favoriteSettings.FirstOrDefault(item =>
+            string.Equals(
+                item.Name,
+                _setup.FavoriteSettingName,
+                StringComparison.OrdinalIgnoreCase
+            )
+        );
         var summary = new Model_PrintJobSummary
         {
             Count = PageCount,
             PrinterName = _setup.PrinterName,
-            PaperName = _setup.PaperName,
-            Landscape = Landscape,
-            Copies = _setup.ResolveCopies(),
+            FavoriteSettingName = _setup.FavoriteSettingName,
+            FavoriteSummary = favorite?.Summary ?? string.Empty,
         };
 
         SummaryText = Helper_SharedPrintJobSummaryText.Describe(summary);

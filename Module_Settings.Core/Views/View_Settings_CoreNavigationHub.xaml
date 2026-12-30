@@ -312,11 +312,11 @@
                     <TextBlock
                         HorizontalAlignment="Center"
                         Style="{StaticResource SubtitleTextBlockStyle}"
-                        Text="Scanner Access" />
+                        Text="Transaction Assistant Access" />
                     <TextBlock
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource BodyTextBlockStyle}"
-                        Text="Choose which users may use the Scanner module on any workstation."
+                        Text="Choose which users may use the Transaction Assistant module on any workstation."
                         TextAlignment="Center"
                         TextWrapping="Wrap" />
                 </StackPanel>
@@ -346,6 +346,35 @@
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         Style="{StaticResource BodyTextBlockStyle}"
                         Text="Choose the printer each print type uses, and test print one page."
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Button>
+
+            <Button
+                Grid.Row="2"
+                Grid.Column="3"
+                Width="280"
+                Height="180"
+                Padding="{StaticResource PaddingCard}"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                Click="OnNavigateWorkflowScreenshots"
+                CornerRadius="8">
+                <StackPanel Spacing="{StaticResource SpacingDefault}">
+                    <FontIcon
+                        FontSize="{StaticResource FontSizeIcon}"
+                        Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                        Glyph="&#xE722;" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        Text="Workflow Screenshots" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="Capture tutorial screenshots during a workflow, set hotkeys, and choose the output folder."
                         TextAlignment="Center"
                         TextWrapping="Wrap" />
                 </StackPanel>

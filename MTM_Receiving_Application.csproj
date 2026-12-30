@@ -6,9 +6,9 @@
     <EnableDefaultPageItems>true</EnableDefaultPageItems>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>MTM_Receiving_Application</RootNamespace>
-    <Version>7.1.0.0</Version>
-        <AssemblyVersion>7.1.0.0</AssemblyVersion>
-        <FileVersion>7.1.0.0</FileVersion>
+    <Version>8.2.0.0</Version>
+        <AssemblyVersion>8.2.0.0</AssemblyVersion>
+        <FileVersion>8.2.0.0</FileVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- x64 only — all manufacturing floor PCs are x64 Windows. ARM64 and x86 removed
          to eliminate parallel build file-lock issues and reduce build time. -->
@@ -38,6 +38,9 @@
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="MTM_Receiving_Application.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="MTMIcon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -64,7 +67,7 @@
   </ItemGroup>
   <!-- Help / documentation web files — published alongside the exe in a docs\ subfolder -->
   <ItemGroup>
-    <Content Include="docs\**">
+    <Content Include="docs\**" Exclude="docs\**\.*\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <Link>docs\%(RecursiveDir)%(Filename)%(Extension)</Link>
     </Content>
@@ -110,6 +113,10 @@
          dot-separated scenario labels that MakePri rejects as invalid resource qualifiers. -->
     <Content Remove="docs\labelview\decryption_notes\**" />
     <None Remove="docs\labelview\decryption_notes\**" />
+    <!-- The Print Labels refactor kit is a temporary design/implementation package, not app help content. -->
+    <Content Remove="docs\MTM_Print_Labels_Refactor_Kit\**" />
+    <None Remove="docs\MTM_Print_Labels_Refactor_Kit\**" />
+    <PRIResource Remove="docs\MTM_Print_Labels_Refactor_Kit\**" />
     <!-- MTM_Label_Sync is a standalone developer WinForms project kept under docs; it is not app help
          content and must stay out of the build output, publish folder and PRI resources. -->
     <Content Remove="docs\development\MTM_Label_Sync\**" />
@@ -198,6 +205,8 @@
     <Content Include="Assets\Icons\open-label-mini-receiving.png" />
     <Content Include="Assets\Icons\open-label-receiving.png" />
     <Content Include="Assets\Icons\open-label-volvo.png" />
+    <Content Include="Assets\Icons\PrintLabels\*.png" />
+    <Content Include="Assets\Icons\Navigation\**\*.png" />
   </ItemGroup>
   <ItemGroup>
     <Content Update="**\*.png;**\*.jpg;**\*.jpeg;**\*.gif;**\*.webp;**\*.svg;**\*.ico;**\*.bmp">
@@ -392,6 +401,9 @@
   </ItemGroup>
   <ItemGroup>
     <PRIResource Remove="Scripts\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MTM_WinUI3_Library\MTM_WinUI3_Library.Workflow_Screenshots\MTM_WinUI3_Library.Workflow_Screenshots.csproj" />
   </ItemGroup>
   <!--
     Runs only during non-Visual-Studio design-time builds, right after the Windows App SDK injects the

@@ -51,7 +51,7 @@ public class Service_ScannerAccessPolicy : IService_ScannerAccessPolicy
         if (!result.Success || result.Data is null)
         {
             return Model_Dao_Result_Factory.Failure<IReadOnlyList<int>>(
-                result.ErrorMessage ?? "Failed to read the Scanner access allow-list.",
+                result.ErrorMessage ?? "Failed to read the Transaction Assistant access allow-list.",
                 result.Exception
             );
         }

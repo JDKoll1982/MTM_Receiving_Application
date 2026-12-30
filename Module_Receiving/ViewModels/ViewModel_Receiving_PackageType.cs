@@ -85,7 +85,8 @@ public partial class ViewModel_Receiving_PackageType : ViewModel_Receiving_StepB
     public partial string PackageTypeAutoFillText { get; set; } = "Auto-Fill";
 
     [ObservableProperty]
-    public partial string PackageTypeAutoFillTooltipText { get; set; } = "Fill blank package counts from rows above";
+    public partial string PackageTypeAutoFillTooltipText { get; set; } =
+        "Fill blank package counts using the rows above.";
 
     [ObservableProperty]
     public partial string PackageTypeSaveAsDefaultText { get; set; } = "Save as default for this part";

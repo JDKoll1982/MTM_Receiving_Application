@@ -136,6 +136,158 @@ public sealed class Helper_Tool_MaterialAvailabilityReportDocumentTests
         document.Should().Contain("TEST-PART-1");
     }
 
+    [Fact]
+    public void LotMarkingReportHtml_ShouldRenderOnlyVisibleColumns_WhenAColumnIsHidden()
+    {
+        var rows = new[]
+        {
+            new Model_Tool_LotMarking
+            {
+                HeatNumber = "TEST-HEAT-1",
+                ShapeCode = "Circle",
+                ColorCode = "Blue",
+                SupplierName = "TEST-SUPPLIER",
+                PartsText = "TEST-PART-1",
+                LineCount = 3,
+                LastLineDate = new DateTime(2026, 5, 6),
+            },
+        };
+
+        var document = Helper_Tool_LotMarkingReportHtml.BuildDocument(
+            rows,
+            Model_Tool_LotMarkingColumnCatalog.DefaultVisibleKeys.Where(key =>
+                key != Model_Tool_LotMarkingColumnCatalog.Skids
+            ),
+            (string[])["Dates: 2026-05-01 to 2026-05-31"]
+        );
+
+        document.Should().Contain("<h1>Heat / Lot Markings</h1>");
+        document.Should().Contain("Dates: 2026-05-01 to 2026-05-31");
+        document.Should().Contain("<th>Last received</th>");
+        document.Should().NotContain("<th>Skids</th>");
+        document.Should().Contain("TEST-HEAT-1");
+        document.Should().Contain("@page{size:letter");
+    }
+
+    [Fact]
+    public void LotMarkingReportHtml_ShouldHtmlEncodeCellValues_WhenAValueContainsMarkup()
+    {
+        var rows = new[]
+        {
+            new Model_Tool_LotMarking
+            {
+                HeatNumber = "TEST-HEAT-<1>&",
+                ShapeCode = "Circle",
+            },
+        };
+
+        var document = Helper_Tool_LotMarkingReportHtml.BuildDocument(
+            rows,
+            (string[])[Model_Tool_LotMarkingColumnCatalog.Heat],
+            Array.Empty<string>()
+        );
+
+        document.Should().Contain("TEST-HEAT-&lt;1&gt;&amp;");
+        document.Should().NotContain("TEST-HEAT-<1>&");
+    }
+
+    [Fact]
+    public void LotMarkingReportHtml_ShouldUseTransparentLogoAndMonochromeShapes_WhenBuilt()
+    {
+        var rows = new[]
+        {
+            new Model_Tool_LotMarking
+            {
+                HeatNumber = "TEST-HEAT-1",
+                ShapeCode = "⭐",
+            },
+        };
+
+        var document = Helper_Tool_LotMarkingReportHtml.BuildDocument(
+            rows,
+            (string[])[
+                Model_Tool_LotMarkingColumnCatalog.Shape,
+                Model_Tool_LotMarkingColumnCatalog.Heat,
+            ],
+            (string[])["Printed: TEST-DATE"]
+        );
+
+        document.Should().Contain("<img class=\"logo\"");
+        document.Should().Contain("<img class=\"footer-logo\"");
+        document.Should().NotContain("ShipRec Tools");
+        document.Should().NotContain("Heat and lot markings ledger");
+        document.Should().Contain("<td class=\"shape\">");
+        document.Should().Contain("filter:grayscale(1)");
+    }
+
+    [Fact]
+    public void LotMarkingReportHtml_ShouldApplyTheMonochromeFilterToTheGlyph_WhenTheShapeCellRenders()
+    {
+        var rows = new[]
+        {
+            new Model_Tool_LotMarking
+            {
+                HeatNumber = "TEST-HEAT-1",
+                ShapeCode = "Circle",
+            },
+        };
+
+        var document = Helper_Tool_LotMarkingReportHtml.BuildDocument(
+            rows,
+            (string[])[Model_Tool_LotMarkingColumnCatalog.Shape],
+            Array.Empty<string>()
+        );
+
+        document
+            .Should()
+            .Contain("<td class=\"shape\"><span class=\"shape-glyph\">Circle</span></td>");
+        document
+            .Should()
+            .Contain(".report-table .shape-glyph{filter:grayscale(1) brightness(0)}");
+        document
+            .Should()
+            .NotContain(
+                ".report-table .shape{font-family:'Segoe UI Symbol','Segoe UI',sans-serif;font-variant-emoji:text;filter",
+                "the filter must not blacken the alternating row background"
+            );
+    }
+
+    [Fact]
+    public void LotMarkingReportHtml_ShouldStartANewPageAfterTwentyTwoRows_WhenTheReportHasMoreRows()
+    {
+        var rows = Enumerable
+            .Range(1, 25)
+            .Select(index => new Model_Tool_LotMarking
+            {
+                HeatNumber = $"TEST-HEAT-{index}",
+                ShapeCode = "Circle",
+            })
+            .ToList();
+
+        var document = Helper_Tool_LotMarkingReportHtml.BuildDocument(
+            rows,
+            (string[])[Model_Tool_LotMarkingColumnCatalog.Heat],
+            (string[])["Printed: TEST-DATE"]
+        );
+
+        document
+            .Split("<section class=\"page\">")
+            .Should()
+            .HaveCount(3, "twenty-two rows fill a page, so twenty-five rows take two pages");
+        document.Split("<tbody>").Should().HaveCount(3, "each page owns its table body");
+        document
+            .Should()
+            .NotContain(
+                "position:fixed",
+                "a fixed footer would cover the last row of the page"
+            );
+        document.Should().Contain("height:11in");
+        document
+            .IndexOf("TEST-HEAT-20", StringComparison.Ordinal)
+            .Should()
+            .BeLessThan(document.IndexOf("TEST-HEAT-21", StringComparison.Ordinal));
+    }
+
     private static Model_Tool_MaterialAvailabilityCard ShortPart() =>
         new()
         {

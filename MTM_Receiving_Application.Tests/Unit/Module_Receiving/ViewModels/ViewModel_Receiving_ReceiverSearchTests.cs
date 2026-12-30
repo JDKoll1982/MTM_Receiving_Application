@@ -121,6 +121,9 @@ public sealed class ViewModel_Receiving_ReceiverSearchTests
     [InlineData("4242")]
     [InlineData("99")]
     [InlineData("7")]
+    [InlineData("TEST-AVG")]
+    [InlineData("TEST-PKGTYPE")]
+    [InlineData("~3 PKGS")]
     public async Task SearchText_ShouldMatchReadableColumn_WhenTheTermIsInThatColumn(string term)
     {
         var viewModel = await CreateCustomViewModelAsync(
@@ -140,6 +143,9 @@ public sealed class ViewModel_Receiving_ReceiverSearchTests
                     QtyReceived = 4242m,
                     QtyOrdered = 99m,
                     QtyRemaining = 7m,
+                    AveragePerPackageDisplay = "TEST-AVG 25 LB",
+                    EstimatedRemainingDisplay = "~3 PKGS",
+                    ExpectedPackageTypeName = "TEST-PKGTYPE",
                 },
                 new Model_InforVisualReceiverRow
                 {
@@ -168,6 +174,36 @@ public sealed class ViewModel_Receiving_ReceiverSearchTests
             .ContainSingle()
             .Which.ReceiverNumber.Should()
             .Be("TEST-RCV-ALPHA");
+    }
+
+    [Fact]
+    public async Task SearchText_ShouldMatchTheReceivedDate_WhenTheMonthAndDayAreSingleDigits()
+    {
+        var viewModel = await CreateCustomViewModelAsync(
+            [
+                new Model_InforVisualReceiverRow
+                {
+                    ReceiverNumber = "TEST-RCV-DATE",
+                    ReceivedDate = new DateTime(2026, 1, 5),
+                    PartNumber = "TEST-PART-DATE",
+                },
+                new Model_InforVisualReceiverRow
+                {
+                    ReceiverNumber = "TEST-RCV-OTHER",
+                    ReceivedDate = new DateTime(2026, 2, 10),
+                    PartNumber = "TEST-PART-OTHER",
+                },
+            ]
+        );
+
+        viewModel.SearchText = "1/5/2026";
+        await Task.Delay(25);
+
+        viewModel
+            .Rows.Should()
+            .ContainSingle()
+            .Which.ReceiverNumber.Should()
+            .Be("TEST-RCV-DATE");
     }
 
     private static async Task<ViewModel_Receiving_ReceiverSelection> CreateLoadedViewModelAsync() =>

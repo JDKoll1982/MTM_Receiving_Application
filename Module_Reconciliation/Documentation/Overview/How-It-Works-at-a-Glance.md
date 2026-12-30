@@ -1,6 +1,6 @@
 # How It Works at a Glance
 
-Last Updated: 2026-11-12
+Last Updated: 2026-12-30
 
 ## The one day
 
@@ -24,7 +24,7 @@ Each location that received net quantity becomes a destination bucket. A locatio
 
 ## The allocation
 
-Rows are placed largest first, then by load number, then by load id. A row whose saved location is already a bucket with enough left over is bound there first, so a line that is already right is never moved. A row that finds no bucket is not written.
+Rows are placed largest first, then by load number, then by load id. A row whose saved location is already a bucket with enough left over is bound there first, so a line that is already right is never moved. The allocator then looks for an exact assignment that fills every destination bucket before falling back to its exact-fit then best-fit pass, so a valid split of rows across buckets is not lost to greedy packing. A row that finds no bucket is not written.
 
 ## The proof
 
@@ -37,7 +37,7 @@ A line is writable only when both checks pass. A line whose saved location alrea
 
 ## The write
 
-Accepting a line re-runs the proof over a freshly read balance and then writes through one stored procedure. One line, one write. There is no bulk apply.
+Accepting a line re-runs the proof over a freshly read balance and then writes through one stored procedure. One line, one write. **Accept All** repeats that proof and write for each writable line in turn using its proposed destination, and stops on the first failed write while keeping that line selected.
 
 ## The counts
 

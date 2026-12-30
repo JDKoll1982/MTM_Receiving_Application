@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_Core.Contracts.Services;
 using MTM_Receiving_Application.Module_Core.Models.Enums;
 using MTM_Receiving_Application.Module_Settings.Core.Enums;
+using MTM_WinUI3_Library.Workflow_Screenshots.Views;
 
 namespace MTM_Receiving_Application.Module_Settings.Core.Views;
 
@@ -255,5 +256,10 @@ public sealed partial class View_Settings_CoreNavigationHub : Page
     private void OnNavigatePrinting(object sender, RoutedEventArgs e)
     {
         NavigateUsingServiceProvider(typeof(View_Settings_Printing));
+    }
+
+    private void OnNavigateWorkflowScreenshots(object sender, RoutedEventArgs e)
+    {
+        NavigateUsingServiceProvider(typeof(View_WorkflowScreenshots_Settings));
     }
 }

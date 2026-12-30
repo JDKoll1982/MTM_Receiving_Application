@@ -28,6 +28,8 @@ using MTM_Receiving_Application.Module_Settings.Core.Services;
 using MTM_Receiving_Application.Module_Settings.Core.Views;
 using MTM_Receiving_Application.Module_Shared.Services;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
+using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
+using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 using Windows.Graphics;
 using StepBarItem = DevWinUI.StepBarItem;
 
@@ -62,6 +64,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private readonly IService_ErrorHandler _errorHandler;
     private readonly Module_Shared.Contracts.IService_SharedPrintSetupReadiness _printSetupReadiness;
     private readonly IService_HeaderBackNavigation _headerBackNavigation;
+    private readonly IService_WorkflowScreenshotService? _workflowScreenshotService;
     private const int LabelButtonsPerRow = 4;
     private readonly List<Model_MainWindowLabelButton> _allLabelButtons = new();
     private readonly List<Model_MainWindowLabelButton> _configuredLabelButtons = new();
@@ -122,7 +125,8 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         IService_ErrorHandler errorHandler,
         Module_Shared.Contracts.IService_SharedPrintSetupReadiness printSetupReadiness,
         ViewModel_Shared_InforVisualCacheNotice cacheNoticeViewModel,
-        ViewModel_Shared_VersionStatus versionStatusViewModel
+        ViewModel_Shared_VersionStatus versionStatusViewModel,
+        IService_WorkflowScreenshotService? workflowScreenshotService = null
     )
     {
         InitializeComponent();
@@ -150,6 +154,14 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         _errorHandler = errorHandler ?? throw new ArgumentNullException(nameof(errorHandler));
         _printSetupReadiness =
             printSetupReadiness ?? throw new ArgumentNullException(nameof(printSetupReadiness));
+        _workflowScreenshotService = workflowScreenshotService;
+        Infrastructure.Logging.ScreenshotActivitySink.Attach(_workflowScreenshotService);
+
+        if (_workflowScreenshotService is not null)
+        {
+            WorkflowScreenshotButton.Service = _workflowScreenshotService;
+            _workflowScreenshotService.Attach(this);
+        }
 
         if (ViewModel.NotificationService is not null)
         {
@@ -162,6 +174,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         {
             _applicationMenuItems.AddRange(NavView.MenuItems.Cast<object>());
             _applicationFooterItems.AddRange(NavView.FooterMenuItems.Cast<object>());
+            InitializeNavigationButtons();
         }
 
         _settingsMenuItems.AddRange(CreateSettingsNavigationItems());
@@ -446,7 +459,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private void NotifyScannerAccessDenied()
     {
         ViewModel.NotificationService.ShowStatus(
-            "Scanner is not enabled for your user name. Ask an admin or developer to add you in Core Settings ▸ Scanner Access.",
+            "Transaction Assistant is not enabled for your user name. Ask an admin or developer to add you in Core Settings ▸ Transaction Assistant Access.",
             global::MTM_Receiving_Application.Module_Core.Models.Enums.InfoBarSeverity.Warning
         );
     }
@@ -543,8 +556,12 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
             if (!_hasNavigatedOnStartup)
             {
                 _hasNavigatedOnStartup = true;
+                // The startup route does not pass through the nav-click path, so paint its button as
+                // selected here or the pane opens with no highlighted entry.
+                SetNavigationSelectionByTag("ReceivingWorkflowView");
                 // Title will be set by ContentFrame_Navigated
                 NavigateWithDI(typeof(Module_Receiving.Views.View_Receiving_Workflow));
+                NotifyWorkflowPageNavigation("ReceivingWorkflowView");
 
                 // A print type with no printer saved fails at the first print, so the operator is told once,
                 // at startup, and taken straight to the page that fixes it (FR-006, FR-041).
@@ -561,6 +578,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     private void PaneToggleButton_Click(object sender, RoutedEventArgs e)
     {
         NavView.IsPaneOpen = !NavView.IsPaneOpen;
+        UpdateNavigationButtonVisuals();
     }
 
     private async void StatusInfoBarActionButton_Click(object sender, RoutedEventArgs e)
@@ -934,10 +952,12 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         );
     }
 
-    private void NavView_Loaded(object sender, RoutedEventArgs e)
+    private async void NavView_Loaded(object sender, RoutedEventArgs e)
     {
         UpdateSettingsToggleText();
         UpdateSettingsBackButtonState();
+        UpdateNavigationButtonVisuals();
+        await PreloadNavigationArtworkAsync();
     }
 
     private void NavView_BackRequested(
@@ -1233,36 +1253,24 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     {
         return
         [
-            CreateNavigationItem("Core Settings", "CoreSettingsHub", "\uE713"),
+            CreateSettingsNavigationItem("CoreSettingsHub"),
             new NavigationViewItemSeparator(),
-            CreateNavigationItem("Receiving Navigation", "ReceivingSettingsHub", "\uE74C"),
-            CreateNavigationItem("Non-Inventoried Labels Navigation", "DunnageSettingsHub", "\uE7B8"),
-            CreateNavigationItem("Reporting Navigation", "ReportingSettingsHub", "\uE9F9"),
-            CreateNavigationItem("Volvo Navigation", "VolvoSettingsHub", "\uE7C1"),
+            CreateSettingsNavigationItem("ReceivingSettingsHub"),
+            CreateSettingsNavigationItem("DunnageSettingsHub"),
+            CreateSettingsNavigationItem("ReportingSettingsHub"),
+            CreateSettingsNavigationItem("VolvoSettingsHub"),
         ];
-    }
-
-    private static NavigationViewItem CreateNavigationItem(
-        string content,
-        string tag,
-        string glyph
-    )
-    {
-        return new NavigationViewItem
-        {
-            Margin = new Thickness(0, 0, 0, 4),
-            Content = content,
-            Tag = tag,
-            Icon = new FontIcon { Glyph = glyph },
-        };
     }
 
     private void UpdateSettingsToggleText()
     {
-        if (NavView.SettingsItem is NavigationViewItem settingsItem)
+        if (NavView.SettingsItem is not NavigationViewItem settingsItem)
         {
-            settingsItem.Content = _isSettingsMode ? "Return" : "Settings";
+            return;
         }
+
+        EnsureSettingsNavigationVisual(settingsItem);
+        UpdateSettingsNavigationText(_isSettingsMode);
     }
 
     private void UpdateSettingsBackButtonState()
@@ -1311,6 +1319,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         }
 
         UpdateHeaderForPageType(route.PageType);
+        NotifyWorkflowPageNavigation(selectedTag);
         return true;
     }
 
@@ -1329,7 +1338,23 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         }
 
         UpdateHeaderForPageType(pageType);
+        NotifyWorkflowPageNavigation(
+            View_Settings_CoreWindow.GetSettingsTagForPageType(pageType) ?? "Settings"
+        );
         return true;
+    }
+
+    private void NotifyWorkflowPageNavigation(string? pageKey)
+    {
+        if (_workflowScreenshotService is null || string.IsNullOrWhiteSpace(pageKey))
+        {
+            return;
+        }
+
+        _workflowScreenshotService.NotifyWorkflowTrigger(
+            Enum_WorkflowScreenshotTriggerKind.PageNavigation,
+            pageKey
+        );
     }
 
     public void UpdateHeaderForPageType(Type pageType)
@@ -2010,6 +2035,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         SetNavigationSelectionByTag("ReceivingWorkflowView");
 
         NavigateWithDI(typeof(Module_Receiving.Views.View_Receiving_Workflow));
+        NotifyWorkflowPageNavigation("ReceivingWorkflowView");
     }
 
     private async Task ClearCurrentModuleStateAsync()

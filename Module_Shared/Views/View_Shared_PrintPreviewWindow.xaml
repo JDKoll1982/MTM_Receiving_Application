@@ -58,7 +58,7 @@
                 </StackPanel>
             </StackPanel>
 
-            <!--  Printer, colour, page range and the way back into the setup.  -->
+            <!--  The only two printer choices: the printer and its Favorite Setting.  -->
             <Border
                 Padding="16,8"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
@@ -69,13 +69,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
@@ -88,81 +82,27 @@
                         IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
                         ItemsSource="{x:Bind ViewModel.PrinterNames}"
                         SelectedItem="{x:Bind ViewModel.SelectedPrinter, Mode=TwoWay}" />
-                    <CheckBox
+
+                    <TextBlock
                         Grid.Column="2"
                         VerticalAlignment="Center"
-                        Content="Greyscale"
-                        IsChecked="{x:Bind ViewModel.Grayscale, Mode=TwoWay}"
-                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}" />
-
-                    <TextBlock
-                        Grid.Column="3"
-                        VerticalAlignment="Center"
-                        Text="Pages" />
+                        Text="Favorite Setting" />
                     <ComboBox
-                        Grid.Column="4"
-                        Width="130"
+                        Grid.Column="3"
+                        Width="280"
                         VerticalAlignment="Center"
-                        AutomationProperties.Name="Which pages print"
+                        AutomationProperties.Name="The printer Favorite Setting this job uses"
                         IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
-                        SelectedIndex="{x:Bind ViewModel.RangeKindIndex, Mode=TwoWay}">
-                        <ComboBoxItem Content="All pages" />
-                        <ComboBoxItem Content="This page" />
-                        <ComboBoxItem Content="Pages" />
-                    </ComboBox>
+                        ItemsSource="{x:Bind ViewModel.FavoriteSettingNames, Mode=OneWay}"
+                        SelectedItem="{x:Bind ViewModel.SelectedFavoriteSetting, Mode=TwoWay}" />
 
-                    <TextBlock
+                    <Button
                         Grid.Column="5"
-                        VerticalAlignment="Center"
-                        Text="From" />
-                    <NumberBox
-                        Grid.Column="6"
-                        Width="80"
-                        VerticalAlignment="Center"
-                        AutomationProperties.Name="The first page of the span"
-                        IsEnabled="{x:Bind ViewModel.CanEditCustomRange, Mode=OneWay}"
-                        Maximum="9999"
-                        Minimum="1"
-                        SpinButtonPlacementMode="Compact"
-                        Value="{x:Bind ViewModel.RangeFirstPageValue, Mode=TwoWay}" />
-
-                    <TextBlock
-                        Grid.Column="7"
-                        VerticalAlignment="Center"
-                        Text="To" />
-                    <NumberBox
-                        Grid.Column="8"
-                        Width="80"
-                        VerticalAlignment="Center"
-                        AutomationProperties.Name="The last page of the span"
-                        IsEnabled="{x:Bind ViewModel.CanEditCustomRange, Mode=OneWay}"
-                        Maximum="9999"
-                        Minimum="1"
-                        SpinButtonPlacementMode="Compact"
-                        Value="{x:Bind ViewModel.RangeLastPageValue, Mode=TwoWay}" />
-
-                    <Button
-                        Grid.Column="10"
-                        VerticalAlignment="Center"
-                        AutomationProperties.Name="Open the print setup for this job"
-                        Command="{x:Bind ViewModel.ShowPrintSetupCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                            <mi:MaterialIcon
-                                Width="16"
-                                Height="16"
-                                VerticalAlignment="Center"
-                                Kind="PrinterOutline" />
-                            <TextBlock Text="Print setup..." />
-                        </StackPanel>
-                    </Button>
-
-                    <Button
-                        Grid.Column="11"
                         VerticalAlignment="Center"
                         AutomationProperties.Name="Printing help"
                         Click="OnHelpClick"
                         IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}"
-                        shared:TooltipBehavior.FallbackText="Printing help"
+                        shared:TooltipBehavior.FallbackText="Open printing help."
                         Style="{StaticResource HelpButtonStyle}">
                         <FontIcon
                             FontFamily="Segoe Fluent Icons"
@@ -222,7 +162,7 @@
                                     <CheckBox
                                         MinWidth="0"
                                         IsChecked="{x:Bind IsVisible, Mode=TwoWay}"
-                                        shared:TooltipBehavior.FallbackText="Print this column" />
+                                        shared:TooltipBehavior.FallbackText="Print this column." />
                                     <TextBlock
                                         Grid.Column="1"
                                         VerticalAlignment="Center"
@@ -388,19 +328,6 @@
                                 VerticalAlignment="Center"
                                 Kind="FitToScreen" />
                             <TextBlock Text="Fit to window" />
-                        </StackPanel>
-                    </ToggleButton>
-                    <ToggleButton
-                        AutomationProperties.Name="Print and show the page landscape"
-                        IsChecked="{x:Bind ViewModel.Landscape, Mode=TwoWay}"
-                        IsEnabled="{x:Bind ViewModel.CanInteract, Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
-                            <mi:MaterialIcon
-                                Width="16"
-                                Height="16"
-                                VerticalAlignment="Center"
-                                Kind="CropLandscape" />
-                            <TextBlock Text="Landscape" />
                         </StackPanel>
                     </ToggleButton>
                     <Slider

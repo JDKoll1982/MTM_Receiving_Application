@@ -2,9 +2,10 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-15
+- Last Updated: 2026-12-28
 - Quick TOC:
-  - Line 21-24: ## 2026-12-11 - Record Days and the lot filter use the shared date row
+  - Line 24-33: ## 2026-12-28 - Dunnage Book prints as a designed reference book
+  - Line 35-38: ## 2026-12-11 - Record Days and the lot filter use the shared date row
   - Line 26-39: ## 2026-12-10 - The board's unused block-document builders are retired
   - Line 41-55: ## 2026-12-10 - The board's printed documents page themselves
   - Line 57-83: ## 2026-12-10 - The board's two printed documents follow their designs
@@ -17,6 +18,23 @@
 -->
 
 # Change Log
+
+## 2026-12-28 - Heat / Lot HTML report uses the transparent company logo
+
+- **Heat / Lot report and page print through HTML.** The Heat / Lot Management page and the Heat / Lot Management Report card both build a browser-printable HTML report with the visible columns and filters.
+- **Report branding and monochrome shapes.** The report masthead and footer use `Assets/MTMLogoTransparent.png`, the extra `ShipRec Tools` and ledger subtitle lines and the meta-strip lot count are gone, and the shape glyphs render black and white.
+- Files: `Helpers/Helper_Tool_LotMarkingReportHtml.cs`, `ViewModels/ViewModel_Tool_LotMarking.cs`, `Services/Service_LabelPrinting_PrintDocuments.cs`.
+- Tests: `Helper_Tool_MaterialAvailabilityReportDocumentTests`, `ViewModel_Tool_LotMarkingTests`, `Service_LabelPrinting_PrintDocumentsTests`.
+
+## 2026-12-28 - Dunnage Book prints as a designed reference book
+
+- **The Dunnage Book output now follows the supplied reference-book design.** It prints a branded cover, a contents page with exact physical section page ranges, and one section per dunnage type with composite part cards: a strong part ID header, contained photo frame, home location and quantity type rows, then resolved custom fields in service order.
+- **The native shared printer is still the one render path.** The book is an opt-in semantic `ReferenceBook` block on the existing normal-paper document, so the preview and spooled job use the same measured plan. No browser or HTML hand-off is involved.
+- **Layout adapts to the real printable area.** Wrapping is measured without ellipsis, long values and oversized cards continue across pages with the part identity and field labels repeated, narrow areas stack the photo above the details, and physical `Page X of Y` footers plus contents ranges are stamped from the complete plan.
+- **Cover layout fits landscape and long titles.** The cover now tries smaller title sizes and compresses vertical spacing when the printable body is short or the title or operator name is long, instead of throwing when printing on a landscape favorite setting.
+- **Three compact cards now share a landscape Letter page.** The card header, photo frame, row spacing, and side-by-side field grid were tightened, with a hard limit of three cards per page. When a type has three or more cards, compact photo/caption and two- or three-column field-grid profiles are used to keep full pages at three cards, including cards that use the fallback-photo caption or carry many custom fields. The section number badge centers its two-digit glyph both vertically and horizontally, and photo rendering honors EXIF orientation so photos that appear upright in the app print upright in the book.
+- Files: `Helpers/Helper_Tool_DunnageBookPrintDocument.cs`, `docs/DunnageBookGenerator_FeatureUpdate.md`, and the shared reference-book planner/painter under `Module_Shared/Helpers`, `Module_Shared/Models/Printing`, `Module_Shared/Settings/PrintValidationRules.cs`, and `Module_Shared/Services/Service_SharedPrintPreviewLauncher.cs`.
+- Tests: `Helper_ReferenceBookPagePlannerTests`, `Helper_SharedPrintTablePageRendererTests`, `ViewModel_Shared_PrintTableOptionsTests`, `Service_SharedPrintPdfTests`, `Service_Tool_DunnageBookTests`, and `ViewModel_Dialog_DunnageBookPreviewTests`.
 
 ## 2026-12-15 - Transaction Sheet prints two columns of parts
 

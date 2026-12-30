@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -13,20 +14,37 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
 {
     /// <summary>Creates the group for one saved sequence.</summary>
     /// <param name="key">The identity of the sequence.</param>
-    /// <param name="title">The heading shown on the collapsible panel.</param>
     /// <param name="isExpanded">True when the panel starts open.</param>
     /// <param name="rows">The rows in the sequence, in the order they print.</param>
     public Model_PrintSavedLabelGroupViewModel(
         string key,
-        string title,
         bool isExpanded,
         IEnumerable<Model_PrintSavedLabelRowViewModel> rows
     )
     {
         Key = key;
-        Title = title;
         IsExpanded = isExpanded;
         Rows = new ObservableCollection<Model_PrintSavedLabelRowViewModel>(rows);
+
+        var firstRow = Rows.Count > 0 ? Rows[0] : null;
+        PartNumberText =
+            firstRow is null || string.IsNullOrWhiteSpace(firstRow.PartId)
+                ? "Saved labels"
+                : firstRow.PartId;
+        LabelCountText = Rows.Count == 1 ? "1 label" : $"{Rows.Count} labels";
+
+        if (firstRow?.Row.GroupTimestamp is { } timestamp)
+        {
+            SavedDateText = timestamp.ToString("MM/dd", CultureInfo.InvariantCulture);
+            SavedTimeText = timestamp.ToString("h:mm tt", CultureInfo.InvariantCulture);
+            Title = $"{PartNumberText} — {LabelCountText} · {SavedDateText} {SavedTimeText}";
+        }
+        else
+        {
+            SavedDateText = string.Empty;
+            SavedTimeText = string.Empty;
+            Title = $"{PartNumberText} — {LabelCountText}";
+        }
 
         foreach (var row in Rows)
         {
@@ -37,7 +55,19 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
     /// <summary>The identity of the sequence.</summary>
     public string Key { get; }
 
-    /// <summary>The heading shown on the collapsible panel.</summary>
+    /// <summary>The part number shown in the panel's first column.</summary>
+    public string PartNumberText { get; }
+
+    /// <summary>How many labels the panel holds, in words.</summary>
+    public string LabelCountText { get; }
+
+    /// <summary>The day the sequence was saved.</summary>
+    public string SavedDateText { get; }
+
+    /// <summary>The time the sequence was saved, in 12-hour form.</summary>
+    public string SavedTimeText { get; }
+
+    /// <summary>The heading in one sentence, used as the panel's accessible name.</summary>
     public string Title { get; }
 
     /// <summary>The rows in this sequence, in the order they print.</summary>
@@ -120,13 +150,15 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
         }
     }
 
-    /// <summary>Ticks every row in this sequence only.</summary>
-    [RelayCommand]
-    private void SelectAll() => SetAllSelected(true);
+    /// <summary>
+    /// What the panel's single selection button says: it clears the panel once every row is ticked,
+    /// and ticks the whole panel otherwise.
+    /// </summary>
+    public string SelectionToggleText => IsSelectionChecked ? "Select none" : "Select all";
 
-    /// <summary>Clears every tick in this sequence only.</summary>
+    /// <summary>Ticks every row in this sequence, or clears them all when they are already ticked.</summary>
     [RelayCommand]
-    private void SelectNone() => SetAllSelected(false);
+    private void ToggleSelection() => SetAllSelected(!IsSelectionChecked);
 
     private void SetAllSelected(bool selected)
     {
@@ -154,6 +186,7 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
 
         OnPropertyChanged(nameof(IsSelectionChecked));
         OnPropertyChanged(nameof(SelectionStateDescription));
+        OnPropertyChanged(nameof(SelectionToggleText));
     }
 
     private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs args)
@@ -169,6 +202,7 @@ public partial class Model_PrintSavedLabelGroupViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(IsSelectionChecked));
             OnPropertyChanged(nameof(SelectionStateDescription));
+            OnPropertyChanged(nameof(SelectionToggleText));
         }
     }
 }

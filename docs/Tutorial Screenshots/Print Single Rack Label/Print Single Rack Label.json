@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "Print Single Rack Label",
+  "appName": "MTM Receiving Application",
+  "startedAtUtc": "2026-12-30T21:35:47.4491197+00:00",
+  "endedAtUtc": "2026-12-30T21:36:19.1611908+00:00",
+  "completion": "Incomplete",
+  "repoRoot": "C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application",
+  "outputFolderRelativePath": "docs\\Tutorial Screenshots",
+  "activityFileName": "Print Single Rack Label.activity.json",
+  "steps": [
+    {
+      "stepNumber": 1,
+      "fileName": "Print Single Rack Label-001.png",
+      "capturedAtUtc": "2026-12-30T21:35:48.2396092+00:00",
+      "trigger": "SessionStart",
+      "stepName": "Session start",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 2,
+      "fileName": "Print Single Rack Label-002.png",
+      "capturedAtUtc": "2026-12-30T21:35:49.3994385+00:00",
+      "trigger": "WorkflowStep",
+      "stepName": "Receiving - Enter PO Number",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 3,
+      "fileName": "Print Single Rack Label-003.png",
+      "capturedAtUtc": "2026-12-30T21:35:49.869836+00:00",
+      "trigger": "WorkflowStep",
+      "stepName": "Receiving - Enter PO Number",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 4,
+      "fileName": "Print Single Rack Label-004.png",
+      "capturedAtUtc": "2026-12-30T21:35:49.9916507+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 5,
+      "fileName": "Print Single Rack Label-005.png",
+      "capturedAtUtc": "2026-12-30T21:35:51.4047657+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 6,
+      "fileName": "Print Single Rack Label-006.png",
+      "capturedAtUtc": "2026-12-30T21:35:57.9301053+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 7,
+      "fileName": "Print Single Rack Label-007.png",
+      "capturedAtUtc": "2026-12-30T21:36:01.5700658+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "Print preview"
+    },
+    {
+      "stepNumber": 8,
+      "fileName": "Print Single Rack Label-008.png",
+      "capturedAtUtc": "2026-12-30T21:36:01.6705074+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 9,
+      "fileName": "Print Single Rack Label-009.png",
+      "capturedAtUtc": "2026-12-30T21:36:04.3403181+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "Print preview"
+    },
+    {
+      "stepNumber": 10,
+      "fileName": "Print Single Rack Label-010.png",
+      "capturedAtUtc": "2026-12-30T21:36:07.0553363+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "Print preview"
+    },
+    {
+      "stepNumber": 11,
+      "fileName": "Print Single Rack Label-011.png",
+      "capturedAtUtc": "2026-12-30T21:36:16.7880973+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    }
+  ]
+}

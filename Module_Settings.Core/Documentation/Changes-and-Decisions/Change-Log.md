@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-23
+- Last Updated: 2026-12-28
 - Quick TOC:
   - Line 20-36: ## 2026-12-10 - A sensitive setting stops nagging, and a read stops re-keying
   - Line 38-59: ## 2026-12-09 - The hub fits four across, and each print type can name its tray
@@ -19,6 +19,15 @@
 -->
 
 # Change Log
+
+## 2026-12-28 - Printing settings choose a printer and its Favorite Setting
+
+- **Each print type row now offers only a printer and that printer's Favorite Setting.** Choosing a
+  printer reloads its driver's favorite list; a saved favorite the printer no longer offers falls back
+  to `Default Setting`, and a row with no printer keeps the favorite box disabled.
+- **Removed the tray, paper-type and orientation controls** and their row hints. The favorite's own
+  description is shown under the print type name so the operator can tell configurations apart.
+- Tests: `ViewModel_Settings_PrintingTests`, `ViewModel_Settings_PrintingTestPrintTests`.
 
 ## 2026-12-23 - Printing settings offer paper type and keep edits when leaving
 

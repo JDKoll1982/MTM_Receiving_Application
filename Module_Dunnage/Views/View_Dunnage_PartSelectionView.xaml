@@ -228,7 +228,7 @@
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Tapped="OnSelectedPartImageTapped"
-                                shared:TooltipBehavior.FallbackText="Click to view the full image"
+                                shared:TooltipBehavior.FallbackText="Click to view the full image."
                                 Visibility="{x:Bind ViewModel.HasSelectedPartVisual, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                             <Image Source="{x:Bind ViewModel.SelectedPartVisualSource, Mode=OneWay}"
                                    Stretch="UniformToFill"/>
@@ -351,7 +351,7 @@
                     Height="32"
                     Command="{x:Bind ViewModel.EditPartCommand}"
                     CornerRadius="6"
-                    shared:TooltipBehavior.FallbackText="Edit the selected part's specifications and home location"
+                    shared:TooltipBehavior.FallbackText="Edit the selected part's specifications and home location."
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
@@ -368,7 +368,7 @@
                     Command="{x:Bind ViewModel.DeletePartCommand}"
                     CornerRadius="6"
                     Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                    shared:TooltipBehavior.FallbackText="Permanently delete the selected part"
+                    shared:TooltipBehavior.FallbackText="Permanently delete the selected part."
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
@@ -397,7 +397,7 @@
                     Height="32"
                     Command="{x:Bind ViewModel.ChangePartTypeCommand}"
                     CornerRadius="6"
-                    shared:TooltipBehavior.FallbackText="Move the selected part to a different non-inventoried type"
+                    shared:TooltipBehavior.FallbackText="Move the selected part to a different non-inventoried type."
                     Visibility="{x:Bind ViewModel.CanManageDefinitions, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">

@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: Change-Log.md
 - Description: Dated log of changes made in this module.
-- Last Updated: 2026-12-23
+- Last Updated: 2026-12-29
   - Quick TOC:
   - Line 59-64: ## 2026-12-22 - Title-bar version status pill publishes match or mismatch
   - Line 59-62: ## 2026-12-22 - Typed lookup collapses an empty header
@@ -56,6 +56,102 @@
 -->
 
 # Change Log
+
+## 2026-12-29 - The multi-line master label passes the pre-print rule
+
+- **Master labels are no longer refused as blank.** The Normal Labels rule looked for a text element named `Part ID`, which the rebuilt multi-line master layout no longer has — it prints one `Row{n}PartId` element per table row — so every master label was refused with "Tag 1 has no value for 'Part ID'". The rule now also accepts the master label's table-row part ids, so a populated master label prints and a master label with no part number in any row is still refused.
+- Files: `Settings/PrintValidationRules.cs`.
+- Tests: `Service_SharedPrintJobValidatorTests` covers a populated master label passing and a master label without a part number still being refused.
+
+## 2026-12-29 - Master label accepts mixed POs and part numbers
+
+- **One master label may cover several PO numbers and part numbers.** `Add Master Label` no longer rejects a selection whose rows differ in PO number, part number, location, work date or operator; the pending card shows the distinct parts and PO numbers, `WorkDate` is today, and `Helper_MasterLabelLines.Group` turns the rows into one printed line per distinct part and PO pair.
+- Files: `ViewModels/ViewModel_Shared_MasterLabelDialog.cs`, `Models/Master/Model_MasterLabelPendingViewModel.cs`, `Views/View_Shared_MasterLabelDialog.xaml`, `Settings/LabelCatalog.cs`.
+- Tests: `ViewModel_Shared_MasterLabelDialogTests`, `ViewModel_Shared_MasterLabelDialogMultiLabelTests`.
+
+## 2026-12-29 - Print Saved Labels group panels use one smart selection button
+
+- **Each group panel now offers a single button that names its next action.** It reads `Select all` while any row in the panel is unticked, including when none are, and `Select none` once every row is ticked; clicking it performs that action. Partial panels are completed in one click.
+- Files: `Module_Shared/Models/Printing/Model_PrintSavedLabelGroupViewModel.cs`, `Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml`.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests` pins the text for none, some and all selected and the toggle through both states.
+
+## 2026-12-29 - Print Saved Labels group headers read as table columns on a 12-hour clock
+
+- **Each collapsed group header splits its heading into fixed-width columns.** The part number, label count, saved date and saved time now sit in their own 160, 96, 56 and 80 pixel columns, so rows line up from panel to panel instead of shifting with the text length.
+- **The saved time uses a 12-hour clock.** `Model_PrintSavedLabelGroupViewModel` formats the time as `h:mm tt` (`1:17 PM`) and keeps the one-sentence `Title` for accessibility and tests.
+- Files: `Module_Shared/Models/Printing/Model_PrintSavedLabelGroupViewModel.cs`, `Module_Shared/ViewModels/ViewModel_Shared_PrintSavedLabels.cs`, `Module_Shared/Views/View_Shared_PrintSavedLabelsPage.xaml`.
+- Tests: `ViewModel_Shared_PrintSavedLabelsTests.InitializeAsync_ShouldSplitTheGroupHeadingIntoTableColumns_WhenRowsShareASaveTime` pins the four column values and the 12-hour time.
+
+## 2026-12-28 - Favorite Setting orientation follows the driver's visible comment
+
+- **Tray1 Plain no longer previews as landscape when the favorite is Portrait.** KONICA MINOLTA's `Tray1 Plain` EasySet record stores `nOrientation=2` even though the driver UI and the favorite's comment both report `Portrait`. `Helper_PrinterFavoriteSettings` now reads an explicit `Portrait` or `Landscape` line from the favorite comment before falling back to `nOrientation`, so the job `DEVMODE` and preview use the orientation the driver shows.
+- Files: `Module_Shared/Helpers/Helper_PrinterFavoriteSettings.cs`.
+- Tests: `Helper_PrinterFavoriteSettingsTests` covers a portrait comment with a conflicting `nOrientation=2` record and a landscape comment with `nOrientation` omitted.
+
+## 2026-12-28 - Reference-book cards fit three per page and preview page changes serialize
+
+- **Reference-book cards fit up to three per page and fill full pages with three.** For a type with three or more cards, the planner measures a three-up layout first and, when standard cards do not fit, falls back through compact photo/caption and two- or three-column field-grid profiles. This handles fallback-photo captions and dense custom-field lists that previously left pages with only two cards. No section page holds more than three cards, and the section badge centers its number vertically.
+- **Changing the Favorite Setting no longer collides with the preview encoder.** `ReplacePages` raises `CurrentPageImage` once when the page count shrinks, and the preview window serializes GDI+ page rasterization behind a gate so the same metafile image is never drawn concurrently.
+- **Reference-book photos honor EXIF orientation and centered text centers by glyph.** `Helper_ReferenceBookPageRenderer` reads the EXIF orientation tag (`0x0112`) and rotates or flips photos before scaling them into the frame. Centered single-line text, including section number badges, aligns the measured glyph bounds with the frame center.
+- Files: `Module_Shared/Helpers/Helper_ReferenceBookPagePlanner.cs`, `Helper_ReferenceBookStyle.cs`, `Helper_ReferenceBookPageRenderer.cs`, `Module_Shared/ViewModels/ViewModel_Shared_PrintPreview.cs`, and `Module_Shared/Views/View_Shared_PrintPreviewWindow.xaml.cs`.
+- Tests: `Helper_ReferenceBookPagePlannerTests` pins three cards on a landscape page, the three-card page cap, and badge centering; `Helper_ReferenceBookPageRendererTests` pins all eight EXIF orientations and the rendered badge glyph center; `ViewModel_Shared_PrintPreviewTests` pins the single page-image notification.
+
+## 2026-12-28 - Printing setup is the printer and its Favorite Setting
+
+- **The operator now chooses only the printer and one of that printer's Favorite Settings.** The
+  Printing settings page and the print preview load the selected printer's own favorites dynamically
+  from the driver store, so favorite names are never hardcoded and printers without favorites offer
+  only `Default Setting`.
+- **Each job applies the chosen favorite to its own `DEVMODE` copy.** `Helper_PrinterDevMode` patches
+  orientation, tray, media type and duplex into KONICA MINOLTA Universal PS's private block, keeps
+  the driver's additive checksum in step, and calls `PrinterSettings.SetHdevmode`; the printer's
+  stored defaults are never changed.
+- **Removed the old tray, paper-type, colour, orientation and saved-driver-block machinery.**
+  Deleted `Helper_PrintDialog`, `Helper_PrinterMediaMatch`, `Helper_PrinterPaperTypes`,
+  `Model_PrinterPaperType`, `Model_PrintDialogChoice`, `Model_PrintPreviewOutcome` and the unused
+  fields on `Model_PrintSetup`, `Model_PrinterCapabilities`, `Model_PrintOptions`,
+  `Model_PrintTypeDefinition` and `Model_PrintDocument`. `IService_SharedPrintSettings.GetForJobAsync`
+  is gone because `GetAsync` now serves jobs directly.
+- Files: `Helpers/Helper_PrinterFavoriteSettings.cs`,
+  `Models/Printing/Model_PrinterFavoriteSetting.cs`, `Helpers/Helper_PrinterDevMode.cs`,
+  `Services/Service_SharedPrinterCapabilities.cs`, `Services/Service_SharedPrintSettings.cs`,
+  `Services/Service_SharedPrintPreviewLauncher.cs`, `ViewModels/ViewModel_Shared_PrintPreview.cs`,
+  `Views/View_Shared_PrintPreviewWindow.xaml`, `Module_Settings.Core` printing row/page.
+- Tests: `Helper_PrinterFavoriteSettingsTests`, `Helper_PrinterDevModeTests`,
+  `Service_SharedPrinterCapabilitiesTests`, `Service_SharedPrintSettingsTests`,
+  `ViewModel_Shared_PrintPreviewTests`, `ViewModel_Settings_PrintingTests`.
+
+## 2026-12-28 - A job is built from the printer's live defaults, not a saved driver block
+
+- **`Service_SharedPrinterCapabilities.ApplyToJob` no longer applies the saved `DEVMODE` block.** The
+  block is a snapshot of the driver's private data (paper type, device options, trays) from the last
+  dialog acceptance; after the Receiving Printer Expo was replaced with a bizhub 361i the stored block
+  kept asking the device for an old paper type, which the copier answered by demanding paper in the
+  bypass tray while the app was set to Tray 2. Every job is now built from the printer's current
+  defaults plus the setup's own resolved paper, tray, orientation, colour, paper type and copies.
+- **`Resolve` no longer validates the saved driver block** for the same reason — the block is not
+  applied, so it cannot refuse a job. `ApplyToJob` still writes the resolved page settings back
+  through the driver (`TryWritePageSettings`) so the tray reaches the driver's private part.
+- **`Helper_PrintDialog.Show` seeds the dialog from the setup fields** (paper, tray, orientation,
+  colour, copies, paper type) instead of replaying the stored block, and
+  `Service_SharedPrintPreviewLauncher.ShowSetupDialogAsync` drops the block from the saved setup
+  rather than storing the dialog's snapshot.
+- Files: `Services/Service_SharedPrinterCapabilities.cs`, `Helpers/Helper_PrintDialog.cs`,
+  `Services/Service_SharedPrintPreviewLauncher.cs`.
+- Tests: `Service_SharedPrinterCapabilitiesTests`.
+
+## 2026-12-28 - The Printing page's paper type box fills from the driver
+
+- **`Helper_PrinterPaperTypes.Read` no longer requires the driver to answer `DC_MEDIATYPES`.** The
+  KONICA MINOLTA Universal PS driver answers only `DC_MEDIATYPENAMES`, so the old "both queries must
+  succeed" check discarded every paper type and left the box disabled. Names are now read on their own
+  and paired with the driver values when the driver supplies them; otherwise the value is
+  `DMMEDIA_USER` (256) plus the name's index, which is the value a dialog-chosen Thick 3 carries
+  (index 14, value 270).
+- **Konica Universal PS models that enumerate no names at all get the driver's shared media type
+  table**, so the box still offers the printer's paper types instead of nothing.
+- Files: `Helpers/Helper_PrinterPaperTypes.cs`.
+- Tests: `Service_SharedPrinterCapabilitiesTests`.
 
 ## 2026-12-23 - Every tooltip uses the shared tooltip behavior
 

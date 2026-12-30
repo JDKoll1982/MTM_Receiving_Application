@@ -24,22 +24,10 @@ public sealed partial class Dialog_LabelPrinting_HeatLotReport : ContentDialog
         Helper_UI_ContentDialogTheme.ApplyTheme(this);
     }
 
-    private void FromDatePicker_DateChanged(object sender, DatePickerValueChangedEventArgs e)
+    private void DateRange_Applied(object? sender, EventArgs e)
     {
         _ = sender;
-        if (e.NewDate != default)
-        {
-            ViewModel.SetFromDate(e.NewDate);
-        }
-    }
-
-    private void ToDatePicker_DateChanged(object sender, DatePickerValueChangedEventArgs e)
-    {
-        _ = sender;
-        if (e.NewDate != default)
-        {
-            ViewModel.SetToDate(e.NewDate);
-        }
+        DateRangeFlyout?.Hide();
     }
 
     private void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)

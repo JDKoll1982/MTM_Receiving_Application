@@ -32,7 +32,7 @@
                 BorderThickness="1"
                 CornerRadius="8"
                 Tapped="OnImageTapped"
-                shared:TooltipBehavior.FallbackText="Click to view the full image">
+                shared:TooltipBehavior.FallbackText="Click to view the full image.">
                 <Grid>
                     <Image
                         HorizontalAlignment="Stretch"

@@ -7,13 +7,14 @@ CREATE PROCEDURE `sp_MasterLabelData_Insert`(
     IN p_operator_employee_number INT,
     IN p_operator_name VARCHAR(100),
     IN p_work_date DATE,
-    IN p_po_number VARCHAR(50),
-    IN p_part_id VARCHAR(50),
-    IN p_location VARCHAR(100),
+    IN p_po_number VARCHAR(1000),
+    IN p_part_id VARCHAR(1000),
+    IN p_location VARCHAR(1000),
     IN p_piece_quantity DECIMAL(18,2),
     IN p_source_row_count INT,
     IN p_lot_numbers TEXT,
     IN p_row_data TEXT,
+    IN p_line_data TEXT,
     IN p_label_index INT,
     IN p_created_by VARCHAR(100),
     OUT p_new_id INT,
@@ -70,6 +71,7 @@ BEGIN
             source_row_count,
             lot_numbers,
             row_data,
+            line_data,
             label_index,
             created_by
         ) VALUES (
@@ -84,6 +86,7 @@ BEGIN
             p_source_row_count,
             COALESCE(p_lot_numbers, ''),
             COALESCE(p_row_data, ''),
+            COALESCE(p_line_data, ''),
             p_label_index,
             p_created_by
         );
@@ -120,6 +123,7 @@ DELIMITER ;
 -- TEST-LOAD-2|48|TEST-LOT-2|TEST-LOC-01
 -- TEST-LOAD-3|48|TEST-LOT-3|TEST-LOC-01
 -- TEST-LOAD-4|48|TEST-LOT-4|TEST-LOC-01',
+--     'TEST-PART-01|192|TEST-PO-0001',
 --     1,
 --     'DOMAIN\testuser01',
 --     @new_id,
@@ -154,6 +158,7 @@ DELIMITER ;
 --     1,
 --     'TEST-LOT-1',
 --     'TEST-LOAD-1|48|TEST-LOT-1|TEST-LOC-01',
+--     'TEST-PART-01|48|TEST-PO-0002',
 --     1,
 --     'DOMAIN\testuser01',
 --     @new_id,

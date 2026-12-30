@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Scanner — MTM Receiving Help</title>
+    <title>Transaction Assistant — MTM Receiving Help</title>
     <link rel="stylesheet" href="../../features/shared/styles.css" />
     <link rel="stylesheet" href="../tutorial.css" />
 </head>
@@ -24,7 +24,7 @@
             <li><a href="../../features/reporting/index.html"><span class="nav-icon" aria-hidden="true">📊</span> Reporting</a></li>
             <li><a href="../../features/volvo/index.html"><span class="nav-icon" aria-hidden="true">🚚</span> Volvo</a></li>
             <li><a href="../../features/shiprec-tools/index.html"><span class="nav-icon" aria-hidden="true">🛠️</span> ShipRec Tools</a></li>
-            <li><a href="../../features/scanner/index.html"><span class="nav-icon" aria-hidden="true">🖥️</span> Scanner</a></li>
+            <li><a href="../../features/scanner/index.html"><span class="nav-icon" aria-hidden="true">🖥️</span> Transaction Assistant</a></li>
             <li><a href="../../database/index.html"><span class="nav-icon" aria-hidden="true">🗄️</span> Database</a></li>
             <li><a href="../index.html" class="is-current"><span class="nav-icon" aria-hidden="true">🎓</span> Help</a></li>
         </ul>
@@ -41,7 +41,7 @@
         <p class="sidebar-label">On this page</p>
         <ul class="sidebar-nav">
             <li><a href="#overview">Overview</a></li>
-            <li><a href="#access">Who Can Use Scanner</a></li>
+            <li><a href="#access">Who Can Use Transaction Assistant</a></li>
             <li><a href="#tabs">The Three Pages</a></li>
             <li><a href="#workflow">The Transfer Workflow</a></li>
             <li><a href="#locations">About Locations</a></li>
@@ -49,7 +49,7 @@
             <li><a href="#faq">Common Questions</a></li>
         </ul>
 
-        <p class="sidebar-section-label">Scanner Guides</p>
+        <p class="sidebar-section-label">Transaction Assistant Guides</p>
         <ul class="sidebar-nav">
             <li><a href="index.html" class="is-active">Overview</a></li>
             <li><a href="workbench.html">The Workbench</a></li>
@@ -73,7 +73,7 @@
             <span class="breadcrumb-sep" aria-hidden="true">›</span>
             <a href="../index.html">Help Center</a>
             <span class="breadcrumb-sep" aria-hidden="true">›</span>
-            <span class="breadcrumb-current">Scanner</span>
+            <span class="breadcrumb-current">Transaction Assistant</span>
         </nav>
 
         <!-- Hero -->
@@ -87,9 +87,9 @@
 
         <div class="tut-hero">
             <div class="module-badge">🎓 End-User Help</div>
-            <h1>Scanner Workbench</h1>
+            <h1>Transaction Assistant Workbench</h1>
             <p class="lead">
-                The Scanner module moves material between locations in Infor Visual. You build a
+                The Transaction Assistant module moves material between locations in Infor Visual. You build a
                 short list of lines — each line says <em>which part</em>, <em>from where</em>,
                 <em>to where</em>, and <em>how many</em> — and then send the lines one at a time
                 while Infor Visual is open.
@@ -100,19 +100,19 @@
         <section id="overview" class="content-section">
             <h2>Overview</h2>
             <p>
-                Scanner is a <strong>transfer</strong> tool. It does not receive material and it
+                Transaction Assistant is a <strong>transfer</strong> tool. It does not receive material and it
                 does not change quantities on a Purchase Order. It records that a quantity of a
                 part moved from one warehouse location to another.
             </p>
 
             <a href="../../Tutorial_Images/Module_Scanner/View_Scanner_Workbench/View_Scanner_Workbench-Part.png"
                class="screenshot-wrap"
-               data-caption="Scanner Workbench with a current list ready to send"
-               aria-label="Click to enlarge: Scanner Workbench with rows">
+               data-caption="Transaction Assistant Workbench with a current list ready to send"
+               aria-label="Click to enlarge: Transaction Assistant Workbench with rows">
                 <img src="../../Tutorial_Images/Module_Scanner/View_Scanner_Workbench/View_Scanner_Workbench-Part.png"
-                     alt="Scanner Workbench showing three tabs, the location range inputs, and a table of six transfer lines" />
+                     alt="Transaction Assistant Workbench showing three tabs, the location range inputs, and a table of six transfer lines" />
             </a>
-            <span class="screenshot-caption">The Scanner Workbench — entry bar at the top, the current list in the middle, actions at the bottom</span>
+            <span class="screenshot-caption">The Transaction Assistant Workbench — entry bar at the top, the current list in the middle, actions at the bottom</span>
 
             <div class="callout callout-info">
                 <span class="callout-icon" aria-hidden="true">ℹ️</span>
@@ -126,25 +126,25 @@
 
         <!-- -------- Access -------- -->
         <section id="access" class="content-section">
-            <h2>Who Can Use Scanner</h2>
+            <h2>Who Can Use Transaction Assistant</h2>
             <p>
-                Scanner is restricted. If your employee number is not on the approved list,
-                the <strong>Scanner</strong> button does not appear in the left-hand navigation
+                Transaction Assistant is restricted. If your employee number is not on the approved list,
+                the <strong>Transaction Assistant</strong> button does not appear in the left-hand navigation
                 bar and the keyboard shortcut does nothing.
             </p>
             <ul>
                 <li>The approved list is maintained plant-wide by an administrator.</li>
-                <li>It is managed from <strong>Core Settings ▸ Scanner Access</strong>.</li>
+                <li>It is managed from <strong>Core Settings ▸ Transaction Assistant Access</strong>.</li>
                 <li>Changes apply to every workstation — there is nothing to install.</li>
-                <li>Access is re-checked each time you open Scanner, so a change takes effect immediately.</li>
+                <li>Access is re-checked each time you open Transaction Assistant, so a change takes effect immediately.</li>
             </ul>
 
             <div class="callout callout-warning">
                 <span class="callout-icon" aria-hidden="true">⚠️</span>
                 <div class="callout-body">
-                    <strong>Scanner is missing from your navigation?</strong>
+                    <strong>Transaction Assistant is missing from your navigation?</strong>
                     Your employee number is not on the allow-list. Ask a supervisor or an
-                    administrator to add you in <strong>Core Settings ▸ Scanner Access</strong>.
+                    administrator to add you in <strong>Core Settings ▸ Transaction Assistant Access</strong>.
                 </div>
             </div>
         </section>
@@ -153,7 +153,7 @@
         <section id="tabs" class="content-section">
             <h2>The Three Pages</h2>
             <p>
-                Scanner has three pages, chosen with the buttons across the top of the page —
+                Transaction Assistant has three pages, chosen with the buttons across the top of the page —
                 <strong>Workbench</strong>, <strong>History</strong>, and <strong>Settings</strong>.
                 The page you are on is the button filled in blue. You can switch at any time without
                 losing the list you are working on.
@@ -172,14 +172,14 @@
                     <div class="mode-card-icon">🕘</div>
                     <div class="mode-card-name">History</div>
                     <div class="mode-card-desc">
-                        Past scanner lists and the lines they contained. Read-only reference.
+                        Past Transaction Assistant lists and the lines they contained. Read-only reference.
                     </div>
                 </div>
                 <div class="mode-card">
                     <div class="mode-card-icon">⚙️</div>
                     <div class="mode-card-name">Settings</div>
                     <div class="mode-card-desc">
-                        The Infor Visual profiles Scanner uses — window titles, defaults, and the
+                        The Infor Visual profiles Transaction Assistant uses — window titles, defaults, and the
                         send shortcut.
                     </div>
                 </div>
@@ -211,7 +211,7 @@
                     <span class="related-link-icon" aria-hidden="true">⚙️</span>
                     <span class="related-link-text">
                         <strong>Profiles &amp; Settings</strong>
-                        <span>Configure how Scanner talks to Infor Visual.</span>
+                        <span>Configure how Transaction Assistant talks to Infor Visual.</span>
                     </span>
                 </a>
             </div>
@@ -262,7 +262,7 @@
                 <div class="tut-step-body">
                     <h4>Fill in the destination</h4>
                     <p>
-                        Type the <strong>To</strong> location for each line. Scanner tidies up the
+                        Type the <strong>To</strong> location for each line. Transaction Assistant tidies up the
                         location text for you and tells you straight away whether the line is
                         ready. When every line is green, the list is ready.
                     </p>
@@ -278,7 +278,7 @@
                     <h4>Send the line</h4>
                     <p>
                         Select a green line and press the blue <strong>Send</strong> button.
-                        Scanner switches to Infor Visual and fills in the transfer for you.
+                        Transaction Assistant switches to Infor Visual and fills in the transfer for you.
                     </p>
                 </div>
             </div>
@@ -291,7 +291,7 @@
                 <div class="tut-step-body">
                     <h4>Confirm it saved</h4>
                     <p>
-                        Scanner asks
+                        Transaction Assistant asks
                         <strong>“Was the transaction saved in Infor Visual?”</strong>
                         Answer <strong>Yes</strong> to clear the line from your list, or
                         <strong>No</strong> to keep it and try again.
@@ -303,7 +303,7 @@
                 <span class="callout-icon" aria-hidden="true">✅</span>
                 <div class="callout-body">
                     <strong>One line at a time.</strong>
-                    Scanner sends the line you selected, not the whole list. This keeps the
+                    Transaction Assistant sends the line you selected, not the whole list. This keeps the
                     Infor Visual entries reliable and lets you confirm each save.
                 </div>
             </div>
@@ -313,7 +313,7 @@
         <section id="locations" class="content-section">
             <h2>About Locations</h2>
             <p>
-                Location names in Infor Visual come in a few shapes. Scanner recognises all of
+                Location names in Infor Visual come in a few shapes. Transaction Assistant recognises all of
                 them and rewrites what you type into one standard form, so you do not have to
                 remember the exact spelling.
             </p>
@@ -323,7 +323,7 @@
                     <thead>
                         <tr>
                             <th>You type</th>
-                            <th>Scanner uses</th>
+                            <th>Transaction Assistant uses</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -341,7 +341,7 @@
             <div class="callout callout-info">
                 <span class="callout-icon" aria-hidden="true">ℹ️</span>
                 <div class="callout-body">
-                    If what you typed does not match any known pattern, Scanner leaves it exactly
+                    If what you typed does not match any known pattern, Transaction Assistant leaves it exactly
                     as you typed it. Transfers always move material within the same warehouse
                     (<code>002</code>); there is nothing to choose.
                 </div>
@@ -391,12 +391,12 @@
                             <td><a href="history.html">History</a></td>
                         </tr>
                         <tr>
-                            <td>Change which Infor Visual window Scanner targets</td>
+                            <td>Change which Infor Visual window Transaction Assistant targets</td>
                             <td><a href="settings.html#profiles">Profiles &amp; Settings</a></td>
                         </tr>
                         <tr>
-                            <td>Give another employee access to Scanner</td>
-                            <td><a href="settings.html#access">Profiles &amp; Settings → Scanner Access</a></td>
+                            <td>Give another employee access to Transaction Assistant</td>
+                            <td><a href="settings.html#access">Profiles &amp; Settings → Transaction Assistant Access</a></td>
                         </tr>
                     </tbody>
                 </table>
@@ -409,7 +409,7 @@
 
             <div class="faq-list">
                 <details class="faq-item">
-                    <summary>Does Scanner change the quantity on hand?</summary>
+                    <summary>Does Transaction Assistant change the quantity on hand?</summary>
                     <div class="faq-body">
                         It moves quantity from one location to another. The total quantity for the
                         part does not change — only <em>where</em> the material is recorded as
@@ -420,7 +420,7 @@
                 <details class="faq-item">
                     <summary>I closed the app. Did I lose my list?</summary>
                     <div class="faq-body">
-                        No. The current list is saved as you work. Reopen Scanner and the lines you
+                        No. The current list is saved as you work. Reopen Transaction Assistant and the lines you
                         had not sent are still there.
                     </div>
                 </details>
@@ -428,24 +428,24 @@
                 <details class="faq-item">
                     <summary>Can I work on more than one list at a time?</summary>
                     <div class="faq-body">
-                        No. Scanner keeps one current list. If you want to start over, use
+                        No. Transaction Assistant keeps one current list. If you want to start over, use
                         <strong>Clear list</strong> and then add new lines.
                     </div>
                 </details>
 
                 <details class="faq-item">
-                    <summary>Why is the Scanner button missing from my navigation?</summary>
+                    <summary>Why is the Transaction Assistant button missing from my navigation?</summary>
                     <div class="faq-body">
-                        Scanner access is limited to an approved list of employee numbers. Ask an
+                        Transaction Assistant access is limited to an approved list of employee numbers. Ask an
                         administrator to add you in
-                        <strong>Core Settings ▸ Scanner Access</strong>.
+                        <strong>Core Settings ▸ Transaction Assistant Access</strong>.
                     </div>
                 </details>
 
                 <details class="faq-item">
                     <summary>Infor Visual opened but nothing was filled in.</summary>
                     <div class="faq-body">
-                        Scanner needs Infor Visual to be at the window named in its profile. Check
+                        Transaction Assistant needs Infor Visual to be at the window named in its profile. Check
                         <a href="settings.html#profiles">Profiles &amp; Settings</a>, or ask a
                         developer if the Infor Visual window title has changed.
                     </div>
@@ -464,7 +464,7 @@
     <span aria-hidden="true">·</span>
     <a href="../index.html">Help Center</a>
     <span aria-hidden="true">·</span>
-    <span>Scanner Overview</span>
+    <span>Transaction Assistant Overview</span>
 </footer>
 
 <button id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>

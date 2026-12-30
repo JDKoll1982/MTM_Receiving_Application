@@ -1,6 +1,6 @@
 # Refactor Plan
 
-Last Updated: 2026-11-12
+Last Updated: 2026-12-30
 
 ## Goal
 
@@ -23,7 +23,6 @@ The removal deliberately comes last: nothing is taken out until its replacement 
 | A line being written without proof | The quantity proof is the only place a line becomes writable, and it is re-run at accept time rather than trusted from the preview. |
 | A historical day failing every residual check | The balance is reconstructed as of the receipt day instead of using today's live figure. |
 | A wrong direction on a transfer pair | Direction comes from the transaction type, not from transaction id ordering. |
-| A sweep widening the evidence windows | Both windows are read once and never written by the sweep. |
 | Removing the old surface breaking the build | The new surface lands first, and the solution builds between each removal wave. |
 
 ## Rollback

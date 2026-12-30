@@ -6,6 +6,7 @@ using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
 using FluentAssertions;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
@@ -162,11 +163,17 @@ public sealed class LabelContactSheetTests
     private static Model_MasterLabelContent MasterTag() =>
         new()
         {
-            PartId = "TEST-961614",
-            PieceQuantity = 1249.2m,
+            Lines =
+            (Model_MasterLabelLine[])[
+                new()
+                {
+                    PartId = "TEST-961614",
+                    PoNumber = "TEST-066868",
+                    PieceQuantity = 1249.2m,
+                },
+            ],
             WorkDate = new DateOnly(2026, 12, 8),
             OperatorEmployeeNumber = 6229,
-            PoNumber = "TEST-066868",
             VendorName = "TEST-Facil North America Inc",
         };
 

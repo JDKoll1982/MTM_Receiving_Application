@@ -174,8 +174,11 @@
                                     PointerPressed="OnGroupHeaderContentPointerPressed">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="96" />
+                                        <ColumnDefinition Width="56" />
+                                        <ColumnDefinition Width="80" />
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <!--  Two-state group checkbox: checked when every row in the panel is ticked,
@@ -193,18 +196,31 @@
                                         Grid.Column="1"
                                         VerticalAlignment="Center"
                                         Style="{StaticResource BodyTextBlockStyle}"
-                                        Text="{x:Bind Title}"
+                                        Text="{x:Bind PartNumberText}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="{x:Bind LabelCountText}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Grid.Column="3"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="{x:Bind SavedDateText}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Grid.Column="4"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource BodyTextBlockStyle}"
+                                        Text="{x:Bind SavedTimeText}"
                                         TextTrimming="CharacterEllipsis" />
                                     <Button
-                                        Grid.Column="2"
-                                        AutomationProperties.Name="Select every row in this group"
-                                        Command="{x:Bind SelectAllCommand}"
-                                        Content="Select all" />
-                                    <Button
-                                        Grid.Column="3"
-                                        AutomationProperties.Name="Clear every tick in this group"
-                                        Command="{x:Bind SelectNoneCommand}"
-                                        Content="Select none" />
+                                        Grid.Column="6"
+                                        AutomationProperties.Name="{x:Bind SelectionToggleText, Mode=OneWay}"
+                                        Command="{x:Bind ToggleSelectionCommand}"
+                                        Content="{x:Bind SelectionToggleText, Mode=OneWay}" />
                                 </Grid>
                             </Expander.Header>
                             <Grid RowSpacing="{StaticResource SpacingHairline}">

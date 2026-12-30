@@ -83,7 +83,6 @@ public sealed class ReceivingHistoryEditSaveTests : StoredProcedureIntegrationTe
         );
 
         var storedRow = await ReadHistoryReadRowAsync(connectionString, historyId);
-        Convert.ToDecimal(storedRow["weight_quantity"]).Should().Be(12.75m);
         Convert.ToInt32(storedRow["quantity"]).Should().Be(13);
         Convert.ToDateTime(storedRow["received_date"]).Should().Be(s_receivedDate);
         Convert.ToDateTime(storedRow["transaction_date"]).Should().Be(s_transactionDate);
@@ -92,8 +91,8 @@ public sealed class ReceivingHistoryEditSaveTests : StoredProcedureIntegrationTe
         var load = await ReloadAsync(connectionString, historyId);
         load.WeightQuantity
             .Should()
-            .Be(12.75m, "the read must not substitute the issue quantity for the recorded weight");
-        load.WeightQuantity.Should().NotBe(13m);
+            .Be(13m, "Edit Mode reads the quantity column instead of weight_quantity");
+        load.WeightQuantity.Should().NotBe(12.75m);
         load.ReceivedDate
             .Should()
             .Be(s_receivedDate, "the read must not substitute the creation time for the receipt date");
@@ -154,12 +153,11 @@ public sealed class ReceivingHistoryEditSaveTests : StoredProcedureIntegrationTe
 
         var reloaded = await ReloadAsync(connectionString, historyId);
         reloaded.InitialLocation.Should().Be("V-NEW-02");
-        reloaded.WeightQuantity.Should().Be(12.75m);
+        reloaded.WeightQuantity.Should().Be(13m);
         reloaded.ReceivedDate.Should().Be(s_receivedDate);
         reloaded.PartType.Should().Be("Sheet");
 
         var storedRow = await ReadHistoryReadRowAsync(connectionString, historyId);
-        Convert.ToDecimal(storedRow["weight_quantity"]).Should().Be(12.75m);
         Convert.ToInt32(storedRow["quantity"]).Should().Be(13);
         Convert.ToDateTime(storedRow["received_date"]).Should().Be(s_receivedDate);
         Convert.ToDateTime(storedRow["transaction_date"])
@@ -239,6 +237,61 @@ public sealed class ReceivingHistoryEditSaveTests : StoredProcedureIntegrationTe
         (storedRow["part_type"] as string ?? string.Empty)
             .Should()
             .BeEmpty("the saved column must stay empty in storage");
+    }
+
+    [Fact]
+    public async Task ApplyEditBatchAsync_ShouldUpdateTheQuantityColumn_WhenTheHistoryRowQuantityIsEdited()
+    {
+        var connectionString = _connectionString;
+        if (string.IsNullOrWhiteSpace(connectionString) || !IsTestSchema(connectionString))
+        {
+            return;
+        }
+
+        var suffix = CreateUniqueSuffix();
+        var historyId = await SeedHistoryRowAsync(
+            connectionString,
+            $"TEST-{suffix}",
+            weightQuantity: 12.75m,
+            quantity: 13,
+            partType: "Coil",
+            initialLocation: "V-OLD-01",
+            heat: $"TEST-HEAT-{suffix}"
+        );
+
+        var loaded = await ReloadAsync(connectionString, historyId);
+        loaded.WeightQuantity.Should().Be(13m);
+        var snapshot = Model_ReceivingEditSnapshot.Capture(loaded);
+        loaded.WeightQuantity = 21m;
+
+        var pendingEdits = Helper_Receiving_EditDiff.BuildPendingEditSet(
+            (Model_ReceivingLoad[])[loaded],
+            new Dictionary<string, Model_ReceivingEditSnapshot>(StringComparer.Ordinal)
+            {
+                [snapshot.Key] = snapshot,
+            }
+        );
+
+        pendingEdits.HasFailure.Should().BeFalse();
+        pendingEdits
+            .ChangedFieldsByKey[snapshot.Key]
+            .Should()
+            .Equal(nameof(Model_ReceivingLoad.WeightQuantity));
+
+        var dao = new Dao_ReceivingLoad(connectionString);
+        var saveResult = await dao.ApplyEditBatchAsync(
+            Enum_DataSourceType.History,
+            pendingEdits.ChangedRows,
+            pendingEdits.ChangedFieldsByKey,
+            pendingEdits.DeletedRows
+        );
+
+        saveResult.IsSuccess.Should().BeTrue(saveResult.ErrorMessage);
+
+        var reloaded = await ReloadAsync(connectionString, historyId);
+        reloaded.WeightQuantity.Should().Be(21m);
+        var storedRow = await ReadHistoryReadRowAsync(connectionString, historyId);
+        Convert.ToInt32(storedRow["quantity"]).Should().Be(21);
     }
 
     private static bool IsTestSchema(string? connectionString)

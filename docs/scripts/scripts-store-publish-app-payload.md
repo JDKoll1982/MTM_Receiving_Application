@@ -110,6 +110,11 @@ The script exits `0` on success and `2` when it refuses. A refusal names the rea
 | `-Destination` inside this repository | The store is a share, not a build folder |
 | Store already holds this version with a different payload | Two workstations would hold different builds under one number |
 | Store already holds a newer version | Publishing would offer every workstation an older build |
+| Payload contains a dot-prefixed folder | The loader's robocopy engine excludes those folders (`/XD .*`), so staging would omit them and verification would fail |
+| Destination holds files not in this payload | The loader requires the destination to match the manifest exactly, and the script never deletes there |
+
+The publish content excludes hidden dot-prefixed folders under `docs\` so the payload stays compatible
+with the loader's robocopy exclusions.
 
 ## After publishing
 

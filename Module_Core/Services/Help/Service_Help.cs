@@ -336,7 +336,7 @@ public class Service_Help : IService_Help
                     + "• Preview shows the pages before any paper is spent, and printing from there sends the same pages.\n"
                     + "• Where a page offers a single label or a LABELVIEW hand-off, it appears in the same menu and is named after the label.\n"
                     + "• Ctrl+P runs the same print action on the receiving and reprint pages.\n\n"
-                    + "The printer, tray, paper, orientation and copies are set once under Settings, Printing, for each kind of print. A saved setup that no longer applies is refused with the setting named rather than sent to another printer.",
+                    + "The printer and its Favorite Setting are chosen once under Settings, Printing, for each kind of print; the Favorite Setting carries the tray, paper type, orientation and duplex. A saved setup that no longer applies is refused with the setting named rather than sent to another printer.",
                 Category = "Printing",
                 HelpType = Enum_HelpType.Info,
             }
@@ -885,13 +885,13 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Scanner.Main",
-                Title = "Scanner",
+                Title = "Transaction Assistant",
                 Content =
-                    "Scanner workbench, history, and settings.\n\n"
-                    + "• Workbench - run scanner send/sweep operations\n"
+                    "Transaction Assistant workbench, history, and settings.\n\n"
+                    + "• Workbench - run Transaction Assistant send/sweep operations\n"
                     + "• History - review past scan results\n"
-                    + "• Settings - configure scanner behavior\n"
-                    + "• Help Center > Scanner > The Workbench > Watch the Walkthrough plays a 1:35 captioned video of a whole location being moved",
+                    + "• Settings - configure Transaction Assistant behavior\n"
+                    + "• Help Center > Transaction Assistant > The Workbench > Watch the Walkthrough plays a 1:35 captioned video of a whole location being moved",
                 Category = "Scanner",
                 HelpType = Enum_HelpType.Info,
                 Icon = "ScanHelper",
@@ -1348,7 +1348,7 @@ public class Service_Help : IService_Help
                 Key = "Scanner.ManageItems",
                 Title = "Manage Items",
                 Content =
-                    "Rearrange the scanner batch before sending.\n\n"
+                    "Rearrange the Transaction Assistant batch before sending.\n\n"
                     + "• Add or duplicate an item\n"
                     + "• Move items up/down to set the order\n"
                     + "• Apply saves your changes to the batch",
@@ -1577,7 +1577,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.QuickGuidedWizard",
-                Content = "Enter Guided mode directly",
+                Content = "Enter Guided mode directly.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1585,7 +1585,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.QuickManualEntry",
-                Content = "Enter Manual Entry directly",
+                Content = "Enter Manual Entry directly.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1593,7 +1593,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.QuickEditMode",
-                Content = "Enter Edit Mode directly",
+                Content = "Enter Edit Mode directly.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1603,7 +1603,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ShowHelp",
-                Content = "Click for help about current step",
+                Content = "Open help for the current step.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1611,7 +1611,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.Refresh",
-                Content = "Refresh parts list",
+                Content = "Refresh the parts list.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1643,7 +1643,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FillBlanks",
-                Content = "Copy PO, Location, and specs from last row to empty fields",
+                Content = "Copy the PO number, location, and specifications from the previous row into empty fields.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1651,7 +1651,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SortForPrinting",
-                Content = "Sort by Part ID → PO → Type",
+                Content = "Sort by Part ID, then PO, then type.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1661,7 +1661,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LoadSessionMemory",
-                Content = "Load unsaved loads from current session",
+                Content = "Load unsaved loads from the current session.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1693,7 +1693,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.CreateType",
-                Content = "Create a new non-inventoried type",
+                Content = "Create a new non-inventoried type.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1701,7 +1701,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.EditType",
-                Content = "Edit selected type",
+                Content = "Edit the selected non-inventoried type.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1709,7 +1709,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.DeleteType",
-                Content = "Delete selected type with impact analysis",
+                Content = "Delete the selected type after reviewing its impact.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1717,7 +1717,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ReturnToAdmin",
-                Content = "Return to admin main navigation",
+                Content = "Return to the main admin navigation.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1727,7 +1727,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.CreatePart",
-                Content = "Create a new non-inventoried part",
+                Content = "Create a new non-inventoried part.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1735,7 +1735,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.EditPart",
-                Content = "Edit selected part",
+                Content = "Edit the selected part.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1743,7 +1743,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.DeletePart",
-                Content = "Delete selected part",
+                Content = "Delete the selected part.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1753,7 +1753,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.RemoveSelectedRows",
-                Content = "Remove all selected rows",
+                Content = "Remove all selected rows.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1761,7 +1761,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterLastWeek",
-                Content = "Show loads from last 7 days",
+                Content = "Show loads from the last 7 days.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1791,7 +1791,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterThisMonth",
-                Content = "Show loads from this month",
+                Content = "Show loads from this month.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1810,7 +1810,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.FilterShowAll",
-                Content = "Show all loads from last year",
+                Content = "Show all loads from the last year.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1818,7 +1818,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SaveChanges",
-                Content = "Save all changes to database",
+                Content = "Save all changes to the database.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1870,7 +1870,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SaveAndFinish",
-                Content = "Save all changes and finish",
+                Content = "Save all changes and finish.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1893,7 +1893,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.HelpDunnageTypes",
-                Content = "Click for help about non-inventoried types",
+                Content = "Open help about non-inventoried types.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1901,7 +1901,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.TypeName",
-                Content = "Enter a unique descriptive name for this non-inventoried type",
+                Content = "Enter a unique, descriptive name for this non-inventoried type.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1909,7 +1909,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SelectIcon",
-                Content = "Click to browse and select an icon from the icon library",
+                Content = "Browse and select an icon from the icon library.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1917,7 +1917,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.SpecName",
-                Content = "Enter a unique name for this specification field",
+                Content = "Enter a unique name for this specification field.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1925,7 +1925,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.SpecType",
-                Content = "Select the data type for this field",
+                Content = "Select the data type for this field.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1933,7 +1933,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.MinValue",
-                Content = "Minimum allowed value (optional)",
+                Content = "Enter the minimum allowed value (optional).",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1941,7 +1941,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.MaxValue",
-                Content = "Maximum allowed value (optional)",
+                Content = "Enter the maximum allowed value (optional).",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1949,7 +1949,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.Unit",
-                Content = "Unit of measurement to display (optional)",
+                Content = "Enter the unit of measurement (optional).",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1957,7 +1957,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Field.Required",
-                Content = "Check if this field must be filled when creating parts",
+                Content = "Check this box if the field must be filled when creating parts.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1965,7 +1965,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.AddSpec",
-                Content = "Add this specification to the list below",
+                Content = "Add this specification to the list below.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1973,7 +1973,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.List.Specs",
-                Content = "List of specifications defined for this type",
+                Content = "Lists the specifications defined for this type.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1981,7 +1981,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.RemoveSpec",
-                Content = "Remove this specification",
+                Content = "Remove this specification.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1991,7 +1991,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.AddAnother",
-                Content = "Add another load to the current batch",
+                Content = "Add another load to the current batch.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -1999,7 +1999,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SaveAndGenerate",
-                Content = "Save all entries to database and generate labels",
+                Content = "Save all entries to the database and generate labels.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2009,7 +2009,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.StepHelp",
-                Content = "Click for help about the current step",
+                Content = "Open help about the current step.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2017,7 +2017,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.BackStep",
-                Content = "Go back to previous step",
+                Content = "Go back to the previous step.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2025,7 +2025,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.NextStep",
-                Content = "Proceed to next step",
+                Content = "Proceed to the next step.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2033,7 +2033,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.SaveAndReview",
-                Content = "Save entry and proceed to review",
+                Content = "Save the entry and proceed to review.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2041,7 +2041,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.StartNew",
-                Content = "Start a new receiving entry",
+                Content = "Start a new receiving entry.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2049,7 +2049,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ResetCSV",
-                Content = "Clear the CSV data and start over",
+                Content = "Clear the CSV data and start over.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2143,7 +2143,7 @@ public class Service_Help : IService_Help
                 Icon = "CalendarRange",
                 HelpType = Enum_HelpType.Tip,
                 Severity = Enum_HelpSeverity.Info,
-                TooltipFooter = "Quick presets: Today, Yesterday, Week, Quarter and All.",
+                TooltipFooter = "Quick presets: Today, Yesterday, Week, Quarter, and All.",
             }
         );
         AddHelpContent(
@@ -2177,7 +2177,7 @@ public class Service_Help : IService_Help
                 Icon = "TextSearch",
                 HelpType = Enum_HelpType.Tip,
                 Severity = Enum_HelpSeverity.Info,
-                TooltipFooter = "All Fields searches every column read from the database.",
+                TooltipFooter = "The All Fields option searches every column read from the database.",
             }
         );
         AddHelpContent(
@@ -2196,7 +2196,7 @@ public class Service_Help : IService_Help
             {
                 Key = "Tooltip.Button.AddHeatLotPreset",
                 Title = "Add heat/lot preset",
-                Content = "Save the name in the box as a preset everyone uses, so it is in the list next time.",
+                Content = "Save the name in the box as a shared preset so it is available in the list next time.",
                 Icon = "PlusCircleOutline",
                 HelpType = Enum_HelpType.Tip,
                 Severity = Enum_HelpSeverity.Info,
@@ -2217,23 +2217,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ClearDateLimit",
-                Content = "Remove the date limit",
-                HelpType = Enum_HelpType.Tip,
-            }
-        );
-        AddHelpContent(
-            new Model_HelpContent
-            {
-                Key = "Tooltip.Button.OpenPrinterSetup",
-                Content = "Open the printer's own dialog for tray, media and quality",
-                HelpType = Enum_HelpType.Tip,
-            }
-        );
-        AddHelpContent(
-            new Model_HelpContent
-            {
-                Key = "Tooltip.Button.ResetPrintSetup",
-                Content = "Back to Letter, landscape, default margins",
+                Content = "Remove the date limit.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2241,7 +2225,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.AdvancedLabelGeometry",
-                Content = "Where the marking lands on the tag",
+                Content = "Set where the marking lands on the tag.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2249,7 +2233,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.PrintLabels",
-                Content = "Open the print dialog, then send the markings to the printer",
+                Content = "Open the print dialog, then send the markings to the printer.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2257,7 +2241,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.ResetLabelGeometry",
-                Content = "Put the measured position and size back",
+                Content = "Restore the measured position and size.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2267,7 +2251,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.Search",
-                Content = "Search the listed lots by heat / lot number or by part number",
+                Content = "Search the listed lots by heat/lot number or by part number.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2275,7 +2259,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.Print",
-                Content = "Print the lots listed on screen, with their shapes, colors and skids",
+                Content = "Print the lots listed on screen, with their shapes, colors, and skids.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2283,7 +2267,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.Filters",
-                Content = "Choose the dates, the sort order and the columns the lot list shows; the printed sheet follows the same choices",
+                Content = "Choose the dates, sort order, and columns shown in the lot list. The printed sheet follows the same choices.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2291,7 +2275,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.ChangeMarking",
-                Content = "Change the shape and color of the selected lot (select a lot first)",
+                Content = "Change the shape and color of the selected lot. Select a lot first.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2299,7 +2283,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.ManageParts",
-                Content = "Choose which part numbers receive markings",
+                Content = "Choose which part numbers receive markings.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2307,7 +2291,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.UpdateAllLots",
-                Content = "Puts markings right after a lot number was corrected, and clears out lots that no longer exist",
+                Content = "Update markings after a lot number is corrected and clear lots that no longer exist.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2315,7 +2299,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.Palette",
-                Content = "Show every shape and color a marking can use",
+                Content = "Show every shape and color a marking can use.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2323,7 +2307,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.Help",
-                Content = "Help for heat / lot management",
+                Content = "Open help for heat/lot management.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2331,7 +2315,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.SaveChange",
-                Content = "Save the new shape and color, with the reason it changed",
+                Content = "Save the new shape and color with the reason it changed.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2339,7 +2323,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.ToggleLock",
-                Content = "Lock the lot so its marking is never recomputed, or unlock it",
+                Content = "Lock the lot so its marking is never recomputed, or unlock it.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2347,7 +2331,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.FilterParts",
-                Content = "Filter the list of parts that receive markings",
+                Content = "Filter the list of parts that receive markings.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2355,7 +2339,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.AddPart",
-                Content = "Add the typed part number so its lots receive markings",
+                Content = "Add the entered part number so its lots receive markings.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2363,7 +2347,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.RemovePart",
-                Content = "Remove the selected part from the list; markings already recorded are unchanged",
+                Content = "Remove the selected part from the list. Markings already recorded are unchanged.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2371,7 +2355,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.ReEnablePart",
-                Content = "Put the selected part back on the list so its lots receive markings again",
+                Content = "Put the selected part back on the list so its lots receive markings again.",
                 HelpType = Enum_HelpType.Tip,
             }
         );
@@ -2379,7 +2363,7 @@ public class Service_Help : IService_Help
             new Model_HelpContent
             {
                 Key = "Tooltip.Button.LotMarking.FillUnmarkedLots",
-                Content = "Give a marking to the selected part's lots that were saved before the part was added",
+                Content = "Add a marking to the selected part's lots that were saved before the part was added.",
                 HelpType = Enum_HelpType.Tip,
             }
         );

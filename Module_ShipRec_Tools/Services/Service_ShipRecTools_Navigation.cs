@@ -16,6 +16,8 @@ namespace MTM_Receiving_Application.Module_ShipRec_Tools.Services;
 public class Service_ShipRecTools_Navigation : IService_ShipRecTools_Navigation
 {
     private readonly IService_LoggingUtility _logger;
+    private readonly object _requestedToolLock = new();
+    private string? _requestedToolKey;
     private readonly Dictionary<string, Model_ToolDefinition> _toolRegistry = new(
         StringComparer.OrdinalIgnoreCase
     );
@@ -64,6 +66,26 @@ public class Service_ShipRecTools_Navigation : IService_ShipRecTools_Navigation
 
         _toolRegistry[tool.ToolKey] = tool;
         _logger.LogInfo($"Registered ShipRec tool: {tool.ToolKey} ({tool.Title})");
+    }
+
+    /// <inheritdoc />
+    public void RequestTool(string toolKey)
+    {
+        lock (_requestedToolLock)
+        {
+            _requestedToolKey = string.IsNullOrWhiteSpace(toolKey) ? null : toolKey.Trim();
+        }
+    }
+
+    /// <inheritdoc />
+    public string? ConsumeRequestedTool()
+    {
+        lock (_requestedToolLock)
+        {
+            var toolKey = _requestedToolKey;
+            _requestedToolKey = null;
+            return toolKey;
+        }
     }
 
     private void RegisterBuiltInTools()

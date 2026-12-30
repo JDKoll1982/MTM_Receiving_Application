@@ -146,7 +146,7 @@
                                         CornerRadius="4"
                                         IsEnabled="{x:Bind IsEnabled, Mode=OneWay}"
                                         Tag="{x:Bind}"
-                                        shared:TooltipBehavior.FallbackText="Remove this part">
+                                        shared:TooltipBehavior.FallbackText="Remove this part.">
                                         <FontIcon FontSize="{StaticResource FontSizeCaptionLarge}" Glyph="&#xE74D;" />
                                     </Button>
                                 </Grid>

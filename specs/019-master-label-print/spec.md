@@ -94,7 +94,7 @@ Volvo has no mini label. The `Print Mini Label` button and the command behind it
 - The operator confirms with zero pending master labels: nothing is written and no label file opens.
 - A row's lot number is empty or repeats another row's lot: the combined lot string still preserves one entry per selected row.
 - A lot number or location contains a comma, a pipe, or a line break: the chosen separators must stay unambiguous, and a value containing a separator must not silently merge two records.
-- The operator's source rows span more than one part or more than one location: each master label records the values of its own selected rows, and a mismatched selection is surfaced rather than silently saved.
+- The operator's source rows span more than one PO number, part number, location, work date or operator: the master label is still created, records every distinct value, and prints one line per distinct part and PO pair.
 - Label rows change while the dialog is open (another session, or the operator clears label data): confirming must not save a master label that references rows that no longer exist.
 - There are many rows to choose from: the list stays usable and the assigned and unassigned counts stay accurate.
 - Master labels already exist for the operator and module: a new session numbers its own master labels from 1 without disturbing the earlier ones.
@@ -112,11 +112,12 @@ Volvo has no mini label. The `Print Mini Label` button and the command behind it
 - **FR-004**: Pressing `Add Master Label` MUST turn the current selection into exactly one pending master label.
 - **FR-005**: The operator MUST be able to repeat the selection and add step within one dialog session, producing several pending master labels.
 - **FR-006**: A source row MUST belong to at most one pending master label, and the dialog MUST show which rows are still unassigned and how many master labels are pending.
-- **FR-007**: Each pending and saved master label MUST record the PO number, part number, location, operator, and date of its rows.
+- **FR-007**: Each pending and saved master label MUST record every distinct PO number, part number, and location of its rows, together with the operator and creation date.
 - **FR-008**: A master label's piece quantity MUST be exactly the sum of its selected rows' `WeightQuantity`. The dialog MUST display it as a computed total and MUST NOT offer a way to change it.
 - **FR-009**: A master label MUST record how many source rows it was built from.
 - **FR-010**: A master label MUST record the selected rows' lot numbers combined into one string, with entries separated by `|`.
 - **FR-011**: A master label MUST record each selected source row as one record, records separated by a newline, records' fields separated by `|` in the order `LoadNumber|WeightQuantity|HeatLotNumber|InitialLocation`.
+- **FR-011a**: A master label MUST record each printed line as one record, records separated by a newline, records' fields separated by `|` in the order `PartId|Quantity|PoNumber`.
 - **FR-012**: Each master label created in one session MUST carry a label index, counting up from 1, so several master labels from that session are distinguishable.
 - **FR-013**: Confirming MUST write one stored row per pending master label and then open the module's master label file in LabelView.
 - **FR-014**: Master labels MUST be stored in a new table in the `mtm_receiving_application` schema, one row per master label, with plain queryable columns for module, operator id and name, work date, PO, part, location, piece quantity, source row count, the `|`-separated lot string, the per-row data text, the label index, creation time, and creator.
@@ -130,11 +131,13 @@ Volvo has no mini label. The `Print Mini Label` button and the command behind it
 - **FR-022**: An empty selection MUST NOT create a pending master label, and confirming with zero pending master labels MUST write nothing and open no label file.
 - **FR-023**: A master label whose summed piece quantity is zero or less MUST NOT be saved.
 - **FR-024**: Reading an operator's master labels MUST return only that operator's rows for the requested module.
-- **FR-025**: Every row in one master label MUST share the same PO number, part number, location, operator, and date. A selection that mixes those values MUST be rejected with a clear message naming what differs, never silently split or saved.
+- **FR-025**: A master label MUST allow its rows to span different PO numbers, part numbers, locations, work dates, and operators. The saved row MUST record every distinct value, and the label MUST print one line per distinct part and PO-number pair, summing the pair's quantity.
+- **FR-025a**: The master label MUST print a `PART ID`, `QUANTITY`, and `PO NUMBER` table, a `TOTAL` line naming the distinct part count and total quantity, and a divided footer with `Label Created on` and the vendor on the left and `Created By` with the operator number centered on the right.
+- **FR-025b**: The row text MUST shrink so up to ten lines share one sheet; more than ten lines MUST continue on further balanced sheets carrying the same total and a sheet marker.
 - **FR-026**: The dialog MUST be a windowed, resizable dialog (`DevWinUI.WindowedContentDialog`), not a `ContentDialog`, sized to hold both the source row list and the pending label column.
 - **FR-027**: Source rows MUST be listed as one tickable entry each (`DevWinUI.CheckBoxWithDescriptionControl`), with the description line naming the load number, part id, quantity, and lot. A tabular grid MUST NOT be used.
-- **FR-028**: Each pending master label MUST be shown as its own card (`DevWinUI.Card`) with its row count, piece total, and lots, and MUST offer a remove action that returns its rows to the unassigned list.
-- **FR-029**: The dialog MUST NOT display the pipe-separated lot string or the newline-separated per-row text. It shows totals only; those stored strings exist for LabelView.
+- **FR-028**: Each pending master label MUST be shown as its own card (`DevWinUI.Card`) with its row count, piece total, lots, distinct part numbers, and distinct PO numbers, and MUST offer a remove action that returns its rows to the unassigned list.
+- **FR-029**: The dialog MUST NOT display the pipe-separated lot string, the newline-separated per-row text, or the newline-separated line text. It shows totals only; those stored strings exist for LabelView.
 - **FR-030**: Saving MUST be one deliberate `Save & Print` action (`DevWinUI.ProgressButton` showing `DevWinUI.LoadingIndicator` while it works) that writes every pending master label and then opens the module's master label file, and MUST report success or failure with a `DevWinUI.Growl` toast.
 - **FR-031**: The dialog MUST follow the repository's existing dialog conventions for theming and binding (`x:Bind` only, no runtime `{Binding}`, no business logic in `.xaml.cs`). It MUST use `DevWinUI` only from the package already referenced; no new dependency is added.
 
@@ -146,7 +149,8 @@ Confirmed with the user, and verified against the installed DevWinUI 11.2.0 on W
 - **Counts and state**: a header line showing how many rows are still available, how many master labels are pending, and one state line — a tone glyph plus the last outcome, replaced by `dev:LoadingIndicator` while a save runs.
 - **Filters**: a part-number search box and a From/To date range above the two panels. The search box suggests part numbers as the operator types, drawn from the live queue and the archive for the selected range together, plus any row already listed. The range starts as the span the caller supplied and `Clear filter` restores it. `Load rows` asks the calling module for archived rows for the selected range and part, then merges them in without duplicating a row already listed. The dialog never says which table the rows came from.
 - **Selection**: one `dev:CheckBoxWithDescriptionControl` per source row, tinted while ticked. The heading names the load number and part; the description line carries quantity, lot, and location. `Add Master Label` consumes the ticked rows and clears their ticks.
-- **Pending labels**: one card per pending master label, with an accent rule, the label title, the computed total in large type, the source row count, the lots, and a remove action. The amount is shown read-only: it is never an input and there is no control that can change it.
+- **Pending labels**: one card per pending master label, with an accent rule, the label title, the computed total in large type, the source row count, the lots, the distinct parts and PO numbers, and a remove action. The amount is shown read-only: it is never an input and there is no control that can change it.
+- **Multi-line label**: one line per distinct part and PO pair, each line carrying the pair's summed quantity rounded up; quantities and the grand total both print rounded up. The `Label Created on` date is today's date.
 - **No payload preview**: totals only. The `|` and newline strings are written to storage for LabelView and are not surfaced in the dialog.
 - **Save & Print**: `dev:ProgressButton` with `dev:LoadingIndicator` while writing rows and launching LabelView, and `dev:Growl` for the success or failure toast. When no master label file is configured, the toast carries a button that asks for the module's own label path settings page, which is where the master label file sits beside the other label files; the module opens that page once the dialog closes.
 

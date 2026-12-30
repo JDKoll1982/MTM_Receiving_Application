@@ -386,6 +386,7 @@
                             Content="{x:Bind ViewModel.ReprintLabelsButtonText, Mode=OneWay}" />
                         <Button
                             MinHeight="40"
+                            AutomationProperties.Name="{x:Bind ViewModel.EditModeRemoveRowText, Mode=OneWay}"
                             Command="{x:Bind ViewModel.RemoveRowCommand}"
                             Content="{x:Bind ViewModel.EditModeRemoveRowText, Mode=OneWay}" />
                         <Button

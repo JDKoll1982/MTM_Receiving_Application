@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Linq;
 using FluentAssertions;
+using MTM_Receiving_Application.Module_Core.Models.Master;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Dunnage;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.DunnageMini;
 using MTM_Receiving_Application.Module_LabelPrinting.Labels.Master;
@@ -132,11 +133,17 @@ public sealed class LabelReferenceBandTests
         Label_MasterTemplate.Create(
             new Model_MasterLabelContent
             {
-                PartId = "TEST-961614",
-                PieceQuantity = 1250m,
+                Lines =
+                (Model_MasterLabelLine[])[
+                    new()
+                    {
+                        PartId = "TEST-961614",
+                        PoNumber = "TEST-066868",
+                        PieceQuantity = 1250m,
+                    },
+                ],
                 WorkDate = new DateOnly(2026, 12, 8),
                 OperatorEmployeeNumber = 6229,
-                PoNumber = "TEST-066868",
                 VendorName = "TEST-Facil North America Inc",
             },
             ReceivingSample.MissingLogoPath

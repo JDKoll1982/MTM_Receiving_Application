@@ -62,7 +62,12 @@ public sealed class Service_SharedPrintPdf : IService_SharedPrintPdf
         }
 
         var area = new RectangleF(0f, 0f, pageWidthMm, pageHeightMm);
-        var plan = Helper_SharedPrintTablePageRenderer.BuildPlan(document, options, area);
+        var plan = Helper_SharedPrintTablePageRenderer.BuildPlan(
+            document,
+            options,
+            area,
+            new SizeF(pageWidthMm, pageHeightMm)
+        );
 
         if (plan.Count == 0)
         {
@@ -83,6 +88,18 @@ public sealed class Service_SharedPrintPdf : IService_SharedPrintPdf
                             pdfPage.Size(new PageSize(pageWidthMm, pageHeightMm, Unit.Millimetre));
                             pdfPage.Margin(0);
                             pdfPage.DefaultTextStyle(style => style.FontFamily(FontFamily));
+
+                            if (page.Reference is not null)
+                            {
+                                var pagePng = Helper_ReferenceBookPageRenderer.RenderPageToPng(
+                                    page.Reference,
+                                    pageWidthMm,
+                                    pageHeightMm
+                                );
+
+                                pdfPage.Content().Image(pagePng).FitArea();
+                                return;
+                            }
 
                             pdfPage.Content().Layers(layers =>
                             {

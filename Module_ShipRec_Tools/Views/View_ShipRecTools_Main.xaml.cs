@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using MTM_Receiving_Application.Module_ShipRec_Tools.ViewModels;
 
@@ -73,6 +74,14 @@ public sealed partial class View_ShipRecTools_Main : Page
         toolSelectionView.ViewModel.ToolSelected += ViewModel.NavigateToTool;
         ViewModel.PropertyChanged += OnMainViewModelPropertyChanged;
         UpdateActiveViewStatus();
+        Loaded += View_ShipRecTools_Main_Loaded;
+    }
+
+    private void View_ShipRecTools_Main_Loaded(object sender, RoutedEventArgs e)
+    {
+        _ = sender;
+        _ = e;
+        ViewModel.ActivatePendingTool();
     }
 
     private void OnMainViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

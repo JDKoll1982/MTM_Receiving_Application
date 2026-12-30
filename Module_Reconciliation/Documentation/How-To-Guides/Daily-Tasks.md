@@ -1,6 +1,6 @@
 # Daily Tasks
 
-Last Updated: 2026-11-12
+Last Updated: 2026-12-30
 
 ## Clear one day
 
@@ -9,7 +9,8 @@ Last Updated: 2026-11-12
 3. Leave the day on today, or pick the day you want.
 4. Read the summary strip: how many lines were scanned, kept, changed, unresolved, skipped or not found.
 5. Work the review cycle with the keyboard: the destination is already filled in from the movement evidence. Press **Enter** to accept it, or **Escape** to skip the line for this run.
-6. When nothing is left to review, the day is marked complete for the session.
+6. To accept every writable line on the day at once, choose **Accept All** below the detail card. Each line is written with its proposed destination; the first failure stops the run and leaves that line selected.
+7. When nothing is left to review, the day is marked complete for the session.
 
 ## Change a destination before accepting
 
@@ -18,10 +19,6 @@ Type over the destination in the detail pane, then press Enter. The line is writ
 ## Deal with the lines the module could not answer
 
 Press **Needs Attention**. It is enabled only when something is waiting. Each line shows why it could not be answered, the evidence behind it, and the raw difference. Type a location for a line and set it; the write goes through the same path as an accepted line.
-
-## Clear a backlog
-
-Set a start and end day in the sweep controls and choose **Start sweep**. Each day is worked through the same single-day pass. The sweep stops on the first day that fails and leaves you on it, so you can see what went wrong. **Stop** ends the sweep between days.
 
 ## Move between days
 

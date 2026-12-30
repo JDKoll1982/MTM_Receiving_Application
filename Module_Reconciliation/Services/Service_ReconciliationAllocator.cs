@@ -16,6 +16,8 @@ namespace MTM_Receiving_Application.Module_Reconciliation.Services;
 /// </summary>
 public sealed class Service_ReconciliationAllocator : IService_ReconciliationAllocator
 {
+    private const int MaxExactSearchNodes = 250_000;
+
     /// <inheritdoc />
     public Model_Dao_Result<IReadOnlyList<Model_ReconciliationAllocation>> Allocate(
         IReadOnlyList<Model_ReconciliationRow> rows,
@@ -41,13 +43,32 @@ public sealed class Service_ReconciliationAllocator : IService_ReconciliationAll
 
         BindSavedLocations(orderedRows, allocatable, allocations, boundRows);
 
-        foreach (Model_ReconciliationRow row in orderedRows)
+        List<Model_ReconciliationRow> remainingRows = orderedRows
+            .Where(row => boundRows.Contains(row) is false)
+            .ToList();
+        List<Model_ReconciliationDestinationBucket> remainingBuckets = allocatable
+            .Where(bucket => bucket.RemainingQuantity > 0m)
+            .ToList();
+        Dictionary<Model_ReconciliationRow, Model_ReconciliationDestinationBucket>? exactAssignments =
+            TryFindExactAssignment(remainingRows, remainingBuckets);
+
+        if (exactAssignments is not null)
         {
-            if (boundRows.Contains(row))
+            foreach (Model_ReconciliationRow row in remainingRows)
             {
-                continue;
+                if (exactAssignments.TryGetValue(row, out Model_ReconciliationDestinationBucket? bucket))
+                {
+                    allocations.Add(Bind(row, bucket, boundBySavedLocation: false));
+                }
             }
 
+            return Model_Dao_Result_Factory.Success<IReadOnlyList<Model_ReconciliationAllocation>>(
+                allocations
+            );
+        }
+
+        foreach (Model_ReconciliationRow row in remainingRows)
+        {
             Model_ReconciliationDestinationBucket? bucket = ChooseBucket(row, allocatable);
 
             if (bucket is null)
@@ -61,6 +82,170 @@ public sealed class Service_ReconciliationAllocator : IService_ReconciliationAll
         return Model_Dao_Result_Factory.Success<IReadOnlyList<Model_ReconciliationAllocation>>(
             allocations
         );
+    }
+
+    private static Dictionary<
+        Model_ReconciliationRow,
+        Model_ReconciliationDestinationBucket
+    >? TryFindExactAssignment(
+        IReadOnlyList<Model_ReconciliationRow> rows,
+        IReadOnlyList<Model_ReconciliationDestinationBucket> buckets
+    )
+    {
+        var assignments = new Dictionary<
+            Model_ReconciliationRow,
+            Model_ReconciliationDestinationBucket
+        >();
+
+        if (buckets.Count == 0)
+        {
+            return assignments;
+        }
+
+        if (rows.Count == 0)
+        {
+            return null;
+        }
+
+        var remaining = new long[buckets.Count];
+        long totalRemaining = 0;
+
+        for (int index = 0; index < buckets.Count; index++)
+        {
+            decimal quantity = buckets[index].RemainingQuantity;
+
+            if (quantity != decimal.Truncate(quantity) || quantity > long.MaxValue)
+            {
+                return null;
+            }
+
+            remaining[index] = (long)quantity;
+            totalRemaining += remaining[index];
+        }
+
+        if (totalRemaining == 0)
+        {
+            return assignments;
+        }
+
+        var suffix = new long[rows.Count + 1];
+        for (int index = rows.Count - 1; index >= 0; index--)
+        {
+            suffix[index] = suffix[index + 1] + rows[index].Quantity;
+        }
+
+        if (suffix[0] < totalRemaining)
+        {
+            return null;
+        }
+
+        var search = new ExactAssignmentSearch(rows, buckets, remaining, suffix);
+        return search.Find(totalRemaining) ? search.Assignments : null;
+    }
+
+    private sealed class ExactAssignmentSearch
+    {
+        private readonly IReadOnlyList<Model_ReconciliationRow> _rows;
+        private readonly IReadOnlyList<Model_ReconciliationDestinationBucket> _buckets;
+        private readonly long[] _remaining;
+        private readonly long[] _suffix;
+        private readonly HashSet<(int Index, string Capacities)> _failedStates = new();
+        private int _nodesLeft = MaxExactSearchNodes;
+
+        public ExactAssignmentSearch(
+            IReadOnlyList<Model_ReconciliationRow> rows,
+            IReadOnlyList<Model_ReconciliationDestinationBucket> buckets,
+            long[] remaining,
+            long[] suffix
+        )
+        {
+            _rows = rows;
+            _buckets = buckets;
+            _remaining = remaining;
+            _suffix = suffix;
+        }
+
+        public Dictionary<Model_ReconciliationRow, Model_ReconciliationDestinationBucket> Assignments { get; } =
+            new();
+
+        public bool Find(long totalRemaining) => Search(0, totalRemaining);
+
+        private bool Search(int rowIndex, long totalRemaining)
+        {
+            if (totalRemaining == 0)
+            {
+                return true;
+            }
+
+            if (rowIndex >= _rows.Count || _suffix[rowIndex] < totalRemaining)
+            {
+                return false;
+            }
+
+            if (_nodesLeft-- <= 0)
+            {
+                return false;
+            }
+
+            string capacitiesKey = string.Join(
+                ",",
+                _remaining.Where(capacity => capacity > 0).Order()
+            );
+            var stateKey = (rowIndex, capacitiesKey);
+
+            if (_failedStates.Contains(stateKey))
+            {
+                return false;
+            }
+
+            Model_ReconciliationRow row = _rows[rowIndex];
+            var triedCapacities = new HashSet<long>();
+
+            foreach (int bucketIndex in CandidateBuckets(row.Quantity))
+            {
+                if (triedCapacities.Add(_remaining[bucketIndex]) is false)
+                {
+                    continue;
+                }
+
+                _remaining[bucketIndex] -= row.Quantity;
+                Assignments[row] = _buckets[bucketIndex];
+
+                if (Search(rowIndex + 1, totalRemaining - row.Quantity))
+                {
+                    return true;
+                }
+
+                Assignments.Remove(row);
+                _remaining[bucketIndex] += row.Quantity;
+
+                if (_nodesLeft <= 0)
+                {
+                    break;
+                }
+            }
+
+            if (
+                _nodesLeft > 0
+                && _suffix[rowIndex + 1] >= totalRemaining
+                && Search(rowIndex + 1, totalRemaining)
+            )
+            {
+                return true;
+            }
+
+            _failedStates.Add(stateKey);
+            return false;
+        }
+
+        private IEnumerable<int> CandidateBuckets(int quantity) =>
+            Enumerable
+                .Range(0, _remaining.Length)
+                .Where(index => _remaining[index] >= quantity)
+                .OrderBy(index => _remaining[index] == quantity ? 0 : 1)
+                .ThenBy(index => _remaining[index])
+                .ThenByDescending(index => _buckets[index].LatestMovementAt)
+                .ThenBy(index => _buckets[index].LocationId, StringComparer.OrdinalIgnoreCase);
     }
 
     private static void BindSavedLocations(

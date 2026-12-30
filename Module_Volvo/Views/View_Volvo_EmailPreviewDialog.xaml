@@ -122,7 +122,7 @@
                 AutomationProperties.Name="Copy To recipients"
                 Command="{x:Bind ViewModel.CopyToRecipientsCommand}"
                 Style="{StaticResource CopyFieldButtonStyle}"
-                shared:TooltipBehavior.FallbackText="Copy To recipients">
+                shared:TooltipBehavior.FallbackText="Copy the To recipient addresses.">
                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE8C8;" />
             </Button>
 
@@ -150,7 +150,7 @@
                 AutomationProperties.Name="Copy CC recipients"
                 Command="{x:Bind ViewModel.CopyCcRecipientsCommand}"
                 Style="{StaticResource CopyFieldButtonStyle}"
-                shared:TooltipBehavior.FallbackText="Copy CC recipients">
+                shared:TooltipBehavior.FallbackText="Copy the CC recipient addresses.">
                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE8C8;" />
             </Button>
 
@@ -185,7 +185,7 @@
                 AutomationProperties.Name="Copy subject"
                 Command="{x:Bind ViewModel.CopySubjectCommand}"
                 Style="{StaticResource CopyFieldButtonStyle}"
-                shared:TooltipBehavior.FallbackText="Copy subject">
+                shared:TooltipBehavior.FallbackText="Copy the subject.">
                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE8C8;" />
             </Button>
         </Grid>

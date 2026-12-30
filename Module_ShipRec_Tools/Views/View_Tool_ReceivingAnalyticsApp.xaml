@@ -50,7 +50,7 @@
                     Height="36"
                     Padding="12,0"
                     VerticalAlignment="Center"
-                    shared:TooltipBehavior.FallbackText="Filter by date range">
+                    shared:TooltipBehavior.FallbackText="Filter by date range.">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                         <TextBlock Text="Date Range" />
@@ -70,7 +70,7 @@
                                     <DropDownButton
                                         x:Name="DateTypeButton"
                                         HorizontalAlignment="Stretch"
-                                        shared:TooltipBehavior.FallbackText="Choose a quick date range">
+                                        shared:TooltipBehavior.FallbackText="Choose a quick date range.">
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                             <TextBlock VerticalAlignment="Center" Text="Date Type" />

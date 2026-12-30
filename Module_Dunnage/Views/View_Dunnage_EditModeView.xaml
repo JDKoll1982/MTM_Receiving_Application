@@ -60,7 +60,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.LoadFromCurrentLabelsCommand}"
-                            shared:TooltipBehavior.FallbackText="Load active label queue from the database">
+                            shared:TooltipBehavior.FallbackText="Load the active label queue from the database.">
                             <FontIcon Glyph="&#xE8E5;" />
                         </Button>
                         <Button
@@ -94,7 +94,7 @@
                             Height="34"
                             Padding="0"
                             Command="{x:Bind ViewModel.SelectAllCommand}"
-                            shared:TooltipBehavior.FallbackText="Select all rows">
+                            shared:TooltipBehavior.FallbackText="Select all rows.">
                             <FontIcon Glyph="&#xE8B3;" />
                         </Button>
                         <Button
@@ -111,7 +111,7 @@
                             Height="34"
                             Padding="0"
                             Click="ColumnsButton_Click"
-                            shared:TooltipBehavior.FallbackText="Choose visible columns">
+                            shared:TooltipBehavior.FallbackText="Choose which columns to show.">
                             <FontIcon Glyph="&#xE71D;" />
                         </Button>
                     </StackPanel>
@@ -137,7 +137,7 @@
                         Height="34"
                         Padding="0"
                         Background="{x:Bind ViewModel.DateRangeButtonBackground, Mode=OneWay}"
-                        shared:TooltipBehavior.FallbackText="Filter by date range">
+                        shared:TooltipBehavior.FallbackText="Filter by date range.">
                         <FontIcon Glyph="&#xE787;" />
                         <Button.Flyout>
                             <Flyout x:Name="DateRangeFlyout" Placement="Bottom">
@@ -184,7 +184,7 @@
                             Background="Transparent"
                             BorderThickness="0"
                             Command="{x:Bind ViewModel.ClearSearchCommand}"
-                            shared:TooltipBehavior.FallbackText="Clear search"
+                            shared:TooltipBehavior.FallbackText="Clear the search text."
                             Visibility="{x:Bind ViewModel.HasSearchText, Mode=OneWay}">
                             <FontIcon FontSize="{StaticResource FontSizeCaption}" Glyph="&#xE711;" />
                         </Button>

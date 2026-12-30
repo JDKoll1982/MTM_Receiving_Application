@@ -14,4 +14,10 @@ public enum Enum_PrintBlockKind
 
     /// <summary>A table of columns and rows, split between rows and with a repeating header.</summary>
     Table = 2,
+
+    /// <summary>
+    /// A fixed semantic reference book: a cover, optional contents, then section cards with measured
+    /// wrapping and physical page numbers. Opt-in; ordinary reports continue to use Text, Image and Table.
+    /// </summary>
+    ReferenceBook = 3,
 }

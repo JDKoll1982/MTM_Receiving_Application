@@ -274,7 +274,8 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
         string packageTypeName = "",
         int packagesPerLoad = 0,
         decimal weightPerPackage = 0m,
-        string unitOfMeasure = ""
+        string unitOfMeasure = "",
+        string poNumber = "TEST-PO"
     ) =>
         new()
         {
@@ -288,12 +289,64 @@ public sealed class ViewModel_Shared_MasterLabelDialogMultiLabelTests
             UnitOfMeasure = unitOfMeasure,
             HeatLotNumber = $"TEST-LOT-{loadNumber}",
             InitialLocation = "TEST-LOC",
-            PoNumber = "TEST-PO",
+            PoNumber = poNumber,
             PartId = partId,
             Location = "TEST-LOC",
             WorkDate = workDate ?? new DateOnly(2026, 12, 7),
             OperatorEmployeeNumber = operatorEmployeeNumber,
         };
+
+    [Fact]
+    public async Task PrintControl_ShouldPrintOneRowPerPartAndPoLine_WhenTheSelectedRowsMixPartsAndPos()
+    {
+        var masterLabelData = new Mock<IService_MasterLabelData>();
+        masterLabelData
+            .Setup(service =>
+                service.SaveAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Model_MasterLabel>>())
+            )
+            .ReturnsAsync(Model_Dao_Result_Factory.Success());
+
+        var seen = new List<Model_PrintPreviewRequest>();
+        var launcher = new Mock<IService_SharedPrintPreviewLauncher>();
+        launcher
+            .Setup(service => service.ShowAsync(It.IsAny<Model_PrintPreviewRequest>()))
+            .Callback<Model_PrintPreviewRequest>(seen.Add)
+            .ReturnsAsync(
+                new Model_PrintJobResult
+                {
+                    JobId = "job-test",
+                    Outcome = Enum_PrintJobOutcome.Sent,
+                    PrinterName = "Receiving Printer",
+                    PageCount = 1,
+                }
+            );
+
+        var rows = new[]
+        {
+            CreateRow("1", weight: 48m, partId: "TEST-PART-A", poNumber: "TEST-PO-A"),
+            CreateRow("2", weight: 48m, partId: "TEST-PART-B", poNumber: "TEST-PO-B"),
+        };
+        var viewModel = CreateViewModel(
+            masterLabelData: masterLabelData,
+            rows: rows,
+            printPreviewLauncher: launcher
+        );
+        foreach (var row in viewModel.SourceRows)
+        {
+            row.IsSelected = true;
+        }
+
+        await viewModel.AddMasterLabelCommand.ExecuteAsync(null);
+        await viewModel.PrintControl.RunAsync(ViewModel_Shared_PrintControl.PrintActionKey);
+
+        var page = seen.Single().Document.Pages.Should().ContainSingle().Subject;
+        var texts = page.Elements.OfType<Model_LabelTextElement>().ToList();
+        texts.Should().Contain(element => element.Name == "Row1PartId" && element.Text == "TEST-PART-A");
+        texts.Should().Contain(element => element.Name == "Row1PoNumber" && element.Text == "TEST-PO-A");
+        texts.Should().Contain(element => element.Name == "Row2PartId" && element.Text == "TEST-PART-B");
+        texts.Should().Contain(element => element.Name == "Row2PoNumber" && element.Text == "TEST-PO-B");
+        texts.Should().Contain(element => element.Name == "TotalLine" && element.Text == "TOTAL: 2 PART NUMBERS · 96 PCS");
+    }
 
     [Fact]
     public async Task PrintControl_ShouldPrintPackageSummary_WhenRowsCarryPackageDetails()

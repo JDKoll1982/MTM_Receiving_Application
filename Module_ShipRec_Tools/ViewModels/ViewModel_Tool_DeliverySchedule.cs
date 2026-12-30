@@ -348,10 +348,7 @@ public partial class ViewModel_Tool_DeliverySchedule : ViewModel_Tool_Base
             Enum_PrintDocumentKind.Table,
             "Delivery Schedule",
             PrintTypeCatalog.NormalPrintPaperKey,
-            Blocks: blocks,
-            // Thirteen columns cannot hold their values in portrait, so this report reads best
-            // sideways. A saved setup still wins (FR-007).
-            PreferLandscape: true
+            Blocks: blocks
         );
     }
 

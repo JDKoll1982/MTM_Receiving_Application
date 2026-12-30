@@ -1,6 +1,6 @@
 # About This Module
 
-Last Updated: 2026-11-12
+Last Updated: 2026-12-30
 
 The Receiving Validator checks where material that was received actually went, and lets one person correct the saved location one line at a time.
 
@@ -14,7 +14,7 @@ This module compares the two. It works one calendar day at a time, reads the day
 
 The old reconciliation screen ran inside Receiving, worked over a whole span, and could only tell an operator that something was "ambiguous". This module:
 
-- works exactly one day at a time, so a backlog is cleared a day at a time rather than in one long pass
+- works exactly one day at a time rather than in one long pass
 - writes only when the material can be fully accounted for, checked by a two-part quantity proof
 - names what went wrong: extra surplus, not enough, not found, skipped or error
 - writes through one stored procedure of its own, so it shares no code with Receiving

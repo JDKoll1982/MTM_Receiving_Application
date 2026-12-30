@@ -554,7 +554,7 @@
                             IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
                         <Button
                             Grid.Column="4"
-                            shared:TooltipBehavior.FallbackText="Receipt window for the skids / packages count printed on the transaction sheet. Leave both dates empty to count today's receipts.">
+                            shared:TooltipBehavior.FallbackText="Sets the receipt date window used for the skids/packages count printed on the transaction sheet. Leave both dates empty to count today's receipts.">
                             <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                 <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                                 <TextBlock Text="{x:Bind ViewModel.ReceiptDateRangeButtonLabel, Mode=OneWay}" />

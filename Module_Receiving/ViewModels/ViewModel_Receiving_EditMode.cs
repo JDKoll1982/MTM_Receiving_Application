@@ -44,6 +44,7 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
     private readonly IService_SharedPrintPreviewLauncher _printPreviewLauncher;
     private readonly IService_SharedPrintPdf _printPdf;
     private readonly IService_SearchTokenService? _searchTokenService;
+    private string _editModeRemoveRowBaseText = "Remove Row";
     private bool _isLoadingEditModePreferences;
 
     private char SearchTokenDelimiter =>
@@ -626,9 +627,10 @@ public partial class ViewModel_Receiving_EditMode : ViewModel_Shared_Base, IRese
             EditModeSaveAndFinishText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.UiText.EditModeSaveAndFinish
             );
-            EditModeRemoveRowText = await _receivingSettings.GetStringAsync(
+            _editModeRemoveRowBaseText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.UiText.EditModeRemoveRow
             );
+            UpdateEditModeRemoveRowText();
 
             EditModeColumnLoadNumberText = await _receivingSettings.GetStringAsync(
                 ReceivingSettingsKeys.UiText.EditModeColumnLoadNumber

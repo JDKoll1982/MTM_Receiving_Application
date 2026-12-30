@@ -82,7 +82,7 @@
                                 VerticalAlignment="Center"
                                 Click="OnDeleteEntryClick"
                                 Tag="{x:Bind}"
-                                shared:TooltipBehavior.FallbackText="Remove saved entry">
+                                shared:TooltipBehavior.FallbackText="Remove the saved entry.">
                                 <FontIcon FontSize="{StaticResource FontSizeCaptionLarge}" Glyph="&#xE74D;" />
                             </Button>
                         </Grid>

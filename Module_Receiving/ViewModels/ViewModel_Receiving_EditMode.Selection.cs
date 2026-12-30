@@ -346,8 +346,32 @@ public partial class ViewModel_Receiving_EditMode
         RefreshReconciliation();
     }
 
+    private void UpdateEditModeRemoveRowText() =>
+        EditModeRemoveRowText = GetEditModeRemoveRowText(
+            _editModeRemoveRowBaseText,
+            SelectionSummary.Count
+        );
+
+    private static string GetEditModeRemoveRowText(string singularText, int selectedCount)
+    {
+        if (selectedCount <= 1 || string.IsNullOrWhiteSpace(singularText))
+        {
+            return singularText;
+        }
+
+        string trimmed = singularText.TrimEnd();
+        if (trimmed.EndsWith("Row", StringComparison.OrdinalIgnoreCase) is false)
+        {
+            return singularText;
+        }
+
+        string plural = char.IsUpper(trimmed[^3]) ? "Rows" : "rows";
+        return trimmed[..^3] + plural + singularText[trimmed.Length..];
+    }
+
     private void NotifySelectionChanged()
     {
+        UpdateEditModeRemoveRowText();
         OnPropertyChanged(nameof(HasSelection));
         OnPropertyChanged(nameof(SelectionCountText));
         OnPropertyChanged(nameof(SelectionPartsText));

@@ -433,7 +433,7 @@ public sealed class ConventionGuardTests
     /// Markup in scope, minus the six dictionaries that are the destination rather than a violation.
     /// </summary>
     private static IEnumerable<string> MarkupFiles() =>
-        EnumerateFiles("*.xaml").Where(path => !IsThemeDictionary(path));
+        EnumerateFiles("*.xaml").Where(path => !IsBuildOutput(path) && !IsThemeDictionary(path));
 
     private static bool IsThemeDictionary(string path) =>
         path.EndsWith("TypeRamp.xaml", StringComparison.OrdinalIgnoreCase)

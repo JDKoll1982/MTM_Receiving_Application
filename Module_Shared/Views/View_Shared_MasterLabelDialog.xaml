@@ -122,7 +122,7 @@
                         Grid.Column="1"
                         AutomationProperties.Name="Choose the date range shown rows come from"
                         Click="DateRangeButton_Click"
-                        shared:TooltipBehavior.FallbackText="Filter by date range">
+                        shared:TooltipBehavior.FallbackText="Filter by date range.">
                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                             <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                             <TextBlock Text="{x:Bind DateRangeText, Mode=OneWay}" />
@@ -325,7 +325,7 @@
                                                                 AutomationProperties.Name="Remove this master label"
                                                                 Command="{x:Bind RemoveCommand}"
                                                                 CommandParameter="{x:Bind}"
-                                                                shared:TooltipBehavior.FallbackText="Remove this master label">
+                                                                shared:TooltipBehavior.FallbackText="Remove this master label.">
                                                                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                                                                     <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE74D;" />
                                                                     <TextBlock Text="Remove" />
@@ -340,6 +340,17 @@
                                                             <Run Text=" • Lots: " />
                                                             <Run Text="{x:Bind LotNumbersDisplay}" />
                                                         </TextBlock>
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            TextWrapping="Wrap"
+                                                            Text="{x:Bind PartsDisplay}" />
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            TextWrapping="Wrap"
+                                                            Text="{x:Bind PoNumbersDisplay}"
+                                                            Visibility="{x:Bind helpers:Helper_Visibility.FromBool(HasPoNumbers)}" />
                                                     </StackPanel>
                                                 </Grid>
                                             </Border>

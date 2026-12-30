@@ -146,6 +146,67 @@ public sealed class Service_SharedPrintPdfTests
         }
     }
 
+    [Fact]
+    public async Task WriteAsync_ShouldWriteReferencePages_WhenBookProfileIsUsed()
+    {
+        var book = new Model_PrintReferenceBook(
+            "Reference Book",
+            "December 28, 2026",
+            "TEST-Operator",
+            true,
+            true,
+            Logo: null,
+            FallbackPhoto: null,
+            (Model_PrintReferenceSection[])[
+                new(
+                    "Pallets",
+                    (Model_PrintReferenceCard[])[
+                        new(
+                            "TEST-PLT-001",
+                            "DOCK-B02",
+                            "Pieces",
+                            (Model_PrintReferenceField[])[new("Material", "Wood")],
+                            Photo: null,
+                            PhotoAttached: false
+                        ),
+                    ]
+                ),
+            ]
+        );
+        var document = new Model_PrintDocument(
+            Enum_PrintDocumentKind.Table,
+            book.Title,
+            "normal-print-paper",
+            Blocks: (Model_PrintBlock[])[new Model_PrintBlock(Enum_PrintBlockKind.ReferenceBook, ReferenceBook: book)]
+        );
+        var plan = Helper_SharedPrintTablePageRenderer.BuildPlan(
+            document,
+            new Model_PrintOptions(),
+            new RectangleF(0f, 0f, PageWidthMm, PageHeightMm),
+            new SizeF(PageWidthMm, PageHeightMm)
+        );
+        var path = TempPath();
+
+        try
+        {
+            var result = await new Service_SharedPrintPdf().WriteAsync(
+                path,
+                document,
+                new Model_PrintOptions(),
+                PageWidthMm,
+                PageHeightMm
+            );
+
+            result.IsSuccess.Should().BeTrue(result.ErrorMessage);
+            result.Data.Should().Be(plan.Count);
+            new FileInfo(path).Length.Should().BeGreaterThan(1000);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     private static string TempPath() =>
         Path.Combine(Path.GetTempPath(), $"mtm-pdf-{Guid.NewGuid():N}.pdf");
 

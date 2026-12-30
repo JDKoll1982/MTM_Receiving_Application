@@ -103,7 +103,7 @@
                 Padding="12,0"
                 VerticalAlignment="Bottom"
                 AutomationProperties.Name="Choose the days the history covers"
-                shared:TooltipBehavior.FallbackText="Filter by date range">
+                shared:TooltipBehavior.FallbackText="Filter by date range.">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                     <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                     <TextBlock Text="Date Range" />
@@ -170,14 +170,14 @@
                 AutomationProperties.Name="Pick a part to search by"
                 Click="SearchPickerButton_Click"
                 Content="Pick"
-                shared:TooltipBehavior.FallbackText="Pick a part from the loaded history to search by" />
+                shared:TooltipBehavior.FallbackText="Pick a part from the loaded history to search for." />
 
             <Button
                 Grid.Column="6"
                 VerticalAlignment="Bottom"
                 AutomationProperties.Name="Choose visible columns"
                 Command="{x:Bind ViewModel.ShowColumnChooserCommand}"
-                shared:TooltipBehavior.FallbackText="Choose visible columns">
+                shared:TooltipBehavior.FallbackText="Choose which columns to show.">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <FontIcon Glyph="&#xE71D;" />
                     <TextBlock Text="Columns" />

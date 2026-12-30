@@ -59,24 +59,6 @@ public class Service_SharedPrintSettings : IService_SharedPrintSettings
         return setup;
     }
 
-    /// <inheritdoc />
-    public async Task<Model_PrintSetup> GetForJobAsync(
-        string printTypeKey,
-        bool? preferredLandscape
-    )
-    {
-        var (setup, wasSaved) = await LoadAsync(printTypeKey);
-
-        // Only an unsaved setup defers to the document, and only when it says something. A saved setup
-        // is the operator's own choice and outranks the author's preference (FR-007).
-        if (!wasSaved && preferredLandscape.HasValue)
-        {
-            setup.Landscape = preferredLandscape.Value;
-        }
-
-        return setup;
-    }
-
     /// <summary>
     /// Reads the setup and says whether it came from storage or from the print type's defaults, which is
     /// what tells a job whether the document's own preference may still apply.
@@ -88,7 +70,7 @@ public class Service_SharedPrintSettings : IService_SharedPrintSettings
 
         if (userId <= 0)
         {
-            return (ApplyTrayRule(CreateDefaults(definition), definition), false);
+            return (CreateDefaults(definition), false);
         }
 
         // The first read of this operator's print settings is where the legacy per-label setups are
@@ -103,12 +85,12 @@ public class Service_SharedPrintSettings : IService_SharedPrintSettings
 
         if (winner is null)
         {
-            return (ApplyTrayRule(CreateDefaults(definition), definition), false);
+            return (CreateDefaults(definition), false);
         }
 
         await WriteBackBothAsync(userId, printTypeKey, key, core, mirror, winner);
 
-        return (ApplyTrayRule(winner, definition), true);
+        return (winner, true);
     }
 
     /// <inheritdoc />
@@ -440,31 +422,9 @@ public class Service_SharedPrintSettings : IService_SharedPrintSettings
         new()
         {
             PrinterName = string.Empty,
-            PaperName = definition.DefaultPaperName,
-            Landscape = definition.DefaultLandscape,
+            FavoriteSettingName = Model_PrinterFavoriteSetting.DefaultSettingName,
             Copies = definition.DefaultCopies,
-            PaperSourceName = string.Empty,
-            PaperSourceRawKind = 0,
-            PaperTypeName = string.Empty,
-            PaperTypeRawKind = 0,
-            DevModeBase64 = string.Empty,
         };
-
-    private static Model_PrintSetup ApplyTrayRule(
-        Model_PrintSetup setup,
-        Model_PrintTypeDefinition definition
-    )
-    {
-        if (!definition.UsesTray)
-        {
-            setup.PaperSourceName = string.Empty;
-            setup.PaperSourceRawKind = 0;
-            setup.PaperTypeName = string.Empty;
-            setup.PaperTypeRawKind = 0;
-        }
-
-        return setup;
-    }
 
     private static string LegacyKeyFor(string labelKey) => $"{labelKey}.PrintSetup";
 

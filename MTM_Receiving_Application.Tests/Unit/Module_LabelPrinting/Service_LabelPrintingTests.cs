@@ -126,9 +126,8 @@ public sealed class Service_LabelPrintingTests
             new Model_PrintSetup
             {
                 PrinterName = "Receiving Printer",
+                FavoriteSettingName = "Label Paper",
                 Copies = 2,
-                Landscape = false,
-                PaperName = "Letter",
             }
         );
 
@@ -138,7 +137,7 @@ public sealed class Service_LabelPrintingTests
         harness.AppliedSetup.Should().NotBeNull("the capability service owns applying the setup");
         harness.AppliedSetup!.PrinterName.Should().Be("Receiving Printer");
         harness.AppliedSetup.Copies.Should().Be(2);
-        harness.AppliedSetup.Landscape.Should().BeFalse();
+        harness.AppliedSetup.FavoriteSettingName.Should().Be("Label Paper");
     }
 
     [Fact]
@@ -335,9 +334,6 @@ internal sealed class LabelPrintingHarness
             .Returns(
                 new Model_PrinterCapabilities(
                     "Receiving Printer",
-                    true,
-                    (string[])["Letter"],
-                    (string[])["Tray 1"],
                     true,
                     270.9f,
                     207.4f

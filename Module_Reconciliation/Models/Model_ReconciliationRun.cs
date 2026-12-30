@@ -23,9 +23,6 @@ public sealed class Model_ReconciliationRun
     /// <summary>The Infor Visual user attribution the summary shows.</summary>
     public string VisualUserId { get; init; } = string.Empty;
 
-    /// <summary>True when this run belongs to a sweep.</summary>
-    public bool IsSweepChild { get; init; }
-
     /// <summary>The elapsed duration, or null while the run is unfinished.</summary>
     public TimeSpan? Duration => FinishedAt.HasValue ? FinishedAt.Value - StartedAt : null;
 }

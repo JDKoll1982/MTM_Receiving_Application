@@ -52,22 +52,6 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
-    public void SweepOffsets_ShouldRoundTripToTheSameDay_InLocalTime()
-    {
-        ViewModel_ReconciliationMain viewModel = Build();
-
-        viewModel.SweepStartDate = new DateOnly(2026, 11, 1);
-        viewModel.SweepEndDate = new DateOnly(2026, 11, 12);
-
-        DateOnly.FromDateTime(viewModel.SweepStartDateOffset.Date)
-            .Should()
-            .Be(new DateOnly(2026, 11, 1));
-        DateOnly.FromDateTime(viewModel.SweepEndDateOffset.Date)
-            .Should()
-            .Be(new DateOnly(2026, 11, 12));
-    }
-
-    [Fact]
     public void MovementTimeText_ShouldOmitTheTime_WhenVisualHeldOnlyADate()
     {
         var finding = new Model_ReconciliationFinding(
@@ -136,6 +120,41 @@ public sealed class ViewModel_ReconciliationMainTests
         // though the line itself cannot be written.
         finding.MovementTimeText.Should().Be("2026-11-13 09:47");
         finding.MovementUserId.Should().Be("MLAURIN");
+    }
+
+    [Fact]
+    public void Finding_ShouldClearBucketEvidence_WhenTheBucketIsRemoved()
+    {
+        var bucket = new Model_ReconciliationDestinationBucket
+        {
+            LocationId = "WC",
+            NetQuantity = 100m,
+            RemainingQuantity = 100m,
+            MovementCount = 2,
+            EvidenceLocations = "RECV -> WC",
+            TransactionUserId = "JKOLL",
+            LatestMovementAt = new DateTime(2026, 12, 30, 11, 55, 0, DateTimeKind.Unspecified),
+        };
+        var finding = new Model_ReconciliationFinding(
+            new Model_ReconciliationRow { PartId = "MMC0000659" },
+            Enum_ReconciliationOutcome.ExtraSurplus,
+            "RECV",
+            "WC",
+            Enum_ReconciliationDestinationSource.Derived,
+            "Surplus.",
+            25m,
+            bucket
+        );
+
+        finding.MovementCountText.Should().Be("2");
+        finding.EvidenceLocationsText.Should().Be("RECV -> WC");
+
+        finding.Bucket = null;
+
+        finding.MovementCountText.Should().BeEmpty();
+        finding.EvidenceLocationsText.Should().BeEmpty();
+        finding.MovementUserId.Should().BeEmpty();
+        finding.MovementTimeText.Should().BeEmpty();
     }
 
     [Fact]
@@ -708,7 +727,6 @@ public sealed class ViewModel_ReconciliationMainTests
             _preview.Object,
             _dayReader.Object,
             new Mock<IService_ReconciliationWriteService>().Object,
-            new Mock<IService_ReconciliationSettings>().Object,
             new Mock<IService_ErrorHandler>().Object,
             new Mock<IService_LoggingUtility>().Object,
             new Mock<IService_Notification>().Object

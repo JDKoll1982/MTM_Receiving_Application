@@ -27,8 +27,12 @@ public partial class Model_PrintLabelsItem : ObservableObject
     /// <summary>A short helper line, or empty.</summary>
     public string Description { get; }
 
+    /// <summary>The packaged artwork for the card's illustration.</summary>
+    public string ArtworkUri => $"ms-appx:///Assets/Icons/PrintLabels/{Key}.png";
+
     /// <summary>True when the button can be pressed.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ContentOpacity))]
     public partial bool IsEnabled { get; set; } = true;
 
     /// <summary>Why the button is disabled, or null when it is enabled.</summary>
@@ -38,4 +42,7 @@ public partial class Model_PrintLabelsItem : ObservableObject
 
     /// <summary>True when a disabled tooltip has text to show.</summary>
     public bool HasDisabledReason => !string.IsNullOrWhiteSpace(DisabledReason);
+
+    /// <summary>Opacities the card illustration and text while the button is disabled.</summary>
+    public double ContentOpacity => IsEnabled ? 1.0 : 0.45;
 }

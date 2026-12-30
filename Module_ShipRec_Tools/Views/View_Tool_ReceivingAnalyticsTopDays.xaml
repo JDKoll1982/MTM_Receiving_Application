@@ -134,7 +134,7 @@
                     Height="36"
                     Padding="12,0"
                     VerticalAlignment="Center"
-                    shared:TooltipBehavior.FallbackText="Filter by date range">
+                    shared:TooltipBehavior.FallbackText="Filter by date range.">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSnug}">
                         <FontIcon FontSize="{StaticResource FontSizeBody}" Glyph="&#xE787;" />
                         <TextBlock Text="Date Range" />

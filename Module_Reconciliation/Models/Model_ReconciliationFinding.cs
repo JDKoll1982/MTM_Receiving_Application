@@ -35,6 +35,8 @@ public sealed partial class Model_ReconciliationFinding : ObservableObject
 
     /// <summary>The evidence bucket, when one applies.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(MovementCountText))]
+    [NotifyPropertyChangedFor(nameof(EvidenceLocationsText))]
     public partial Model_ReconciliationDestinationBucket? Bucket { get; set; }
 
     /// <summary>The latest movement time shown as pane evidence.</summary>
@@ -100,15 +102,6 @@ public sealed partial class Model_ReconciliationFinding : ObservableObject
         Difference = difference;
         Bucket = bucket;
 
-        // The bucket carries the move the pane names as evidence, so every finding
-        // that has a bucket reports it - not just the writable ones. A bucket with no
-        // posting time leaves the pane blank rather than inventing a date.
-        if (bucket is not null)
-        {
-            MovementAt = bucket.LatestMovementAt == default ? null : bucket.LatestMovementAt;
-            MovementUserId = bucket.TransactionUserId;
-        }
-
         State =
             requiresDifference
                 ? Enum_ReconciliationFindingState.Unresolved
@@ -151,6 +144,29 @@ public sealed partial class Model_ReconciliationFinding : ObservableObject
                 ? movedAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 : movedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         }
+    }
+
+    /// <summary>The number of transfer legs as the detail pane shows it, or blank without a bucket.</summary>
+    public string MovementCountText =>
+        Bucket?.MovementCount.ToString(CultureInfo.InvariantCulture) ?? string.Empty;
+
+    /// <summary>The transfer trail as the detail pane shows it, or blank without a bucket.</summary>
+    public string EvidenceLocationsText => Bucket?.EvidenceLocations ?? string.Empty;
+
+    partial void OnBucketChanged(Model_ReconciliationDestinationBucket? value)
+    {
+        // The bucket carries the move the pane names as evidence, so every finding
+        // that has a bucket reports it - not just the writable ones. A bucket with no
+        // posting time leaves the pane blank rather than inventing a date.
+        if (value is null)
+        {
+            MovementAt = null;
+            MovementUserId = string.Empty;
+            return;
+        }
+
+        MovementAt = value.LatestMovementAt == default ? null : value.LatestMovementAt;
+        MovementUserId = value.TransactionUserId;
     }
 
     /// <summary>The raw difference as the detail pane shows it.</summary>

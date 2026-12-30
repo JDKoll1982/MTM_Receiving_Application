@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "Receiving Validator",
+  "appName": "MTM Receiving Application",
+  "startedAtUtc": "2026-12-30T20:38:48.474517+00:00",
+  "endedAtUtc": "2026-12-30T20:39:33.0901084+00:00",
+  "completion": "Incomplete",
+  "repoRoot": "C:\\Users\\jkoll\\source\\repos\\MTM_Receiving_Application",
+  "outputFolderRelativePath": "docs\\Tutorial Screenshots",
+  "steps": [
+    {
+      "stepNumber": 1,
+      "fileName": "Receiving Validator-001.png",
+      "capturedAtUtc": "2026-12-30T20:38:49.1693012+00:00",
+      "trigger": "SessionStart",
+      "stepName": "Session start",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 2,
+      "fileName": "Receiving Validator-002.png",
+      "capturedAtUtc": "2026-12-30T20:38:55.6423094+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 3,
+      "fileName": "Receiving Validator-003.png",
+      "capturedAtUtc": "2026-12-30T20:38:59.8736979+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 4,
+      "fileName": "Receiving Validator-004.png",
+      "capturedAtUtc": "2026-12-30T20:39:02.3419248+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 5,
+      "fileName": "Receiving Validator-005.png",
+      "capturedAtUtc": "2026-12-30T20:39:05.3797017+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 6,
+      "fileName": "Receiving Validator-006.png",
+      "capturedAtUtc": "2026-12-30T20:39:07.9594472+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 7,
+      "fileName": "Receiving Validator-007.png",
+      "capturedAtUtc": "2026-12-30T20:39:11.3273001+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 8,
+      "fileName": "Receiving Validator-008.png",
+      "capturedAtUtc": "2026-12-30T20:39:16.6469589+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    },
+    {
+      "stepNumber": 9,
+      "fileName": "Receiving Validator-009.png",
+      "capturedAtUtc": "2026-12-30T20:39:27.7852355+00:00",
+      "trigger": "UiChange",
+      "stepName": "Screen change",
+      "windowTitle": "MTM_Receiving_Application"
+    }
+  ]
+}

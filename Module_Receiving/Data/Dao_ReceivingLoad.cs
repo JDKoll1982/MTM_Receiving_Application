@@ -1110,7 +1110,7 @@ LIMIT 1;";
                 : ReadString(row, "unit_of_measure"),
             RemainingQuantity = ReadInt(row, "remaining_quantity"),
             LoadNumber = ReadInt(row, "load_number", "label_number"),
-            WeightQuantity = ReadDecimal(row, "weight_quantity"),
+            WeightQuantity = ReadDecimal(row, "quantity", "weight_quantity"),
             HeatLotNumber = ReadString(row, "heat"),
             HeatShapeCode = ReadString(row, "heat_shape_code"),
             HeatColorCode = ReadString(row, "heat_color_code"),

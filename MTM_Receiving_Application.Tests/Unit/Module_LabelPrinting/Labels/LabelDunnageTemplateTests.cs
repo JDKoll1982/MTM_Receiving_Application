@@ -48,7 +48,7 @@ public sealed class LabelDunnageTemplateTests
     [InlineData("UDC1 Textbox", 4.45, 170.59, 134.42, 180.09)]
     [InlineData("ODC2 Textbox", 4.45, 181.2, 134.42, 190.7)]
     [InlineData("ODC3 Textbox", 4.45, 191.82, 134.42, 201.32)]
-    [InlineData("ODC4 Textbox", 4.45, 202.46, 134.42, 211.96)]
+    [InlineData("ODC4 Textbox", 0.0, 167.07, 140.56, 215.9)]
     [InlineData("PO Textbox", 143.08, 170.59, 273.05, 179.48)]
     [InlineData("Date Textbox", 143.08, 181.2, 273.05, 190.09)]
     [InlineData("Employee Textbox", 143.08, 192.23, 273.05, 201.12)]
@@ -146,7 +146,15 @@ public sealed class LabelDunnageTemplateTests
 
         TextOf(layout, "UDC1 Textbox").Should().BeEmpty();
         TextOf(layout, "ODC2 Textbox").Should().BeEmpty();
-        TextOf(layout, "ODC4 Textbox").Should().Be("Double Walled");
+        TextOf(layout, "ODC4 Textbox").Should().Be("Double\nWalled");
+
+        var notice = (Model_LabelTextElement)layout.Elements.Single(element => element.Name == "ODC4 Textbox");
+        notice.Style.Alignment.Should().Be(Enum_LabelAlignment.Center);
+        notice.Style.CapHeightMillimeters.Should().Be(14.0);
+        notice.LeftMillimeters.Should().Be(0.0);
+        notice.TopMillimeters.Should().Be(167.07);
+        notice.RightMillimeters.Should().Be(140.56);
+        notice.BottomMillimeters.Should().Be(215.9);
     }
 
     [Fact]
@@ -163,7 +171,7 @@ public sealed class LabelDunnageTemplateTests
 
         var layout = Label_DunnageTemplate.Create(content, s_missingLogoPath);
 
-        TextOf(layout, "ODC4 Textbox").Should().Be("Single Walled");
+        TextOf(layout, "ODC4 Textbox").Should().Be("Single\nWalled");
     }
 
     [Fact]

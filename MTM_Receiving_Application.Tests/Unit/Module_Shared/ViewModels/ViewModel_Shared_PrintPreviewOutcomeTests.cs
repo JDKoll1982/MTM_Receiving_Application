@@ -120,7 +120,7 @@ public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
     {
         var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview(
             printers: (string[])["Label A", "Label B"],
-            setup: new Model_PrintSetup { PrinterName = "Retired Printer", PaperName = "Letter" }
+            setup: new Model_PrintSetup { PrinterName = "Retired Printer", FavoriteSettingName = "Label Paper" }
         );
 
         preview.IsPrinterMissing.Should().BeFalse();
@@ -135,7 +135,7 @@ public sealed class ViewModel_Shared_PrintPreviewOutcomeTests
     {
         var preview = ViewModel_Shared_PrintPreviewTests.CreatePreview(
             printers: (string[])["Label A"],
-            setup: new Model_PrintSetup { PrinterName = "Label A", PaperName = "Letter" }
+            setup: new Model_PrintSetup { PrinterName = "Label A", FavoriteSettingName = "Label Paper" }
         );
 
         preview.PrinterMessage.Should().BeEmpty();
