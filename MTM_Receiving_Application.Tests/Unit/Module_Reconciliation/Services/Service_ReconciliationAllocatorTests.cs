@@ -128,6 +128,37 @@ public sealed class Service_ReconciliationAllocatorTests
         allocations.Sum(allocation => allocation.Quantity).Should().Be(30m);
     }
 
+    [Fact]
+    public void Allocate_ShouldFillEveryBucketExactly_WhenASubsetPartitionExists()
+    {
+        int[] quantities =
+        [
+            3718, 3766, 3954, 3742, 3894, 3812, 3916, 3704, 3772, 3516, 3480,
+            3282, 3140, 3750, 3530, 3794, 3690, 3422, 3710, 3532, 3544,
+        ];
+        List<Model_ReconciliationRow> rows = quantities
+            .Select((quantity, index) => Row(quantity, loadNumber: index + 1))
+            .ToList();
+        var mainBucket = Bucket("V-F0-07", 70_048m);
+        var wcBucket = Bucket("WC", 6_620m);
+
+        IReadOnlyList<Model_ReconciliationAllocation> allocations = Allocate(
+            rows,
+            (Model_ReconciliationDestinationBucket[])[mainBucket, wcBucket]
+        );
+
+        allocations.Should().HaveCount(rows.Count);
+        mainBucket.RemainingQuantity.Should().Be(0m);
+        mainBucket.AllocatedQuantity.Should().Be(70_048m);
+        wcBucket.RemainingQuantity.Should().Be(0m);
+        wcBucket.AllocatedQuantity.Should().Be(6_620m);
+        allocations
+            .Where(allocation => ReferenceEquals(allocation.Bucket, wcBucket))
+            .Sum(allocation => allocation.Quantity)
+            .Should()
+            .Be(6_620m);
+    }
+
     private IReadOnlyList<Model_ReconciliationAllocation> Allocate(
         IReadOnlyList<Model_ReconciliationRow> rows,
         IReadOnlyList<Model_ReconciliationDestinationBucket> buckets

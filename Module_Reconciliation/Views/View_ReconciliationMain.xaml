@@ -378,14 +378,20 @@
             </Grid>
 
             <!--  Detail pane: labelled fields, grouped, with the action at the bottom  -->
-            <Border
-                Grid.Column="1"
-                Padding="{StaticResource PaddingSection}"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="8">
-                <Grid>
+            <Grid Grid.Column="1" RowSpacing="{StaticResource SpacingSnug}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border
+                    Grid.Row="0"
+                    Padding="{StaticResource PaddingSection}"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                    <Grid>
                     <!--  Nothing selected  -->
                     <TextBlock
                         x:Name="EmptyDetailHint"
@@ -514,7 +520,7 @@
                                 <TextBlock Grid.Row="2" Grid.Column="3" Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.SelectedFinding.MovementTimeText, Mode=OneWay}" />
 
                                 <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource FieldLabelStyle}" Text="Moves" />
-                                <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.SelectedFinding.Bucket.MovementCount, Mode=OneWay}" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.SelectedFinding.MovementCountText, Mode=OneWay}" />
 
                                 <!--  Source reads as a sentence, so it gets the full width  -->
                                 <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource FieldLabelStyle}" Text="Source" />
@@ -533,7 +539,7 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Grid.Column="0" Style="{StaticResource FieldLabelStyle}" Text="From" />
-                                <TextBlock Grid.Column="1" Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.SelectedFinding.Bucket.EvidenceLocations, Mode=OneWay}" />
+                                <TextBlock Grid.Column="1" Style="{StaticResource FieldValueStyle}" Text="{x:Bind ViewModel.SelectedFinding.EvidenceLocationsText, Mode=OneWay}" />
                             </Grid>
 
                             <!--  The action: the destination is pre-set, Enter writes, Escape skips  -->
@@ -562,8 +568,16 @@
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
-                </Grid>
-            </Border>
+                    </Grid>
+                </Border>
+                <Button
+                    Grid.Row="1"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.Name="Accept all reviewable lines"
+                    Command="{x:Bind ViewModel.AcceptAllCommand, Mode=OneWay}"
+                    Content="Accept All"
+                    Style="{StaticResource AccentButtonStyle}" />
+            </Grid>
         </Grid>
     </Grid>
 </Page>

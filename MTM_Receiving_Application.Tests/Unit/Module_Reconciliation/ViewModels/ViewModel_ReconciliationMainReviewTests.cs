@@ -70,6 +70,78 @@ public sealed class ViewModel_ReconciliationMainReviewTests
     }
 
     [Fact]
+    public async Task AcceptAll_ShouldWriteEveryWritableLineUsingItsProposal_WhenSeveralAreWritable()
+    {
+        Model_ReconciliationDay day = Day();
+        Model_ReconciliationFinding second = Finding(
+            Enum_ReconciliationOutcome.Updated,
+            "R-04",
+            null,
+            Enum_ReconciliationFindingState.Writable
+        );
+        day.Findings = (Model_ReconciliationFinding[])[.. day.Findings, second];
+        day.Rows = (Model_ReconciliationRow[])[.. day.Rows, second.Row];
+        _preview.Setup(preview => preview.PreviewDayAsync(s_today))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(day));
+
+        ViewModel_ReconciliationMain viewModel = LoadedViewModel();
+        await viewModel.LoadSelectedDateAsync();
+        Model_ReconciliationFinding first = viewModel.SelectedFinding!;
+
+        await viewModel.AcceptAllCommand.ExecuteAsync(null);
+
+        _writeService.Verify(
+            service => service.AcceptAsync(first, "SHIP", It.IsAny<string>()),
+            Times.Once
+        );
+        _writeService.Verify(
+            service => service.AcceptAsync(second, "R-04", It.IsAny<string>()),
+            Times.Once
+        );
+        viewModel.AcceptedCount.Should().Be(2);
+        viewModel.SelectedFinding.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task AcceptAll_ShouldStopAndKeepTheFailedLineSelected_WhenAWriteFails()
+    {
+        Model_ReconciliationDay day = Day();
+        Model_ReconciliationFinding second = Finding(
+            Enum_ReconciliationOutcome.Updated,
+            "R-04",
+            null,
+            Enum_ReconciliationFindingState.Writable
+        );
+        day.Findings = (Model_ReconciliationFinding[])[.. day.Findings, second];
+        day.Rows = (Model_ReconciliationRow[])[.. day.Rows, second.Row];
+        _preview.Setup(preview => preview.PreviewDayAsync(s_today))
+            .ReturnsAsync(Model_Dao_Result_Factory.Success(day));
+        _writeService
+            .Setup(service =>
+                service.AcceptAsync(
+                    It.Is<Model_ReconciliationFinding>(finding => ReferenceEquals(finding, second)),
+                    It.IsAny<string>(),
+                    It.IsAny<string>()
+                )
+            )
+            .ReturnsAsync(
+                Model_Dao_Result_Factory.Failure<Model_ReconciliationFinding>(
+                    "The write failed."
+                )
+            );
+
+        ViewModel_ReconciliationMain viewModel = LoadedViewModel();
+        await viewModel.LoadSelectedDateAsync();
+
+        await viewModel.AcceptAllCommand.ExecuteAsync(null);
+
+        viewModel.AcceptedCount.Should().Be(1);
+        viewModel.SelectedFinding.Should().BeSameAs(second);
+        viewModel.DestinationField.Should().Be("R-04");
+        second.State.Should().Be(Enum_ReconciliationFindingState.Writable);
+    }
+
+    [Fact]
     public async Task Skip_ShouldCount_WithoutWritingAnything()
     {
         ViewModel_ReconciliationMain viewModel = await Loaded();

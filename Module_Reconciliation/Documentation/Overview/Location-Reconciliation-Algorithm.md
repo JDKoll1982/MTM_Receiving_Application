@@ -1,6 +1,6 @@
 # Location Reconciliation Algorithm
 
-Last Updated: 2026-12-04
+Last Updated: 2026-12-30
 
 This document replaced the Receiving reconciliation process note when the algorithm moved into its own module. The rules below are the algorithm; the day scope, the settings and the outcomes are the ones the Receiving Validator uses.
 
@@ -19,7 +19,7 @@ This document replaced the Receiving reconciliation process note when the algori
 - A receipt at a location that transferred material out is netted against those outbound transfers before it becomes a bucket. A dock that received material and forwarded all of it to the final location nets to zero and is not a destination; only any quantity still retained there stays a bucket.
 - When a group resolves no transfer at all, it falls back to the day's receipts for that part: material received straight into its stock location never produces a transfer, and the receipt names the location the material reached. A row already saved against a receipt location is unchanged; a row saved elsewhere becomes a writable update to the receipt location when that location's receipt bucket exactly covers the row's quantity, and only an unmatched remainder stays `NotFound`.
 - It hides a line whose saved location already matches from the grid, and does not offer that outcome in the filter, because such a line needs no review. The day summary still counts it.
-- It allocates saved skids or tags by deterministic exact-fit then best-fit allocation: rows are sorted by quantity descending, then load number, then load id. For each row, an exact fit wins; otherwise the allocator chooses the smallest destination bucket that can still fully cover the row. Ties break by latest transfer time, then location id.
+- It allocates saved skids or tags deterministically. Rows are sorted by quantity descending, then load number, then load id. After saved-location binding, the allocator first searches for an exact assignment that fills every remaining destination bucket; the search tries exact fits first, then the smallest sufficient bucket, with latest transfer time and location id as tie-breakers. When a complete exact assignment exists it is used, preventing greedy packing from leaving false surplus. When none exists, the allocator falls back to the same deterministic exact-fit then best-fit greedy pass: for each row an exact fit wins, otherwise the smallest destination bucket that can still fully cover the row.
 - It only proposes an update that the two-part quantity proof supports.
 - It shows the transfer user from Infor Visual, never the current application session user.
 
@@ -95,7 +95,7 @@ For the five-skid `MMC0000650` example:
 - Transfers from `RECV`: `12000 -> V-A0-01`, `5000 -> V-B0-01`, `6350 -> V-C0-01`
 - Deterministic allocation produces: `4500 + 7500 -> V-A0-01`, `5000 -> V-B0-01`, `4350 + 2000 -> V-C0-01`
 
-That result comes from sorting rows largest-first and choosing an exact-fit bucket when one exists, otherwise the smallest bucket that can still fully cover the row.
+That result comes from sorting rows largest-first and finding an exact partition across the destination buckets. The same search resolves `MMC0000659` (21 rows totalling 76,668) into `3,140 + 3,480 = 6,620` for `WC` and the remaining 70,048 for `V-F0-07`; the previous greedy pass put 3,954 in `WC` and reported false surplus on both buckets.
 
 ## Reference case
 

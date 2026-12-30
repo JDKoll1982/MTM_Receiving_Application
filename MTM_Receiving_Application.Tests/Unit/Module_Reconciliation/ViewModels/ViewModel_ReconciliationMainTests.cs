@@ -139,6 +139,41 @@ public sealed class ViewModel_ReconciliationMainTests
     }
 
     [Fact]
+    public void Finding_ShouldClearBucketEvidence_WhenTheBucketIsRemoved()
+    {
+        var bucket = new Model_ReconciliationDestinationBucket
+        {
+            LocationId = "WC",
+            NetQuantity = 100m,
+            RemainingQuantity = 100m,
+            MovementCount = 2,
+            EvidenceLocations = "RECV -> WC",
+            TransactionUserId = "JKOLL",
+            LatestMovementAt = new DateTime(2026, 12, 30, 11, 55, 0, DateTimeKind.Unspecified),
+        };
+        var finding = new Model_ReconciliationFinding(
+            new Model_ReconciliationRow { PartId = "MMC0000659" },
+            Enum_ReconciliationOutcome.ExtraSurplus,
+            "RECV",
+            "WC",
+            Enum_ReconciliationDestinationSource.Derived,
+            "Surplus.",
+            25m,
+            bucket
+        );
+
+        finding.MovementCountText.Should().Be("2");
+        finding.EvidenceLocationsText.Should().Be("RECV -> WC");
+
+        finding.Bucket = null;
+
+        finding.MovementCountText.Should().BeEmpty();
+        finding.EvidenceLocationsText.Should().BeEmpty();
+        finding.MovementUserId.Should().BeEmpty();
+        finding.MovementTimeText.Should().BeEmpty();
+    }
+
+    [Fact]
     public void MovementTimeText_ShouldBeEmpty_WhenTheBucketCarriesNoTime()
     {
         var bucket = new Model_ReconciliationDestinationBucket

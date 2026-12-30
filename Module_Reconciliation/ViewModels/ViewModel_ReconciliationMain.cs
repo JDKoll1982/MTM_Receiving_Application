@@ -206,6 +206,12 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
                 return;
             }
 
+            if (value is null)
+            {
+                SelectedFinding = null;
+                return;
+            }
+
             OnPropertyChanged(nameof(SelectedGridRow));
         }
     }
@@ -411,6 +417,11 @@ public partial class ViewModel_ReconciliationMain : ViewModel_Shared_Base
         }
 
         RebuildGroups();
+
+        if (SelectedFinding is not null && VisibleFindings.Contains(SelectedFinding) is false)
+        {
+            SelectedFinding = null;
+        }
     }
 
     private static bool MatchesTextFilter(Model_ReconciliationFinding finding, string token) =>

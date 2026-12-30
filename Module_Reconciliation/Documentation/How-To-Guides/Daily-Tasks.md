@@ -1,6 +1,6 @@
 # Daily Tasks
 
-Last Updated: 2026-11-12
+Last Updated: 2026-12-30
 
 ## Clear one day
 
@@ -9,7 +9,8 @@ Last Updated: 2026-11-12
 3. Leave the day on today, or pick the day you want.
 4. Read the summary strip: how many lines were scanned, kept, changed, unresolved, skipped or not found.
 5. Work the review cycle with the keyboard: the destination is already filled in from the movement evidence. Press **Enter** to accept it, or **Escape** to skip the line for this run.
-6. When nothing is left to review, the day is marked complete for the session.
+6. To accept every writable line on the day at once, choose **Accept All** below the detail card. Each line is written with its proposed destination; the first failure stops the run and leaves that line selected.
+7. When nothing is left to review, the day is marked complete for the session.
 
 ## Change a destination before accepting
 

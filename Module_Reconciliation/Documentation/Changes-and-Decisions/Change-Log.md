@@ -1,6 +1,35 @@
 # Change Log
 
-Last Updated: 2026-12-16
+Last Updated: 2026-12-30
+
+## 2026-12-30 — Exact bucket partition prevents false surplus; Accept All and detail reset
+
+**What changed**
+
+- `Service_ReconciliationAllocator` now searches for an exact assignment of the remaining rows to every remaining destination bucket after the saved-location pass. If one exists, all buckets are filled exactly; if no full exact partition exists, it keeps the existing deterministic exact-fit/best-fit fallback.
+- `Model_ReconciliationFinding` exposes `MovementCountText` and `EvidenceLocationsText`, and resets movement evidence when the bucket is removed, so the detail pane cannot keep the previous line's `Moves` and `From` values when a bucket is absent.
+- `ViewModel_ReconciliationMain` clears the selected finding when it is no longer in the filtered grid or the grid selection is cleared.
+- Added an `Accept All` command and a full-width button under the detail card that accepts every writable finding using its proposed destination.
+
+**Why**
+
+- Reported against `MMC0000659` on 2026-12-30: 21 receiving rows totalled 76,668 and Visual moved exactly 70,048 to `V-F0-07` and 6,620 to `WC`. Greedy allocation assigned the 3,954 row to `WC`, leaving 2,666 unfilled there and 474 unfilled in `V-F0-07`, producing false `Extra Surplus` findings. An exact partition exists (`3,140 + 3,480 = 6,620` for `WC`, all remaining rows for `V-F0-07`).
+- Detail bindings directly under a null bucket retained the previous row's values because compiled bindings do not overwrite a target through a missing path. The new wrapper properties always return empty text when no bucket exists.
+
+**Files**
+
+- `Services/Service_ReconciliationAllocator.cs`
+- `Models/Model_ReconciliationFinding.cs`
+- `ViewModels/ViewModel_ReconciliationMain.cs`
+- `ViewModels/ViewModel_ReconciliationMain.Review.cs`
+- `Views/View_ReconciliationMain.xaml`
+
+**Tests**
+
+- `Allocate_ShouldFillEveryBucketExactly_WhenASubsetPartitionExists`
+- `Finding_ShouldClearBucketEvidence_WhenTheBucketIsRemoved`
+- `AcceptAll_ShouldWriteEveryWritableLineUsingItsProposal_WhenSeveralAreWritable`
+- `AcceptAll_ShouldStopAndKeepTheFailedLineSelected_WhenAWriteFails`
 
 ## 2026-12-16 — Prior-day receipts and pre-receipt outbound moves no longer poison a group's bucket
 

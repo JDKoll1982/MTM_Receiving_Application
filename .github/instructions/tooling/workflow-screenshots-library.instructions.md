@@ -95,8 +95,10 @@ xmlns:wfs="using:MTM_WinUI3_Library.Workflow_Screenshots.Controls"
     VerticalAlignment="Center" />
 ```
 
-The button opens the initialize window on click and shows a red recording dot while a capture
-session is active.
+The button opens the initialize window on click. It shows a green dot when repo auto-detection is
+enabled for the current repo and a configured workflow is triggered or a capture session is
+running. It shows a red recording dot while a manual capture session is active with auto-detect
+off. The tooltip and accessibility name report the triggered or captured workflow.
 
 Inject the service as an optional constructor dependency and attach it after
 `InitializeComponent()` has created the window content:
@@ -341,9 +343,10 @@ Default capture behaviour:
   **Start Over** deletes the existing workflow folder and restarts at step 1.
 - **Superseded work:** session-generation checks run across the gate, settle delay, capture, write
   and stop, so a delayed task from an earlier session cannot save to or close a newer session.
-- **File safety:** raw PNGs are written via temporary files and promoted atomically. On workflow
-  review open, stale `raw/*.tmp` files are removed and manifest-unlisted PNGs are moved to
-  `raw/unmatched/` without deleting their bytes; missing manifest raw files are reported.
+- **File safety:** raw PNGs are written via temporary files and promoted atomically. Opening a
+  workflow for review is observational: it never removes or moves raw files. Manifest-unlisted
+  PNGs stay in `raw/` and appear after the recorded steps with a warning; missing manifest raw
+  files are reported. Explicit raw recovery is a separate maintenance operation, not part of review.
 
 ## Output Layout and Annotation Workflow
 
@@ -400,19 +403,24 @@ dotnet run --project <library-root>\MTM_WinUI3_Library.Workflow_Screenshots.Cli 
 Opening **Open previous run** in the initialize window opens the review surface for the previous
 run instead of launching Explorer. The review window is backed by Core:
 
-- It loads the manifest and raw frames, computes each source's SHA-256, reconciles `raw/` and
-  matches existing sidecar choices by source hash. If pixels change, a new choice is created instead
-  of reusing stale editorial decisions.
-- Each frame lists its manifest step context, raw/original preview and rendered preview when one
-  exists, fit or actual-size zoom, and previous/next keyboard navigation. At narrow widths the
-  detail pane stacks below the preview.
+- It loads the manifest and raw frames observationally without removing or moving files, computes
+  each source's SHA-256, orders manifest steps first then unlisted extras, and matches existing
+  sidecar choices one-for-one by source hash. If pixels change, a new choice is created instead of
+  reusing stale editorial decisions; identical-pixel frames keep separate choices.
+- The surface opens in annotated mode with fit or actual-size zoom and previous/next keyboard
+  navigation. If no annotated image exists it shows an empty state; Original must be chosen to
+  view raw pixels and displays a private-data warning. Decode failures show an error, and frame
+  changes return to annotated mode. Narrow widths split space between preview and scrollable
+  editor; very narrow footers stack.
 - Editors record decision (`undecided`, `keep`, `result`, `alternate`, `duplicate`, `transient`,
   `backtrack`, `missingEvidence`), visible state, instruction, alt text, privacy disposition,
   blocking flag and issue, and output name in `{WorkflowName}.review.json`.
-- Selected frames without alt text, flagged blocking frames, explicit sidecar blocking issues, and
-  a full-workflow claim without recorded completion block the review. Missing completion is shown
-  as an excerpt warning. Save draft writes the sidecar atomically; private raw content is never
-  placed in the export.
+- Checks recalculate immediately while editing. Selected frames without alt text, flagged blocking
+  frames, explicit sidecar issues, and a full-workflow claim without completion block the review.
+  Missing completion, privacy notes, decisions, annotation files, and unlisted captures are
+  warnings. Closing with unsaved edits prompts Save draft, Discard changes, or Keep editing; a
+  failed save leaves the editor open. Save draft writes the sidecar atomically and never places raw
+  content in the export.
 
 ## Verification Checklist
 
@@ -440,9 +448,10 @@ run instead of launching Explorer. The review window is backed by Core:
       records completion only after saving, and stops the session. A failed or unavailable final
       capture shows **Retry final step** and **Finish incomplete**, and stopping manually records
       `completion: "incomplete"`.
-- [ ] **Open previous run** opens the review surface, reconciles `raw/` and saves
-      `{WorkflowName}.review.json`; missing completion is a warning and blocks a full-workflow claim
-      until completion evidence is recorded.
+- [ ] **Open previous run** opens the review surface in annotated mode without changing `raw/`
+      bytes or names, and saves `{WorkflowName}.review.json`; missing completion is a warning and
+      blocks a full-workflow claim until completion evidence is recorded. Closing unsaved edits
+      prompts Save draft, Discard changes, or Keep editing.
 - [ ] `workflow-shots validate` and `workflow-shots render` succeed and produce `annotated/`.
       Render rejects zoom/mask overlap and bad geometry before writing, and a failed batch leaves
       existing annotated outputs unchanged.

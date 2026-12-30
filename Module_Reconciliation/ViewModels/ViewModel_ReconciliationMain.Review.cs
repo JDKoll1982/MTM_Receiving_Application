@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -56,6 +57,59 @@ public partial class ViewModel_ReconciliationMain
         ApplyFilters();
         UpdateEmptyState();
         SelectNextReviewableLine(finding);
+    }
+
+    /// <summary>Accepts every writable line on the loaded day using its proposed destination.</summary>
+    [RelayCommand]
+    private async Task AcceptAllAsync()
+    {
+        List<Model_ReconciliationFinding> pending = Findings
+            .Where(finding => finding.State is Enum_ReconciliationFindingState.Writable)
+            .ToList();
+
+        if (pending.Count == 0)
+        {
+            return;
+        }
+
+        Model_ReconciliationFinding? failed = null;
+
+        foreach (Model_ReconciliationFinding finding in pending)
+        {
+            if (finding.State is not Enum_ReconciliationFindingState.Writable)
+            {
+                continue;
+            }
+
+            Model_Dao_Result<Model_ReconciliationFinding> result = await WriteService.AcceptAsync(
+                finding,
+                finding.ProposedLocation,
+                OperatorUserId
+            );
+
+            if (result.IsSuccess is false)
+            {
+                failed = finding;
+                ShowStatus(result.ErrorMessage, InfoBarSeverity.Error);
+                break;
+            }
+
+            AcceptedCount++;
+        }
+
+        RefreshSummaryFromFindings();
+        ApplyFilters();
+        UpdateEmptyState();
+
+        if (failed is not null)
+        {
+            SelectedFinding = failed;
+            DestinationField = failed.ProposedLocation;
+            UpdateProgress();
+            return;
+        }
+
+        SelectNextReviewableLine(null);
     }
 
     /// <summary>Skips the selected line for this run without writing anything.</summary>
