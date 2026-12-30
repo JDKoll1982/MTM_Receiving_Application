@@ -206,6 +206,7 @@
     <Content Include="Assets\Icons\open-label-receiving.png" />
     <Content Include="Assets\Icons\open-label-volvo.png" />
     <Content Include="Assets\Icons\PrintLabels\*.png" />
+    <Content Include="Assets\Icons\Navigation\**\*.png" />
   </ItemGroup>
   <ItemGroup>
     <Content Update="**\*.png;**\*.jpg;**\*.jpeg;**\*.gif;**\*.webp;**\*.svg;**\*.ico;**\*.bmp">
