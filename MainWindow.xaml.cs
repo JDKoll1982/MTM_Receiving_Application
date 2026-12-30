@@ -172,6 +172,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         {
             _applicationMenuItems.AddRange(NavView.MenuItems.Cast<object>());
             _applicationFooterItems.AddRange(NavView.FooterMenuItems.Cast<object>());
+            InitializeNavigationButtons();
         }
 
         _settingsMenuItems.AddRange(CreateSettingsNavigationItems());
@@ -553,6 +554,9 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
             if (!_hasNavigatedOnStartup)
             {
                 _hasNavigatedOnStartup = true;
+                // The startup route does not pass through the nav-click path, so paint its button as
+                // selected here or the pane opens with no highlighted entry.
+                SetNavigationSelectionByTag("ReceivingWorkflowView");
                 // Title will be set by ContentFrame_Navigated
                 NavigateWithDI(typeof(Module_Receiving.Views.View_Receiving_Workflow));
 
@@ -948,6 +952,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
     {
         UpdateSettingsToggleText();
         UpdateSettingsBackButtonState();
+        UpdateNavigationButtonVisuals();
     }
 
     private void NavView_BackRequested(

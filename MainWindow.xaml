@@ -371,12 +371,18 @@
             Margin="0,24,24,24"
             HorizontalAlignment="Stretch"
             BackRequested="NavView_BackRequested"
+            CompactPaneLength="120"
             IsBackButtonVisible="Collapsed"
             IsPaneToggleButtonVisible="False"
             IsSettingsVisible="True"
             Loaded="NavView_Loaded"
+            PaneClosed="NavView_PaneStateChanged"
             PaneDisplayMode="Left"
+            PaneOpened="NavView_PaneStateChanged"
             SelectionChanged="NavView_SelectionChanged">
+            <NavigationView.Resources>
+                <Thickness x:Key="NavigationViewItemContentPresenterMargin">0</Thickness>
+            </NavigationView.Resources>
             <NavigationView.Header>
                 <Grid
                     MinHeight="80"
@@ -556,102 +562,34 @@
                 </Grid>
             </NavigationView.Header>
 
+            <!--
+                These items carry no Content or Icon here: the shell builds each button from its
+                illustration and text in MainWindow.NavigationButtons.cs, and toggles the compact
+                (1:1) tile while the pane is closed against the expanded (16:9) button while it is open.
+            -->
             <NavigationView.MenuItems>
-                <NavigationViewItem
-                    Margin="0,0,0,4"
-                    Content="Receiving Labels"
-                    Tag="ReceivingWorkflowView">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE74C;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    Margin="0,0,0,4"
-                    Content="Non-Inventoried Labels"
-                    Tag="DunnageLabelPage">
-
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xEA18;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    Margin="0,0,0,4"
-                    Content="Volvo Dunnage Requisition"
-                    Tag="VolvoShipmentEntry">
-
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7B8;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    Margin="0,0,0,4"
-                    Content="Print Labels"
-                    Tag="OtherLabelsPage">
-
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE749;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                <NavigationViewItem Margin="0,0,0,4" Tag="ReceivingWorkflowView" />
+                <NavigationViewItem Margin="0,0,0,4" Tag="DunnageLabelPage" />
+                <NavigationViewItem Margin="0,0,0,4" Tag="VolvoShipmentEntry" />
+                <NavigationViewItem Margin="0,0,0,4" Tag="OtherLabelsPage" />
             </NavigationView.MenuItems>
 
             <NavigationView.FooterMenuItems>
         <!--  Receiving Validator: the module's single navigation entry, in the Reporting group (FR-062)  -->
-                <NavigationViewItem Margin="0,0,0,4" Tag="ReconciliationLauncherPage">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8B7;" />
-                    </NavigationViewItem.Icon>
-                    <StackPanel Spacing="{StaticResource SpacingHairline}">
-                        <TextBlock Text="Receiving Validator" />
-                        <TextBlock
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Text="from Infor Visual" />
-                    </StackPanel>
-                </NavigationViewItem>
+                <NavigationViewItem Margin="0,0,0,4" Tag="ReconciliationLauncherPage" />
+                <NavigationViewItem Margin="0,0,0,4" Tag="ReportingMainPage" />
+                <NavigationViewItem Margin="0,0,0,4" Tag="ShipRecToolsPage" />
+                <NavigationViewItem Margin="0,0,0,4" Tag="ReprintLabelsPage" />
                 <NavigationViewItem
                     Margin="0,0,0,4"
-                    Content="End of Day Reports"
-                    Tag="ReportingMainPage">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE9F9;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    Margin="0,0,0,4"
-                    Content="Extra Tools"
-                    Tag="ShipRecToolsPage">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE90F;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    Margin="0,0,0,4"
-                    Content="Reprint Labels"
-                    Tag="ReprintLabelsPage">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8AB;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItem
-                    Margin="0,0,0,4"
-                    Content="Transaction Assistant"
                     IsEnabled="False"
                     shared:TooltipBehavior.FallbackText="The Transaction Assistant module is not yet fully implemented. Use it with caution."
-                    Tag="ScannerMainPage">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8A1;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                    Tag="ScannerMainPage" />
+                <NavigationViewItem Margin="0,0,0,4" Tag="AppDocumentation" />
+                <NavigationViewItemSeparator x:Name="PrimaryLabelButtonsTopSeparator" />
                 <NavigationViewItem
-                    Margin="0,0,0,4"
-                    Content="Documentation"
-                    Tag="AppDocumentation">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE946;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-                <NavigationViewItemSeparator />
-                <NavigationViewItem SelectsOnInvoked="False">
+                    x:Name="PrimaryLabelButtonsNavItem"
+                    SelectsOnInvoked="False">
                     <!--  Suppress the full-row hover highlight so only individual buttons glow  -->
                     <NavigationViewItem.Resources>
                         <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="Transparent" />
@@ -713,7 +651,7 @@
                         </StackPanel>
                     </Grid>
                 </NavigationViewItem>
-                <NavigationViewItemSeparator />
+                <NavigationViewItemSeparator x:Name="PrimaryLabelButtonsBottomSeparator" />
             </NavigationView.FooterMenuItems>
 
             <Grid>
