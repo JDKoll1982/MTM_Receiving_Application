@@ -8,9 +8,8 @@ of one location in a single pass. **1920×1080, 30 fps, 1:35.17.**
 - **Its audio track is silent** — every sample sits at the noise floor.
 - **The take ends on an empty list**: four lines, sent one at a time, each confirmed in Infor Visual.
 
-It is published in the in-app help at **Help Center → Scanner → The Workbench → Watch the Walkthrough**
-(`docs/help/scanner/workbench.html#video`), which references this file directly, so there is only one
-copy to keep current.
+The in-app help page that embedded this video (`docs/help/scanner/workbench.html#video`) was removed
+while the help pages are rebuilt, so this file is currently the only copy.
 
 ## What it shows
 

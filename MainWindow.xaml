@@ -587,7 +587,11 @@
                     IsEnabled="False"
                     shared:TooltipBehavior.FallbackText="The Transaction Assistant module is not yet fully implemented. Use it with caution."
                     Tag="ScannerMainPage" />
-                <NavigationViewItem Margin="0,0,0,4" Tag="AppDocumentation" />
+                <NavigationViewItem
+                    Margin="0,0,0,4"
+                    IsEnabled="False"
+                    shared:TooltipBehavior.FallbackText="Documentation is being rebuilt and will return once the documentation libraries are running."
+                    Tag="AppDocumentation" />
                 <NavigationViewItemSeparator x:Name="PrimaryLabelButtonsTopSeparator" />
                 <NavigationViewItem
                     x:Name="PrimaryLabelButtonsNavItem"

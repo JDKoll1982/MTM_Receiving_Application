@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
@@ -151,7 +150,6 @@ public sealed partial class MainWindow
                 "/dunnage",
                 "/volvo",
                 "/reporting",
-                "/docs",
             ],
         StringComparer.OrdinalIgnoreCase
     );
@@ -203,12 +201,6 @@ public sealed partial class MainWindow
         if (_isSettingsMode)
         {
             NavigateToSettingsTag(tag);
-            return;
-        }
-
-        if (tag == "AppDocumentation")
-        {
-            await NavigateToRouteTagAsync(tag);
             return;
         }
 
@@ -509,15 +501,7 @@ public sealed partial class MainWindow
                 "reprint volvo label",
                 "reprint volvo labels"
             ),
-            CreateFrameDestination(
-                "AppDocumentation",
-                "Documentation",
-                "Open the in-app documentation index",
-                "documentation",
-                "docs",
-                "help docs",
-                "application docs"
-            ),
+            // DOCUMENTATION_DISABLED: Search destination intentionally removed while the documentation is rebuilt.
             CreateSettingsDestination(
                 typeof(Module_Settings.Core.Views.View_Settings_CoreNavigationHub),
                 "Configuration",
@@ -870,13 +854,6 @@ public sealed partial class MainWindow
                 "Show reporting-related destinations",
                 "reporting"
             ),
-            CreateCommandDestination(
-                "/docs",
-                "/docs",
-                "Show documentation destination",
-                "docs",
-                "documentation"
-            ),
         ];
     }
 
@@ -1061,9 +1038,6 @@ public sealed partial class MainWindow
                 destination.SearchTerms.Any(term =>
                     term.Contains("report", StringComparison.OrdinalIgnoreCase)
                 )
-            ),
-            "/docs" => s_searchDestinations.Where(destination =>
-                string.Equals(destination.RouteTag, "AppDocumentation", StringComparison.Ordinal)
             ),
             _ => Enumerable.Empty<SearchDestination>(),
         };
@@ -1333,16 +1307,6 @@ public sealed partial class MainWindow
     /// </summary>
     private async Task<bool> NavigateToRouteTagAsync(string routeTag)
     {
-        if (string.Equals(routeTag, "AppDocumentation", StringComparison.Ordinal))
-        {
-            var docsPath = Path.Combine(AppContext.BaseDirectory, "docs", "index.html");
-            var docsUri = new Uri(docsPath);
-            _ = await Windows.System.Launcher.LaunchUriAsync(docsUri);
-            SetNavigationSelectionByTag("AppDocumentation");
-            NotifyWorkflowPageNavigation("AppDocumentation");
-            return true;
-        }
-
         if (!s_navRoutes.TryGetValue(routeTag, out var route))
         {
             return false;

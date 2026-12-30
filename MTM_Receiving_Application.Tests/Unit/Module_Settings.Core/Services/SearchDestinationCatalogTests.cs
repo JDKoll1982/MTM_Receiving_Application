@@ -185,6 +185,27 @@ public sealed class SearchDestinationCatalogTests
     }
 
     [Fact]
+    public void Catalog_ShouldHideDocumentation_ForTheDisabledDocumentationEntry()
+    {
+        Catalog()
+            .Select(RouteTag)
+            .Should()
+            .NotContain("AppDocumentation", "the Documentation button is disabled while docs are rebuilt");
+
+        var method = s_windowType.GetMethod(
+            "GetSearchMatches",
+            BindingFlags.NonPublic | BindingFlags.Static
+        );
+        method.Should().NotBeNull("the title-bar search filters its catalog in one place");
+
+        var matches = ((IEnumerable)method!.Invoke(null, ["/docs"])!).Cast<object>().ToArray();
+
+        matches
+            .Should()
+            .BeEmpty("the /docs command went away with the disabled Documentation entry");
+    }
+
+    [Fact]
     public void Catalog_ShouldLabelTheScannerRouteAsTransactionAssistant_WhenThePageIsDescribed()
     {
         var scannerDestination = CatalogList()
