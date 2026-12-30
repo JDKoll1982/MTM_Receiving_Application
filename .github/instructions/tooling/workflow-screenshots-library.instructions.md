@@ -170,7 +170,14 @@ if (_workflowScreenshotService is not null)
 
 - While a session is active, the call captures after a short settle delay with trigger
   `WorkflowStep` (filters out captures below the minimum change threshold).
-- `isWorkflowComplete: true` stops the session after the final capture.
+- `isWorkflowComplete: true` marks the final semantic step, bypasses the change threshold, and
+  records workflow completion only after the frame is saved. Completion is stored separately from
+  `endedAtUtc` as `completion: "completed"` and `workflowCompletedAtUtc`; stopping manually without
+  a completed final step records `completion: "incomplete"`.
+- If the final capture is unavailable or fails, the session stays open and the initialize window
+  shows **Retry final step** and **Finish incomplete** (`RetryFinalStepAsync` and
+  `FinishWorkflowIncompleteAsync`). The window also reports distinct outcomes for saved, below
+  threshold, unavailable, failed, canceled, inactive and superseded captures.
 - While idle, the call is still reported as a `HostCall` trigger signal carrying `stepName`; the
   initialize window consumes it for auto-detection. Hosts without step hooks still get
   `WindowTitle`, `UiChange`, and `Hotkey` signals automatically.
@@ -260,6 +267,9 @@ If the output folder is changed in settings, move the file to that folder (`Load
   `Helper_WorkflowScreenshotName.TryNormalize`: 1–80 characters, none of `\ / : * ? " < > |`, no
   trailing space or period, not `.` or `..`, and not a Windows reserved device name (`CON`, `PRN`,
   `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`).
+- `workflows[].id` — optional stable workflow identifier, preserved across display-name changes.
+- `workflows[].aliases` — optional array of historical folder names. An alias folder that already
+  exists is treated as occupied just like `name`, so renamed workflows are not re-detected.
 - `workflows[].triggers` — one or more trigger objects for that workflow.
 - `triggers[].kind` — one of `windowTitle`, `pageNavigation`, `uiChange`, `hostCall`, or `hotkey`.
   Reading is case-insensitive, so the enum spelling (`WindowTitle`, `PageNavigation`, `UiChange`,
@@ -273,22 +283,30 @@ If the output folder is changed in settings, move the file to that folder (`Load
 
 - On each signal, the initialize window scans `workflows` top to bottom and selects the first
   workflow that has a matching trigger and whose output folder
-  `<repo root>/<output folder>/<name>` does not already exist. Existing workflow folders are
-  skipped, so a completed or partially captured workflow is never re-detected.
+  `<repo root>/<output folder>/<name>` (or any alias folder) does not already exist. Existing
+  workflow folders are skipped, so a completed or partially captured workflow is never
+  re-detected.
 - Auto-detection is suggest-only. It prefills the **Workflow name** field and makes that field
   read-only; the operator still clicks **Start Capture**. Capture never starts automatically.
 - When the initialize window opens with auto-detect on, it resolves the most recent remembered
-  `WindowTitle`, `PageNavigation`, or `HostCall` signal to a matching workflow. If none of those
+  `WindowTitle`, `PageNavigation`, or `HostCall` signal to a matching workflow. A newer unmatched
+  `PageNavigation` clears an older suggestion instead of leaving stale context. If none of the
   recent signals matches, it proposes the first configured workflow whose folder does not exist. A
   later matching signal switches the proposal to its workflow.
 - Specific signals (`WindowTitle`, `PageNavigation`, `HostCall`) outrank `Hotkey`, which outranks
   `UiChange`, so an incidental UI change does not overwrite a specific match.
+- The **Why this name?** card explains the proposed match: origin, signal value, exact or wildcard
+  pattern, skipped occupied names and fallback reason. When the exact rule points at an existing
+  folder, **Start new take** offers the next free normalized take name (for example
+  `Name - Take 2`) without deleting the previous run, and **Use wildcard match** switches to a
+  broader wildcard candidate when one is available. **Review matching rules** expands the full
+  explanation. **Start Over** still requires confirmation before deleting an existing folder.
 - If `workflow-triggers.json` is missing, unreadable or invalid JSON, or every configured workflow
   folder already exists, the window shows a status message and leaves the name field editable for
   manual entry. Manual names still obey the workflow naming rules.
-- The file is reloaded on every window refresh and on every signal; edit the JSON and re-open or
-  interact with the window without rebuilding. Unknown JSON properties are ignored, comments are
-  skipped, and trailing commas are allowed.
+- The config store caches by repository root, output path and file modification stamp. Editing the
+  JSON is picked up automatically when the stamp changes, and `Refresh()` forces a reload. Unknown
+  JSON properties are ignored, comments are skipped, and trailing commas are allowed.
 - Auto-detect is enabled per repository root by the **Auto-detect workflow from this repo** toggle
   in the initialize window. The library stores it in `settings.json` under
   `autoDetectWorkflowsByRepo`; it defaults to off for a repo until toggled on.
@@ -309,14 +327,23 @@ cannot be resolved; fix it in the settings page override or the environment vari
 Default capture behaviour:
 
 - **Initial capture:** step 1 is captured shortly after the session starts (trigger `SessionStart`).
+  The capture gate stays held during the initial delay, so a fast first step cannot be recorded
+  ahead of `SessionStart`.
 - **Automatic capture on screen change:** after the UI settles (`autoCaptureSettleDelayMs`, default
   700 ms), the host window is captured and compared with the previous capture; it is saved only
   when the changed-pixel percentage meets `autoCaptureMinimumChangePercent` (default 1.5 %). Trigger
   `UiChange`.
-- **Explicit steps:** `NotifyWorkflowStepAsync` captures with trigger `WorkflowStep`.
+- **Explicit steps:** `NotifyWorkflowStepAsync` captures with trigger `WorkflowStep`. A final
+  semantic step (`isWorkflowComplete: true`) bypasses the threshold.
 - **Manual:** the **Capture Now** hotkey or button captures immediately (trigger `Manual`).
-- **Stop:** the Start / Stop hotkey, **Stop Capture**, or `isWorkflowComplete: true` ends the
-  session. **Start Over** deletes the existing workflow folder and restarts at step 1.
+- **Stop:** the Start / Stop hotkey, **Stop Capture**, or a saved `isWorkflowComplete: true` step
+  ends the session. A pending failed final step can be retried or finished as incomplete.
+  **Start Over** deletes the existing workflow folder and restarts at step 1.
+- **Superseded work:** session-generation checks run across the gate, settle delay, capture, write
+  and stop, so a delayed task from an earlier session cannot save to or close a newer session.
+- **File safety:** raw PNGs are written via temporary files and promoted atomically. On workflow
+  review open, stale `raw/*.tmp` files are removed and manifest-unlisted PNGs are moved to
+  `raw/unmatched/` without deleting their bytes; missing manifest raw files are reported.
 
 ## Output Layout and Annotation Workflow
 
@@ -326,8 +353,9 @@ Everything is written under `<repo root>/<output folder>` (default `docs/Tutoria
 docs/Tutorial Screenshots/
   workflow-triggers.json              # repo-local auto-detection config
   {WorkflowName}/
-    {WorkflowName}.json               # manifest: workflow, app, timestamps, steps
+    {WorkflowName}.json               # manifest: workflow, app, timestamps, completion, steps
     {WorkflowName}.annotations.json   # agent-authored annotation spec
+    {WorkflowName}.review.json        # review sidecar: decisions, alt text, blocking issues
     raw/
       {WorkflowName}-001.png
       {WorkflowName}-002.png
@@ -338,7 +366,9 @@ docs/Tutorial Screenshots/
 ```
 
 The manifest records each step's number, file name, UTC timestamp, trigger
-(`SessionStart`, `WorkflowStep`, `UiChange`, `Manual`), optional step name, and window title.
+(`SessionStart`, `WorkflowStep`, `UiChange`, `Manual`), optional step name, and window title. It
+also records `completion` (`inProgress`, `completed`, `incomplete`), `workflowCompletedAtUtc` and
+`endedAtUtc` as separate values.
 
 Raw captures are intentionally unmarked. Annotate and render them with the CLI project
 `MTM_WinUI3_Library.Workflow_Screenshots.Cli` (assembly `workflow-shots`) from the library
@@ -352,13 +382,37 @@ dotnet run --project <library-root>\MTM_WinUI3_Library.Workflow_Screenshots.Cli 
 
 - `scaffold-spec` creates `{WorkflowName}.annotations.json` with one entry per raw PNG; pass
   `--force` only when intentionally replacing an existing spec.
-- `validate` checks the spec and raw files without writing output.
-- `render` draws annotations into `annotated/`. Use `--spec`, `--raw`, or `--annotated` only to
-  override the defaults shown above; `--image <source.png>` renders a single image.
+- `validate` and `render` share the same preflight: schema version, leaf source/output names,
+  case-insensitive output uniqueness, decoded bounds, crop geometry, annotation and badge extents,
+  caption extents, zoom targets, and zoom source/destination separation from redaction masks.
+- `render` builds a sanitized intermediate with all redactions applied, samples zooms from that
+  intermediate, draws annotations, applies a final solid-mask pass, stages the entire batch and
+  promotes outputs only after every image succeeds. Raw PNGs are never modified. Use `--spec`,
+  `--raw`, or `--annotated` only to override the defaults shown above; `--image <source.png>`
+  renders a single image.
 - Supported annotation objects: `titleBar`, `redactions`, `highlights`, `zooms`, `callouts`,
   `arrows`, and `captions`, with geometry in raw-image pixels. See the library's
   `docs/annotation-spec.md` for the full schema and `docs/examples/annotations.example.json` for a
   complete example.
+
+### Review a workflow
+
+Opening **Open previous run** in the initialize window opens the review surface for the previous
+run instead of launching Explorer. The review window is backed by Core:
+
+- It loads the manifest and raw frames, computes each source's SHA-256, reconciles `raw/` and
+  matches existing sidecar choices by source hash. If pixels change, a new choice is created instead
+  of reusing stale editorial decisions.
+- Each frame lists its manifest step context, raw/original preview and rendered preview when one
+  exists, fit or actual-size zoom, and previous/next keyboard navigation. At narrow widths the
+  detail pane stacks below the preview.
+- Editors record decision (`undecided`, `keep`, `result`, `alternate`, `duplicate`, `transient`,
+  `backtrack`, `missingEvidence`), visible state, instruction, alt text, privacy disposition,
+  blocking flag and issue, and output name in `{WorkflowName}.review.json`.
+- Selected frames without alt text, flagged blocking frames, explicit sidecar blocking issues, and
+  a full-workflow claim without recorded completion block the review. Missing completion is shown
+  as an excerpt warning. Save draft writes the sidecar atomically; private raw content is never
+  placed in the export.
 
 ## Verification Checklist
 
@@ -374,13 +428,24 @@ dotnet run --project <library-root>\MTM_WinUI3_Library.Workflow_Screenshots.Cli 
 - [ ] `workflow-triggers.json` is placed in the output folder. With **Auto-detect workflow from
       this repo** on, a matching signal (including a recent navigation or host call that happened
       before the initialize window opened) prefills the workflow name and the field is read-only;
-      existing workflow folders are skipped and the next available workflow is proposed.
+      existing workflow folders and aliases are skipped and the next available workflow is proposed.
+- [ ] The **Why this name?** card explains the match and lets an occupied exact match start a new
+      take or switch to a broader wildcard; a newer unrelated page navigation clears an older
+      suggestion.
 - [ ] An `HostCall` trigger matches the value sent through `NotifyWorkflowTrigger` or a step name
       sent through `NotifyWorkflowStepAsync`; a `PageNavigation` trigger matches the value sent
       through `NotifyWorkflowTrigger`.
 - [ ] **Start Capture** saves the first `SessionStart` step; `NotifyWorkflowStepAsync` saves
-      `WorkflowStep` steps; the final step with `isWorkflowComplete: true` stops the session.
+      `WorkflowStep` steps; the final step with `isWorkflowComplete: true` bypasses the threshold,
+      records completion only after saving, and stops the session. A failed or unavailable final
+      capture shows **Retry final step** and **Finish incomplete**, and stopping manually records
+      `completion: "incomplete"`.
+- [ ] **Open previous run** opens the review surface, reconciles `raw/` and saves
+      `{WorkflowName}.review.json`; missing completion is a warning and blocks a full-workflow claim
+      until completion evidence is recorded.
 - [ ] `workflow-shots validate` and `workflow-shots render` succeed and produce `annotated/`.
+      Render rejects zoom/mask overlap and bad geometry before writing, and a failed batch leaves
+      existing annotated outputs unchanged.
 
 ## Troubleshooting
 
@@ -394,8 +459,9 @@ dotnet run --project <library-root>\MTM_WinUI3_Library.Workflow_Screenshots.Cli 
   falls back to manual naming until the file parses.
 - **"No remaining workflows ..."**: every configured workflow folder already exists. Delete or
   rename the folder you want to recapture, add a new workflow entry, or turn auto-detect off.
-- **"A workflow named ... already exists"**: choose another name or use **Start Over**, which
-  permanently deletes the existing workflow folder (raw and annotated captures).
+- **"A workflow named ... already exists"**: choose another name, use **Start new take** to keep
+  the existing run and start the next ` - Take N` folder, or use **Start Over**, which permanently
+  deletes the existing workflow folder (raw and annotated captures).
 - **Repo root warning InfoBar:** set **Repository root override** on the settings page to an
   existing repository root, or set `MTM_WORKFLOW_SCREENSHOTS_REPO_ROOT`. Auto-detection and capture
   require a resolved repo root.
