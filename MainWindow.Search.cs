@@ -1339,6 +1339,7 @@ public sealed partial class MainWindow
             var docsUri = new Uri(docsPath);
             _ = await Windows.System.Launcher.LaunchUriAsync(docsUri);
             SetNavigationSelectionByTag("AppDocumentation");
+            NotifyWorkflowPageNavigation("AppDocumentation");
             return true;
         }
 
@@ -1361,7 +1362,13 @@ public sealed partial class MainWindow
         }
 
         SetNavigationSelectionByTag(routeTag);
-        return NavigateWithDI(route.PageType, route.Title);
+        var navigationSucceeded = NavigateWithDI(route.PageType, route.Title);
+        if (navigationSucceeded)
+        {
+            NotifyWorkflowPageNavigation(routeTag);
+        }
+
+        return navigationSucceeded;
     }
 
     /// <summary>

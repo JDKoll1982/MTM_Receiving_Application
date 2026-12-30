@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "workflows": [
+    {
+      "name": "Receiving By Receiver",
+      "triggers": [
+        { "kind": "hostCall", "value": "Receiving - By Receiver" }
+      ]
+    },
+    {
+      "name": "Receiving Labels",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "ReceivingWorkflowView" },
+        { "kind": "hostCall", "value": "Receiving - *" }
+      ]
+    },
+    {
+      "name": "Non-Inventoried Labels Guided",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "DunnageLabelPage" },
+        { "kind": "hostCall", "value": "Non-Inventoried Labels - Select Type" },
+        { "kind": "hostCall", "value": "Non-Inventoried Labels - Select Part" },
+        { "kind": "hostCall", "value": "Non-Inventoried Labels - Enter Loads" },
+        { "kind": "hostCall", "value": "Non-Inventoried Labels - Enter Details" },
+        { "kind": "hostCall", "value": "Non-Inventoried Labels - Review & Save" },
+        { "kind": "hostCall", "value": "Non-Inventoried Labels - Complete" }
+      ]
+    },
+    {
+      "name": "Non-Inventoried Labels Edit",
+      "triggers": [
+        { "kind": "hostCall", "value": "Non-Inventoried Labels - Edit Mode" }
+      ]
+    },
+    {
+      "name": "Non-Inventoried Labels Image Search",
+      "triggers": [
+        { "kind": "hostCall", "value": "Non-Inventoried Labels - Search Parts by Image" }
+      ]
+    },
+    {
+      "name": "Volvo Dunnage Requisition",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "VolvoShipmentEntry" }
+      ]
+    },
+    {
+      "name": "Print Labels",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "OtherLabelsPage" }
+      ]
+    },
+    {
+      "name": "Receiving Validator",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "ReconciliationLauncherPage" }
+      ]
+    },
+    {
+      "name": "End of Day Reports",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "ReportingMainPage" }
+      ]
+    },
+    {
+      "name": "Extra Tools",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "ShipRecToolsPage" }
+      ]
+    },
+    {
+      "name": "Reprint Labels",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "ReprintLabelsPage" }
+      ]
+    },
+    {
+      "name": "Transaction Assistant",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "ScannerMainPage" }
+      ]
+    },
+    {
+      "name": "Settings",
+      "triggers": [
+        { "kind": "pageNavigation", "value": "CoreSettingsHub" },
+        { "kind": "pageNavigation", "value": "ReceivingSettingsHub" },
+        { "kind": "pageNavigation", "value": "DunnageSettingsHub" },
+        { "kind": "pageNavigation", "value": "ReportingSettingsHub" },
+        { "kind": "pageNavigation", "value": "VolvoSettingsHub" },
+        { "kind": "pageNavigation", "value": "Settings" }
+      ]
+    }
+  ]
+}

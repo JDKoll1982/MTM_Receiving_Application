@@ -29,6 +29,7 @@ using MTM_Receiving_Application.Module_Shared.Views;
 using MTM_Receiving_Application.Module_Settings.Core.Helpers;
 using MTM_Receiving_Application.Module_Settings.Core.Interfaces;
 using MTM_Receiving_Application.Module_Settings.Core.Models;
+using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 
 namespace MTM_Receiving_Application.Module_Dunnage.ViewModels;
 
@@ -61,6 +62,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
     private readonly Func<View_Shared_PrintSavedLabelsDialog>? _savedLabelsDialogFactory;
     private readonly Func<View_Dunnage_MiniPartLabelsWindow>? _miniPartLabelsWindowFactory;
     private readonly IService_InforVisual? _inforVisualService;
+    private readonly IService_WorkflowScreenshotService? _workflowScreenshotService;
 
     /// <summary>Rows read for the saved-label print control, kept so a tick maps back to its load.</summary>
     private IReadOnlyList<Model_DunnageLoad> _savedLabelRows = (Model_DunnageLoad[])[];
@@ -105,7 +107,8 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         Func<View_Shared_PrintSavedLabelsDialog>? savedLabelsDialogFactory = null,
         IService_UserPrivileges? userPrivileges = null,
         Func<View_Dunnage_MiniPartLabelsWindow>? miniPartLabelsWindowFactory = null,
-        IService_InforVisual? inforVisualService = null
+        IService_InforVisual? inforVisualService = null,
+        IService_WorkflowScreenshotService? workflowScreenshotService = null
     )
         : base(errorHandler, logger, notificationService)
     {
@@ -125,6 +128,7 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         _savedLabelsDialogFactory = savedLabelsDialogFactory;
         _miniPartLabelsWindowFactory = miniPartLabelsWindowFactory;
         _inforVisualService = inforVisualService;
+        _workflowScreenshotService = workflowScreenshotService;
         Activate();
 
         DunnageLines = new ObservableCollection<Model_DunnageLine>();
@@ -462,6 +466,14 @@ public partial class ViewModel_Dunnage_WorkFlowViewModel
         RefreshShellActions();
 
         _ = RefreshClearLabelDataAvailabilityAsync();
+
+        if (_workflowScreenshotService is not null)
+        {
+            _ = _workflowScreenshotService.NotifyWorkflowStepAsync(
+                CurrentStepTitle,
+                _workflowService.CurrentStep == Enum_DunnageWorkflowStep.Complete
+            );
+        }
     }
 
     private void OnCurrentSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)

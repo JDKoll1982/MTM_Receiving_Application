@@ -2,7 +2,7 @@
 [DOC-META-START]
 - File Name: README.md
 - Description: Index of the .github/instructions library: what stays in the repository, what lives at user scope, and the rules for adding either.
-- Last Updated: 2026-12-13
+- Last Updated: 2026-12-30
 - Quick TOC:
   - Line 15-19: # Instruction Library
   - Line 20-29: ## Scope: facts here, procedure at user scope
@@ -44,7 +44,7 @@ A rule that would be equally true in a repository with none of this code is in t
 - `documentation/` — spec slices and module documentation upkeep
 - `languages/` — C# as this solution writes it
 - `quality/` — review, performance, security, and readability
-- `tooling/` — MCP, Serena, and skill authoring
+- `tooling/` — MCP, Serena, skill authoring, and workflow screenshots library setup
 - `workflow/` — writing instruction files
 
 ## Recommended Starting Files

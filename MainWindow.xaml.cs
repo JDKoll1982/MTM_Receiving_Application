@@ -28,6 +28,7 @@ using MTM_Receiving_Application.Module_Settings.Core.Services;
 using MTM_Receiving_Application.Module_Settings.Core.Views;
 using MTM_Receiving_Application.Module_Shared.Services;
 using MTM_Receiving_Application.Module_Shared.ViewModels;
+using MTM_WinUI3_Library.Workflow_Screenshots.Core.Models;
 using MTM_WinUI3_Library.Workflow_Screenshots.Services;
 using Windows.Graphics;
 using StepBarItem = DevWinUI.StepBarItem;
@@ -559,6 +560,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
                 SetNavigationSelectionByTag("ReceivingWorkflowView");
                 // Title will be set by ContentFrame_Navigated
                 NavigateWithDI(typeof(Module_Receiving.Views.View_Receiving_Workflow));
+                NotifyWorkflowPageNavigation("ReceivingWorkflowView");
 
                 // A print type with no printer saved fails at the first print, so the operator is told once,
                 // at startup, and taken straight to the page that fixes it (FR-006, FR-041).
@@ -1316,6 +1318,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         }
 
         UpdateHeaderForPageType(route.PageType);
+        NotifyWorkflowPageNavigation(selectedTag);
         return true;
     }
 
@@ -1334,7 +1337,23 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         }
 
         UpdateHeaderForPageType(pageType);
+        NotifyWorkflowPageNavigation(
+            View_Settings_CoreWindow.GetSettingsTagForPageType(pageType) ?? "Settings"
+        );
         return true;
+    }
+
+    private void NotifyWorkflowPageNavigation(string? pageKey)
+    {
+        if (_workflowScreenshotService is null || string.IsNullOrWhiteSpace(pageKey))
+        {
+            return;
+        }
+
+        _workflowScreenshotService.NotifyWorkflowTrigger(
+            Enum_WorkflowScreenshotTriggerKind.PageNavigation,
+            pageKey
+        );
     }
 
     public void UpdateHeaderForPageType(Type pageType)
@@ -2015,6 +2034,7 @@ public sealed partial class MainWindow : Window, ISettingsNavigationHost
         SetNavigationSelectionByTag("ReceivingWorkflowView");
 
         NavigateWithDI(typeof(Module_Receiving.Views.View_Receiving_Workflow));
+        NotifyWorkflowPageNavigation("ReceivingWorkflowView");
     }
 
     private async Task ClearCurrentModuleStateAsync()
