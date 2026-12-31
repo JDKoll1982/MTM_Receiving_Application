@@ -421,4 +421,10 @@
       <Compile Remove="$(IntermediateOutputPath)%(_RidIntermediateSegment.Identity)\**\*.g.i.cs" />
     </ItemGroup>
   </Target>
+  <ItemGroup>
+    <!-- Original asset backups (2026-12-31 beautification) are repo-only; never package them. -->
+    <Content Remove="Assets\Backup-Originals-2026-12-31\**" />
+    <None Remove="Assets\Backup-Originals-2026-12-31\**" />
+    <PRIResource Remove="Assets\Backup-Originals-2026-12-31\**" />
+  </ItemGroup>
 </Project>

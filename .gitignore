@@ -118,3 +118,7 @@ specs/**/.spec-context.events.jsonl
 
 # Scanner voiceover build scratch
 docs/features/receiving/scanner-feature/walkthrough/.tts-build/
+
+# Asset originals backup must stay in repo
+!Assets/Backup-Originals-2026-12-31/
+!Assets/Backup-Originals-2026-12-31/**
